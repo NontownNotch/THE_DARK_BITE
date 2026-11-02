@@ -4,9 +4,10 @@ extends Node
 @export var calibration_seconds := 2.0
 @export var pitch_deadzone_degrees := 8.0
 @export var pitch_full_degrees := 30.0
-# Task 02 did not record axis signs: verify front tilt in game, invert here if needed.
-@export_enum("Forward positive:1", "Forward negative:-1") var pitch_sign: int = 1
+# Godot joy sensor axes: nose-down gives negative relative gravity pitch.
+@export_enum("Down tilt forward:-1", "Up tilt forward:1") var pitch_sign: int = -1
 @export var pitch_smoothing_seconds := 0.12
+@export_range(0.0, 1.0, 0.01) var motion_recovery_seconds := 0.12
 @export var maximum_still_gyro := 0.15
 @export var gravity_minimum := 7.0
 @export var gravity_maximum := 12.5
@@ -20,6 +21,7 @@ var _calibration_start := -1
 var _neutral_sum := Vector3.ZERO
 var _neutral_count := 0
 var _filtered_pitch := 0.0
+var _valid_motion_seconds := 0.0
 
 
 func connected() -> bool:
@@ -39,6 +41,7 @@ func select(id: int) -> void:
 	neutral_valid = false
 	_calibration_start = -1
 	_filtered_pitch = 0.0
+	_valid_motion_seconds = 0.0
 	status = "No controller; keyboard available"
 	if motion_available():
 		Input.set_joy_motion_sensors_enabled(device, true)
@@ -47,6 +50,7 @@ func select(id: int) -> void:
 func calibrate() -> void:
 	neutral_valid = false
 	_filtered_pitch = 0.0
+	_valid_motion_seconds = 0.0
 	if not motion_available():
 		status = "Motion unavailable / UNVERIFIED; LEFT STICK Y fallback (not pitch)"
 		return
@@ -65,33 +69,48 @@ func sample(delta: float) -> Dictionary:
 	if not result.connected:
 		neutral_valid = false
 		_filtered_pitch = 0.0
+		_valid_motion_seconds = 0.0
 		return result
 	result.left = clampf(Input.get_joy_axis(device, JOY_AXIS_TRIGGER_LEFT), 0.0, 1.0)
 	result.right = clampf(Input.get_joy_axis(device, JOY_AXIS_TRIGGER_RIGHT), 0.0, 1.0)
 	if not motion_available():
-		neutral_valid = false
+		_filtered_pitch = 0.0
+		_valid_motion_seconds = 0.0
 		result.source = "LEFT STICK Y fallback (not pitch; motion UNVERIFIED/unavailable)"
 		result.forward = _deadzone(-Input.get_joy_axis(device, JOY_AXIS_LEFT_Y), stick_deadzone, 1.0)
 		result.valid = true
 		status = result.source
 		return result
-	var gravity := Input.get_joy_gravity(device)
-	var gyro := Input.get_joy_gyroscope(device)
-	var acceleration := Input.get_joy_accelerometer(device)
-	var valid := (Input.is_joy_motion_sensors_enabled(device)
-		and Input.get_joy_motion_sensors_rate(device) > 0.0
+	return _sample_motion(result, {
+		"gravity": Input.get_joy_gravity(device), "gyro": Input.get_joy_gyroscope(device),
+		"acceleration": Input.get_joy_accelerometer(device),
+		"ready": Input.is_joy_motion_sensors_enabled(device) and Input.get_joy_motion_sensors_rate(device) > 0.0,
+	}, delta)
+
+
+func _sample_motion(result: Dictionary, motion: Dictionary, delta: float) -> Dictionary:
+	var gravity: Vector3 = motion.gravity
+	var gyro: Vector3 = motion.gyro
+	var acceleration: Vector3 = motion.acceleration
+	var valid: bool = (motion.ready
 		and _gravity_valid(gravity) and _gravity_valid(acceleration) and gyro.is_finite())
 	if _calibration_start >= 0:
+		_valid_motion_seconds = 0.0
 		result.calibrating = true
 		_update_calibration(gravity, valid and gyro.length() <= maximum_still_gyro)
 		return result
 	if not valid:
-		neutral_valid = false
 		_filtered_pitch = 0.0
-		status = "Invalid motion: movement stopped; hold neutral then R"
+		_valid_motion_seconds = 0.0
+		# A transient acceleration spike is not a device change or a new neutral.
+		status = "Motion paused: waiting for valid samples; neutral retained"
 		return result
 	if not neutral_valid:
 		status = "Neutral required: hold still then R (also resets game)"
+		return result
+	_valid_motion_seconds = minf(motion_recovery_seconds, _valid_motion_seconds + maxf(0.0, delta))
+	if _valid_motion_seconds < motion_recovery_seconds:
+		status = "Motion recovering: fresh stable samples required; neutral retained"
 		return result
 	result.source = "relative gravity pitch"
 	var degrees := rad_to_deg(wrapf(atan2(gravity.z, -gravity.y) - neutral_pitch, -PI, PI)) * pitch_sign

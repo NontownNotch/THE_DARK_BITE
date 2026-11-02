@@ -81,6 +81,7 @@ func _run() -> void:
 	_check(gateway.mode == "keyboard_demo", "F2 leaves hardware")
 	_triggers()
 	_pitch()
+	_motion_recovery()
 	gateway.mode = "live_hardware"
 	gateway.controller.device = 42
 	gateway._connection_changed(42, false)
@@ -253,6 +254,67 @@ func _pitch() -> void:
 	_check(forward < -0.99, "relative pitch reverse")
 	_check(adapter._deadzone(0.1, 0.18, 1.0) == 0.0, "stick fallback deadzone")
 	adapter.free()
+
+
+func _motion_recovery() -> void:
+	var adapter := Adapter.new()
+	adapter.neutral_valid = true
+	adapter.neutral_pitch = 0.0
+	var down := Vector3(0.0, -9.81 * cos(deg_to_rad(25.0)), -9.81 * sin(deg_to_rad(25.0)))
+	var motion := {"gravity": down, "gyro": Vector3.ZERO, "acceleration": down, "ready": true}
+	var sample: Dictionary
+	for index in range(120):
+		sample = _motion_tick(adapter, motion)
+	_check(sample.valid and sample.forward > 0.0, "controller nose down means forward")
+	motion.acceleration = Vector3(0, -18.0, 0) # Brief movement, not a new neutral.
+	sample = _motion_tick(adapter, motion)
+	_check(not sample.valid and sample.forward == 0.0, "dynamic spike immediately stops movement")
+	_check(adapter.neutral_valid and adapter.neutral_pitch == 0.0, "single bad sample preserves calibrated neutral")
+	motion.acceleration = down
+	sample = _motion_tick(adapter, motion)
+	_check(not sample.valid and sample.forward == 0.0, "one good frame cannot instantly resume old movement")
+	for index in range(120):
+		sample = _motion_tick(adapter, motion)
+	_check(sample.valid and sample.forward > 0.0, "fresh stable motion recovers without R")
+	# Repeated short failures over 30 seconds must never force recalibration or retain old output.
+	var safe := true
+	for index in range(1800):
+		motion.ready = index % 120 != 0
+		sample = _motion_tick(adapter, motion)
+		safe = safe and adapter.neutral_valid and (sample.valid or sample.forward == 0.0)
+	_check(safe, "30s sensor dropouts preserve neutral and output only fresh valid samples")
+	motion.ready = true
+	motion.gravity = Vector3(NAN, 0, 0)
+	sample = _motion_tick(adapter, motion)
+	_check(not sample.valid and sample.forward == 0.0 and adapter.neutral_valid, "corrupt gravity stops output without discarding neutral")
+	motion.gravity = Vector3.ZERO
+	for index in range(120):
+		sample = _motion_tick(adapter, motion)
+	_check(not sample.valid and sample.forward == 0.0 and adapter.neutral_valid, "persistent invalid data never reuses last forward")
+	motion.gravity = down
+	motion.gyro = Vector3(0, NAN, 0)
+	sample = _motion_tick(adapter, motion)
+	_check(not sample.valid and sample.forward == 0.0, "nonfinite gyro cannot drive movement")
+	motion.gyro = Vector3.ZERO
+	motion.gravity.z = -down.z
+	motion.acceleration = motion.gravity
+	for index in range(120):
+		sample = _motion_tick(adapter, motion)
+	_check(sample.valid and sample.forward < 0.0, "controller nose up means reverse")
+	motion.gravity = Vector3(0, -9.81, 0)
+	motion.acceleration = motion.gravity
+	sample = _motion_tick(adapter, motion)
+	_check(sample.forward == 0.0, "neutral stops immediately after recovery")
+	adapter.calibrate()
+	_check(not adapter.neutral_valid, "explicit recalibration deliberately clears old neutral")
+	adapter.neutral_valid = true
+	adapter.sample(1.0 / 60.0) # No device: true disconnect must still invalidate neutral.
+	_check(not adapter.neutral_valid, "disconnect cannot preserve neutral from an old device")
+	adapter.free()
+
+
+func _motion_tick(adapter, motion: Dictionary) -> Dictionary:
+	return adapter._sample_motion({"valid": false, "forward": 0.0}, motion, 1.0 / 60.0)
 
 
 func _check(ok: bool, message: String) -> void:
