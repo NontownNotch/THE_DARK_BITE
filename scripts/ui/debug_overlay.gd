@@ -1,5 +1,5 @@
 extends CanvasLayer
-## Baseline display only. Hardware and gameplay modules are not initialized here.
+## Observes the loop; F1 only changes panel visibility.
 
 @export var mode_status: String = "BASELINE"
 @export var state_status: String = "GUARD (placeholder)"
@@ -7,6 +7,8 @@ extends CanvasLayer
 @export var controller_status: String = "UNVERIFIED (not initialized)"
 @export var feedback_status: String = "OFF (not initialized)"
 @export var panel_offset: Vector2 = Vector2(16, 16)
+
+var _label: Label
 
 
 func _ready() -> void:
@@ -24,12 +26,26 @@ func _ready() -> void:
 	panel.add_child(margin)
 
 	var label := Label.new()
+	_label = label
 	label.name = "StatusLabel"
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	label.text = "F1: toggle debug panel\nmode: %s\nstate: %s\npose: %s\ncontroller: %s\nfeedback: %s" % [
 		mode_status, state_status, pose_status, controller_status, feedback_status
 	]
 	margin.add_child(label)
+
+
+func _process(_delta: float) -> void:
+	_refresh()
+
+
+func _refresh() -> void:
+	if not get_parent().is_node_ready() or not get_parent().has_method("debug_text"):
+		return
+	_label.text = ("W/S: forward/back | A/D: route intent | Space: attack\n"
+		+ "R: reset | F1: panel | mode: keyboard_demo\n"
+		+ "Pose/hardware: NOT INTEGRATED | feedback: OFF\n"
+		+ get_parent().debug_text())
 
 
 func _input(event: InputEvent) -> void:

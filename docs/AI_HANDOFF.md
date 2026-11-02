@@ -1,12 +1,12 @@
 # AI_HANDOFF
-- 已完成 Task 02 原生独立 Demo；主场景/项目配置未改，Task 01 面板保留；未接入核心循环或 Pose。
-- 关键文件：`experiments/dualsense_test.tscn`、`dualsense_test.gd`、`.gd.uid`；记录/清单/候选依赖见 `docs/HARDWARE_MATRIX.md`。
-- 实机用户确认 PASS（2026-11-03）：识别、L2/R2、倾斜/传感器、校准、标准 rumble、Esc 停止；不外推其他固件/线材/设备。
-- UNVERIFIED：触摸板、逐轴方向/端点、长期漂移、自动到期/失焦/拔线清理、自适应扳机、HD Haptics；主场景人工 F1 验收待补。
-- Demo 内反馈经 FeedbackManager→DualSenseAdapter；重力中立相对角仅供诊断；1/2=弱/强，C=静止校准，Esc=停，Y/N=本次体感日志。
-- 运行：Godot 打开独立场景按 F6；F5 仍为主场景；PowerShell 完整命令见矩阵“命令与软件检查”。
-- 导入：`& 'C:\Godot\Godot_v4.7.2-stable_win64_console.exe' --headless --path . --editor --import`；最终退出码 0，无报错。
-- 冒烟：同一 exe `--headless --path . res://experiments/dualsense_test.tscn --quit-after 12` / `--headless --path . --quit-after 8`；均退出码 0。
-- 初次沙箱证书/设置权限错误已获准沙箱外复跑；已修图形路径 VID/PID 类型格式错误；headless 不枚举手柄，图形检测到 ID 0。
-- 用户 Esc 停止界面自动化；已停止窗口操作；最终提示/到期停止封装调整的图形复验 UNVERIFIED，headless 已通过。
-- 下一任务由用户指定；第三方候选仅调研未安装，获准后才做独立高级反馈实验（45–60 分钟）；未 commit/push，未纳入缓存。
+- 已完成 Task 03 键盘垂直切片：GUARD→ALERT→APPROACH→DISENGAGE→RETURN；双航点路线、中立保留、单次攻击/冷却、自动下一轮与 R 重置。
+- 主文件：`scenes/main.tscn`、`scripts/core/game_loop.gd`、`scripts/core/input_gateway.gd`、`scripts/behavior/mother.gd`、`scripts/behavior/enemy.gd`；保留原相机/材质/灯光/初始位置。
+- 其他改动：`scripts/ui/debug_overlay.gd`、`tests/core_loop_test.gd` 及新脚本 UID；无依赖/项目配置变更，无 commit/push，缓存未纳入。
+- 自动 PASS：实际主场景左右两路完成两轮、W/S、中立保留、落空/持续按攻击、威胁衰减、RETURN 拒绝追击/反向/攻击、返家计数、R 后再次警报；0 failures。
+- 导入：`& 'C:\Godot\Godot_v4.7.2-stable_win64_console.exe' --headless --path . --editor --import`；最终退出码 0，无报错（初次沙箱证书/设置权限错误后获准外部复跑）。
+- 冒烟：`& 'C:\Godot\Godot_v4.7.2-stable_win64_console.exe' --headless --path . --quit-after 12`；最终退出码 0，无报错。
+- 回归：`& 'C:\Godot\Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script res://tests/core_loop_test.gd`；退出码 0；已修面板先于父节点 ready 的错误。
+- UNVERIFIED：本轮图形 F5 两轮体验、F1 显隐和 Inspector 调参需人工；主场景明确 keyboard_demo，Pose/硬件/反馈尚未整合，F2 暂未接通。
+- 手动：F5 等警报；A/D 选路后松开并 W（S 后退）；距离≤2.4 按空格；RETURN 中持续 W+反向意向应返家；再做一轮，R 重置并 F1 显隐；Main/母体/敌人 Inspector 可调速度/半径/时间。
+- Task 02 独立 Demo F6 保留：2026-11-03 用户实机确认识别、L2/R2、倾斜、校准、普通 rumble、Esc；记录见 `docs/HARDWARE_MATRIX.md`。
+- 下一任务由用户指定；未验证触摸板、逐轴端点/漂移、到期/失焦/拔线及最终停止提示、自适应扳机、HD Haptics；禁止把旧 Demo 实测外推为主循环硬件已接通。
