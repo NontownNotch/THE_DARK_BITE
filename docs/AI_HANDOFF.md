@@ -1,12 +1,12 @@
-# AI_HANDOFF
-- 已按用户修正移动：开阔地 A/D 渐进转向、W/S 沿实际朝向进退；松转向后角速度逐渐归零并保持朝向，松进退不移动；删除强制航点/自动追敌。
-- 修改：`scripts/behavior/mother.gd`、`scripts/core/game_loop.gd`、`scripts/ui/debug_overlay.gd`、`tests/core_loop_test.gd`、`docs/ARCHITECTURE.md`、本交接；场景/敌人/输入网关/项目配置未改，无新增内容或依赖，无 commit/push。
-- 移动子状态 MANUAL/BRANCH/AVOID/BLOCKED/RETURN；只检测现有碰撞体（默认 mask=1），局部备选方向不可通行则停止；碰撞安全高于玩家和 RETURN。
-- 岔路仅由 `set_branch_context(true, left_yaw, right_yaw)` 确认后选路，离开用 false 清除；当前无岔路感知/道路内容，不在开阔地自动选路。
-- RETURN 默认须低威胁逃敌＋距幼体>8＋W 实际朝敌前进并远离幼体持续1.2秒；中断清零。返至幼体3.2范围停止，不回出生点；远处待机/侧行/主动回家不触发，DISENGAGE 可等待玩家自行返回。
-- 自动 PASS：渐进转向/朝向位移/中立/停步/倒退/R、返回误触发反例、持续追逐与中断、RETURN 拒绝追击、合理半径停步、两轮攻击循环；模拟感知覆盖避障优先/堵路拒绝/岔路门控，0 failures；修复半径边界浮点停滞。
-- 导入：`& 'C:\Godot\Godot_v4.7.2-stable_win64_console.exe' --headless --path . --editor --import`；退出码 0。
-- 冒烟：`& 'C:\Godot\Godot_v4.7.2-stable_win64_console.exe' --headless --path . --quit-after 12`；退出码 0。
-- 回归：`& 'C:\Godot\Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script res://tests/core_loop_test.gd`；退出码 0；均获准沙箱外运行，无报错。
-- UNVERIFIED：图形转弯手感/Inspector 调参、真实障碍绕行/墙体拒绝、实际道路岔口检测；主场景只有几何外观，无碰撞/道路新增。手动 F5 转弯/松键/倒退→攻击后停步→持续远追才 RETURN→进入合理半径停步→R 重置。
-- 下一任务由用户指定；Task 02 独立 Demo 实测记录仍见 `docs/HARDWARE_MATRIX.md`；主循环 Pose/硬件/反馈未整合，F2 未接通；自适应扳机/HD Haptics 等硬件未验证状态不变。
+﻿# AI_HANDOFF
+- Task 04 已实现独立 Pose 桥接/验证；未改主场景、母体、状态机、InputGateway、依赖清单；未安装/下载、无 commit/push。原渐进转向/朝向进退/条件 RETURN 保留。
+- `bridge/pose_bridge.py`：Tasks VIDEO 双肩中点/画宽偏移，启动稳定校准，终端 C/R 重校准、M 镜像、Q 退出；死区/滞回/150ms 确认/指数平滑/失效清零；本机 JSON v1，目标 15Hz；--simulate 无摄像头。
+- `scripts/input/pose_receiver.gd`：严格字段/数值/序号检查，invalid/低质量立即 lost；静默默认 330ms 留逐帧余量，忽略重复乱序，静默后允许重启序列。未接游戏/F2；参数导出 Inspector。
+- 测试：`tests/pose_bridge_test.py` 4 项通过；`tests/pose_receiver_test.gd` 协议/实际 UDP/失效/超时 PASS；--external 跨 Python 进程三方向/无效/退出 PASS，退出失联 332ms，本机 UDP 回归 339ms。
+- Python：`py -3.11 -m py_compile bridge/pose_bridge.py tests/pose_bridge_test.py`；`py -3.11 tests/pose_bridge_test.py`；均退出 0。
+- 导入：`& 'C:\Godot\Godot_v4.7.2-stable_win64_console.exe' --headless --path . --editor --import`；退出 0；沙箱初跑有权限日志，获准沙箱外重跑无错误。
+- 冒烟：`& 'C:\Godot\Godot_v4.7.2-stable_win64_console.exe' --headless --path . --quit-after 12`；退出 0。
+- UDP：`& 'C:\Godot\Godot_v4.7.2-stable_win64_console.exe' --headless --path . --script res://tests/pose_receiver_test.gd`；退出 0。
+- 联调：上一命令追加 `-- --external`，同时运行 `py -3.11 bridge/pose_bridge.py --simulate --duration 7`；两进程退出 0。人工观察改用 `-- --listen`。完整命令、官方模型/许可、权限说明见 `bridge/README.md`。
+- UNVERIFIED：未安装 MediaPipe/OpenCV（pip show 退出 1），未下载模型/生成锁定文件；摄像头/遮挡识别延迟/镜像/热键/编辑器 Inspector 待人工验证；硬件触觉/扳机未验证状态不变。
+- 下一步：按 README 同意安装后实测校准→左右/中立→遮挡/退出，正常 ≥50 FPS 核验350ms；下一编号由用户指定，勿提前整合 F2/硬件。Task 02 实测见 `docs/HARDWARE_MATRIX.md`。
