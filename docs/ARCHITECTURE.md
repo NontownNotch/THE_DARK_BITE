@@ -30,7 +30,9 @@ config/interaction.json          调试参数/阶段阈值（如确需）
 ## 定义边界
 - `InputGateway` 每物理帧生成 `intent`: `{side: -1|0|1, forward: -1.0..1.0, attack_pressed: bool, source: str}`。`side=0` 是**没有新意向**，不能强制母体方向归零。
 - `GameLoop` 状态：`GUARD`, `ALERT`, `APPROACH`, `DISENGAGE`, `RETURN`, 可加 `ATTACK_RECOVERY` 短暂子状态。状态变更只在一个控制器里判断。
-- `Mother` 接受意向，保留已确认方向，并根据局部路线/障碍和照料状态自行行动。`RETURN` 优先于方向意向，实际转向应渐变。
+- `Mother` 开阔地 A/D 为渐进转向，W/S 沿实际朝向进退；中立停止追加转向，松开进退不自主移动、不追踪敌人。移动子状态为 `MANUAL/BRANCH/AVOID/BLOCKED/RETURN`，碰撞安全优先于所有移动，RETURN 优先于玩家意向。
+- 仅在外部感知确认狭窄岔口并调用 `set_branch_context(true, left_yaw, right_yaw)` 后，A/D 才选择分支；离开须清除上下文。当前灰盒无道路感知，不伪造岔口。形状扫掠只检测现有碰撞体；局部绕行失败则停下，不宣称全局寻路。
+- `GameLoop` 仅在低威胁逃敌、超出幼体距离阈值、玩家持续前进且实际运动朝敌人并继续远离幼体时累计追逐；中断即清零。超过追逐时长才 RETURN，进入幼体合理半径即停止，不强制回出生坐标。远处停留/侧行/主动回家不触发自主转向。
 - `Enemy` 有 `patrol/approach/flee` 行为及距离、威胁等级；可替换成更复杂 AI，不更改 InputGateway。
 - `FeedbackManager` 只接受语义事件（`offspring_warning`, `water_ripple`, `attack_weak`, `attack_strong`, `threat_fade`, `return_home`），不感知 HID 命令细节。
 - `DualSenseAdapter` 导出功能状态：`buttons_ok`, `motion_ok`, `rumble_ok`, `adaptive_trigger_ok`, `hd_haptics_ok`。这些值只由**实际功能测试**确认，不能仅凭设备连接判真。
@@ -43,6 +45,6 @@ config/interaction.json          调试参数/阶段阈值（如确需）
 
 ## 测试与编辑策略
 - Windows 是唯一 3 天交付平台。macOS 后续只需替换 DualSenseAdapter/测试硬件；行为核心不变。
-- MVP 中局部绕障可使用 **两个固定航点路线**，不要求 NavMesh；后续再升级导航，不改变母体接受意向的方式。
+- 不在开阔场景套用固定航点路线；本次只更新行为状态，不增加道路、障碍或 NavMesh。真实障碍/岔路验证待有相应内容后进行。
 - 参数暴露到 Godot Inspector（`@export`），让非程序员能调整速度、半径、阈值、声音、颜色。
 - 推荐 `signal` 触发语义事件；不引入全局事件总线、ECS、DI 框架或数据库。

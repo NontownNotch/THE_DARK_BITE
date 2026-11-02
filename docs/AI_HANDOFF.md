@@ -1,12 +1,12 @@
 # AI_HANDOFF
-- 已完成 Task 03 键盘垂直切片：GUARD→ALERT→APPROACH→DISENGAGE→RETURN；双航点路线、中立保留、单次攻击/冷却、自动下一轮与 R 重置。
-- 主文件：`scenes/main.tscn`、`scripts/core/game_loop.gd`、`scripts/core/input_gateway.gd`、`scripts/behavior/mother.gd`、`scripts/behavior/enemy.gd`；保留原相机/材质/灯光/初始位置。
-- 其他改动：`scripts/ui/debug_overlay.gd`、`tests/core_loop_test.gd` 及新脚本 UID；无依赖/项目配置变更，无 commit/push，缓存未纳入。
-- 自动 PASS：实际主场景左右两路完成两轮、W/S、中立保留、落空/持续按攻击、威胁衰减、RETURN 拒绝追击/反向/攻击、返家计数、R 后再次警报；0 failures。
-- 导入：`& 'C:\Godot\Godot_v4.7.2-stable_win64_console.exe' --headless --path . --editor --import`；最终退出码 0，无报错（初次沙箱证书/设置权限错误后获准外部复跑）。
-- 冒烟：`& 'C:\Godot\Godot_v4.7.2-stable_win64_console.exe' --headless --path . --quit-after 12`；最终退出码 0，无报错。
-- 回归：`& 'C:\Godot\Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script res://tests/core_loop_test.gd`；退出码 0；已修面板先于父节点 ready 的错误。
-- UNVERIFIED：本轮图形 F5 两轮体验、F1 显隐和 Inspector 调参需人工；主场景明确 keyboard_demo，Pose/硬件/反馈尚未整合，F2 暂未接通。
-- 手动：F5 等警报；A/D 选路后松开并 W（S 后退）；距离≤2.4 按空格；RETURN 中持续 W+反向意向应返家；再做一轮，R 重置并 F1 显隐；Main/母体/敌人 Inspector 可调速度/半径/时间。
-- Task 02 独立 Demo F6 保留：2026-11-03 用户实机确认识别、L2/R2、倾斜、校准、普通 rumble、Esc；记录见 `docs/HARDWARE_MATRIX.md`。
-- 下一任务由用户指定；未验证触摸板、逐轴端点/漂移、到期/失焦/拔线及最终停止提示、自适应扳机、HD Haptics；禁止把旧 Demo 实测外推为主循环硬件已接通。
+- 已按用户修正移动：开阔地 A/D 渐进转向、W/S 沿实际朝向进退；松转向后角速度逐渐归零并保持朝向，松进退不移动；删除强制航点/自动追敌。
+- 修改：`scripts/behavior/mother.gd`、`scripts/core/game_loop.gd`、`scripts/ui/debug_overlay.gd`、`tests/core_loop_test.gd`、`docs/ARCHITECTURE.md`、本交接；场景/敌人/输入网关/项目配置未改，无新增内容或依赖，无 commit/push。
+- 移动子状态 MANUAL/BRANCH/AVOID/BLOCKED/RETURN；只检测现有碰撞体（默认 mask=1），局部备选方向不可通行则停止；碰撞安全高于玩家和 RETURN。
+- 岔路仅由 `set_branch_context(true, left_yaw, right_yaw)` 确认后选路，离开用 false 清除；当前无岔路感知/道路内容，不在开阔地自动选路。
+- RETURN 默认须低威胁逃敌＋距幼体>8＋W 实际朝敌前进并远离幼体持续1.2秒；中断清零。返至幼体3.2范围停止，不回出生点；远处待机/侧行/主动回家不触发，DISENGAGE 可等待玩家自行返回。
+- 自动 PASS：渐进转向/朝向位移/中立/停步/倒退/R、返回误触发反例、持续追逐与中断、RETURN 拒绝追击、合理半径停步、两轮攻击循环；模拟感知覆盖避障优先/堵路拒绝/岔路门控，0 failures；修复半径边界浮点停滞。
+- 导入：`& 'C:\Godot\Godot_v4.7.2-stable_win64_console.exe' --headless --path . --editor --import`；退出码 0。
+- 冒烟：`& 'C:\Godot\Godot_v4.7.2-stable_win64_console.exe' --headless --path . --quit-after 12`；退出码 0。
+- 回归：`& 'C:\Godot\Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script res://tests/core_loop_test.gd`；退出码 0；均获准沙箱外运行，无报错。
+- UNVERIFIED：图形转弯手感/Inspector 调参、真实障碍绕行/墙体拒绝、实际道路岔口检测；主场景只有几何外观，无碰撞/道路新增。手动 F5 转弯/松键/倒退→攻击后停步→持续远追才 RETURN→进入合理半径停步→R 重置。
+- 下一任务由用户指定；Task 02 独立 Demo 实测记录仍见 `docs/HARDWARE_MATRIX.md`；主循环 Pose/硬件/反馈未整合，F2 未接通；自适应扳机/HD Haptics 等硬件未验证状态不变。

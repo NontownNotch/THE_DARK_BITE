@@ -1,9 +1,15 @@
 extends SceneTree
-## Headless integration checks against the actual F5 scene and InputGateway.
+## Actual F5 scene + synthetic perception; no obstacle/road scenes are created.
+
+class PerceptionProbe extends "res://scripts/behavior/mother.gd":
+	var blocked: bool = false
+	var bend: bool = false
+	func _is_clear(yaw: float, motion: Vector3) -> bool:
+		return not blocked and (not bend or motion.is_zero_approx() or yaw > 0.4)
 
 var game
 var failures: int = 0
-var visited: Array[int] = []
+const ACTIONS := ["intent_forward", "intent_back", "intent_left", "intent_right", "intent_attack"]
 
 
 func _initialize() -> void:
@@ -13,93 +19,209 @@ func _initialize() -> void:
 func _run() -> void:
 	game = load("res://scenes/main.tscn").instantiate()
 	root.add_child(game)
-	game.guard_seconds = 0.1
-	await _step(2)
-	# Left intent persists after neutral, and S actually moves back along the route.
-	Input.action_press("intent_left")
-	Input.action_press("intent_forward")
-	await _step(20)
-	Input.action_release("intent_left")
-	await _step(5)
-	_check(game.mother.route_side == -1, "neutral preserves left route")
-	Input.action_release("intent_forward")
-	var before: float = game.mother.position.distance_to(game.mother.home)
-	Input.action_press("intent_back")
-	await _step(8)
-	_check(game.mother.position.distance_to(game.mother.home) < before, "S retreats")
-	Input.action_release("intent_back")
-	await _reset_with_r()
-	_check(game.state == game.State.GUARD and game.completed_cycles == 0, "R resets loop")
-	_check(game.mother.position == game.mother.home, "R restores mother home")
+	game.guard_seconds = 1000.0
+	await _movement()
+	_perception()
+	await _return_conditions()
+	await _cycles()
+	print("CORE_LOOP_TEST: %s (%d failures)" % ["PASS" if failures == 0 else "FAIL", failures])
+	quit(0 if failures == 0 else 1)
 
+
+func _movement() -> void:
+	Input.action_press("intent_forward")
+	Input.action_press("intent_left")
+	await _step(1)
+	_check(game.mother.rotation.y > 0.0 and game.mother.rotation.y < 0.03, "A turns gradually")
+	await _step(25)
+	_check(game.mother.position.x < game.mother.home.x, "travel follows actual left heading")
+	Input.action_release("intent_left")
+	await _step(40)
+	var yaw: float = game.mother.rotation.y
+	await _step(30)
+	_check(is_equal_approx(yaw, game.mother.rotation.y), "neutral holds heading, no waypoint/enemy tracking")
+	_release()
+	var position: Vector3 = game.mother.position
+	await _step(100)
+	_check(game.mother.position == position and is_equal_approx(yaw, game.mother.rotation.y), "idle neither advances nor turns")
+	Input.action_press("intent_back")
+	await _step(15)
+	var displacement: Vector3 = game.mother.position - position
+	_check(displacement.dot(game.mother._heading(yaw)) < 0.0, "S reverses along heading")
+	_release()
+	Input.action_press("intent_right")
+	await _step(20)
+	_check(game.mother.rotation.y < yaw, "D turns right")
+	_release()
+	var key := InputEventKey.new()
+	key.keycode = KEY_R
+	key.pressed = true
+	Input.parse_input_event(key)
+	await _step(2)
+	_check(game.mother.position == game.mother.home, "R resets position")
+	key = key.duplicate()
+	key.pressed = false
+	Input.parse_input_event(key)
+
+
+func _perception() -> void:
+	var probe := PerceptionProbe.new()
+	root.add_child(probe)
+	var intent := {"side": 1, "forward": 1.0}
+	probe.blocked = true
+	probe.advance(intent, 1.0 / 60.0)
+	_check(probe.motion_state == probe.Motion.BLOCKED and probe.position == probe.home, "impassable direction refuses forward")
+	probe.blocked = false
+	probe.bend = true
+	for frame in range(40):
+		probe.advance(intent, 1.0 / 60.0)
+	_check(probe.rotation.y > 0.0, "avoidance overrides player right intent toward clear left bend")
+	probe.bend = false
+	probe.reset_actor()
+	probe.set_branch_context(true, 1.0, -1.0)
+	probe.advance({"side": -1, "forward": 0.0}, 1.0 / 60.0)
+	_check(probe.motion_state == probe.Motion.BRANCH, "confirmed narrow branch accepts choice")
+	probe.advance({"side": 0, "forward": 1.0}, 1.0 / 60.0)
+	_check(probe.motion_state == probe.Motion.BRANCH, "neutral preserves branch only inside junction")
+	probe.set_branch_context(false)
+	probe.advance({"side": 0, "forward": 0.0}, 1.0 / 60.0)
+	_check(probe.motion_state == probe.Motion.MANUAL, "open water clears branch behavior")
+	probe.begin_return(Vector3(0, 0, 10), 3.2)
+	probe.blocked = true
+	_check(not probe.advance(intent, 1.0 / 60.0) and probe.returning, "blocked RETURN cannot falsely arrive")
+	_check(probe.motion_state == probe.Motion.BLOCKED, "safety also overrides RETURN")
+	probe.free()
+
+
+func _faded() -> void:
+	_release()
+	game.reset_loop()
+	game.guard_seconds = 1000.0
+	game.mother.position = Vector3(0, game.mother.home.y, -8)
+	game.enemy.position = Vector3(0, game.enemy.spawn.y, -30)
+	game.enemy.behavior = game.enemy.Behavior.FLEE
+	game.enemy.threat_level = 0.0
+	game.enemy.flee_speed = 0.0
+	game.state = game.State.DISENGAGE
+
+
+func _return_conditions() -> void:
+	_faded()
+	var position: Vector3 = game.mother.position
+	await _step(150)
+	_check(game.state == game.State.DISENGAGE and game.mother.position == position, "far + safe + idle never auto-returns")
+	game.mother.rotation.y = PI
+	Input.action_press("intent_forward")
+	await _step(45)
+	_check(game.state == game.State.DISENGAGE, "voluntary homeward travel does not trigger RETURN")
+	_faded()
+	game.mother.rotation.y = PI / 2.0
+	Input.action_press("intent_forward")
+	await _step(90)
+	_check(game.state == game.State.DISENGAGE, "lateral exploration is not pursuit")
+	_faded()
+	game.mother.rotation.y = PI
+	Input.action_press("intent_back")
+	await _step(90)
+	_check(game.state == game.State.DISENGAGE, "reverse travel is not forward pursuit intent")
+	_faded()
+	game.enemy.threat_level = 1.0
+	game.enemy.fade_seconds = 10000.0
+	Input.action_press("intent_forward")
+	await _step(100)
+	_check(game.state == game.State.DISENGAGE, "active threat prevents RETURN")
+	game.enemy.fade_seconds = 1.5
+	_faded()
+	for frame in range(100):
+		game._update_pursuit({"forward": 1.0}, game.mother.position, 1.0 / 60.0)
+	_check(game.state == game.State.DISENGAGE, "blocked/no displacement cannot accumulate pursuit")
+	Input.action_press("intent_forward")
+	await _step(40)
+	_check(game.state == game.State.DISENGAGE, "brief pursuit is insufficient")
+	_release()
+	await _step(2)
+	_check(game._pursuit_elapsed == 0.0, "interrupted pursuit resets evidence")
+	Input.action_press("intent_forward")
+	await _wait_state(game.State.RETURN, 150)
+	await _complete_return()
+	var stopped: Vector3 = game.mother.position
+	var yaw: float = game.mother.rotation.y
+	await _step(90)
+	_check(game.mother.position == stopped and game.mother.rotation.y == yaw, "no autonomous travel after reaching nest radius")
+
+
+func _cycles() -> void:
+	game.reset_loop()
+	game.guard_seconds = 0.1
+	game.enemy.flee_speed = 4.0
 	for cycle in range(2):
 		await _wait_state(game.State.ALERT, 1000)
-		_check(game.warning.visible, "offspring alarm visible")
+		_check(game.warning.visible, "offspring warning")
 		Input.action_press("intent_attack")
 		await _step(2)
 		_check(game.state == game.State.ALERT, "out-of-range attack rejected")
-		Input.action_press("intent_left" if cycle == 1 else "intent_right")
-		Input.action_press("intent_forward")
-		await _step(2)
-		Input.action_release("intent_left")
-		Input.action_release("intent_right")
-		for frame in range(900):
-			if game.mother.position.distance_to(game.enemy.position) < game.attack_radius - 0.1:
+		for frame in range(1200):
+			if game.mother.position.distance_to(game.enemy.position) < game.attack_radius - 0.15:
 				break
+			_pilot()
 			await _step(1)
-		Input.action_release("intent_forward")
-		_check(game.state == game.State.APPROACH, "held Space does not retrigger in range")
-		_check(game.mother.distance_to_offspring(game.offspring) > game.return_distance,
-			"attack approach is outside nest return radius")
-		# The initial miss consumes cooldown; keep Space held beyond it as well.
+		_release()
+		_check(game.state == game.State.APPROACH, "held Space never automatically attacks in range")
 		await _step(60)
-		_check(game.state == game.State.APPROACH, "held attack stays single-shot after cooldown")
-		Input.action_release("intent_attack")
-		await _step(2)
 		Input.action_press("intent_attack")
 		await _step(2)
-		if game.state != game.State.DISENGAGE:
-			print("cycle %d attack diagnostic: %s" % [cycle + 1, game.debug_text()])
-		_check(game.state == game.State.DISENGAGE, "fresh Space makes threat flee")
-		_check(game.enemy.behavior == game.enemy.Behavior.FLEE, "enemy fleeing")
-		Input.action_release("intent_attack")
-		await _wait_state(game.State.RETURN, 180)
-		_check(game.enemy.threat_level <= game.safe_threat, "return waits for threat fade")
-		_check(game.debug_text().contains("AUTONOMOUS_RETURN: protecting offspring"), "return status")
-		var route: int = game.mother.route_side
-		Input.action_press("intent_forward")
-		Input.action_press("intent_left" if route == 1 else "intent_right")
-		Input.action_press("intent_attack")
-		for frame in range(600):
-			if game.state != game.State.RETURN:
+		_release()
+		_check(game.state == game.State.DISENGAGE, "new Space triggers enemy flee")
+		var position: Vector3 = game.mother.position
+		await _step(110)
+		_check(game.state == game.State.DISENGAGE and game.mother.position == position, "attack alone does not cause return")
+		for frame in range(1200):
+			if game.state == game.State.RETURN:
 				break
-			_check(game.mother.route_side == route, "RETURN rejects route override")
+			_pilot()
 			await _step(1)
-		Input.action_release("intent_forward")
-		Input.action_release("intent_left")
-		Input.action_release("intent_right")
-		Input.action_release("intent_attack")
-		_check(game.state == game.State.GUARD, "return reaches GUARD")
-		_check(game.mother.position == game.mother.home, "return reaches home despite pursuit input")
-		_check(game.completed_cycles == cycle + 1, "completed cycle count")
-		_check(not game.warning.visible, "alarm clears")
-	for required in [game.State.GUARD, game.State.ALERT, game.State.APPROACH,
-		game.State.DISENGAGE, game.State.RETURN]:
-		_check(required in visited, "visited state %d" % required)
-	await _reset_with_r()
-	_check(game.completed_cycles == 0, "R clears completed cycles")
-	await _wait_state(game.State.ALERT, 1000)
-	_check(game.enemy.threat_level == 1.0, "reset allows another threat")
-	print("CORE_LOOP_TEST: %s (%d failures)" % ["PASS" if failures == 0 else "FAIL", failures])
-	quit(0 if failures == 0 else 1)
+		_check(game.state == game.State.RETURN, "sustained excessive pursuit triggers RETURN")
+		await _complete_return()
+		_check(game.completed_cycles == cycle + 1, "two repeatable cycles counted")
+
+
+func _pilot() -> void:
+	var direction: Vector3 = game.enemy.position - game.mother.position
+	var error := angle_difference(game.mother.rotation.y, atan2(-direction.x, -direction.z))
+	# Test driver sends the same normalized keyboard actions as a human.
+	var correction: float = error - game.mother._yaw_rate * 0.2
+	_set_action("intent_left", correction > 0.07)
+	_set_action("intent_right", correction < -0.07)
+	_set_action("intent_forward", absf(error) < 0.6)
+
+
+func _complete_return() -> void:
+	_check(game.debug_text().contains("AUTONOMOUS_RETURN"), "return reason visible")
+	Input.action_press("intent_right")
+	Input.action_press("intent_forward")
+	Input.action_press("intent_attack")
+	await _wait_state(game.State.GUARD, 1000)
+	_release()
+	_check(game.mother.distance_to_offspring(game.offspring) <= game.return_home_radius, "RETURN ignores pursuit inputs and reaches reasonable radius")
+	_check(game.mother.position != game.mother.home, "RETURN does not snap to spawn")
+
+
+func _set_action(action: String, pressed: bool) -> void:
+	if pressed:
+		Input.action_press(action)
+	else:
+		Input.action_release(action)
+
+
+func _release() -> void:
+	for action in ACTIONS:
+		Input.action_release(action)
 
 
 func _step(frames: int) -> void:
 	for frame in range(frames):
 		await physics_frame
 		await process_frame
-		if game.state not in visited:
-			visited.append(game.state)
 
 
 func _wait_state(expected: int, limit: int) -> void:
@@ -107,20 +229,7 @@ func _wait_state(expected: int, limit: int) -> void:
 		if game.state == expected:
 			return
 		await _step(1)
-	_check(false, "timed out waiting for state %d (actual %d)" % [expected, game.state])
-
-
-func _reset_with_r() -> void:
-	var event := InputEventKey.new()
-	event.keycode = KEY_R
-	event.physical_keycode = KEY_R
-	event.pressed = true
-	Input.parse_input_event(event)
-	await _step(1)
-	event = event.duplicate()
-	event.pressed = false
-	Input.parse_input_event(event)
-	await _step(1)
+	_check(false, "timeout: expected %d, actual %d; %s" % [expected, game.state, game.debug_text()])
 
 
 func _check(ok: bool, message: String) -> void:

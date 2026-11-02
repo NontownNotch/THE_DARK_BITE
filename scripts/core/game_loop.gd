@@ -7,7 +7,10 @@ enum State { GUARD, ALERT, APPROACH, DISENGAGE, RETURN }
 @export var warning_radius: float = 7.0
 @export var attack_radius: float = 2.4
 @export var attack_cooldown: float = 0.8
-@export var return_distance: float = 4.0
+@export var return_distance: float = 8.0
+@export var return_home_radius: float = 3.2
+@export var pursuit_seconds: float = 1.2
+@export_range(0.0, 1.0) var pursuit_alignment: float = 0.75
 @export_range(0.0, 1.0) var safe_threat: float = 0.15
 
 @onready var gateway = $InputGateway
@@ -22,6 +25,7 @@ var attack_message: String = "Space: attack when in range"
 var _guard_elapsed: float = 0.0
 var _cooldown: float = 0.0
 var _pulse_time: float = 0.0
+var _pursuit_elapsed: float = 0.0
 
 
 func _ready() -> void:
@@ -37,6 +41,7 @@ func reset_loop() -> void:
 	_guard_elapsed = 0.0
 	_cooldown = 0.0
 	_pulse_time = 0.0
+	_pursuit_elapsed = 0.0
 	warning.visible = false
 	attack_message = "Space: attack when in range"
 
@@ -55,21 +60,39 @@ func _physics_process(delta: float) -> void:
 			state = State.ALERT
 	if state == State.ALERT and not is_zero_approx(float(intent.forward)):
 		state = State.APPROACH
-	var arrived: bool = mother.advance(intent, enemy.position, delta)
+	var previous_position: Vector3 = mother.position
+	var arrived: bool = mother.advance(intent, delta)
 	if state == State.RETURN:
 		if arrived:
 			_finish_cycle()
 	elif state == State.DISENGAGE:
-		if enemy.threat_level <= safe_threat:
-			if mother.distance_to_offspring(offspring) > return_distance:
-				state = State.RETURN
-				mother.begin_return()
-			else:
-				_finish_cycle()
+		_update_pursuit(intent, previous_position, delta)
 	elif intent.attack_pressed:
 		_try_attack()
 	warning.visible = state == State.ALERT or state == State.APPROACH
 	warning.modulate.a = 0.7 + 0.3 * sin(_pulse_time * 8.0)
+
+
+func _update_pursuit(intent: Dictionary, previous_position: Vector3, delta: float) -> void:
+	var motion: Vector3 = mother.position - previous_position
+	var to_enemy: Vector3 = enemy.position - mother.position
+	var from_nest: Vector3 = mother.position - offspring
+	to_enemy.y = 0.0
+	from_nest.y = 0.0
+	var safe: bool = enemy.threat_level <= safe_threat
+	var pursuing: bool = (safe and enemy.behavior == enemy.Behavior.FLEE
+		and mother.distance_to_offspring(offspring) > return_distance
+		and intent.forward > 0.0 and motion.length_squared() > 0.000001
+		and motion.normalized().dot(to_enemy.normalized()) >= pursuit_alignment
+		and motion.dot(from_nest.normalized()) > 0.0)
+	_pursuit_elapsed = _pursuit_elapsed + delta if pursuing else 0.0
+	if pursuing and _pursuit_elapsed >= pursuit_seconds:
+		state = State.RETURN
+		mother.begin_return(offspring, return_home_radius)
+	elif safe and mother.distance_to_offspring(offspring) <= return_home_radius:
+		_finish_cycle()
+	elif safe:
+		attack_message = "Threat faded; free steering. Sustained distant pursuit triggers return"
 
 
 func _try_attack() -> void:
@@ -80,26 +103,29 @@ func _try_attack() -> void:
 	if enemy.behavior != enemy.Behavior.APPROACH:
 		attack_message = "No active threat"
 	elif mother.position.distance_to(enemy.position) > attack_radius:
-		attack_message = "Out of range: hold W to approach"
+		attack_message = "Out of range: steer with A/D and approach with W"
 	else:
 		enemy.receive_attack(mother.position)
 		state = State.DISENGAGE
-		attack_message = "Threat fleeing; mother will return when safe"
+		_pursuit_elapsed = 0.0
+		attack_message = "Threat fleeing; returning is optional unless pursuit becomes excessive"
 
 
 func _finish_cycle() -> void:
 	completed_cycles += 1
 	state = State.GUARD
 	_guard_elapsed = 0.0
+	_pursuit_elapsed = 0.0
 	enemy.reset_actor()
 	attack_message = "Safe again; next threat after guard interval"
 
 
 func debug_text() -> String:
 	var status := "AUTONOMOUS_RETURN: protecting offspring" if state == State.RETURN else attack_message
-	return ("state: %s | cycles: %d\nroute: %s (neutral keeps route)\n"
+	return ("state: %s | cycles: %d\nmotion: %s | heading: %.0f deg | pursuit: %.1f/%.1fs\n"
 		+ "enemy: %s | threat: %.2f\nattack distance: %.1f / %.1f | nest distance: %.1f\n%s") % [
-		State.keys()[state], completed_cycles, "LEFT" if mother.route_side < 0 else "RIGHT",
+		State.keys()[state], completed_cycles, mother.Motion.keys()[mother.motion_state],
+		rad_to_deg(mother.rotation.y), _pursuit_elapsed, pursuit_seconds,
 		enemy.Behavior.keys()[enemy.behavior], enemy.threat_level,
 		mother.position.distance_to(enemy.position), attack_radius,
 		mother.distance_to_offspring(offspring), status,
