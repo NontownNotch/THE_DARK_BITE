@@ -1,4 +1,6 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/debug_overlay.gd" id="1_debug_overlay"]
 
 [sub_resource type="BoxMesh" id="Mesh_ground"]
 size = Vector3(28, 0.2, 28)
@@ -59,3 +61,6 @@ current = true
 [node name="Sun" type="DirectionalLight3D" parent="."]
 rotation = Vector3(-0.8, -0.45, 0)
 light_energy = 1.6
+
+[node name="DebugOverlay" type="CanvasLayer" parent="."]
+script = ExtResource("1_debug_overlay")

@@ -1,13 +1,11 @@
-# AI_HANDOFF（每次 AI 任务完成后覆盖为 12 行以内）
-
-- 当前阶段：尚未开始 / 初始项目骨架
-- 最近完成：基础静态场景与开发规范包（未执行 Godot 运行验证）
-- 当前可运行入口：`project.godot` → `scenes/main.tscn`（F5 待用户验证）
-- 最新稳定 Git 提交：待填
-- 已知失败：尚未实测硬件/媒体识别
-- 已验证硬件：无
-- 未完成 P0：键盘核心循环、自主返回、导出
-- 未完成 P1：MediaPipe、DualSense、基础 rumble
-- 未完成 P2：自适应扳机、HD Haptics
-- 下一条 Agent 提示词：`prompts/01_baseline.md`
-- 下轮应读取：本文件 + 下一条提示词 + 该提示词列出的文件
+# AI_HANDOFF
+- 已完成 Task 01：静态灰盒接入可用 F1 隐藏/显示的初始状态面板；保留相机、材质、位置。
+- 面板：mode/state/pose/controller/feedback；GUARD 仅占位，硬件未初始化，无设备依赖。
+- 关键文件：`scenes/main.tscn`、`scripts/ui/debug_overlay.gd`、对应 `.gd.uid`。
+- 导入：`& 'C:\Godot\Godot_v4.7.2-stable_win64_console.exe' --headless --path . --editor --import`；退出码 0，无报错。
+- 冒烟：`& 'C:\Godot\Godot_v4.7.2-stable_win64_console.exe' --headless --path . --quit-after 8`；退出码 0，无报错。
+- 首次沙箱导入虽退出码 0，但报证书/设置权限错误；获准沙箱外复跑后通过。
+- 人工验收 UNVERIFIED：打开 `project.godot`，断开摄像头/手柄，F5；查看五项状态，F1 连按两次隐藏/恢复，确认画面及调试器无报错。
+- 硬件功能全部 UNVERIFIED；尚未实现核心循环、Pose、DualSense 或反馈输出。
+- 下一任务：待用户指定 Task 02；只读本文件及该任务要求文件。
+- Git：未 commit/push；未纳入生成缓存。
