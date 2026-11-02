@@ -1,5 +1,5 @@
 extends Node
-## Standalone UDP v1 observation only; no game state or hardware dependencies.
+## UDP v1 + owned Python bridge lifecycle; raw images stay in Python.
 
 signal pose_changed(side: int, tracking_lost: bool, quality: float)
 
@@ -7,12 +7,18 @@ signal pose_changed(side: int, tracking_lost: bool, quality: float)
 # 20ms scheduling margin for the 350ms acceptance deadline at >=50 FPS.
 @export_range(0.05, 0.35, 0.01) var timeout_seconds: float = 0.33
 @export_range(0.0, 1.0, 0.01) var minimum_quality: float = 0.6
+@export_file var python_executable: String = ""
+@export var bridge_arguments: PackedStringArray = []
 
 var side: int = 0
 var tracking_lost: bool = true
 var quality: float = 0.0
 var seq: int = -1
 var bind_error: Error = OK
+var bridge_pid: int = -1
+var bridge_status := "OFF (F2 starts camera bridge)"
+var _bridge_pipes: Dictionary = {}
+var _bridge_output := ""
 var _udp := PacketPeerUDP.new()
 var _last_packet_ms: int = -1
 var _last_valid_ms: int = -1
@@ -26,6 +32,7 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
+	_poll_bridge()
 	# Bound per-frame work, including malformed local datagrams.
 	for _index in range(mini(_udp.get_available_packet_count(), 64)):
 		var bytes := _udp.get_packet()
@@ -35,6 +42,63 @@ func _process(_delta: float) -> void:
 		if json.parse(bytes.get_string_from_utf8()) == OK:
 			_accept(json.data, Time.get_ticks_msec())
 	_check_timeout(Time.get_ticks_msec())
+
+
+func start_bridge() -> void:
+	if bridge_pid > 0 and OS.is_process_running(bridge_pid):
+		return
+	if bind_error != OK:
+		bridge_status = "FAILED: UDP 5055 unavailable; A/D fallback"
+		return
+	if _last_packet_ms >= 0 and Time.get_ticks_msec() - _last_packet_ms < timeout_seconds * 1000:
+		bridge_status = "EXTERNAL bridge reused (not owned)"
+		return
+	var executable := python_executable
+	if executable.is_empty():
+		executable = "res://.venv/Scripts/python.exe" if OS.get_name() == "Windows" else "res://.venv/bin/python"
+	executable = ProjectSettings.globalize_path(executable)
+	var script := ProjectSettings.globalize_path("res://bridge/pose_bridge.py")
+	if not FileAccess.file_exists(executable) or not FileAccess.file_exists(script):
+		bridge_status = "FAILED: missing Python/bridge; set PoseReceiver.python_executable"
+		return
+	var arguments := PackedStringArray(["-u", script])
+	arguments.append_array(bridge_arguments)
+	_bridge_output = ""
+	_bridge_pipes = OS.execute_with_pipe(executable, arguments, false)
+	bridge_pid = int(_bridge_pipes.get("pid", -1))
+	bridge_status = "STARTING camera bridge (PID %d)" % bridge_pid if bridge_pid > 0 else "FAILED: could not start Python; A/D fallback"
+
+
+func _poll_bridge() -> void:
+	if bridge_pid <= 0:
+		return
+	# Non-blocking, bounded reads prevent a stalled child freezing Godot.
+	for stream in ["stdio", "stderr"]:
+		var pipe: FileAccess = _bridge_pipes.get(stream)
+		if pipe != null:
+			var output := pipe.get_buffer(4096).get_string_from_utf8()
+			_bridge_output = (_bridge_output + output).right(4096)
+	if not OS.is_process_running(bridge_pid):
+		bridge_status = "FAILED/EXITED: " + _bridge_output.strip_edges().get_slice("\n", _bridge_output.strip_edges().count("\n")).left(140)
+		bridge_pid = -1
+		_bridge_pipes.clear()
+	elif _last_packet_ms >= 0:
+		bridge_status = "RUNNING camera bridge (PID %d)" % bridge_pid
+
+
+func stop_bridge() -> void:
+	# Never terminate an external sender or search/kill other Python processes.
+	if bridge_pid > 0 and OS.is_process_running(bridge_pid):
+		OS.kill(bridge_pid)
+	bridge_pid = -1
+	_bridge_pipes.clear()
+	bridge_status = "OFF (owned bridge stopped)"
+	for _index in range(mini(_udp.get_available_packet_count(), 64)):
+		_udp.get_packet()
+	_last_packet_ms = -1
+	_last_valid_ms = -1
+	seq = -1
+	_publish(0, true, 0.0)
 
 
 func _accept(data: Variant, now: int) -> void:
@@ -80,4 +144,5 @@ func _publish(next_side: int, lost: bool, next_quality: float) -> void:
 
 
 func _exit_tree() -> void:
+	stop_bridge()
 	_udp.close()

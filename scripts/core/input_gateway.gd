@@ -46,10 +46,7 @@ func set_live(enabled: bool) -> void:
 	mode = "keyboard_demo"
 	if enabled:
 		var ids := Input.get_connected_joypads()
-		if ids.is_empty():
-			note = "Controller disconnected; keyboard fallback. Reconnect then F2."
-			return
-		var device: int = ids[0]
+		var device: int = ids[0] if not ids.is_empty() else -1
 		for id in ids:
 			if "dualsense" in Input.get_joy_name(id).to_lower():
 				device = id
@@ -57,8 +54,12 @@ func set_live(enabled: bool) -> void:
 		controller.select(device)
 		controller.calibrate()
 		mode = "live_hardware"
-		note = "Hold controller neutral; calibration. Pose mirror: bridge M."
+		pose.start_bridge()
+		note = "Hold body/controller neutral; camera starts automatically."
+		if device < 0:
+			note += " No controller: W/S + Space fallback."
 	else:
+		pose.stop_bridge()
 		note = "Keyboard demo"
 
 
@@ -73,7 +74,7 @@ func read_intent() -> Dictionary:
 		return {"side": 0, "forward": 0.0, "attack_pressed": false, "source": "unfocused"}
 	if mode == "live_hardware":
 		_sample = controller.sample(get_physics_process_delta_time())
-		if not _sample.connected:
+		if not _sample.connected and controller.device >= 0:
 			set_live(false)
 			note = "Controller disconnected; keyboard fallback. Reconnect then F2."
 		else:
@@ -87,8 +88,12 @@ func read_intent() -> Dictionary:
 func _live_intent(keyboard: Dictionary, sample: Dictionary, lost: bool, side: int) -> Dictionary:
 	var intent := keyboard.duplicate()
 	# Independent channels: missing Pose must not suppress fresh controller input.
-	var forward_ready: bool = not sample.calibrating and sample.valid
-	var hardware_attack := _trigger(sample.left, sample.right, Time.get_ticks_msec())
+	var forward_ready: bool = sample.connected and not sample.calibrating and sample.valid
+	var hardware_attack := false
+	if sample.connected:
+		hardware_attack = _trigger(sample.left, sample.right, Time.get_ticks_msec())
+	else:
+		_armed = false
 	if keyboard.side == 0 and not lost:
 		intent.side = side
 	if is_zero_approx(float(keyboard.forward)) and forward_ready:
@@ -136,10 +141,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 func debug_text() -> String:
 	return ("F2: mode | R: reset + neutral | mode: %s | source: %s\n"
-		+ "Pose: %s side=%d quality=%.2f | controller: %s\n%s\n"
+		+ "Pose: %s side=%d quality=%.2f | controller: %s\n%s\nbridge: %s\n"
 		+ "adaptive_trigger / HD Haptics: UNVERIFIED | feedback: OFF") % [
 		mode, source, "LOST" if pose.tracking_lost else "OK", pose.side, pose.quality,
-		controller.status, note]
+		controller.status, note, pose.bridge_status]
 
 
 func _notification(what: int) -> void:

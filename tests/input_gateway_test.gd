@@ -29,6 +29,11 @@ func _run() -> void:
 	gateway.controller.free()
 	gateway.controller = FakeController.new()
 	root.add_child(gateway)
+	if "--bridge-process" in OS.get_cmdline_user_args() or "--camera-smoke" in OS.get_cmdline_user_args():
+		await _bridge_process()
+		return
+	# The default regression must never open a real camera.
+	gateway.pose.bridge_arguments = PackedStringArray(["--simulate"])
 	gateway.reset_requested.connect(func(): resets += 1)
 	_check(gateway.read_intent().source == "keyboard_demo", "keyboard default")
 	Input.action_press("intent_forward")
@@ -39,7 +44,9 @@ func _run() -> void:
 	Input.action_release("intent_left")
 	_key(KEY_F2)
 	if Input.get_connected_joypads().is_empty():
-		_check(gateway.mode == "keyboard_demo", "F2 no device safely remains keyboard")
+		_check(gateway.mode == "live_hardware", "F2 without controller still enables camera + keyboard fallback")
+	_check(gateway.pose.bridge_pid > 0, "F2 starts Python bridge")
+	gateway.controller.frame.calibrating = false # Complete synthetic neutral calibration.
 	gateway.mode = "live_hardware"
 	_key(KEY_F2, true)
 	_check(gateway.mode == "live_hardware", "key echo cannot toggle mode")
@@ -81,12 +88,72 @@ func _run() -> void:
 	gateway._connection_changed(42, true)
 	_check(gateway.mode == "keyboard_demo", "reconnect cannot auto resume")
 	gateway.mode = "live_hardware"
+	gateway.controller.device = 42
 	gateway.controller.frame.connected = false
 	_check(gateway.read_intent().forward == 0.0 and gateway.mode == "keyboard_demo", "poll disconnect also demotes")
 	gateway._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
 	_check(gateway.read_intent().source == "unfocused", "focus loss neutralizes input")
 	gateway._notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
 	print("INPUT_GATEWAY_TEST: %s (%d checks, %d failures)" % ["PASS" if failures == 0 else "FAIL", checks, failures])
+	quit(0 if failures == 0 else 1)
+
+
+func _bridge_process() -> void:
+	var camera := "--camera-smoke" in OS.get_cmdline_user_args()
+	gateway.pose.bridge_arguments = PackedStringArray(["--duration", "15"] if camera else ["--simulate"])
+	_key(KEY_F2)
+	var pid: int = gateway.pose.bridge_pid
+	_check(pid > 0, "F2 creates owned Python process")
+	gateway.pose.start_bridge()
+	_check(gateway.pose.bridge_pid == pid, "repeated start cannot duplicate child")
+	var deadline := Time.get_ticks_msec() + 12000
+	while gateway.pose.seq < 2 and Time.get_ticks_msec() < deadline and gateway.pose.bridge_pid > 0:
+		await create_timer(0.02).timeout
+	_check(gateway.pose.seq >= 2, "F2 child sends real localhost UDP packets")
+	print("BRIDGE_SMOKE camera=%s seq=%d lost=%s status=%s" % [camera, gateway.pose.seq, gateway.pose.tracking_lost, gateway.pose.bridge_status])
+	_key(KEY_F2)
+	_check(gateway.pose.bridge_pid == -1 and (pid <= 0 or not OS.is_process_running(pid)), "F2 stops owned child")
+	_check(gateway.pose.tracking_lost and gateway.pose.side == 0, "stopping clears old Pose")
+	_key(KEY_F2)
+	pid = gateway.pose.bridge_pid
+	_check(pid > 0, "F2 can restart after stop")
+	gateway._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	_check(pid <= 0 or not OS.is_process_running(pid), "focus loss stops owned child")
+	gateway._notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
+	# A missing interpreter reports failure without disabling usable controller input.
+	gateway.pose.python_executable = "res://missing-python-for-test.exe"
+	_key(KEY_F2)
+	_check(gateway.pose.bridge_pid == -1 and "FAILED" in gateway.pose.bridge_status, "missing Python has visible failure")
+	gateway.controller.frame.calibrating = false
+	_check(gateway.read_intent().forward == 0.75, "bridge launch failure preserves controller input")
+	_key(KEY_F2)
+	gateway.pose.python_executable = ""
+	gateway.pose.bridge_arguments = PackedStringArray(["--model", "missing-model-for-test.task"])
+	_key(KEY_F2)
+	deadline = Time.get_ticks_msec() + 5000
+	while gateway.pose.bridge_pid > 0 and Time.get_ticks_msec() < deadline:
+		await create_timer(0.02).timeout
+	_check(gateway.pose.bridge_pid == -1 and "Missing model" in gateway.pose.bridge_status, "child startup failure reaches status panel")
+	_key(KEY_F2)
+	var sender := PacketPeerUDP.new()
+	sender.set_dest_address("127.0.0.1", 5055)
+	sender.put_packet(JSON.stringify({"v": 1, "seq": 0, "side": -1, "quality": 0.9, "valid": true}).to_utf8_buffer())
+	await create_timer(0.05).timeout
+	_key(KEY_F2)
+	_check(gateway.pose.bridge_pid == -1 and "EXTERNAL" in gateway.pose.bridge_status, "fresh external bridge reused")
+	_key(KEY_F2)
+	sender.put_packet(JSON.stringify({"v": 1, "seq": 1, "side": 1, "quality": 0.9, "valid": true}).to_utf8_buffer())
+	await create_timer(0.05).timeout
+	_check(gateway.pose.side == 1, "stopping does not terminate external sender")
+	sender.close()
+	# Exit cleanup uses the same receiver hook as closing the game.
+	gateway.pose._last_packet_ms = -1
+	gateway.pose.bridge_arguments = PackedStringArray(["--simulate"])
+	_key(KEY_F2)
+	pid = gateway.pose.bridge_pid
+	gateway.free()
+	_check(pid > 0 and not OS.is_process_running(pid), "scene exit stops owned child")
+	print("BRIDGE_PROCESS_TEST: %s (%d checks, %d failures)" % ["PASS" if failures == 0 else "FAIL", checks, failures])
 	quit(0 if failures == 0 else 1)
 
 
