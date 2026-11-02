@@ -1,11 +1,12 @@
 # AI_HANDOFF
-- 已完成 Task 01：静态灰盒接入可用 F1 隐藏/显示的初始状态面板；保留相机、材质、位置。
-- 面板：mode/state/pose/controller/feedback；GUARD 仅占位，硬件未初始化，无设备依赖。
-- 关键文件：`scenes/main.tscn`、`scripts/ui/debug_overlay.gd`、对应 `.gd.uid`。
-- 导入：`& 'C:\Godot\Godot_v4.7.2-stable_win64_console.exe' --headless --path . --editor --import`；退出码 0，无报错。
-- 冒烟：`& 'C:\Godot\Godot_v4.7.2-stable_win64_console.exe' --headless --path . --quit-after 8`；退出码 0，无报错。
-- 首次沙箱导入虽退出码 0，但报证书/设置权限错误；获准沙箱外复跑后通过。
-- 人工验收 UNVERIFIED：打开 `project.godot`，断开摄像头/手柄，F5；查看五项状态，F1 连按两次隐藏/恢复，确认画面及调试器无报错。
-- 硬件功能全部 UNVERIFIED；尚未实现核心循环、Pose、DualSense 或反馈输出。
-- 下一任务：待用户指定 Task 02；只读本文件及该任务要求文件。
-- Git：未 commit/push；未纳入生成缓存。
+- 已完成 Task 02 原生独立 Demo；主场景/项目配置未改，Task 01 面板保留；未接入核心循环或 Pose。
+- 关键文件：`experiments/dualsense_test.tscn`、`dualsense_test.gd`、`.gd.uid`；记录/清单/候选依赖见 `docs/HARDWARE_MATRIX.md`。
+- 实机用户确认 PASS（2026-11-03）：识别、L2/R2、倾斜/传感器、校准、标准 rumble、Esc 停止；不外推其他固件/线材/设备。
+- UNVERIFIED：触摸板、逐轴方向/端点、长期漂移、自动到期/失焦/拔线清理、自适应扳机、HD Haptics；主场景人工 F1 验收待补。
+- Demo 内反馈经 FeedbackManager→DualSenseAdapter；重力中立相对角仅供诊断；1/2=弱/强，C=静止校准，Esc=停，Y/N=本次体感日志。
+- 运行：Godot 打开独立场景按 F6；F5 仍为主场景；PowerShell 完整命令见矩阵“命令与软件检查”。
+- 导入：`& 'C:\Godot\Godot_v4.7.2-stable_win64_console.exe' --headless --path . --editor --import`；最终退出码 0，无报错。
+- 冒烟：同一 exe `--headless --path . res://experiments/dualsense_test.tscn --quit-after 12` / `--headless --path . --quit-after 8`；均退出码 0。
+- 初次沙箱证书/设置权限错误已获准沙箱外复跑；已修图形路径 VID/PID 类型格式错误；headless 不枚举手柄，图形检测到 ID 0。
+- 用户 Esc 停止界面自动化；已停止窗口操作；最终提示/到期停止封装调整的图形复验 UNVERIFIED，headless 已通过。
+- 下一任务由用户指定；第三方候选仅调研未安装，获准后才做独立高级反馈实验（45–60 分钟）；未 commit/push，未纳入缓存。
