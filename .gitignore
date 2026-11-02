@@ -1,0 +1,10 @@
+.godot/
+.venv/
+__pycache__/
+*.pyc
+.env
+*.translation
+builds/
+bridge/models/
+logs/
+*.tmp

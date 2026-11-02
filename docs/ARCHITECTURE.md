@@ -1,0 +1,48 @@
+# ARCHITECTURE — MVP 与长期扩展接口
+
+## 目录建议（按任务逐步生成，不要预先创建空脚本）
+
+```text
+scenes/main.tscn                 场景合成、相机、环境；人类可改视觉
+scenes/mother.tscn               母体独立场景
+scenes/offspring.tscn            幼体组
+scenes/enemy.tscn                敌方独立场景
+scripts/core/game_loop.gd        守护→威胁→脱离→返回状态
+scripts/core/input_gateway.gd    键盘 / Pose / 手柄统一意向
+scripts/behavior/mother.gd       自主移动、路线选择与回归
+scripts/behavior/enemy.gd        接近、逃离；只实现一个实例
+scripts/input/pose_receiver.gd   UDP 数据+超时检查
+scripts/input/dualsense_adapter.gd 读取/输出硬件，支持无设备降级
+scripts/feedback/feedback_manager.gd 震动/扳机/声音事件调度
+scripts/ui/debug_overlay.gd      显示状态、来源、阈值与故障
+bridge/pose_bridge.py            摄像头+MediaPipe，向本机发简短数据包
+config/interaction.json          调试参数/阶段阈值（如确需）
+```
+
+## 依赖方向（只能单向）
+
+`键盘 / pose_receiver / dualsense_adapter → input_gateway → game_loop/mother`；
+`game_loop + enemy + mother → feedback_manager → dualsense_adapter`；
+`debug_overlay` 只观察，不修改核心状态。
+
+**严禁** `mother.gd` 直接调用 MediaPipe/HID/Windows 系统 API。核心 loop 在不连接任何硬件时也必须能够运行。
+
+## 定义边界
+- `InputGateway` 每物理帧生成 `intent`: `{side: -1|0|1, forward: -1.0..1.0, attack_pressed: bool, source: str}`。`side=0` 是**没有新意向**，不能强制母体方向归零。
+- `GameLoop` 状态：`GUARD`, `ALERT`, `APPROACH`, `DISENGAGE`, `RETURN`, 可加 `ATTACK_RECOVERY` 短暂子状态。状态变更只在一个控制器里判断。
+- `Mother` 接受意向，保留已确认方向，并根据局部路线/障碍和照料状态自行行动。`RETURN` 优先于方向意向，实际转向应渐变。
+- `Enemy` 有 `patrol/approach/flee` 行为及距离、威胁等级；可替换成更复杂 AI，不更改 InputGateway。
+- `FeedbackManager` 只接受语义事件（`offspring_warning`, `water_ripple`, `attack_weak`, `attack_strong`, `threat_fade`, `return_home`），不感知 HID 命令细节。
+- `DualSenseAdapter` 导出功能状态：`buttons_ok`, `motion_ok`, `rumble_ok`, `adaptive_trigger_ok`, `hd_haptics_ok`。这些值只由**实际功能测试**确认，不能仅凭设备连接判真。
+
+## Pose UDP v1 合约
+- Python 每 50–100ms 向本地 `127.0.0.1:5055` 发送单行 UTF-8 JSON。**不能广播、不能发送摄像头原始画面**。
+- 示例：`{"v":1,"seq":17,"side":-1,"quality":0.90,"valid":true}`。
+- 侧向：左=-1、中立=0、右=+1（实际镜像以现场校准为准）。
+- Godot 若 350ms 未收到有效新包，标记 `tracking_lost`；不再接受新的方向意向；保留最后已确认路线，允许键盘接管。忽略乱序/无效消息。协议改动同时修改 `docs/CONTROL_SPEC.md`。
+
+## 测试与编辑策略
+- Windows 是唯一 3 天交付平台。macOS 后续只需替换 DualSenseAdapter/测试硬件；行为核心不变。
+- MVP 中局部绕障可使用 **两个固定航点路线**，不要求 NavMesh；后续再升级导航，不改变母体接受意向的方式。
+- 参数暴露到 Godot Inspector（`@export`），让非程序员能调整速度、半径、阈值、声音、颜色。
+- 推荐 `signal` 触发语义事件；不引入全局事件总线、ECS、DI 框架或数据库。
