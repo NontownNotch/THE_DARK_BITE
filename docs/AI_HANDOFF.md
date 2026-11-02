@@ -1,12 +1,12 @@
 ﻿# AI_HANDOFF
-- Task 04 真实摄像头验收已完成：左右/中立、遮挡恢复、重校准、镜像反转；用户确认状态文字/方向正确并按 Q 退出。未改主场景、母体、状态机、InputGateway；无 commit/push。
-- 运行环境：Python 3.11.5、MediaPipe 1.2.0、OpenCV 5.0.0；使用用户已安装的 .venv/模型，本轮未安装升级。已导出 bridge/requirements.lock.txt。
-- 模型：5,777,746 bytes；SHA256=59929E1D1EE95287735DDD833B19CF4AC46D29BC7AFDDBBF6753C459690D574A；官方来源/运行命令及本轮完整记录见 bridge/README.md。
-- 实测：左-1→中0→右+1→中0，两端一致；遮挡 invalid 同包 lost，移开恢复；正常质量约0.92–0.99，稳定段14.84Hz；真实进程退出后两次331ms lost。
-- 语义：M只反转发送方向，预览固定镜像；C/R重新累计中立。原桥接终端无预览；本次本机预览/数值日志在忽略的 logs/，不保存上传图像。
-- 核心：bridge/pose_bridge.py；scripts/input/pose_receiver.gd；tests/pose_bridge_test.py；tests/pose_receiver_test.gd；阈值/协议未改，默认330ms超时留余量，未接F2。
-- 摄像头命令：`.\.venv\Scripts\python.exe bridge/pose_bridge.py --duration 120`；按C/Q，退出0。最终临时预览：`.\.venv\Scripts\python.exe logs/pose_camera_preview.py --logged --duration 55`；退出0。
-- 本轮Python：`.\.venv\Scripts\python.exe -m py_compile bridge/pose_bridge.py tests/pose_bridge_test.py logs/pose_camera_preview.py`；`.\.venv\Scripts\python.exe tests/pose_bridge_test.py`；均退出0，4项PASS；pip freeze退出0。
-- Godot：最终导入/12帧/真实监测均退出0，准确命令见README；此前UDP回归/模拟跨进程均退出0；logs/pose_camera_hotkeys.log记录331ms，摄像头/接收器均已关闭。
-- UNVERIFIED：物理遮挡起点到失效的精确延迟、真实摄像头拔插、编辑器Inspector操作；DualSense触觉/扳机未验证状态不变。首轮预览宿主重定向退出1，最终直接记录子进程退出0。
-- 下一编号由用户指定，勿提前整合F2/硬件；原渐进转向/朝向进退/条件RETURN保留。编辑器如需核验，用未保存Node挂接收脚本查看导出参数；Task02实测见docs/HARDWARE_MATRIX.md。
+- Task05：F2切换；Pose左右、重力相对中立俯仰进退、双扳机单次攻击；R重置+校准。失效清零硬件移动，键盘可接管；断线/失焦切回键盘，重连须F2；恢复须先松双扳机。未改场景/母体/状态机/依赖，无commit/push。
+- 修改文件（5项）：scripts/core/input_gateway.gd、scripts/input/dualsense_adapter.gd、scripts/ui/debug_overlay.gd、tests/input_gateway_test.gd、docs/AI_HANDOFF.md；引擎另生成相邻.uid。
+- 自动PASS：输入39项、原键盘两次完整循环、UDP（超时338ms）、导入、主场景12帧。沿用Task02实测API，不积分陀螺；8°死区/静止2秒校准/平滑；无传感器明确降级左摇杆Y，不算俯仰。
+- PowerShell前缀：`$g='C:\Godot\Godot_v4.7.2-stable_win64_console.exe'`；`& $g --headless --path . --editor --import`；`& $g --headless --path . --quit-after 12`；各退出0（最终获准沙箱外）。
+- 回归命令：`& $g --headless --path . --script tests/input_gateway_test.gd`；`& $g --headless --path . --script tests/core_loop_test.gd`；`& $g --headless --path . --script tests/pose_receiver_test.gd`；各退出0，须串行。首次UDP抢5055退出1，串行重跑通过；首次沙箱导入退出0但权限报错，获准重跑无报错。Python未改。
+- 运行：`.\.venv\Scripts\python.exe bridge/pose_bridge.py`，Godot F5；F1面板；F2后手柄保持中立静止2秒。Task04摄像头已实测；桥接C校准、M反转发送、Q退出；历史见bridge/README.md，Task02见docs/HARDWARE_MATRIX.md。
+- 人测1：无硬件，用W/S、A/D、Space完成守护→攻击→追逐→自主返回，再测R/F1。
+- 人测2–3：②桥接运行后F2，校准期间不移动，R重新校准；③身体左/中/右/中持续切换，中立不纠正朝向、不乱跳。
+- 人测4–5：④前/后倾及回中立、静置30秒查漂移；正负若反，在Remote的InputGateway/DualSenseAdapter调pitch_sign再R；⑤范围内单扳机无攻击、联合一次、扣住不连击、两者释放≤0.35后再扣，检验0.8秒冷却。
+- 人测6：遮挡/停桥接超过350ms不得追加方向或继续前进，W/S接管；拔手柄不崩溃，重插保持键盘，F2重校准；无传感器时核对左摇杆降级标识。
+- UNVERIFIED：本轮硬件整合/六动作/Inspector/俯仰正负/长期漂移/传感器冻结与动态加速度；自适应扳机、HD Haptics未接入。较大后倾转身仍以键盘代测。下一步先人验Task05，下一编号待用户指定。

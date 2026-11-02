@@ -43,8 +43,8 @@ func _refresh() -> void:
 	if not get_parent().is_node_ready() or not get_parent().has_method("debug_text"):
 		return
 	_label.text = ("W/S: forward/back | A/D: gradual turn | Space: attack\n"
-		+ "R: reset | F1: panel | mode: keyboard_demo\n"
-		+ "Pose/hardware: NOT INTEGRATED | feedback: OFF\n"
+		+ "F1: panel | live: Pose left/right + pitch forward/back + L2/R2 attack\n"
+		+ get_parent().gateway.debug_text() + "\n"
 		+ get_parent().debug_text())
 
 

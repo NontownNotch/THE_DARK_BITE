@@ -1,0 +1,143 @@
+extends Node
+## Native API proven in Task 02. No HID library, feedback output or gyro integration.
+
+@export var calibration_seconds := 2.0
+@export var pitch_deadzone_degrees := 8.0
+@export var pitch_full_degrees := 30.0
+# Task 02 did not record axis signs: verify front tilt in game, invert here if needed.
+@export_enum("Forward positive:1", "Forward negative:-1") var pitch_sign: int = 1
+@export var pitch_smoothing_seconds := 0.12
+@export var maximum_still_gyro := 0.15
+@export var gravity_minimum := 7.0
+@export var gravity_maximum := 12.5
+@export var stick_deadzone := 0.18
+
+var device := -1
+var neutral_pitch := 0.0
+var neutral_valid := false
+var status := "No controller; keyboard available"
+var _calibration_start := -1
+var _neutral_sum := Vector3.ZERO
+var _neutral_count := 0
+var _filtered_pitch := 0.0
+
+
+func connected() -> bool:
+	return device in Input.get_connected_joypads()
+
+
+func motion_available() -> bool:
+	return connected() and Input.has_joy_motion_sensors(device)
+
+
+func select(id: int) -> void:
+	if motion_available():
+		if _calibration_start >= 0:
+			Input.stop_joy_motion_sensors_calibration(device)
+		Input.set_joy_motion_sensors_enabled(device, false)
+	device = id
+	neutral_valid = false
+	_calibration_start = -1
+	_filtered_pitch = 0.0
+	status = "No controller; keyboard available"
+	if motion_available():
+		Input.set_joy_motion_sensors_enabled(device, true)
+
+
+func calibrate() -> void:
+	neutral_valid = false
+	_filtered_pitch = 0.0
+	if not motion_available():
+		status = "Motion unavailable / UNVERIFIED; LEFT STICK Y fallback (not pitch)"
+		return
+	if _calibration_start >= 0:
+		Input.stop_joy_motion_sensors_calibration(device)
+	Input.start_joy_motion_sensors_calibration(device)
+	_calibration_start = Time.get_ticks_msec()
+	_neutral_sum = Vector3.ZERO
+	_neutral_count = 0
+	status = "Calibrating: hold neutral and still"
+
+
+func sample(delta: float) -> Dictionary:
+	var result := {"connected": connected(), "calibrating": false, "valid": false,
+		"forward": 0.0, "left": 0.0, "right": 0.0, "source": "invalid motion"}
+	if not result.connected:
+		neutral_valid = false
+		_filtered_pitch = 0.0
+		return result
+	result.left = clampf(Input.get_joy_axis(device, JOY_AXIS_TRIGGER_LEFT), 0.0, 1.0)
+	result.right = clampf(Input.get_joy_axis(device, JOY_AXIS_TRIGGER_RIGHT), 0.0, 1.0)
+	if not motion_available():
+		neutral_valid = false
+		result.source = "LEFT STICK Y fallback (not pitch; motion UNVERIFIED/unavailable)"
+		result.forward = _deadzone(-Input.get_joy_axis(device, JOY_AXIS_LEFT_Y), stick_deadzone, 1.0)
+		result.valid = true
+		status = result.source
+		return result
+	var gravity := Input.get_joy_gravity(device)
+	var gyro := Input.get_joy_gyroscope(device)
+	var acceleration := Input.get_joy_accelerometer(device)
+	var valid := (Input.is_joy_motion_sensors_enabled(device)
+		and Input.get_joy_motion_sensors_rate(device) > 0.0
+		and _gravity_valid(gravity) and _gravity_valid(acceleration) and gyro.is_finite())
+	if _calibration_start >= 0:
+		result.calibrating = true
+		_update_calibration(gravity, valid and gyro.length() <= maximum_still_gyro)
+		return result
+	if not valid:
+		neutral_valid = false
+		_filtered_pitch = 0.0
+		status = "Invalid motion: movement stopped; hold neutral then R"
+		return result
+	if not neutral_valid:
+		status = "Neutral required: hold still then R (also resets game)"
+		return result
+	result.source = "relative gravity pitch"
+	var degrees := rad_to_deg(wrapf(atan2(gravity.z, -gravity.y) - neutral_pitch, -PI, PI)) * pitch_sign
+	result.forward = _pitch_forward(degrees, delta)
+	result.valid = true
+	status = "%s: %.1f deg | forward %.2f | integration UNVERIFIED" % [result.source, degrees, result.forward]
+	return result
+
+
+func _gravity_valid(vector: Vector3) -> bool:
+	return vector.is_finite() and vector.length() >= gravity_minimum and vector.length() <= gravity_maximum
+
+
+func _update_calibration(gravity: Vector3, still: bool) -> void:
+	var now := Time.get_ticks_msec()
+	if not still:
+		_calibration_start = now
+		_neutral_sum = Vector3.ZERO
+		_neutral_count = 0
+		status = "Calibration waiting: hold neutral and still"
+		return
+	_neutral_sum += gravity
+	_neutral_count += 1
+	if now - _calibration_start < calibration_seconds * 1000.0:
+		return
+	Input.stop_joy_motion_sensors_calibration(device)
+	_calibration_start = -1
+	neutral_valid = Input.is_joy_motion_sensors_calibrated(device) and _neutral_count > 0
+	neutral_pitch = atan2(_neutral_sum.z, -_neutral_sum.y) if neutral_valid else 0.0
+	status = "Neutral captured; verify forward sign and drift" if neutral_valid else "Calibration failed; R to retry"
+
+
+func _pitch_forward(degrees: float, delta: float) -> float:
+	# Neutral/reversal cuts output immediately; smoothing cannot retain old acceleration.
+	if absf(degrees) <= pitch_deadzone_degrees:
+		_filtered_pitch = 0.0
+		return 0.0
+	if signf(degrees) != signf(_filtered_pitch):
+		_filtered_pitch = 0.0
+	_filtered_pitch = lerpf(_filtered_pitch, degrees, 1.0 - exp(-delta / maxf(0.001, pitch_smoothing_seconds)))
+	return _deadzone(_filtered_pitch, pitch_deadzone_degrees, pitch_full_degrees)
+
+
+func _deadzone(value: float, deadzone: float, full: float) -> float:
+	return signf(value) * clampf((absf(value) - deadzone) / maxf(0.001, full - deadzone), 0.0, 1.0)
+
+
+func _exit_tree() -> void:
+	select(-1)
