@@ -1,12 +1,12 @@
 ﻿# AI_HANDOFF
-- Task 04 已实现独立 Pose 桥接/验证；未改主场景、母体、状态机、InputGateway、依赖清单；未安装/下载、无 commit/push。原渐进转向/朝向进退/条件 RETURN 保留。
-- `bridge/pose_bridge.py`：Tasks VIDEO 双肩中点/画宽偏移，启动稳定校准，终端 C/R 重校准、M 镜像、Q 退出；死区/滞回/150ms 确认/指数平滑/失效清零；本机 JSON v1，目标 15Hz；--simulate 无摄像头。
-- `scripts/input/pose_receiver.gd`：严格字段/数值/序号检查，invalid/低质量立即 lost；静默默认 330ms 留逐帧余量，忽略重复乱序，静默后允许重启序列。未接游戏/F2；参数导出 Inspector。
-- 测试：`tests/pose_bridge_test.py` 4 项通过；`tests/pose_receiver_test.gd` 协议/实际 UDP/失效/超时 PASS；--external 跨 Python 进程三方向/无效/退出 PASS，退出失联 332ms，本机 UDP 回归 339ms。
-- Python：`py -3.11 -m py_compile bridge/pose_bridge.py tests/pose_bridge_test.py`；`py -3.11 tests/pose_bridge_test.py`；均退出 0。
-- 导入：`& 'C:\Godot\Godot_v4.7.2-stable_win64_console.exe' --headless --path . --editor --import`；退出 0；沙箱初跑有权限日志，获准沙箱外重跑无错误。
-- 冒烟：`& 'C:\Godot\Godot_v4.7.2-stable_win64_console.exe' --headless --path . --quit-after 12`；退出 0。
-- UDP：`& 'C:\Godot\Godot_v4.7.2-stable_win64_console.exe' --headless --path . --script res://tests/pose_receiver_test.gd`；退出 0。
-- 联调：上一命令追加 `-- --external`，同时运行 `py -3.11 bridge/pose_bridge.py --simulate --duration 7`；两进程退出 0。人工观察改用 `-- --listen`。完整命令、官方模型/许可、权限说明见 `bridge/README.md`。
-- UNVERIFIED：未安装 MediaPipe/OpenCV（pip show 退出 1），未下载模型/生成锁定文件；摄像头/遮挡识别延迟/镜像/热键/编辑器 Inspector 待人工验证；硬件触觉/扳机未验证状态不变。
-- 下一步：按 README 同意安装后实测校准→左右/中立→遮挡/退出，正常 ≥50 FPS 核验350ms；下一编号由用户指定，勿提前整合 F2/硬件。Task 02 实测见 `docs/HARDWARE_MATRIX.md`。
+- Task 04 真实摄像头验收已完成：左右/中立、遮挡恢复、重校准、镜像反转；用户确认状态文字/方向正确并按 Q 退出。未改主场景、母体、状态机、InputGateway；无 commit/push。
+- 运行环境：Python 3.11.5、MediaPipe 1.2.0、OpenCV 5.0.0；使用用户已安装的 .venv/模型，本轮未安装升级。已导出 bridge/requirements.lock.txt。
+- 模型：5,777,746 bytes；SHA256=59929E1D1EE95287735DDD833B19CF4AC46D29BC7AFDDBBF6753C459690D574A；官方来源/运行命令及本轮完整记录见 bridge/README.md。
+- 实测：左-1→中0→右+1→中0，两端一致；遮挡 invalid 同包 lost，移开恢复；正常质量约0.92–0.99，稳定段14.84Hz；真实进程退出后两次331ms lost。
+- 语义：M只反转发送方向，预览固定镜像；C/R重新累计中立。原桥接终端无预览；本次本机预览/数值日志在忽略的 logs/，不保存上传图像。
+- 核心：bridge/pose_bridge.py；scripts/input/pose_receiver.gd；tests/pose_bridge_test.py；tests/pose_receiver_test.gd；阈值/协议未改，默认330ms超时留余量，未接F2。
+- 摄像头命令：`.\.venv\Scripts\python.exe bridge/pose_bridge.py --duration 120`；按C/Q，退出0。最终临时预览：`.\.venv\Scripts\python.exe logs/pose_camera_preview.py --logged --duration 55`；退出0。
+- 本轮Python：`.\.venv\Scripts\python.exe -m py_compile bridge/pose_bridge.py tests/pose_bridge_test.py logs/pose_camera_preview.py`；`.\.venv\Scripts\python.exe tests/pose_bridge_test.py`；均退出0，4项PASS；pip freeze退出0。
+- Godot：最终导入/12帧/真实监测均退出0，准确命令见README；此前UDP回归/模拟跨进程均退出0；logs/pose_camera_hotkeys.log记录331ms，摄像头/接收器均已关闭。
+- UNVERIFIED：物理遮挡起点到失效的精确延迟、真实摄像头拔插、编辑器Inspector操作；DualSense触觉/扳机未验证状态不变。首轮预览宿主重定向退出1，最终直接记录子进程退出0。
+- 下一编号由用户指定，勿提前整合F2/硬件；原渐进转向/朝向进退/条件RETURN保留。编辑器如需核验，用未保存Node挂接收脚本查看导出参数；Task02实测见docs/HARDWARE_MATRIX.md。
