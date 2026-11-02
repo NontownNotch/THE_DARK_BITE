@@ -1,12 +1,11 @@
 ﻿# AI_HANDOFF
-- Task05：F2切换；Pose左右、重力相对中立俯仰进退、双扳机单次攻击；R重置+校准。失效清零硬件移动，键盘可接管；断线/失焦切回键盘，重连须F2；恢复须先松双扳机。未改场景/母体/状态机/依赖，无commit/push。
-- 修改文件（5项）：scripts/core/input_gateway.gd、scripts/input/dualsense_adapter.gd、scripts/ui/debug_overlay.gd、tests/input_gateway_test.gd、docs/AI_HANDOFF.md；引擎另生成相邻.uid。
-- 自动PASS：输入39项、原键盘两次完整循环、UDP（超时338ms）、导入、主场景12帧。沿用Task02实测API，不积分陀螺；8°死区/静止2秒校准/平滑；无传感器明确降级左摇杆Y，不算俯仰。
-- PowerShell前缀：`$g='C:\Godot\Godot_v4.7.2-stable_win64_console.exe'`；`& $g --headless --path . --editor --import`；`& $g --headless --path . --quit-after 12`；各退出0（最终获准沙箱外）。
-- 回归命令：`& $g --headless --path . --script tests/input_gateway_test.gd`；`& $g --headless --path . --script tests/core_loop_test.gd`；`& $g --headless --path . --script tests/pose_receiver_test.gd`；各退出0，须串行。首次UDP抢5055退出1，串行重跑通过；首次沙箱导入退出0但权限报错，获准重跑无报错。Python未改。
-- 运行：`.\.venv\Scripts\python.exe bridge/pose_bridge.py`，Godot F5；F1面板；F2后手柄保持中立静止2秒。Task04摄像头已实测；桥接C校准、M反转发送、Q退出；历史见bridge/README.md，Task02见docs/HARDWARE_MATRIX.md。
-- 人测1：无硬件，用W/S、A/D、Space完成守护→攻击→追逐→自主返回，再测R/F1。
-- 人测2–3：②桥接运行后F2，校准期间不移动，R重新校准；③身体左/中/右/中持续切换，中立不纠正朝向、不乱跳。
-- 人测4–5：④前/后倾及回中立、静置30秒查漂移；正负若反，在Remote的InputGateway/DualSenseAdapter调pitch_sign再R；⑤范围内单扳机无攻击、联合一次、扣住不连击、两者释放≤0.35后再扣，检验0.8秒冷却。
-- 人测6：遮挡/停桥接超过350ms不得追加方向或继续前进，W/S接管；拔手柄不崩溃，重插保持键盘，F2重校准；无传感器时核对左摇杆降级标识。
-- UNVERIFIED：本轮硬件整合/六动作/Inspector/俯仰正负/长期漂移/传感器冻结与动态加速度；自适应扳机、HD Haptics未接入。较大后倾转身仍以键盘代测。下一步先人验Task05，下一编号待用户指定。
+- Task05 Bug修复：输入层误把Pose有效当作手柄总开关；无摄像头时俯仰/攻击被屏蔽。现分通道：Pose仅控制左右；有效俯仰控制进退；扳机独立于Pose/俯仰校准。失效方向不沿用，断线仍切键盘。
+- 修改3文件：scripts/core/input_gateway.gd、tests/input_gateway_test.gd、docs/AI_HANDOFF.md。未改场景/母体/状态机/传感器算法/依赖；无commit/push；无需GitHub Desktop回退。
+- 两步复现（修前）：①不启动Python摄像头桥接，USB手柄连接，F5→F2静止校准；②前后倾、联合扣扳机，虽有俯仰读数却无游戏输入。模拟回归修前46项中7失败（退出1），修后46项全过（退出0）。
+- 两步回归（待人测）：①无摄像头F5→F2，静止中立2秒，前后倾/回中立，须进退/停止，A/D可转向；②接近正在逼近的威胁（距离≤2.4），先松双扳机≤0.35再同扣>0.65，敌人逃离；扣住不连击，两者松开后等0.8秒再测。
+- PowerShell：`$g='C:\Godot\Godot_v4.7.2-stable_win64_console.exe'`；`& $g --headless --path . --editor --import`；`& $g --headless --path . --quit-after 12`；各退出0，无报错（获准沙箱外运行）。
+- 准确回归命令：`& $g --headless --path . --script tests/input_gateway_test.gd`（46项）；`& $g --headless --path . --fixed-fps 60 --script tests/core_loop_test.gd`（完整循环）；`& $g --headless --path . --script tests/pose_receiver_test.gd`（超时338ms）；各退出0，串行避免抢5055。
+- `git -c safe.directory=C:/KAIXIN/the-dark-bite diff --check`退出0；Python未改，无语法检查项。模拟覆盖无Pose前进/后退/中立/攻击、通道独立、过期Pose、失效俯仰、扣住/冷却、断线及键盘接管。
+- 摄像头须另手动启动：`.\.venv\Scripts\python.exe bridge/pose_bridge.py`；Godot不读取原始图像。桥接C校准/M反转/Q退出；停桥接仅左右失效，持续有新读数的手柄仍能进退/攻击；左右可用A/D接管。
+- UNVERIFIED：本轮实机动作、俯仰正负/漂移、实体拔插、Inspector；若进退正负反，Remote树InputGateway/DualSenseAdapter的pitch_sign改为-1后R重校准。自适应扳机/HD Haptics未接入；无传感器左摇杆降级不算真实俯仰。
+- 下一步：用户按上述两步实测；若仍异常，记录mode/source、controller角度及forward、攻击距离/提示。历史硬件证据见docs/HARDWARE_MATRIX.md及bridge/README.md；勿提前推进下一编号。

@@ -86,18 +86,16 @@ func read_intent() -> Dictionary:
 
 func _live_intent(keyboard: Dictionary, sample: Dictionary, lost: bool, side: int) -> Dictionary:
 	var intent := keyboard.duplicate()
-	var ready: bool = not lost and not sample.calibrating and sample.valid
-	var hardware_attack := false
-	if ready:
-		hardware_attack = _trigger(sample.left, sample.right, Time.get_ticks_msec())
-		if keyboard.side == 0:
-			intent.side = side
-		if is_zero_approx(float(keyboard.forward)):
-			intent.forward = sample.forward
-		intent.source = "live_hardware / " + sample.source
-	else:
-		_armed = false
-		intent.source = "keyboard_fallback (Pose lost / calibration / invalid motion)"
+	# Independent channels: missing Pose must not suppress fresh controller input.
+	var forward_ready: bool = not sample.calibrating and sample.valid
+	var hardware_attack := _trigger(sample.left, sample.right, Time.get_ticks_msec())
+	if keyboard.side == 0 and not lost:
+		intent.side = side
+	if is_zero_approx(float(keyboard.forward)) and forward_ready:
+		intent.forward = sample.forward
+	intent.source = "live_hardware / side: %s / forward: %s / triggers" % [
+		"Pose lost (A/D)" if lost else "Pose",
+		sample.source if forward_ready else "calibrating/invalid (W/S)"]
 	intent.attack_pressed = keyboard.attack_pressed or hardware_attack
 	intent.attack_strength = "strong" if minf(sample.left, sample.right) > strong_threshold else "weak"
 	if keyboard.side != 0 or not is_zero_approx(float(keyboard.forward)) or keyboard.attack_pressed:

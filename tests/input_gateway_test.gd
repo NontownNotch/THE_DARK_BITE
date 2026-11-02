@@ -43,6 +43,7 @@ func _run() -> void:
 	gateway.mode = "live_hardware"
 	_key(KEY_F2, true)
 	_check(gateway.mode == "live_hardware", "key echo cannot toggle mode")
+	_no_camera()
 	for side in [-1, 0, 1, 0]:
 		_pose(side)
 		intent = gateway.read_intent()
@@ -50,7 +51,7 @@ func _run() -> void:
 	# Receiver not processing: consumption itself must expire an old packet.
 	gateway.pose._last_valid_ms = Time.get_ticks_msec() - 400
 	intent = gateway.read_intent()
-	_check(intent.side == 0 and intent.forward == 0.0 and not intent.attack_pressed, "stale Pose cannot steer or accelerate")
+	_check(intent.side == 0 and intent.forward == 0.75 and not intent.attack_pressed, "stale Pose clears only side, fresh controller remains usable")
 	Input.action_press("intent_back")
 	Input.action_press("intent_right")
 	intent = gateway.read_intent()
@@ -59,8 +60,9 @@ func _run() -> void:
 	Input.action_release("intent_right")
 	_pose(0)
 	gateway.controller.frame.valid = false
+	_pose(-1)
 	intent = gateway.read_intent()
-	_check(intent.forward == 0.0 and intent.side == 0, "invalid sensor stops hardware movement")
+	_check(intent.forward == 0.0 and intent.side == -1, "invalid motion stops forward without blocking fresh Pose")
 	gateway.controller.frame.valid = true
 	gateway.controller.frame.calibrating = true
 	_check(gateway.read_intent().forward == 0.0, "calibration blocks movement")
@@ -86,6 +88,26 @@ func _run() -> void:
 	gateway._notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
 	print("INPUT_GATEWAY_TEST: %s (%d checks, %d failures)" % ["PASS" if failures == 0 else "FAIL", checks, failures])
 	quit(0 if failures == 0 else 1)
+
+
+func _no_camera() -> void:
+	# No Pose packet ever received: use the real gateway read path with fresh controller samples.
+	var intent: Dictionary = gateway.read_intent()
+	_check(gateway.pose.tracking_lost and intent.side == 0 and intent.forward == 0.75,
+		"no camera: live controller forward survives missing Pose")
+	gateway.controller.frame.forward = -0.5
+	_check(gateway.read_intent().forward == -0.5, "no camera: live controller reverse")
+	gateway.controller.frame.forward = 0.0
+	_check(gateway.read_intent().forward == 0.0, "no camera: controller neutral stops movement")
+	gateway.controller.frame.left = 0.9
+	gateway.controller.frame.right = 0.9
+	_check(gateway.read_intent().attack_pressed, "no camera: joint trigger rising edge reaches game intent")
+	_check(not gateway.read_intent().attack_pressed, "no camera: held triggers cannot repeat")
+	gateway.controller.frame.left = 0.0
+	gateway.controller.frame.right = 0.0
+	gateway.controller.frame.forward = 0.75
+	gateway._next_attack_ms = 0
+	_check("live_hardware" in gateway.read_intent().source, "no camera: source still identifies live controller")
 
 
 func _pose(side: int) -> void:
@@ -128,8 +150,20 @@ func _triggers() -> void:
 	frame.right = 0.9
 	var intent: Dictionary = gateway._live_intent(keyboard, frame, false, 0)
 	_check(intent.attack_pressed and intent.attack_strength == "strong", "combined sample exposes strong single edge")
-	_check(not gateway._live_intent(keyboard, frame, true, 1).attack_pressed, "Pose loss disarms triggers")
-	_check(not gateway._live_intent(keyboard, frame, false, 0).attack_pressed, "recovery held triggers cannot attack")
+	_check(not gateway._live_intent(keyboard, frame, true, 1).attack_pressed, "Pose loss cannot repeat a held trigger attack")
+	_check(not gateway._live_intent(keyboard, frame, false, 0).attack_pressed, "Pose recovery cannot repeat a held trigger attack")
+	frame.left = 0.0
+	frame.right = 0.0
+	frame.valid = false
+	frame.calibrating = true
+	gateway._live_intent(keyboard, frame, true, 0)
+	frame.left = 0.9
+	frame.right = 0.9
+	gateway._next_attack_ms = 0
+	_check(gateway._live_intent(keyboard, frame, true, 0).attack_pressed,
+		"buttons work independently of Pose, invalid motion and calibration")
+	frame.valid = true
+	frame.calibrating = false
 	keyboard.side = -1
 	keyboard.forward = -1.0
 	intent = gateway._live_intent(keyboard, frame, false, 1)
