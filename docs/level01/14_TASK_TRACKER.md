@@ -7,7 +7,7 @@
 | T00 | 审计 | 把已有灰盒/脚本映射到新关卡，不改场景 | 无 | MAPPING 被人确认 | PASS |
 | S00A | 地形 | 扩大水域/高差/三泥洲两泥脊/闭合外围 | T00 | 03A §4 人工闸门 | PASS |
 | S00B | 地形 | 细窄B/水系回环/主要根木掩体 | S00A | 03A §5 | PASS |
-| S00C | 地形 | 地貌层次/全周边与镜头验收 | S00B | 03A §6 | TODO |
+| S00C | 地形 | 地貌层次/全周边与镜头验收 | S00B | 03A §6 | PASS |
 | S01 | 空间 | 7区语义锚点/Area/区域进入事件 | S00C | S06 | TODO |
 | S02 | 空间 | 现有路线连通性、碰撞/卡死修复 | S01 | S01–S03 | TODO |
 | S03 | 空间 | 藏身、遮挡、暴露区差异 | S02 | S04–S05、P01 | TODO |
@@ -29,6 +29,85 @@
 | Q02 | 验收 | 无讲解试玩、Bug 归档与冻结 | I02,Q01 | 无 P0 阻断/能从头玩到结算 | TODO |
 
 ## 分块里程碑
+
+### S00C 当前交付（2026-11-04；仅此任务，人工闸门 WAITING_TEST）
+
+**保留与新增**：保留95×75紧凑版219片原岸体与全部原水系/岔路/锚点；逐字验证原资源与原节点均未变（仅stage元数据更新）。`main.tscn` SHA256 `435D44EEF1788B22D4C15634D0E22A3B27CFF29F1D15C2F326F53CCF506F3802` 与任务前备份相同。新增内容均序列化在terrain.tscn内，无运行时生成器、下载、依赖、AI/输入/反馈改动。
+
+- A低水湾/庇护板根落叶，B密集树基/板根与暗水细缝，C宽水面/稀疏树木，D原交叉倒木叠加岛背短木，E破碎泥岸，F高岩岸/暗红外壁，G浮叶/根后暗湾。三处新增泥洲在原实心岛上；蕨叶/落叶/浮叶无碰撞，主要树干/板根/倒木有匹配实体。
+- 21段连续可见高岸覆盖外围，底Y=-2.5、外顶7.30…8.69、内顶6.60…7.99；共用接缝顶点，网格为完整三角面，凸碰撞使用同一顶点集。无纯隐形后备墙。原岸坡过渡到高岸，双层错落远林位于实体后方，无碰撞。新增内林树冠Alpha=0.32，实体根岸木不透明。
+- F到C东岸原陆地带保留：参考(27,-48)→(37,-48)→(38,-39)→(38,-34)，未铺导航；坡度及动物实际可达性UNVERIFIED。
+
+五个主要修改文件：`scenes/level01/terrain.tscn`、`tests/s00c_boundary_test.gd`（Godot另生成配套.uid）、`docs/AI_HANDOFF.md`、`24_HANDOFF.md`、本看板。原`terrain_test.gd`及生产脚本未改；任务前备份/作者脚本/PNG/日志在忽略目录`.godot/s00c/`，非运行依赖。无commit/push/分支操作。
+
+**实测软件验收**：
+
+| 检查 | 结果与界限 |
+|---|---|
+| 全外围 | 21段每≤0.2单位采样；21接缝各-0.03/0/+0.03偏移共63探点。Y=-1.4/0.35/2.5/5.8，母体1.6×0.55×2.8及当前敌人1×0.65×1.2代理，yaw=0/0.7/1.5，向外12单位扫掠均阻挡，细射线也命中。排除内陆碰撞，独立验证新增闭环，避免内岸先阻挡造成假通过。 |
+| 原岸片接缝 | 333条共边，各端点/四分点/中点共5点，Y=-0.5/0.12，以半径0.002球检查连续实体。有限采样，不宣称数学穷尽全部表面。 |
+| 八向高岸滑行 | Y=5.8，原生CharacterBody3D+母体体积，左右各120步move_and_collide后投影余量滑动，均在轮廓内。最大接触点距离0.0010294453，容差0.002含默认0.001安全余量/求解精度，不能写绝对零重叠。 |
+| 水路冲击/B/G外支 | 原母体advance，测试实例120u/s（生产3.0），八起点各180帧，逐帧查范围/重叠，均不出图。起点(-10,-47)/(20,-44)/(34,-19)/(22,-7)/(0,2.3)/(-27,0)/(-34,-5)/(-25,-20)；末点原地拒绝外冲，仍可退主渠。 |
+| 可见/镜头 | 新增实体VisibleSolid/Solid变换一致；凸体顶点均在实心三角网格中，圆柱半径高度匹配；远林无Collider。B/D六静态近景中心射线无遮挡，原镜头/全图/B俯视/B近景/D近景PNG已看图；长期游玩镜头仍UNVERIFIED。 |
+| 专项总计 | S00C_BOUNDARY_CHECK：100559 checks / 0 failures，退出0。 |
+| 原空间回归 | terrain_test：2220 checks / 0 failures，退出0；主闭环73.40s/61.58s、岔路/北环/B倒退保持，B抽检3.62495/C8.77878。 |
+| 核心/运行 | core_loop PASS/0 failures；import、12帧启动、5视角渲染均退出0，最终日志无ERROR。Python未改，无语法检查项。 |
+
+八向外缘坐标X/Z（实体墙位置，**不是玩家传送点**）：
+
+| 北 | 东北 | 东 | 东南 | 南 | 西南 | 西 | 西北 |
+|---|---|---|---|---|---|---|---|
+| (-0.50,-59.70) | (36.76,-59.76) | (46.90,-22.50) | (34.61,12.61) | (-0.50,13.65) | (-37.45,14.45) | (-46.70,-22.50) | (-36.92,-58.92) |
+
+中途失败记录：新增D短倒木触及B-D旁支，原回归1失败；缩回(-11,-27)→(-8,-27)泥洲后原测试2220项通过。原生滑行初用相交结果必须为空，微小接触计为失败；实测最大0.0010294453后使用明确0.002接触深度标准，范围判据/生产碰撞/原回归未放松。最初沙箱证书读取错误后获准沙箱外运行；作者PowerShell脚本执行策略阻止的尝试未改场景，随后仅该作者脚本进程使用ExecutionPolicy Bypass。失败尝试不算最终通过证据。
+
+准确命令（工程根目录，以下最终退出码均 **0**）：
+
+```powershell
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --editor --import --log-file C:/KAIXIN/the-dark-bite/.godot/s00c/import.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --quit-after 12 --log-file C:/KAIXIN/the-dark-bite/.godot/s00c/main.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --script tests/s00c_boundary_test.gd --log-file C:/KAIXIN/the-dark-bite/.godot/s00c/boundary.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --script tests/terrain_test.gd --log-file C:/KAIXIN/the-dark-bite/.godot/s00c/terrain_test.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/core_loop_test.gd --log-file C:/KAIXIN/the-dark-bite/.godot/s00c/core.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --path . --script .godot/s00c/render.gd --log-file C:/KAIXIN/the-dark-bite/.godot/s00c/render.log
+git -c safe.directory=C:/KAIXIN/the-dark-bite diff --check
+```
+
+**F5人工验收步骤（待人验证）**：
+
+1. 停旧运行，外部修改提示时重载terrain.tscn，F5确认警报/Space/过度追逐后自主返回；W/S前后、A/D意向转向、R重置、F1面板保持。原相机/灯光不改，先看出生母体/幼体未被树基遮住。
+2. **整体俯视**：仅Remote MainCamera设Position=(-0.5,125,-22.5)、Rotation Degrees=(-90,0,0)、Orthogonal、Size=125；看七区标志/B-C宽差/回环/整圈高岸与远景，逐查四角。对照[overview.png](../../.godot/s00c/overview.png)，不保存Remote镜头。
+3. **B俯视/近景**：A西口(-5,0)→(-13,0)→(-18,-5)→(-18,-10)→(-25,-14)→(-25,-20)，中段参考(-25.675,-17)。俯视Position=(-25,32,-17)、Rotation=(-90,0,0)、Orthogonal Size=25。近景Perspective、Position=(-25,9,-7)，朝向(-25.675,0.4,-17)，对应Rotation约(-40.63,3.86,0)度。检查树基板根贴岸，冠透明/根实体可读；停车、转向、S退至湾，再经(-20,-24)→(-19,-29)出渠。对照[b_top.png](../../.godot/s00c/b_top.png)、[b_close.png](../../.godot/s00c/b_close.png)。不可恢复卡死或长期遮挡即不通过。
+4. **D/C/G闭环**：D(-1,-32)绕原沉木与新增岛背短木两侧；旁支(-19,-29)→(-14,-23)→(-7,-24)→D；C经(17,-32)→(24,-26)→(25,-21)→(18,-14)→(22,-7)→(15,-1)→(5,0)回A。再A→C→D→B→G(-27,0)→(-17,3)→A；撞G外根后S退出。D近景Perspective、Position=(-1,13,-19)、Rotation=(-45,0,0)，对照[d_close.png](../../.godot/s00c/d_close.png)。不用R/F5跳卡点冒充闭环通过。
+5. **边界**：在上述路线及北部E(-10,-47)/F水边(20,-44)沿可达岸线往八向直冲/斜擦/倒退，重点B/G外侧假支汊、C东回环和凹口；首先接触必须是可见岸/根/木。外围高墙在厚陆地后，编辑器开View Collision Shapes检查整圈/拼缝，不把自由相机穿墙当角色越界。正常母体不能任意爬上高岸，自动高岸代理已测；未来实际敌人滑行另验。
+6. **手调/重开**：停运行，在terrain.tscn选下列实体父节点改Transform，保存、重开、F5检查未自动重建，自行撤回验收改动。B净宽改成对原RootChannels/Shore岸片并同步根；route/width元数据只供审计，不会改渠。编辑后复跑两项地形测试。
+
+手调节点图（全部在TerrainRoot下，Inspector优先改整体父Transform/Scale）：
+
+```text
+RootChannels/Shore_*                    B岸片；改网格须同步SolidBank*点
+Roots/B_RootFan1、B_RootFan2、G_RefugeRoot 原关键根
+Logs/D_WestFallenTrunk、D_NorthFallenTrunk 原D沉木
+Dressing/S00C
+├─ Escarpment/Rim_00…20                 外缘局部高岸
+│  ├─ Solid                            Shape/Points
+│  └─ VisibleSolid                     ArrayMesh（与Solid轮廓成对维护）
+├─ FloodForest/TreeBase_00…17           内林树基/Trunk/Buttress实体
+│  ├─ HighCrown_VisualOnly              树冠材质Alpha0.32/尺寸/位置
+│  ├─ FernUnderstory_VisualOnly          蕨叶
+│  └─ FloodLitter_*                     落叶
+├─ WetlandDetail
+│  ├─ FallenTimber_18…21                D/外围新增倒木
+│  ├─ MudLens_94…96                     三块泥洲高低/尺寸
+│  └─ FloatingLeaf_*                    浮叶位置/尺寸，无碰撞
+└─ DistantForest_VisualOnly/Horizon_*    远景树干/双层林冠，无碰撞
+```
+
+整体缩放同时作用可见/碰撞；单改Solid或VisibleSolid会错位；改Rim轮廓/宽度须维护相邻共顶点并复跑专项。B没有自动净宽滑杆，实际宽度由岸片与根位置决定。重开持久性仍需人工闸门。
+
+**未完成/UNVERIFIED**：静态实体防逃已测；旧enemy.gd直接改position不查碰撞，实际敌人仍可能穿墙，不能宣称已防逃。后续敌人须通过第1层物理碰撞移动，S04导航范围须与本闭环一致。本轮依用户只做S00C，不实施AI修复/S01七区/S03视线暴露/S04全图RETURN。代理仅当前敌人尺寸，未来泰加蜥/美洲豹需重测；瞬移/高于壁顶/低于壁底不在验证范围。手操、长时镜头、自然衔接审美、编辑保存重开、动物岸坡可达性、外设/高级触觉均UNVERIFIED。S00C人验收后再执行下一授权任务。
+
+以下S00B段落为历史记录，当前状态/证据以本S00C节与24_HANDOFF为准。
 
 T00、S00A 已由用户验收（2026-11-04）。用户随后要求整图缩小至约1/4并重构水系，本轮作为 **S00B紧凑版返工**，WAITING_TEST；未执行S00C/S01。当前地形以紧凑版为准，旧大图坐标/尺寸和下方初版证据仅供历史参考。主场景、母体逻辑、输入、反馈和外设接口保持。
 
