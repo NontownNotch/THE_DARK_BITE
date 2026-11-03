@@ -1,11 +1,12 @@
-﻿# AI_HANDOFF
-- Task06软件完成：六语义事件统一经FeedbackManager→DualSenseAdapter；F1显示最近4事件/强度/压制或请求、敌方/幼体权重；主场景未改。
-- 警报高音短脉冲，攻击弱/强冲击区分；危险下降时敌方低音/弱马达减弱、幼体高音/强马达突出；移动/回归为有限短提示。原创程序音，无新依赖；基础rumble≠HD Haptics。
-- 输出单通道，警报优先；失焦/重置/设备切换/退出停止，不重放旧输出；校准拒绝震动。Task02基础震动实测PASS不代表本轮硬件验收；自适应扳机/HD Haptics均UNVERIFIED且未接入。
-- 关键改动：scripts/feedback/feedback_manager.gd、scripts/core/game_loop.gd、scripts/input/dualsense_adapter.gd；另改input_gateway.gd能力显示、tests/core_loop_test.gd音频退出清理，新增tests/feedback_test.gd；新增2个.gd.uid；更新HARDWARE_MATRIX及本文件。
-- 准确命令/退出码见docs/HARDWARE_MATRIX.md的Task06软件验证：Godot headless import、主场景12帧、反馈24项、完整循环、输入61项最终均退出0，无报错/泄漏；diff --check退出0。Godot获准沙箱外；5055测试串行。
-- 初次UI测试路径/刷新及固定帧率音频释放问题已修正并重跑通过；Python未改，无语法检查项。真实声音/震感、USB拔插/失焦停止和图形布局UNVERIFIED。
-- 人测：F5→F1，键盘完成警报/接近/Space攻击/危险淡出/过度追逐返回；USB后F2校准，双扳机0.65–0.85弱、>0.85强。输出时切窗/R/F2/拔线，确认停止且键盘继续；详见硬件矩阵验收表。
-- 调参：运行时Remote Inspector→Main/FeedbackManager，调audio_gain、rumble_gain及节奏；Space默认弱攻击。UI REQUESTED只表示API请求，不表示实测PASS。
-- 既有肩部输入不变：死区min(0.08肩宽,单侧范围×40%)，入区立即清输入残留；区外80ms平滑；母体惯性/朝向保留。UDP v2总年龄300ms，丢肩750ms须R/C，F2自有预览，预览聚焦零意向。
-- 下一任务：用户验收Task06音色/震感/断线，并补记硬件矩阵；此前死区手感仍待人测。勿提前推进编号；无commit/push、未改场景/依赖。
+# AI_HANDOFF
+- Level01 T00审计完成，WAITING_TEST；F5入口scenes/main.tscn，基线dc03fd0，开始工作区干净；未执行S01。
+- 关键文件：docs/level01/25_PROJECT_MAPPING.md、24_HANDOFF.md、14_TASK_TRACKER.md；本轮只改这三份及本文件，场景/源码/依赖未改，无commit/push。
+- 灰盒为28×28平面、母体/两幼体/单敌/固定相机，无七区/实体碰撞/导航；母体MeshInstance3D已有形状扫掠，不能直接触发Area.body_entered。
+- 复用InputGateway→mother、game_loop单状态所有者、enemy、FeedbackManager→DualSenseAdapter及F1；连续turn/惯性、分支接口、持续过度追逐才RETURN保持。
+- Task06六语义事件/程序音/基础rumble保持；自适应扳机/HD Haptics未接入且UNVERIFIED；历史硬件实测见docs/HARDWARE_MATRIX.md。
+- Godot4.7.2 headless import、主场景12帧、完整循环、反馈24项、输入61项最终退出0且无错误；准确命令见25_PROJECT_MAPPING.md第6节。
+- 首次沙箱import退出0但有证书/设置权限错误；获准沙箱外同命令重跑通过。测试串行使用5055，输入回归用模拟桥接；Python未改。
+- 编辑器F5构图/路径/场景保护及WASD/R/F1仍WAITING_FOR_USER_TEST；真实声音/摄像头/手柄UNVERIFIED。人工5步见映射第7节。
+- 运行：Godot打开工程F5，W/S进退、A/D转向、Space攻击、R重置、F1面板；F2启用真实设备，本轮未实测。
+- 下一任务：用户确认T00并自行提交后执行prompts/level01/S01_ZONES.md，仅GameplayZones七区/母体探针/进出事件/current_zone；不重建地形、不改输入驱动。
+- 旧肩部死区手感与Task06音色/震感/拔插停止仍待人测；既有约束见docs/ARCHITECTURE.md及HARDWARE_MATRIX.md，勿提前推进其他编号。
