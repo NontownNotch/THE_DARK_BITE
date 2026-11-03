@@ -1,11 +1,11 @@
 ﻿# AI_HANDOFF
-- 中立死区调整完成：原0.04肩宽/16%范围上限过小；默认改为校准中立两侧各0.08肩宽，范围上限40%以保留边缘可达性。区内立即清输入平滑残留为0；区外仍连续转向/80ms平滑，母体惯性减速和朝向保留。
-- 修改5文件：bridge/pose_bridge.py、tests/pose_bridge_test.py、docs/CONTROL_SPEC.md、bridge/README.md、docs/AI_HANDOFF.md。目录/主场景/母体/网关/手柄/依赖未改；无commit/push，无需回退。
-- 预览新增死区边框、区内READY: CENTER；中心按本轮肩部校准，不是固定画面中心。可用--deadzone 0.08调整；有效死区=min(参数,单侧范围×0.4)。近边缘范围较小时同步缩小死区，不加入较大分母下限。
-- Python准确命令：`.\.venv\Scripts\python.exe -m py_compile bridge/pose_bridge.py tests/pose_bridge_test.py`；`.\.venv\Scripts\python.exe tests/pose_bridge_test.py`；各退出0，15项PASS，新增不同肩宽/距离的小幅抖动与大转向回中立首帧归零，原边缘端点/连续速度/预览绘制检查仍过。
-- Godot前缀：`$g='C:\Godot\Godot_v4.7.2-stable_win64_console.exe'`；`& $g --headless --path . --editor --import`；`& $g --headless --path . --quit-after 12`；各退出0，无报错，获准沙箱外运行。
-- 回归命令：`& $g --headless --path . --fixed-fps 60 --script tests/core_loop_test.gd`；`& $g --headless --path . --script tests/input_gateway_test.gd -- --bridge-process`；各退出0，原转向惯性/完整循环及模拟桥接15项PASS；5055接收器须串行。
-- `git -c safe.directory=C:/KAIXIN/the-dark-bite diff --check`退出0；本轮未开真实摄像头。真实死区宽度手感、预览边框视觉效果UNVERIFIED，不把模拟检查转记硬件PASS。
-- 人测：重启旧游戏/自有桥接，F5→F2，中立至READY；①身体在框内小幅左右晃动，x应恒0、不新增转向；②移出边框应渐进转向，回框内x立即0、母体按原惯性减速，朝向不回正。不同站位距离重新校准再测。
-- 既有肩部链保留：固定肩宽0.25单侧范围、1秒/12帧中立、容量1最新帧、300ms总年龄、750ms持续丢肩须R/C；UDP v2兼容v1。预览C/R只校准身体，M镜像；游戏R仍重置游戏/手柄并校准身体；F2开关自有摄像头，预览焦点时游戏零意向。
-- 上轮真实预览17项通过，但本轮实机方向/转向手感/USB长期稳定性仍UNVERIFIED；自适应扳机和HD Haptics未接入。下一步用户验收死区，勿提前推进编号。
+- Task06软件完成：六语义事件统一经FeedbackManager→DualSenseAdapter；F1显示最近4事件/强度/压制或请求、敌方/幼体权重；主场景未改。
+- 警报高音短脉冲，攻击弱/强冲击区分；危险下降时敌方低音/弱马达减弱、幼体高音/强马达突出；移动/回归为有限短提示。原创程序音，无新依赖；基础rumble≠HD Haptics。
+- 输出单通道，警报优先；失焦/重置/设备切换/退出停止，不重放旧输出；校准拒绝震动。Task02基础震动实测PASS不代表本轮硬件验收；自适应扳机/HD Haptics均UNVERIFIED且未接入。
+- 关键改动：scripts/feedback/feedback_manager.gd、scripts/core/game_loop.gd、scripts/input/dualsense_adapter.gd；另改input_gateway.gd能力显示、tests/core_loop_test.gd音频退出清理，新增tests/feedback_test.gd；新增2个.gd.uid；更新HARDWARE_MATRIX及本文件。
+- 准确命令/退出码见docs/HARDWARE_MATRIX.md的Task06软件验证：Godot headless import、主场景12帧、反馈24项、完整循环、输入61项最终均退出0，无报错/泄漏；diff --check退出0。Godot获准沙箱外；5055测试串行。
+- 初次UI测试路径/刷新及固定帧率音频释放问题已修正并重跑通过；Python未改，无语法检查项。真实声音/震感、USB拔插/失焦停止和图形布局UNVERIFIED。
+- 人测：F5→F1，键盘完成警报/接近/Space攻击/危险淡出/过度追逐返回；USB后F2校准，双扳机0.65–0.85弱、>0.85强。输出时切窗/R/F2/拔线，确认停止且键盘继续；详见硬件矩阵验收表。
+- 调参：运行时Remote Inspector→Main/FeedbackManager，调audio_gain、rumble_gain及节奏；Space默认弱攻击。UI REQUESTED只表示API请求，不表示实测PASS。
+- 既有肩部输入不变：死区min(0.08肩宽,单侧范围×40%)，入区立即清输入残留；区外80ms平滑；母体惯性/朝向保留。UDP v2总年龄300ms，丢肩750ms须R/C，F2自有预览，预览聚焦零意向。
+- 下一任务：用户验收Task06音色/震感/断线，并补记硬件矩阵；此前死区手感仍待人测。勿提前推进编号；无commit/push、未改场景/依赖。

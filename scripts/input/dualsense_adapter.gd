@@ -1,5 +1,5 @@
 extends Node
-## Native API proven in Task 02. No HID library, feedback output or gyro integration.
+## Native input and bounded basic rumble; advanced feedback remains UNVERIFIED.
 
 @export var calibration_seconds := 2.0
 @export var pitch_deadzone_degrees := 8.0
@@ -33,6 +33,7 @@ func motion_available() -> bool:
 
 
 func select(id: int) -> void:
+	stop_feedback()
 	if motion_available():
 		if _calibration_start >= 0:
 			Input.stop_joy_motion_sensors_calibration(device)
@@ -45,6 +46,23 @@ func select(id: int) -> void:
 	status = "No controller; keyboard available"
 	if motion_available():
 		Input.set_joy_motion_sensors_enabled(device, true)
+
+
+func request_rumble(weak: float, strong: float, seconds: float) -> bool:
+	if not connected() or _calibration_start >= 0 or not is_finite(weak) or not is_finite(strong) or not is_finite(seconds) or seconds <= 0.0:
+		return false
+	Input.start_joy_vibration(device, clampf(weak, 0.0, 1.0), clampf(strong, 0.0, 1.0), minf(seconds, 0.5))
+	return true # Request accepted, not a physical measurement.
+
+
+func stop_feedback() -> void:
+	if connected():
+		Input.stop_joy_vibration(device)
+
+
+func feedback_capabilities() -> String:
+	return "basic rumble: %s\nadaptive_trigger=UNVERIFIED; HD Haptics=UNVERIFIED" % [
+		"native request available; this run UNVERIFIED" if connected() else "unavailable / keyboard"]
 
 
 func calibrate() -> void:

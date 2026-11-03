@@ -13,6 +13,7 @@
 | 陀螺仪/加速度计 | Godot joy motion sensors | PASS | 用户确认倾斜正确；窗口显示 motion=true/enabled=true、250Hz、gyro/accel XYZ。单轴正负与完整量程尚未逐轴记录。 |
 | 中立校准后相对俯仰 | 原生陀螺校准 + 重力相对角（无无限积分） | PASS | 用户确认「倾斜和校准正确」；长时间漂移、动态加速度影响 UNVERIFIED。 |
 | 标准 rumble | Godot `start_joy_vibration` | PASS | 用户确认「有震动,esc能停止」；弱/强马达体感差异、自动到期、失焦停止另待验证。基础 rumble 不代表 HD Haptics。 |
+| Task 06 语义反馈接线 | FeedbackManager → DualSenseAdapter | 软件 PASS / 实机 UNVERIFIED | 2026-11-04：六类事件、优先级、声音生成、危险渐变、键盘 UI、模拟中途断线通过自动检查；新事件实际震感、音色与 USB 拔插未实测，不沿用 Task 02 的 PASS。 |
 | 触摸板物理按下 | Godot `JOY_BUTTON_TOUCHPAD` | UNVERIFIED | 仅按键状态；轻触/滑动坐标本 Demo 未实现，不以物理按下冒充触摸追踪。 |
 | 自适应扳机阻力 | 候选 GDExtension | UNVERIFIED | |
 | HD Haptics | 候选 GDExtension USB 音频/硬件接口 | UNVERIFIED | |
@@ -55,6 +56,37 @@
 用户若另行同意：先固定源码版本、审查依赖/许可证与构建方式，再在独立 Demo 用 45–60 分钟验证扳机轻/重阻力、恢复零阻力、HD 左右短脉冲及退出清理；到时限仍不稳定就保留原生 rumble 降级。此次没有引入 GDExtension、驱动或第三方二进制。
 
 原生 API 依据：[Godot 4.7 Input](https://docs.godotengine.org/en/4.7/classes/class_input.html)。使用每手柄 `get_joy_*`，不是手机传感器 API；功能声明/校准标志不替代用户实测。
+
+## Task 06 — 语义触觉与音频（2026-11-04）
+
+- 主场景运行时创建 `FeedbackManager`，主场景文件未改。唯一游戏输出链为 `game_loop → FeedbackManager → DualSenseAdapter`；主循环/母体/调试 UI 不直接调用震动 API。
+- 六类事件：`offspring_warning`（高音幼体提示、短脉冲）、`water_ripple`（移动柔和脉冲）、`attack_weak/strong`（不同低音、强度和时长）、`threat_fade`（敌方低音/弱马达随危险下降，幼体高音/强马达权重上升）、`return_home`（轻微回归提示）。Space 默认弱攻击；实机 L2/R2 沿原输入阈值区分弱/强，仅命中有效攻击时发冲击。
+- 优先级：停止/失焦 > 幼体警报 > 攻击 > 渐弱/回归 > 水波。单音单脉冲，不叠加；被压制事件也记录在 F1 最近四条事件中。水波间隔 0.85s、警报 1.8s、渐变 0.35s；单次最长 0.25s（适配器另限制 ≤0.5s）。这是基础 rumble，**不是 HD Haptics**。
+- F1 显示事件名、强度、请求/压制结果，以及 enemy/offspring 权重。`basic rumble REQUESTED` 只代表调用请求；无设备时为 `audio/UI (no rumble request)`。适配器校准期间拒绝震动，失焦/重置/切换设备/退出停止；重新聚焦不重放旧输出。实体拔线仍须人工验证。
+- 音效来源：`scripts/feedback/feedback_manager.gd` 内原创程序化正弦波及包络，运行时生成单声道 16kHz PCM；无外部素材、授权或新依赖。输出到普通游戏音频，不路由至 DualSense USB 音频通道。音量、震动增益与节奏可在运行时 Remote Inspector 的 FeedbackManager 调整。
+- 自适应扳机、HD Haptics 保持 **UNVERIFIED / 未接入**，未引入 GDExtension 或驱动。
+
+### 软件验证（不代表硬件验收）
+
+项目根目录 PowerShell，以下命令串行执行（5055 不并发）；最终均退出 **0**，无脚本报错或资源泄漏警告：
+
+```powershell
+& 'C:\Godot\Godot_v4.7.2-stable_win64_console.exe' --headless --path . --editor --import
+& 'C:\Godot\Godot_v4.7.2-stable_win64_console.exe' --headless --path . --quit-after 12
+& 'C:\Godot\Godot_v4.7.2-stable_win64_console.exe' --headless --path . --script tests/feedback_test.gd --quit-after 300
+& 'C:\Godot\Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/core_loop_test.gd
+& 'C:\Godot\Godot_v4.7.2-stable_win64_console.exe' --headless --path . --script tests/input_gateway_test.gd
+git -c safe.directory=C:/KAIXIN/the-dark-bite diff --check
+```
+
+- 反馈测试 **24 项 PASS**：覆盖真实 F1 标签事件、警报优先级、攻击强弱与音频数据差异、有限到期、敌弱幼强渐变、失焦禁止重放、模拟中途断线、重置及主循环六事件接线。原核心循环 PASS；输入网关 **61 项 PASS**（仅模拟桥接，不打开摄像头）。
+- Godot 因系统证书/编辑器设置权限在获准沙箱外执行；首次脚本/UI 测试问题已修正。固定帧率循环测试退出前增加真实 150ms 音频线程释放等待，最终无泄漏警告。Python 未改，无语法检查项。
+
+### 人工验收（全部 UNVERIFIED）
+
+1. F5、F1：键盘 W/S/A/D/Space 完成循环，确认警报高音与攻击低音清晰可分，移动短提示不过密；危险降低时低音退去、幼体高音突出。观察事件名与两项权重，R 清理当前输出。
+2. USB 连接，F2、保持中立完成校准：分别以 0.65–0.85 和 >0.85 的双扳机输入命中，比较弱/强冲击、警报短脉冲和回归提示。Task 02 的基础震动 PASS 不代替本项。
+3. 输出期间切出窗口、切回、R、F2、拔线并重插：确认停止、无崩溃、键盘继续，旧事件不重放；重新 F2 并校准后再攻击。记录硬件/线材/驱动环境与体感再更新本矩阵。
 
 ### 命令与软件检查
 在项目根目录用 PowerShell 执行；实际引擎版本 `4.7.2.stable.official.ed1daf0bf`。

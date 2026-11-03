@@ -25,6 +25,9 @@ func _run() -> void:
 	_continuous_steering()
 	await _return_conditions()
 	await _cycles()
+	game.free()
+	# Let the audio mix thread release stopped semantic cues before shutdown.
+	OS.delay_msec(150) # --fixed-fps advances timers faster than the real audio thread.
 	print("CORE_LOOP_TEST: %s (%d failures)" % ["PASS" if failures == 0 else "FAIL", failures])
 	quit(0 if failures == 0 else 1)
 

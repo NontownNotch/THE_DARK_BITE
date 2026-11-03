@@ -26,14 +26,29 @@ var _guard_elapsed: float = 0.0
 var _cooldown: float = 0.0
 var _pulse_time: float = 0.0
 var _pursuit_elapsed: float = 0.0
+var feedback = preload("res://scripts/feedback/feedback_manager.gd").new()
+var _warning_elapsed := 0.0
+var _ripple_elapsed := 0.0
+var _fade_elapsed := 0.0
+var _feedback_state: State = State.GUARD
+var _fading := false
 
 
 func _ready() -> void:
+	feedback.name = "FeedbackManager"
+	feedback.adapter = gateway.controller
+	add_child(feedback)
 	gateway.reset_requested.connect(reset_loop)
 	reset_loop()
 
 
 func reset_loop() -> void:
+	feedback.reset()
+	_warning_elapsed = 0.0
+	_ripple_elapsed = 0.0
+	_fade_elapsed = 0.0
+	_feedback_state = State.GUARD
+	_fading = false
 	mother.reset_actor()
 	enemy.reset_actor()
 	state = State.GUARD
@@ -68,9 +83,34 @@ func _physics_process(delta: float) -> void:
 	elif state == State.DISENGAGE:
 		_update_pursuit(intent, previous_position, delta)
 	elif intent.attack_pressed:
-		_try_attack()
+		_try_attack(intent.get("attack_strength", "weak"))
 	warning.visible = state == State.ALERT or state == State.APPROACH
 	warning.modulate.a = 0.7 + 0.3 * sin(_pulse_time * 8.0)
+	_update_feedback(delta, previous_position)
+
+
+func _update_feedback(delta: float, previous_position: Vector3) -> void:
+	_warning_elapsed += delta
+	_ripple_elapsed += delta
+	_fade_elapsed += delta
+	if warning.visible and (_feedback_state == State.GUARD or _warning_elapsed >= feedback.warning_interval):
+		feedback.emit_event("offspring_warning")
+		_warning_elapsed = 0.0
+	if state == State.DISENGAGE and enemy.threat_level > 0.0:
+		_fading = true
+		if _fade_elapsed >= feedback.fade_interval:
+			feedback.emit_event("threat_fade", enemy.threat_level)
+			_fade_elapsed = 0.0
+	elif _fading:
+		feedback.emit_event("threat_fade", 0.0)
+		_fading = false
+	if state == State.RETURN and _feedback_state != State.RETURN:
+		feedback.emit_event("return_home")
+	if mother.position.distance_to(previous_position) / maxf(delta, 0.001) > feedback.minimum_motion_speed:
+		if _ripple_elapsed >= feedback.ripple_interval:
+			feedback.emit_event("water_ripple")
+			_ripple_elapsed = 0.0
+	_feedback_state = state
 
 
 func _update_pursuit(intent: Dictionary, previous_position: Vector3, delta: float) -> void:
@@ -95,7 +135,7 @@ func _update_pursuit(intent: Dictionary, previous_position: Vector3, delta: floa
 		attack_message = "Threat faded; free steering. Sustained distant pursuit triggers return"
 
 
-func _try_attack() -> void:
+func _try_attack(strength: String = "weak") -> void:
 	if _cooldown > 0.0:
 		attack_message = "Recovering (%.1fs)" % _cooldown
 		return
@@ -105,6 +145,7 @@ func _try_attack() -> void:
 	elif mother.position.distance_to(enemy.position) > attack_radius:
 		attack_message = "Out of range: steer with A/D and approach with W"
 	else:
+		feedback.emit_event("attack_strong" if strength == "strong" else "attack_weak")
 		enemy.receive_attack(mother.position)
 		state = State.DISENGAGE
 		_pursuit_elapsed = 0.0
@@ -128,5 +169,5 @@ func debug_text() -> String:
 		rad_to_deg(mother.rotation.y), _pursuit_elapsed, pursuit_seconds,
 		enemy.Behavior.keys()[enemy.behavior], enemy.threat_level,
 		mother.position.distance_to(enemy.position), attack_radius,
-		mother.distance_to_offspring(offspring), status,
+		mother.distance_to_offspring(offspring), status + "\n" + feedback.debug_text(),
 	]

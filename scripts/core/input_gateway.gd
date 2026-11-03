@@ -146,7 +146,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 func debug_text() -> String:
 	return ("F2: mode | R: reset + neutral | mode: %s | source: %s\n"
 		+ "Pose: %s side=%d turn=%.2f quality=%.2f | controller: %s\n%s\nbridge: %s\n"
-		+ "adaptive_trigger / HD Haptics: UNVERIFIED | feedback: OFF") % [
+		+ controller.feedback_capabilities()) % [
 		mode, source, "LOST" if pose.tracking_lost else "OK", pose.side, pose.turn, pose.quality,
 		controller.status, note, pose.bridge_status]
 

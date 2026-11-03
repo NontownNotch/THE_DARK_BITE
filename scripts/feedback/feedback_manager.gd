@@ -1,0 +1,128 @@
+extends Node
+## Semantic, single-voice feedback. Tones are original procedural placeholders.
+
+signal event_reported(event: String, strength: float, played: bool)
+
+# weak motor, strong motor, duration, tone Hz, priority
+const PROFILES := {
+	"offspring_warning": [0.22, 0.10, 0.22, 920.0, 4],
+	"water_ripple": [0.08, 0.0, 0.09, 180.0, 1],
+	"attack_weak": [0.32, 0.24, 0.14, 120.0, 3],
+	"attack_strong": [0.50, 0.65, 0.23, 75.0, 3],
+	"threat_fade": [0.16, 0.08, 0.18, 260.0, 2],
+	"return_home": [0.12, 0.04, 0.25, 620.0, 2],
+}
+@export_range(0.0, 1.0) var rumble_gain := 0.7
+@export_range(0.0, 1.0) var audio_gain := 0.18
+@export var ripple_interval := 0.85
+@export var warning_interval := 1.8
+@export var fade_interval := 0.35
+@export var minimum_motion_speed := 0.15
+
+var adapter: Node
+var history: Array[String] = []
+var enemy_weight := 0.0
+var offspring_weight := 0.0
+var active_event := ""
+var _remaining := 0.0
+var _priority := -1
+var _focused := true
+var _player: AudioStreamPlayer
+
+
+func _ready() -> void:
+	_player = AudioStreamPlayer.new()
+	add_child(_player)
+
+
+func emit_event(event: String, strength: float = 1.0) -> bool:
+	if not PROFILES.has(event) or not is_finite(strength):
+		return false
+	strength = clampf(strength, 0.0, 1.0)
+	var profile: Array = PROFILES[event]
+	var played: bool = _focused and (int(profile[4]) >= _priority or _remaining <= 0.0)
+	var output := "audio/UI (no rumble request)"
+	if played:
+		stop()
+		active_event = event
+		_remaining = profile[2]
+		_priority = profile[4]
+		var weak: float = profile[0] * strength
+		var strong: float = profile[1] * strength
+		if event == "threat_fade":
+			enemy_weight = strength
+			offspring_weight = 1.0 - strength
+			# The enemy's low tone fades as the offspring's high tone becomes clearer.
+			weak = profile[0] * enemy_weight
+			strong = profile[1] * offspring_weight
+		if is_instance_valid(adapter) and adapter.request_rumble(weak * rumble_gain, strong * rumble_gain, _remaining):
+			output = "basic rumble REQUESTED"
+		if audio_gain > 0.0 and _player != null:
+			_player.stream = _tone(event, profile[3], _remaining, strength)
+			_player.play()
+	else:
+		output = "suppressed: focus/priority"
+	history.push_front("%s %.2f: %s" % [event, strength, output])
+	history.resize(mini(history.size(), 4))
+	event_reported.emit(event, strength, played)
+	return played
+
+
+func _process(delta: float) -> void:
+	_remaining = maxf(0.0, _remaining - delta)
+	if _remaining <= 0.0 and not active_event.is_empty():
+		stop()
+
+
+func stop() -> void:
+	if is_instance_valid(adapter):
+		adapter.stop_feedback()
+	if _player != null:
+		_player.stop()
+	_remaining = 0.0
+	_priority = -1
+	active_event = ""
+
+
+func reset() -> void:
+	stop()
+	history.clear()
+	enemy_weight = 0.0
+	offspring_weight = 0.0
+
+
+func debug_text() -> String:
+	return "feedback: %s | enemy %.2f / offspring %.2f\n%s" % [
+		active_event if not active_event.is_empty() else "idle (short pulses)",
+		enemy_weight, offspring_weight, "\n".join(history)]
+
+
+func _tone(event: String, hz: float, seconds: float, strength: float) -> AudioStreamWAV:
+	const RATE := 16000
+	var samples := int(seconds * RATE)
+	var data := PackedByteArray()
+	data.resize(samples * 2)
+	for i in range(samples):
+		var t := float(i) / RATE
+		var envelope := minf(t / 0.008, 1.0) * pow(1.0 - float(i) / samples, 2.0)
+		var wave := sin(TAU * hz * t) * strength
+		if event == "threat_fade":
+			wave = sin(TAU * hz * t) * enemy_weight + sin(TAU * 820.0 * t) * offspring_weight
+		data.encode_s16(i * 2, int(wave * envelope * audio_gain * 32767.0))
+	var stream := AudioStreamWAV.new()
+	stream.format = AudioStreamWAV.FORMAT_16_BITS
+	stream.mix_rate = RATE
+	stream.data = data
+	return stream
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		_focused = false
+		stop()
+	elif what == NOTIFICATION_APPLICATION_FOCUS_IN:
+		_focused = true
+
+
+func _exit_tree() -> void:
+	stop()
