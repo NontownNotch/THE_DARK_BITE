@@ -34,6 +34,10 @@ class IntentFilter:
             self.paused = True
         return 0, False
 
+    def deadzone_for(self, limit):
+        # Preserve travel near frame edges while allowing a useful central band.
+        return min(self.c.deadzone, limit * .4)
+
     def update(self, center, quality, now, width=.4, captured=None):
         captured = now if captured is None else captured
         if not math.isfinite(captured) or not 0 <= now - captured <= self.c.max_age:
@@ -75,8 +79,10 @@ class IntentFilter:
         self.jump = None
         units = (center - self.neutral) / self.width * (-1 if self.c.mirror else 1)
         limit = self.limits[1] if units > 0 else self.limits[0]
-        dead = min(self.c.deadzone, limit * .16)
+        dead = self.deadzone_for(limit)
         target = 0.0 if abs(units) <= dead else math.copysign(min(1.0, (abs(units) - dead) / max(1e-7, limit - dead)), units)
+        if target == 0.0:
+            self.smooth = 0.0  # No residual input from pre-deadzone smoothing; mother retains braking inertia.
         dt = .1 if self.last_valid is None else min(.1, max(0.0, captured - self.last_valid))
         self.smooth += (target - self.smooth) * (1 - math.exp(-dt / self.c.smoothing))
         if abs(self.smooth) < .01:
@@ -96,7 +102,7 @@ def arguments(argv=None):
     p.add_argument('--model', type=Path, default=Path(__file__).parent / 'models/pose_landmarker.task')
     p.add_argument('--mirror', action=argparse.BooleanOptionalAction, default=True)
     p.add_argument('--calibration-samples', type=int, default=12)
-    for name, default in [('hz', 15), ('deadzone', .04), ('range-units', .25), ('smoothing', .08),
+    for name, default in [('hz', 15), ('deadzone', .08), ('range-units', .25), ('smoothing', .08),
                           ('quality', .6), ('tracking-quality', .4), ('reacquire-quality', .55),
                           ('max-age', .3), ('lost-seconds', .75), ('calibration-seconds', 1.0),
                           ('preview-hz', 5), ('detection-quality', .45)]:
@@ -211,9 +217,15 @@ class CameraSource:
                 cv.circle(frame, ((pts[0][0] + pts[1][0]) // 2, (pts[0][1] + pts[1][1]) // 2), 5, (255, 200, 0), -1)
             if tracker.neutral is not None:
                 cv.line(frame, (round(tracker.neutral * w), 0), (round(tracker.neutral * w), h), (255, 160, 0), 1)
+                left, right = tracker.limits[::-1] if self.c.mirror else tracker.limits
+                x1 = round((tracker.neutral - tracker.deadzone_for(left) * tracker.width) * w)
+                x2 = round((tracker.neutral + tracker.deadzone_for(right) * tracker.width) * w)
+                cv.rectangle(frame, (x1, 0), (x2, h - 1), (180, 140, 40), 1)
             if self.c.mirror:
                 frame = cv.flip(frame, 1)  # Display only; inference always uses the unmirrored image.
             phase = 'PAUSED - recenter with R' if tracker.paused else ('READY' if tracker.valid else 'CALIBRATING / LOST')
+            if tracker.valid and tracker.smooth == 0.0:
+                phase = 'READY: CENTER'
             if tracker.neutral is None:
                 phase = f'NEUTRAL {len(tracker.samples)}/{self.c.calibration_samples} (1s)'
             cv.rectangle(frame, (0, h - 56), (w, h), (10, 20, 25), -1)

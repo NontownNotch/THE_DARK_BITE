@@ -1,12 +1,11 @@
 ﻿# AI_HANDOFF
-- 2026-11-04肩部移植完成：仅原位修改现有MediaPipe链；目录/主场景/依赖/版本未动，无复制Umbrella文件、无macOS工作、无commit/push。固定校准肩宽→连续x→turn角速度；沿用母体惯性、避障、RETURN及键盘/手柄独立输入。
-- 关键修改5项：bridge/pose_bridge.py、scripts/input/pose_receiver.gd、scripts/core/input_gateway.gd、scripts/behavior/mother.gd、docs/AI_HANDOFF.md；现有测试、接口/决策及桥接说明同步。
-- 参数：中立≥1秒/12新帧、中位数肩宽；单侧0.25肩宽、死区0.04、边缘缩范围、80ms平滑、跳点二次确认。容量1最新帧，640px推理，384px/5Hz本地预览；图像不保存/传输。UDP v2兼容v1，捕获+同机UTC传输+本地等待总预算300ms；重复帧/诊断不续命。
-- 丢肩立即零新转向（不保持旧非零转速）；750ms持续失效/采集过期锁定肩部，重新入镜须R/C。R在游戏仍重置游戏/手柄并请求自有桥接新revision；预览C/R只校准身体，M镜像并校准，Q/关闭窗退出桥接。失焦零游戏意向但预览继续，回游戏仅用新输入；F2关自有摄像头。
-- Python准确命令：`.\.venv\Scripts\python.exe -m py_compile bridge/pose_bridge.py tests/pose_bridge_test.py`；`.\.venv\Scripts\python.exe tests/pose_bridge_test.py`；各退出0，13项PASS。沙箱首次解释器不可达退出1，获准沙箱外重跑通过。
-- Godot前缀：`$g='C:\Godot\Godot_v4.7.2-stable_win64_console.exe'`；`& $g --headless --path . --editor --import`；`& $g --headless --path . --quit-after 12`；各退出0，无报错（获准沙箱外）。
-- 回归：`& $g --headless --path . --script tests/pose_receiver_test.gd`；`& $g --headless --path . --script tests/input_gateway_test.gd`；`& $g --headless --path . --fixed-fps 60 --script tests/core_loop_test.gd`；各退出0，含v1/v2、输入61项、大小偏移不同转速/减速惯性/完整循环；旧v1超时339ms。
-- 进程：`& $g --headless --path . --script tests/input_gateway_test.gd -- --bridge-process`（模拟15项）；同命令末项换`--preview-smoke`（真实17项，实帧/预览显示/R校准/退出）；均退出0。真实seq=6、初始lost=true，不把打开预览当人体方向验收。
-- 跨进程：`.\.venv\Scripts\python.exe tests/pose_bridge_test.py --udp-godot 'C:\Godot\Godot_v4.7.2-stable_win64_console.exe'`；退出0，Python/Godot各0，退出失联303ms。初轮等待/日志背压致失败，改READY握手+持续排空后通过。所有5055接收器须串行。 已修首轮v2数值类型拒包；Windows控制管道读取需在本机库/摄像头初始化后启动，否则导入卡住；初始化重排后真实检查通过。初次真实冒烟退出1，最终17项退出0；默认CLI预览，可--no-preview；自动启动可调PoseReceiver.preview_enabled/bridge_arguments。
-- 人验：F5→F2中立至READY；小/大左右移应慢/快转，中立惯性减速不回正；改变距离/偏侧位置重校准；短遮挡归零新转向/新鲜恢复，长遮挡需R/C；预览焦点时游戏无输入；F2关闭与手柄下倾进/上倾退/双扳机再测。
-- UNVERIFIED：本机人体左右/镜像、不同站位/遮挡/帧到显示物理延迟及转向手感、预览视觉细节和USB长期稳定性；HD Haptics/自适应扳机未接入。下一步用户人工验收，不提前推进编号；接口/参数见CONTROL_SPEC/ARCHITECTURE，历史硬件见HARDWARE_MATRIX。
+- 中立死区调整完成：原0.04肩宽/16%范围上限过小；默认改为校准中立两侧各0.08肩宽，范围上限40%以保留边缘可达性。区内立即清输入平滑残留为0；区外仍连续转向/80ms平滑，母体惯性减速和朝向保留。
+- 修改5文件：bridge/pose_bridge.py、tests/pose_bridge_test.py、docs/CONTROL_SPEC.md、bridge/README.md、docs/AI_HANDOFF.md。目录/主场景/母体/网关/手柄/依赖未改；无commit/push，无需回退。
+- 预览新增死区边框、区内READY: CENTER；中心按本轮肩部校准，不是固定画面中心。可用--deadzone 0.08调整；有效死区=min(参数,单侧范围×0.4)。近边缘范围较小时同步缩小死区，不加入较大分母下限。
+- Python准确命令：`.\.venv\Scripts\python.exe -m py_compile bridge/pose_bridge.py tests/pose_bridge_test.py`；`.\.venv\Scripts\python.exe tests/pose_bridge_test.py`；各退出0，15项PASS，新增不同肩宽/距离的小幅抖动与大转向回中立首帧归零，原边缘端点/连续速度/预览绘制检查仍过。
+- Godot前缀：`$g='C:\Godot\Godot_v4.7.2-stable_win64_console.exe'`；`& $g --headless --path . --editor --import`；`& $g --headless --path . --quit-after 12`；各退出0，无报错，获准沙箱外运行。
+- 回归命令：`& $g --headless --path . --fixed-fps 60 --script tests/core_loop_test.gd`；`& $g --headless --path . --script tests/input_gateway_test.gd -- --bridge-process`；各退出0，原转向惯性/完整循环及模拟桥接15项PASS；5055接收器须串行。
+- `git -c safe.directory=C:/KAIXIN/the-dark-bite diff --check`退出0；本轮未开真实摄像头。真实死区宽度手感、预览边框视觉效果UNVERIFIED，不把模拟检查转记硬件PASS。
+- 人测：重启旧游戏/自有桥接，F5→F2，中立至READY；①身体在框内小幅左右晃动，x应恒0、不新增转向；②移出边框应渐进转向，回框内x立即0、母体按原惯性减速，朝向不回正。不同站位距离重新校准再测。
+- 既有肩部链保留：固定肩宽0.25单侧范围、1秒/12帧中立、容量1最新帧、300ms总年龄、750ms持续丢肩须R/C；UDP v2兼容v1。预览C/R只校准身体，M镜像；游戏R仍重置游戏/手柄并校准身体；F2开关自有摄像头，预览焦点时游戏零意向。
+- 上轮真实预览17项通过，但本轮实机方向/转向手感/USB长期稳定性仍UNVERIFIED；自适应扳机和HD Haptics未接入。下一步用户验收死区，勿提前推进编号。

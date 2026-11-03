@@ -40,9 +40,9 @@ class PoseBridgeTest(unittest.TestCase):
 
     def test_continuous_strength_neutral_mirror_and_saturation(self):
         self.feed()
-        self.feed(.52)
+        self.feed(.54)
         small = self.filter.smooth
-        self.feed(.55)
+        self.feed(.57)
         medium = self.filter.smooth
         self.feed(.60)
         self.assertTrue(-1 <= self.filter.smooth < medium < small < 0)
@@ -68,6 +68,22 @@ class PoseBridgeTest(unittest.TestCase):
         self.feed(.205)
         self.feed(.204)
         self.assertGreater(self.filter.smooth, .99)  # Tiny edge range must not get a large denominator floor.
+
+    def test_center_deadzone_ignores_small_motion_at_different_distances(self):
+        for width in [.2, .4, .6]:
+            self.filter = IntentFilter(self.c)
+            self.feed(width=width)
+            for fraction in [.02, -.04, .07, -.07, 0]:
+                self.assertEqual(self.feed(.5 + fraction * width, .15, width=width), (0, True))
+                self.assertEqual(self.filter.smooth, 0.0)
+
+    def test_entering_deadzone_clears_old_turn_without_a_smoothing_tail(self):
+        self.feed()
+        self.feed(.6)
+        self.assertLess(self.filter.smooth, -.99)
+        self.assertEqual(self.feed(.525, .05), (0, True))
+        self.assertEqual(self.filter.smooth, 0.0)
+        self.assertEqual(self.feed(.475, .05), (0, True))
 
     def test_confidence_hysteresis_and_geometry(self):
         self.assertEqual(self.feed(quality=.55), (0, False))
