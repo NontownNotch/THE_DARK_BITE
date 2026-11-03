@@ -1,12 +1,9 @@
 # AI_HANDOFF
-- 用户已验收S00C；本轮仅S01，IN_PROGRESS/WAITING_TEST；S02及后续未做。
-- Main仅新增GameplayZones引用/实例；地形/母体/相机/灯光/原输入反馈外设接口均保留。
-- 新增gameplay_zones.tscn、gameplay_zones.gd、semantic_zone.gd及zones_test.gd；原Mesh母体用独立Area探针，不改运动。
-- 七区A–G原生Area/独立BoxShape；精确身份过滤，探针层2/区mask2；区layer0不阻挡原mask1实体查询。
-- 语义进入/退出/当前区变化只在状态变化发；重叠最高优先级、同级按ID，区外NONE；R后数物理帧更新。
-- Inspector可调Shape尺寸、mask、zone_priority、probe_layer、debug_volumes；左下current_zone/计数随原F1显隐。
-- zones_test 86/0、terrain_test 2220/0、core_loop PASS；import/主场景12帧/渲染均退出0，最终无ERROR/WARNING。
-- 精确命令、五个主要文件、尺寸与信号、六步F5操作见docs/level01/14_TASK_TRACKER.md的S01节；详情进度见24_HANDOFF.md。
-- .godot/s01日志/PNG/临时render.gd忽略且非运行依赖；已看显示/隐藏截图；无Python/依赖/硬件修改。
-- 人工F5/边界停留/构图/编辑重开/外设UNVERIFIED，均WAITING_FOR_USER_TEST；旧敌人碰撞及全图RETURN限制保留。
-- 下一步用户验收S01、自行提交Git后再授权S02；无commit/push/分支操作，不提前做后续阶段。
+- 2026-11-04用户明确要求S02标记通过、暂时不再修复；当前S02=PASS，斜墙卡角已知问题DEFERRED。
+- 历史自动结果保留：terrain 2513项/2失败/退出1，±0.6斜墙与侧岸交接仍停滞；不改断言或伪称全通过。
+- 历史core_loop PASS/0、import/12帧退出0；本轮只改文档，未重跑Godot/Python，无新增实测证据。
+- 更新本文件、docs/level01/24_HANDOFF.md、14_TASK_TRACKER.md；diff --check退出0，代码/场景/测试/外设接口未改。
+- 保留原安全滑动/限距让位/自动限角/玩家选向实现，历史命令、失败详情及复现步骤见看板S02节。
+- .godot/s02_corner保留忽略备份与日志，非运行依赖；无commit/push/回退/文件恢复，不丢未提交改动。
+- 实体设备与未亲自执行的F5操作仍UNVERIFIED；用户确认任务通过不等于新增硬件或自动测试通过。
+- 停止S02修复；等待用户授权下一编号任务，不自动执行S03/S04或重新启动已暂缓问题。

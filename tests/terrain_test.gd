@@ -43,6 +43,9 @@ func run() -> void:
 	await physics_frame
 	mother = scene.get_node("MotherPlaceholder")
 	terrain = scene.get_node("TerrainRoot")
+	await oblique_contact()
+	await automatic_avoidance()
+	contact_recovery()
 	check(terrain.get_meta("design_extent") == Vector2(95,75),"95x75 quarter footprint")
 	var outline: PackedVector2Array = terrain.get_meta("outline")
 	for x in [-39,39]:
@@ -130,6 +133,160 @@ func run() -> void:
 	scene.free()
 	quit(1 if failures else 0)
 
+func automatic_avoidance() -> void:
+	# Same mother controller/size, deterministic isolated physics at x=200.
+	var fixture := Node3D.new()
+	fixture.position.x = 200.0
+	root.add_child(fixture)
+	var actor = mother.duplicate()
+	actor.position = Vector3(0, 0.35, 6)
+	fixture.add_child(actor)
+	for spec in [Vector4(0, 0, 4, 1.2), Vector4(0, -6, 4, 1.2)]:
+		var wall := StaticBody3D.new()
+		wall.position = Vector3(spec.x, 0.5, spec.y)
+		var shape := CollisionShape3D.new()
+		shape.shape = BoxShape3D.new()
+		shape.shape.size = Vector3(spec.z, 2, spec.w)
+		wall.add_child(shape)
+		fixture.add_child(wall)
+	await physics_frame
+	await physics_frame
+	for spawn_z in [6.0, 2.1]:
+		actor.reset_actor()
+		actor.position.z = spawn_z
+		var first_avoid := NAN
+		var overlaps := false
+		var stalled := 0
+		var longest_stall := 0
+		for frame in 720:
+			var before: Vector3 = actor.position
+			actor.advance({"side":0,"turn":0.0,"forward":1.0}, 1.0/60)
+			overlaps = overlaps or not actor._is_clear(actor.rotation.y, Vector3.ZERO)
+			if actor.motion_state == actor.Motion.AVOID and is_nan(first_avoid):
+				first_avoid = before.z
+			stalled = stalled+1 if actor.position.distance_to(before)<0.001 else 0
+			longest_stall = maxi(longest_stall, stalled)
+			if actor.position.z < -9:
+				break
+		check(actor.position.z < -9, "Held W automatically passes two obstacles from z="+str(spawn_z))
+		check(not overlaps, "Automatic bypass never overlaps")
+		check(longest_stall < 60, "Automatic bypass has no one-second stall")
+		if spawn_z > 5:
+			check(first_avoid > 2.5, "Avoidance begins before contact")
+		print("AUTO_AVOID start=", spawn_z, " end=", actor.position, " first=", first_avoid, " stall=", longest_stall)
+	# A previous detour must not become an automatic U-turn or veto a new choice.
+	actor.reset_actor()
+	actor.position.z = 3.3
+	actor._avoid_goal = 0.0
+	actor._avoid_heading = PI
+	var worst_heading := 0.0
+	for frame in 120:
+		actor.advance({"side":0,"turn":0.0,"forward":1.0}, 1.0/60)
+		worst_heading = maxf(worst_heading, absf(angle_difference(0.0, actor.rotation.y)))
+	check(worst_heading < PI*0.5, "Stale bypass cannot cause automatic U-turn")
+	for turn in [-1.0, 1.0, -0.25, 0.25]:
+		actor.reset_actor()
+		actor.position.z = 3.3
+		actor._avoid_goal = 0.0
+		actor._avoid_heading = signf(turn)*PI*0.5 # Old detour opposes new intent.
+		var overlaps := false
+		for frame in 60:
+			actor.advance({"side":int(signf(turn)),"turn":turn,"forward":1.0}, 1.0/60)
+			overlaps = overlaps or not actor._is_clear(actor.rotation.y, Vector3.ZERO)
+		check(actor.position.x*turn > 0.25 and actor.rotation.y*turn < 0, "New continuous turn overrides old bypass: "+str(turn))
+		check(not overlaps, "Chosen turn preserves collision safety")
+	for side in [-1, 1]:
+		actor.reset_actor()
+		actor.position.z = 3.3
+		actor._avoid_goal = -side*0.8
+		actor._avoid_heading = -side*PI*0.5
+		actor.set_branch_context(true, 0.8, -0.8)
+		for frame in 90:
+			actor.advance({"side":side,"turn":float(side),"forward":1.0}, 1.0/60)
+		check(actor.position.x*side > 0.5, "Confirmed branch follows new choice: "+str(side))
+	# A real three-sided dead end must still refuse forward, with S available.
+	for wall_x in [-2.0, 2.0]:
+		var wall := StaticBody3D.new()
+		wall.position = Vector3(wall_x, 0.5, 4)
+		var shape := CollisionShape3D.new()
+		shape.shape = BoxShape3D.new()
+		shape.shape.size = Vector3(0.8, 2, 9)
+		wall.add_child(shape)
+		fixture.add_child(wall)
+	await physics_frame
+	await physics_frame
+	# A rotated box touches the front wall with one corner; a short retreat fits,
+	# but the full look-ahead fan cannot fit between these side walls.
+	for side in [-1.0, 1.0]:
+		actor.reset_actor()
+		actor.rotation.y = side*0.32
+		actor.position.z = 0.6 + 1.4*cos(0.32) + 0.8*sin(0.32) + 0.011
+		var before: Vector3 = actor.position
+		var start_yaw: float = actor.rotation.y
+		var overlaps := false
+		var path_length := 0.0
+		for frame in 45:
+			var previous: Vector3 = actor.position
+			actor.advance({"side":int(-side),"turn":-side,"forward":1.0}, 1.0/60)
+			path_length += actor.position.distance_to(previous)
+			overlaps = overlaps or not actor._is_clear(actor.rotation.y, Vector3.ZERO)
+		check((actor.rotation.y-start_yaw)*side > 0.15, "Pinned box corner can gain turning clearance: "+str(side))
+		check(path_length>0.03 and not overlaps, "Corner release moves safely without teleport/overlap")
+		print("CORNER side=", side, " start=", before, " end=", actor.position, " yaw=", actor.rotation.y)
+	actor.reset_actor()
+	for frame in 300:
+		actor.advance({"side":0,"turn":0.0,"forward":1.0}, 1.0/60)
+	check(actor.position.z > 2 and absf(actor.position.x)<1.2, "Dead end remains contained")
+	check(actor.motion_state == actor.Motion.BLOCKED and actor._is_clear(actor.rotation.y, Vector3.ZERO), "Dead end refuses without overlap")
+	var stopped: Vector3 = actor.position
+	for frame in 60:
+		actor.advance({"side":0,"turn":0.0,"forward":-1.0}, 1.0/60)
+	check(actor.position.z > stopped.z+1, "S leaves the dead end")
+	fixture.free()
+
+func oblique_contact() -> void:
+	var fixture := Node3D.new()
+	fixture.position.x = 250
+	root.add_child(fixture)
+	var actor = mother.duplicate()
+	actor.position = Vector3(0, 0.35, 5)
+	fixture.add_child(actor)
+	var wall := StaticBody3D.new()
+	var collision := CollisionShape3D.new()
+	collision.shape = BoxShape3D.new()
+	collision.shape.size = Vector3(3.2, 2, 0.4)
+	wall.add_child(collision)
+	fixture.add_child(wall)
+	for wall_x in [-3.5, 3.5]:
+		var bank := StaticBody3D.new()
+		bank.position = Vector3(wall_x, 0, 4)
+		var bank_shape := CollisionShape3D.new()
+		bank_shape.shape = BoxShape3D.new()
+		bank_shape.shape.size = Vector3(0.4, 2, 20)
+		bank.add_child(bank_shape)
+		fixture.add_child(bank)
+	for angle in [-0.25, 0.25, -0.6, 0.6]:
+		wall.rotation.y = angle
+		await physics_frame
+		await physics_frame
+		actor.reset_actor()
+		# Full-size box starts just clear, with its leading corner near the slope.
+		actor.position.z = (0.2+0.8*absf(sin(angle))+1.4*cos(angle)+0.011)/cos(angle)
+		var start: Vector3 = actor.position
+		var worst_stall := 0
+		var stall := 0
+		var overlaps := false
+		for frame in 240:
+			var previous: Vector3 = actor.position
+			actor.advance({"side":0,"turn":0.0,"forward":1.0}, 1.0/60)
+			stall = stall+1 if actor.position.distance_to(previous)<0.001 else 0
+			worst_stall = maxi(worst_stall, stall)
+			overlaps = overlaps or not actor._is_clear(actor.rotation.y, Vector3.ZERO)
+		check(worst_stall < 60, "Held W does not pin on oblique wall: "+str(angle))
+		check(actor.position.distance_to(start)>1 and not overlaps, "Oblique contact moves without overlap")
+		print("OBLIQUE angle=", angle, " end=", actor.position, " stall=", worst_stall, " clear=", actor._is_clear(actor.rotation.y, Vector3.ZERO), " yaw=", actor.rotation.y)
+	fixture.free()
+
 func replay(points: Array,label: String,forward: float = 1.0) -> void:
 	mother.reset_actor()
 	mother.position = Vector3(points[0].x,mother.home.y,points[0].y)
@@ -150,3 +307,57 @@ func replay(points: Array,label: String,forward: float = 1.0) -> void:
 			break
 	check(no_overlap,label+" no overlaps")
 	print("ROUTE ",label," simulated seconds=",ticks/60.0)
+
+func contact_recovery() -> void:
+	# Independent water-side starts for exposed roots/logs.
+	var avoidance: float = mother.avoidance_angle
+	mother.avoidance_angle = 0.0 # A narrow approach with no safe alternate heading.
+	for group_name in ["Roots", "Logs"]:
+		for body in terrain.get_node(group_name).get_children():
+			if body.name in ["B_RootFan1", "B_RootFan2"]:
+				continue # Bank-adjacent fans: covered by traversal and the solid audit below.
+			var found := false
+			for i in 16:
+				var direction := Vector3(sin(TAU*i/16), 0, cos(TAU*i/16))
+				var start: Vector3 = body.global_position - direction*8.0
+				start.y = mother.home.y
+				mother.global_position = start
+				var yaw := atan2(-direction.x, -direction.z)
+				mother.rotation.y = yaw
+				if not mother._is_clear(yaw, Vector3.ZERO):
+					continue
+				var ray := PhysicsRayQueryParameters3D.create(start, start+direction*8.0, 1)
+				var hit: Dictionary = mother.get_world_3d().direct_space_state.intersect_ray(ray)
+				if hit.is_empty() or hit.collider != body or mother._is_clear(yaw, direction*8.0):
+					continue
+				var low := 0.0
+				var high := 8.0
+				for step in 16:
+					var mid := (low+high)*0.5
+					if mother._is_clear(yaw, direction*mid):
+						low = mid
+					else:
+						high = mid
+				if low < 0.5:
+					continue
+				mother.global_position = start+direction*(low-0.3)
+				var near: Vector3 = mother.position
+				mother.advance({"side":0,"turn":0.0,"forward":1.0}, 1.0/30)
+				check(mother.position.distance_to(near)>0.05, str(body.get_path())+" consumes safe near-wall travel")
+				check(not mother._is_clear(yaw, direction*6), body.name+" rejects the unswept straight long step")
+				mother.advance({"side":0,"turn":0.0,"forward":1.0}, 2.0)
+				# A valid swept slide may progress around the log; longitudinal
+				# distance alone no longer distinguishes sliding from penetration.
+				check(mother._is_clear(mother.rotation.y, Vector3.ZERO), body.name+" long swept contact remains outside solids")
+				for frame in 60:
+					mother.advance({"side":0,"turn":0.0,"forward":1.0}, 1.0/30)
+					check(mother._is_clear(mother.rotation.y, Vector3.ZERO), body.name+" sustained contact no overlap")
+				var stopped: Vector3 = mother.position
+				mother.advance({"side":0,"turn":0.0,"forward":-1.0}, 0.1)
+				check((mother.position-stopped).dot(direction)<-0.2, body.name+" S exits contact")
+				print("CONTACT ", body.get_path(), " approach=", near, " stop=", stopped)
+				found = true
+				break
+			check(found, body.name+" has a water-side contact fixture")
+	mother.avoidance_angle = avoidance
+	mother.reset_actor()

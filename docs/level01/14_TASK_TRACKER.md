@@ -9,7 +9,7 @@
 | S00B | 地形 | 细窄B/水系回环/主要根木掩体 | S00A | 03A §5 | PASS |
 | S00C | 地形 | 地貌层次/全周边与镜头验收 | S00B | 03A §6 | PASS |
 | S01 | 空间 | 7区语义锚点/Area/区域进入事件 | S00C | S06 | PASS |
-| S02 | 空间 | 现有路线连通性、碰撞/卡死修复 | S01 | S01–S03 | TODO |
+| S02 | 空间 | 现有路线连通性、碰撞/卡死修复 | S01 | S01–S03 | PASS |
 | S03 | 空间 | 藏身、遮挡、暴露区差异 | S02 | S04–S05、P01 | TODO |
 | S04 | 空间 | 返航/敌人可达航点、导航 debug | S02 | S07、X03 | TODO |
 | F01 | 流程 | LevelDirector 基础状态、目标 UI 与事件 | S01 | F01、F02 | TODO |
@@ -30,7 +30,184 @@
 
 ## 分块里程碑
 
-### S01 当前交付（2026-11-04；IN_PROGRESS / WAITING_TEST）
+### S02 用户确认通过（2026-11-04；PASS，斜墙已知问题暂缓）
+
+用户明确要求“将任务标记为通过，暂时不再修复”。据此将S02标记PASS，已知斜墙卡角问题记为DEFERRED，停止修补，不自动进入下一阶段。此为用户接受当前任务状态；下方terrain **2513项/2失败/退出1**的历史证据、失败断言与UNVERIFIED设备项均保留，不改写为自动全通过。
+
+本次仅更新本看板、`docs/AI_HANDOFF.md`、`docs/level01/24_HANDOFF.md`，未改代码/场景/测试，无Git提交或回退；文档变更不重跑Godot/Python，`git -c safe.directory=C:/KAIXIN/the-dark-bite diff --check`退出0。后续任务等待用户另行授权。
+
+以下为上轮修补与验证历史：
+
+用户补充主要复现为直行遇到前方斜墙；上轮按该触发修碰撞响应，未推进S03/S04。当时最终terrain 2513项仍有2项失败，达到每问题2次自动修补上限后停止。当前任务状态以本节顶部的用户确认PASS为准，已知失败暂缓。
+
+**根因/证据**：原处理只截短碰撞位移并尝试整段前探方向，缺少接触面的切向响应；窄道中长前探都受阻，即使沿斜墙短移可行也会停。另有角部转身净空问题，当前姿态可放下，但下一帧旋转扩出的角部无空间。
+
+- 镜像角部基线：原1.6×0.55×2.8 Box位于三面窄道前壁，yaw=±0.32；持续W+A/D 45帧，位置仅变约0.0006、yaw仅变约0.0011，4项失败。
+- 依用户补充建立7宽窄道，侧岸x=±3.5、斜障碍3.2×2×0.4，左右存在可供原尺寸顺行的缝。以开始时脚本直行W240帧，斜墙±0.25/±0.6弧度四例停滞234–239帧，8项全部失败。基线脚本/开始代码仅存忽略目录`.godot/s02_corner/`。
+
+**五个修改文件**：`scripts/behavior/mother.gd`、`tests/terrain_test.gd`、`docs/AI_HANDOFF.md`、`docs/level01/24_HANDOFF.md`、本看板。保留此前未提交工作；main/terrain与开始备份SHA256一致，视觉/相机/外设/输入接口未改，无依赖/Python/Git操作。
+
+**本轮实现（仍待修完）**：
+
+1. 从接触法线投影原直行意向的切向位移；原朝向可能已转成正对斜墙，不能用它替代原意向。直行安全段与余下滑动段分别经原全尺寸扫掠、起终点重叠检查。
+2. 转身角受阻时，尝试低速短退/侧移；只有该位移安全且马上能容纳下一帧转身才提交，单次脱困累计上限`corner_release_distance=0.25`，速度`corner_release_speed=0.8`，Inspector可调。没有缩小Box或放宽穿墙。
+3. 裁剪接触位移后预留collision_margin空间，预测让位后的转身也保留余量，减少局部坐标应用后的边界数值问题。
+4. 新斜墙四镜像用例、左右角部用例保留失败断言。角部位移改累计路程验证，避免退开再前进时净位移小被误判；原长步长测试由“纵向终点必须停在墙前”改为“未扫掠直线必须被拒绝、实际滑动后不重叠”，因合法绕木滑动可能有纵向进展。原全段碰撞/无重叠断言保留，未调低斜墙停滞标准。
+
+API参考：[Godot PhysicsDirectSpaceState3D](https://docs.godotengine.org/en/stable/classes/class_physicsdirectspacestate3d.html#get-rest-info)：get_rest_info忽略motion，因此查询接触姿态后取normal；只是取法线的查询可探入，实际母体位移仍只提交安全扫掠。
+
+**最终结果/准确命令**（工程根目录）：
+
+```powershell
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --editor --import --log-file C:/KAIXIN/the-dark-bite/.godot/s02_corner/import.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --quit-after 12 --log-file C:/KAIXIN/the-dark-bite/.godot/s02_corner/main.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --script tests/terrain_test.gd --log-file C:/KAIXIN/the-dark-bite/.godot/s02_corner/terrain.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/core_loop_test.gd --log-file C:/KAIXIN/the-dark-bite/.godot/s02_corner/core.log
+git -c safe.directory=C:/KAIXIN/the-dark-bite diff --check
+```
+
+| 检查 | 退出码 | 结果 |
+|---|---|---|
+| import / 主场景12帧 | 各0 | 无ERROR/WARNING |
+| terrain | **1** | **2513 checks / 2 failures**；±0.25斜墙4秒用例通过，±0.6与侧岸交接处仍停滞147帧、未重叠，不能称已解决直行斜墙 |
+| core_loop | 0 | PASS/0 failures，原键盘/分支/守护/返回保持 |
+| diff --check | 0 | 无空白错误 |
+
+左右角部转身净空用例通过；原自动绕木/防掉头/选向/死路S退出/外围/路线保持通过，主闭环73.30s/61.10s、B倒退8.15s（模拟）。terrain日志的两个ERROR为明确保留的斜墙失败；其他最终日志无ERROR/WARNING。首轮滑动后仍有浅角停滞；两次有界修补分别增加接触余量、改按原意向投影/探测法线，最终仍未全过，依规则停止。实际Godot命令运行合计小于5分钟；未运行全项目回归。最后只移除诊断打印中的切向详情，没有改变断言/运动代码。
+
+**上轮建议的两步复现+两步回归（历史记录，本轮未重验）**：
+
+1. 在原Main的B/D/C斜岸或斜木前保持W，不按A/D；重点复现前角贴斜面、旁边还有岸体的情况，观察是否沿面移动，以及是否在斜墙末端停住。
+2. 贴住后先松W，再分别W+A/W+D；确认是否需要S短退才能重获转身净空。R仅重开用例，不能作为脱困方式。
+3. 走A–B–D–E往返与A–C–D–B–G–A，检查选向和松W停止、防穿墙、封闭岸端S退；不以浅角改善代替所有斜墙通过。
+4. A内演示警报→Space驱离→过度追逐→自主返回，检查F1/相机及原外设流程。
+
+大角斜墙末端与侧岸同时接触的已知约束现为DEFERRED；按用户决定不继续修复。S02为PASS，不自动提交、回退或恢复文件；开始脚本/测试副本留在`.godot/s02_corner/`。硬件与未亲自执行的F5操作仍UNVERIFIED，不将状态更新表述为新的实测证据。
+
+### S02 避障强度/岔路选向修复（2026-11-04；历史记录，当前自动失败见上节）
+
+用户反馈窄处自动掉头、岔路难以选向，本轮仅收紧S02母体运动修正。已读AGENTS.md与当前交接，保留开始时五个未提交文件的改动；不改场景、外设、阶段逻辑或后续导航。
+
+**根因/复现**：旧`_avoid_heading`不检查相对新意向的角差就优先复用，新的连续转向也不会立即清掉旧绕行目标；自动身体转向没有相对整次绕行原意向的上限。隔离物理用例保留之前绕行状态来模拟临近岔路改变意向：旧方向在新意向背后时可被选中，按A/D或连续turn=±0.25时仍被旧方向压制。基线 **2497项/5失败/退出1**：1项反向旧目标、4项连续选向失败；已有确认分支接口两个用例基线即通过，未将它们记作新复现。
+
+**五个修改文件**：`scripts/behavior/mother.gd`、`tests/terrain_test.gd`、`docs/AI_HANDOFF.md`、`docs/level01/24_HANDOFF.md`、本看板。
+
+- 新增`avoidance_turn_limit=0.8`弧度（约46°，Inspector 0.1–1.5）：限制自动身体朝向相对本次绕行意向的修正；安全侧划方向仍可横向，不允许复用落在新意向后方的旧目标。玩家明确转向和既有自主RETURN仍能改变意向。
+- 明确连续转向超过`turn_intent_threshold=0.1`（Inspector 0.01–0.5）立即清掉旧绕行目标，以新输入一侧优先；先试该侧最小可行角度，所选侧均不安全时仍保留局部安全决策。
+- 玩家选向期间用原`look_ahead=1.5`预判，避免2.7m远处另一支岸壁压过近处选向；直行仍保留提前探测。选定分支方向变化也清旧目标。
+- 基础速度/尺寸/硬件Intent/API、真实全段扫掠/终点重叠、提前避障与真正受阻才侧划均保留。不新接岔路识别或航点，仍通过原键盘/连续turn与既有分支接口传意向。
+
+**最终自动结果**：terrain **2497 checks/0 failures/退出0**；防旧目标掉头、连续±1/±0.25左右转、确认分支左右选择、无重叠通过。之前持续W正常/贴障起步绕两障碍仍零停滞；死路BLOCKED/S退出、四根木/长步长/外围/双向岔路保持。两主闭环模拟73.30s/61.10s，B倒退8.15s；原core_loop **PASS/0 failures/退出0**。最终import和主场景12帧退出0，四份最终日志无ERROR/WARNING。Python未改；定向自动命令累计运行小于5分钟，没有全项目回归或自动修复循环。
+
+准确命令（工程根目录；以下最终退出码均 **0**）：
+
+```powershell
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --editor --import --log-file C:/KAIXIN/the-dark-bite/.godot/s02_steering/import.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --quit-after 12 --log-file C:/KAIXIN/the-dark-bite/.godot/s02_steering/main.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --script tests/terrain_test.gd --log-file C:/KAIXIN/the-dark-bite/.godot/s02_steering/terrain.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/core_loop_test.gd --log-file C:/KAIXIN/the-dark-bite/.godot/s02_steering/core.log
+git -c safe.directory=C:/KAIXIN/the-dark-bite diff --check
+```
+
+**两步复现/两步回归（F5，全部WAITING_FOR_USER_TEST）**：
+
+1. 原Main F5，到B窄渠/木端处持续W，不按A/D；确认提前避让仍在，但不会由旧避障目标自行转到反向。F1区分AVOID与原有正常RETURN，不能把原守护自主返回当作该问题。
+2. 在B与G回接口、B–D旁支口靠近时分别W+A、W+D，必要时松W先转正，比较两侧选向；刚从另一侧绕木后反向选路，确认旧绕行不持续抢方向。连续姿态/摇杆转向手感另测。
+3. 持续W正撞/斜擦D沉木与C孤木，含贴障起步；应仍能安全绕开、松W停止，封闭岸端可S退，不恢复穿墙或长时卡死。
+4. 走A–B–D–E往返及A–C–D–B–G–A，再演示警报→Space驱离→过度追逐→自主返回；检查B/D镜头与F1无新增错误。
+
+**状态/风险**：F5狭窄空间、真实岔路选向、连续硬件输入及观感仍UNVERIFIED，不以模拟通过代替；对不安全意向仍可能局部避让/停步。`main.tscn`、`terrain.tscn`与本轮开始备份SHA256一致；没有改相机/材质/外设/依赖/核心测试。忽略备份/日志在`.godot/s02_steering/`。无需回退上一提交；本轮继续S02等待人验，未实施S03/S04。
+
+### S02 避障卡死修复（2026-11-04；历史记录，强度与选向修复见上节）
+
+用户反馈一般障碍前仍会卡死，授权继续修复S02。已重读AGENTS.md与BUG_FIX要求，保留开始时五个未提交文件的既有改动；没有执行后续编号任务。
+
+**根因与最短复现**：原母体只试四个较大转角，选定绕行方向后仍按尚未转开的朝向前进，长体型贴障后可能既转不开也走不动。原2476项检查侧重扫掠阻挡/手动S退出，没有验证持续W自行绕过。新增同控制器/同尺寸、x=200隔离物理夹具：两块4×2×1.2普通障碍，分别从z=6和z=2.1朝前持续W；旧运动12秒后分别停在(-0.999,0.35,1.873)、(-0.001,0.35,2.046)，持续停滞618/718帧（退出1，4项失败），明确在运动层复现。
+
+**只改五文件**：`scripts/behavior/mother.gd`、`tests/terrain_test.gd`、`docs/AI_HANDOFF.md`、`docs/level01/24_HANDOFF.md`、本看板。生产修改限原母体小模块；无新依赖/脚本、无架构迁移。开始前脚本/测试及场景副本在忽略目录`.godot/s02_avoidance/`。
+
+- 提前探测距离取max(原look_ahead, 速度×anticipation_seconds, 本帧位移)，默认速度3时由1.5增至2.7；碰撞体尺寸已包含在扫掠内。
+- 每侧8档细角度，保留安全绕行方向及原意向朝向，避过后逐渐转回；玩家转向仍可修正意向，松开前进清除局部绕行目标。
+- 转弯按夹角降速。优先正常转向前进；仅在转不开或本帧前进将碰撞时，选择当前身体姿态可完整扫掠通过的侧向划水，避让后继续前进。
+- 没有安全方向时仍由原安全扫掠截短直行/停步；三面死路保持BLOCKED，S可退。所有位移保留起点、整段扫掠及终点重叠检查，不穿墙。
+- Inspector新增`anticipation_seconds=0.9`（0.1–2.0）及`avoidance_min_speed=0.4`（0.1–1.0，转大弯时最低速度比例）；原look_ahead、avoidance_angle、collision_margin、尺寸/基础速度均保留。
+
+**最终结果**：terrain **2486 checks / 0 failures / 退出0**；新增正常接近/贴障起步持续W均能通过两障碍、零停滞帧、无重叠，正常接近首次AVOID在z=4.70（尚未接触）。三面实体死路验证停止/无重叠/S退出。原四根木贴墙、长步长、外围、岔路、两闭环保持；主闭环74.83s/63.40s，B倒退9.53s，均模拟时间。原core_loop **PASS/0 failures/退出0**。最终import/主场景12帧退出0，最终四份日志无ERROR/WARNING；Python未改。测试命令合计运行小于5分钟，未扩大到全仓库回归。
+
+准确命令（工程根目录，以下最终退出码均 **0**）：
+
+```powershell
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --editor --import --log-file C:/KAIXIN/the-dark-bite/.godot/s02_avoidance/import.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --quit-after 12 --log-file C:/KAIXIN/the-dark-bite/.godot/s02_avoidance/main.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --script tests/terrain_test.gd --log-file C:/KAIXIN/the-dark-bite/.godot/s02_avoidance/terrain.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/core_loop_test.gd --log-file C:/KAIXIN/the-dark-bite/.godot/s02_avoidance/core.log
+git -c safe.directory=C:/KAIXIN/the-dark-bite diff --check
+```
+
+过程中新增测试函数插入位置错误导致解析退出1，移回独立函数后取得有效基线。首轮提前避障仍有贴障起步失败；只在转向受阻时优先当前姿态的安全侧划后修复。随后过度优先侧划影响B-D旁支/原追逐RETURN触发，最终限制为真正受阻才侧划，保留原触发语义，未放宽原断言或改核心循环测试。
+
+**两步复现/两步回归（F5，全部WAITING_FOR_USER_TEST）**：
+
+1. 原Main F5，沿C到`Logs/C_LoneSnag`或D两沉木，正面/斜面持续W且不按A/D；观察未碰到前开始转向减速，能自行绕开，之后继续原大致朝向。
+2. 在木端附近松W停车，再持续W尝试贴障起步；观察身体转不开时能安全侧划脱困，松开W仍应停下，不能穿木或反复左右抽动。R只用于重开用例，不能当作脱困方式。
+3. 走原A–B–D–E往返及A–C–D–B–G–A；在B急弯/窄口检查转向与侧划手感、F1状态及B/D镜头。再演示原警报→Space驱离→持续过度追逐→自主返回。
+4. A北尽端或封闭高岸前持续W，确认不穿岸；确无安全方向时停止，S可退出。设备输入/触觉按原流程另验，仍UNVERIFIED。
+
+`main.tscn`、`terrain.tscn`与本轮开始备份SHA256一致；不改相机、灯光、材质、Area、外设接口。保持S02等待人工验收，不需GitHub Desktop回退上一提交。**风险/UNVERIFIED**：更早避让略增加窄渠用时；局部侧划观感/所有真实障碍组合/实机设备仍需人测。悬崖/高岸沿用既有实体碰撞，不声称已新增悬空高度检测；凹地全局绕行、全图RETURN留后续。
+
+### S02 初次交付（2026-11-04；历史记录，卡死修复见上节）
+
+用户已验收S01；仅执行S02。沿用95×75紧凑版与原母体Mesh扫掠，不重建地形，不增加导航/潜行。开始工作区干净；备份/日志在忽略目录`.godot/s02/`。
+
+五个修改文件：`scripts/behavior/mother.gd`、`tests/terrain_test.gd`、`docs/AI_HANDOFF.md`、`docs/level01/24_HANDOFF.md`及本看板。
+
+**根因/修补**：运动层look_ahead=1.5内无替代方向时直接return，会拒绝实际安全步长；拒绝旋转时也拒绝后退。保留自主选向，改为最多10次二分截短受阻步长，拒绝转向仍可沿原朝向退离。每次位移验证起点、整段cast_motion及终点重叠，不通过transform跳墙。新增Inspector `collision_margin=0.01`（0.001–0.1）；原速度3.0、尺寸1.6×0.55×2.8、转向/前探/输入合同保留。
+
+**真实卡点审计**：下表节点相对`Main/TerrainRoot`。两条闭环均未发现需修改地形的断路；现有根木均为第1层StaticBody3D+SolidTrunk/CylinderShape，不重复补形状、不改根缝视觉。
+
+| 路段 | 真实节点 | 结果 |
+|---|---|---|
+| B急弯/逆行 | `Roots/B_RootFan1/SolidTrunk`、`Roots/B_RootFan2/SolidTrunk`及现有RootChannels岸片 | 路线、B岔路、倒退及结构检查通过；16方向8m取样未取得适合两根的独立水侧接触起点，不冒称贴墙专项通过。 |
+| B→D木端 | `Logs/D_WestFallenTrunk/SolidTrunk` | 旧近墙起点X/Z=(-6.43,-28)前探拒绝安全前进；修复后截短接触、S退出。 |
+| D→E北木 | `Logs/D_NorthFallenTrunk/SolidTrunk` | 旧起点(0.46,-37.5)同类提前停住；修复及E水边/北环通过。 |
+| C孤木 | `Logs/C_LoneSnag/SolidTrunk` | 旧起点(27,-21.79)同类提前停住；修复及C双向/东岔路通过。 |
+| B→G→A根障 | `Roots/G_RefugeRoot/SolidTrunk` | 旧起点(-29,1.65)同类提前停住；修复后接触、后退通过。 |
+
+贴墙专项临时将avoidance_angle设0，模拟没有可用替代方向，结束恢复原值0.8；不代表默认避障每种斜擦角度都已人工验证。四个暴露根木各测安全近墙前进、2秒长步长、60帧顶撞无重叠及S退出。各独立用例开始定位；闭环内始终advance传意向，无传送。
+
+**原样保护**：main.tscn SHA256=`B027779CDE26656CD2C72BE107E45B5A9BBFA53D4EA9D0AAD05B17CC55339651`；terrain.tscn=`D6A07F6C901A8CB933CC4DAAEAF5F24B3E4DB527C1D656939EDDD45617E4B867`，均与任务前副本相同。相机/半透明树冠/灯光/材质/七区/外设接口未改；没有新增加速、镜头、依赖、Python或Git提交。B/D长期镜头可读性仍需F5人验。
+
+准确命令（工程根目录，以下最终退出码均 **0**）：
+
+```powershell
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --editor --import --log-file C:/KAIXIN/the-dark-bite/.godot/s02/import.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --quit-after 12 --log-file C:/KAIXIN/the-dark-bite/.godot/s02/main.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --script tests/terrain_test.gd --log-file C:/KAIXIN/the-dark-bite/.godot/s02/terrain.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/core_loop_test.gd --log-file C:/KAIXIN/the-dark-bite/.godot/s02/core.log
+git -c safe.directory=C:/KAIXIN/the-dark-bite diff --check
+```
+
+**最终自动结果**：terrain **2476 checks/0 failures**；A–B–D–E–D–C–A **73.40s**、A–C–D–B–G–A **61.57s**（模拟时间，非人工用时）；B倒退8.25s。原core_loop **PASS/0 failures**，import/主场景12帧退出0；四份最终日志无ERROR/WARNING。R0解析/启动/键盘逻辑与R1通路/实体阻挡有软件证据；未改Python，无语法检查项。实际自动命令耗时小于5分钟。
+
+失败记录：初次沙箱import退出0但证书/编辑器设置权限报错，经申请沙箱外重跑无错。首版新增测试类型推断解析失败退出1，明确Dictionary后运行。旧运动2474项/6失败：4项为提前停住，2项为B根独立取样起点不足，后者明确限定专项覆盖，保留路线/结构检查。首次运动修补出现凸形扫掠clear而终点重叠，补终点检查后通过；无重叠断言未放宽。
+
+**最短F5人工验收（全部UNVERIFIED）**：
+
+1. 停旧游戏释放5055，F5启动原Main。W/S进退、A/D转向、松键停止，R复位、F1显隐；无新增错误。A内按原流程警报→Space驱离→过度追逐→自主返回。
+2. A西口沿B到D再到E水边，原路回A：大致X/Z为`(-5,0)→(-18,-5)→(-18,-10)→(-25,-14)→(-25,-20)→(-19,-29)→D(-1,-32)→(-3,-37)→(-10,-41)→E(-10,-47)`。B急弯可松W转正再走，不登E高岸。
+3. R后走C到D，再沿B逆行到G回A：`(5,0)→(15,-1)→(22,-7)→(18,-14)→(25,-21)→(24,-26)→(17,-32)→D`；反走B到`(-25,-14)→(-33,-12)→(-34,-5)→G(-27,0)→(-17,3)→(-6,1)→A`。
+4. 在B急弯、D两沉木、C孤木与G根障持续顶撞、斜擦、A/D，确认缩短步长/停住而不穿墙；松W转正或S退出。B狭段不要求原地180°，不能必须R/F5才能脱困。
+5. 原镜头经过B和D，确认始终可辨母体及朝向；F1看current_zone，再隐藏面板检查遮挡。手感/可读性不能由headless代替。
+
+| 人工闸门 / 本阶段R0–R1 | 状态 |
+|---|---|
+| 键盘A–B–D–E往返、C可走、D–B–G–A可走 | WAITING_FOR_USER_TEST |
+| 根系/沉木不能穿墙、顶撞后可退出 | WAITING_FOR_USER_TEST |
+| 原镜头B/D主角与方向可辨，F5/F1无新增错误 | WAITING_FOR_USER_TEST |
+
+**限制**：镜头、每种斜擦角度、实机外设UNVERIFIED；局部安全拒绝移动仍有效。旧enemy穿岸/全图RETURN导航留后续，不实施R2–R4新流程/敌人/守护功能。用户验收S02并自行提交Git后，再授权下一编号任务。
+
+### S01 历史交付（2026-11-04；用户已验收，保留原自动证据）
 
 用户已验收S00C，本轮仅执行`prompts/level01/S01_ZONES.md`；按24_HANDOFF紧凑版锚点落地，没有实施S02及后续任务。
 
@@ -93,7 +270,7 @@ git -c safe.directory=C:/KAIXIN/the-dark-bite diff --exit-code -- scenes/level01
 | 构图/相机/灯光/母体出生点未变，F5无新增错误 | PASS |
 | 键盘/F1/R/原循环、原水路碰撞、编辑重开 | PASS |
 
-下一步：用户人工验收并自行提交Git后，再授权S02；当前S01不得标PASS。
+本节为S01历史记录；用户现已验收，表格S01为PASS，最新进度以S02节及24_HANDOFF为准。
 
 ### S00C 当前交付（2026-11-04；仅此任务，人工闸门 WAITING_TEST）
 

@@ -9,6 +9,13 @@ enum Motion { MANUAL, BRANCH, AVOID, BLOCKED, RETURN }
 @export var steering_response: float = 4.0
 @export var look_ahead: float = 1.5
 @export var avoidance_angle: float = 0.8
+@export_range(0.1, 2.0, 0.1) var anticipation_seconds: float = 0.9
+@export_range(0.1, 1.0, 0.05) var avoidance_min_speed: float = 0.4
+@export_range(0.1, 1.5, 0.05) var avoidance_turn_limit: float = 0.8
+@export_range(0.01, 0.5, 0.01) var turn_intent_threshold: float = 0.1
+@export_range(0.05, 0.5, 0.01) var corner_release_distance: float = 0.25
+@export_range(0.1, 1.5, 0.1) var corner_release_speed: float = 0.8
+@export_range(0.001, 0.1, 0.001) var collision_margin: float = 0.01
 @export_flags_3d_physics var obstacle_mask: int = 1
 
 var motion_state: Motion = Motion.MANUAL
@@ -22,6 +29,10 @@ var _at_branch: bool = false
 var _branch_headings := Vector2.ZERO
 var _branch_choice: float = NAN
 var _body_shape := BoxShape3D.new()
+var _avoid_heading: float = NAN
+var _avoid_goal: float = NAN
+var _avoid_side: float = 1.0
+var _corner_release_used: float = 0.0
 
 
 func _ready() -> void:
@@ -35,6 +46,10 @@ func reset_actor() -> void:
 	position = home
 	rotation = _home_rotation
 	_yaw_rate = 0.0
+	_avoid_heading = NAN
+	_avoid_goal = NAN
+	_avoid_side = 1.0
+	_corner_release_used = 0.0
 	returning = false
 	motion_state = Motion.MANUAL
 	set_branch_context(false)
@@ -76,49 +91,174 @@ func advance(intent: Dictionary, delta: float) -> bool:
 		_navigate(yaw, speed, delta)
 		return false
 	var turn := clampf(float(intent.get("turn", intent.side)), -1.0, 1.0)
+	var turn_side := -signf(turn) if absf(turn) > turn_intent_threshold else 0.0
+	if not is_zero_approx(turn_side):
+		# A fresh directional intention cancels the previous detour's ownership.
+		_avoid_goal = NAN
+		_avoid_heading = NAN
+		_avoid_side = turn_side
 	_yaw_rate = move_toward(_yaw_rate, -turn * turn_speed, steering_response * delta)
 	var desired_yaw := rotation.y + _yaw_rate * delta
 	if _at_branch:
 		if intent.side != 0:
-			_branch_choice = _branch_headings.x if intent.side < 0 else _branch_headings.y
+			var choice: float = _branch_headings.x if intent.side < 0 else _branch_headings.y
+			if choice != _branch_choice:
+				_avoid_heading = NAN
+				_avoid_goal = NAN
+			_branch_choice = choice
 		if not is_nan(_branch_choice):
 			motion_state = Motion.BRANCH
 			desired_yaw = _branch_choice
 			_yaw_rate = 0.0
-	_navigate(desired_yaw, float(intent.forward) * move_speed, delta)
+	_navigate(desired_yaw, float(intent.forward) * move_speed, delta, turn_side)
 	return false
 
 
-func _navigate(desired_yaw: float, speed: float, delta: float) -> void:
-	var probe_distance := maxf(look_ahead, absf(speed) * delta)
+func _navigate(desired_yaw: float, speed: float, delta: float, turn_side: float = 0.0) -> void:
+	var anticipation := anticipation_seconds if is_zero_approx(turn_side) else 0.0
+	var probe_distance := maxf(look_ahead, absf(speed) * maxf(anticipation, delta))
 	if not is_zero_approx(speed):
+		if not is_nan(_avoid_goal):
+			_avoid_goal = desired_yaw if returning or _at_branch else _avoid_goal + angle_difference(rotation.y, desired_yaw)
+			desired_yaw = _avoid_goal
 		var travel := _heading(desired_yaw) * signf(speed) * probe_distance
 		if not _is_clear(desired_yaw, travel):
-			var found := false
-			# Local alternatives only; concave/dead-end geometry is allowed to refuse.
-			for offset in [avoidance_angle, -avoidance_angle, 2.0 * avoidance_angle, -2.0 * avoidance_angle]:
-				var candidate: float = desired_yaw + offset
-				if _is_clear(candidate, _heading(candidate) * signf(speed) * probe_distance):
-					desired_yaw = candidate
-					found = true
-					break
-			if not found:
+			_avoid_goal = desired_yaw
+			_avoid_heading = _find_bypass(desired_yaw, probe_distance, signf(speed), false, turn_side)
+			if is_nan(_avoid_heading):
 				motion_state = Motion.BLOCKED
-				_yaw_rate = 0.0
-				return
+			else:
+				motion_state = Motion.AVOID
+				desired_yaw = _avoid_heading
+		elif not is_nan(_avoid_goal):
 			motion_state = Motion.AVOID
-			_yaw_rate = 0.0
-	var next_yaw := rotate_toward(rotation.y, desired_yaw, turn_speed * delta)
-	if not _is_clear(next_yaw, Vector3.ZERO):
-		motion_state = Motion.BLOCKED
-		_yaw_rate = 0.0
-		return
-	rotation.y = next_yaw
-	var motion := _heading(rotation.y) * speed * delta
-	if _is_clear(rotation.y, motion):
-		position += motion
+			_avoid_heading = NAN
+			if absf(angle_difference(rotation.y, desired_yaw)) <= turn_speed * delta:
+				_avoid_goal = NAN
 	else:
-		motion_state = Motion.BLOCKED
+		_avoid_goal = NAN
+		_avoid_heading = NAN
+	var body_yaw := desired_yaw
+	if not is_nan(_avoid_goal):
+		body_yaw = _avoid_goal + clampf(angle_difference(_avoid_goal, desired_yaw), -avoidance_turn_limit, avoidance_turn_limit)
+	var next_yaw := rotate_toward(rotation.y, body_yaw, turn_speed * delta)
+	var turn_blocked := not _is_clear(next_yaw, Vector3.ZERO)
+	if turn_blocked:
+		if (not is_zero_approx(speed) or returning or not is_zero_approx(turn_side)) and _release_corner(next_yaw, delta, -1.0 if speed < 0.0 else 1.0):
+			motion_state = Motion.AVOID
+			return
+		motion_state = Motion.AVOID if not is_nan(_avoid_heading) and not is_zero_approx(speed) else Motion.BLOCKED
+		if motion_state == Motion.AVOID:
+			_avoid_heading = _find_bypass(_avoid_goal, probe_distance, signf(speed), true, turn_side)
+			if not is_nan(_avoid_heading):
+				desired_yaw = _avoid_heading
+		_yaw_rate = 0.0
+		# A refused turn must not prevent backing away along the current heading.
+		next_yaw = rotation.y
+	rotation.y = next_yaw
+	var direction := _heading(rotation.y) * signf(speed)
+	if motion_state == Motion.AVOID:
+		var bypass := _heading(desired_yaw) * signf(speed)
+		# A long body may need a swept lateral stroke while its rear clears a root.
+		if (turn_blocked or not _is_clear(rotation.y, direction * absf(speed) * delta)) and _is_clear(rotation.y, bypass * probe_distance):
+			direction = bypass
+		var bend := minf(absf(angle_difference(rotation.y, desired_yaw)) / (PI * 0.5), 1.0)
+		speed *= lerpf(1.0, avoidance_min_speed, bend)
+	var motion := direction * absf(speed) * delta
+	var fraction := _safe_fraction(rotation.y, motion)
+	# Project the retained travel intention, not a safety heading that may have
+	# rotated to face the wall normal and lost all tangent component.
+	var contact_motion := _heading(_avoid_goal) * speed * delta if not is_nan(_avoid_goal) else motion
+	var tangent := _contact_tangent(rotation.y, contact_motion) * (1.0 - fraction) if fraction < 1.0 else Vector3.ZERO
+	# Every displacement is swept, including the shortened final contact step.
+	position += motion * fraction
+	var slide := tangent * _safe_fraction(rotation.y, tangent) if not tangent.is_zero_approx() else Vector3.ZERO
+	position += slide
+	if fraction < 1.0:
+		motion_state = Motion.AVOID if fraction > 0.0 or not slide.is_zero_approx() else Motion.BLOCKED
+	elif not motion.is_zero_approx() and motion_state == Motion.BLOCKED:
+		motion_state = Motion.AVOID
+	if not motion.is_zero_approx() and fraction >= 1.0 and _is_clear(rotation.y, direction * probe_distance):
+		_corner_release_used = 0.0
+
+
+func _release_corner(yaw: float, delta: float, travel_sign: float) -> bool:
+	# A short swept shift must make this frame's intended turn fit immediately.
+	var step := minf(corner_release_speed * delta, corner_release_distance - _corner_release_used)
+	if step <= 0.0:
+		return false
+	for direction in [-_heading(rotation.y) * travel_sign, _heading(rotation.y + _avoid_side * PI*0.5), _heading(rotation.y - _avoid_side * PI*0.5)]:
+		var shift: Vector3 = direction * step
+		if _is_clear(rotation.y, shift) and _is_clear_from(yaw, Vector3.ZERO, shift):
+			position += shift
+			rotation.y = yaw
+			_corner_release_used += step
+			return true
+	return false
+
+
+func _contact_tangent(yaw: float, motion: Vector3) -> Vector3:
+	if motion.is_zero_approx():
+		return Vector3.ZERO
+	var query := _shape_query(yaw, motion, Vector3.ZERO)
+	var space := get_world_3d().direct_space_state
+	var unsafe := space.cast_motion(query)[1]
+	var world_motion := query.motion
+	query.transform.origin += world_motion * unsafe + world_motion.normalized() * collision_margin * 2.0
+	query.motion = Vector3.ZERO # get_rest_info ignores motion; probe the contact pose.
+	query.margin += collision_margin
+	var contact := space.get_rest_info(query)
+	if contact.is_empty():
+		return Vector3.ZERO
+	var normal: Vector3 = contact.normal
+	normal.y = 0.0
+	if normal.is_zero_approx() or world_motion.dot(normal) >= 0.0:
+		return Vector3.ZERO
+	var slide := world_motion.slide(normal.normalized())
+	return get_parent_node_3d().global_basis.inverse() * slide if get_parent_node_3d() != null else slide
+
+
+func _find_bypass(yaw: float, distance: float, travel_sign: float, prefer_current: bool = false, turn_side: float = 0.0) -> float:
+	var candidates: Array[float] = []
+	if not is_nan(_avoid_heading) and absf(angle_difference(yaw, _avoid_heading)) <= PI*0.5:
+		candidates.append(_avoid_heading)
+	# Fine angles fit narrow bends; keep the chosen side until it becomes unsafe.
+	for step in range(1, 9):
+		for side in [_avoid_side, -_avoid_side]:
+			candidates.append(yaw + side * minf(avoidance_angle * step / 4.0, PI * 0.5))
+	if not is_zero_approx(turn_side):
+		# Try every safe angle on the requested side before an opposite correction.
+		candidates.sort_custom(func(a: float, b: float) -> bool:
+			var offset_a := angle_difference(yaw, a)
+			var offset_b := angle_difference(yaw, b)
+			var preferred_a := offset_a*turn_side > 0.0
+			var preferred_b := offset_b*turn_side > 0.0
+			return absf(offset_a) < absf(offset_b) if preferred_a == preferred_b else preferred_a)
+	# When turning is refused, first seek travel with the current body orientation.
+	for current_shape in [prefer_current, not prefer_current]:
+		for candidate in candidates:
+			var travel := _heading(candidate) * travel_sign * distance
+			if _is_clear(rotation.y if current_shape else candidate, travel):
+				_avoid_side = 1.0 if angle_difference(yaw, candidate) >= 0.0 else -1.0
+				return candidate
+	return NAN
+
+
+func _safe_fraction(yaw: float, motion: Vector3) -> float:
+	if _is_clear(yaw, motion):
+		return 1.0
+	if not _is_clear(yaw, Vector3.ZERO):
+		return 0.0
+	var low := 0.0
+	var high := 1.0
+	for step in 10:
+		var mid := (low + high) * 0.5
+		if _is_clear(yaw, motion * mid):
+			low = mid
+		else:
+			high = mid
+	# Reserve a gap so local/world rounding cannot turn contact into overlap.
+	return maxf(0.0, low - collision_margin / maxf(motion.length(), collision_margin))
 
 
 func _heading(yaw: float) -> Vector3:
@@ -126,13 +266,31 @@ func _heading(yaw: float) -> Vector3:
 
 
 func _is_clear(yaw: float, motion: Vector3) -> bool:
+	return _is_clear_from(yaw, motion, Vector3.ZERO)
+
+
+func _is_clear_from(yaw: float, motion: Vector3, offset: Vector3) -> bool:
+	var query := _shape_query(yaw, motion, offset)
+	if not offset.is_zero_approx():
+		query.margin += collision_margin # The completed turn also needs reserve.
+	var space := get_world_3d().direct_space_state
+	if not space.intersect_shape(query, 1).is_empty():
+		return false
+	if space.cast_motion(query)[0] < 1.0:
+		return false
+	# Convex sweep tolerances can report clear while the destination overlaps.
+	query.transform.origin += query.motion
+	query.motion = Vector3.ZERO
+	return space.intersect_shape(query, 1).is_empty()
+
+
+func _shape_query(yaw: float, motion: Vector3, offset: Vector3) -> PhysicsShapeQueryParameters3D:
 	# Shape sweeps use existing collision bodies only; no scene content is created.
 	var query := PhysicsShapeQueryParameters3D.new()
 	query.shape = _body_shape
 	query.collision_mask = obstacle_mask
+	query.margin = collision_margin
 	query.transform = global_transform * Transform3D(Basis(Vector3.UP, yaw - rotation.y), Vector3.ZERO)
+	query.transform.origin += get_parent_node_3d().global_basis * offset if get_parent_node_3d() != null else offset
 	query.motion = get_parent_node_3d().global_basis * motion if get_parent_node_3d() != null else motion
-	var space := get_world_3d().direct_space_state
-	if not space.intersect_shape(query, 1).is_empty():
-		return false
-	return space.cast_motion(query)[0] >= 0.999
+	return query

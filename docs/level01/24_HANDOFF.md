@@ -1,14 +1,11 @@
 # LEVEL01 HANDOFF — 每个任务完成后更新，最多15行
-- 用户已验收S00C；本轮仅S01，IN_PROGRESS/WAITING_TEST；未做S02及后续阶段。
-- Main只新增GameplayZones资源/实例；原地形/母体/幼体/相机/灯光/材质/键盘/外设接口无改动。
-- 七区独立Area+BoxShape：A(-0.5,5)、B(-25,-17)、C(21,-17)、D(-1,-32)、E(-10,-50)、F(24,-46)、G(-27,0)，X/Z；E/F含原岸上与水边锚点。
-- scripts/level01/gameplay_zones.gd跟随原Mesh母体专用Area；探针层2、mask0，区层0、mask2；只认该探针，非母体同层Area/实体不计。
-- 事件zone_entered/zone_exited(id,actor)、current_zone_changed(previous,next)仅变化发；优先A40/D20/E,F,G30/B,C10，同级字母序；连接空段NONE正常。
-- Inspector：各CollisionShape3D/Shape/Size、Area/Collision/Mask、zone_priority；根probe_layer匹配mask，debug_volumes或单区debug_visible默认关闭。
-- 左下current_zone/overlaps/计数复用原F1显隐；无新输入处理、进度/潜行/导航/反馈逻辑。探针随母体完整变换；物理缓存约数帧延迟。
-- zones_test 86/0；core_loop PASS/0；terrain_test 2220/0，原闭环73.40s/61.58s，import/12帧/渲染均退出0，最终日志无错误。
-- 准确命令、五个主要实现/测试文件、尺寸表、六步F5验收及失败修正记录见14_TASK_TRACKER的S01节；Godot配套三个.uid。
-- .godot/s01存忽略日志/render.gd/f5.png/f1_hidden.png；已看静态截图，非运行依赖，无下载/依赖/Python改动。
-- UNVERIFIED：F5手操/重叠边界手感/编辑重开/长时相机/真实外设；所有人工闸门WAITING_FOR_USER_TEST，不以自动通过代替。
-- 原enemy仍直接position移动、RETURN仅局部避障；区域盒不是地形轮廓，不产生藏身/安全效果，也不证明敌人防逃或全图导航。
-- 下一步用户验收S01并自行提交后再授权S02；无commit/push/分支操作。保留95×75紧凑图、219岸片、21段高岸。
+- 2026-11-04用户确认：将S02标记通过，暂时不再修复；S02=PASS，已知斜墙卡角DEFERRED。
+- 此为用户接受当前任务状态，保留历史失败证据与现有测试断言，不声称自动全通过或卡角已彻底修复。
+- 历史terrain 2513项/2失败/退出1：±0.6斜墙末端与侧岸交接仍停滞147帧且未重叠；不继续修补。
+- 历史core_loop PASS/0、import/主场景12帧退出0；原路线/选向/防掉头/安全碰撞结果保留，详见看板。
+- 当前安全滑动/角部限距让位等实现保持；本轮未改mother.gd、terrain_test.gd或任何场景/设备接口。
+- 仅更新AI_HANDOFF.md、本文件与14_TASK_TRACKER.md；文档变更不重跑Godot/Python，diff --check退出0。
+- 历史命令、失败结果、两步复现与两步回归保留在看板S02节；.godot/s02_corner忽略备份/日志非运行依赖。
+- 实体设备及未亲自执行的F5操作仍UNVERIFIED；状态PASS不代表新增硬件或自动测试证据。
+- 无Git提交/推送/回退/文件恢复，保留所有之前未提交工作。
+- 下一步等待用户授权下一编号任务，不自动进入S03/S04，不重新开始已暂缓的斜墙修复。
