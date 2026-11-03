@@ -1,12 +1,12 @@
-# AI_HANDOFF
-- Level01 T00审计完成，WAITING_TEST；F5入口scenes/main.tscn，基线dc03fd0，开始工作区干净；未执行S01。
-- 关键文件：docs/level01/25_PROJECT_MAPPING.md、24_HANDOFF.md、14_TASK_TRACKER.md；本轮只改这三份及本文件，场景/源码/依赖未改，无commit/push。
-- 灰盒为28×28平面、母体/两幼体/单敌/固定相机，无七区/实体碰撞/导航；母体MeshInstance3D已有形状扫掠，不能直接触发Area.body_entered。
-- 复用InputGateway→mother、game_loop单状态所有者、enemy、FeedbackManager→DualSenseAdapter及F1；连续turn/惯性、分支接口、持续过度追逐才RETURN保持。
-- Task06六语义事件/程序音/基础rumble保持；自适应扳机/HD Haptics未接入且UNVERIFIED；历史硬件实测见docs/HARDWARE_MATRIX.md。
-- Godot4.7.2 headless import、主场景12帧、完整循环、反馈24项、输入61项最终退出0且无错误；准确命令见25_PROJECT_MAPPING.md第6节。
-- 首次沙箱import退出0但有证书/设置权限错误；获准沙箱外同命令重跑通过。测试串行使用5055，输入回归用模拟桥接；Python未改。
-- 编辑器F5构图/路径/场景保护及WASD/R/F1仍WAITING_FOR_USER_TEST；真实声音/摄像头/手柄UNVERIFIED。人工5步见映射第7节。
-- 运行：Godot打开工程F5，W/S进退、A/D转向、Space攻击、R重置、F1面板；F2启用真实设备，本轮未实测。
-- 下一任务：用户确认T00并自行提交后执行prompts/level01/S01_ZONES.md，仅GameplayZones七区/母体探针/进出事件/current_zone；不重建地形、不改输入驱动。
-- 旧肩部死区手感与Task06音色/震感/拔插停止仍待人测；既有约束见docs/ARCHITECTURE.md及HARDWARE_MATRIX.md，勿提前推进其他编号。
+﻿# AI_HANDOFF
+- T00用户已验收；S00A完成实现、WAITING_TEST；未执行S00B/S00C/S01，无commit/push。
+- 本轮开始HEAD e281574、工作区干净；入口scenes/main.tscn仅新增TerrainRoot引用/实例，原对象/相机/灯光/材质未改。
+- scenes/level01/terrain.tscn：约190×150水域、A/G浅滩、E/F高低岸、3泥洲、2泥脊、32块闭合外岸；水面无碰撞。
+- 原生网格与凸碰撞可独立编辑；anchor_transform平移(-0.5,0,-52)，A保持幼体中心。无运行时生成/区域/导航/硬件变更。
+- 最终import、tests/terrain_test.gd 288项、核心循环PASS、主场景12帧全部无错退出0；首次5055占用自行解除后复跑通过。
+- 未关闭用户Godot进程；专项测试用临时端口0避让，生产仍127.0.0.1:5055。准确命令/退出码及五步人工验收见docs/level01/25_PROJECT_MAPPING.md顶部。
+- 原镜头/临时俯视截图已检查；八方向键盘碰撞/接缝、全程路线、编辑持久性/外设仍UNVERIFIED。
+- 固定镜头保持原位，不能随玩家覆盖全图；旧敌人直接移动，不宣称其实体封闭或自主RETURN全图通过。
+- 运行F5：先停止旧运行实例，W/S进退、A/D转向、Space驱离、R重置、F1显隐；F2真实设备本轮未测。
+- 下一任务待用户验收S00A后执行S00B；只读24_HANDOFF、任务提示、03A/03/25相关段及terrain场景，不默认全仓扫描。
+- 进度：docs/level01/24_HANDOFF.md、14_TASK_TRACKER.md；自适应扳机/HD Haptics未接入且UNVERIFIED，外设接口保持。

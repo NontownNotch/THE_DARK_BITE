@@ -1,13 +1,22 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene format=3 uid="uid://k55atrxkdbkf"]
 
-[ext_resource type="Script" path="res://scripts/ui/debug_overlay.gd" id="1_debug_overlay"]
-[ext_resource type="Script" path="res://scripts/core/game_loop.gd" id="2_loop"]
-[ext_resource type="Script" path="res://scripts/core/input_gateway.gd" id="3_input"]
-[ext_resource type="Script" path="res://scripts/behavior/mother.gd" id="4_mother"]
-[ext_resource type="Script" path="res://scripts/behavior/enemy.gd" id="5_enemy"]
+[ext_resource type="Script" uid="uid://m8iamoquaywu" path="res://scripts/ui/debug_overlay.gd" id="1_debug_overlay"]
+[ext_resource type="Script" uid="uid://b6k0qtq5pxf6" path="res://scripts/core/game_loop.gd" id="2_loop"]
+[ext_resource type="Script" uid="uid://bog08xifuthxk" path="res://scripts/core/input_gateway.gd" id="3_input"]
+[ext_resource type="Script" uid="uid://suq8tk5n7jvt" path="res://scripts/behavior/mother.gd" id="4_mother"]
+[ext_resource type="Script" uid="uid://3mpdxe8vvm4a" path="res://scripts/behavior/enemy.gd" id="5_enemy"]
+[ext_resource type="PackedScene" path="res://scenes/level01/terrain.tscn" id="6_terrain"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_ground"]
+albedo_color = Color(0.035, 0.12, 0.18, 1)
+roughness = 0.75
 
 [sub_resource type="BoxMesh" id="Mesh_ground"]
 size = Vector3(28, 0.2, 28)
+
+[sub_resource type="StandardMaterial3D" id="Mat_mother"]
+albedo_color = Color(0.06, 0.25, 0.4, 1)
+roughness = 0.6
 
 [sub_resource type="BoxMesh" id="Mesh_mother"]
 size = Vector3(1.6, 0.55, 2.8)
@@ -15,69 +24,62 @@ size = Vector3(1.6, 0.55, 2.8)
 [sub_resource type="BoxMesh" id="Mesh_hatchling"]
 size = Vector3(0.5, 0.35, 0.9)
 
-[sub_resource type="BoxMesh" id="Mesh_threat"]
-size = Vector3(1.0, 0.65, 1.2)
-
-[sub_resource type="StandardMaterial3D" id="Mat_ground"]
-albedo_color = Color(0.035, 0.12, 0.18, 1)
-roughness = 0.75
-
-[sub_resource type="StandardMaterial3D" id="Mat_mother"]
-albedo_color = Color(0.06, 0.25, 0.4, 1)
-roughness = 0.6
-
 [sub_resource type="StandardMaterial3D" id="Mat_threat"]
 albedo_color = Color(0.92, 0.28, 0.055, 1)
 roughness = 0.6
 
-[node name="Main" type="Node3D"]
+[sub_resource type="BoxMesh" id="Mesh_threat"]
+size = Vector3(1, 0.65, 1.2)
+
+[node name="Main" type="Node3D" unique_id=304207712]
 script = ExtResource("2_loop")
 
-[node name="InputGateway" type="Node" parent="."]
+[node name="InputGateway" type="Node" parent="." unique_id=730510528]
 script = ExtResource("3_input")
 
-[node name="Ground" type="MeshInstance3D" parent="."]
-position = Vector3(0, -0.24, 0)
-mesh = SubResource("Mesh_ground")
+[node name="Ground" type="MeshInstance3D" parent="." unique_id=775399890]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.24, 0)
 material_override = SubResource("Mat_ground")
+mesh = SubResource("Mesh_ground")
 
-[node name="MotherPlaceholder" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.35, 2.3)
-mesh = SubResource("Mesh_mother")
+[node name="MotherPlaceholder" type="MeshInstance3D" parent="." unique_id=1924977433]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 2.3)
 material_override = SubResource("Mat_mother")
+mesh = SubResource("Mesh_mother")
 script = ExtResource("4_mother")
 
-[node name="Offspring1Placeholder" type="MeshInstance3D" parent="."]
-position = Vector3(-1, 0.22, 4.8)
-mesh = SubResource("Mesh_hatchling")
+[node name="Offspring1Placeholder" type="MeshInstance3D" parent="." unique_id=1967759681]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0.22, 4.8)
 material_override = SubResource("Mat_mother")
-
-[node name="Offspring2Placeholder" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.22, 5.2)
 mesh = SubResource("Mesh_hatchling")
-material_override = SubResource("Mat_mother")
 
-[node name="EnemyPlaceholder" type="MeshInstance3D" parent="."]
-position = Vector3(4.5, 0.42, -3.0)
-mesh = SubResource("Mesh_threat")
+[node name="Offspring2Placeholder" type="MeshInstance3D" parent="." unique_id=819342624]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22, 5.2)
+material_override = SubResource("Mat_mother")
+mesh = SubResource("Mesh_hatchling")
+
+[node name="EnemyPlaceholder" type="MeshInstance3D" parent="." unique_id=1057781231]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0.42, -3)
 material_override = SubResource("Mat_threat")
+mesh = SubResource("Mesh_threat")
 script = ExtResource("5_enemy")
 
-[node name="OffspringWarning" type="Label3D" parent="."]
-position = Vector3(0, 1.5, 5)
+[node name="OffspringWarning" type="Label3D" parent="." unique_id=1215368]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 5)
 billboard = 1
-text = "OFFSPRING ALERT!"
 modulate = Color(1, 0.4, 0.1, 1)
+text = "OFFSPRING ALERT!"
 font_size = 48
 
-[node name="MainCamera" type="Camera3D" parent="."]
-position = Vector3(0, 13, 17)
-rotation = Vector3(-0.55, 0, 0)
+[node name="MainCamera" type="Camera3D" parent="." unique_id=1786342611]
+transform = Transform3D(1, 0, 0, 0, 0.8525245, 0.52268726, 0, -0.52268726, 0.8525245, 0, 73.35097, 48.260292)
 current = true
 
-[node name="Sun" type="DirectionalLight3D" parent="."]
-rotation = Vector3(-0.8, -0.45, 0)
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=805261609]
+transform = Transform3D(0.90044713, 0.31202516, -0.3030434, 0, 0.6967067, 0.7173561, 0.43496552, -0.64594126, 0.6273476, 0, 0, 0)
 light_energy = 1.6
 
-[node name="DebugOverlay" type="CanvasLayer" parent="."]
+[node name="DebugOverlay" type="CanvasLayer" parent="." unique_id=896033820]
 script = ExtResource("1_debug_overlay")
+
+[node name="TerrainRoot" parent="." unique_id=1063259464 instance=ExtResource("6_terrain")]

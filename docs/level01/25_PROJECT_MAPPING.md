@@ -1,4 +1,37 @@
-# 当前 Godot 项目路径映射（T00，待用户确认）
+# 当前 Godot 项目路径映射（T00 基线 + S00A 增量）
+
+## S00A 增量（2026-11-04，WAITING_TEST）
+
+用户已确认 T00；本轮开始 HEAD `e281574`，工作区干净。以下旧 T00 正文保留为历史审计，不代表新增地形后的现状。
+
+- 接入：`Main/TerrainRoot` → `scenes/level01/terrain.tscn`；主场景仅新增资源引用及实例。原 Ground、母体、两幼体、敌人、相机、灯光、材质和所有行为/外设脚本原样保留；修改前副本在本机忽略目录 `.godot/s00a/main_before.tscn`，未自动提交。
+- 原图确认为单块 28×28 BoxMesh 平面；新增水面 190×150、32 块闭合不规则外岸、3 泥洲、2 泥脊、A/G 浅滩、E/F 两级高岸。水面 Y=-0.135，无碰撞；A 滩顶约 Y=0，E 顶约 2.5，F 顶约 4.2。可阻挡岸体为第 1 层 StaticBody3D + 原生凸形状，与母体 mask=1 对接。
+- `anchor_transform = Transform3D(Basis.IDENTITY, Vector3(-0.5,0,-52))`：蓝图 A `(0,57)` 映射幼体中点 `(-0.5,5)`；水平单位比例 1。元数据保存在 TerrainRoot Inspector。参考地貌锚点 A(-0.5,5)、B(-48.5,-39)、C(47.5,-39)、D(-2.5,-66)、E(-15.5,-106)、F(46.5,-101)、G(-53.5,-9)，坐标均 X/Z；这些是 Marker3D，**没有区域触发器或导航**。
+- 母体实际 BoxShape 查询尺寸 1.6×0.55×2.8，横向半宽 0.8、半长 1.4；旋转包络半径约 1.61。B 最终净宽及转弯验证留 S00B，本轮只预留廊道，不宣称已完成窄渠或路线性能指标。
+- 编辑：打开 terrain.tscn，在 Banks/Islands/RootChannels/Boundary 中分别选岸块调整 Transform；展开 Surface 的网格和 SolidBank 的凸形状可编辑资源。改轮廓需同步网格与碰撞，复制共享材质前先 Make Unique。没有运行时生成器或 @tool；修改不会被 F5 重建。Roots/Logs/Dressing 仅留空结构给后续任务。
+- 固定 MainCamera 未改，能看到 A 和远岸高差，但不能随母体覆盖全图。地图探索镜头仍为限制，不在 S00A 偷改跟随逻辑。现有敌人直接改位置、不查询碰撞；本轮静态外围检测只证明母体尺寸的水位扫掠，**不证明敌人/自主返航全图封闭可达**。
+
+### 自动检查（工作目录为工程根目录）
+
+```powershell
+& 'C:\Godot\Godot_v4.7.2-stable_win64_console.exe' --headless --path . --editor --import
+& 'C:\Godot\Godot_v4.7.2-stable_win64_console.exe' --headless --path . --quit-after 12
+& 'C:\Godot\Godot_v4.7.2-stable_win64_console.exe' --headless --path . --script tests/terrain_test.gd
+& 'C:\Godot\Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/core_loop_test.gd
+git -c safe.directory=C:/KAIXIN/the-dark-bite diff --check
+```
+
+以上最终退出码均为 **0**，最终日志无错误。import 无解析错误；terrain_test 为 **288 checks / 0 failures**：24 朝向出生旋转、前后扫掠、256 个外围方向（包括32接缝）、真实岸体阻挡、母体实际前进与重置；测试将实例的 UDP 端口设为 0 临时分配，生产端口仍是 5055。核心循环 **PASS / 0 failures**；原主场景12帧正常。首次主场景/核心循环有 **Pose UDP bind failed**：只读查询证实用户 Godot 进程 PID 5448 占用5055，未结束该进程或更改接口；随后占用自行解除，最终复跑原命令均无错。首次 authoring 沙箱运行有日志/证书权限错误，获准重跑后保存/import正常。Python未改，无语法检查项。
+
+另用本机临时脚本 `--path . --script .godot/s00a/render.gd` 最终退出0、无错误，生成并检查原镜头及临时俯视截图；截图/作者脚本仅在忽略目录，不是运行依赖。地形网格和凸碰撞均序列化在场景内，无新依赖。
+
+### F5 人工验收（仍 UNVERIFIED，未标 PASS）
+
+1. 自行停止旧的运行游戏实例以释放5055，重新打开主场景按 F5；按 F1 隐藏面板，检查 A 青蓝浅滩、母体/幼体/橙红敌人、左侧低岸和远处高岸；确认错误面板没有新增报错。
+2. W/S 前后、A/D 转向与松开停止，绕 A 浅湾转圈并靠近左岸，确认既能在水路移动，又不能穿岸；按 R 返回原出生点。等待警报，接近敌人按 Space，确认旧驱离循环仍可演示；F1 再次显隐。
+3. 停止游戏，打开 terrain.tscn，选 TerrainRoot 框选并切俯视：核对 A 南、E 北、F 东北；三泥洲/两泥脊；B 西、C 东的预留水道以及 D 汇合空地。侧视核对浅滩、泥岸、岩岸不同高度，外围32块相接，无可直接走到水面矩形边缘的开放口。
+4. 要在 F5 检查全图，可在 Remote 树临时把 MainCamera 设为 position=(-0.5,155,-52)、rotation_degrees=(-90,0,0)、Projection=Orthogonal、Size=210；仅改运行实例，不保存原镜头。沿可达水路用键盘靠近北/东北/东/东南/南/西南/西/西北及岸块接缝，尝试前进、转向、后退，确认不能穿出且能退出。按 R 回 A；重新 F5 恢复镜头。
+5. 在 terrain.tscn 调整一个泥洲的高度后运行/重开，确认可持久编辑（自行撤回测试调整）。八方向实机移动、全程路线、旧敌人穿岸、RETURN全图路径、真实声音/摄像头/手柄均 **UNVERIFIED**，分别留对应后续任务；不以扫掠测试代替这些验收。S00A 确认后才进入 S00B。
 
 审计日期：2026-11-04。状态：`WAITING_TEST`，不是人工验收 PASS。
 基线 HEAD：`dc03fd0fb7b0b4bcf6169ea386532bedf2ac1424`（`chore: level01`）；开始时工作区干净。该提交是审计基线，尚不认定为人工确认的稳定版本。
@@ -137,11 +170,11 @@ git -c safe.directory=C:/KAIXIN/the-dark-bite diff --exit-code -- project.godot 
 
 | T00 / R0 人工项 | 状态 |
 |---|---|
-| 打开项目 F5，灰盒/入口/相机/材质/transform 原样，编辑器无新错误 | WAITING_FOR_USER_TEST |
-| 核对玩家/相机/地形/输入路径与编辑器一致 | WAITING_FOR_USER_TEST |
-| 确认场景没有被删除、重命名或重建 | WAITING_FOR_USER_TEST |
-| W/S 移动停止、A/D 转向、R 重置，InputGateway 继续工作 | WAITING_FOR_USER_TEST |
-| F1 可显隐，运行中无持续报错/刷屏 | WAITING_FOR_USER_TEST |
+| 打开项目 F5，灰盒/入口/相机/材质/transform 原样，编辑器无新错误 | PASS |
+| 核对玩家/相机/地形/输入路径与编辑器一致 | PASS |
+| 确认场景没有被删除、重命名或重建 | PASS |
+| W/S 移动停止、A/D 转向、R 重置，InputGateway 继续工作 | PASS |
+| F1 可显隐，运行中无持续报错/刷屏 | PASS |
 
 1. 原工程按 F5，核对平面、母体、两幼体、敌人和镜头构图，无新增错误。
 2. 按 W/S、A/D 后松开，观察进退/转向与停止；按 R 确认重置。

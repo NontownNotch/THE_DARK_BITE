@@ -1,15 +1,13 @@
-# LEVEL01 HANDOFF — 每个任务完成后更新，最多 15 行
-
-- 当前任务：T00 WAITING_TEST；映射完成，人工未验收，未执行 S01。
-- 当前运行入口：project.godot → res://scenes/main.tscn → Main。
-- 审计基线：dc03fd0fb7b0b4bcf6169ea386532bedf2ac1424；人工稳定性未确认，开始时工作区干净。
-- 灰盒原样保留：场景/脚本/入口未改；28×28平面、母体/两幼体/单敌/固定相机，无七区/实体碰撞/导航。
-- 复用脚本：scripts/core/input_gateway.gd、scripts/behavior/{mother,enemy}.gd、scripts/feedback/feedback_manager.gd、scripts/ui/debug_overlay.gd。
-- 当前状态机：scripts/core/game_loop.gd 的 GUARD/ALERT/APPROACH/DISENGAGE/RETURN；无Level01 phase/检查点/结算。
-- 自动检查：Godot4.7.2 import、主场景12帧、核心循环、反馈24项、输入61项退出0；命令见25_PROJECT_MAPPING.md第6节。
-- 待测：T00三项人工验收与R0人工部分均WAITING_FOR_USER_TEST；声音/摄像头/手柄UNVERIFIED，无人工PASS。
-- 最近改动：25_PROJECT_MAPPING、24_HANDOFF、14_TASK_TRACKER；按AGENTS另同步docs/AI_HANDOFF；无Git提交。
-- 任务进度记录：14_TASK_TRACKER.md
-- 当前映射：25_PROJECT_MAPPING.md；母体MeshInstance3D不能触发body_entered，需区域探针适配；规格坐标超出现有平面。
-- 下个任务：用户确认T00并提交后执行prompts/level01/S01_ZONES.md，仅GameplayZones七区/探针/进出事件/调试，不重建地形。
-- 下轮只读：本文件、25_PROJECT_MAPPING、S01提示、03/10/22规格及必要关联文件。
+﻿# LEVEL01 HANDOFF — 每个任务完成后更新，最多 15 行
+- T00 用户已验收；当前 S00A WAITING_TEST，未执行 S00B/S00C/S01。
+- 本轮开始 HEAD e281574，工作区干净；无commit/push、依赖、外设接口或行为改动。
+- 入口仍 scenes/main.tscn；仅新增 TerrainRoot 实例，原Ground/对象/镜头/灯光/材质原样。
+- 地形 scenes/level01/terrain.tscn：约190×150，A/G浅滩、E/F高低岸、3泥洲、2泥脊、32块闭合外围；水面无碰撞。
+- 映射 anchor_transform 平移(-0.5,0,-52)、水平比例1，A落在幼体中点；坐标/编辑说明见25_PROJECT_MAPPING顶部增量。
+- 仅原生静态网格/凸碰撞，第1层；母体查询尺寸1.6×0.55×2.8。B/C只预留廊道，无区域/根木细化/导航。
+- Godot4.7.2 import、tests/terrain_test.gd 288项、核心循环均退出0；准确命令和局限见25_PROJECT_MAPPING。
+- 最终主场景12帧/核心循环无错退出0；首次旧Godot占用5055已自行解除后复跑，未关闭用户进程。专项测试用临时端口0。
+- 已检查原镜头/临时俯视渲染；固定镜头不覆盖全图，旧敌人不查碰撞，不能声称敌人/RETURN全图可达。
+- F5：先停止旧游戏，W/S+A/D绕A、靠岸阻挡、R重置、F1显隐、Space驱离；完整五步/临时俯视相机见映射顶部。
+- UNVERIFIED：八方向实机边界/接缝、全程路线、编辑持久性、声音/摄像头/手柄；自适应扳机/HD Haptics仍未接入。
+- 下一任务：用户验收S00A后执行S00B，窄渠/根木/水系回环；本轮不提前推进。任务状态见14_TASK_TRACKER。
