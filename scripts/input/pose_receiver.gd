@@ -7,10 +7,15 @@ signal pose_changed(side: int, tracking_lost: bool, quality: float)
 # 20ms scheduling margin for the 350ms acceptance deadline at >=50 FPS.
 @export_range(0.05, 0.35, 0.01) var timeout_seconds: float = 0.33
 @export_range(0.0, 1.0, 0.01) var minimum_quality: float = 0.6
+@export_range(0.0, 1.0, 0.01) var minimum_tracking_quality: float = 0.4
 @export_file var python_executable: String = ""
 @export var bridge_arguments: PackedStringArray = []
+@export var preview_enabled := true
+@export var source_max_age_seconds := 0.3
 
 var side: int = 0
+var turn: float = 0.0
+var preview_visible := false
 var tracking_lost: bool = true
 var quality: float = 0.0
 var seq: int = -1
@@ -22,6 +27,11 @@ var _bridge_output := ""
 var _udp := PacketPeerUDP.new()
 var _last_packet_ms: int = -1
 var _last_valid_ms: int = -1
+var _valid_budget_ms := 330.0
+var _session := ""
+var _capture_id := -1.0
+var _revision := -1
+var _await_revision := -1
 
 
 func _ready() -> void:
@@ -61,7 +71,9 @@ func start_bridge() -> void:
 	if not FileAccess.file_exists(executable) or not FileAccess.file_exists(script):
 		bridge_status = "FAILED: missing Python/bridge; set PoseReceiver.python_executable"
 		return
-	var arguments := PackedStringArray(["-u", script])
+	var arguments := PackedStringArray(["-u", script, "--managed"])
+	if not preview_enabled:
+		arguments.append("--no-preview")
 	arguments.append_array(bridge_arguments)
 	_bridge_output = ""
 	_bridge_pipes = OS.execute_with_pipe(executable, arguments, false)
@@ -82,6 +94,10 @@ func _poll_bridge() -> void:
 		bridge_status = "FAILED/EXITED: " + _bridge_output.strip_edges().get_slice("\n", _bridge_output.strip_edges().count("\n")).left(140)
 		bridge_pid = -1
 		_bridge_pipes.clear()
+		_last_valid_ms = -1
+		_last_packet_ms = -1
+		preview_visible = false
+		_publish(0, true, 0.0)
 	elif _last_packet_ms >= 0:
 		bridge_status = "RUNNING camera bridge (PID %d)" % bridge_pid
 
@@ -98,7 +114,23 @@ func stop_bridge() -> void:
 	_last_packet_ms = -1
 	_last_valid_ms = -1
 	seq = -1
+	preview_visible = false
+	_session = ""
+	_capture_id = -1
+	_revision = -1
+	_await_revision = -1
 	_publish(0, true, 0.0)
+
+
+func calibrate_bridge() -> bool:
+	var pipe: FileAccess = _bridge_pipes.get("stdio")
+	if pipe == null or bridge_pid <= 0 or not OS.is_process_running(bridge_pid):
+		return false
+	pipe.store_line(JSON.stringify({"command": "calibrate"}))
+	_await_revision = _revision + 1
+	_last_valid_ms = -1
+	_publish(0, true, 0.0)
+	return pipe.get_error() == OK
 
 
 func _accept(data: Variant, now: int) -> void:
@@ -107,22 +139,66 @@ func _accept(data: Variant, now: int) -> void:
 	for field in ["v", "seq", "side", "quality"]:
 		if not data.has(field) or not _number(data[field]):
 			return
-	if data.v != 1 or not data.get("valid") is bool:
+	if (data.v != 1 and data.v != 2) or not data.get("valid") is bool:
 		return
 	if data.seq < 0 or data.seq > 9007199254740991 or floor(data.seq) != data.seq:
 		return
 	if abs(data.side) > 1 or floor(data.side) != data.side or data.quality < 0.0 or data.quality > 1.0:
+		return
+	var extra := {}
+	if data.v == 2:
+		extra = _continuous(data)
+		if extra.is_empty():
+			return
+		if data.session != _session and not _session.is_empty() and now - _last_packet_ms < timeout_seconds * 1000:
+			return
+		if data.session == _session and (data.revision < _revision or data.revision < _await_revision):
+			return
+		if data.session == _session and data.valid and data.capture_id <= _capture_id:
+			return # Snapshot/preview heartbeats never refresh a captured frame.
+	elif not _session.is_empty() and now - _last_packet_ms < timeout_seconds * 1000:
 		return
 	# A new sequence baseline is accepted only after a full quiet timeout.
 	if _last_packet_ms >= 0 and now - _last_packet_ms < timeout_seconds * 1000 and data.seq <= seq:
 		return
 	seq = int(data.seq)
 	_last_packet_ms = now
-	if not data.valid or data.quality < minimum_quality:
+	_valid_budget_ms = minf(timeout_seconds, source_max_age_seconds) * 1000 if data.v == 2 else timeout_seconds * 1000
+	if data.v == 2:
+		if data.session != _session:
+			_await_revision = -1
+		_capture_id = float(data.capture_id)
+		_session = data.session
+		_revision = int(data.revision)
+		preview_visible = data.get("preview_shown", false) == true
+	var ready: bool = data.valid and data.quality >= (minimum_tracking_quality if data.v == 2 else minimum_quality)
+	if data.v == 2:
+		ready = ready and data.calibrated and not data.paused and extra.age < _valid_budget_ms
+	if not ready:
 		_publish(0, true, 0.0)
 		return
-	_last_valid_ms = now
-	_publish(int(data.side), false, float(data.quality))
+	_last_valid_ms = now - ceili(float(extra.get("age", 0.0)))
+	_publish(int(data.side), false, float(data.quality), float(data.get("x", data.side)))
+
+
+func _continuous(data: Dictionary) -> Dictionary:
+	for field in ["x", "capture_id", "capture_age_ms", "sent_unix_ms", "revision"]:
+		if not data.has(field) or not _number(data[field]):
+			return {}
+	if not data.get("calibrated") is bool or not data.get("paused") is bool:
+		return {}
+	if not data.get("session") is String or data.session.is_empty() or data.session.length() > 64:
+		return {}
+	if absf(data.x) > 1.0 or int(signf(data.x)) != int(data.side):
+		return {}
+	if data.capture_id < 0 or data.capture_id > 9007199254740991 or floor(data.capture_id) != data.capture_id:
+		return {}
+	if data.revision < 0 or floor(data.revision) != data.revision or data.capture_age_ms < 0:
+		return {}
+	# Same Windows host UTC clock: never compare Python/Godot monotonic origins.
+	var transit := Time.get_unix_time_from_system() * 1000.0 - float(data.sent_unix_ms)
+	var age := float(data.capture_age_ms) + maxf(0.0, transit)
+	return {"age": age if transit >= -5.0 else INF}
 
 
 func _number(value: Variant) -> bool:
@@ -130,13 +206,15 @@ func _number(value: Variant) -> bool:
 
 
 func _check_timeout(now: int) -> void:
-	if _last_valid_ms < 0 or now - _last_valid_ms >= timeout_seconds * 1000:
+	if _last_valid_ms < 0 or now - _last_valid_ms >= _valid_budget_ms:
 		_publish(0, true, 0.0)
 
 
-func _publish(next_side: int, lost: bool, next_quality: float) -> void:
-	var changed := side != next_side or tracking_lost != lost or quality != next_quality
+func _publish(next_side: int, lost: bool, next_quality: float, next_turn: float = NAN) -> void:
+	var value := 0.0 if lost else (float(next_side) if is_nan(next_turn) else next_turn)
+	var changed := side != next_side or tracking_lost != lost or quality != next_quality or turn != value
 	side = next_side
+	turn = value
 	tracking_lost = lost
 	quality = next_quality
 	if changed:

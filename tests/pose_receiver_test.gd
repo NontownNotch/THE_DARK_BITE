@@ -58,6 +58,7 @@ func _run() -> void:
 	bad_pose.quality = 0.1
 	receiver._accept(bad_pose, now + deadline + 3)
 	_check(receiver.tracking_lost, "low quality lost")
+	_continuous_protocol(now + deadline + 4)
 	# Recreate to use only real wall time for UDP integration.
 	root.remove_child(receiver)
 	receiver.free()
@@ -88,6 +89,60 @@ func _packet(sequence: int, direction: int) -> Dictionary:
 	return {"v": 1, "seq": sequence, "side": direction, "quality": 0.9, "valid": true}
 
 
+func _v2(sequence: int, value: float, capture: int) -> Dictionary:
+	return {"v": 2, "seq": sequence, "session": "unit-test", "revision": 0,
+		"side": int(signf(value)), "x": value, "valid": true, "quality": 0.45,
+		"calibrated": true, "paused": false, "capture_id": capture,
+		"capture_age_ms": 10.0, "sent_unix_ms": Time.get_unix_time_from_system() * 1000.0}
+
+
+func _continuous_protocol(now: int) -> void:
+	receiver._accept(_v2(100, 0.25, 1), now)
+	_check(receiver.turn == 0.25 and not receiver.tracking_lost, "v2 strength/quality pass unchanged")
+	for field in ["x", "session", "revision", "capture_id", "capture_age_ms", "sent_unix_ms", "calibrated", "paused"]:
+		var bad := _v2(101, 0.5, 2)
+		bad.erase(field)
+		receiver._accept(bad, now + 1)
+	for change in [{"x": NAN}, {"x": 1.1}, {"side": -1}, {"capture_id": -1},
+			{"capture_age_ms": -1}, {"session": ""}, {"revision": 0.5}, {"calibrated": 1}]:
+		var bad := _v2(101, 0.5, 2)
+		bad.merge(change, true)
+		receiver._accept(bad, now + 1)
+	_check(receiver.seq == 100 and receiver.turn == 0.25, "malformed v2 metadata rejected")
+	var previous: int = receiver._last_valid_ms
+	receiver._accept(_v2(101, 1.0, 1), now + 1)
+	_check(receiver._last_valid_ms == previous and receiver.turn == 0.25, "duplicate capture cannot refresh input")
+	var packet := _v2(102, 1.0, 2)
+	packet.capture_age_ms = 310
+	receiver._accept(packet, now + 2)
+	_check(receiver.tracking_lost and receiver.turn == 0.0, "old source frame clears turn")
+	packet = _v2(103, 0.8, 3)
+	packet.sent_unix_ms -= 400
+	receiver._accept(packet, now + 3)
+	_check(receiver.tracking_lost, "UDP queue transit age counted")
+	packet = _v2(104, 0.8, 4)
+	packet.sent_unix_ms += 400
+	receiver._accept(packet, now + 4)
+	_check(receiver.tracking_lost, "future wall-clock packet cannot drive input")
+	receiver._accept(_v2(105, -0.6, 5), now + 5)
+	_check(receiver.turn == -0.6 and receiver.side == -1, "fresh source restores continuous input")
+	receiver._await_revision = 1
+	receiver._accept(_v2(106, -1.0, 6), now + 6)
+	_check(receiver.turn == -0.6, "old calibration cannot acknowledge a new request")
+	packet = _v2(107, 0.0, 7)
+	packet.revision = 1
+	packet.calibrated = false
+	packet.valid = false
+	receiver._accept(packet, now + 7)
+	_check(receiver.tracking_lost, "new calibration blocks shoulder turn")
+	packet = _v2(108, 0.5, 8)
+	packet.revision = 1
+	receiver._accept(packet, now + 8)
+	_check(receiver.turn == 0.5, "new calibrated revision accepted")
+	receiver._check_timeout(now + 308)
+	_check(receiver.tracking_lost and receiver.turn == 0, "v2 total age budget 300ms")
+
+
 func _external() -> void:
 	var observed := {"sides": [], "invalid": false, "silence_ms": -1}
 	receiver.pose_changed.connect(func(direction, lost, _quality):
@@ -97,7 +152,7 @@ func _external() -> void:
 		else:
 			observed.invalid = true
 			var age: int = Time.get_ticks_msec() - receiver._last_valid_ms
-			if age >= roundi(receiver.timeout_seconds * 1000):
+			if age >= roundi(receiver._valid_budget_ms):
 				observed.silence_ms = age)
 	print("POSE_EXTERNAL_READY")
 	await create_timer(10.0).timeout

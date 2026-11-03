@@ -29,7 +29,7 @@ func _run() -> void:
 	gateway.controller.free()
 	gateway.controller = FakeController.new()
 	root.add_child(gateway)
-	if "--bridge-process" in OS.get_cmdline_user_args() or "--camera-smoke" in OS.get_cmdline_user_args():
+	if "--bridge-process" in OS.get_cmdline_user_args() or "--camera-smoke" in OS.get_cmdline_user_args() or "--preview-smoke" in OS.get_cmdline_user_args():
 		await _bridge_process()
 		return
 	# The default regression must never open a real camera.
@@ -55,6 +55,10 @@ func _run() -> void:
 		_pose(side)
 		intent = gateway.read_intent()
 		_check(intent.side == side and intent.forward == 0.75, "fresh Pose side %d" % side)
+	_pose(1)
+	gateway.pose.turn = 0.25
+	intent = gateway.read_intent()
+	_check(intent.turn == 0.25 and intent.side == 1, "continuous shoulder strength survives gateway")
 	# Receiver not processing: consumption itself must expire an old packet.
 	gateway.pose._last_valid_ms = Time.get_ticks_msec() - 400
 	intent = gateway.read_intent()
@@ -100,7 +104,8 @@ func _run() -> void:
 
 
 func _bridge_process() -> void:
-	var camera := "--camera-smoke" in OS.get_cmdline_user_args()
+	var camera := "--camera-smoke" in OS.get_cmdline_user_args() or "--preview-smoke" in OS.get_cmdline_user_args()
+	gateway.pose.preview_enabled = "--preview-smoke" in OS.get_cmdline_user_args()
 	gateway.pose.bridge_arguments = PackedStringArray(["--duration", "15"] if camera else ["--simulate"])
 	_key(KEY_F2)
 	var pid: int = gateway.pose.bridge_pid
@@ -108,10 +113,22 @@ func _bridge_process() -> void:
 	gateway.pose.start_bridge()
 	_check(gateway.pose.bridge_pid == pid, "repeated start cannot duplicate child")
 	var deadline := Time.get_ticks_msec() + 12000
-	while gateway.pose.seq < 2 and Time.get_ticks_msec() < deadline and gateway.pose.bridge_pid > 0:
+	while (gateway.pose.seq < 2 or (camera and gateway.pose._capture_id <= 0) or (gateway.pose.preview_enabled and not gateway.pose.preview_visible)) and Time.get_ticks_msec() < deadline and gateway.pose.bridge_pid > 0:
 		await create_timer(0.02).timeout
 	_check(gateway.pose.seq >= 2, "F2 child sends real localhost UDP packets")
+	if camera:
+		_check(gateway.pose._capture_id > 0, "camera delivered a real captured frame")
+	if gateway.pose.preview_enabled:
+		_check(gateway.pose.preview_visible, "local OpenCV preview displayed a frame")
+	if gateway.pose.seq < 2:
+		print("BRIDGE_DIAGNOSTIC ", gateway.pose._bridge_output)
 	print("BRIDGE_SMOKE camera=%s seq=%d lost=%s status=%s" % [camera, gateway.pose.seq, gateway.pose.tracking_lost, gateway.pose.bridge_status])
+	var revision: int = gateway.pose._revision
+	_key(KEY_R)
+	deadline = Time.get_ticks_msec() + 4000
+	while gateway.pose._revision <= revision and Time.get_ticks_msec() < deadline:
+		await create_timer(0.02).timeout
+	_check(gateway.pose._revision > revision and gateway.pose.tracking_lost, "R commands a new Python calibration revision")
 	_key(KEY_F2)
 	_check(gateway.pose.bridge_pid == -1 and (pid <= 0 or not OS.is_process_running(pid)), "F2 stops owned child")
 	_check(gateway.pose.tracking_lost and gateway.pose.side == 0, "stopping clears old Pose")
@@ -119,8 +136,10 @@ func _bridge_process() -> void:
 	pid = gateway.pose.bridge_pid
 	_check(pid > 0, "F2 can restart after stop")
 	gateway._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
-	_check(pid <= 0 or not OS.is_process_running(pid), "focus loss stops owned child")
+	_check(pid > 0 and OS.is_process_running(pid), "preview retains camera while game is unfocused")
+	_check(gateway.read_intent().source == "unfocused", "preview focus suppresses all game input")
 	gateway._notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
+	_key(KEY_F2)
 	# A missing interpreter reports failure without disabling usable controller input.
 	gateway.pose.python_executable = "res://missing-python-for-test.exe"
 	_key(KEY_F2)

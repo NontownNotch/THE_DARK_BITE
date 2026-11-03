@@ -28,7 +28,7 @@ config/interaction.json          调试参数/阶段阈值（如确需）
 **严禁** `mother.gd` 直接调用 MediaPipe/HID/Windows 系统 API。核心 loop 在不连接任何硬件时也必须能够运行。
 
 ## 定义边界
-- `InputGateway` 每物理帧生成 `intent`: `{side: -1|0|1, forward: -1.0..1.0, attack_pressed: bool, source: str}`。`side=0` 是**没有新意向**，不能强制母体方向归零。
+- `InputGateway` 每物理帧生成 `intent`: `{side: -1|0|1, turn: -1.0..1.0, forward: -1.0..1.0, attack_pressed: bool, source: str}`。`side`保留分支选择/旧输入兼容，`turn`为连续转向强度；键盘为±1。`side=0/turn=0` 是**没有新意向**，不能强制母体朝向归零。母体以现有`turn_speed`及`steering_response`限制角速度和惯性，不按身体偏移直接改位置。
 - `GameLoop` 状态：`GUARD`, `ALERT`, `APPROACH`, `DISENGAGE`, `RETURN`, 可加 `ATTACK_RECOVERY` 短暂子状态。状态变更只在一个控制器里判断。
 - `Mother` 开阔地 A/D 为渐进转向，W/S 沿实际朝向进退；中立停止追加转向，松开进退不自主移动、不追踪敌人。移动子状态为 `MANUAL/BRANCH/AVOID/BLOCKED/RETURN`，碰撞安全优先于所有移动，RETURN 优先于玩家意向。
 - 仅在外部感知确认狭窄岔口并调用 `set_branch_context(true, left_yaw, right_yaw)` 后，A/D 才选择分支；离开须清除上下文。当前灰盒无道路感知，不伪造岔口。形状扫掠只检测现有碰撞体；局部绕行失败则停下，不宣称全局寻路。
@@ -37,11 +37,14 @@ config/interaction.json          调试参数/阶段阈值（如确需）
 - `FeedbackManager` 只接受语义事件（`offspring_warning`, `water_ripple`, `attack_weak`, `attack_strong`, `threat_fade`, `return_home`），不感知 HID 命令细节。
 - `DualSenseAdapter` 导出功能状态：`buttons_ok`, `motion_ok`, `rumble_ok`, `adaptive_trigger_ok`, `hd_haptics_ok`。这些值只由**实际功能测试**确认，不能仅凭设备连接判真。
 
-## Pose UDP v1 合约
+## Pose UDP v2（兼容 v1）合约
 - Python 每 50–100ms 向本地 `127.0.0.1:5055` 发送单行 UTF-8 JSON。**不能广播、不能发送摄像头原始画面**。
 - 示例：`{"v":1,"seq":17,"side":-1,"quality":0.90,"valid":true}`。
+- 当前桥接发v2：新增`x∈[-1,1]`、`session`、`revision`、`calibrated`、`paused`、`capture_id`、`capture_age_ms`和`sent_unix_ms`。完整规则见`CONTROL_SPEC.md`；v1仍按side满幅转向，v2不再二次肩宽归一化。
+- 仅最新帧进入推理；接收器同时检查采集年龄、同机UTC发送到接收的年龄、接收后本地等待，总预算300ms。Python/Godot单调时钟零点不比较；UTC回跳/未来包保守失效，重复capture_id不刷新有效期，预览不参与就绪判断。
+- Python内OpenCV预览，不经UDP传图，不记录图片/视频。失焦时网关输出零意向但保持识别/预览；回游戏仅使用新鲜输入，扳机必须先释放。F2关闭及正常退出只清理自有进程。
 - 侧向：左=-1、中立=0、右=+1（实际镜像以现场校准为准）。
-- Godot 若 350ms 未收到有效新包，标记 `tracking_lost`；不再接受新的方向意向；保留最后已确认路线，允许键盘接管。忽略乱序/无效消息。协议改动同时修改 `docs/CONTROL_SPEC.md`。
+- v1兼容路径若350ms未收到有效新包，标记`tracking_lost`；v2采用上述更严格300ms总年龄预算。不追加新方向、保持已确认路线，允许键盘接管；不能保留旧非零转向速度。忽略乱序消息；协议变更同步`docs/CONTROL_SPEC.md`。
 
 ## 测试与编辑策略
 - Windows 是唯一 3 天交付平台。macOS 后续只需替换 DualSenseAdapter/测试硬件；行为核心不变。

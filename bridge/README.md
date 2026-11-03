@@ -1,4 +1,18 @@
-# MediaPipe bridge — Task 04
+﻿# MediaPipe 肩部桥接 — Windows / UDP v2
+
+当前功能在本项目已有Python 3.11、MediaPipe/OpenCV及模型上原位实现，未复制Umbrella目录、未升级依赖。F5→F2自动开启摄像头与Python本地预览；肩部连续偏移控制母体转向速度，俯仰/扳机保持独立。母体只读意向，不读取图像；目录和主场景不变。
+
+## 当前运行与调参
+
+- 保持身体中立约1秒且至少12个新有效帧；手柄静止2秒。预览显示双肩、中点/中立线、x、质量与捕获年龄；图像不保存、不上传、不经UDP发送。
+- 在游戏按R：重置游戏并重新校准手柄/自有肩部桥接。预览中C/R只重新校准身体；M切换镜像并重校准；Q或关闭预览结束桥接。F2切回键盘并关闭自有摄像头。
+- 预览获焦点期间游戏意向为零，摄像头继续；回到游戏仅采用新鲜输入。丢肩超过750ms或采集超过300ms会锁定肩部，重新入镜后主动R/C，不自行恢复旧方向。手柄进退/攻击和键盘接管始终独立。
+- 默认范围为单侧0.25校准肩宽；死区0.04肩宽、80ms平滑；偏侧取景按边缘余量缩短范围。身体偏移小则慢转，大则快转；母体原有角加速度/惯性及自主RETURN保留。不是横向移动对象，也不积分身体位置。
+- CLI：`.\.venv\Scripts\python.exe bridge/pose_bridge.py --preview`；不要与F2重复开启。无预览用`--no-preview`；调范围`--range-units 0.25`、平滑`--smoothing 0.08`、相机`--camera 1`。Godot Remote中PoseReceiver的preview_enabled与bridge_arguments可配置自动启动。
+- 协议和全部默认值见`docs/CONTROL_SPEC.md`及`--help`。v2扩展连续x/捕获年龄/session/revision，接收器仍支持旧v1。重复帧、推理停滞、积压数据、预览诊断都不能刷新身体有效期。
+- 当前检查：Python语法/单元测试；Godot UDP、输入网关、完整核心循环、模拟进程、真实相机/预览冒烟。准确命令及本次退出码见`docs/AI_HANDOFF.md`，实机手感与人体识别仍须人工确认。
+
+## 以下为 Task04 历史记录（旧 v1 参数/手动启动，不覆盖上述当前规则）
 
 Python 3.11 在本机读取默认摄像头，以 MediaPipe Tasks Pose Landmarker 的 VIDEO 模式同步推理；终端先显示 JSON，再用独立 Godot 接收器观察。不会创建服务、上传/保存图像或视频；只有意向数值通过 UDP 发到固定 `127.0.0.1:5055`。本任务未接入 InputGateway/F2，不改母体、状态机或主场景，键盘 Demo 仍可运行。
 

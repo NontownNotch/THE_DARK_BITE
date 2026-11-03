@@ -75,7 +75,8 @@ func advance(intent: Dictionary, delta: float) -> bool:
 		var speed := minf(return_speed * alignment, distance / delta)
 		_navigate(yaw, speed, delta)
 		return false
-	_yaw_rate = move_toward(_yaw_rate, -float(intent.side) * turn_speed, steering_response * delta)
+	var turn := clampf(float(intent.get("turn", intent.side)), -1.0, 1.0)
+	_yaw_rate = move_toward(_yaw_rate, -turn * turn_speed, steering_response * delta)
 	var desired_yaw := rotation.y + _yaw_rate * delta
 	if _at_branch:
 		if intent.side != 0:

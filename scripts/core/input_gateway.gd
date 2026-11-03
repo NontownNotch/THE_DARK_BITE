@@ -66,6 +66,7 @@ func set_live(enabled: bool) -> void:
 func read_intent() -> Dictionary:
 	var keyboard := {
 		"side": int(Input.get_axis("intent_left", "intent_right")),
+		"turn": Input.get_axis("intent_left", "intent_right"),
 		"forward": Input.get_axis("intent_back", "intent_forward"),
 		"attack_pressed": Input.is_action_just_pressed("intent_attack"),
 		"source": "keyboard_demo",
@@ -80,13 +81,14 @@ func read_intent() -> Dictionary:
 		else:
 			# Check freshness at consumption, including slow frames/process ordering.
 			pose._check_timeout(Time.get_ticks_msec())
-			keyboard = _live_intent(keyboard, _sample, pose.tracking_lost, pose.side)
+			keyboard = _live_intent(keyboard, _sample, pose.tracking_lost, pose.side, pose.turn)
 	source = keyboard.source
 	return keyboard
 
 
-func _live_intent(keyboard: Dictionary, sample: Dictionary, lost: bool, side: int) -> Dictionary:
+func _live_intent(keyboard: Dictionary, sample: Dictionary, lost: bool, side: int, turn: float = NAN) -> Dictionary:
 	var intent := keyboard.duplicate()
+	intent.turn = float(keyboard.side)
 	# Independent channels: missing Pose must not suppress fresh controller input.
 	var forward_ready: bool = sample.connected and not sample.calibrating and sample.valid
 	var hardware_attack := false
@@ -96,6 +98,7 @@ func _live_intent(keyboard: Dictionary, sample: Dictionary, lost: bool, side: in
 		_armed = false
 	if keyboard.side == 0 and not lost:
 		intent.side = side
+		intent.turn = float(side) if is_nan(turn) else turn
 	if is_zero_approx(float(keyboard.forward)) and forward_ready:
 		intent.forward = sample.forward
 	intent.source = "live_hardware / side: %s / forward: %s / triggers" % [
@@ -136,22 +139,23 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			_armed = false
 			if mode == "live_hardware":
 				controller.calibrate()
+				pose.calibrate_bridge()
 			reset_requested.emit()
 
 
 func debug_text() -> String:
 	return ("F2: mode | R: reset + neutral | mode: %s | source: %s\n"
-		+ "Pose: %s side=%d quality=%.2f | controller: %s\n%s\nbridge: %s\n"
+		+ "Pose: %s side=%d turn=%.2f quality=%.2f | controller: %s\n%s\nbridge: %s\n"
 		+ "adaptive_trigger / HD Haptics: UNVERIFIED | feedback: OFF") % [
-		mode, source, "LOST" if pose.tracking_lost else "OK", pose.side, pose.quality,
+		mode, source, "LOST" if pose.tracking_lost else "OK", pose.side, pose.turn, pose.quality,
 		controller.status, note, pose.bridge_status]
 
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		_focused = false
-		set_live(false)
-		note = "Focus lost; keyboard fallback. F2 to recalibrate."
+		_armed = false
+		note = "Focus paused: preview continues; return to game for fresh input."
 	elif what == NOTIFICATION_APPLICATION_FOCUS_IN:
 		_focused = true
 

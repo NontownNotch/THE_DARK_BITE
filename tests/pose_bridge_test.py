@@ -1,10 +1,16 @@
-"""Camera-free filter regressions; no third-party dependencies."""
-import sys
+﻿"""Shoulder port regressions. No camera, model or third-party imports required."""
+import math
+import queue
 from pathlib import Path
+import sys
+import subprocess
+import threading
+from types import SimpleNamespace
 import unittest
+from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'bridge'))
-from pose_bridge import IntentFilter, arguments
+from pose_bridge import IntentFilter, CameraSource, arguments, control_reader
 
 
 class PoseBridgeTest(unittest.TestCase):
@@ -13,56 +19,198 @@ class PoseBridgeTest(unittest.TestCase):
         self.filter = IntentFilter(self.c)
         self.now = 0.0
 
-    def feed(self, center, seconds=.8, quality=1):
+    def feed(self, center=.5, seconds=1.2, quality=1.0, width=.4):
         result = None
         for _ in range(round(seconds / .05)):
             self.now += .05
-            result = self.filter.update(center, quality, self.now)
+            result = self.filter.update(center, quality, self.now, width)
         return result
 
-    def test_uncalibrated_and_unstable_neutral(self):
-        self.assertEqual(self.feed(.5, .3), (0, False))
-        for x in [.4, .6] * 10:
+    def test_quick_calibration_needs_time_count_and_stability(self):
+        self.assertEqual(self.feed(seconds=.5), (0, False))
+        for x in [.4, .6] * 15:
             self.assertEqual(self.feed(x, .05), (0, False))
-        self.assertEqual(self.feed(.5), (0, True))
+        self.assertEqual(self.feed(), (0, True))
+        self.assertAlmostEqual(self.filter.width, .4)
+        f = IntentFilter(self.c)
+        for i in range(20):
+            f.update(.5, 1, .1, .4, captured=.1)
+        self.assertEqual(len(f.samples), 1)  # Repeated snapshots are not 20 captures.
+        self.assertIsNone(f.neutral)
 
-    def test_directions_mirror_neutral_and_deadzone(self):
-        self.feed(.5)
-        self.assertEqual(self.feed(.68), (-1, True))
-        self.assertEqual(self.feed(.5), (0, True))
-        self.assertEqual(self.feed(.32), (1, True))
-        self.assertEqual(self.feed(.5), (0, True))
-        self.assertEqual(self.feed(.56), (0, True))
+    def test_continuous_strength_neutral_mirror_and_saturation(self):
+        self.feed()
+        self.feed(.52)
+        small = self.filter.smooth
+        self.feed(.55)
+        medium = self.filter.smooth
+        self.feed(.60)
+        self.assertTrue(-1 <= self.filter.smooth < medium < small < 0)
+        self.assertGreater(abs(self.filter.smooth), .99)
+        self.assertEqual(self.feed(), (0, True))
+        self.assertEqual(self.feed(.51), (0, True))
+        self.feed(.40)
+        self.assertGreater(self.filter.smooth, .99)
         self.c.mirror = False
         self.filter = IntentFilter(self.c)
-        self.feed(.5)
-        self.assertEqual(self.feed(.68), (1, True))
+        self.feed()
+        self.feed(.60)
+        self.assertGreater(self.filter.smooth, .99)
 
-    def test_short_spike_and_hysteresis(self):
-        self.c.smoothing = .001
-        self.feed(.5)
-        self.assertEqual(self.feed(.68, .1), (0, True))
-        self.assertEqual(self.feed(.5, .2), (0, True))
-        self.assertEqual(self.feed(.68), (-1, True))
-        self.assertEqual(self.feed(.565), (-1, True))
-        self.assertEqual(self.feed(.54), (0, True))
-
-    def test_loss_reacquisition_gap_and_recalibration(self):
-        self.feed(.5)
-        self.feed(.68)
-        self.assertEqual(self.feed(None, .05, 0), (0, False))
-        self.assertEqual(self.feed(.68, .05), (0, True))
-        self.feed(.68)
-        self.assertEqual(self.feed(.68, .05, .2), (0, False))
-        self.assertEqual(self.feed(float('nan'), .05), (0, False))
-        self.assertEqual(self.feed(1.2, .05), (0, False))
-        self.feed(.68)
-        self.now += 1
-        self.assertEqual(self.feed(.68, .05), (0, True))
+    def test_fixed_shoulder_width_and_edge_reachability(self):
+        self.feed()
+        self.feed(.55, width=.25)
+        a = self.filter.smooth
+        self.feed(.55, width=.6)
+        self.assertAlmostEqual(a, self.filter.smooth, places=4)
+        self.assertAlmostEqual(self.filter.width, .4)
         self.filter = IntentFilter(self.c)
-        self.assertEqual(self.feed(.68, .2), (0, False))
-        self.assertEqual(self.feed(.68), (0, True))
+        self.feed(.205)
+        self.feed(.204)
+        self.assertGreater(self.filter.smooth, .99)  # Tiny edge range must not get a large denominator floor.
+
+    def test_confidence_hysteresis_and_geometry(self):
+        self.assertEqual(self.feed(quality=.55), (0, False))
+        self.feed()
+        self.assertTrue(self.feed(.55, quality=.45)[1])
+        self.assertFalse(self.feed(.55, .05, quality=.39)[1])
+        self.assertFalse(self.feed(.5, .05, width=.01)[1])
+        self.assertFalse(self.feed(float('nan'), .05)[1])
+        self.assertFalse(self.feed(.999, .05)[1])
+
+    def test_short_loss_zero_turn_long_loss_requires_manual_recenter(self):
+        self.feed()
+        self.feed(.60)
+        self.assertEqual(self.feed(None, .1, 0), (0, False))
+        self.assertEqual(self.filter.smooth, 0)
+        self.assertFalse(self.filter.paused)
+        self.assertTrue(self.feed(.55, .2)[1])
+        self.feed(None, 1, 0)
+        self.assertTrue(self.filter.paused)
+        self.assertEqual(self.feed(), (0, False))
+        self.filter = IntentFilter(self.c)
+        self.assertEqual(self.feed(), (0, True))
+
+    def test_stale_capture_pauses_even_when_snapshots_continue(self):
+        self.feed()
+        captured = self.now
+        self.now += .31
+        self.assertEqual(self.filter.update(.5, 1, self.now, .4, captured), (0, False))
+        self.assertTrue(self.filter.paused)
+        self.assertEqual(self.feed(), (0, False))
+
+    def test_single_jump_needs_a_second_new_capture(self):
+        self.feed()
+        self.assertFalse(self.feed(.8, .05)[1])
+        self.assertEqual(self.filter.rejected_jumps, 1)
+        self.assertTrue(self.feed(.8, .05)[1])
+        self.assertLess(self.filter.smooth, 0)
+
+    def test_time_based_smoothing_does_not_advance_on_duplicate_capture(self):
+        self.feed()
+        self.feed(.55, .05)
+        old = self.filter.smooth
+        for _ in range(5):
+            self.filter.update(.55, 1, self.now, .4, self.now)
+        self.assertEqual(self.filter.smooth, old)
+        self.feed(.55, .05)
+        self.assertLess(self.filter.smooth, old)
+
+    def test_capture_slot_keeps_only_latest_and_releases_device(self):
+        source = CameraSource.__new__(CameraSource)
+        source.stop, source.lock, source.latest = threading.Event(), threading.Lock(), None
+        source.overwritten, source.error = 0, ''
+        source.cap = Mock()
+        source.cap.read.side_effect = [(True, 'a'), (True, 'b'), (True, 'c'), (False, None)]
+        source._capture()
+        self.assertEqual(source.latest[1], 'c')
+        self.assertEqual(source.overwritten, 2)
+        self.assertIn('read failed', source.error)
+        source.cap.release.assert_called_once()
+
+    def test_old_capture_is_discarded_before_inference(self):
+        source = CameraSource.__new__(CameraSource)
+        source.c, source.error, source.lock = self.c, '', threading.Lock()
+        source.latest, source.discarded = (0, object()), 0
+        source.landmarker = Mock()
+        center, width, quality, captured = source.sample()
+        self.assertIsNone(center)
+        self.assertEqual(quality, 0)
+        self.assertEqual(source.discarded, 1)
+        source.landmarker.detect_for_video.assert_not_called()
+
+    def test_preview_draws_locally_and_only_flips_display(self):
+        source = CameraSource.__new__(CameraSource)
+        source.c, source.frame = self.c, SimpleNamespace(shape=(480, 640, 3))
+        source.points, source.preview_time, source.preview_open = [(.4, .3), (.6, .3)], 0, False
+        source.observation = (.5, .4, .9, 0)
+        cv = source.cv = Mock()
+        cv.resize.return_value = cv.flip.return_value = SimpleNamespace(shape=(288, 384, 3))
+        cv.waitKey.return_value, cv.getWindowProperty.return_value = -1, 1
+        self.feed()
+        self.assertEqual(source.preview(self.filter, 20), '')
+        cv.imshow.assert_called_once()
+        cv.flip.assert_called_once()
+        self.assertEqual(source.points, [(.4, .3), (.6, .3)])
+        self.assertTrue(source.preview_open)
+
+    def test_bounded_control_commands_and_parent_eof(self):
+        commands, stop = queue.Queue(maxsize=16), threading.Event()
+        chunks = [b'x' * 1024, b'x' * 1024, b'{"command":"quit"}\n', b'{"command":"cal', b'ibrate"}\n', b'']
+        with patch('pose_bridge.os.read', side_effect=chunks), patch('pose_bridge.sys.stdin'):
+            control_reader(commands, stop)
+        self.assertEqual(commands.get_nowait(), 'r')
+        self.assertTrue(commands.empty())  # Oversized line tail must not become a new command.
+        self.assertTrue(stop.is_set())
+
+    def test_managed_child_exits_on_parent_eof(self):
+        bridge = Path(__file__).resolve().parents[1] / 'bridge/pose_bridge.py'
+        result = subprocess.run([sys.executable, str(bridge), '--managed', '--simulate'],
+            input='{"command":"calibrate"}\n', text=True, capture_output=True, timeout=3)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('Local preview only', result.stdout)
+
+
+def external_udp(godot):
+    """Wait for READY before simulation; do not rely on terminal launch timing."""
+    root = Path(__file__).resolve().parents[1]
+    receiver = subprocess.Popen([godot, '--headless', '--path', str(root), '--script',
+        'tests/pose_receiver_test.gd', '--', '--external'], cwd=root,
+        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    transcript = ''
+    try:
+        for line in receiver.stdout:
+            transcript += line
+            if 'POSE_EXTERNAL_READY' in line:
+                break
+        else:
+            raise RuntimeError('Godot failed before READY: ' + transcript)
+        lines = []
+        def drain():
+            for line in receiver.stdout:
+                if len(lines) < 512:
+                    lines.append(line)
+        reader = threading.Thread(target=drain, daemon=True)
+        reader.start()  # Keep engine output drained while Python publishes.
+        bridge = subprocess.run([sys.executable, str(root / 'bridge/pose_bridge.py'),
+            '--simulate', '--duration', '7'], stdout=subprocess.DEVNULL, timeout=9, cwd=root)
+        receiver.wait(timeout=6)
+        reader.join(timeout=1)
+        transcript += ''.join(lines)
+        for line in transcript.splitlines():
+            if 'POSE_EXTERNAL_TEST:' in line:
+                print(line)
+        print(f'PYTHON_EXIT={bridge.returncode} GODOT_EXIT={receiver.returncode}')
+        if bridge.returncode or receiver.returncode:
+            print(transcript)
+        return bridge.returncode or receiver.returncode
+    finally:
+        if receiver.poll() is None:
+            receiver.kill()
+            receiver.wait(timeout=3)
 
 
 if __name__ == '__main__':
+    if len(sys.argv) == 3 and sys.argv[1] == '--udp-godot':
+        raise SystemExit(external_udp(sys.argv[2]))
     unittest.main()

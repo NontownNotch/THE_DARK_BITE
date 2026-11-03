@@ -22,6 +22,7 @@ func _run() -> void:
 	game.guard_seconds = 1000.0
 	await _movement()
 	_perception()
+	_continuous_steering()
 	await _return_conditions()
 	await _cycles()
 	print("CORE_LOOP_TEST: %s (%d failures)" % ["PASS" if failures == 0 else "FAIL", failures])
@@ -91,6 +92,25 @@ func _perception() -> void:
 	_check(not probe.advance(intent, 1.0 / 60.0) and probe.returning, "blocked RETURN cannot falsely arrive")
 	_check(probe.motion_state == probe.Motion.BLOCKED, "safety also overrides RETURN")
 	probe.free()
+
+
+func _continuous_steering() -> void:
+	var slow := PerceptionProbe.new()
+	var fast := PerceptionProbe.new()
+	root.add_child(slow)
+	root.add_child(fast)
+	for frame in range(60):
+		slow.advance({"side": -1, "turn": -0.25, "forward": 0.0}, 1.0 / 60.0)
+		fast.advance({"side": -1, "turn": -1.0, "forward": 0.0}, 1.0 / 60.0)
+	_check(fast.rotation.y > slow.rotation.y * 2.0, "larger shoulder offset gives faster turn")
+	var yaw: float = fast.rotation.y
+	fast.advance({"side": 0, "turn": 0.0, "forward": 0.0}, 1.0 / 60.0)
+	_check(fast.rotation.y > yaw and fast._yaw_rate < fast.turn_speed, "neutral brakes with finite inertia")
+	for frame in range(40):
+		fast.advance({"side": 0, "turn": 0.0, "forward": 0.0}, 1.0 / 60.0)
+	_check(fast._yaw_rate == 0.0, "neutral inertia settles without steering toward zero heading")
+	slow.free()
+	fast.free()
 
 
 func _faded() -> void:
