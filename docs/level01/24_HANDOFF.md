@@ -1,14 +1,14 @@
 # LEVEL01 HANDOFF — 每个任务完成后更新，最多15行
-- T00/S00A/S00B已完成；本轮仅S00C，软件通过/WAITING_TEST人工闸门；S01/S03/S04未做。
-- 保留95×75紧凑版全部资源与原节点（除stage）；219岸片/水道/母体/光照相机/输入反馈不改；main.tscn备份SHA256一致。
-- X/Z：A(-0.5,5)、B(-25,-17)、C(21,-17)、D(-1,-32)、E水边(-10,-47)、F水边(20,-44)、G(-27,0)；旧大图坐标无效。
-- 新增Dressing/S00C下Escarpment/FloodForest/WetlandDetail/DistantForest_VisualOnly；树基板根/蕨叶落叶/泥洲浮叶/倒木/双层远林，无运行时生成器。
-- 21段可见实体高岸闭环，底-2.5顶约7.3…8.7；碰撞/网格共顶点，无隐形墙；仅树冠Alpha0.32，实体根岸木不透明。
-- s00c_boundary_test 100559/0：八向/外缘≤0.2采样/63接缝偏移/333岸片共边/四高度两体积三朝向/120u每秒母体冲击/原生高岸擦边/B-D六静态镜头样本。
-- 滑行接触最大0.00102945/容差0.002含0.001安全余量，无越界；代理查询不证明旧敌人或导航防逃。
-- terrain_test 2220/0、core_loop PASS；import/12帧启动/5视角渲染退出0。B抽检3.62495/C8.77878保持；主闭环73.40s/61.58s，D旁支20.60s。
-- 最初新增D倒木触旁支，缩回泥洲后原测试全过；原生滑行零接触判据误报后实测并明确余量，未改生产行为或放松越界判据。
-- 全图/B近景F5参数、八向坐标、节点图、准确命令/退出码、五个主要修改文件见14_TASK_TRACKER当前S00C节；忽略目录.godot/s00c存图/日志/原版备份。
-- 保留F至C东岸原陆地带；未新增导航/敌人；静态遮挡不等于S03感知；生产UDP5055/专项0，Python/依赖不改。
-- UNVERIFIED：手操/长时镜头/自然感/编辑重开/外设；旧enemy.gd直接position移动无碰撞，实际敌人防逃未完成；全图RETURN导航未完成。
-- 下一步人验收S00C再授权S01；无commit/push；手调实体父节点，改边界轮廓同步网格/碰撞并复跑；不保存Remote镜头。
+- 用户已验收S00C；本轮仅S01，IN_PROGRESS/WAITING_TEST；未做S02及后续阶段。
+- Main只新增GameplayZones资源/实例；原地形/母体/幼体/相机/灯光/材质/键盘/外设接口无改动。
+- 七区独立Area+BoxShape：A(-0.5,5)、B(-25,-17)、C(21,-17)、D(-1,-32)、E(-10,-50)、F(24,-46)、G(-27,0)，X/Z；E/F含原岸上与水边锚点。
+- scripts/level01/gameplay_zones.gd跟随原Mesh母体专用Area；探针层2、mask0，区层0、mask2；只认该探针，非母体同层Area/实体不计。
+- 事件zone_entered/zone_exited(id,actor)、current_zone_changed(previous,next)仅变化发；优先A40/D20/E,F,G30/B,C10，同级字母序；连接空段NONE正常。
+- Inspector：各CollisionShape3D/Shape/Size、Area/Collision/Mask、zone_priority；根probe_layer匹配mask，debug_volumes或单区debug_visible默认关闭。
+- 左下current_zone/overlaps/计数复用原F1显隐；无新输入处理、进度/潜行/导航/反馈逻辑。探针随母体完整变换；物理缓存约数帧延迟。
+- zones_test 86/0；core_loop PASS/0；terrain_test 2220/0，原闭环73.40s/61.58s，import/12帧/渲染均退出0，最终日志无错误。
+- 准确命令、五个主要实现/测试文件、尺寸表、六步F5验收及失败修正记录见14_TASK_TRACKER的S01节；Godot配套三个.uid。
+- .godot/s01存忽略日志/render.gd/f5.png/f1_hidden.png；已看静态截图，非运行依赖，无下载/依赖/Python改动。
+- UNVERIFIED：F5手操/重叠边界手感/编辑重开/长时相机/真实外设；所有人工闸门WAITING_FOR_USER_TEST，不以自动通过代替。
+- 原enemy仍直接position移动、RETURN仅局部避障；区域盒不是地形轮廓，不产生藏身/安全效果，也不证明敌人防逃或全图导航。
+- 下一步用户验收S01并自行提交后再授权S02；无commit/push/分支操作。保留95×75紧凑图、219岸片、21段高岸。

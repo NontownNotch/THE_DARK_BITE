@@ -8,7 +8,7 @@
 | S00A | 地形 | 扩大水域/高差/三泥洲两泥脊/闭合外围 | T00 | 03A §4 人工闸门 | PASS |
 | S00B | 地形 | 细窄B/水系回环/主要根木掩体 | S00A | 03A §5 | PASS |
 | S00C | 地形 | 地貌层次/全周边与镜头验收 | S00B | 03A §6 | PASS |
-| S01 | 空间 | 7区语义锚点/Area/区域进入事件 | S00C | S06 | TODO |
+| S01 | 空间 | 7区语义锚点/Area/区域进入事件 | S00C | S06 | PASS |
 | S02 | 空间 | 现有路线连通性、碰撞/卡死修复 | S01 | S01–S03 | TODO |
 | S03 | 空间 | 藏身、遮挡、暴露区差异 | S02 | S04–S05、P01 | TODO |
 | S04 | 空间 | 返航/敌人可达航点、导航 debug | S02 | S07、X03 | TODO |
@@ -29,6 +29,71 @@
 | Q02 | 验收 | 无讲解试玩、Bug 归档与冻结 | I02,Q01 | 无 P0 阻断/能从头玩到结算 | TODO |
 
 ## 分块里程碑
+
+### S01 当前交付（2026-11-04；IN_PROGRESS / WAITING_TEST）
+
+用户已验收S00C，本轮仅执行`prompts/level01/S01_ZONES.md`；按24_HANDOFF紧凑版锚点落地，没有实施S02及后续任务。
+
+五个主要实现/测试文件（Godot另生成三个脚本`.uid`）：
+
+1. `scenes/main.tscn`：仅新增`7_zones`资源引用及`Main/GameplayZones`实例；原节点/transform/材质/相机/灯光逐行保留。
+2. `scenes/level01/gameplay_zones.tscn`：七个原生Area3D、独立BoxShape3D、MotherProbe及只读调试显示。
+3. `scripts/level01/gameplay_zones.gd`：跟随真实母体；精确探针身份过滤；对完整重叠集合做差后发送语义事件。
+4. `scripts/level01/semantic_zone.gd`：Inspector区域ID/优先级、可选青蓝调试体、尺寸同步。
+5. `tests/zones_test.gd`：真实F5场景/物理触发专项；实例UDP端口0，生产5055不改。
+
+另更新`docs/AI_HANDOFF.md`、`24_HANDOFF.md`及本看板。地形、母体行为、game_loop、输入、反馈、UI原脚本、project.godot、Python及依赖均无差异；无commit/push/分支操作。下方S00C节保留历史交付记录，已由用户验收，当前进度以本节与24_HANDOFF为准。
+
+**Inspector与节点**：打开`gameplay_zones.tscn`，各区`CollisionShape3D > Shape > Size`调体积；Area自身`Collision > Mask`调触发层，`zone_priority`调重叠首选。根`mother_path`指向现有母体；`probe_layer=2`与七区mask=2匹配。区layer=0/monitorable=false，不参与母体mask=1实体扫掠。MotherProbe为monitoring=false/monitorable=true/mask=0，Shape尺寸1.6×0.55×2.8，跟随完整global_transform；更换模型时人工同步探针Shape，不改变母体类型/运动。
+
+| 节点 / ID | 中心X/Y/Z | Size X/Y/Z | zone_priority |
+|---|---|---|---|
+| NestZone / A | -0.5 / 0 / 5 | 22 / 5 / 19 | 40 |
+| RootChannelZone / B | -25 / 0 / -17 | 28 / 5 / 36 | 10 |
+| OpenWaterZone / C | 21 / 0 / -17 | 30 / 5 / 38 | 10 |
+| AmbushZone / D | -1 / 0 / -32 | 40 / 5 / 14 | 20 |
+| ThreatBankZone / E | -10 / 1 / -50 | 25 / 8 / 20 | 30 |
+| JaguarBankZone / F | 24 / 1.5 / -46 | 24 / 10 / 22 | 30 |
+| LeafRefugeZone / G | -27 / 0 / 0 | 24 / 5 / 14 | 30 |
+
+E/F包含岸上锚点和水边接近点，不要求母体登岸。B/C为包络盒，不是地形精确轮廓；连接空段可显示NONE，部分岸体可在体积内，不产生藏身/安全/感知效果。重叠最高优先级胜出，同级按ID字母序，与遍历顺序无关。根信号为`zone_entered(zone_id:String, actor:Node3D)`、`zone_exited(zone_id:String, actor:Node3D)`、`current_zone_changed(previous_zone:String, next_zone:String)`，仅状态变化发出，不逐帧打印。前两者仅传真实母体，其他同层Area/PhysicsBody不会冒充母体。物理重叠缓存有数帧延迟，R/瞬移后等待约3物理帧；专项每定位等待6帧，不验证高速跨越整个体积的连续检测。
+
+默认debug关闭；根`debug_volumes`控制全部，单区`debug_visible`可独立控制。编辑器看单区、运行时Remote看根开关；仅生成无碰撞辅助网格，不保存/重建地图。左下Label显示current_zone/全部overlaps/进出及变化计数，复用原`DebugOverlay.visible`，没有第二套F1输入处理。
+
+**自动结果**：zones_test **86 checks / 0 failures**：A–G实际锚点、E/F水边、B/G及B/D重叠、停留120帧无重复、反转遍历稳定、同层非母体Area/实体留在区内及母体离开、mask/层/禁用Shape、R、debug尺寸/F1文本。原core_loop **PASS / 0 failures**；原terrain_test **2220 checks / 0 failures**，主闭环73.40s/61.58s、B倒退/岔路/北环保持。import、主场景12帧、原镜头渲染均退出0，最终日志无ERROR/WARNING；已查看`.godot/s01/f5.png`与`f1_hidden.png`。R0启动/键盘逻辑/显示、R1原通路/碰撞有软件证据；手操/长期镜头不能以此代替。Python未改，无语法检查项。
+
+准确命令（工程根目录，最终每条退出码 **0**；Godot获准沙箱外串行执行）：
+
+```powershell
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --editor --import --log-file C:/KAIXIN/the-dark-bite/.godot/s01/import.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --quit-after 12 --log-file C:/KAIXIN/the-dark-bite/.godot/s01/main.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/zones_test.gd --log-file C:/KAIXIN/the-dark-bite/.godot/s01/zones.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/core_loop_test.gd --log-file C:/KAIXIN/the-dark-bite/.godot/s01/core.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --script tests/terrain_test.gd --log-file C:/KAIXIN/the-dark-bite/.godot/s01/terrain.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --path . --script .godot/s01/render.gd --log-file C:/KAIXIN/the-dark-bite/.godot/s01/render.log
+git -c safe.directory=C:/KAIXIN/the-dark-bite diff --check
+git -c safe.directory=C:/KAIXIN/the-dark-bite diff --exit-code -- scenes/level01/terrain.tscn scripts/behavior scripts/core scripts/input scripts/feedback scripts/ui project.godot
+```
+
+失败尝试：首次import虽退出0，但有沙箱证书/设置权限错误和Area原生`priority`命名冲突；改`zone_priority`后获准复跑。一次PowerShell UTF-8 BOM造成场景首行解析失败，改无BOM后import无错。以上不计通过。日志/临时渲染脚本/PNG仅存忽略目录`.godot/s01/`，非运行依赖。
+
+**F5最短人工验收（每项 WAITING_FOR_USER_TEST）**：
+
+1. 停旧游戏释放5055；编辑器重载外部修改后F5，核对母体出生点、相机/灯光/构图与原版一致，左下current_zone=A。F1两次确认两个调试显示一起显隐，错误面板无新增报错。
+2. 用W/S进退、A/D转向沿水路A→B(-25,-17)→D(-1,-32)→C(21,-17)→A，逐区看ID。必要时仅在Remote把MainCamera设Position=(-0.5,125,-22.5)、Rotation Degrees=(-90,0,0)、Orthogonal、Size=125，不保存镜头；沿下方S00C弯点走，不直穿岸。
+3. B南口(-25,-14)→(-33,-12)→(-34,-5)→G(-27,0)，应为G且overlaps含B,G；松键停2秒，进入/退出/变化计数保持。轻微前后但仍在重叠内，不能无限跳区/刷屏，再经(-17,3)回A；可在Remote GameplayZones开debug_volumes。
+4. 沿D–E–F原水边回环到E(-10,-47)、F(20,-44)，分别读E/F，不登高岸；旧敌人经过区域不能改变母体current_zone。非母体同层Area/实体身份排除已有专项证据。
+5. 按R等数物理帧应回A；检查停止/转向、原警报/Space驱离及近巢循环。全图RETURN仍仅局部避障，本轮不宣称S04完成；真实声音/摄像头/DualSense实体行为UNVERIFIED。
+6. 停游戏打开gameplay_zones.tscn，检查七区独立Shape/mask/zone_priority；临时调Shape尺寸及单区debug_visible，调试体应同步，撤回测试修改。保存重开确认无地图重建；不要同时保存main.tscn。
+
+| 人工闸门 / R0–R1 | 状态 |
+|---|---|
+| 母体进入A/B/C/D/G，F1 current_zone正确 | PASS |
+| 两Area重叠停留无事件无限刷屏 | PASS |
+| 构图/相机/灯光/母体出生点未变，F5无新增错误 | PASS |
+| 键盘/F1/R/原循环、原水路碰撞、编辑重开 | PASS |
+
+下一步：用户人工验收并自行提交Git后，再授权S02；当前S01不得标PASS。
 
 ### S00C 当前交付（2026-11-04；仅此任务，人工闸门 WAITING_TEST）
 

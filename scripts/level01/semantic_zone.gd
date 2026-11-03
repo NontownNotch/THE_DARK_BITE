@@ -1,0 +1,37 @@
+@tool
+extends Area3D
+## Semantic volume only; never blocks movement or grants cover/safety.
+
+@export_enum("A", "B", "C", "D", "E", "F", "G") var zone_id: String = "A"
+@export var zone_priority: int = 10
+@export var debug_visible: bool = false:
+	set(value):
+		debug_visible = value
+		if is_instance_valid(_debug_mesh):
+			_debug_mesh.visible = value
+
+var _debug_mesh: MeshInstance3D
+
+
+func _ready() -> void:
+	var collision := get_node("CollisionShape3D") as CollisionShape3D
+	_debug_mesh = MeshInstance3D.new()
+	_debug_mesh.name = "DebugVolume_VisualOnly"
+	_debug_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var material := StandardMaterial3D.new()
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.albedo_color = Color(0.05, 0.6, 0.8, 0.13)
+	_debug_mesh.material_override = material
+	add_child(_debug_mesh)
+	_debug_mesh.visible = debug_visible
+	_update_debug_shape()
+	collision.shape.changed.connect(_update_debug_shape)
+
+
+func _update_debug_shape() -> void:
+	var collision := get_node("CollisionShape3D") as CollisionShape3D
+	var box := BoxMesh.new()
+	box.size = (collision.shape as BoxShape3D).size
+	_debug_mesh.mesh = box
+	_debug_mesh.transform = collision.transform

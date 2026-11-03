@@ -1,11 +1,12 @@
 # AI_HANDOFF
-- T00/S00A/S00B已完成；本轮仅S00C，实体封闭软件通过，人工闸门WAITING_TEST；未做S01/S03/S04。
-- 保留95×75紧凑水系/219岸片/锚点全部原资源与节点（仅stage更新）；main.tscn与备份SHA256一致。
-- 新增terrain.tscn/Dressing/S00C：Escarpment闭环、FloodForest树基板根/蕨叶落叶、WetlandDetail泥洲浮叶倒木、DistantForest远林。
-- 21段外缘可见/碰撞共顶点，底-2.5顶约8.7，无隐形墙；仅新增树冠Alpha0.32，实体根岸木不透明。
-- s00c_boundary_test：100559/0；八向/0.2外缘采样/63接缝偏移/333原岸共边/四高度两体积三朝向/120u每秒冲击/原生滑行。
-- 原生滑行最大接触0.00102945，容差0.002含0.001安全余量，无越界；有限采样不等于任意AI移动均安全。
-- terrain_test 2220/0、core_loop PASS；import/12帧启动/5视角渲染均退出0；准确命令、手调节点与F5步骤见14_TASK_TRACKER当前S00C节。
-- .godot/s00c存备份/日志/overview、b_close、b_top、d_close、f5.png/一次性作者脚本，均忽略，非运行依赖；无Python/依赖/硬件修改。
-- UNVERIFIED：手操/审美/长时镜头/编辑重开/外设；旧enemy.gd直接改position不查碰撞，实际敌人防逃未完成；全图RETURN导航留S04。
-- 下一步人验收S00C再授权S01；整体父节点手调，边界轮廓须同步VisibleSolid/Solid并复跑；无commit/push。
+- 用户已验收S00C；本轮仅S01，IN_PROGRESS/WAITING_TEST；S02及后续未做。
+- Main仅新增GameplayZones引用/实例；地形/母体/相机/灯光/原输入反馈外设接口均保留。
+- 新增gameplay_zones.tscn、gameplay_zones.gd、semantic_zone.gd及zones_test.gd；原Mesh母体用独立Area探针，不改运动。
+- 七区A–G原生Area/独立BoxShape；精确身份过滤，探针层2/区mask2；区layer0不阻挡原mask1实体查询。
+- 语义进入/退出/当前区变化只在状态变化发；重叠最高优先级、同级按ID，区外NONE；R后数物理帧更新。
+- Inspector可调Shape尺寸、mask、zone_priority、probe_layer、debug_volumes；左下current_zone/计数随原F1显隐。
+- zones_test 86/0、terrain_test 2220/0、core_loop PASS；import/主场景12帧/渲染均退出0，最终无ERROR/WARNING。
+- 精确命令、五个主要文件、尺寸与信号、六步F5操作见docs/level01/14_TASK_TRACKER.md的S01节；详情进度见24_HANDOFF.md。
+- .godot/s01日志/PNG/临时render.gd忽略且非运行依赖；已看显示/隐藏截图；无Python/依赖/硬件修改。
+- 人工F5/边界停留/构图/编辑重开/外设UNVERIFIED，均WAITING_FOR_USER_TEST；旧敌人碰撞及全图RETURN限制保留。
+- 下一步用户验收S01、自行提交Git后再授权S02；无commit/push/分支操作，不提前做后续阶段。

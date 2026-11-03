@@ -1,0 +1,143 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/level01/gameplay_zones.gd" id="1_manager"]
+[ext_resource type="Script" path="res://scripts/level01/semantic_zone.gd" id="2_zone"]
+
+[sub_resource type="BoxShape3D" id="ProbeShape"]
+size = Vector3(1.6, 0.55, 2.8)
+
+[sub_resource type="BoxShape3D" id="Shape_A"]
+size = Vector3(22, 5, 19)
+
+[sub_resource type="BoxShape3D" id="Shape_B"]
+size = Vector3(28, 5, 36)
+
+[sub_resource type="BoxShape3D" id="Shape_C"]
+size = Vector3(30, 5, 38)
+
+[sub_resource type="BoxShape3D" id="Shape_D"]
+size = Vector3(40, 5, 14)
+
+[sub_resource type="BoxShape3D" id="Shape_E"]
+size = Vector3(25, 8, 20)
+
+[sub_resource type="BoxShape3D" id="Shape_F"]
+size = Vector3(24, 10, 22)
+
+[sub_resource type="BoxShape3D" id="Shape_G"]
+size = Vector3(24, 5, 14)
+
+[node name="GameplayZones" type="Node3D"]
+script = ExtResource("1_manager")
+
+[node name="MotherProbe" type="Area3D" parent="."]
+collision_layer = 2
+collision_mask = 0
+monitoring = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MotherProbe"]
+shape = SubResource("ProbeShape")
+
+[node name="NestZone" type="Area3D" parent="."]
+position = Vector3(-0.5, 0, 5)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("2_zone")
+zone_id = "A"
+zone_priority = 40
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="NestZone"]
+shape = SubResource("Shape_A")
+
+[node name="RootChannelZone" type="Area3D" parent="."]
+position = Vector3(-25, 0, -17)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("2_zone")
+zone_id = "B"
+zone_priority = 10
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RootChannelZone"]
+shape = SubResource("Shape_B")
+
+[node name="OpenWaterZone" type="Area3D" parent="."]
+position = Vector3(21, 0, -17)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("2_zone")
+zone_id = "C"
+zone_priority = 10
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="OpenWaterZone"]
+shape = SubResource("Shape_C")
+
+[node name="AmbushZone" type="Area3D" parent="."]
+position = Vector3(-1, 0, -32)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("2_zone")
+zone_id = "D"
+zone_priority = 20
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="AmbushZone"]
+shape = SubResource("Shape_D")
+
+[node name="ThreatBankZone" type="Area3D" parent="."]
+position = Vector3(-10, 1, -50)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("2_zone")
+zone_id = "E"
+zone_priority = 30
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ThreatBankZone"]
+shape = SubResource("Shape_E")
+
+[node name="JaguarBankZone" type="Area3D" parent="."]
+position = Vector3(24, 1.5, -46)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("2_zone")
+zone_id = "F"
+zone_priority = 30
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="JaguarBankZone"]
+shape = SubResource("Shape_F")
+
+[node name="LeafRefugeZone" type="Area3D" parent="."]
+position = Vector3(-27, 0, 0)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("2_zone")
+zone_id = "G"
+zone_priority = 30
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="LeafRefugeZone"]
+shape = SubResource("Shape_G")
+
+[node name="ZoneDebug" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="Status" type="Label" parent="ZoneDebug"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = -64.0
+offset_right = 620.0
+offset_bottom = -16.0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
+text = "current_zone: NONE"
+
+

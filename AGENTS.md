@@ -53,3 +53,35 @@
 - Update docs/AI_HANDOFF.md after each task.
 - Keep handoff summaries under 200 words.
 - Do not add generated cache or virtual environments to version control.
+
+## Testing Budget
+
+- Use a risk-based testing strategy.
+- Default automated testing budget: 5 minutes
+  per development task.
+- Prefer targeted tests over full project tests.
+- Run syntax and headless startup checks first.
+- Do not run full gameplay regression after
+  every small code change.
+- Maximum 2 automatic repair attempts per issue.
+- If tests exceed the budget, stop and report.
+- Never enter open-ended debugging loops.
+- Never repeatedly run the same failing command
+  without changing the hypothesis.
+- Do not rebuild or reimport the entire project
+  unless required.
+
+## Manual Validation
+
+- Visual quality: user validates in Godot.
+- Level traversal: user validates in Godot.
+- Enemy behavior and stealth: user validates.
+- Controller and haptics: user validates.
+- Agent provides concise reproduction steps.
+
+## Completion
+
+- Stop when the task's acceptance criteria are met.
+- Report any unverified conditions.
+- Do not expand testing scope without permission.
+- Preserve existing working functionality.
