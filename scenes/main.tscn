@@ -72,7 +72,7 @@ text = "OFFSPRING ALERT!"
 font_size = 48
 
 [node name="MainCamera" type="Camera3D" parent="." unique_id=1786342611]
-transform = Transform3D(1, 0, 0, 0, 0.8525245, 0.52268726, 0, -0.52268726, 0.8525245, 0, 73.35097, 48.260292)
+transform = Transform3D(1, 0, 0, 0, 0.8525245, 0.52268726, 0, -0.52268726, 0.8525245, 0, 25.657455, 19.761581)
 current = true
 
 [node name="Sun" type="DirectionalLight3D" parent="." unique_id=805261609]
