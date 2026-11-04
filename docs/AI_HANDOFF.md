@@ -1,12 +1,12 @@
 # AI_HANDOFF
-- 2026-11-04继续S03实景植被补充；S03=WAITING_TEST，人工项WAITING_FOR_USER_TEST，不进入下一阶段。
-- 新cover_dressing.tscn挂到TerrainRoot/Dressing/S03Cover；B密植枝冠/G浮叶庇护/D局部植被口袋，C无新增植被、保持露天。
-- 9处枝冠/45根高枝/82簇岸蕨/60片浮叶；水上叶Alpha0.24留观察缝，高枝layer5且最低约3.38，不占原水下通道。
-- 新场景为原生可编辑静态资源；Tree_XX_Overhang有supported_by，挪原TreeBase后需手动同步枝冠，无运行时生成器。
-- 本轮5文件：cover_dressing.tscn、terrain.tscn、两份handoff和14_TASK_TRACKER；保留上轮所有未提交代码/测试/七区改动。
-- terrain剔除新引用/实例与本轮前副本逐字一致；main哈希B027779CDE26656CD2C72BE107E45B5A9BBFA53D4EA9D0AAD05B17CC55339651未变。
-- import/12帧/cover1750项0失败/core_loop PASS均退出0；terrain2513项仍原2失败/退出1，斜墙DEFERRED；diff --check退出0。
-- 已实际渲染检查B/C/G/D对照图；首版枝冠过厚已调薄，主观可读性/手操/编辑重开仍待用户验证。
-- 准确命令/5文件/4步F5验收见docs/level01/14_TASK_TRACKER.md的S03实景节；图/日志/前副本在忽略目录.godot/s03_dressing/。
-- get_exposure_at合同与原输入/反馈/键盘/硬件/Python保持，无NoiseEmitter/EnemyAI；设备/高级触觉UNVERIFIED。
-- 等待用户验收S03；无commit/push/回退/依赖操作，不重启S02暂缓修复。
+- 2026-11-04用户已验收S03并授权S04；本轮S04=WAITING_TEST，不进入下一编号任务。
+- waypoint_routes.gd复用terrain的route_*，提供世界坐标request_path(from,to,role)/path_reachable，Dictionary返回ok/reason/points。
+- mother.gd仅接入分段RETURN；原触发条件、意向/扫掠、键盘/外设/反馈接口保持，失败不瞬移。
+- D/E/F水边/G返A具备用路线；豹F肩部(28,-48)沿现有坡岸到D，未新增实际豹AI或改旧敌人。
+- F3后4/5/6/7是独立返航测试起点，8/9豹预览；0循环正常/断B+G出口/断C/隔离A，R重置。
+- 最终import/12帧/waypoints52项0失败/core_loop PASS退出均0，日志.godot/s04/*_final.log无ERROR。
+- terrain_test仍2513项2失败/退出1，仅既存±0.6斜墙停滞DEFERRED，不在S04修复。
+- 初次沙箱证书/编辑器设置权限错误，获准正常Godot环境复核后解除；Python未改。
+- 主场景/全部地形、相机/灯光无diff；无commit/push/依赖变更，保留最后工作版本。
+- 准确命令、关键文件、F5六步和风险见docs/level01/14_TASK_TRACKER.md的S04节；三项人工验收均WAITING_FOR_USER_TEST。
+- 下一步等用户验收S04并自行Git提交；实际豹体型/运动及真实外设/高级触觉UNVERIFIED，后续任务另行授权。

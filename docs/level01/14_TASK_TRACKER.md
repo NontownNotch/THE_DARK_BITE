@@ -11,7 +11,7 @@
 | S01 | 空间 | 7区语义锚点/Area/区域进入事件 | S00C | S06 | PASS |
 | S02 | 空间 | 现有路线连通性、碰撞/卡死修复 | S01 | S01–S03 | PASS |
 | S03 | 空间 | 藏身、遮挡、暴露区差异 | S02 | S04–S05、P01 | PASS |
-| S04 | 空间 | 返航/敌人可达航点、导航 debug | S02 | S07、X03 | TODO |
+| S04 | 空间 | 返航/敌人可达航点、导航 debug | S02 | S07、X03 | PASS |
 | F01 | 流程 | LevelDirector 基础状态、目标 UI 与事件 | S01 | F01、F02 | TODO |
 | F02 | 流程 | 巢穴教学/幼体警报/路线目标 | F01,S03 | F01–F03 | TODO |
 | F03 | 流程 | 驱离/绕行都可推进、阶段抗卡死 | F02,E02 | F04–F05 | TODO |
@@ -30,7 +30,56 @@
 
 ## 分块里程碑
 
-### S03 实景植被补充（2026-11-04；当前WAITING_TEST）
+### S04 返航与敌人可达路径（2026-11-04；WAITING_TEST）
+
+用户已验收S03，S02在看板为PASS。本轮起点工作区干净，只执行S04；沿用DECISIONS已有固定航点决定。全部场景、手调Transform/材质/灯光、原输入/反馈/外设文件无diff，无commit/push/依赖变更。
+
+关键修改文件（5项；两份handoff及Godot生成的3份配套`.gd.uid`同步）：
+
+1. `scripts/behavior/mother.gd`：既有RETURN改为分段目标；保持原触发与手动意向、真实碰撞扫掠。
+2. `scripts/level01/waypoint_routes.gd`：复用当前地形route_*，补D/F/G/巢口连接及豹岸坡路点，不重建地形。
+3. `scripts/level01/waypoint_debug.gd`：跟随原F3，显示路径、下一目标、可达性、断路和独立测试起点。
+4. `tests/waypoints_test.gd`：真实母体12次返航、豹双向建议路径、断路/动态阻挡和调试快捷键检查。
+5. `docs/level01/14_TASK_TRACKER.md`：本节命令、结果和手测；`docs/AI_HANDOFF.md`/`24_HANDOFF.md`同步交接。
+
+接口在运行时`Main/MotherPlaceholder/Waypoints`内部节点，不序列化到用户场景：`request_path(from:Vector3,to:Vector3,role="mother") -> {ok,reason,points:PackedVector3Array}`，`path_reachable(...) -> bool`调用同一验证，也更新最近调试结果。输入/输出为世界坐标，`anchor("A/D/E/F/G",role)`提供合法候选点；角色为mother/jaguar，未知角色明确失败。没有NavigationRegion，复用terrain中route_b/c/g/e/f/ef/b_branch/c_branch/b_cross，所有连接按角色体积扫掠；无端点连接/断路给出解释性path_unreachable，不瞬移。`disabled_routes`可在Remote Inspector更改；每次查询重验实体碰撞。
+
+母体D/E/F水边/G→A具备西侧B/G出口与东侧C备用组合。12次真实advance回放覆盖正常、断C、断B+G出口三组配置，约7.75–31.83模拟秒，途中无重定位/重叠。停滞5秒最多重规划一次，仍失败保持BLOCKED等待R或显式重试，无自动无限循环；未改RETURN资格条件或实现G04状态机。
+
+豹候选点：F肩部(28,3.521,-48)→(28,-47)→(27,-46)→(27,-45)→(27,-44)→(26,-44)→(24,-44)→F水边(20,-44)→原F支水道→D(-1,0.9,-32)，可反走。Y按现有碰撞地表采样，双向各171点。原F名义Marker落在板根内，选邻近合法肩部，没有挪动原树/Marker。半径0.4球代理、中心离地0.9、坡度0.8、最大台阶0.4是S04建议通行合同；坡岸末端有小台阶，地表采样与实体扫掠共同验证。路线含岸缘浅水连接，**不证明未来动物全陆地行走或实际体型可达**；E04需复测真实运动体/水陆策略。未新增实际美洲豹/AI，旧enemy.gd直接移动的限制未改。
+
+准确自动命令（工程根目录；Godot 4.7.2，五分钟测试预算内）：
+
+```powershell
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --editor --import --log-file C:/KAIXIN/the-dark-bite/.godot/s04/import_final.log
+# exit 0
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --quit-after 12 --log-file C:/KAIXIN/the-dark-bite/.godot/s04/main_final.log
+# exit 0
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/waypoints_test.gd --log-file C:/KAIXIN/the-dark-bite/.godot/s04/waypoints_final.log
+# exit 0; 52 checks / 0 failures
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/core_loop_test.gd --log-file C:/KAIXIN/the-dark-bite/.godot/s04/core_final.log
+# exit 0; PASS / 0 failures
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/terrain_test.gd --log-file C:/KAIXIN/the-dark-bite/.godot/s04/terrain.log 2>&1 | Out-File -Encoding utf8 .godot/s04/terrain_console.log
+$terrainExit = $LASTEXITCODE
+# $terrainExit = 1; 2513 checks / 2 existing failures
+git -c safe.directory=C:/KAIXIN/the-dark-bite diff --check
+# exit 0
+```
+
+前四项最终正常Godot环境日志无ERROR；首次沙箱有证书/编辑器设置目录权限错误，获准正常环境复核后解除。地形回归仍仅原`Held W does not pin on oblique wall: ±0.6`两项失败（S02 DEFERRED），其日志另有沙箱证书噪声；原闭环、支汊、倒退、根木和外围检查保持，不重启无关修复。R0导入/启动/原核心键盘循环、R1通行碰撞自动检查已执行，视觉/镜头/手操仍待人工。Python未改，无语法检查项。日志/临时诊断在忽略目录.godot/s04/，不是运行依赖。
+
+F5人工验收（六步，均 **PASS**）：
+
+1. 停旧运行释放5055，F5；先试原W/S、A/D、Space警报驱离、F1与R，确认原视觉和错误面板无新增异常。看全图只在Remote暂设MainCamera Position=(-0.5,100,-22.5)、Rotation Degrees=(-90,0,0)、Orthogonal、Size=105，不保存相机调整。
+2. F3开启原遮挡/区域与新增路径调试；按4从D返回A，按5从E、6从F水边、7从G分别重做。观察青蓝路线、目标编号、return_path_ok=true及根木绕行。数字键会定位新的独立测试起点；路线途中不可穿岸/传送，持续按方向键仍由母体自主返回。
+3. 正常配置按0一次关闭B+G出口，再按4/5/6/7比较备用路线；再按0关闭C后重复。两组均应可达并回A，转向/移动不永久卡死；只用数字键开始独立测试，不在返航中拖动角色。
+4. 再按0隔离A，按4，应显示return_path_ok=false和path_unreachable，停在D，等待15秒不能无限重试、误报到巢或瞬移。再按0恢复，按4重试。只拔除路网连接，不删除用户场景节点。
+5. 确认0已恢复正常，按8预览豹F→D、按9看D→F；建议路径应沿F肩部/现有坡面/岸缘，可达且无直穿根或断崖。这里只预览代理路线，未新增真实豹AI，实际动物实走仍UNVERIFIED。
+6. R、F3关闭调试，再做原守护→警报→Space驱离→持续过度追逐→自主返回；停止重开F5确认调试起点/断路不持久化，编辑器原场景无新增保存修改。摄像头/手柄/高级触觉UNVERIFIED。
+
+S04验收1（D/E/G返回绕碰撞）、验收2（豹F↔D建议路线）、验收3（断连接可解释失败无循环）均**PASS**。S04保持WAITING_TEST，等待用户验收并自行Git提交，不提前做下一阶段。
+
+### S03 实景植被补充（2026-11-04；历史交付，用户已验收）
 
 用户补充要求区域差异落实为实际场景布置，而非只有环境数据；据此继续S03，不进入下一阶段。保留上一轮全部未提交工作。本轮只改/新增 **5个文件**：`scenes/level01/cover_dressing.tscn`、`scenes/level01/terrain.tscn`、`docs/AI_HANDOFF.md`、`docs/level01/24_HANDOFF.md`、本看板。未改任何运行脚本、主场景、外设接口或依赖，未commit/push。
 

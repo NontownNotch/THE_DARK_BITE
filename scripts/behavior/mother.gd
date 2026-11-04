@@ -17,6 +17,8 @@ enum Motion { MANUAL, BRANCH, AVOID, BLOCKED, RETURN }
 @export_range(0.1, 1.5, 0.1) var corner_release_speed: float = 0.8
 @export_range(0.001, 0.1, 0.001) var collision_margin: float = 0.01
 @export_flags_3d_physics var obstacle_mask: int = 1
+@export var waypoint_tolerance: float = 0.3
+@export var path_stall_seconds: float = 5.0
 
 var motion_state: Motion = Motion.MANUAL
 var returning: bool = false
@@ -33,6 +35,13 @@ var _avoid_heading: float = NAN
 var _avoid_goal: float = NAN
 var _avoid_side: float = 1.0
 var _corner_release_used: float = 0.0
+var routes: Node3D
+var return_path_reason: String = "idle"
+var _return_points := PackedVector3Array()
+var _return_index: int = 0
+var _path_stall: float = 0.0
+var _path_best: float = INF
+var _path_retried: bool = false
 
 
 func _ready() -> void:
@@ -40,6 +49,10 @@ func _ready() -> void:
 	_home_rotation = rotation
 	if mesh != null:
 		_body_shape.size = mesh.get_aabb().size
+	if get_parent().has_node("TerrainRoot"):
+		routes = preload("res://scripts/level01/waypoint_routes.gd").new()
+		routes.name = "Waypoints"
+		add_child(routes, false, Node.INTERNAL_MODE_BACK)
 
 
 func reset_actor() -> void:
@@ -51,6 +64,8 @@ func reset_actor() -> void:
 	_avoid_side = 1.0
 	_corner_release_used = 0.0
 	returning = false
+	_return_points.clear()
+	return_path_reason = "idle"
 	motion_state = Motion.MANUAL
 	set_branch_context(false)
 
@@ -71,6 +86,22 @@ func begin_return(center: Vector3, radius: float) -> void:
 	_return_center = center
 	_return_radius = radius
 	_yaw_rate = 0.0
+	_path_retried = false
+	_request_return_path()
+
+
+func _request_return_path() -> void:
+	_return_points.clear()
+	_return_index = 0
+	_path_stall = 0.0
+	_path_best = INF
+	return_path_reason = "local_only"
+	if is_instance_valid(routes):
+		var target := get_parent_node_3d().to_global(_return_center)
+		target.y = global_position.y
+		var result: Dictionary = routes.request_path(global_position, target, "mother")
+		return_path_reason = result.reason
+		_return_points = result.points
 
 
 func advance(intent: Dictionary, delta: float) -> bool:
@@ -82,12 +113,40 @@ func advance(intent: Dictionary, delta: float) -> bool:
 			returning = false
 			motion_state = Motion.MANUAL
 			return true
-		var direction := _return_center - position
+		var target := _return_center
+		if is_instance_valid(routes):
+			if _return_points.is_empty():
+				motion_state = Motion.BLOCKED
+				return false
+			while _return_index < _return_points.size()-1 and global_position.distance_to(_return_points[_return_index]) <= waypoint_tolerance:
+				_return_index += 1
+				_path_best = INF
+				_path_stall = 0.0
+			target = get_parent_node_3d().to_local(_return_points[_return_index])
+			distance = position.distance_to(target)
+			if distance < _path_best-0.03:
+				_path_stall = 0.0
+				_path_best = distance
+			else:
+				_path_stall += delta
+			if _path_stall >= path_stall_seconds:
+				if not _path_retried:
+					_path_retried = true
+					_request_return_path()
+				else:
+					_return_points.clear()
+					return_path_reason = "path_unreachable: movement stalled after one replan"
+					routes._result(false, return_path_reason)
+					motion_state = Motion.BLOCKED
+				return false
+		var direction := target - position
 		direction.y = 0.0
 		var yaw := atan2(-direction.x, -direction.z)
 		# Turn toward the nest before advancing, and stop at its reasonable radius.
 		var alignment := maxf(0.0, _heading(rotation.y).dot(direction.normalized()))
 		var speed := minf(return_speed * alignment, distance / delta)
+		if is_instance_valid(routes) and absf(angle_difference(rotation.y, yaw)) > 0.2:
+			speed = 0.0
 		_navigate(yaw, speed, delta)
 		return false
 	var turn := clampf(float(intent.get("turn", intent.side)), -1.0, 1.0)

@@ -1,15 +1,15 @@
 # LEVEL01 HANDOFF — 每个任务完成后更新，最多15行
-- 2026-11-04按用户补充继续S03实景植被，S03=WAITING_TEST；人工差异/可读性/行走/重开均WAITING_FOR_USER_TEST。
-- 新scenes/level01/cover_dressing.tscn挂到TerrainRoot/Dressing/S03Cover，B_ShadedChannel/G_LeafRefuge/D_LogPockets独立可编辑。
-- B两岸枝冠形成断续顶盖与密蕨；G加低垂叶冠/浮叶；D沉木附近局部口袋保留开放交汇；C无新增植物、露天稀疏。
-- 共9处枝冠、45根架空硬枝、82簇岸蕨、60片浮叶；高枝最低约3.38且layer5，水上叶Alpha0.24，未新设水位阻挡。
-- 原生Mesh/Shape资源序列化，无运行时生成器/新依赖；Tree_XX_Overhang带supported_by，挪原树后人工同步扩冠。
-- 本轮只改5文件：cover_dressing.tscn、terrain.tscn、docs/AI_HANDOFF.md、本文件和14_TASK_TRACKER.md；此前未提交改动保留。
-- terrain去新增资源引用/实例与本轮前副本逐字相同；main哈希B027779CDE26656CD2C72BE107E45B5A9BBFA53D4EA9D0AAD05B17CC55339651未变。
-- import/主场景12帧/cover1750项0失败/core_loop PASS均退出0；terrain2513项仍原2失败/退出1，S02斜墙DEFERRED。
-- 实际渲染对照B/C/G/D与全图已检查；首版枝冠过厚后调薄，最终主观观感/实机可读性仍待验。
-- 准确命令/编辑入口/4步F5手测见14_TASK_TRACKER的S03实景节；diff --check退出0，Python未改。
-- 图/日志/本轮前副本在忽略目录.godot/s03_dressing/，作者/渲染脚本非运行依赖；无需在F5执行作者脚本。
-- get_exposure_at、环境系数、F1/F3与原外设/键盘/反馈接口保持；无NoiseEmitter/EnemyAI/S04，未改灯光阴影设置。
-- 摄像头/手柄/高级触觉UNVERIFIED；无commit/push/回退/依赖操作，不覆盖手调节点，不重启S02暂缓修复。
-- 下一步等待用户验收S03，自行Git提交后再授权下一编号任务。
+- 2026-11-04用户确认S03；S04已实施，状态WAITING_TEST，未推进下一编号任务。
+- 本轮起点工作区干净；保留主场景、全部手调地形/材质/相机/灯光与原输入/反馈/MediaPipe/DualSense接口。
+- 新waypoint_routes.gd从TerrainRoot的route_*构图，补少量交汇连接和F岸坡点；没有NavigationRegion，不重烘地图。
+- request_path(from,to,role)/path_reachable用世界坐标；角色mother/jaguar，返回ok/reason/points，断路报path_unreachable。
+- mother.gd仅将既有RETURN目标分段，不改触发；真实扫掠运动，无进展5秒最多重规划一次，失败BLOCKED等待R/显式重试。
+- D/E/F水边/G→A西侧/东侧及G出口备用组合已自动回放12次，无碰撞重叠或中途传送。
+- 豹F名义锚点在板根中，候选起点选邻近肩部(28,3.521,-48)，沿现有坡面/岸缘浅水到D，双向各171点。
+- 豹半径0.4、中心离地0.9、坡度0.8、台阶0.4只是建议代理合同；实际动物运动/体型和E04 AI未实现、UNVERIFIED。
+- F3保留原遮挡调试并显示路径/目标/可达性；4D/5E/6F水边/7G为独立返航测试起点，8/9豹预览；0循环断路，R回原演示。
+- 最终import/12帧/waypoints52项0失败/core_loop PASS退出均0；准确命令及F5六步见14_TASK_TRACKER的S04节。
+- terrain2513项原2斜墙失败/退出1，DEFERRED；初次沙箱权限噪声已用正常Godot环境复核；Python未改。
+- 关键修改：mother.gd、waypoint_routes.gd、waypoint_debug.gd、waypoints_test.gd及配套.uid；本文件/AI_HANDOFF/14_TASK_TRACKER同步。
+- S04三项人工验收、R0视觉/原键盘和R1手操均WAITING_FOR_USER_TEST；真实外设/高级触觉UNVERIFIED。
+- 下一步等用户验收S04并自行Git提交；无commit/push、清理、依赖或下一阶段实现。
