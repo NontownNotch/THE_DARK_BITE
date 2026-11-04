@@ -1,12 +1,12 @@
-﻿# AI_HANDOFF
-- 2026-11-04：任务C（除守护边界）WAITING_TEST；按用户要求不新增/启用边界判断，等待Godot验收。
-- 已区分enemy_evaded/repositioned/repelled/exited_threat_zone；仅确认退出或死亡推进，旧解除信号不再作为完成输入。
-- 活敌须放弃目标+抵达真实撤离点+危险区外连续3s；仅退远/驻留/受阻不能完成，重入清零。
-- Inspector新增max_approach_attempts=3（含首次），限制真实接近轮次；等待不计数，原有效阻断/威慑非杀伤路径保留。
-- 死亡反应默认0.18s后或确认退出后即从地图移除并queue_free；缓存结果，拒绝旧节点事件，无自动复活。
-- R从打包的原敌人恢复新实例，保留网格/材质/配置；输入/战斗/声音/F1已适配节点缺席和重连。
-- import/main12帧/C31/A55/B35/Combat25/Director193共339检查均退出0，无ERROR/WARNING；Python未改。
-- 关键scripts/behavior/enemy.gd、scripts/core/game_loop.gd、tests/tegu_encounter_test.gd；关联A/B/Combat/Director测试已同步。
-- 准确命令/手验：docs/level01/14_TASK_TRACKER.md「泰加蜥任务C」；日志.godot/task_c_*；生命周期记DECISIONS。
-- 未改场景/母体/导航/感知/美洲豹/外设/依赖；pursuit_return_enabled仍false，旧返回代码仅空引用适配。
-- 无commit/push；C第5项暂缓，幼体扣血/失败未接入，实际路线/视觉/硬件UNVERIFIED，其他待验任务不变。
+# AI_HANDOFF
+- 2026-11-05动物视觉替换：两角色VisualRoot/AnimalModel挂GLB，旧网格layers=0保留；原MeshInstance3D、碰撞/移动/攻击/感知/AI/输入不变，无动画/依赖/Git提交。
+- 文件：scenes/main.tscn、scripts/behavior/animal_visual.gd（及Godot UID）、tests/tegu_encounter_test.gd、docs/DECISIONS.md、本文件；原main备份/截图/日志仅在忽略目录.godot/animal_swap/。
+- Inspector选MotherPlaceholder或EnemyPlaceholder下VisualRoot→Model placement：model_scale调比例、height_offset调脚底/水线（减小更沉）、horizontal_offset调中心、yaw_degrees调朝向；勿缩放角色根节点。临时恢复灰盒：根layers=1、VisualRoot隐藏。
+- 当前母体scale=0.156/height=-0.55/yaw=180°，长2.804宽0.531，底Y=-0.20/背顶0.142/水面-0.135；泰加蜥0.000955/-0.325/180°，长1.201宽0.452，脚底Y≈0.084。R重建源GLB，禁播自带片段。
+- 自动：最终import及main12帧退出0且无ERROR/WARNING；Combat25/Encounter32断言全过、退出0，但释放场景仍报Parameter material is null（dummy及此前GLES3均见），不算全绿；两次有界材质修正后停止。Python未改。
+- 准确命令（工程根）：$g='C:/Godot/Godot_v4.7.2-stable_win64_console.exe'；图形Encounter为最终源GLB重建前的交叉验证，亦退出0但有材质错误。
+- & $g --headless --path . --editor --import --log-file .godot/animal_swap/import.log → 0；& $g --headless --path . --quit-after 12 --log-file .godot/animal_swap/main.log → 0。
+- & $g --headless --path . --fixed-fps 60 --script tests/combat_test.gd --log-file .godot/animal_swap/combat.log → 0；& $g --headless --path . --fixed-fps 60 --script tests/tegu_encounter_test.gd --log-file .godot/animal_swap/encounter.log → 0（有上述错误）。
+- 图形核验命令：隐藏Start-Process运行Godot参数 --path C:/KAIXIN/the-dark-bite --fixed-fps 60 --script tests/tegu_encounter_test.gd --log-file .godot/animal_swap/encounter_render.log → 0；main/MotherPlaceholder/EnemyPlaceholder.png已查看，朝向/尺寸有图形证据，视觉质量仍由用户确认。
+- 手验UNVERIFIED：F5→Enter两次，W/S进退、A/D转向核对鼻尖朝前与水线；靠近敌人面向目标Space命中→短反应消失，R恢复一次；另开局接近敌人看EVADE，U仅作DEBUG撤离隔离检查，F1看退出/移除，R后须保留模型；对岸/树根持续W不穿透，S能退，旧较宽碰撞会有安全间隙。
+- 下一步：用户验收移动/攻击/自然避让撤离/碰撞/水线；材质释放错误待另行定位，不声称已修。任务C仍WAITING_TEST，守护边界关闭，幼体扣血/失败仍未接入，外设UNVERIFIED。git diff --check退出0。

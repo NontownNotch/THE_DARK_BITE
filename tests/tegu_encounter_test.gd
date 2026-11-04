@@ -76,8 +76,12 @@ func run() -> void:
 	game._on_enemy_removed("exited", actor)
 	check(replacement != actor and game.enemy == replacement and not game.weak_threat_cleared and game.director.phase == game.director.Phase.INTRO,
 		"same-frame R restores a new actor and rejects stale completion/removal")
-	check(replacement.name == "EnemyPlaceholder" and replacement.get_child_count() == 1 and replacement.get_node("PerceptionComponent") == replacement.perception,
-		"packed original actor restores one perception component and original name")
+	check(replacement.name == "EnemyPlaceholder" and replacement.get_child_count() == 2 and replacement.get_node("PerceptionComponent") == replacement.perception,
+		"packed original actor restores one perception component, VisualRoot and original name")
+	var visual = replacement.get_node("VisualRoot")
+	check(visual.get_child_count() == 1 and visual.get_node("AnimalModel").scene_file_path.ends_with("tegu_placeholder.glb")
+		and is_equal_approx(visual.model_scale, 0.000955) and is_equal_approx(visual.height_offset, -0.325) and replacement.layers == 0,
+		"R restores the GLB, authored scale/height and hidden collision proxy")
 	check(replacement.mesh == original_mesh and replacement.material_override == original_material,
 		"R preserves authored mesh and material")
 	await physics_frame
