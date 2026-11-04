@@ -1,5 +1,15 @@
 # 当前 Godot 项目路径映射（T00 基线 + S00A 增量）
 
+## F01 增量（2026-11-04，WAITING_TEST）
+
+- `Main/LevelDirector`：`scripts/level01/level_director.gd`，由原`game_loop.gd`运行时实例化；唯一`Phase`及目标所有者，无autoload、不改主场景。旧`game_loop.State`仍只代表原演示中的母体/弱敌交互循环，不是关卡phase副本。
+- `Main/ObjectiveUI`：`scripts/ui/objective_ui.gd`，只订阅`objective_changed`并首次读取当前目标；不推进关卡。目标面板在既有底部区域诊断条上方，F1仅隐藏原调试层。
+- 当前仅INTRO→LEARN→GUARD→WARNING可用；Enter开始/跳过，实际移动累计1.5且离幼体≥3.2结束最小学习；两个参数均可在运行时Director Inspector调整。完整区域教学/路线门控留F02。
+- 接口：`start_level()`、`finish_learning(skipped)`、`report_offspring_danger()`是有前置状态保护的语义入口；`phase_changed(old,new,reason)`、`objective_changed(id,text)`只在真实变化时发一次。
+- `snapshot()/restore_snapshot(Dictionary)`的F01合同为`{phase:int,objective_id:String,learn_travel:float}`，可JSON往返；目标文本由唯一phase表推导，未来阶段/目标不匹配/无效进度原子拒绝。不是I01的完整`LevelSnapshot`，不恢复角色世界状态或写磁盘存档。
+- R经原InputGateway回调重置角色/反馈及Director INTRO；J重置后开始LEARN、K跳过、L仅GUARD触发警报，入口/提示均有`OS.is_debug_build()`保护。S04的4–7调试起点增加开始/跳过初始化，保持原返航可演示。
+- 所有场景、母体/敌人、InputGateway、MediaPipe、DualSense、FeedbackManager源文件无diff；后续完整流程、结算、检查点均未实施。下方旧审计仍仅代表相应历史阶段。
+
 ## S00A 增量（2026-11-04，WAITING_TEST）
 
 用户已确认 T00；本轮开始 HEAD `e281574`，工作区干净。以下旧 T00 正文保留为历史审计，不代表新增地形后的现状。

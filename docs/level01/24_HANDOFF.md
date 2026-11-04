@@ -1,15 +1,15 @@
 # LEVEL01 HANDOFF — 每个任务完成后更新，最多15行
-- 2026-11-04用户确认S03；S04已实施，状态WAITING_TEST，未推进下一编号任务。
-- 本轮起点工作区干净；保留主场景、全部手调地形/材质/相机/灯光与原输入/反馈/MediaPipe/DualSense接口。
-- 新waypoint_routes.gd从TerrainRoot的route_*构图，补少量交汇连接和F岸坡点；没有NavigationRegion，不重烘地图。
-- request_path(from,to,role)/path_reachable用世界坐标；角色mother/jaguar，返回ok/reason/points，断路报path_unreachable。
-- mother.gd仅将既有RETURN目标分段，不改触发；真实扫掠运动，无进展5秒最多重规划一次，失败BLOCKED等待R/显式重试。
-- D/E/F水边/G→A西侧/东侧及G出口备用组合已自动回放12次，无碰撞重叠或中途传送。
-- 豹F名义锚点在板根中，候选起点选邻近肩部(28,3.521,-48)，沿现有坡面/岸缘浅水到D，双向各171点。
-- 豹半径0.4、中心离地0.9、坡度0.8、台阶0.4只是建议代理合同；实际动物运动/体型和E04 AI未实现、UNVERIFIED。
-- F3保留原遮挡调试并显示路径/目标/可达性；4D/5E/6F水边/7G为独立返航测试起点，8/9豹预览；0循环断路，R回原演示。
-- 最终import/12帧/waypoints52项0失败/core_loop PASS退出均0；准确命令及F5六步见14_TASK_TRACKER的S04节。
-- terrain2513项原2斜墙失败/退出1，DEFERRED；初次沙箱权限噪声已用正常Godot环境复核；Python未改。
-- 关键修改：mother.gd、waypoint_routes.gd、waypoint_debug.gd、waypoints_test.gd及配套.uid；本文件/AI_HANDOFF/14_TASK_TRACKER同步。
-- S04三项人工验收、R0视觉/原键盘和R1手操均WAITING_FOR_USER_TEST；真实外设/高级触觉UNVERIFIED。
-- 下一步等用户验收S04并自行Git提交；无commit/push、清理、依赖或下一阶段实现。
+- 2026-11-04用户已验收S04；仅执行F01，WAITING_TEST，不实施F02或后续编号。
+- 起点工作区干净；主场景及全部地形/相机/灯光/材质/Transform无diff，无commit/push/依赖变更。
+- Main运行时新增LevelDirector/ObjectiveUI；唯一phase enum在level_director.gd，旧game_loop.State仅管理原演示循环。
+- INTRO→LEARN→GUARD→WARNING；Enter开始/跳过，实际移动累计1.5且离幼体≥3.2完成最小学习，参数可调。
+- INTRO/LEARN暂停敌人；GUARD后复用原警报；WARNING停留至重置，不提前做后续阶段/非攻击解决/结算。
+- ObjectiveUI只订阅objective_changed，首次读当前目标；面板避让原底部区域诊断，F1隐藏不影响目标。
+- phase_changed(old,new,reason)/objective_changed(id,text)真实变化仅发一次；R及F5重开回INTRO且不重复连接。
+- snapshot/restore_snapshot为JSON兼容{phase,objective_id,learn_travel}；拒绝未实施阶段/不一致数据，非I01世界检查点。
+- debug专用J重置并进入LEARN、K跳过、L仅GUARD初始化警报；代码和提示均检查OS.is_debug_build。
+- S04 waypoint_debug原4–7起点仅补开始/跳过，保留真实返航；母体/敌人/InputGateway/FeedbackManager/外设未改。
+- import/12帧/director55项零失败/core_loop PASS/waypoints52项零失败，最终退出均0、日志无ERROR。
+- 初次沙箱权限错误正常环境复核解除；模拟输入等待、headless视口诊断已修正；Python未改，原斜墙2失败DEFERRED未动。
+- 关键文件level_director.gd/objective_ui.gd/game_loop.gd/director_test.gd；映射/决策/看板已同步，3份配套.uid新增。
+- F01修正：旧F6/F7/F8冲突编辑器运行/暂停/停止，改J/K/L；新import/12帧/director55项均退出0；编辑器实按仍WAITING_FOR_USER_TEST，无需Git回退；命令/两步回归见看板。

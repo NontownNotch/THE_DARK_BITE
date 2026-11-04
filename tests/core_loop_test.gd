@@ -19,6 +19,7 @@ func _initialize() -> void:
 func _run() -> void:
 	game = load("res://scenes/main.tscn").instantiate()
 	root.add_child(game)
+	_begin_demo()
 	game.guard_seconds = 1000.0
 	await _movement()
 	_perception()
@@ -63,6 +64,8 @@ func _movement() -> void:
 	Input.parse_input_event(key)
 	await _step(2)
 	_check(game.mother.position == game.mother.home, "R resets position")
+	_check(game.director.phase == game.director.Phase.INTRO, "R resets level phase")
+	_begin_demo()
 	key = key.duplicate()
 	key.pressed = false
 	Input.parse_input_event(key)
@@ -119,6 +122,7 @@ func _continuous_steering() -> void:
 func _faded() -> void:
 	_release()
 	game.reset_loop()
+	_begin_demo()
 	game.guard_seconds = 1000.0
 	game.mother.position = Vector3(0, game.mother.home.y, -8)
 	game.enemy.position = Vector3(0, game.enemy.spawn.y, -30)
@@ -175,6 +179,7 @@ func _return_conditions() -> void:
 
 func _cycles() -> void:
 	game.reset_loop()
+	_begin_demo()
 	game.guard_seconds = 0.1
 	game.enemy.flee_speed = 4.0
 	for cycle in range(2):
@@ -227,6 +232,11 @@ func _complete_return() -> void:
 	_release()
 	_check(game.mother.distance_to_offspring(game.offspring) <= game.return_home_radius, "RETURN ignores pursuit inputs and reaches reasonable radius")
 	_check(game.mother.position != game.mother.home, "RETURN does not snap to spawn")
+
+
+func _begin_demo() -> void:
+	game.director.start_level()
+	game.director.finish_learning(true)
 
 
 func _set_action(action: String, pressed: bool) -> void:

@@ -32,9 +32,16 @@ var _ripple_elapsed := 0.0
 var _fade_elapsed := 0.0
 var _feedback_state: State = State.GUARD
 var _fading := false
+var director = preload("res://scripts/level01/level_director.gd").new()
 
 
 func _ready() -> void:
+	director.name = "LevelDirector"
+	add_child(director)
+	var objective_ui = preload("res://scripts/ui/objective_ui.gd").new()
+	objective_ui.name = "ObjectiveUI"
+	objective_ui.director = director
+	add_child(objective_ui)
 	feedback.name = "FeedbackManager"
 	feedback.adapter = gateway.controller
 	add_child(feedback)
@@ -43,6 +50,7 @@ func _ready() -> void:
 
 
 func reset_loop() -> void:
+	director.reset_level()
 	feedback.reset()
 	_warning_elapsed = 0.0
 	_ripple_elapsed = 0.0
@@ -63,6 +71,13 @@ func reset_loop() -> void:
 
 func _physics_process(delta: float) -> void:
 	var intent: Dictionary = gateway.read_intent()
+	if director.phase == director.Phase.INTRO:
+		return
+	if director.phase == director.Phase.LEARN:
+		var before: Vector3 = mother.position
+		mother.advance(intent, delta)
+		director.observe_motion(mother.position.distance_to(before), mother.distance_to_offspring(offspring))
+		return
 	_cooldown = maxf(0.0, _cooldown - delta)
 	_pulse_time += delta
 	if state == State.GUARD and enemy.behavior == enemy.Behavior.PATROL:
@@ -85,6 +100,8 @@ func _physics_process(delta: float) -> void:
 	elif intent.attack_pressed:
 		_try_attack(intent.get("attack_strength", "weak"))
 	warning.visible = state == State.ALERT or state == State.APPROACH
+	if warning.visible:
+		director.report_offspring_danger()
 	warning.modulate.a = 0.7 + 0.3 * sin(_pulse_time * 8.0)
 	_update_feedback(delta, previous_position)
 
@@ -163,7 +180,7 @@ func _finish_cycle() -> void:
 
 func debug_text() -> String:
 	var status := "AUTONOMOUS_RETURN: protecting offspring" if state == State.RETURN else attack_message
-	return ("state: %s | cycles: %d\nmotion: %s | heading: %.0f deg | pursuit: %.1f/%.1fs\n"
+	return director.debug_text() + "\n" + ("state: %s | cycles: %d\nmotion: %s | heading: %.0f deg | pursuit: %.1f/%.1fs\n"
 		+ "enemy: %s | threat: %.2f\nattack distance: %.1f / %.1f | nest distance: %.1f\n%s") % [
 		State.keys()[state], completed_cycles, mother.Motion.keys()[mother.motion_state],
 		rad_to_deg(mother.rotation.y), _pursuit_elapsed, pursuit_seconds,
@@ -171,3 +188,21 @@ func debug_text() -> String:
 		mother.position.distance_to(enemy.position), attack_radius,
 		mother.distance_to_offspring(offspring), status + "\n" + feedback.debug_text(),
 	]
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if not OS.is_debug_build() or not event.is_pressed() or event.is_echo():
+		return
+	match event.keycode:
+		KEY_J:
+			reset_loop()
+			director.start_level()
+		KEY_K:
+			director.finish_learning(true)
+		KEY_L:
+			if director.report_offspring_danger():
+				enemy.start_approach()
+				state = State.ALERT
+		_:
+			return
+	get_viewport().set_input_as_handled()

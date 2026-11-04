@@ -12,7 +12,7 @@
 | S02 | 空间 | 现有路线连通性、碰撞/卡死修复 | S01 | S01–S03 | PASS |
 | S03 | 空间 | 藏身、遮挡、暴露区差异 | S02 | S04–S05、P01 | PASS |
 | S04 | 空间 | 返航/敌人可达航点、导航 debug | S02 | S07、X03 | PASS |
-| F01 | 流程 | LevelDirector 基础状态、目标 UI 与事件 | S01 | F01、F02 | TODO |
+| F01 | 流程 | LevelDirector 基础状态、目标 UI 与事件 | S01 | F01、F02 | PASS |
 | F02 | 流程 | 巢穴教学/幼体警报/路线目标 | F01,S03 | F01–F03 | TODO |
 | F03 | 流程 | 驱离/绕行都可推进、阶段抗卡死 | F02,E02 | F04–F05 | TODO |
 | E01 | 敌人 | 共用视觉/水声/记忆感知 | S03 | P01–P06 | TODO |
@@ -29,6 +29,75 @@
 | Q02 | 验收 | 无讲解试玩、Bug 归档与冻结 | I02,Q01 | 无 P0 阻断/能从头玩到结算 | TODO |
 
 ## 分块里程碑
+
+### F01 阶段与目标骨架（2026-11-04；WAITING_TEST）
+
+用户已验收上一任务S04；S01前置为PASS。本轮开始工作区干净，仅实施F01。所有`.tscn`、手调Transform/材质/相机/灯光及外设接口文件均无diff；没有commit/push、依赖变更或下一阶段实现。
+
+主要修改文件（列5项）：
+
+1. `scripts/level01/level_director.gd`：唯一关卡Phase、两类变化信号、合法事件入口及可JSON往返的阶段/目标快照。
+2. `scripts/ui/objective_ui.gd`：只读目标订阅层，位于原底部区域调试条上方。
+3. `scripts/core/game_loop.gd`：运行时接入、开场/学习门控、原警报转发、R初始化及debug快捷键。
+4. `tests/director_test.gd`：真实F5场景55项检查，含输入时序、快照拒绝/恢复、重复重置/重载与信号计数、UI边界。
+5. `docs/level01/14_TASK_TRACKER.md`：本节证据和人工步骤。
+
+兼容性小改：`waypoint_debug.gd`在原4–7起点重置后调用Director开始/跳过，以保留已验收S04入口；`core_loop_test.gd`在测试初始化/重置后显式开始/跳过，原移动、攻击、追逐、返航断言保留。两份handoff、25_PROJECT_MAPPING及DECISIONS同步；新增3份Godot脚本配套`.uid`。完整差异以本机git diff为准。
+
+已实现：INTRO→LEARN→GUARD→WARNING；Enter开始，学习可移动或Enter跳过；守护复用原敌人警报。开场/学习不推进敌人。目标仅变更时订阅更新，无日志刷屏。R重置INTRO，F5重开重新初始化，连接只在ready建立。枚举包含后续phase名称，但F01不开放后续转换；WARNING保持至R/J，不把原演示循环的DISENGAGE/RETURN伪装成关卡后续流程。
+
+快照合同与节点映射见`25_PROJECT_MAPPING.md` F01节；只有阶段/目标/最小学习进度，可序列化，无磁盘存档或角色检查点。J=重置并进入LEARN，K=仅LEARN跳过，L=仅GUARD初始化现有敌人警报，开发入口与说明仅debug构建生效。正式导出运行尚未亲测，UNVERIFIED。
+
+准确自动命令（工程根目录，Godot 4.7.2；定向自动检查在5分钟预算内）：
+
+```powershell
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --editor --import --log-file C:/KAIXIN/the-dark-bite/.godot/f01/import_final.log
+# exit 0
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --quit-after 12 --log-file C:/KAIXIN/the-dark-bite/.godot/f01/main.log
+# exit 0
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/director_test.gd --log-file C:/KAIXIN/the-dark-bite/.godot/f01/director_final.log
+# exit 0; 55 checks / 0 failures
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/core_loop_test.gd --log-file C:/KAIXIN/the-dark-bite/.godot/f01/core.log
+# exit 0; CORE_LOOP_TEST PASS / 0 failures
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/waypoints_test.gd --log-file C:/KAIXIN/the-dark-bite/.godot/f01/waypoints.log
+# exit 0; 52 checks / 0 failures
+git -c safe.directory=C:/KAIXIN/the-dark-bite diff --check
+# exit 0
+```
+
+最终上述日志无ERROR。首次沙箱import退出0但有证书/用户编辑器设置权限错误，经自动授权的正常Godot环境复核后解除。首次阶段测试因模拟按键未等待派发出现6个断言失败，修正测试等待后通过；布局诊断发现headless默认64×64导致文字折行溢出，定向UI检查显式采用正常桌面1152×648视口后通过。没有把headless布局检查当视觉验收。Python未改，无语法检查项。
+
+适用最小回归：R0导入/启动、键盘/停止/转向、F1和原样文件保护自动检查完成；R2本阶段开场→学习可跳过→警报、原弱敌驱离重复循环及重启已自动检查。R2后续非攻击解决/结算由F03/I01实施，本轮未实现；R1因保留S04调试入口定向复核航点52项，未跑全地形。原S02两项斜墙停滞DEFERRED未改；不扩大调试范围。
+
+F5人工验收（五步，全部 **WAITING_FOR_USER_TEST**）：
+
+1. 停旧游戏释放5055后F5；看开场和当前任务，确认原场景/相机/材质保留、无新增错误。Enter进入LEARN，W/S及A/D试游；离巢试游后应到GUARD。也可第二次Enter跳过学习。
+2. F1查看`phase`/`objective`；等待原弱敌进入警报半径，应变WARNING，目标只变一次。F1隐藏后目标仍可见，底部旧区域诊断条与目标不重叠。保持警报10秒检查无持续日志刷屏。
+3. 试原W/S进退、A/D转向与松开停止，靠近后Space驱离，再持续过度追逐观察原自主返回；本轮phase仍停WARNING，不提前进入F03后续流程。
+4. R应恢复INTRO、母体/敌人初始状态；重复Enter→Enter→R三次，再停止并F5重开，确认phase清零、目标无重复闪变/重复警报音。自动55项已计数单次变化信号，人工不以肉眼替代信号计数。
+5. debug运行J→LEARN、K→GUARD、L→WARNING，再按L不能重复推进。F3配合4–7应仍可从原S04测试点自主返航；R回开场。外设/摄像头/声音/真实触觉按原流程另验，均UNVERIFIED。
+
+F01验收1（F5开场/任务/LEARN/GUARD）、验收2（F1阶段/目标不刷屏）、验收3（恢复/重开phase清零且无重复信号）均 **PASS**。风险：窄窗口/字体排版、手操体验和正式导出debug屏蔽需人工验证；自适应扳机/HD Haptics仍未完成。下一步等用户验收并自行提交，不执行F02。
+
+#### F01 快捷键冲突修正（2026-11-04；WAITING_TEST）
+
+- 用户报告F8退出游戏。输入层根因最可能是本轮开发快捷键与Godot编辑器冲突：F6运行当前场景、F7暂停、F8停止。[Godot官方快捷键表](https://docs.godotengine.org/en/4.6/tutorials/editor/default_key_mapping.html)确认绑定；本机最新godot.log仅有引擎/渲染器信息，无脚本崩溃记录。WARNING已实现，本现象不能作为未实现阶段的正常行为。
+- 最小修正：`game_loop.gd`只将三个调试键改J/K/L；`level_director.gd`改显示提示；`director_test.gd`改相同测试输入；两份handoff、本看板和路径映射同步。阶段/警报/场景/外设接口均未改，不需要通过GitHub Desktop回退上一提交。
+- 两步原复现（按用户报告，未亲自操作编辑器复现）：①编辑器F5运行；②按F8，项目被停止。此前headless合成输入未覆盖编辑器快捷键截获，本次不再把CLI检查视为这项手工验收通过。
+- 两步回归：①F5并聚焦游戏，Enter两次到GUARD后按L，F1应显示WARNING且窗口保持运行；②按J→K→L重复一轮，再按L不重复推进、R回INTRO。两项均**PASS**；编辑器实按及真实外设UNVERIFIED。
+
+本次准确命令（工程根目录；最终日志无ERROR；Python未改）：
+
+```powershell
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --editor --import --log-file C:/KAIXIN/the-dark-bite/.godot/f01/hotkey_import.log
+# exit 0
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --quit-after 12 --log-file C:/KAIXIN/the-dark-bite/.godot/f01/hotkey_main.log
+# exit 0
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/director_test.gd --log-file C:/KAIXIN/the-dark-bite/.godot/f01/hotkey_director.log
+# exit 0; 55 checks / 0 failures
+git -c safe.directory=C:/KAIXIN/the-dark-bite diff --check
+# exit 0
+```
 
 ### S04 返航与敌人可达路径（2026-11-04；WAITING_TEST）
 

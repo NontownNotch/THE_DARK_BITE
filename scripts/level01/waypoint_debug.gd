@@ -81,6 +81,8 @@ func _input(event: InputEvent) -> void:
 	elif event.keycode in [KEY_4,KEY_5,KEY_6,KEY_7]:
 		_preview = false
 		_game.reset_loop()
+		_game.director.start_level()
+		_game.director.finish_learning(true)
 		var zone: String = {KEY_4:"D", KEY_5:"E", KEY_6:"F", KEY_7:"G"}[event.keycode]
 		_mother.global_position = _routes.anchor(zone)
 		_mother.rotation.y = 0.0

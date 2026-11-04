@@ -1,12 +1,12 @@
 # AI_HANDOFF
-- 2026-11-04用户已验收S03并授权S04；本轮S04=WAITING_TEST，不进入下一编号任务。
-- waypoint_routes.gd复用terrain的route_*，提供世界坐标request_path(from,to,role)/path_reachable，Dictionary返回ok/reason/points。
-- mother.gd仅接入分段RETURN；原触发条件、意向/扫掠、键盘/外设/反馈接口保持，失败不瞬移。
-- D/E/F水边/G返A具备用路线；豹F肩部(28,-48)沿现有坡岸到D，未新增实际豹AI或改旧敌人。
-- F3后4/5/6/7是独立返航测试起点，8/9豹预览；0循环正常/断B+G出口/断C/隔离A，R重置。
-- 最终import/12帧/waypoints52项0失败/core_loop PASS退出均0，日志.godot/s04/*_final.log无ERROR。
-- terrain_test仍2513项2失败/退出1，仅既存±0.6斜墙停滞DEFERRED，不在S04修复。
-- 初次沙箱证书/编辑器设置权限错误，获准正常Godot环境复核后解除；Python未改。
-- 主场景/全部地形、相机/灯光无diff；无commit/push/依赖变更，保留最后工作版本。
-- 准确命令、关键文件、F5六步和风险见docs/level01/14_TASK_TRACKER.md的S04节；三项人工验收均WAITING_FOR_USER_TEST。
-- 下一步等用户验收S04并自行Git提交；实际豹体型/运动及真实外设/高级触觉UNVERIFIED，后续任务另行授权。
+- 2026-11-04用户已验收S04；本轮仅F01，状态WAITING_TEST，不进入F02。
+- LevelDirector唯一持有phase/目标；INTRO→LEARN→GUARD→WARNING可运行，旧State只管原演示循环。
+- ObjectiveUI只订阅目标，运行时挂接Main，不改任何场景/手调视觉或母体/敌人/外设接口文件。
+- Enter开始/跳过学习；移动1.5且离幼体≥3.2可完成最小学习；开场/学习暂停敌人推进。
+- R复用原重置回INTRO；F1显示phase/目标；debug专用J重启学习/K跳过/L守护转警报。
+- snapshot/restore_snapshot保存JSON兼容phase/objective_id/learn_travel；不是I01角色检查点/磁盘存档。
+- WARNING本轮停留到重置；原Space驱离/追逐自主返航保留，S04的F3+4–7入口已适配开场。
+- import/主场景12帧/director55项0失败/core_loop PASS/waypoints52项0失败，最终退出均0、日志无ERROR。
+- 首次沙箱权限经正常环境复核解除；输入等待及headless64×64布局测试时序/视口已修正；Python未改。
+- 准确命令、5步F5、主要文件见14_TASK_TRACKER的F01节；三项人工验收均WAITING_FOR_USER_TEST。
+- 本轮修F01快捷键冲突：F8属编辑器停止，改debug为J/K/L；import/12帧/director55项均退出0，编辑器实按WAITING_FOR_USER_TEST；不需Git回退，未推进F02。
