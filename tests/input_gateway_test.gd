@@ -14,6 +14,12 @@ class FakeController extends "res://scripts/input/dualsense_adapter.gd":
 	func calibrate() -> void:
 		frame.calibrating = true
 
+class CalibrationProbe extends "res://scripts/input/dualsense_adapter.gd":
+	var native_stops := 0
+	func _stop_native_calibration() -> bool:
+		native_stops += 1
+		return false # Gravity neutral must not depend on a native gyro-ready flag.
+
 var gateway
 var failures := 0
 var checks := 0
@@ -86,6 +92,7 @@ func _run() -> void:
 	_triggers()
 	_pitch()
 	_motion_recovery()
+	_calibration_tolerance()
 	gateway.mode = "live_hardware"
 	gateway.controller.device = 42
 	gateway._connection_changed(42, false)
@@ -329,6 +336,73 @@ func _motion_recovery() -> void:
 	adapter.neutral_valid = true
 	adapter.sample(1.0 / 60.0) # No device: true disconnect must still invalidate neutral.
 	_check(not adapter.neutral_valid, "disconnect cannot preserve neutral from an old device")
+	adapter.free()
+
+
+func _calibration_tolerance() -> void:
+	var adapter := CalibrationProbe.new()
+	adapter._calibration_start = 0
+	var motion := {"gravity": Vector3.DOWN * 9.81, "gyro": Vector3.ZERO,
+		"acceleration": Vector3.DOWN * 9.81, "ready": true}
+	var stayed_stopped := true
+	for index in range(140):
+		var angle := deg_to_rad(12.0 + sin(index * 0.7) * 2.0)
+		motion.gravity = Vector3(0, -cos(angle), sin(angle)) * 9.81
+		motion.acceleration = motion.gravity
+		motion.gyro = Vector3(1.0 if index in [14, 43, 79] else 0.25, 0, 0)
+		var sample: Dictionary = _motion_tick(adapter, motion)
+		stayed_stopped = stayed_stopped and not sample.valid and sample.forward == 0.0
+		if adapter.neutral_valid:
+			break
+	_check(adapter.neutral_valid and stayed_stopped, "natural tremor and isolated spikes calibrate while output remains stopped")
+	_check(absf(rad_to_deg(adapter.neutral_pitch) - 12.0) < 0.5, "small tremor averages to an accurate gravity neutral")
+	_check(adapter.native_stops == 1 and "unconfirmed" in adapter.status, "gravity success reports unconfirmed native gyro honestly")
+	adapter._clear_calibration_samples()
+	adapter._calibration_start = 0
+	adapter.neutral_valid = false
+	motion.gravity = Vector3.DOWN * 9.81
+	motion.acceleration = motion.gravity
+	motion.gyro = Vector3.ZERO
+	for index in range(30):
+		_motion_tick(adapter, motion)
+	var count: int = adapter._neutral_count
+	var good_seconds: float = adapter._calibration_good_seconds
+	motion.ready = false
+	_motion_tick(adapter, motion)
+	_check(adapter._neutral_count == count and adapter._calibration_good_seconds == good_seconds, "single bad frame neither contributes nor erases calibration progress")
+	for index in range(30):
+		_motion_tick(adapter, motion)
+	_check(adapter._neutral_count == 0 and adapter._calibration_good_seconds == 0.0, "sustained sensor loss clears stale calibration samples")
+	motion.ready = true
+	motion.gyro = Vector3(0.8, 0, 0)
+	for index in range(180):
+		_motion_tick(adapter, motion)
+	_check(not adapter.neutral_valid and adapter._neutral_count == 0, "obvious continuous rotation cannot calibrate")
+	motion.gyro = Vector3(0.25, 0, 0)
+	for index in range(180):
+		var angle := deg_to_rad(index * 0.3)
+		motion.gravity = Vector3(0, -cos(angle), sin(angle)) * 9.81
+		motion.acceleration = motion.gravity
+		_motion_tick(adapter, motion)
+	_check(not adapter.neutral_valid, "slow sustained posture drift also restarts collection")
+	adapter.free()
+	for fps in [30, 60, 120]:
+		adapter = CalibrationProbe.new()
+		adapter._calibration_start = 0
+		motion.gravity = Vector3.DOWN * 9.81
+		motion.acceleration = motion.gravity
+		motion.gyro = Vector3.ZERO
+		for index in range(fps * 2 + 2):
+			adapter._sample_motion({"valid": false, "forward": 0.0}, motion, 1.0 / fps)
+			if adapter.neutral_valid:
+				break
+		_check(adapter.neutral_valid, "stable neutral succeeds at %d Hz" % fps)
+		adapter.free()
+	adapter = CalibrationProbe.new()
+	adapter._calibration_start = 0
+	adapter.calibration_seconds = 0.1
+	adapter._sample_motion({"valid": false, "forward": 0.0}, motion, 10.0)
+	_check(not adapter.neutral_valid and adapter._neutral_count == 1, "a long frame cannot stand in for enough calibration samples")
 	adapter.free()
 
 

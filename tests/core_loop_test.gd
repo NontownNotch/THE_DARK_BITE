@@ -17,6 +17,13 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	if "--steering-only" in OS.get_cmdline_user_args():
+		_perception()
+		_continuous_steering()
+		_weighted_steering()
+		print("STEERING_TEST: %s (%d failures)" % ["PASS" if failures == 0 else "FAIL", failures])
+		quit(0 if failures == 0 else 1)
+		return
 	game = load("res://scenes/main.tscn").instantiate()
 	game.get_node("InputGateway").pose.port = 0
 	root.add_child(game)
@@ -25,6 +32,7 @@ func _run() -> void:
 	await _movement()
 	_perception()
 	_continuous_steering()
+	_weighted_steering()
 	await _return_conditions()
 	await _cycles()
 	game.free()
@@ -118,6 +126,70 @@ func _continuous_steering() -> void:
 	_check(fast._yaw_rate == 0.0, "neutral inertia settles without steering toward zero heading")
 	slow.free()
 	fast.free()
+
+
+func _weighted_steering() -> void:
+	var idle := PerceptionProbe.new()
+	var moving := PerceptionProbe.new()
+	var slow := PerceptionProbe.new()
+	for actor in [idle, moving, slow]:
+		root.add_child(actor)
+	idle.advance({"side": -1, "turn": -1.0, "forward": 0.0}, 1.0 / 60.0)
+	_check(idle._yaw_rate > 0.0 and idle._yaw_rate < 0.05 and idle.position == idle.home,
+		"turn starts gently without translating a stationary body")
+	_drive(idle, -1.0, 0.0, 119)
+	var moving_distance := _drive(moving, -1.0, 1.0, 120)
+	var slow_distance := _drive(slow, -1.0, 0.25, 120)
+	_check(idle.rotation.y < moving.rotation.y, "stationary turning is slower than moving turning")
+	_check(moving.rotation.y / moving_distance < slow.rotation.y / slow_distance,
+		"faster travel follows a wider arc per metre")
+	_check(moving_distance < moving.move_speed * 2.0 and moving_distance > moving.move_speed * 1.5,
+		"body turn gently reduces travel speed without stalling")
+	var stop_position: Vector3 = moving.position
+	moving.advance({"side": 0, "turn": 0.0, "forward": 0.0}, 1.0 / 60.0)
+	_check(moving.position == stop_position and moving._yaw_rate > 0.0,
+		"releasing travel stops displacement while turn momentum brakes")
+	var old_rate: float = idle._yaw_rate
+	idle.advance({"side": 1, "turn": 1.0, "forward": 0.0}, 1.0 / 60.0)
+	_check(idle._yaw_rate > 0.0 and idle._yaw_rate < old_rate, "opposite rein first unloads the old turn")
+	var crossed_rest := false
+	for frame in range(60):
+		_drive(idle, 1.0, 0.0, 1)
+		crossed_rest = crossed_rest or idle._yaw_rate == 0.0
+	_check(crossed_rest and idle._yaw_rate < 0.0, "reversal passes through rest before turning the other way")
+	_drive(idle, 0.0, 0.0, 60)
+	var settled_yaw: float = idle.rotation.y
+	_drive(idle, 0.0, 0.0, 60)
+	_check(idle._yaw_rate == 0.0 and idle.rotation.y == settled_yaw, "neutral settles at current heading without drift")
+	idle.reset_actor()
+	_check(idle._yaw_rate == 0.0 and idle.position == idle.home, "reset clears angular momentum")
+	# Different frame rates must produce the same broad turn rather than input delays.
+	var yaws: Array[float] = []
+	var distances: Array[float] = []
+	for fps in [30, 60, 120]:
+		moving.reset_actor()
+		distances.append(_drive(moving, -1.0, 1.0, fps * 2, 1.0 / fps))
+		yaws.append(moving.rotation.y)
+	_check(yaws.max() - yaws.min() < 0.02 and distances.max() - distances.min() < 0.03,
+		"weighted steering remains stable at 30/60/120 Hz")
+	idle.begin_return(Vector3(0, 0, -10), 1.0)
+	slow.reset_actor()
+	slow.begin_return(Vector3(0, 0, -10), 1.0)
+	_drive(idle, 1.0, -1.0, 60)
+	_drive(slow, 0.0, 0.0, 60)
+	_check(idle.position.is_equal_approx(slow.position) and is_equal_approx(idle.rotation.y, slow.rotation.y),
+		"autonomous return ignores rein and travel opposition")
+	for actor in [idle, moving, slow]:
+		actor.free()
+
+
+func _drive(actor: Node3D, turn: float, forward: float, frames: int, delta: float = 1.0 / 60.0) -> float:
+	var distance := 0.0
+	for frame in range(frames):
+		var start := actor.position
+		actor.advance({"side": int(signf(turn)), "turn": turn, "forward": forward}, delta)
+		distance += actor.position.distance_to(start)
+	return distance
 
 
 func _faded() -> void:

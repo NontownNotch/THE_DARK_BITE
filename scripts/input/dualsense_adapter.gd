@@ -8,7 +8,10 @@ extends Node
 @export_enum("Down tilt forward:-1", "Up tilt forward:1") var pitch_sign: int = -1
 @export var pitch_smoothing_seconds := 0.12
 @export_range(0.0, 1.0, 0.01) var motion_recovery_seconds := 0.12
-@export var maximum_still_gyro := 0.15
+@export var maximum_still_gyro := 0.35
+@export var calibration_dropout_seconds := 0.35
+@export var calibration_pose_tolerance_degrees := 6.0
+@export var minimum_calibration_samples := 20
 @export var gravity_minimum := 7.0
 @export var gravity_maximum := 12.5
 @export var stick_deadzone := 0.18
@@ -22,6 +25,9 @@ var _neutral_sum := Vector3.ZERO
 var _neutral_count := 0
 var _filtered_pitch := 0.0
 var _valid_motion_seconds := 0.0
+var _calibration_good_seconds := 0.0
+var _calibration_bad_seconds := 0.0
+var _neutral_reference := Vector3.ZERO
 
 
 func connected() -> bool:
@@ -41,6 +47,7 @@ func select(id: int) -> void:
 	device = id
 	neutral_valid = false
 	_calibration_start = -1
+	_clear_calibration_samples()
 	_filtered_pitch = 0.0
 	_valid_motion_seconds = 0.0
 	status = "No controller; keyboard available"
@@ -69,6 +76,7 @@ func calibrate() -> void:
 	neutral_valid = false
 	_filtered_pitch = 0.0
 	_valid_motion_seconds = 0.0
+	_clear_calibration_samples()
 	if not motion_available():
 		status = "Motion unavailable / UNVERIFIED; LEFT STICK Y fallback (not pitch)"
 		return
@@ -76,9 +84,7 @@ func calibrate() -> void:
 		Input.stop_joy_motion_sensors_calibration(device)
 	Input.start_joy_motion_sensors_calibration(device)
 	_calibration_start = Time.get_ticks_msec()
-	_neutral_sum = Vector3.ZERO
-	_neutral_count = 0
-	status = "Calibrating: hold neutral and still"
+	status = "Calibrating: hold a comfortable neutral pose; small tremor is OK"
 
 
 func sample(delta: float) -> Dictionary:
@@ -115,7 +121,7 @@ func _sample_motion(result: Dictionary, motion: Dictionary, delta: float) -> Dic
 	if _calibration_start >= 0:
 		_valid_motion_seconds = 0.0
 		result.calibrating = true
-		_update_calibration(gravity, valid and gyro.length() <= maximum_still_gyro)
+		_update_calibration(gravity, valid and gyro.length() <= maximum_still_gyro, delta)
 		return result
 	if not valid:
 		_filtered_pitch = 0.0
@@ -124,7 +130,7 @@ func _sample_motion(result: Dictionary, motion: Dictionary, delta: float) -> Dic
 		status = "Motion paused: waiting for valid samples; neutral retained"
 		return result
 	if not neutral_valid:
-		status = "Neutral required: hold still then R (also resets game)"
+		status = "Neutral required: hold still then T (R also resets game)"
 		return result
 	_valid_motion_seconds = minf(motion_recovery_seconds, _valid_motion_seconds + maxf(0.0, delta))
 	if _valid_motion_seconds < motion_recovery_seconds:
@@ -142,23 +148,43 @@ func _gravity_valid(vector: Vector3) -> bool:
 	return vector.is_finite() and vector.length() >= gravity_minimum and vector.length() <= gravity_maximum
 
 
-func _update_calibration(gravity: Vector3, still: bool) -> void:
-	var now := Time.get_ticks_msec()
+func _clear_calibration_samples() -> void:
+	_neutral_sum = Vector3.ZERO
+	_neutral_count = 0
+	_calibration_good_seconds = 0.0
+	_calibration_bad_seconds = 0.0
+	_neutral_reference = Vector3.ZERO
+
+
+func _update_calibration(gravity: Vector3, still: bool, delta: float) -> void:
+	var dt := clampf(delta, 0.0, 0.1)
 	if not still:
-		_calibration_start = now
-		_neutral_sum = Vector3.ZERO
-		_neutral_count = 0
-		status = "Calibration waiting: hold neutral and still"
+		_calibration_bad_seconds += dt
+		if _calibration_bad_seconds >= calibration_dropout_seconds:
+			_clear_calibration_samples()
+		status = "Calibration: ignoring motion spike; keep a comfortable neutral pose"
 		return
-	_neutral_sum += gravity
+	if _neutral_count > 0 and rad_to_deg(_neutral_reference.angle_to(gravity)) > calibration_pose_tolerance_degrees:
+		_clear_calibration_samples() # Do not average two different held poses.
+	if _neutral_count == 0:
+		_neutral_reference = gravity.normalized()
+	_calibration_bad_seconds = 0.0
+	_neutral_sum += gravity.normalized() # Acceleration magnitude cannot weight the neutral angle.
 	_neutral_count += 1
-	if now - _calibration_start < calibration_seconds * 1000.0:
+	_calibration_good_seconds += dt
+	status = "Calibrating neutral: %d%% (small tremor OK)" % mini(100, int(_calibration_good_seconds / maxf(0.001, calibration_seconds) * 100))
+	if _calibration_good_seconds < calibration_seconds or _neutral_count < minimum_calibration_samples:
 		return
-	Input.stop_joy_motion_sensors_calibration(device)
+	var native_ready := _stop_native_calibration()
 	_calibration_start = -1
-	neutral_valid = Input.is_joy_motion_sensors_calibrated(device) and _neutral_count > 0
-	neutral_pitch = atan2(_neutral_sum.z, -_neutral_sum.y) if neutral_valid else 0.0
-	status = "Neutral captured; verify forward sign and drift" if neutral_valid else "Calibration failed; R to retry"
+	neutral_valid = true
+	neutral_pitch = atan2(_neutral_sum.z, -_neutral_sum.y)
+	status = "Gravity neutral captured; native gyro: %s; hardware UNVERIFIED" % ("reports ready" if native_ready else "unconfirmed (gravity input only)")
+
+
+func _stop_native_calibration() -> bool:
+	Input.stop_joy_motion_sensors_calibration(device)
+	return Input.is_joy_motion_sensors_calibrated(device)
 
 
 func _pitch_forward(degrees: float, delta: float) -> float:

@@ -2,6 +2,7 @@ extends Node
 ## Hardware is normalized here; the mother only receives intent.
 
 signal reset_requested
+signal recalibration_requested
 
 const KEY_BINDINGS := {
 	"intent_forward": KEY_W, "intent_back": KEY_S,
@@ -14,9 +15,10 @@ const Controller = preload("res://scripts/input/dualsense_adapter.gd")
 @export_range(0.0, 1.0) var trigger_release := 0.35
 @export_range(0.0, 1.0) var strong_threshold := 0.85
 @export var attack_cooldown := 0.8
+@export var recalibration_timeout_seconds := 8.0
 
 var mode := "keyboard_demo"
-var note := "F2: live input; R: reset + neutral calibration"
+var note := "F2: live input; T: recalibrate only; R: reset + calibration"
 var source := "keyboard_demo"
 var pose = PoseReceiver.new()
 var controller = Controller.new()
@@ -24,6 +26,9 @@ var _armed := false
 var _next_attack_ms := 0
 var _focused := true
 var _sample: Dictionary = {}
+var _recalibration_started_ms := -1
+var _wait_pose_calibration := false
+var _await_neutral := false
 
 
 func _ready() -> void:
@@ -42,6 +47,8 @@ func _ready() -> void:
 
 func set_live(enabled: bool) -> void:
 	_armed = false
+	_recalibration_started_ms = -1
+	_await_neutral = false
 	controller.select(-1)
 	mode = "keyboard_demo"
 	if enabled:
@@ -72,7 +79,7 @@ func read_intent() -> Dictionary:
 		"source": "keyboard_demo",
 	}
 	if not _focused:
-		return {"side": 0, "forward": 0.0, "attack_pressed": false, "source": "unfocused"}
+		return {"side": 0, "forward": 0.0, "attack_pressed": false, "source": "unfocused", "motion_paused": _await_neutral}
 	if mode == "live_hardware":
 		_sample = controller.sample(get_physics_process_delta_time())
 		if not _sample.connected and controller.device >= 0:
@@ -81,9 +88,49 @@ func read_intent() -> Dictionary:
 		else:
 			# Check freshness at consumption, including slow frames/process ordering.
 			pose._check_timeout(Time.get_ticks_msec())
-			keyboard = _live_intent(keyboard, _sample, pose.tracking_lost, pose.side, pose.turn)
+	if _await_neutral and _calibration_blocks(keyboard):
+		source = "recalibrating / motion stopped"
+		return {"side": 0, "turn": 0.0, "forward": 0.0, "attack_pressed": false, "source": source, "motion_paused": true}
+	if mode == "live_hardware":
+		keyboard = _live_intent(keyboard, _sample, pose.tracking_lost, pose.side, pose.turn)
 	source = keyboard.source
 	return keyboard
+
+
+func recalibrate_inputs() -> void:
+	_armed = false
+	_sample.clear()
+	controller.calibrate()
+	_wait_pose_calibration = pose.calibrate_bridge()
+	_recalibration_started_ms = Time.get_ticks_msec()
+	_await_neutral = true
+	note = "Recalibrating: hold body/controller neutral; level continues."
+	if not _wait_pose_calibration:
+		note += " Pose command unavailable: F2 enables owned bridge; external bridge uses C/R."
+	recalibration_requested.emit()
+
+
+func _calibration_blocks(keyboard: Dictionary) -> bool:
+	if _recalibration_started_ms >= 0:
+		if mode != "live_hardware":
+			_sample = controller.sample(get_physics_process_delta_time())
+		var waiting: bool = (_wait_pose_calibration and pose.tracking_lost) or _sample.get("calibrating", false)
+		var timed_out := Time.get_ticks_msec() - _recalibration_started_ms >= recalibration_timeout_seconds * 1000.0
+		if waiting and not timed_out:
+			return true
+		_recalibration_started_ms = -1
+		note += " Timed out: invalid channels use keyboard." if timed_out else " Capture finished."
+		note += " Release movement/attack controls to resume (F2: keyboard)."
+		return true
+	if keyboard.side != 0 or not is_zero_approx(float(keyboard.forward)) or Input.is_action_pressed("intent_attack"):
+		return true
+	if absf(float(_sample.get("forward", 0.0))) > 0.01 or maxf(float(_sample.get("left", 0.0)), float(_sample.get("right", 0.0))) > trigger_release:
+		return true
+	if not pose.tracking_lost and not is_zero_approx(pose.turn):
+		return true
+	_await_neutral = false
+	note += " Motion resumed."
+	return false
 
 
 func _live_intent(keyboard: Dictionary, sample: Dictionary, lost: bool, side: int, turn: float = NAN) -> Dictionary:
@@ -135,8 +182,12 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	match event.keycode:
 		KEY_F2:
 			set_live(mode != "live_hardware")
+		KEY_T:
+			recalibrate_inputs()
 		KEY_R:
 			_armed = false
+			_recalibration_started_ms = -1
+			_await_neutral = false
 			if mode == "live_hardware":
 				controller.calibrate()
 				pose.calibrate_bridge()
@@ -144,7 +195,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 
 func debug_text() -> String:
-	return ("F2: mode | R: reset + neutral | mode: %s | source: %s\n"
+	return ("F2: mode | T: recalibrate only | R: reset + neutral | mode: %s | source: %s\n"
 		+ "Pose: %s side=%d turn=%.2f quality=%.2f | controller: %s\n%s\nbridge: %s\n"
 		+ controller.feedback_capabilities()) % [
 		mode, source, "LOST" if pose.tracking_lost else "OK", pose.side, pose.turn, pose.quality,

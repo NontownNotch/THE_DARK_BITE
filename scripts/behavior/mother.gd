@@ -6,7 +6,11 @@ enum Motion { MANUAL, BRANCH, AVOID, BLOCKED, RETURN }
 @export var move_speed: float = 3.0
 @export var return_speed: float = 3.6
 @export var turn_speed: float = 1.0
-@export var steering_response: float = 4.0
+@export var steering_response: float = 1.2
+@export var steering_brake: float = 1.8
+@export_range(0.1, 1.0, 0.05) var stationary_turn_scale: float = 0.55
+@export_range(0.1, 1.0, 0.05) var moving_turn_scale: float = 0.75
+@export_range(0.0, 0.5, 0.05) var turn_slowdown: float = 0.2
 @export var look_ahead: float = 1.5
 @export var avoidance_angle: float = 0.8
 @export_range(0.1, 2.0, 0.1) var anticipation_seconds: float = 0.9
@@ -70,6 +74,11 @@ func reset_actor() -> void:
 	set_branch_context(false)
 
 
+func clear_motion() -> void:
+	# Linear travel is computed per advance, never stored in the speed settings.
+	_yaw_rate = 0.0
+
+
 func distance_to_offspring(offspring: Vector3) -> float:
 	return Vector2(position.x, position.z).distance_to(Vector2(offspring.x, offspring.z))
 
@@ -105,6 +114,9 @@ func _request_return_path() -> void:
 
 
 func advance(intent: Dictionary, delta: float) -> bool:
+	if intent.get("motion_paused", false):
+		clear_motion()
+		return false
 	motion_state = Motion.MANUAL
 	if returning:
 		motion_state = Motion.RETURN
@@ -150,13 +162,14 @@ func advance(intent: Dictionary, delta: float) -> bool:
 		_navigate(yaw, speed, delta)
 		return false
 	var turn := clampf(float(intent.get("turn", intent.side)), -1.0, 1.0)
+	var forward := clampf(float(intent.forward), -1.0, 1.0)
 	var turn_side := -signf(turn) if absf(turn) > turn_intent_threshold else 0.0
 	if not is_zero_approx(turn_side):
 		# A fresh directional intention cancels the previous detour's ownership.
 		_avoid_goal = NAN
 		_avoid_heading = NAN
 		_avoid_side = turn_side
-	_yaw_rate = move_toward(_yaw_rate, -turn * turn_speed, steering_response * delta)
+	_steer(turn, forward, delta)
 	var desired_yaw := rotation.y + _yaw_rate * delta
 	if _at_branch:
 		if intent.side != 0:
@@ -169,8 +182,21 @@ func advance(intent: Dictionary, delta: float) -> bool:
 			motion_state = Motion.BRANCH
 			desired_yaw = _branch_choice
 			_yaw_rate = 0.0
-	_navigate(desired_yaw, float(intent.forward) * move_speed, delta, turn_side)
+	# Bend with the body's actual turn, including its short release tail.
+	var speed_scale := 1.0 - turn_slowdown * clampf(absf(_yaw_rate) / maxf(turn_speed, 0.001), 0.0, 1.0)
+	_navigate(desired_yaw, forward * move_speed * speed_scale, delta, turn_side)
 	return false
+
+
+func _steer(turn: float, forward: float, delta: float) -> void:
+	# Reins request a turn; the body builds angular momentum instead of snapping.
+	var rate_limit := turn_speed * lerpf(stationary_turn_scale, moving_turn_scale, absf(forward))
+	var target := -turn * rate_limit
+	var reversing := _yaw_rate * target < 0.0
+	var braking := reversing or absf(target) < absf(_yaw_rate)
+	var response := steering_brake if braking else steering_response
+	# A reversal must pass through rest before building momentum on the new side.
+	_yaw_rate = move_toward(_yaw_rate, 0.0 if reversing else target, response * delta)
 
 
 func _navigate(desired_yaw: float, speed: float, delta: float, turn_side: float = 0.0) -> void:

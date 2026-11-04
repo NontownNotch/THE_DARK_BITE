@@ -72,6 +72,7 @@ func _ready() -> void:
 		button.pressed.connect(_debug_flee)
 		$DebugOverlay.add_child(button)
 	gateway.reset_requested.connect(reset_loop)
+	gateway.recalibration_requested.connect(mother.clear_motion)
 	reset_loop()
 
 

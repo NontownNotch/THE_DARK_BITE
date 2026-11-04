@@ -28,9 +28,10 @@ config/interaction.json          调试参数/阶段阈值（如确需）
 **严禁** `mother.gd` 直接调用 MediaPipe/HID/Windows 系统 API。核心 loop 在不连接任何硬件时也必须能够运行。
 
 ## 定义边界
-- `InputGateway` 每物理帧生成 `intent`: `{side: -1|0|1, turn: -1.0..1.0, forward: -1.0..1.0, attack_pressed: bool, source: str}`。`side`保留分支选择/旧输入兼容，`turn`为连续转向强度；键盘为±1。`side=0/turn=0` 是**没有新意向**，不能强制母体朝向归零。母体以现有`turn_speed`及`steering_response`限制角速度和惯性，不按身体偏移直接改位置。
+- `InputGateway` 每物理帧生成 `intent`: `{side: -1|0|1, turn: -1.0..1.0, forward: -1.0..1.0, attack_pressed: bool, source: str}`。`side`保留分支选择/旧输入兼容，`turn`为连续转向强度；键盘为±1。`side=0/turn=0` 是**没有新意向**，不能强制母体朝向归零。母体在`turn_speed`导航上限内按进退强度缩放玩家转速，以`steering_response/steering_brake`分别起转/卸力，反向先刹至零；转弯按实际角速度适度收速，不按身体偏移直接改位置。参数见`CONTROL_SPEC.md`。
 - `GameLoop` 状态：`GUARD`, `ALERT`, `APPROACH`, `DISENGAGE`, `RETURN`, 可加 `ATTACK_RECOVERY` 短暂子状态。状态变更只在一个控制器里判断。
 - `Mother` 开阔地 A/D 为渐进转向，W/S 沿实际朝向进退；中立停止追加转向，松开进退不自主移动、不追踪敌人。移动子状态为 `MANUAL/BRANCH/AVOID/BLOCKED/RETURN`，碰撞安全优先于所有移动，RETURN 优先于玩家意向。
+- T独立校准：网关调用现有Pose/手柄校准接口，发`recalibration_requested`；GameLoop仅连接`Mother.clear_motion()`。意向可选`motion_paused=true`在校准/回中期间阻止母体advance（包括RETURN），只清角速度，不改位置/朝向、导航路径或关卡状态。母体无缓存线速度，每帧从进退意向生成位移；冻结不把move_speed/return_speed参数设零。R仍走原reset_requested。
 - 仅在外部感知确认狭窄岔口并调用 `set_branch_context(true, left_yaw, right_yaw)` 后，A/D 才选择分支；离开须清除上下文。当前灰盒无道路感知，不伪造岔口。形状扫掠只检测现有碰撞体；局部绕行失败则停下，不宣称全局寻路。
 - `GameLoop` 仅在低威胁逃敌、超出幼体距离阈值、玩家持续前进且实际运动朝敌人并继续远离幼体时累计追逐；中断即清零。超过追逐时长才 RETURN，进入幼体合理半径即停止，不强制回出生坐标。远处停留/侧行/主动回家不触发自主转向。
 - `Enemy` 有 `patrol/approach/flee` 行为及距离、威胁等级；可替换成更复杂 AI，不更改 InputGateway。
