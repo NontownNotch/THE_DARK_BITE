@@ -4,6 +4,7 @@ extends Node
 signal phase_changed(old_phase: int, new_phase: int, reason: String)
 signal objective_changed(objective_id: String, text: String)
 signal semantic_event(event: String)
+signal search_encounter_requested
 
 enum Phase { INTRO, LEARN, GUARD, WARNING, APPROACH, FIRST_RESOLVED,
 	SEARCH_ENCOUNTER, THREAT_FADING, RETURN, COMPLETE, FAILED }
@@ -14,6 +15,8 @@ const OBJECTIVES := {
 	Phase.GUARD: ["guard", "保护幼体。留意水面的异常。"],
 	Phase.WARNING: ["warning", "幼体警报：巢穴外圈有威胁！向北从 B 暗渠或 C 开阔水道接近 D/E。"],
 	Phase.APPROACH: ["approach", "接近 D 沉木交汇 / E 泥岸，观察威胁。可随时改走 B 暗渠或 C 开阔水道。"],
+	Phase.FIRST_RESOLVED: ["first_resolved", "弱敌已撤离，幼体外圈暂时安全。北岸传来新的动静。"],
+	Phase.SEARCH_ENCOUNTER: ["search_encounter", "留意北岸的动静，保持与幼体的联系。"],
 }
 const LEARN_ACTIONS := ["W 前进", "S 后退", "A 左转", "D 右转", "Space / L2+R2 威慑"]
 const ALL_ACTIONS := (1 << 5) - 1
@@ -21,6 +24,7 @@ const NEAR_OBJECTIVE := ["observe_threat", "已接近 D/E 危险水域。观察�
 
 @export var learn_distance: float = 1.5
 @export var learn_nest_radius: float = 3.2
+@export_range(0.1, 10.0) var first_resolved_seconds: float = 2.5
 
 var phase: Phase = Phase.INTRO
 var objective_id: String = "intro"
@@ -28,12 +32,16 @@ var objective_text: String = OBJECTIVES[Phase.INTRO][1]
 var _learn_travel: float = 0.0
 var _learn_actions: int = 0
 var _near_threat: bool = false
+var weak_resolution: Dictionary = {}
+var _resolved_elapsed := 0.0
 
 
 func reset_level() -> void:
 	_learn_travel = 0.0
 	_learn_actions = 0
 	_near_threat = false
+	weak_resolution.clear()
+	_resolved_elapsed = 0.0
 	_set_phase(Phase.INTRO, "reset")
 
 
@@ -89,6 +97,28 @@ func observe_zone(zone_id: String) -> void:
 		_refresh_objective()
 
 
+func report_weak_threat_resolved(enemy_id: String, method: String) -> bool:
+	# Consume the actor's semantic contract: outside nest danger, no renewed
+	# approach for resolved_seconds. Hits/kills/visibility alone are not evidence.
+	if phase not in [Phase.GUARD, Phase.WARNING, Phase.APPROACH]:
+		return false
+	weak_resolution = {"enemy_id": enemy_id, "method": method}
+	_near_threat = false
+	_resolved_elapsed = 0.0
+	_set_phase(Phase.FIRST_RESOLVED, "weak_threat_resolved")
+	return true
+
+
+func advance(delta: float) -> void:
+	if phase != Phase.FIRST_RESOLVED:
+		return
+	_resolved_elapsed += maxf(delta, 0.0)
+	if _resolved_elapsed >= first_resolved_seconds:
+		_set_phase(Phase.SEARCH_ENCOUNTER, "first_resolved_transition")
+		# E04 can subscribe here; no search completion or Jaguar AI in F03.
+		search_encounter_requested.emit()
+
+
 func snapshot() -> Dictionary:
 	# JSON-compatible level state, not an actor/world checkpoint (I01).
 	return {"phase": int(phase), "objective_id": objective_id, "learn_travel": _learn_travel,
@@ -102,7 +132,7 @@ func restore_snapshot(data: Dictionary) -> bool:
 		return false
 	if not is_finite(float(saved)) or float(saved) != floorf(float(saved)):
 		return false
-	if not OBJECTIVES.has(int(saved)):
+	if int(saved) < Phase.INTRO or int(saved) > Phase.APPROACH:
 		return false
 	var near = data.get("near_threat", false)
 	if not near is bool or (near and int(saved) != Phase.APPROACH):

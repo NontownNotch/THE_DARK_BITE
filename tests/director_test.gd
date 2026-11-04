@@ -1,5 +1,5 @@
 extends SceneTree
-## F01/F02 integration against the real F5 scene; no physical hardware claims.
+## F01/F02/F03 integration against the real F5 scene; no hardware claims.
 
 var game
 var failures := 0
@@ -8,6 +8,7 @@ var phases := 0
 var objectives := 0
 var warnings := 0
 var practice_attacks := 0
+var searches := 0
 
 
 func _initialize() -> void:
@@ -23,6 +24,7 @@ func _run() -> void:
 	var director = game.director
 	director.phase_changed.connect(_phase_changed)
 	director.objective_changed.connect(_objective_changed)
+	director.search_encounter_requested.connect(func(): searches += 1)
 	game.feedback.event_reported.connect(_feedback_event)
 	var ui = game.get_node("ObjectiveUI")
 	_check(ui._label.text == director.objective_text, "initial objective seeded without emission")
@@ -109,6 +111,7 @@ func _run() -> void:
 	_check(phases == count, "debug warning is idempotent")
 	await _warning_boundary()
 	await _routes()
+	await _resolve_orders()
 	await _key(KEY_J)
 	Input.action_press("intent_left")
 	await _step(2)
@@ -169,7 +172,92 @@ func _routes() -> void:
 		_check(warnings == count, "route updates and snapshot do not replay warning")
 		game.enemy.debug_flee() # Isolate phase behavior; actual hits use CombatResolver.
 		await _step(240)
-		_check(director.phase == director.Phase.APPROACH, "F02 stops before F03 resolution")
+		_check(director.phase == director.Phase.FIRST_RESOLVED, "either route resolves without attacking")
+
+
+func _resolve_orders() -> void:
+	game.set_physics_process(false)
+	var director = game.director
+	var enemy = game.enemy
+	# Each replay uses the same actors and subscriptions, including early unseen
+	# retreat before any warning. FLEE's semantic event is the only phase input.
+	for entry in [director.Phase.GUARD, director.Phase.WARNING, director.Phase.APPROACH]:
+		game.reset_loop()
+		director.start_level()
+		director.finish_learning(true)
+		game.guard_seconds = 1000.0
+		if entry != director.Phase.GUARD:
+			director.report_offspring_danger()
+		if entry == director.Phase.APPROACH:
+			director.observe_zone("C")
+		_check(not enemy.perception.target_confirmed, "replay starts without visual evidence")
+		enemy.debug_flee()
+		for i in 120:
+			game._physics_process(1.0 / 60.0)
+		_check(director.phase == entry and not enemy.resolved, "flee alone cannot skip continuous outside dwell")
+		for i in 65:
+			game._physics_process(1.0 / 60.0)
+		_check(director.phase == director.Phase.FIRST_RESOLVED, "GUARD/WARNING/APPROACH accept unseen nonlethal retreat")
+		_check(director.weak_resolution == {"enemy_id": enemy.enemy_id, "method": "retreat"}, "resolution records semantic source without a kill")
+		_check(game.get_node("ObjectiveUI")._label.text == director.objective_text, "FIRST_RESOLVED prompt is observable")
+		var before := searches
+		var count := phases
+		_check(not director.report_weak_threat_resolved(enemy.enemy_id, "duplicate") and phases == count, "repeated resolution cannot restart transition")
+		director.advance(director.first_resolved_seconds * 0.5)
+		_check(director.phase == director.Phase.FIRST_RESOLVED and searches == before, "short transition does not skip its prompt")
+		director.advance(director.first_resolved_seconds)
+		director.advance(10.0)
+		_check(director.phase == director.Phase.SEARCH_ENCOUNTER and searches == before + 1, "one search interface event, no automatic future completion")
+		_check(not director.report_offspring_danger(), "old warning cannot regress resolved encounter")
+	# Re-entering danger resets the dwell; remaining outside while approaching
+	# is not resolution. Pin movement to isolate semantic timing from navigation.
+	game.reset_loop()
+	director.start_level()
+	director.finish_learning(true)
+	game.guard_seconds = 1000.0
+	enemy.wander_speed = 0.0
+	for i in 240:
+		game._physics_process(1.0 / 60.0)
+	_check(not enemy.resolved and director.phase == director.Phase.GUARD, "ordinary outside patrol never resolves encounter")
+	enemy.flee_speed = 0.0
+	enemy.debug_flee()
+	for i in 120:
+		game._physics_process(1.0 / 60.0)
+	enemy.global_position = game.offspring + Vector3(5, 0, 0)
+	game._physics_process(1.0 / 60.0)
+	_check(enemy._outside == 0.0 and not enemy.resolved, "danger re-entry clears accumulated safe time")
+	enemy.global_position = enemy.spawn
+	for i in 120:
+		game._physics_process(1.0 / 60.0)
+	_check(not enemy.resolved, "safe intervals cannot be added across re-entry")
+	for i in 65:
+		game._physics_process(1.0 / 60.0)
+	_check(director.phase == director.Phase.FIRST_RESOLVED, "fresh continuous dwell resolves after re-entry")
+	var before := searches
+	game.reset_loop()
+	director.advance(20.0)
+	_check(director.phase == director.Phase.INTRO and searches == before and director.weak_resolution.is_empty(), "reset cancels transition and clears outcome")
+	_check(not director.report_weak_threat_resolved(enemy.enemy_id, "stale"), "INTRO rejects stale outcome")
+	# Actual E03 impact followed by actual E02 movement, no injected resolved flag.
+	director.start_level()
+	director.finish_learning(true)
+	director.report_offspring_danger()
+	director.observe_zone("C")
+	enemy.flee_speed = 4.0
+	enemy.global_position = Vector3(0, 0.35, 0.3)
+	game.mother.global_position = Vector3(0, 0.35, 2.3)
+	game.mother.rotation = Vector3.ZERO
+	game._try_attack()
+	for i in 24:
+		game._physics_process(1.0 / 60.0)
+	_check(not enemy.last_hit.is_empty() and not enemy.resolved and director.phase == director.Phase.APPROACH, "attack impact alone cannot resolve inside danger")
+	for i in 9000:
+		game._physics_process(1.0 / 60.0)
+		if enemy.resolved:
+			break
+	_check(enemy.resolved and director.phase == director.Phase.FIRST_RESOLVED and director.weak_resolution.get("method") == "attack_flee", "attack then real retreat reaches FIRST_RESOLVED")
+	game.reset_loop()
+	game.set_physics_process(true)
 
 
 func _feedback_event(event: String, _strength: float, _played: bool) -> void:

@@ -83,7 +83,7 @@ func run() -> void:
 	ticks(180)
 	check(resolved_events == 1 and enemy.behavior == enemy.Behavior.EXITED and game.completed_cycles == 1,
 		"existing exited node neither respawns nor double-counts completed encounter")
-	check(game.director.phase == game.director.Phase.WARNING, "E02 does not implement F03 phase advancement")
+	check(game.director.phase == game.director.Phase.SEARCH_ENCOUNTER, "F03 consumes actual flee resolution and completes short transition")
 	# Retain the original safety/intent boundary after a resolved encounter.
 	game.mother.global_position = Vector3(0, 0.35, -6)
 	game.mother.rotation.y = 0.0

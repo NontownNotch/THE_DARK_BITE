@@ -126,6 +126,7 @@ func _physics_process(delta: float) -> void:
 	if warning.visible:
 		director.report_offspring_danger()
 	director.observe_zone($GameplayZones.get_exposure_at(mother.global_position).zone_id)
+	director.advance(delta)
 	warning.modulate.a = 0.7 + 0.3 * sin(_pulse_time * 8.0)
 	_update_feedback(delta, previous_position)
 
@@ -209,6 +210,10 @@ func _on_nest_threat() -> void:
 
 func _on_weak_resolved() -> void:
 	weak_threat_cleared = true
+	# E02 owns the continuous outside/non-approaching dwell, not combat results.
+	director.report_weak_threat_resolved(enemy.enemy_id, "attack_flee" if not enemy.last_hit.is_empty() else "retreat")
+	if state in [State.ALERT, State.APPROACH]:
+		state = State.DISENGAGE
 
 
 func _debug_flee() -> void:

@@ -14,10 +14,10 @@
 | S04 | 空间 | 返航/敌人可达航点、导航 debug | S02 | S07、X03 | PASS |
 | F01 | 流程 | LevelDirector 基础状态、目标 UI 与事件 | S01 | F01、F02 | PASS |
 | F02 | 流程 | 巢穴教学/幼体警报/路线目标 | F01,S03 | F01–F03 | PASS |
-| F03 | 流程 | 驱离/绕行都可推进、阶段抗卡死 | F02,E02 | F04–F05 | TODO |
+| F03 | 流程 | 驱离/绕行都可推进、阶段抗卡死 | F02,E02 | F04–F05 | PASS |
 | E01 | 敌人 | 共用视觉/水声/记忆感知 | S03 | P01–P06 | PASS |
 | E02 | 敌人 | 泰加蜥巡游→接近幼体→逃离 | E01,F02 | E01–E02 | PASS |
-| E03 | 敌人 | 短距离攻击/威慑与受击判定 | E02 | E03–E04 | WAITING_TEST |
+| E03 | 敌人 | 短距离攻击/威慑与受击判定 | E02 | E03–E04 | PASS |
 | E04 | 敌人 | 美洲豹调查→搜索→追击→脱离 | E01,S04,F03 | E05–E07 | TODO |
 | G01 | 守护 | 幼体安全与直接威胁/压力 | F03,E04 | G01–G02 | TODO |
 | G02 | 守护 | 过度追杀识别与有限威胁升级 | G01 | G03–G04 | TODO |
@@ -29,6 +29,40 @@
 | Q02 | 验收 | 无讲解试玩、Bug 归档与冻结 | I02,Q01 | 无 P0 阻断/能从头玩到结算 | TODO |
 
 ## 分块里程碑
+
+### F03 弱敌解除与阶段防卡死（2026-11-04；PASS）
+
+用户已验收E02/E03；起点只有用户对本看板的E03 PASS修改，保留。本轮仅F03，无E04/Jaguar AI、结算或检查点；无依赖、commit/push。主要修改文件（最多5项）：`scripts/level01/level_director.gd`、`scripts/core/game_loop.gd`、`tests/director_test.gd`、`tests/tegu_test.gd`、本看板；另按规则同步两份交接。project、全部场景/视觉、enemy.gd、母体、输入/外设/反馈源码无diff。
+
+复用E02的`nest_danger_radius=16`和`resolved_seconds=3`：FLEE不再接近巢穴，离圈连续N秒才发`weak_threat_resolved`，回圈清零；命中/击杀/看见敌人均不是推进条件。Director从GUARD/WARNING/APPROACH消费事件，记录`weak_resolution={enemy_id,method}`，进入FIRST_RESOLVED。原目标UI显示解除/北岸动静文字；`first_resolved_seconds=2.5`后SEARCH_ENCOUNTER并仅发一次`search_encounter_requested`，供后续订阅，本轮停在该接口。R清结果及计时，无延迟回调。旧F01/F02快照仍仅恢复INTRO至APPROACH，后续完整检查点留I01。
+
+准确命令（工程根目录PowerShell，正常用户环境，以下最终退出码均 **0**）：
+
+```powershell
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --editor --import --log-file C:/KAIXIN/the-dark-bite/.godot/f03/import_final.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --quit-after 12 --log-file C:/KAIXIN/the-dark-bite/.godot/f03/main_final.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/director_test.gd --log-file C:/KAIXIN/the-dark-bite/.godot/f03/director_final.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/tegu_test.gd --log-file C:/KAIXIN/the-dark-bite/.godot/f03/tegu_final.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/combat_test.gd --log-file C:/KAIXIN/the-dark-bite/.godot/f03/combat_final.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/core_loop_test.gd --log-file C:/KAIXIN/the-dark-bite/.godot/f03/core_final.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --script tests/input_gateway_test.gd --log-file C:/KAIXIN/the-dark-bite/.godot/f03/input_final.log
+git -c safe.directory=C:/KAIXIN/the-dark-bite diff --check
+git -c safe.directory=C:/KAIXIN/the-dark-bite diff --exit-code -- project.godot scenes scripts/behavior scripts/core/input_gateway.gd scripts/input scripts/feedback
+```
+
+DIRECTOR **193**、TEGU **29**、COMBAT **25**、INPUT **61**，共 **308项/零失败**；CORE_LOOP **PASS/0 failures**。最终日志无ERROR/WARNING，自动命令合计不足5分钟。适用13_REGRESSION：R0启动/原样保护、键盘移动停止转向/F1；R2开场/跳过/警报/非攻击解除/重复重启已定向覆盖。结算未实现，不宣称R2全关卡通过，不跑地图全回归。Python未改。
+
+首次沙箱import/启动退出0但有证书和编辑器设置权限错误，正常用户环境复核已解除。首次TEGU退出1（29项中1失败）：新增解除回调重复进入DISENGAGE，使旧循环多计一次；已限制只从ALERT/APPROACH切入，复测29项通过，未放宽断言。
+
+F5人工验收（5步；三项均 **PASS**）：
+
+1. 停旧游戏释放5055，F5→Enter两次跳过教学，F1查看phase；检查W/S/A/D、松开停止、错误面板及原构图。Remote/Main/LevelDirector可临时把`first_resolved_seconds`调5方便看提示；不保存运行时调整。
+2. **沿B不攻击**：从A西口进B，向D/E接近，允许弱敌看见母体后撤离，不按Space。离幼体16m圈连续3s后应FIRST_RESOLVED/暂时安全提示，随后SEARCH_ENCOUNTER，不能卡WARNING/APPROACH。到达前已逃离也应推进。验收①：**PASS**。
+3. **沿C攻击后逃离**：R→Enter两次；为隔离原“看见就逃”，仅Remote/EnemyPlaceholder/PerceptionComponent把`sight_gain`及`near_gain`调0。沿C到D/E寻找弱敌，正面2.8m内Space，确认HIT→HIT_REACT→FLEE；圈内不能因命中直接解除，离圈连续3s后FIRST_RESOLVED。若需隔离命中定位，仅Remote设母体(21,.35,-16)/旋转0，弱敌(21,.35,-18)、wander_speed/approach_speed=0、flee_speed=4；按L发警报后Space，观察真实逃离。验收②：**PASS**。
+4. **提前离开及重开两次**：停止后重新F5恢复临时参数；Enter两次，未见弱敌即U/右上按钮请求真实撤离，约3s应FIRST_RESOLVED。过渡中R，等待超过2.5s仍应INTRO；再Enter两次重玩，至少重复R两次，不能残留resolved/跳阶段/停滞。验收③：**PASS**。
+5. 停止再F5核对原场景、错误面板。视觉/路线/声音/真实摄像头/手柄/高级触觉均 **UNVERIFIED**。SEARCH_ENCOUNTER仅状态接口，无强敌出现或最终结算，验收到此边界；动态堵路沿E02安全停止，沿B/C实际可达及逃离仍需人工验证。
+
+完成：三种事件时序、圈外连续计时/重入保护、短过渡/单次接口、重复phase断言。等待人工三项；用户验收后自行提交并指定下一任务，本轮不实施E04。
 
 ### E03 短距离攻击、威慑和受击去重（2026-11-04；PASS）
 

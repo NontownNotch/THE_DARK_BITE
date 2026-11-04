@@ -1,15 +1,14 @@
-﻿# LEVEL01 HANDOFF — 每个任务完成后更新，最多15行
-- 2026-11-04用户已验收E02，依赖PASS；本轮仅E03，WAITING_TEST，不实施F03/E04。
-- 起点工作区干净；project/全部场景/手调视觉/母体运动/输入/反馈/外设源码无diff，无依赖/commit/push。
-- 原F5入口运行时挂Main/CombatResolver；键盘/手柄仍经InputGateway的attack_pressed/attack_strength。
-- READY→WINDUP(.15)→ACTIVE(.18)→RECOVERY(.45)，总间隔max(.8,时段和)，ACTIVE入口单次结算。
-- 命中时当前姿态：2.8m/90°扇形、3D距离/水平朝向、实体及遮挡mask5，排除攻击者/目标子碰撞。
-- attack_id单调跨R；resolver去重结果/目标，enemy按attacker_id+attack_id拒绝重放；receive_attack(Dictionary)->bool。
-- hit_data={attack_id,attacker_id,world_position,hit_position,strength,grade}，弱强数值export；无强敌/母体受伤系统。
-- 弱敌HIT_REACT(.18)→原FLEE；原视觉威慑、声音快照、3s出圈解除/出口/自主返航保持。
-- 真实impact发12m攻击噪声乘S03倍率；MISS显示背向/超距/遮挡原因并发原水花反馈，拒绝输入不造攻击声。
-- Inspector参数在Remote/Main/CombatResolver；RETURN/不可操作phase取消待命中且保留剩余冷却，R明确重启。
-- import/主场景12帧、combat25/tegu29/perception47/input61/director125/core_loop最终均退出0，最终无ERROR/WARNING。
-- 自动命令合计不足5分钟；首次测试类型错误已修，沙箱权限噪声正常环境已解除；Python未改。
-- 三项手测WAITING_FOR_USER_TEST；视觉/真实摄像头/手柄/高级触觉UNVERIFIED；准确命令/5步F5见14_TASK_TRACKER的E03节。
-- 下一步仅用户验收E03、自行提交并指定任务；关键combat_resolver.gd/game_loop.gd/enemy.gd、tests/combat_test.gd。
+# LEVEL01 HANDOFF — 每个任务完成后更新，最多15行
+- 2026-11-04用户已验收E02/E03；本轮仅F03，WAITING_TEST，不实施E04。
+- 起点仅14_TASK_TRACKER的E03 PASS用户改动，保留；project/场景/手调视觉/母体/敌人/输入/反馈/外设源码无diff。
+- E02仍唯一负责幼体16m危险圈及FLEE圈外连续3s，回圈清零；命中/击杀/看见敌人不作为解除条件。
+- game_loop解除事件挂Director：GUARD/WARNING/APPROACH均可FIRST_RESOLVED，不再卡警报/接近。
+- weak_resolution记录enemy_id/method（retreat或attack_flee）；重复结果不重启过渡。
+- FIRST_RESOLVED显示暂时安全/北岸动静文字；first_resolved_seconds=2.5后SEARCH_ENCOUNTER。
+- search_encounter_requested单次接口留后续E04；本轮无Jaguar AI/后续phase/结算/完整检查点。
+- R清结果和过渡计时；保留原自主返航与旧循环单次计数；旧快照只恢复INTRO至APPROACH。
+- import/主场景12帧、director193/tegu29/combat25/input61/core_loop最终退出0，最终无ERROR/WARNING。
+- 首次弱敌回归重复计数已修；沙箱证书/编辑器权限噪声正常环境已解除；自动命令不足5分钟。
+- 三项F5人工验收WAITING_FOR_USER_TEST；视觉/路线/真实外设UNVERIFIED；准确命令及5步见14_TASK_TRACKER的F03节。
+- 关键scripts/level01/level_director.gd、scripts/core/game_loop.gd、tests/director_test.gd、tests/tegu_test.gd。
+- 无Python改动/依赖/commit/push；下一步仅用户验收F03、自行提交并指定下一任务。

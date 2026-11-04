@@ -1,12 +1,12 @@
-﻿# AI_HANDOFF
-- 2026-11-04：用户已验收E02；本轮仅E03，WAITING_TEST，不实施F03/E04。
-- game_loop运行时挂CombatResolver，消费原attack_pressed；准备.15/命中.18/恢复.45，总冷却至少.8s。
-- 命中时采样当前朝向/距离/遮挡mask5；2.8m/90°；attack_id、结果事件、单敌受击去重，R保持ID单调。
-- enemy.receive_attack(Dictionary)->bool：HIT_REACT .18s→原FLEE；同一敌人/路网，无击杀或母体受伤系统。
-- MISS显示原因，经原FeedbackManager发水花；仅真实impact接NoiseEmitter，拒绝输入不造攻击噪声。
-- 范围/角度/时段/冷却/强度在Remote/Main/CombatResolver Inspector；RETURN/禁用phase不攻击。
-- import/主场景12帧、combat25/tegu29/perception47/input61/director125/core_loop最终均退出0，最终日志无ERROR/WARNING。
-- 首次测试类型错误已修；沙箱证书/设置权限噪声正常环境已解除；自动命令合计不足5分钟。
-- project/全部场景/母体/输入/反馈/外设源码无diff；无依赖、commit/push；Python未改。
-- 三项手测WAITING_FOR_USER_TEST，视觉/真实外设UNVERIFIED；准确命令及5步F5见14_TASK_TRACKER的E03节。
-- 下一步仅用户验收E03并自行提交；关键combat_resolver.gd/game_loop.gd/enemy.gd、tests/combat_test.gd。
+# AI_HANDOFF
+- 2026-11-04：用户已验收E02/E03；本轮仅F03，WAITING_TEST，不实施E04。
+- 起点仅看板E03 PASS用户改动，保留；project/全部场景/母体/敌人/输入/反馈/外设源码无diff。
+- 复用E02：FLEE圈外连续resolved_seconds=3，回圈清零，不凭命中/击杀/是否被看见推进。
+- game_loop消费weak_threat_resolved，Director从GUARD/WARNING/APPROACH进入FIRST_RESOLVED。
+- 解除提示/北岸动静文字→first_resolved_seconds=2.5→SEARCH_ENCOUNTER及单次search_encounter_requested。
+- R清结果/过渡计时；weak_resolution={enemy_id,method}；无强敌AI/后续完成/检查点。
+- import、主场景12帧、director193/tegu29/combat25/input61/core_loop最终退出0，最终无ERROR/WARNING。
+- 已修首次弱敌回归重复循环计数；沙箱权限噪声正常环境已解除，自动命令不足5分钟。
+- 三项人工验收WAITING_FOR_USER_TEST；真实外设/视觉UNVERIFIED；准确命令及5步F5见14_TASK_TRACKER的F03节。
+- 关键level_director.gd/game_loop.gd及director_test.gd/tegu_test.gd；Python未改，无依赖/commit/push。
+- 下一步仅用户验收F03并自行提交，再指定下一任务。
