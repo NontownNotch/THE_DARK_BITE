@@ -1,12 +1,12 @@
 ﻿# AI_HANDOFF
-- 2026-11-04：C01开阔区进一步拉近，WAITING_TEST；本节参数替代此前5.2–6m远景。
-- 非窄区距离默认4.2/A4/C4.5/D4/E-F4.3/RETURN4.2m；B/G仍1.1m、前半身占屏高50.9%。
-- Pitch20°/Focus=.1/下沿.96保留；Lag Distance Ratio=.28补偿短臂位移限制，原惯性响应/F4不变。
-- C全身尾端Y=.9601/中部=.7426/前端底部=.6464，完整身体贴画面下沿；参数均Inspector可调。
-- import、原main12帧、最终相机33项检查均退出0无错，4782路线/调试返航帧。
-- B/C/b_cross/调试D返回最大单帧位移.113/.059/.112/.103m；原惯性断言保持并通过。
-- 本轮仅camera_rig.gd及两文档；原测试未再改，保留全部未提交工作，无场景/角色/输入/外设/感知修改。
-- 用户暂停要求仍保持pursuit_return_enabled=false；S02既有2519项/2斜墙失败不属C01，不改为PASS。
-- 下一步F5→Enter两次→F1，确认A/C更贴近且全身、B仍半屏，F4往返；视觉/全路线/硬件UNVERIFIED。
-- 准确命令/手验见14_TASK_TRACKER最新C01开阔区进一步拉近节；测试复用tests/camera_test.gd。
-- C01/E04及暂停配置待人验，不推进其他编号；Python未改，无依赖/commit/push，日志仅忽略目录。
+- 2026-11-04：任务C（除守护边界）WAITING_TEST；按用户要求不新增/启用边界判断，等待Godot验收。
+- 已区分enemy_evaded/repositioned/repelled/exited_threat_zone；仅确认退出或死亡推进，旧解除信号不再作为完成输入。
+- 活敌须放弃目标+抵达真实撤离点+危险区外连续3s；仅退远/驻留/受阻不能完成，重入清零。
+- Inspector新增max_approach_attempts=3（含首次），限制真实接近轮次；等待不计数，原有效阻断/威慑非杀伤路径保留。
+- 死亡反应默认0.18s后或确认退出后即从地图移除并queue_free；缓存结果，拒绝旧节点事件，无自动复活。
+- R从打包的原敌人恢复新实例，保留网格/材质/配置；输入/战斗/声音/F1已适配节点缺席和重连。
+- import/main12帧/C31/A55/B35/Combat25/Director193共339检查均退出0，无ERROR/WARNING；Python未改。
+- 关键scripts/behavior/enemy.gd、scripts/core/game_loop.gd、tests/tegu_encounter_test.gd；关联A/B/Combat/Director测试已同步。
+- 准确命令/手验：docs/level01/14_TASK_TRACKER.md「泰加蜥任务C」；日志.godot/task_c_*；生命周期记DECISIONS。
+- 未改场景/母体/导航/感知/美洲豹/外设/依赖；pursuit_return_enabled仍false，旧返回代码仅空引用适配。
+- 无commit/push；C第5项暂缓，幼体扣血/失败未接入，实际路线/视觉/硬件UNVERIFIED，其他待验任务不变。

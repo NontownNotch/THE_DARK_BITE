@@ -31,6 +31,168 @@
 
 ## 分块里程碑
 
+### 泰加蜥任务C：确认撤离、重试限制与节点删除（2026-11-04；WAITING_TEST）
+
+按用户要求完成C的事件/门控/尝试限制与弱敌删除，**不新增守护边界判断、不启用既有返回配置**。`pursuit_return_enabled=false`保持原值；已有返回代码只适配删除后的缓存/空引用，未添加距离、方向或追逐阈值。C原第5项按用户要求暂缓，未标作通过。
+
+事件契约：`enemy_evaded`=进入局部避让，`enemy_repositioned`=进入重新考虑接近，`enemy_repelled`=确实放弃目标，`enemy_exited_threat_zone`=确认撤离。停留同一状态不重复发送前两项，放弃/确认退出各一次。game_loop只消费**确认退出或死亡移除**推进Director；旧 `weak_threat_resolved` 保留兼容但不再作为管理器的完成输入，未证实的当前/旧节点回调均不能推进。F1展示最近事件、放弃原因、退出证明和删除后的缓存结果。
+
+存活完成条件：`has_abandoned_target=true`，抵达既有可达撤离点 `_at_exit`，并在巢穴危险区外连续 `resolved_seconds`（默认3s）。只有退远、离区驻留但未到撤离点、路线受阻、局部EVADE/REPOSITION都不能完成。返回危险区会清零驻留时间；未确认前保持未解除状态，也不能提前累计旧循环完成次数。死亡为独立 `killed` 结果，不伪造放弃/退出事件。
+
+重试限制：Inspector新增 `max_approach_attempts=3`，包含初次实际接近；达到上限后从REPOSITION转放弃/FLEE，不启动第4轮。视觉疑虑、同一轮内部重规划、单纯等待不增加轮次，B的东西入口失败学习保留。持续有效主动阻断/近距离威慑（原3s或3次）也可非杀伤驱离，无须命中；母体原地未施压、双方仍在观察并不自动当作放弃。
+
+删除：死亡受击反应结束（默认0.18s）或存活确认撤离后，立即隐藏并从主场景移除节点，`queue_free()`在删除队列刷新时实际释放。管理器缓存原因、位置、次数、命中信息及退出证明，输入/战斗/声音/F1不再读取已删对象。R从运行时打包的**原敌人定义**恢复新实例，保留网格、材质及原Inspector配置，重连一次感知/事件；没有自动复活，只有重开恢复。没有改写人类主场景或引入其他敌人生命周期规则。
+
+主要修改文件（5项）：`scripts/behavior/enemy.gd`、`scripts/core/game_loop.gd`、`tests/tegu_encounter_test.gd`、`tests/tegu_test.gd`、`tests/tegu_approach_test.gd`；另同步Combat/Director测试的删除后引用与结果名，更新AI_HANDOFF和DECISIONS，新增C测试的正常Godot UID。保留前轮全部未提交改动；未改场景/母体/共享导航/感知/美洲豹/外设/依赖，无commit/push。
+
+自动验收：C31、A55、B35、Combat25、Director193，共 **339检查/0失败**；import及原场景12帧均退出0。C覆盖四类事件、拒绝旧解除信号/未确认退出、次数上限、放弃但仍在区内、离区但未到退出点、重入清零、真实非杀伤施压→实际撤离、命中死亡、实际释放、同帧R恢复/拒绝旧事件、单个感知组件/声音订阅、原网格材质、删除后F1/键盘/战斗安全。A减少的两项为用户暂缓的旧守护边界验证，已以删除后自由控制检查替代，不声称完成C第5项。
+
+首轮C30/B35/Combat25/Director193通过；A旧测试还读取已脱离场景节点的global_position，导致1项断言失败及场景外读取错误（退出1）。同步有效引用/移除断言后A55通过；补充未确认退出拒绝用例后C最终31通过。没有改宽完成门控来消除测试失败。自动命令累计不足5分钟，Python源文件未改，不需语法检查；未扩展到全关卡、守护边界或硬件回归。
+
+准确命令（PowerShell，项目根目录），以下均退出 **0**，最终日志无ERROR/WARNING：
+
+```powershell
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --editor --import --log-file .godot/task_c_import_final.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --quit-after 12 --log-file .godot/task_c_main_final.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/tegu_encounter_test.gd --log-file .godot/task_c_encounter_final.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/tegu_test.gd --log-file .godot/task_c_tegu_final.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/tegu_approach_test.gd --log-file .godot/task_c_tegu_approach.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/combat_test.gd --log-file .godot/task_c_combat.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/director_test.gd --log-file .godot/task_c_director.log
+```
+
+人工验收（**UNVERIFIED**）：
+
+1. F5→Enter两次→F1，接近观察；局部避让/重定位事件不能推进阶段。静止守护仍应试探东西入口后警戒，不仅凭发现母体就完成。
+2. 无须命中，在可见近距离主动阻断或面向侧方空挥Space威慑（保留冷却，避免命中范围）。放弃时出现 `enemy_repelled`，阶段仍未解除；亲眼确认走到撤离点后才出现退出/删除事件，场景Remote树不再有该敌人，F1为REMOVED/exited。若退出路线受阻应停留，不允许假完成。
+3. R重演，在实际重试中观察 `attempt_count/max_approach_attempts` 不超过默认3；达到上限应放弃撤离而不开始第4轮。Inspector可临时调低上限隔离观察，不保存到场景。单纯等待不消耗次数。
+4. R重演，Space近距离命中一次：短受击反应后敌人及时消失，Remote树节点删除，F1为REMOVED/killed，没有虚假退出事件；继续W/S/A/D、Space、F1/F4不能报空引用。R应恢复原样敌人、干净计数和警报，连续重开不复制敌人或感知组件。
+5. 守护边界本轮不添加、不启用、不验收；视觉/实际行走/硬件仍UNVERIFIED。幼体扣血/失败仍未接入，其他未验收任务保持原状态。等待用户验收C其余内容。
+
+### 任务B补充：静止守护下的路线学习（2026-11-04；WAITING_TEST）
+
+用户复现：母体不动，泰加蜥EVADE后仍沿同一路线冲出。实际原关卡D起点、静止母体 `(0,.35,2.3)` 的定向复现得到22.4/28.4/34.3/40.2s连续四次 `G_shallow→EVADE`，每次从相同位置重新接近。根因在逻辑/寻路层：路径只避开3m，行为5m内就退让，且未记住失败入口；B/G最后一段共用西侧瓶颈，换标签也不能解决。
+
+修正：规划安全距离统一为 `max(approach_block_radius, effective_block_distance + approach_safety_margin)`，默认5.5m。记录已观察到的守护位置与受阻侧；B/G合并为西侧、C为东侧。完整可达的安全攻击路线仍优先；若幼体入口均被守护，则先选另一个未试过的现有通道安全观察点。真正抵达并检查后记住该侧；都被覆盖时REPOSITION警戒等待守护变化，不继续冲撞同一瓶颈。
+
+失败记忆独立于6s视觉记忆，默认90s，当前再次看见母体仍在该处会刷新；实际看见母体移动至少3m后释放旧记录，未再观察到时按时限遗忘。隐藏母体的实时位置从不送入规划器。受阻侧增加20m等效评分成本，但不会禁止唯一真实安全的完整路径。记录最多东西两侧；**不增加A的有效施压/放弃计数，不引入C的遭遇事件或总尝试上限**，等待本身也不解除威胁。
+
+地形限制：对巢后方绕行进行了真实S04可达性查询，西/东/G至巢后方的关键路径均未通过物理检查。因此保留现有地图与航点，采用可达入口试探及等待机会，不制造穿墙的后方路线。
+
+Inspector新增：`approach_safety_margin=.5`、`approach_failure_memory_seconds=90`、`approach_failure_reset_distance=3`、`approach_failure_penalty=20`。观察点安全余量复用 `approach_sample_distance`，等待复用 `reposition_seconds`。F1增加 `probe` 与 `learned=[west,east]`，全部受守护时reason为 `guard_covers_approaches`。R清空学习记录。
+
+本轮修改5文件：`scripts/behavior/enemy.gd`、`scripts/behavior/tegu_approach.gd`、`tests/tegu_approach_test.gd`、`docs/AI_HANDOFF.md`、本看板。保留此前全部未提交工作；无场景、共享导航、母体、感知、其他敌人、输入外设、依赖或关卡完成规则修改，无commit/push。
+
+自动验收：B35+A57，共 **92检查/0失败**；import与原场景12帧均退出0。新增原场景静止母体150s的真实西→东移动与扫碰撞检查、短视觉记忆结束仍记得失败、两侧受守护后连续4s停留警戒、无假放弃/攻击/完成、隐藏位移不释放记录、观察到位移恢复完整路线、记忆期限及R重置。原A/B警戒、死亡、预警和中断等回归仍过；未扩大到全关卡，Combat/Director本轮未重复。自动命令累计不足5分钟，Python未改。
+
+准确命令（PowerShell，项目根目录），以下均退出 **0**，最终日志无ERROR/WARNING：
+
+```powershell
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --editor --import --log-file .godot/task_b_route_memory_import.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --quit-after 12 --log-file .godot/task_b_route_memory_main.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/tegu_approach_test.gd --log-file .godot/task_b_route_memory_approach_final.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/tegu_test.gd --log-file .godot/task_b_route_memory_tegu.log
+```
+
+初次临时巢后路径诊断有Vector3类型错误（退出1），补齐后查询成功执行（退出0），但各巢后关键路径不可达；未将其当作可用绕路。原问题复现日志 `.godot/route_repeat_probe.log`，修后同场景诊断 `.godot/task_b_route_memory_probe.log`。诊断与日志仅存忽略目录。
+
+人工验收（**UNVERIFIED**）：
+
+1. F5→Enter两次→F1，母体留在A不动，等泰加蜥完成巡逻并接近。应先检查西侧，再实际绕去东侧，`learned`逐步记录两侧；不再约每6s从同一位置出击。绕行经过既有长通道需要时间，检查实际路径与朝向，不只看入口名称。
+2. 两侧都被守护后应REPOSITION警戒，reason为 `guard_covers_approaches`，仍保持威胁、不会自动推进阶段；只有真正受阻时才等待，不能把安全完整路线也永久封死。
+3. 移动母体并让敌人实际看见守护位置改变，检查重新判断和接近机会；藏着移动不应让它立即知道位置。R应清掉 `learned`，原W/S/A/D、Space、F1/F4保留。幼体扣血/失败仍未接入。敌人手感、实际穿行、视觉和硬件仍UNVERIFIED；等用户验收B，不推进C。
+
+### 泰加蜥任务B：主动幼体目标与路径选择（2026-11-04；WAITING_TEST）
+
+按用户「继续任务B」实施，完成后停下等待Godot验收；任务C未实现。保留全部A及此前未提交工作，不自动把历史人工测试标为PASS。
+
+完成内容：泰加蜥持续以幼体外围为目标，比较现有B西侧/C东侧/G浅滩入口。规划器复用S04 `request_path(..., allowed)`，根据真实可达性、已感知母体的位置快照、路径距离、遮挡暴露及近距离风险评分；3m母体阻断范围为硬过滤，当前入口保留少量切换成本避免抖动。入口名表示最后接近方向，实际路径由已有航点图生成，允许共用前段。无随机路线或新增航点、地图。母体失去视觉后的移动不影响规划，视觉记忆过期后不继续按旧位置阻断。
+
+发现母体后：高风险仍EVADE；中等风险且有安全可达路线时可改走入口，均不等于放弃/完成。危险位置、视觉记忆、幼体目标改变或实际移动受阻时按间隔重规划；全部不可达则警戒/REPOSITION等待，不瞬移或假退出。A的躲藏再暴露、持续施压/有效阻断后才放弃、一次命中死亡及原守护配置保留。
+
+未受有效阻挡到达幼体3.2m附近且攻击射线无实体遮挡时，进入 `ATTACK_PREPARE`。默认2s完整准备窗口，已有幼体Label3D显示橙红倒计时，并经FeedbackManager发警报；近距离危险、声音疑虑或命中可取消准备，恢复准备时重给完整窗口。计时结束仅一次 `enemy_attacked_offspring` 语义事件，转 `ATTACK_NEST` 保持直接威胁，不发解除信号。**幼体生命值、实际扣血/失败结算未实施**，属于后续守护/整合任务；未提前实施C的新遭遇事件协议与全局尝试上限。
+
+Inspector：原 `offspring_stop_radius=3.2`；新增 `approach_replan_seconds=1`、`approach_block_radius=3`、`approach_caution_distance=12`、`approach_sample_distance=1`、`approach_risk_weight=2`、`approach_exposure_weight=.4`、`approach_switch_cost=2`、`attack_prepare_seconds=2`。危险位置变化阈值复用A的 `evade_threat_move_distance`。F1原五字段保留，额外显示 `nest_route`、准备剩余/总时长及攻击语义次数。
+
+主要修改文件（5项）：`scripts/behavior/enemy.gd`、`scripts/behavior/tegu_approach.gd`、`scripts/core/game_loop.gd`、`tests/tegu_approach_test.gd`、`tests/tegu_test.gd`；新增脚本配套Godot UID，另更新AI_HANDOFF、本看板及DECISIONS最短模块/信号记录。原场景、共享导航、感知模块、母体、美洲豹、输入、外设和依赖未修改。`pursuit_return_enabled=false`仍保留；无commit/push。
+
+自动验收：B26、A57、Combat25、Director193，共 **301检查/0失败**。确认真实航点上的初选G入口受阻后改走C、完整替代路径避开母体、隐藏移动不更新记忆、过期记忆释放阻断、断路不瞬移、实际D到幼体的扫碰撞移动、橙红准备预警/语义警报、完整准备时间、声音/近距离/最后一帧有效命中中断、恢复后完整倒计时、单次攻击事件不推进遭遇、攻击线路实体遮挡、R重置，以及A的警戒/再躲藏/静止不完成等回归。未运行全关卡测试或硬件测试。
+
+首轮B22/Combat25/Director193通过，A57中1项旧断言仍要求「视觉确认一律EVADE」而失败（退出1）；依据B明确允许中等风险安全绕路，调整该断言为「EVADE或安全幼体路线、绝不自动放弃」，复测57项通过。新增中断时序和攻击遮挡检查后B最终26项通过。自动命令累计执行不足5分钟；Python未改。日志在忽略目录。
+
+准确命令（PowerShell，项目根目录），以下均退出 **0**，日志无ERROR/WARNING：
+
+```powershell
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --editor --import --log-file .godot/task_b_import_final.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --quit-after 12 --log-file .godot/task_b_main_final.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/tegu_approach_test.gd --log-file .godot/task_b_approach_final.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/tegu_test.gd --log-file .godot/task_b_tegu_final.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/combat_test.gd --log-file .godot/task_b_combat.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/director_test.gd --log-file .godot/task_b_director.log
+```
+
+人工验收（**UNVERIFIED**）：
+
+1. F5→Enter两次→F1。让其巡逻后接近，观察 `current_goal=approach_offspring` 与 `nest_route`；母体离开时敌人仍往幼体走，不随玩家远走。留在A等待150s不应自动完成遭遇。
+2. R重演，经B/C接近当前入口，在中距离露面阻断它的路线，观察改选其他可达入口，或先EVADE再REPOSITION换路；贴近进入HIGH时仍应害怕避让。检查不穿根木、不瞬移，不被全地图隐藏位置追踪。若所有入口确实被阻断，应保持警戒，不能假完成。
+3. 放开幼体通路，观察接近后出现橙红「准备扑咬」倒计时和警报。默认完整2s后F1攻击事件次数才变1，阶段仍未解除；目前只演示攻击语义，不验收扣血/失败。确认文字、音量、视野中的预警是否足够明显。
+4. R重演，在倒计时内靠近阻挡或Space命中（保留原攻击起手时间），应取消本次准备；只听到水声应停下检查，恢复准备后重新给完整2s。再验证躲藏被发现仍会再次躲藏、R状态归零及原W/S/A/D、F1/F4。实际路线、敌人手感、视觉和实体手柄/触觉仍UNVERIFIED。验收B后才讨论C。
+
+### 任务A补充：EVADE持续警戒与再次躲藏（2026-11-04；WAITING_TEST）
+
+用户补充：躲藏时仍须保持警戒，再暴露后还会躲藏。本轮只修此项；保留前轮未提交改动，不推进B/C。
+
+最短复现/根因：敌人停在EVADE躲藏点，母体再次进入其可确认视野；原逻辑只允许风险降低后REPOSITION，不会重新选避让点，且REPOSITION还错误要求pressure才响应确认。感知层在更新，缺的是逻辑层响应。
+
+修正：EVADE停靠后转向警戒，沿用现有FOV/遮挡射线/证据累积，不读取隐藏母体位置决定行为。躲藏点再次暴露、避让失败或可见危险位置显著改变时重新选局部避让路径；REPOSITION遇到重新确认的视觉危险也立即避让。Inspector增加 `evade_replan_seconds=1.0`、`evade_threat_move_distance=1.0`、`vigilance_degrees_per_second=90.0`，避免移动中每帧重算。再次躲藏不增加接近失败计数、不放弃目标、不解除威胁；不可达仍安全停止并保持警戒。R清除新计时/证据。
+
+本轮修改4文件：`scripts/behavior/enemy.gd`、`tests/tegu_test.gd`、`docs/AI_HANDOFF.md`、本看板。原场景/感知接口/关卡推进/母体/其他敌人/输入外设均无本轮改动，无依赖、commit或push。
+
+自动：新增复现先得到54项/3失败、退出1（`.godot/task_a_vigilance_repro.log`），实现修正后通过；补齐节流及重置断言后最终 **57项/0失败**。覆盖躲藏点再暴露、REPOSITION再发现、从后方经真实感知发现并重新避让、移动危险更新、重规划节流、R清除证据，以及原A静止等待不完成/死亡/撤离等回归。前轮Combat25/Director193未重复。自动命令累计不足5分钟，Python未改。
+
+准确命令（PowerShell，项目根目录），以下均退出 **0**，最终日志无ERROR/WARNING：
+
+```powershell
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --editor --import --log-file .godot/task_a_vigilance_import.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --quit-after 12 --log-file .godot/task_a_vigilance_main.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/tegu_test.gd --log-file .godot/task_a_vigilance_tegu.log
+```
+
+人工（**UNVERIFIED**）：F5→Enter两次→F1，从B/C接近E，待其EVADE停靠后，从掩体侧面露面；F1 visible/confirmed成立后应再次移动寻找遮挡，阶段不得完成。移开后再从侧后方接近，观察警戒转向和再次避让；持续可见时不应每帧抖动重选路径。R重开后原地等150s仍不得被动解除。避让观感/实际穿行/硬件仍待用户Godot验收；验收A后再讨论B。
+
+### 泰加蜥任务A：避让与彻底逃离分离（2026-11-04；WAITING_TEST）
+
+仅任务A，等待用户Godot验收；B/C未实施，旧E02/E03的PASS不代表本次玩法验收。
+
+根因/最短复现：F5→Enter两次→留在A等待。原 `enemy.gd::advance()` 的 `if perception.target_confirmed: debug_flee()` 把视觉确认直接升级为彻底撤离；FLEE离巢满3s发出 `weak_threat_resolved`，`game_loop.gd::_on_weak_resolved()` 随即推进Director。问题在敌人逻辑层。
+
+完成：先评估近期视觉证据与距离，进入EVADE。沿已有可达路径优先选8m内遮挡点，无可用掩体则有限距离后退。风险降低后REPOSITION，等待1.5s可沿原路线重新接近；避让不发解除事件，遭遇警报保留。近距离5m、可见的母体主动推进或已听见的近距离空挥威慑才计压力；持续3s或3次有效阻断才放弃并FLEE。静止可见/记忆/普通声音不消耗放弃预算。参数Inspector可调，F1新增五字段。`approach_route`目前表示局部避让/原路径状态；B的多路线评分、攻击准备及C的新事件协议/总重试上限均未添加。活敌FLEE沿用既有离巢驻留门控。
+
+一次有效命中→短暂HIT_REACT→DEAD：尸体保留、停止威胁、单次解除；Director记录 `killed`，不伪造enemy_fled。逃离中的敌人仍可被击杀，重复攻击ID拒收。
+
+主要修改文件（5项）：`scripts/behavior/enemy.gd`、`scripts/core/game_loop.gd`、`tests/tegu_test.gd`、`tests/combat_test.gd`、`tests/director_test.gd`；另更新本看板及AI_HANDOFF。无场景/母体/感知模块/其他敌人/外设/依赖改动，无Git提交。`pursuit_return_enabled=false`保持用户暂停设置，测试实例局部启用后恢复。
+
+自动结果：Tegu49、Combat25、Director193，共267检查零失败；覆盖静止150s不推进、原巡逻/扫碰撞、风险与重新尝试、真实E弯道遮挡及8m预算、声音快照、持续有效施压/重复有效阻断、既有存活撤离门控、命中死亡/尸体/单次事件、R重置和键盘/F1。未扩展到全关卡回归。
+
+准确命令（PowerShell，项目根目录），以下均退出 **0**，最终日志无ERROR/WARNING：
+
+```powershell
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --editor --import --log-file .godot/task_a_import_final.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --quit-after 12 --log-file .godot/task_a_main.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/tegu_test.gd --log-file .godot/task_a_tegu_final.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/combat_test.gd --log-file .godot/task_a_combat_final.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/director_test.gd --log-file .godot/task_a_director_final.log
+```
+
+首轮沙箱导入有类型及证书/编辑器设置错误，不计通过；补类型后通过自动授权的正常Godot环境复核。施压测试最初3项失败，延长等待未解决；诊断证实敌人在确认前已走出视野，第二次修复冻结该用例接近速度以隔离压力规则后通过。临时遮挡诊断补齐类型后通过，已纳入正式测试。自动命令累计运行不足5分钟，Python未改，日志/诊断仅存忽略目录。
+
+人工验收（**UNVERIFIED**；不要按U提前撤离作为玩法验收）：
+
+1. F5→Enter两次→F1，留在A直到警报，再等150s。应出现EVADE/REPOSITION/再次接近，放弃为false，阶段保持WARNING/APPROACH，无自动完成。接近路径仍相同属于B待办。
+2. R重开，从B/C接近D/E；确认敌人发现母体后先局部避让。F1观察risk及 `evade_cover`，无掩体时允许 `evade_distance_fallback`。失去视觉证据后应重新考虑接近，不能仅退远就解除警报；检查根木碰撞、朝向和退让观感。
+3. 跟至退让停靠点，保持F1 visible=true、HIGH风险及5m内，主动短距离推进或朝侧方空挥Space（避开2.8m命中范围，冷却后再按）。持续有效压力3s后应放弃/FLEE，撤离后走既有解除流程；也可在重新接近时反复施压，观察blocked计数。静止旁观本身不得增加压力；默认参数手感需用户判断。
+4. R重开，近距离面向敌人Space命中一次：短暂受击后DEAD，尸体停留、阶段只推进一次；R恢复同一敌人并清空新状态，W/S/A/D、F1/F4仍可用。视觉/全路线/真实手柄与触觉UNVERIFIED。验收A后才讨论B。
+
 ### C01 开阔区进一步拉近（2026-11-04；WAITING_TEST）
 
 本轮只改`camera_rig.gd`、本看板、`docs/AI_HANDOFF.md`三项，保留此前全部未提交相机/测试改动；无场景/角色/外设/依赖或Git提交操作。非窄区距离缩短约四分之一：默认5.5→4.2m、A5.2→4、C6→4.5、D5.2→4、E/F5.8→4.3、RETURN5.6→4.2。窄区B/G仍1.1m、可见前半身约半屏；20°碰撞臂、身体下沿.96、F4及跟随响应均保留。Lag Distance Ratio由.22→.28，补偿短臂对滞后位移的限制，保留原突变输入惯性检查，不放宽断言。

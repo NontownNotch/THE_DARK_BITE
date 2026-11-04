@@ -179,10 +179,11 @@ func _resolve_orders() -> void:
 	game.set_physics_process(false)
 	var director = game.director
 	var enemy = game.enemy
-	# Each replay uses the same actors and subscriptions, including early unseen
-	# retreat before any warning. FLEE's semantic event is the only phase input.
+	# Each replay restores a removed actor, including early unseen retreat.
+	# Confirmed exit is the only live-enemy completion input.
 	for entry in [director.Phase.GUARD, director.Phase.WARNING, director.Phase.APPROACH]:
 		game.reset_loop()
+		enemy = game.enemy
 		director.start_level()
 		director.finish_learning(true)
 		game.guard_seconds = 1000.0
@@ -198,7 +199,7 @@ func _resolve_orders() -> void:
 		for i in 65:
 			game._physics_process(1.0 / 60.0)
 		_check(director.phase == director.Phase.FIRST_RESOLVED, "GUARD/WARNING/APPROACH accept unseen nonlethal retreat")
-		_check(director.weak_resolution == {"enemy_id": enemy.enemy_id, "method": "retreat"}, "resolution records semantic source without a kill")
+		_check(director.weak_resolution == {"enemy_id": enemy.enemy_id, "method": "repelled"}, "resolution records semantic source without a kill")
 		_check(game.get_node("ObjectiveUI")._label.text == director.objective_text, "FIRST_RESOLVED prompt is observable")
 		var before := searches
 		var count := phases
@@ -212,6 +213,7 @@ func _resolve_orders() -> void:
 	# Re-entering danger resets the dwell; remaining outside while approaching
 	# is not resolution. Pin movement to isolate semantic timing from navigation.
 	game.reset_loop()
+	enemy = game.enemy
 	director.start_level()
 	director.finish_learning(true)
 	game.guard_seconds = 1000.0
@@ -227,6 +229,7 @@ func _resolve_orders() -> void:
 	game._physics_process(1.0 / 60.0)
 	_check(enemy._outside == 0.0 and not enemy.resolved, "danger re-entry clears accumulated safe time")
 	enemy.global_position = enemy.spawn
+	enemy.flee_speed = 4.0
 	for i in 120:
 		game._physics_process(1.0 / 60.0)
 	_check(not enemy.resolved, "safe intervals cannot be added across re-entry")
@@ -235,10 +238,11 @@ func _resolve_orders() -> void:
 	_check(director.phase == director.Phase.FIRST_RESOLVED, "fresh continuous dwell resolves after re-entry")
 	var before := searches
 	game.reset_loop()
+	enemy = game.enemy
 	director.advance(20.0)
 	_check(director.phase == director.Phase.INTRO and searches == before and director.weak_resolution.is_empty(), "reset cancels transition and clears outcome")
 	_check(not director.report_weak_threat_resolved(enemy.enemy_id, "stale"), "INTRO rejects stale outcome")
-	# Actual E03 impact followed by actual E02 movement, no injected resolved flag.
+	# Task A: one actual impact kills the weak enemy; no escape is required for a corpse.
 	director.start_level()
 	director.finish_learning(true)
 	director.report_offspring_danger()
@@ -248,15 +252,16 @@ func _resolve_orders() -> void:
 	game.mother.global_position = Vector3(0, 0.35, 2.3)
 	game.mother.rotation = Vector3.ZERO
 	game._try_attack()
-	for i in 24:
+	for i in 10:
 		game._physics_process(1.0 / 60.0)
-	_check(not enemy.last_hit.is_empty() and not enemy.resolved and director.phase == director.Phase.APPROACH, "attack impact alone cannot resolve inside danger")
-	for i in 9000:
+	_check(not enemy.last_hit.is_empty() and not enemy.resolved and director.phase == director.Phase.APPROACH, "windup and lethal reaction precede death resolution")
+	for i in 30:
 		game._physics_process(1.0 / 60.0)
 		if enemy.resolved:
 			break
-	_check(enemy.resolved and director.phase == director.Phase.FIRST_RESOLVED and director.weak_resolution.get("method") == "attack_flee", "attack then real retreat reaches FIRST_RESOLVED")
+	_check(enemy.resolved and enemy.behavior == enemy.Behavior.DEAD and director.phase == director.Phase.FIRST_RESOLVED and director.weak_resolution.get("method") == "killed", "lethal reaction reaches FIRST_RESOLVED through semantic event")
 	game.reset_loop()
+	enemy = game.enemy
 	game.set_physics_process(true)
 
 

@@ -31,7 +31,7 @@ func run() -> void:
 	game.combat._resolve(game.mother, [game.enemy, game.enemy])
 	check(game.combat.last_result.hits == 1 and game.enemy.last_hit == hit and impacts == 1, "same ID never settles same target or emits impact twice")
 	ticks(20)
-	check(game.enemy.behavior == game.enemy.Behavior.FLEE, "hit reaction ends in flee without kill")
+	check(game.enemy == null and game.weak_outcome.reason == "killed", "one accepted hit kills and removes weak enemy after reaction")
 	var id: int = game.combat.attack_id
 	game._try_attack("strong")
 	check(game.combat.attack_id == id and game.combat.stage == game.combat.Stage.RECOVERY, "attack cooldown rejects another press")
@@ -74,7 +74,7 @@ func run() -> void:
 	await step(1)
 	var held_id: int = game.combat.attack_id
 	await step(120)
-	check(game.combat.attack_id == held_id and game.enemy.last_hit.attack_id == held_id, "held Space stays one attack across cooldown")
+	check(game.combat.attack_id == held_id and game.weak_outcome.last_hit.attack_id == held_id, "held Space stays one attack across cooldown")
 	Input.action_release("intent_attack")
 	await step(2)
 	Input.action_press("intent_attack")

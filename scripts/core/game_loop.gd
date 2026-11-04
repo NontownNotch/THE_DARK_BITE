@@ -33,6 +33,9 @@ var noise = preload("res://scripts/level01/noise_emitter.gd").new()
 var combat = preload("res://scripts/level01/combat_resolver.gd").new()
 var jaguar = preload("res://scripts/behavior/jaguar.gd").new()
 var weak_threat_cleared := false
+var weak_outcome: Dictionary = {}
+var weak_events: Array[String] = []
+var _enemy_template := PackedScene.new()
 
 
 func _ready() -> void:
@@ -48,7 +51,6 @@ func _ready() -> void:
 	director.semantic_event.connect(feedback.emit_event)
 	noise.name = "NoiseEmitter"
 	add_child(noise)
-	noise.noise_emitted.connect(enemy.receive_noise)
 	jaguar.name = "Jaguar"
 	add_child(jaguar)
 	noise.noise_emitted.connect(jaguar.receive_noise)
@@ -60,8 +62,8 @@ func _ready() -> void:
 	combat.name = "CombatResolver"
 	add_child(combat)
 	combat.attack_resolved.connect(_on_attack_resolved)
-	enemy.enemy_started_threatening_nest.connect(_on_nest_threat)
-	enemy.weak_threat_resolved.connect(_on_weak_resolved)
+	assert(_enemy_template.pack(enemy) == OK)
+	_wire_enemy()
 	if OS.is_debug_build():
 		var button := Button.new()
 		button.name = "EarlyTeguFlee"
@@ -81,11 +83,18 @@ func reset_loop() -> void:
 	_feedback_state = State.GUARD
 	_fading = false
 	mother.reset_actor()
+	if not _has_enemy():
+		enemy = _enemy_template.instantiate()
+		enemy.name = "EnemyPlaceholder"
+		add_child(enemy)
+		_wire_enemy()
 	enemy.reset_actor()
 	jaguar.reset_actor()
 	noise.reset()
 	combat.reset()
 	weak_threat_cleared = false
+	weak_outcome.clear()
+	weak_events.clear()
 	state = State.GUARD
 	completed_cycles = 0
 	_guard_elapsed = 0.0
@@ -107,14 +116,15 @@ func _physics_process(delta: float) -> void:
 		director.observe_motion(mother.position.distance_to(before), mother.distance_to_offspring(offspring), intent)
 		return
 	_pulse_time += delta
-	if state == State.GUARD and enemy.behavior == enemy.Behavior.WANDER:
+	if _has_enemy() and state == State.GUARD and enemy.behavior == enemy.Behavior.WANDER:
 		_guard_elapsed += delta
 		if _guard_elapsed >= guard_seconds:
 			enemy.start_approach()
-	enemy.advance(offspring, delta)
-	if enemy.behavior in [enemy.Behavior.HIT_REACT, enemy.Behavior.FLEE, enemy.Behavior.EXITED] and state in [State.ALERT, State.APPROACH]:
+	if _has_enemy():
+		enemy.advance(offspring, delta)
+	if _has_enemy() and enemy.behavior in [enemy.Behavior.HIT_REACT, enemy.Behavior.DEAD, enemy.Behavior.FLEE, enemy.Behavior.EXITED] and state in [State.ALERT, State.APPROACH]:
 		state = State.DISENGAGE
-		attack_message = "Threat fleeing; no attack needed"
+		attack_message = "Weak enemy killed" if not enemy.last_hit.is_empty() else "Threat abandoning target"
 	if state == State.ALERT and not is_zero_approx(float(intent.forward)):
 		state = State.APPROACH
 	var previous_position: Vector3 = mother.position
@@ -124,7 +134,7 @@ func _physics_process(delta: float) -> void:
 		false, delta, context.noise_multiplier, mother.get_instance_id())
 	jaguar.advance(delta)
 	var can_attack: bool = state != State.RETURN and director.phase in [director.Phase.GUARD, director.Phase.WARNING, director.Phase.APPROACH, director.Phase.FIRST_RESOLVED, director.Phase.SEARCH_ENCOUNTER]
-	combat.advance(delta, mother, [enemy, jaguar], can_attack)
+	combat.advance(delta, mother, [enemy, jaguar] if _has_enemy() else [jaguar], can_attack)
 	if intent.attack_pressed and can_attack:
 		_try_attack(intent.get("attack_strength", "weak"))
 	if state == State.RETURN:
@@ -132,7 +142,14 @@ func _physics_process(delta: float) -> void:
 			_finish_cycle()
 	elif state == State.DISENGAGE:
 		_update_pursuit(intent, previous_position, delta)
-	warning.visible = state == State.ALERT or state == State.APPROACH
+	var imminent: bool = _has_enemy() and enemy.behavior in [enemy.Behavior.ATTACK_PREPARE, enemy.Behavior.ATTACK_NEST]
+	warning.visible = (not weak_threat_cleared and (state == State.ALERT or state == State.APPROACH)) or imminent or (_has_enemy() and enemy.threat_to_offspring)
+	warning.text = "OFFSPRING ALERT!"
+	if _has_enemy() and enemy.behavior == enemy.Behavior.ATTACK_PREPARE:
+		warning.text = "幼体危险！泰加蜥准备扑咬 %.1fs\n立即接近阻断 / Space 干预" % enemy.attack_prepare_remaining
+	elif _has_enemy() and enemy.behavior == enemy.Behavior.ATTACK_NEST:
+		warning.text = "幼体正在遭受威胁！\n立即返回干预"
+	warning.modulate = Color(1.0, 0.2, 0.05) if imminent else Color.WHITE
 	if warning.visible:
 		director.report_offspring_danger()
 	director.observe_zone($GameplayZones.get_exposure_at(mother.global_position).zone_id)
@@ -144,10 +161,11 @@ func _physics_process(delta: float) -> void:
 func _update_feedback(delta: float, previous_position: Vector3) -> void:
 	_ripple_elapsed += delta
 	_fade_elapsed += delta
-	if state == State.DISENGAGE and enemy.threat_level > 0.0:
+	var weak_threat: float = enemy.threat_level if _has_enemy() else 0.0
+	if state == State.DISENGAGE and weak_threat > 0.0:
 		_fading = true
 		if _fade_elapsed >= feedback.fade_interval:
-			feedback.emit_event("threat_fade", enemy.threat_level)
+			feedback.emit_event("threat_fade", weak_threat)
 			_fade_elapsed = 0.0
 	elif _fading:
 		feedback.emit_event("threat_fade", 0.0)
@@ -163,14 +181,15 @@ func _update_feedback(delta: float, previous_position: Vector3) -> void:
 
 func _update_pursuit(intent: Dictionary, previous_position: Vector3, delta: float) -> void:
 	var motion: Vector3 = mother.position - previous_position
-	var to_enemy: Vector3 = enemy.position - mother.position
+	var to_enemy: Vector3 = (enemy.position if _has_enemy() else weak_outcome.get("position", mother.position)) - mother.position
 	var from_nest: Vector3 = mother.position - offspring
 	to_enemy.y = 0.0
 	from_nest.y = 0.0
-	# Keep the original fading/return timing; the 3s semantic event gates F03,
-	# while actual danger occupancy prevents return during an unresolved close threat.
-	var safe: bool = not enemy.threat_to_offspring and enemy.threat_level <= safe_threat and jaguar.behavior != jaguar.Behavior.CHASE
-	var pursuing: bool = (pursuit_return_enabled and safe and enemy.behavior in [enemy.Behavior.FLEE, enemy.Behavior.EXITED]
+	# Existing boundary configuration stays off. Completion requires an actual
+	# resolved outcome; a fading/missing actor alone is insufficient.
+	var safe: bool = weak_threat_cleared and jaguar.behavior != jaguar.Behavior.CHASE
+	var retreating: bool = enemy.behavior in [enemy.Behavior.FLEE, enemy.Behavior.EXITED] if _has_enemy() else weak_outcome.get("reason") == "exited"
+	var pursuing: bool = (pursuit_return_enabled and safe and retreating
 		and mother.distance_to_offspring(offspring) > return_distance
 		and intent.forward > 0.0 and motion.length_squared() > 0.000001
 		and motion.normalized().dot(to_enemy.normalized()) >= pursuit_alignment
@@ -226,29 +245,66 @@ func _on_nest_threat() -> void:
 		director.report_offspring_danger()
 
 
-func _on_weak_resolved() -> void:
+func _on_weak_resolved(actor: Node3D, method: String) -> void:
+	if actor != enemy or weak_threat_cleared or not actor.resolved:
+		return
+	if method != "killed" and not (actor.has_abandoned_target and actor.exit_confirmed):
+		return
 	weak_threat_cleared = true
-	# E02 owns the continuous outside/non-approaching dwell, not combat results.
-	director.report_weak_threat_resolved(enemy.enemy_id, "attack_flee" if not enemy.last_hit.is_empty() else "retreat")
+	director.report_weak_threat_resolved(actor.enemy_id, method)
 	if state in [State.ALERT, State.APPROACH]:
 		state = State.DISENGAGE
 
 
 func _debug_flee() -> void:
-	if director.phase not in [director.Phase.INTRO, director.Phase.LEARN]:
+	if _has_enemy() and director.phase not in [director.Phase.INTRO, director.Phase.LEARN]:
 		enemy.debug_flee()
 
 
 func debug_text() -> String:
 	var status := ("AUTONOMOUS_RETURN: %s at %s" % [mother.return_path_reason, mother.position]) if state == State.RETURN else attack_message
-	return director.debug_text() + "\n" + enemy.debug_text() + "\n" + jaguar.debug_text() + "\ncombat: %s #%d (%.2fs)\n" % [combat.Stage.keys()[combat.stage], combat.attack_id, combat.remaining] + ("state: %s | cycles: %d\nmotion: %s | heading: %.0f deg | pursuit: %.1f/%.1fs\n"
-		+ "enemy: %s | threat: %.2f\nattack distance: %.1f / %.1f | nest distance: %.1f\n%s") % [
+	var weak_debug: String = enemy.debug_text() if _has_enemy() else "tegu: REMOVED | outcome: %s | cause: %s | attempts: %d" % [weak_outcome.get("reason", "none"), weak_outcome.get("abandon_reason", ""), weak_outcome.get("attempt_count", 0)]
+	weak_debug += "\nweak events: " + " > ".join(weak_events.slice(0, 3))
+	return director.debug_text() + "\n" + weak_debug + "\n" + jaguar.debug_text() + "\ncombat: %s #%d (%.2fs)\n" % [combat.Stage.keys()[combat.stage], combat.attack_id, combat.remaining] + ("state: %s | cycles: %d\nmotion: %s | heading: %.0f deg | pursuit: %.1f/%.1fs\n"
+		+ "enemy present: %s\nattack distance: %s / %.1f | nest distance: %.1f\n%s") % [
 		State.keys()[state], completed_cycles, mother.Motion.keys()[mother.motion_state],
 		rad_to_deg(mother.rotation.y), _pursuit_elapsed, pursuit_seconds,
-		enemy.Behavior.keys()[enemy.behavior], enemy.threat_level,
-		mother.position.distance_to(enemy.position), combat.attack_radius,
+		_has_enemy(), "%.1f" % mother.position.distance_to(enemy.position) if _has_enemy() else "--", combat.attack_radius,
 		mother.distance_to_offspring(offspring), status + "\n" + feedback.debug_text(),
 	]
+
+
+func _has_enemy() -> bool:
+	return is_instance_valid(enemy) and not enemy.is_queued_for_deletion()
+
+
+func _wire_enemy() -> void:
+	noise.noise_emitted.connect(enemy.receive_noise)
+	enemy.enemy_started_threatening_nest.connect(_on_nest_threat)
+	enemy.enemy_attack_preparing.connect(func(): feedback.emit_event("offspring_warning"))
+	for event in ["enemy_evaded", "enemy_repositioned", "enemy_repelled", "enemy_exited_threat_zone"]:
+		enemy.connect(event, _record_weak_event.bind(event, enemy))
+	enemy.enemy_exited_threat_zone.connect(_on_weak_resolved.bind(enemy, "repelled"))
+	enemy.enemy_removed.connect(_on_enemy_removed.bind(enemy))
+
+
+func _on_enemy_removed(reason: String, actor: Node3D) -> void:
+	if actor != enemy:
+		return
+	if reason == "killed":
+		_on_weak_resolved(actor, "killed")
+	_record_weak_event("enemy_removed:" + reason, actor)
+	weak_outcome = {"enemy_id": actor.enemy_id, "reason": reason, "position": actor.global_position,
+		"abandoned": actor.has_abandoned_target, "exit_confirmed": actor.exit_confirmed,
+		"attempt_count": actor.attempt_count, "abandon_reason": actor.abandon_reason, "last_hit": actor.last_hit.duplicate()}
+	remove_child(actor)
+	enemy = null
+
+
+func _record_weak_event(event: String, actor: Node3D) -> void:
+	if actor == enemy:
+		weak_events.push_front(event)
+		weak_events.resize(mini(weak_events.size(), 8))
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -261,7 +317,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		KEY_K:
 			director.finish_learning(true)
 		KEY_L:
-			if director.report_offspring_danger():
+			if _has_enemy() and director.report_offspring_danger():
 				enemy.start_approach(true)
 				state = State.ALERT
 		KEY_U:
