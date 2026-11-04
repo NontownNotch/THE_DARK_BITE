@@ -1,5 +1,13 @@
 # 当前 Godot 项目路径映射（T00 基线 + S00A 增量）
 
+## E01 增量（2026-11-04，WAITING_TEST）
+
+- 独立入口`scenes/tests/perception_test.tscn`→`scripts/level01/perception_test.gd`；原project/main入口不变，F6测试。TerrainFixture直接实例现有terrain；GameplayZones仍查询S03倍率；母体/输入脚本原样复用，不是第二套关卡或敌人AI。
+- `Observer/PerceptionComponent`→`scripts/level01/perception_component.gd`：`observe(observer,target,delta,cover_context)`以mask=4做双采样ray，过滤observer/target子碰撞；输出可见/确认/滞回警觉、last_seen/heard/known及有效期。`hear_noise(event,listener_position,own_id)`只消费事件快照，`reset()`清证据，不控制运动或phase。
+- `NoiseEmitter`→`scripts/level01/noise_emitter.gd`：`sample(world_position,measured_speed,attack,delta,noise_multiplier,emitter_id)`，局部`noise_emitted(Dictionary)`；无autoload/class_name/EventBus。合同`{world_position:Vector3,radius:float,intensity:float,kind:String,emitter_id:int,timestamp:float}`，timestamp为发射器模拟秒数、reset保持单调。基础半径3/8/15/12m与间隔0.4/0.8s均export。
+- `has_last_known=false`表示记忆过期，坐标保留历史值；新声音可更新last_known但不更新last_seen/独自确认。旧敌人尚未接入，留E02。独立F1/F3与1–3/Z/X/C/N不改变主场景快捷键或外设接口。
+- `tests/perception_test.gd`47项、原cover1750项、core_loop通过；命令/退出码与6步人工验收见14_TASK_TRACKER的E01节，三个手测项均WAITING_FOR_USER_TEST。
+
 ## F01 增量（2026-11-04，WAITING_TEST）
 
 - `Main/LevelDirector`：`scripts/level01/level_director.gd`，由原`game_loop.gd`运行时实例化；唯一`Phase`及目标所有者，无autoload、不改主场景。旧`game_loop.State`仍只代表原演示中的母体/弱敌交互循环，不是关卡phase副本。

@@ -15,7 +15,7 @@
 | F01 | 流程 | LevelDirector 基础状态、目标 UI 与事件 | S01 | F01、F02 | PASS |
 | F02 | 流程 | 巢穴教学/幼体警报/路线目标 | F01,S03 | F01–F03 | PASS |
 | F03 | 流程 | 驱离/绕行都可推进、阶段抗卡死 | F02,E02 | F04–F05 | TODO |
-| E01 | 敌人 | 共用视觉/水声/记忆感知 | S03 | P01–P06 | TODO |
+| E01 | 敌人 | 共用视觉/水声/记忆感知 | S03 | P01–P06 | PASS |
 | E02 | 敌人 | 泰加蜥巡游→接近幼体→逃离 | E01,F02 | E01–E02 | TODO |
 | E03 | 敌人 | 短距离攻击/威慑与受击判定 | E02 | E03–E04 | TODO |
 | E04 | 敌人 | 美洲豹调查→搜索→追击→脱离 | E01,S04,F03 | E05–E07 | TODO |
@@ -29,6 +29,49 @@
 | Q02 | 验收 | 无讲解试玩、Bug 归档与冻结 | I02,Q01 | 无 P0 阻断/能从头玩到结算 | TODO |
 
 ## 分块里程碑
+
+### E01 视线、水声与证据记忆（2026-11-04；WAITING_TEST）
+
+用户已验收F02，S03前置PASS；起点工作区干净。本轮仅共用组件与独立测试，不接敌人AI，不实施E02/F03。所有既有场景、地形/相机/灯光/材质/Transform、project.godot、母体/敌人、输入/反馈/外设源码无diff；无commit/push/依赖改动。
+
+主要修改文件（列5项）：
+
+1. `scripts/level01/perception_component.gd`：FOV/距离/双身体采样真实ray、自身排除、滞回/衰减、视觉与听觉快照。
+2. `scripts/level01/noise_emitter.gd`：实测速度/攻击的Dictionary NoiseEvent，慢/正常/快3/8/15m、攻击12m，间隔0.4/0.8s。
+3. `scenes/tests/perception_test.tscn`：直接实例现有terrain/GameplayZones，复用原母体及InputGateway，新增静止观察者。
+4. `scripts/level01/perception_test.gd`：独立测试组装、F1面板、复用S03的F3并画FOV/ray/噪声事件半径/记忆十字；1–3预设、Z/X/C速度、N禁声。
+5. `tests/perception_test.gd`：47项定向检查。另同步两份handoff、映射及本看板；4份新脚本配套.uid，无缓存加入版本控制。
+
+接口/范围：`observe(observer,target,delta,cover_context)`使用S03第3层mask=4、排除Area及observer/target子碰撞；中心/头部至少一个无遮挡才可见。12m/110°为弱敌初值，参数均export。开阔约0.67s积累确认，近距更快，cover有非零下限。警觉/调查/确认进入退出阈值20/12、50/38、80/60；失视0.4s撤销确认，无证据0.8s后每秒衰减18，6s后has_last_known=false，历史坐标保留但不再代表有效线索。
+
+`hear_noise(event,listener_position,own_id)`只消费事件世界位置快照，拒绝自身/重复事件；声音可调查但不能单独确认。新听觉证据可更新last_known，不更新last_seen。`NoiseEvent={world_position:Vector3,radius:float,intensity:float,kind:String,emitter_id:int,timestamp:float}`；timestamp为发射器模拟秒数，reset不倒退。`noise_emitted`为显式连接的局部信号，无全局总线/单例；环境倍率影响声音半径。静止/撞墙无游动噪声；独立场景攻击仅产生噪声，不改变原攻击/反馈。CALM/SUSPICIOUS/INVESTIGATE/DETECTED只是感知等级，没有巡逻/追击/搜索AI，旧敌人暂不消费新组件。
+
+准确命令（工程根目录PowerShell；最终每条退出码均 **0**、最终日志无ERROR）：
+
+```powershell
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --editor --import --log-file C:/KAIXIN/the-dark-bite/.godot/e01/import_verified.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . res://scenes/tests/perception_test.tscn --quit-after 12 --log-file C:/KAIXIN/the-dark-bite/.godot/e01/fixture_verified.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --quit-after 12 --log-file C:/KAIXIN/the-dark-bite/.godot/e01/main.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/perception_test.gd --log-file C:/KAIXIN/the-dark-bite/.godot/e01/perception_verified.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/cover_test.gd --log-file C:/KAIXIN/the-dark-bite/.godot/e01/cover.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/core_loop_test.gd --log-file C:/KAIXIN/the-dark-bite/.godot/e01/core.log
+git -c safe.directory=C:/KAIXIN/the-dark-bite diff --check
+```
+
+PERCEPTION_TEST **47 checks / 0 failures**，COVER_TEST **1750 checks / 0 failures**，CORE_LOOP_TEST **PASS / 0 failures**；两场景各12帧正常。初次沙箱证书/编辑器设置权限错误经正常用户环境复核解除；首次独立场景3个局部变量类型推断错误已显式类型修复。Godot报错可能仍返回0，因此同时核查日志。Python未改，无语法检查项。
+
+适用最小回归：R0解析/两场景启动、原输入移动/停止/F1与场景保护；R3真实根系/沉木遮挡、声音只调查、失视快照/记忆过期、噪声节流及原攻击冷却/自主返回已自动检查。没有运行整图路线或后续AI搜索回归，不以自动检查代替手操。
+
+F5人工验收（6步；三个E01验收项全部 **PASS**）：
+
+1. 停旧运行实例释放5055，原工程F5→Enter两次，确认原W/S/A/D、Space、F1、R及守护循环保留，错误面板无新增错误；停止运行。
+2. 打开`scenes/tests/perception_test.tscn`，F6运行当前场景；原F5仍main。如必须用F5测独立场景，在Project Settings→Application→Run临时把Main Scene选为此文件，结束后恢复`res://scenes/main.tscn`，不保存地形/相机改动。也可用上方CLI直接指定场景；一次只开一个游戏实例。
+3. 按1：橙红观察者和青蓝母体相距8m，D原倒木挡住两条ray，F1显示occluded/visible_now=false，F3看实体遮挡。按N禁声，以W/S/A/D沿木端绕出，确认无遮挡后才积累发现；按2比较同为8m的C开阔预设，应逐渐确认。验收①遮挡/逐渐发现：**PASS**。
+4. 3→Z，W约1秒松开：背向观察者慢游不调查；再3→C，W约1秒松开：应INVESTIGATE且visible_now=false/confirmed=false。F3比较半径（基础3/8/15m会乘C暴露倍率）；Space检查攻击事件不每帧暴增。验收②高速更易调查：**PASS**。
+5. 按2等确认，N禁声后W向北越过观察者视野，继续移动；outside_fov后last_seen/last_known和黄色十字不能追随母体，约6秒valid=false，警觉回落。N用于隔离声音，正常新声音更新last_heard/known是合法证据。验收③最后位置不跟踪：**PASS**。
+6. R/1–3应清证据；F1隐藏、F3关闭后仍能游动；停止重开无重复事件。步骤2若改过Main Scene，恢复main再F5复核。视觉、木端手操、字体排版、真实声音/摄像头/手柄均 **UNVERIFIED**；不声明自适应扳机/HD Haptics完成。
+
+通过后由用户自行提交Git并指定下一满足依赖任务，不自动推进E02。
 
 ### F02 教学、单次幼体警报与双路线目标（2026-11-04；PASS）
 

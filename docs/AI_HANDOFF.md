@@ -1,12 +1,12 @@
-# AI_HANDOFF
-- 2026-11-04用户已验收F01，前置S03为PASS；本轮仅F02，WAITING_TEST，未实施E01/E02/F03。
-- LevelDirector唯一持有phase/目标；已开放INTRO→LEARN→GUARD→WARNING→APPROACH，APPROACH不结算。
-- 教学逐项记录W/S/A/D/攻击意向，加实际试游1.5且离幼体≥3.2后完成；Enter随时跳过，教学攻击仅占位反馈。
-- 逻辑NestOuterZone复用warning_radius=7与旧弱敌占位体；进入外圈或debug L在GUARD触发一次警报。
-- semantic_event→FeedbackManager.emit_event复用原声音/画面/基础震动接口；移除循环警报重发，不改外设源文件。
-- B或C同等进入APPROACH，D/E更新observe_threat；允许直接到D/E，换路/撤退不倒退目标，不要求攻击。
-- JSON快照兼容旧字段，新增learn_actions/near_threat；恢复不重播警报，不是I01世界检查点。
-- R重置INTRO及教学/路线进度；J/K/L和F1保留；全部场景、地形/相机、母体/敌人及输入/外设源文件无diff。
-- import/12帧/director125项0失败/core_loop PASS均退出0；首次沙箱环境错误已正常环境复核解除，Python未改。
-- 关键文件level_director.gd/game_loop.gd/objective_ui.gd/director_test.gd；准确命令与5步F5见14_TASK_TRACKER的F02节。
-- 三项人工验收均WAITING_FOR_USER_TEST，硬件/实际声音UNVERIFIED；人验F02后由用户提交并选看板下一满足依赖任务。
+﻿# AI_HANDOFF
+- 2026-11-04用户已验收F02，S03前置PASS；本轮仅E01，WAITING_TEST，不实施E02/F03。
+- PerceptionComponent：mask=4、距离/FOV/双采样ray、自身排除、滞回/衰减、视觉/听觉位置快照。
+- NoiseEmitter按实测速度/攻击发局部Dictionary；3/8/15/12m、0.4/0.8s节流，复用S03倍率。
+- 声音只能调查，不能单独确认；失视不读实时位置，6s无证据后has_last_known=false，新声音可更新听觉快照。
+- 独立scenes/tests/perception_test.tscn复用原地形/母体/InputGateway；F1/F3、1–3预设、Z/X/C速度、N禁声。
+- 原project/main与全部既有场景、母体/敌人/输入/反馈/MediaPipe/DualSense源码无diff，无commit/push/依赖变更。
+- import/两场景12帧/perception47项/cover1750项/core_loop PASS最终均退出0且无ERROR；Python未改。
+- 初次类型推断已修复，沙箱证书/设置权限错误正常环境复核解除；视觉/手操/硬件UNVERIFIED。
+- 三项人工验收WAITING_FOR_USER_TEST；准确命令与6步F5/F6见docs/level01/14_TASK_TRACKER.md的E01节。
+- 关键文件perception_component.gd/noise_emitter.gd/perception_test.gd及独立场景，旧敌人暂不消费新感知。
+- 下一步仅人验E01；通过后由用户提交Git并指定下一已满足依赖任务，不自动推进。
