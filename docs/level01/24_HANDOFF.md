@@ -1,11 +1,15 @@
 # LEVEL01 HANDOFF — 每个任务完成后更新，最多15行
-- 2026-11-04用户确认：将S02标记通过，暂时不再修复；S02=PASS，已知斜墙卡角DEFERRED。
-- 此为用户接受当前任务状态，保留历史失败证据与现有测试断言，不声称自动全通过或卡角已彻底修复。
-- 历史terrain 2513项/2失败/退出1：±0.6斜墙末端与侧岸交接仍停滞147帧且未重叠；不继续修补。
-- 历史core_loop PASS/0、import/主场景12帧退出0；原路线/选向/防掉头/安全碰撞结果保留，详见看板。
-- 当前安全滑动/角部限距让位等实现保持；本轮未改mother.gd、terrain_test.gd或任何场景/设备接口。
-- 仅更新AI_HANDOFF.md、本文件与14_TASK_TRACKER.md；文档变更不重跑Godot/Python，diff --check退出0。
-- 历史命令、失败结果、两步复现与两步回归保留在看板S02节；.godot/s02_corner忽略备份/日志非运行依赖。
-- 实体设备及未亲自执行的F5操作仍UNVERIFIED；状态PASS不代表新增硬件或自动测试证据。
-- 无Git提交/推送/回退/文件恢复，保留所有之前未提交工作。
-- 下一步等待用户授权下一编号任务，不自动进入S03/S04，不重新开始已暂缓的斜墙修复。
+- 2026-11-04按用户补充继续S03实景植被，S03=WAITING_TEST；人工差异/可读性/行走/重开均WAITING_FOR_USER_TEST。
+- 新scenes/level01/cover_dressing.tscn挂到TerrainRoot/Dressing/S03Cover，B_ShadedChannel/G_LeafRefuge/D_LogPockets独立可编辑。
+- B两岸枝冠形成断续顶盖与密蕨；G加低垂叶冠/浮叶；D沉木附近局部口袋保留开放交汇；C无新增植物、露天稀疏。
+- 共9处枝冠、45根架空硬枝、82簇岸蕨、60片浮叶；高枝最低约3.38且layer5，水上叶Alpha0.24，未新设水位阻挡。
+- 原生Mesh/Shape资源序列化，无运行时生成器/新依赖；Tree_XX_Overhang带supported_by，挪原树后人工同步扩冠。
+- 本轮只改5文件：cover_dressing.tscn、terrain.tscn、docs/AI_HANDOFF.md、本文件和14_TASK_TRACKER.md；此前未提交改动保留。
+- terrain去新增资源引用/实例与本轮前副本逐字相同；main哈希B027779CDE26656CD2C72BE107E45B5A9BBFA53D4EA9D0AAD05B17CC55339651未变。
+- import/主场景12帧/cover1750项0失败/core_loop PASS均退出0；terrain2513项仍原2失败/退出1，S02斜墙DEFERRED。
+- 实际渲染对照B/C/G/D与全图已检查；首版枝冠过厚后调薄，最终主观观感/实机可读性仍待验。
+- 准确命令/编辑入口/4步F5手测见14_TASK_TRACKER的S03实景节；diff --check退出0，Python未改。
+- 图/日志/本轮前副本在忽略目录.godot/s03_dressing/，作者/渲染脚本非运行依赖；无需在F5执行作者脚本。
+- get_exposure_at、环境系数、F1/F3与原外设/键盘/反馈接口保持；无NoiseEmitter/EnemyAI/S04，未改灯光阴影设置。
+- 摄像头/手柄/高级触觉UNVERIFIED；无commit/push/回退/依赖操作，不覆盖手调节点，不重启S02暂缓修复。
+- 下一步等待用户验收S03，自行Git提交后再授权下一编号任务。

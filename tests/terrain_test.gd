@@ -117,7 +117,7 @@ func run() -> void:
 			if body is MeshInstance3D:
 				check(body.find_children("*","CollisionObject3D",true,false).is_empty(),"Shallow floor stays visual only")
 				continue
-			check(body is StaticBody3D and body.collision_layer==1 and not body.find_children("*","CollisionShape3D",true,false).is_empty() and not body.find_children("*","MeshInstance3D",true,false).is_empty(),"Editable solid "+body.name)
+			check(body is StaticBody3D and (body.collision_layer & 5)==5 and not body.find_children("*","CollisionShape3D",true,false).is_empty() and not body.find_children("*","MeshInstance3D",true,false).is_empty(),"Editable movement/sight solid "+body.name)
 	for log_name in ["D_WestFallenTrunk","D_NorthFallenTrunk","C_LoneSnag"]:
 		var log_body: Node3D = terrain.get_node("Logs/"+log_name)
 		mother.position = log_body.position+Vector3(6,0,0)

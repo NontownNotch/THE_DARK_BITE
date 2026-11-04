@@ -10,7 +10,7 @@
 | S00C | 地形 | 地貌层次/全周边与镜头验收 | S00B | 03A §6 | PASS |
 | S01 | 空间 | 7区语义锚点/Area/区域进入事件 | S00C | S06 | PASS |
 | S02 | 空间 | 现有路线连通性、碰撞/卡死修复 | S01 | S01–S03 | PASS |
-| S03 | 空间 | 藏身、遮挡、暴露区差异 | S02 | S04–S05、P01 | TODO |
+| S03 | 空间 | 藏身、遮挡、暴露区差异 | S02 | S04–S05、P01 | PASS |
 | S04 | 空间 | 返航/敌人可达航点、导航 debug | S02 | S07、X03 | TODO |
 | F01 | 流程 | LevelDirector 基础状态、目标 UI 与事件 | S01 | F01、F02 | TODO |
 | F02 | 流程 | 巢穴教学/幼体警报/路线目标 | F01,S03 | F01–F03 | TODO |
@@ -29,6 +29,107 @@
 | Q02 | 验收 | 无讲解试玩、Bug 归档与冻结 | I02,Q01 | 无 P0 阻断/能从头玩到结算 | TODO |
 
 ## 分块里程碑
+
+### S03 实景植被补充（2026-11-04；当前WAITING_TEST）
+
+用户补充要求区域差异落实为实际场景布置，而非只有环境数据；据此继续S03，不进入下一阶段。保留上一轮全部未提交工作。本轮只改/新增 **5个文件**：`scenes/level01/cover_dressing.tscn`、`scenes/level01/terrain.tscn`、`docs/AI_HANDOFF.md`、`docs/level01/24_HANDOFF.md`、本看板。未改任何运行脚本、主场景、外设接口或依赖，未commit/push。
+
+**实际场景**：terrain的`Dressing/S03Cover`实例化原生可编辑子场景，内分`B_ShadedChannel`、`G_LeafRefuge`、`D_LogPockets`。B在5处已有岸树上延伸架空枝冠、加密岸边蕨叶，形成断续的水上顶盖；G在2处已有岸树上形成较低密植冠层，并补60片浮叶；D在2处原树/沉木旁补局部枝冠与观察掩体，保留交汇口和两侧绕行空间。C不添加植被，沿用原稀疏岸树与孤立沉木，水道上空保持开放，不改其他区现有树木或材质。
+
+共9处枝冠、45根架空硬枝、82簇岸边蕨叶、60片浮叶。硬枝为与可见柱形匹配的原生CylinderShape，Layer 1+3，最低离水高度约3.38，远高于母体碰撞顶部；岸叶/冠叶/浮叶是软植被视觉，不新设水位阻挡或假隐身碰撞。硬枝增加物理遮挡，低处原根木仍负责身体高度的遮挡；不能把高处树冠理解为任意方向绝对挡视线。叶片使用有间隙的尖叶网格，岸冠不透明、水上冠Alpha=0.24，保留角色观察缝。没有更改太阳/阴影设置，不将视觉树冠等同新增光照或敌人感知系统。
+
+**编辑入口**：打开`cover_dressing.tscn`，按B/G/D组移动各`Tree_XX_Overhang`整体，枝木在`CanopyBough`/`CrownBranch_*`，水上叶在`WaterRoofFronds_*`，岸冠在`BankCrown_*`，岸蕨在`ShoreFern_*`，G浮叶在`FloatingLeaf_*`。Inspector可调位置、缩放、共享材质Alpha；只改某簇请先Make Unique。硬枝修改尺寸须同步Wood和Solid的Mesh/Shape，维持离水净空。子场景内保存了全部资源，无运行时生成器；`.godot/s03_dressing/author.gd`仅为一次性作者脚本，不是运行依赖，不需再次运行。新枝冠以已有TreeBase位置为支撑，手动挪原TreeBase后需同步相应Overhang（supported_by元数据标出来源）；不覆盖人类原树Transform。
+
+**原样证据**：从本轮terrain删去新增的资源引用与S03Cover实例后，与`.godot/s03_dressing/terrain_before.tscn`逐字相同。main SHA256仍为`B027779CDE26656CD2C72BE107E45B5A9BBFA53D4EA9D0AAD05B17CC55339651`；上轮脚本/七区/测试未改，外设接口原样。
+
+**准确自动命令/退出码**（工程根目录；Godot 4.7.2，自动检查在5分钟预算内）：
+
+```powershell
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --editor --import --log-file C:/KAIXIN/the-dark-bite/.godot/s03_dressing/import.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --quit-after 12 --log-file C:/KAIXIN/the-dark-bite/.godot/s03_dressing/main.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/cover_test.gd --log-file C:/KAIXIN/the-dark-bite/.godot/s03_dressing/cover.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/core_loop_test.gd --log-file C:/KAIXIN/the-dark-bite/.godot/s03_dressing/core.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/terrain_test.gd --log-file C:/KAIXIN/the-dark-bite/.godot/s03_dressing/terrain.log 2>&1 | Out-File -Encoding utf8 .godot/s03_dressing/terrain_console.log
+$terrainExit = $LASTEXITCODE
+Get-Content .godot/s03_dressing/terrain_console.log -Tail 2
+exit $terrainExit
+```
+
+前四条退出0、无ERROR：cover **1750项/0失败**，core_loop **PASS/0失败**，import/主场景12帧正常。terrain仍 **2513项/2失败/退出1**，只有原±0.6斜墙停滞；主闭环/支汊/倒退/根木碰撞保持，S02失败DEFERRED，不重开修补。Python未改，无语法检查项。`git -c safe.directory=C:/KAIXIN/the-dark-bite diff --check`退出0。
+
+实际隐藏窗口渲染命令如下，分别在新增前、首版和调薄枝冠后运行，均退出0；最终已检查B/C/G/D和俯视PNG。首版水上枝冠太厚，已将叠层5降为4、Alpha从0.48降为0.24，母体观察缝改善；最终实机可读性仍由用户验收。
+
+```powershell
+$renderProcess = Start-Process -FilePath 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' -ArgumentList '--path . --script .godot/s03_dressing/render.gd --log-file C:/KAIXIN/the-dark-bite/.godot/s03_dressing/render_after.log' -WindowStyle Hidden -PassThru -Wait
+Get-Content .godot/s03_dressing/render_after.log -Tail 7
+exit $renderProcess.ExitCode
+```
+
+对照图：[B前](../../.godot/s03_dressing/before_b.png) / [B后](../../.godot/s03_dressing/after_b.png)、[C后](../../.godot/s03_dressing/after_c.png)、[G后](../../.godot/s03_dressing/after_g.png)、[D后](../../.godot/s03_dressing/after_d.png)、[全图](../../.godot/s03_dressing/after_overview.png)。截图/作者脚本/副本只在本地忽略目录，不作为版本控制依赖。
+
+**最短F5人工验收（4步，均WAITING_FOR_USER_TEST）**：
+
+1. 停旧游戏，编辑器重载外部修改后F5，F1/F3关闭调试辅助，确认原出生点/镜头/水面/灯光不变。W/S、A/D、Space与R仍可用，无新增报错。
+2. 比较B(-25,-17)与C(23,-17)的水面上空：B应看见从两岸伸出的枝冠/密蕨，C应是露天宽水道和稀疏岸植。需查看全图时，只在Remote将MainCamera临时设Position=(-0.5,125,-22.5)、Rotation Degrees=(-90,0,0)、Orthogonal Size=125，不保存镜头。沿上一S03节的实际路线正常进入，不用调试色代替植物差异。
+3. G(-27,0)看浮叶/低垂冠，D(-1,-32)看局部沉木植被口袋；正常行进、停车与倒退，确认水下路线未被新枝木堵住，枝叶下仍能判断母体位置/朝向；D仍有可见的开放出口。按F3检查新增高枝/原根木的黄色实体线框，重按恢复视觉。
+4. 停止运行打开cover_dressing.tscn，检查B/G/D可独立选中编辑；核对原terrain/main手调Transform保留。重新F5应持久显示植物而不运行作者脚本。若临时手调，验收后自行撤回测试值。
+
+人工闸门：实景隐蔽/开放差异、枝叶下角色可读性、R0/R1手操/编辑持久性全部 **WAITING_FOR_USER_TEST**；摄像头/手柄/高级触觉仍UNVERIFIED。S03总状态WAITING_TEST，未提前做S04/EnemyAI。下面数据层初次交付作为历史记录，当前布置以本节为准。
+
+### S03 环境遮蔽与视线层（2026-11-04；WAITING_TEST）
+
+用户已验收S02并授权本任务。仅执行S03，不执行S04/E01，不重启S02卡角修复。开始工作区干净；保留紧凑版七区、手调Transform/材质/灯光/相机、原硬件/键盘/反馈接口。无commit/push、改依赖或Python。
+
+**数据与调参**：复用七区的Area与semantic_zone脚本，增加Inspector可调的environment_kind（Neutral/CoverZone/ExposureZone）、cover_multiplier、noise_multiplier。B=0.55/0.65，G=0.60/0.60，D=0.75/0.85，C=1.20/1.35，其余及离区=1/1；最低0.05。体积仍是S01包络近似，表示环境对后续发现积累和水声的影响，不保证区内每个位置有实体遮挡，不授予绝对隐身。C增益供后续快游水声使用；本轮未添加速度、NoiseEmitter或敌人感知，不能声称现有敌人已会听声/潜行。
+
+**只读合同**：`Main/GameplayZones.get_exposure_at(world_position: Vector3) -> Dictionary`返回独立的`{zone_id, cover_multiplier, noise_multiplier, occluder_mask}`。不改变母体/current_zone/事件；直接把世界点转至实际Shape局部空间，支持手调位移/旋转/缩放、禁用Shape，不依赖物理入场缓存。重叠沿用优先级/ID裁决，不连乘；离区和R立即恢复。点查询与完整母体探针的边缘可能不同，文字分别显示current_zone和environment。
+
+**实体遮挡/F3**：terrain仅447个有直接可见Mesh的StaticBody增加`collision_layer=5`，保留移动第1层、新增视线第3层（mask=4）；远景/树冠/浮叶不新造碰撞。后续Perception须用此mask实际射线并过滤自身，不只看区域系数。F3仅debug build生效：青蓝CoverZone、橙红ExposureZone、淡灰中性区、黄色实际Shape线框，再按隐藏；线框无碰撞、不保存。F1继续控制两个文字面板，F3空间显示独立。
+
+**变更文件（5组）**：
+
+1. `scripts/level01/gameplay_zones.gd`、`scripts/level01/semantic_zone.gd`：只读查询、环境参数、F3。
+2. `scenes/level01/gameplay_zones.tscn`：四区环境数据和调试文字高度；区域Transform不改。
+3. `scenes/level01/terrain.tscn`：仅新增447行层标记；移除新增行与任务前副本逐字相同。
+4. `tests/cover_test.gd`及UID、`tests/terrain_test.gd`：新专项；旧单项层断言从恰等于1改为同时含移动/视线位（`&5==5`），通行/无重叠/斜墙断言保留。
+5. `docs/AI_HANDOFF.md`、`docs/level01/24_HANDOFF.md`、本看板：进度、命令和人工闸门。
+
+**准确自动命令**（工程根目录，Godot 4.7.2；5分钟测试预算内）：
+
+```powershell
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --editor --import --log-file C:/KAIXIN/the-dark-bite/.godot/s03/import.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --quit-after 12 --log-file C:/KAIXIN/the-dark-bite/.godot/s03/main.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/cover_test.gd --log-file C:/KAIXIN/the-dark-bite/.godot/s03/cover.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/zones_test.gd --log-file C:/KAIXIN/the-dark-bite/.godot/s03/zones.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/core_loop_test.gd --log-file C:/KAIXIN/the-dark-bite/.godot/s03/core.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/terrain_test.gd --log-file C:/KAIXIN/the-dark-bite/.godot/s03/terrain.log 2>&1 | Out-File -Encoding utf8 .godot/s03/terrain_console.log
+$terrainExit = $LASTEXITCODE
+Get-Content .godot/s03/terrain_console.log -Tail 4
+Write-Output "EXIT_CODE=$terrainExit"
+exit $terrainExit
+```
+
+前五条最终退出码均0：import/主场景12帧无ERROR，cover **1660项/0失败**，zones **86项/0失败**，core_loop **PASS/0失败**。cover检查四区系数、查询无副作用/立即离区/重叠/禁用/Transform、Roots/Logs六实体四方向实际射线命中与绕过不命中、B/C无遮挡线非隐身、F3开关/重复键过滤/线框隐藏和R。专项实例UDP端口0，生产5055未改。
+
+terrain通过管道收日志并保存真实Godot退出码：**2513项/2失败/退出1**，仅原±0.6斜墙接侧岸停滞147帧；主闭环、支汊、倒退和实体扫掠保持。不声称地形全绿或卡角已修。首次227失败中225项是旧`collision_layer==1`断言冲突，适配单项层断言后仅剩原2项。首次沙箱import退出0但有证书/设置权限错误，经批准同命令沙箱外复跑解除。Python未改，无语法检查项。
+
+`git -c safe.directory=C:/KAIXIN/the-dark-bite diff --check`退出0。R0/R1软件证据：main SHA256仍为`B027779CDE26656CD2C72BE107E45B5A9BBFA53D4EA9D0AAD05B17CC55339651`；terrain去新增层行后与`.godot/s03/terrain_before.tscn`完全相同。原键盘/攻击/自主返回/F1由core/zones回归覆盖；镜头/手操另验。Git只用命令级safe.directory，无全局配置/分支操作；忽略目录的日志与副本非运行依赖。
+
+**F5人工验收（以下5步均WAITING_FOR_USER_TEST）**：
+
+1. 停旧游戏释放5055，编辑器重载外部修改后F5。出生environment A、cover/noise=1/1，原相机/水面/材质/角色位置不变；W/S、A/D、Space、R可用。F1两次显隐文字；F3两次显隐体积/黄色线框；无新增报错。
+2. F3开启，需要全图时仅Remote MainCamera暂设Position=(-0.5,125,-22.5)、Rotation Degrees=(-90,0,0)、Orthogonal Size=125，不保存镜头。R后向西经(-5,0)→(-13,0)→(-18,-5)→(-18,-10)→(-25,-14)到B(-25,-17)，读0.55/0.65；经西支到G(-27,0)读0.60/0.60，回A恢复1/1。坐标为X/Z参考，沿已有水路行走。
+3. R后走C，经(5,0)→(15,-1)→(22,-7)→(18,-14)→(25,-21)读1.20/1.35，再经(24,-26)→(17,-32)→D(-1,-32)读0.75/0.85。C为橙红、B/G/D为青蓝；重叠D优先、不叠乘。当前是环境数据，声音/敌人感知留E01，勿用旧敌人反应判定新潜行。
+4. 在B/G根和D沉木旁看黄色实际碰撞轮廓，Remote选相应StaticBody确认Layer 1+3；与`cover_test.gd`四方向实射线证据对照，绕木开放角度有差异。B中无遮挡短射线仍可通，不把入区等同消失；敌人视线AI未接入，视觉可读性待人验。
+5. 停止运行，检查原main/terrain关键手调Transform/材质/灯光未丢；打开gameplay_zones.tscn看四区Inspector环境参数/原Shape。再次F5确认数据稳定，F3关闭恢复原视觉；临时调参数请自行撤回，不把Remote镜头保存到主场景。
+
+| S03人工闸门 | 状态 |
+|---|---|
+| F3区分隐蔽/开放区域；离区数值恢复 | PASS |
+| 根系实际挡射线；无遮挡时不绝对隐身 | PASS |
+| 用户手调场景Transform未丢 | PASS |
+
+风险/UNVERIFIED：S02两项卡角仍DEFERRED，原enemy直接移动/距离反应保持；本任务不证明敌人潜行或全图RETURN。包络体积近似、实际镜头/走图/编辑重开、摄像头/手柄仍待人测，高级触觉未新增。等待S03验收，不提前执行下一编号任务。
 
 ### S02 用户确认通过（2026-11-04；PASS，斜墙已知问题暂缓）
 

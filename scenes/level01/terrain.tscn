@@ -1,5 +1,7 @@
 [gd_scene format=4]
 
+[ext_resource type="PackedScene" path="res://scenes/level01/cover_dressing.tscn" id="1_s03_cover"]
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_re4gt"]
 cull_mode = 2
 albedo_color = Color(0.035, 0.12, 0.18, 1)
@@ -18948,6 +18950,7 @@ material_override = SubResource("StandardMaterial3D_e2lpy")
 mesh = SubResource("ArrayMesh_tmvk7")
 
 [node name="Shore_02_07_37" type="StaticBody3D" parent="Banks" unique_id=979716939]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Banks/Shore_02_07_37" unique_id=895292011]
@@ -18972,6 +18975,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_pw1qc")
 
 [node name="Shore_02_08_38" type="StaticBody3D" parent="Banks" unique_id=1222818406]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Banks/Shore_02_08_38" unique_id=867933894]
@@ -19003,6 +19007,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_6wgxw")
 
 [node name="Shore_02_08_39" type="StaticBody3D" parent="Banks" unique_id=1417960142]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Banks/Shore_02_08_39" unique_id=2102173681]
@@ -19125,6 +19130,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_1rwvw")
 
 [node name="Shore_02_09_40" type="StaticBody3D" parent="Banks" unique_id=1628329849]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Banks/Shore_02_09_40" unique_id=262264367]
@@ -19247,6 +19253,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_41mx6")
 
 [node name="Shore_02_10_41" type="StaticBody3D" parent="Banks" unique_id=1968833826]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Banks/Shore_02_10_41" unique_id=1511594561]
@@ -19341,6 +19348,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_cd0wo")
 
 [node name="Shore_02_11_42" type="StaticBody3D" parent="Banks" unique_id=2049109785]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Banks/Shore_02_11_42" unique_id=358892188]
@@ -19379,6 +19387,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_q1vop")
 
 [node name="Shore_02_12_43" type="StaticBody3D" parent="Banks" unique_id=322255384]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Banks/Shore_02_12_43" unique_id=684924754]
@@ -19424,6 +19433,7 @@ material_override = SubResource("StandardMaterial3D_lbi8p")
 mesh = SubResource("ArrayMesh_7nqs3")
 
 [node name="Shore_02_13_44" type="StaticBody3D" parent="Banks" unique_id=594959497]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Banks/Shore_02_13_44" unique_id=1196003192]
@@ -19434,6 +19444,7 @@ material_override = SubResource("StandardMaterial3D_lbi8p")
 mesh = SubResource("ArrayMesh_prgch")
 
 [node name="Shore_02_14_45" type="StaticBody3D" parent="Banks" unique_id=1072618788]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Banks/Shore_02_14_45" unique_id=927480395]
@@ -19444,6 +19455,7 @@ material_override = SubResource("StandardMaterial3D_lbi8p")
 mesh = SubResource("ArrayMesh_w3yk6")
 
 [node name="Shore_03_07_54" type="StaticBody3D" parent="Banks" unique_id=1947055842]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Banks/Shore_03_07_54" unique_id=1033814700]
@@ -19496,6 +19508,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_yuia1")
 
 [node name="Shore_03_08_55" type="StaticBody3D" parent="Banks" unique_id=574314993]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Banks/Shore_03_08_55" unique_id=608535962]
@@ -19555,6 +19568,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_irqgd")
 
 [node name="Shore_03_09_56" type="StaticBody3D" parent="Banks" unique_id=512289218]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Banks/Shore_03_09_56" unique_id=392048778]
@@ -19607,6 +19621,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_1dnty")
 
 [node name="Shore_03_10_57" type="StaticBody3D" parent="Banks" unique_id=1431558158]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Banks/Shore_03_10_57" unique_id=2080765963]
@@ -19666,6 +19681,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_0bgoj")
 
 [node name="Shore_03_12_58" type="StaticBody3D" parent="Banks" unique_id=2098377303]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Banks/Shore_03_12_58" unique_id=783397531]
@@ -19704,6 +19720,7 @@ material_override = SubResource("StandardMaterial3D_lbi8p")
 mesh = SubResource("ArrayMesh_aks3y")
 
 [node name="Shore_03_12_59" type="StaticBody3D" parent="Banks" unique_id=1888915678]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Banks/Shore_03_12_59" unique_id=1605730025]
@@ -19721,6 +19738,7 @@ material_override = SubResource("StandardMaterial3D_lbi8p")
 mesh = SubResource("ArrayMesh_frxq6")
 
 [node name="Shore_03_13_60" type="StaticBody3D" parent="Banks" unique_id=871115089]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Banks/Shore_03_13_60" unique_id=2129756301]
@@ -19745,6 +19763,7 @@ material_override = SubResource("StandardMaterial3D_lbi8p")
 mesh = SubResource("ArrayMesh_qcs7v")
 
 [node name="Shore_03_14_61" type="StaticBody3D" parent="Banks" unique_id=1302839909]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Banks/Shore_03_14_61" unique_id=303337825]
@@ -19755,6 +19774,7 @@ material_override = SubResource("StandardMaterial3D_lbi8p")
 mesh = SubResource("ArrayMesh_xanvy")
 
 [node name="Shore_04_06_70" type="StaticBody3D" parent="Banks" unique_id=1227807432]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Banks/Shore_04_06_70" unique_id=1356977364]
@@ -19842,6 +19862,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_otnns")
 
 [node name="Shore_04_07_71" type="StaticBody3D" parent="Banks" unique_id=1668043656]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Banks/Shore_04_07_71" unique_id=694871621]
@@ -19859,6 +19880,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_kdjus")
 
 [node name="Shore_04_08_72" type="StaticBody3D" parent="Banks" unique_id=165022685]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Banks/Shore_04_08_72" unique_id=254280622]
@@ -19876,6 +19898,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_2eibb")
 
 [node name="Shore_04_08_73" type="StaticBody3D" parent="Banks" unique_id=1705516312]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Banks/Shore_04_08_73" unique_id=97117752]
@@ -19893,6 +19916,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_4a7d4")
 
 [node name="Shore_04_09_74" type="StaticBody3D" parent="Banks" unique_id=1779250349]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Banks/Shore_04_09_74" unique_id=1944156513]
@@ -19959,6 +19983,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_8ad83")
 
 [node name="Shore_04_11_75" type="StaticBody3D" parent="Banks" unique_id=797298253]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Banks/Shore_04_11_75" unique_id=1958943238]
@@ -20109,6 +20134,7 @@ material_override = SubResource("StandardMaterial3D_lbi8p")
 mesh = SubResource("ArrayMesh_xb717")
 
 [node name="Shore_04_12_76" type="StaticBody3D" parent="Banks" unique_id=560615982]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Banks/Shore_04_12_76" unique_id=1543161089]
@@ -20154,6 +20180,7 @@ material_override = SubResource("StandardMaterial3D_lbi8p")
 mesh = SubResource("ArrayMesh_55yhc")
 
 [node name="Shore_04_13_77" type="StaticBody3D" parent="Banks" unique_id=970038602]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Banks/Shore_04_13_77" unique_id=837301345]
@@ -20164,6 +20191,7 @@ material_override = SubResource("StandardMaterial3D_lbi8p")
 mesh = SubResource("ArrayMesh_c6oe2")
 
 [node name="Shore_04_14_78" type="StaticBody3D" parent="Banks" unique_id=380504316]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Banks/Shore_04_14_78" unique_id=1504506960]
@@ -20174,6 +20202,7 @@ material_override = SubResource("StandardMaterial3D_lbi8p")
 mesh = SubResource("ArrayMesh_l7iu5")
 
 [node name="Shore_05_10_89" type="StaticBody3D" parent="Banks" unique_id=587842720]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Banks/Shore_05_10_89" unique_id=445643364]
@@ -20219,6 +20248,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_2n2h6")
 
 [node name="Shore_05_11_90" type="StaticBody3D" parent="Banks" unique_id=1689056110]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Banks/Shore_05_11_90" unique_id=1339101103]
@@ -20229,6 +20259,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_0sev2")
 
 [node name="Shore_05_12_91" type="StaticBody3D" parent="Banks" unique_id=1844231438]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Banks/Shore_05_12_91" unique_id=44107047]
@@ -20309,6 +20340,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_3kw2c")
 
 [node name="Shore_05_13_92" type="StaticBody3D" parent="Banks" unique_id=868038854]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Banks/Shore_05_13_92" unique_id=821922402]
@@ -20403,6 +20435,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_usdd2")
 
 [node name="Shore_05_14_93" type="StaticBody3D" parent="Banks" unique_id=1722350183]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Banks/Shore_05_14_93" unique_id=2118602777]
@@ -20413,6 +20446,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_ymxiu")
 
 [node name="Shore_06_11_109" type="StaticBody3D" parent="Banks" unique_id=769715512]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Banks/Shore_06_11_109" unique_id=1692831808]
@@ -20423,6 +20457,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_td1ln")
 
 [node name="Shore_06_12_110" type="StaticBody3D" parent="Banks" unique_id=480392453]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Banks/Shore_06_12_110" unique_id=1943395610]
@@ -20454,6 +20489,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_xdsq1")
 
 [node name="Shore_06_13_111" type="StaticBody3D" parent="Banks" unique_id=2129545231]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Banks/Shore_06_13_111" unique_id=1361076439]
@@ -20478,6 +20514,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_myleb")
 
 [node name="Shore_06_14_112" type="StaticBody3D" parent="Banks" unique_id=718769100]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Banks/Shore_06_14_112" unique_id=483824416]
@@ -20607,6 +20644,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_k0wl4")
 
 [node name="Shore_07_11_127" type="StaticBody3D" parent="Banks" unique_id=457354244]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Banks/Shore_07_11_127" unique_id=1142954772]
@@ -20743,6 +20781,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_y6pqw")
 
 [node name="Shore_07_12_128" type="StaticBody3D" parent="Banks" unique_id=737869505]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Banks/Shore_07_12_128" unique_id=1326793761]
@@ -20774,6 +20813,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_uc6aw")
 
 [node name="Shore_07_12_129" type="StaticBody3D" parent="Banks" unique_id=1940254162]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Banks/Shore_07_12_129" unique_id=403249973]
@@ -20784,6 +20824,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_2m3fv")
 
 [node name="Shore_07_13_130" type="StaticBody3D" parent="Banks" unique_id=1186608896]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Banks/Shore_07_13_130" unique_id=605694952]
@@ -20892,6 +20933,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_1nmcu")
 
 [node name="Shore_07_14_131" type="StaticBody3D" parent="Banks" unique_id=351871347]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Banks/Shore_07_14_131" unique_id=2073811558]
@@ -20972,6 +21014,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_wn6gk")
 
 [node name="Shore_08_11_148" type="StaticBody3D" parent="Banks" unique_id=12663543]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Banks/Shore_08_11_148" unique_id=1849149754]
@@ -21010,6 +21053,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_iox6v")
 
 [node name="Shore_08_11_149" type="StaticBody3D" parent="Banks" unique_id=1578311495]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Banks/Shore_08_11_149" unique_id=807631200]
@@ -21041,6 +21085,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_jkk4y")
 
 [node name="Shore_08_12_150" type="StaticBody3D" parent="Banks" unique_id=1485813871]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Banks/Shore_08_12_150" unique_id=1269928872]
@@ -21107,6 +21152,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_sdnuv")
 
 [node name="Shore_08_13_151" type="StaticBody3D" parent="Banks" unique_id=244808111]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Banks/Shore_08_13_151" unique_id=1861031534]
@@ -21131,6 +21177,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_28db5")
 
 [node name="Shore_08_14_152" type="StaticBody3D" parent="Banks" unique_id=1655952008]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Banks/Shore_08_14_152" unique_id=1991761595]
@@ -21246,6 +21293,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_4wool")
 
 [node name="Shore_09_07_163" type="StaticBody3D" parent="Banks" unique_id=698866588]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Banks/Shore_09_07_163" unique_id=726674891]
@@ -21270,6 +21318,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_svef4")
 
 [node name="Shore_09_10_164" type="StaticBody3D" parent="Banks" unique_id=64996459]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Banks/Shore_09_10_164" unique_id=1724417503]
@@ -21308,6 +21357,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_ulv31")
 
 [node name="Shore_09_11_165" type="StaticBody3D" parent="Banks" unique_id=2087410016]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Banks/Shore_09_11_165" unique_id=316045687]
@@ -21367,6 +21417,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_6nxac")
 
 [node name="Shore_09_12_166" type="StaticBody3D" parent="Banks" unique_id=238542864]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Banks/Shore_09_12_166" unique_id=785193194]
@@ -21412,6 +21463,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_8i2d2")
 
 [node name="Shore_09_13_167" type="StaticBody3D" parent="Banks" unique_id=1273452374]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Banks/Shore_09_13_167" unique_id=1432441701]
@@ -21513,6 +21565,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_ks06h")
 
 [node name="Shore_09_14_168" type="StaticBody3D" parent="Banks" unique_id=1933228016]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Banks/Shore_09_14_168" unique_id=2093814065]
@@ -21558,6 +21611,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_7opk1")
 
 [node name="Shore_10_07_179" type="StaticBody3D" parent="Banks" unique_id=486879726]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Banks/Shore_10_07_179" unique_id=1396211833]
@@ -21582,6 +21636,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_0x0xj")
 
 [node name="Shore_10_11_180" type="StaticBody3D" parent="Banks" unique_id=1854508984]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Banks/Shore_10_11_180" unique_id=1641181973]
@@ -21676,6 +21731,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_7b5a4")
 
 [node name="Shore_10_12_181" type="StaticBody3D" parent="Banks" unique_id=1013721261]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Banks/Shore_10_12_181" unique_id=542113954]
@@ -21791,6 +21847,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_stns4")
 
 [node name="Shore_10_13_182" type="StaticBody3D" parent="Banks" unique_id=1692638102]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Banks/Shore_10_13_182" unique_id=849934550]
@@ -21801,6 +21858,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_efajv")
 
 [node name="Shore_10_14_183" type="StaticBody3D" parent="Banks" unique_id=1075204255]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Banks/Shore_10_14_183" unique_id=1640909108]
@@ -21811,6 +21869,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_f5k0l")
 
 [node name="Shore_11_07_193" type="StaticBody3D" parent="Banks" unique_id=646917255]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Banks/Shore_11_07_193" unique_id=111096395]
@@ -21828,6 +21887,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_fln7j")
 
 [node name="Shore_11_09_194" type="StaticBody3D" parent="Banks" unique_id=1481611881]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Banks/Shore_11_09_194" unique_id=1712933958]
@@ -21845,6 +21905,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_vao4w")
 
 [node name="Shore_11_10_195" type="StaticBody3D" parent="Banks" unique_id=478419672]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Banks/Shore_11_10_195" unique_id=208392344]
@@ -21974,6 +22035,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_53r50")
 
 [node name="Shore_11_11_196" type="StaticBody3D" parent="Banks" unique_id=1150764966]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Banks/Shore_11_11_196" unique_id=1634556446]
@@ -22012,6 +22074,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_uahyr")
 
 [node name="Shore_11_12_197" type="StaticBody3D" parent="Banks" unique_id=343809127]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Banks/Shore_11_12_197" unique_id=1311780085]
@@ -22022,6 +22085,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_f5dex")
 
 [node name="Shore_11_13_198" type="StaticBody3D" parent="Banks" unique_id=1701037909]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Banks/Shore_11_13_198" unique_id=321511816]
@@ -22032,6 +22096,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_qifdx")
 
 [node name="Shore_11_14_199" type="StaticBody3D" parent="Banks" unique_id=241207208]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Banks/Shore_11_14_199" unique_id=1360450120]
@@ -22044,6 +22109,7 @@ mesh = SubResource("ArrayMesh_jf0f4")
 [node name="Islands" type="Node3D" parent="." unique_id=1828801300]
 
 [node name="Shore_06_06_103" type="StaticBody3D" parent="Islands" unique_id=486883977]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Islands/Shore_06_06_103" unique_id=2006203097]
@@ -22068,6 +22134,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_licw3")
 
 [node name="Shore_06_07_104" type="StaticBody3D" parent="Islands" unique_id=918672029]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Islands/Shore_06_07_104" unique_id=257194965]
@@ -22127,6 +22194,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_lwg8y")
 
 [node name="Shore_06_07_105" type="StaticBody3D" parent="Islands" unique_id=101529245]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Islands/Shore_06_07_105" unique_id=1500918321]
@@ -22144,6 +22212,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_4v3ft")
 
 [node name="Shore_06_08_106" type="StaticBody3D" parent="Islands" unique_id=805828015]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Islands/Shore_06_08_106" unique_id=1352387245]
@@ -22175,6 +22244,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_4yd2g")
 
 [node name="Shore_06_09_107" type="StaticBody3D" parent="Islands" unique_id=179857787]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Islands/Shore_06_09_107" unique_id=1258274487]
@@ -22206,6 +22276,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_bmiwh")
 
 [node name="Shore_06_10_108" type="StaticBody3D" parent="Islands" unique_id=799190947]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Islands/Shore_06_10_108" unique_id=1100697760]
@@ -22216,6 +22287,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_m0hey")
 
 [node name="Shore_07_06_122" type="StaticBody3D" parent="Islands" unique_id=1107086080]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Islands/Shore_07_06_122" unique_id=1856957301]
@@ -22345,6 +22417,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_0ppd1")
 
 [node name="Shore_07_07_123" type="StaticBody3D" parent="Islands" unique_id=636725676]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Islands/Shore_07_07_123" unique_id=304530583]
@@ -22460,6 +22533,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_g8swy")
 
 [node name="Shore_07_08_124" type="StaticBody3D" parent="Islands" unique_id=1160908036]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Islands/Shore_07_08_124" unique_id=959847349]
@@ -22491,6 +22565,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_33djg")
 
 [node name="Shore_07_09_125" type="StaticBody3D" parent="Islands" unique_id=1653836991]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Islands/Shore_07_09_125" unique_id=1588631272]
@@ -22515,6 +22590,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_3ht7c")
 
 [node name="Shore_07_10_126" type="StaticBody3D" parent="Islands" unique_id=1335703291]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Islands/Shore_07_10_126" unique_id=1460704957]
@@ -22525,6 +22601,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_3iglb")
 
 [node name="Shore_08_06_143" type="StaticBody3D" parent="Islands" unique_id=1259213902]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Islands/Shore_08_06_143" unique_id=884867094]
@@ -22549,6 +22626,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_psbja")
 
 [node name="Shore_08_07_144" type="StaticBody3D" parent="Islands" unique_id=1587912837]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Islands/Shore_08_07_144" unique_id=1579943808]
@@ -22580,6 +22658,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_hqkto")
 
 [node name="Shore_08_08_145" type="StaticBody3D" parent="Islands" unique_id=420014208]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Islands/Shore_08_08_145" unique_id=1801888790]
@@ -22590,6 +22669,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_jvbrl")
 
 [node name="Shore_08_09_146" type="StaticBody3D" parent="Islands" unique_id=2043296358]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Islands/Shore_08_09_146" unique_id=77404974]
@@ -22607,6 +22687,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_ab8p0")
 
 [node name="Shore_08_10_147" type="StaticBody3D" parent="Islands" unique_id=1894780301]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Islands/Shore_08_10_147" unique_id=832584096]
@@ -22647,6 +22728,7 @@ mesh = SubResource("ArrayMesh_ntwhu")
 [node name="RootChannels" type="Node3D" parent="." unique_id=631731679]
 
 [node name="Shore_02_02_32" type="StaticBody3D" parent="RootChannels" unique_id=1225637573]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="RootChannels/Shore_02_02_32" unique_id=1462043668]
@@ -22657,6 +22739,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_slx4o")
 
 [node name="Shore_02_03_33" type="StaticBody3D" parent="RootChannels" unique_id=842127838]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="RootChannels/Shore_02_03_33" unique_id=32926666]
@@ -22667,6 +22750,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_yx2tj")
 
 [node name="Shore_02_04_34" type="StaticBody3D" parent="RootChannels" unique_id=1927042930]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="RootChannels/Shore_02_04_34" unique_id=860362198]
@@ -22677,6 +22761,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_5glcy")
 
 [node name="Shore_02_05_35" type="StaticBody3D" parent="RootChannels" unique_id=1012531275]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="RootChannels/Shore_02_05_35" unique_id=1291770589]
@@ -22722,6 +22807,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_v6usq")
 
 [node name="Shore_02_06_36" type="StaticBody3D" parent="RootChannels" unique_id=678605225]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="RootChannels/Shore_02_06_36" unique_id=341549665]
@@ -22739,6 +22825,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_wn8jo")
 
 [node name="Shore_03_02_49" type="StaticBody3D" parent="RootChannels" unique_id=1817109578]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="RootChannels/Shore_03_02_49" unique_id=1044070997]
@@ -22749,6 +22836,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_myuma")
 
 [node name="Shore_03_03_50" type="StaticBody3D" parent="RootChannels" unique_id=1619697595]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="RootChannels/Shore_03_03_50" unique_id=2018819061]
@@ -22759,6 +22847,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_ungkd")
 
 [node name="Shore_03_04_51" type="StaticBody3D" parent="RootChannels" unique_id=1717379741]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="RootChannels/Shore_03_04_51" unique_id=82375984]
@@ -22769,6 +22858,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_54n5e")
 
 [node name="Shore_03_05_52" type="StaticBody3D" parent="RootChannels" unique_id=123291986]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="RootChannels/Shore_03_05_52" unique_id=997150931]
@@ -22793,6 +22883,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_fkhhg")
 
 [node name="Shore_03_06_53" type="StaticBody3D" parent="RootChannels" unique_id=901648250]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="RootChannels/Shore_03_06_53" unique_id=929216256]
@@ -22852,6 +22943,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_i32jm")
 
 [node name="Shore_04_02_66" type="StaticBody3D" parent="RootChannels" unique_id=645324630]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="RootChannels/Shore_04_02_66" unique_id=712920097]
@@ -22862,6 +22954,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_yx4i1")
 
 [node name="Shore_04_03_67" type="StaticBody3D" parent="RootChannels" unique_id=2003408545]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="RootChannels/Shore_04_03_67" unique_id=583913229]
@@ -22872,6 +22965,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_dtvug")
 
 [node name="Shore_04_04_68" type="StaticBody3D" parent="RootChannels" unique_id=134214759]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="RootChannels/Shore_04_04_68" unique_id=1216018803]
@@ -22882,6 +22976,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_hawg0")
 
 [node name="Shore_04_05_69" type="StaticBody3D" parent="RootChannels" unique_id=84160171]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="RootChannels/Shore_04_05_69" unique_id=2083078732]
@@ -22892,6 +22987,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_4fpja")
 
 [node name="Shore_05_02_83" type="StaticBody3D" parent="RootChannels" unique_id=1452787621]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="RootChannels/Shore_05_02_83" unique_id=1035477003]
@@ -22902,6 +22998,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_pqmgt")
 
 [node name="Shore_05_03_84" type="StaticBody3D" parent="RootChannels" unique_id=891299330]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="RootChannels/Shore_05_03_84" unique_id=1169902238]
@@ -22912,6 +23009,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_d1a16")
 
 [node name="Shore_05_04_85" type="StaticBody3D" parent="RootChannels" unique_id=2076350169]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="RootChannels/Shore_05_04_85" unique_id=2077714541]
@@ -22922,6 +23020,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_6garj")
 
 [node name="Shore_05_05_86" type="StaticBody3D" parent="RootChannels" unique_id=1877510930]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="RootChannels/Shore_05_05_86" unique_id=491995594]
@@ -23058,6 +23157,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_7phen")
 
 [node name="Shore_05_06_87" type="StaticBody3D" parent="RootChannels" unique_id=1119574913]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="RootChannels/Shore_05_06_87" unique_id=2040342761]
@@ -23124,6 +23224,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_i6gcu")
 
 [node name="Shore_05_06_88" type="StaticBody3D" parent="RootChannels" unique_id=1648893906]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="RootChannels/Shore_05_06_88" unique_id=1375764888]
@@ -23190,6 +23291,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_m0qaa")
 
 [node name="Shore_06_02_98" type="StaticBody3D" parent="RootChannels" unique_id=407302008]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="RootChannels/Shore_06_02_98" unique_id=1760951144]
@@ -23200,6 +23302,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_mracg")
 
 [node name="Shore_06_03_99" type="StaticBody3D" parent="RootChannels" unique_id=1661512771]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="RootChannels/Shore_06_03_99" unique_id=1325261145]
@@ -23210,6 +23313,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_fun24")
 
 [node name="Shore_06_04_100" type="StaticBody3D" parent="RootChannels" unique_id=1034094482]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="RootChannels/Shore_06_04_100" unique_id=1370412711]
@@ -23262,6 +23366,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_fufs6")
 
 [node name="Shore_06_05_101" type="StaticBody3D" parent="RootChannels" unique_id=841777374]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="RootChannels/Shore_06_05_101" unique_id=715076665]
@@ -23321,6 +23426,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_ilqsh")
 
 [node name="Shore_06_05_102" type="StaticBody3D" parent="RootChannels" unique_id=1647699989]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="RootChannels/Shore_06_05_102" unique_id=248598696]
@@ -23380,6 +23486,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_sygsr")
 
 [node name="Shore_07_02_117" type="StaticBody3D" parent="RootChannels" unique_id=210534224]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="RootChannels/Shore_07_02_117" unique_id=664279795]
@@ -23390,6 +23497,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_3bhik")
 
 [node name="Shore_07_03_118" type="StaticBody3D" parent="RootChannels" unique_id=901500000]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="RootChannels/Shore_07_03_118" unique_id=2087786780]
@@ -23400,6 +23508,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_40jck")
 
 [node name="Shore_07_04_119" type="StaticBody3D" parent="RootChannels" unique_id=1346156166]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="RootChannels/Shore_07_04_119" unique_id=202298549]
@@ -23494,6 +23603,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_ucwk4")
 
 [node name="Shore_07_04_120" type="StaticBody3D" parent="RootChannels" unique_id=618491201]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="RootChannels/Shore_07_04_120" unique_id=303694231]
@@ -23546,6 +23656,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_j3wn4")
 
 [node name="Shore_07_05_121" type="StaticBody3D" parent="RootChannels" unique_id=117653062]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="RootChannels/Shore_07_05_121" unique_id=1625462324]
@@ -23605,6 +23716,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_8ct4g")
 
 [node name="Shore_08_02_135" type="StaticBody3D" parent="RootChannels" unique_id=1056628351]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="RootChannels/Shore_08_02_135" unique_id=1974515435]
@@ -23713,6 +23825,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_f7mbq")
 
 [node name="Shore_08_03_136" type="StaticBody3D" parent="RootChannels" unique_id=1747533066]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="RootChannels/Shore_08_03_136" unique_id=1204570783]
@@ -23723,6 +23836,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_t08px")
 
 [node name="Shore_08_03_137" type="StaticBody3D" parent="RootChannels" unique_id=1560983819]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="RootChannels/Shore_08_03_137" unique_id=659982430]
@@ -23824,6 +23938,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_tr1d7")
 
 [node name="Shore_08_04_138" type="StaticBody3D" parent="RootChannels" unique_id=1090870354]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="RootChannels/Shore_08_04_138" unique_id=91106368]
@@ -23918,6 +24033,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_qtc5t")
 
 [node name="Shore_08_04_139" type="StaticBody3D" parent="RootChannels" unique_id=498141970]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="RootChannels/Shore_08_04_139" unique_id=55660703]
@@ -23942,6 +24058,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_08odq")
 
 [node name="Shore_08_04_140" type="StaticBody3D" parent="RootChannels" unique_id=32074411]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="RootChannels/Shore_08_04_140" unique_id=802586759]
@@ -23959,6 +24076,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_gv4fx")
 
 [node name="Shore_08_05_141" type="StaticBody3D" parent="RootChannels" unique_id=714275639]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="RootChannels/Shore_08_05_141" unique_id=885019756]
@@ -23969,6 +24087,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_fv0f3")
 
 [node name="Shore_08_05_142" type="StaticBody3D" parent="RootChannels" unique_id=1730093634]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="RootChannels/Shore_08_05_142" unique_id=77240704]
@@ -24056,6 +24175,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_dtqdx")
 
 [node name="Shore_09_02_157" type="StaticBody3D" parent="RootChannels" unique_id=180203947]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="RootChannels/Shore_09_02_157" unique_id=556241446]
@@ -24192,6 +24312,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_qyamd")
 
 [node name="Shore_09_03_158" type="StaticBody3D" parent="RootChannels" unique_id=1244811763]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="RootChannels/Shore_09_03_158" unique_id=868859225]
@@ -24202,6 +24323,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_um8np")
 
 [node name="Shore_09_04_159" type="StaticBody3D" parent="RootChannels" unique_id=775894068]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="RootChannels/Shore_09_04_159" unique_id=1917691707]
@@ -24240,6 +24362,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_ftwse")
 
 [node name="Shore_09_05_160" type="StaticBody3D" parent="RootChannels" unique_id=1684996782]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="RootChannels/Shore_09_05_160" unique_id=632105447]
@@ -24313,6 +24436,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_3jum0")
 
 [node name="Shore_09_05_161" type="StaticBody3D" parent="RootChannels" unique_id=1214667182]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="RootChannels/Shore_09_05_161" unique_id=376145403]
@@ -24323,6 +24447,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_7qq2b")
 
 [node name="Shore_09_06_162" type="StaticBody3D" parent="RootChannels" unique_id=1214114161]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="RootChannels/Shore_09_06_162" unique_id=1600609387]
@@ -24375,6 +24500,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_n720q")
 
 [node name="Shore_10_02_173" type="StaticBody3D" parent="RootChannels" unique_id=337769146]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="RootChannels/Shore_10_02_173" unique_id=24511336]
@@ -24441,6 +24567,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_c2fx2")
 
 [node name="Shore_10_03_174" type="StaticBody3D" parent="RootChannels" unique_id=1239994196]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="RootChannels/Shore_10_03_174" unique_id=1286704483]
@@ -24486,6 +24613,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_24gst")
 
 [node name="Shore_10_04_175" type="StaticBody3D" parent="RootChannels" unique_id=2082370468]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="RootChannels/Shore_10_04_175" unique_id=1804652460]
@@ -24496,6 +24624,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_5356s")
 
 [node name="Shore_10_05_176" type="StaticBody3D" parent="RootChannels" unique_id=1011821770]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="RootChannels/Shore_10_05_176" unique_id=269984592]
@@ -24653,6 +24782,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_ju63i")
 
 [node name="Shore_10_06_177" type="StaticBody3D" parent="RootChannels" unique_id=243418659]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="RootChannels/Shore_10_06_177" unique_id=40431916]
@@ -24677,6 +24807,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_0jw68")
 
 [node name="Shore_10_06_178" type="StaticBody3D" parent="RootChannels" unique_id=2002627838]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="RootChannels/Shore_10_06_178" unique_id=1971373013]
@@ -24694,6 +24825,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_ygub4")
 
 [node name="Shore_11_02_188" type="StaticBody3D" parent="RootChannels" unique_id=649679022]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="RootChannels/Shore_11_02_188" unique_id=911541120]
@@ -24704,6 +24836,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_itx8q")
 
 [node name="Shore_11_03_189" type="StaticBody3D" parent="RootChannels" unique_id=677676652]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="RootChannels/Shore_11_03_189" unique_id=209696897]
@@ -24756,6 +24889,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_lvr18")
 
 [node name="Shore_11_04_190" type="StaticBody3D" parent="RootChannels" unique_id=740945824]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="RootChannels/Shore_11_04_190" unique_id=1614889287]
@@ -24822,6 +24956,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_xxbun")
 
 [node name="Shore_11_05_191" type="StaticBody3D" parent="RootChannels" unique_id=882370435]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="RootChannels/Shore_11_05_191" unique_id=1203119391]
@@ -24923,6 +25058,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_oc84g")
 
 [node name="Shore_11_06_192" type="StaticBody3D" parent="RootChannels" unique_id=1468997106]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="RootChannels/Shore_11_06_192" unique_id=1003036565]
@@ -25026,6 +25162,7 @@ mesh = SubResource("ArrayMesh_tgc2i")
 [node name="Roots" type="Node3D" parent="." unique_id=1509905666]
 
 [node name="B_RootFan1" type="StaticBody3D" parent="Roots" unique_id=392118027]
+collision_layer = 5
 transform = Transform3D(0.7648422, 0.64421767, -2.8159649e-08, 0, -4.371139e-08, -1, -0.64421767, 0.7648422, -3.3432315e-08, -25, 1, -8)
 collision_mask = 0
 
@@ -25037,6 +25174,7 @@ mesh = SubResource("CylinderMesh_b281y")
 shape = SubResource("CylinderShape3D_4fcuw")
 
 [node name="B_RootFan2" type="StaticBody3D" parent="Roots" unique_id=1289007705]
+collision_layer = 5
 transform = Transform3D(0.8253356, -0.5646425, 2.4681308e-08, 0, -4.371139e-08, -1, 0.5646425, 0.8253356, -3.6076568e-08, -28, 1, -22)
 collision_mask = 0
 
@@ -25048,6 +25186,7 @@ mesh = SubResource("CylinderMesh_qis36")
 shape = SubResource("CylinderShape3D_le05k")
 
 [node name="G_RefugeRoot" type="StaticBody3D" parent="Roots" unique_id=550895579]
+collision_layer = 5
 transform = Transform3D(0.3623577, 0.9320391, -4.0740723e-08, 0, -4.371139e-08, -1, -0.9320391, 0.3623577, -1.5839158e-08, -29, 0.7, 4.4)
 collision_mask = 0
 
@@ -25061,6 +25200,7 @@ shape = SubResource("CylinderShape3D_l24kl")
 [node name="Logs" type="Node3D" parent="." unique_id=797364966]
 
 [node name="D_WestFallenTrunk" type="StaticBody3D" parent="Logs" unique_id=1208752165]
+collision_layer = 5
 transform = Transform3D(0.9887711, 0.14943814, -6.5321486e-09, 0, -4.371139e-08, -1, -0.14943814, 0.9887711, -4.3220556e-08, -9, 0.65, -28)
 collision_mask = 0
 
@@ -25072,6 +25212,7 @@ mesh = SubResource("CylinderMesh_v1hbx")
 shape = SubResource("CylinderShape3D_1ukpr")
 
 [node name="D_NorthFallenTrunk" type="StaticBody3D" parent="Logs" unique_id=555319130]
+collision_layer = 5
 transform = Transform3D(0.7648422, -0.64421767, 2.8159649e-08, 0, -4.371139e-08, -1, 0.64421767, 0.7648422, -3.3432315e-08, 4, 0.7, -37.5)
 collision_mask = 0
 
@@ -25083,6 +25224,7 @@ mesh = SubResource("CylinderMesh_tvpsu")
 shape = SubResource("CylinderShape3D_4i302")
 
 [node name="C_LoneSnag" type="StaticBody3D" parent="Logs" unique_id=1733735141]
+collision_layer = 5
 transform = Transform3D(0.9689124, -0.24740396, 1.0814371e-08, 0, -4.371139e-08, -1, 0.24740396, 0.9689124, -4.2352507e-08, 27, 0.6, -18)
 collision_mask = 0
 
@@ -25096,6 +25238,7 @@ shape = SubResource("CylinderShape3D_67gsf")
 [node name="Boundary" type="Node3D" parent="." unique_id=55269954]
 
 [node name="Shore_00_01_0" type="StaticBody3D" parent="Boundary" unique_id=43954045]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_00_01_0" unique_id=2009084330]
@@ -25106,6 +25249,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_y64k3")
 
 [node name="Shore_00_02_1" type="StaticBody3D" parent="Boundary" unique_id=1096141331]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_00_02_1" unique_id=1264877755]
@@ -25116,6 +25260,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_002k6")
 
 [node name="Shore_00_03_2" type="StaticBody3D" parent="Boundary" unique_id=1042514689]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_00_03_2" unique_id=837553952]
@@ -25126,6 +25271,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_xs18q")
 
 [node name="Shore_00_04_3" type="StaticBody3D" parent="Boundary" unique_id=513041471]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_00_04_3" unique_id=1875050586]
@@ -25136,6 +25282,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_iry26")
 
 [node name="Shore_00_05_4" type="StaticBody3D" parent="Boundary" unique_id=1415452074]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_00_05_4" unique_id=2017511375]
@@ -25146,6 +25293,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_6v8y4")
 
 [node name="Shore_00_07_5" type="StaticBody3D" parent="Boundary" unique_id=1877220225]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_00_07_5" unique_id=1260569683]
@@ -25156,6 +25304,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_a8w6v")
 
 [node name="Shore_00_08_6" type="StaticBody3D" parent="Boundary" unique_id=948657891]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_00_08_6" unique_id=893826164]
@@ -25166,6 +25315,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_wd5vv")
 
 [node name="Shore_00_09_7" type="StaticBody3D" parent="Boundary" unique_id=1558911437]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_00_09_7" unique_id=1695140119]
@@ -25176,6 +25326,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_dsldk")
 
 [node name="Shore_00_10_8" type="StaticBody3D" parent="Boundary" unique_id=980285578]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_00_10_8" unique_id=279090948]
@@ -25186,6 +25337,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_qfw7t")
 
 [node name="Shore_00_11_9" type="StaticBody3D" parent="Boundary" unique_id=884443916]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_00_11_9" unique_id=1010346605]
@@ -25203,6 +25355,7 @@ material_override = SubResource("StandardMaterial3D_lbi8p")
 mesh = SubResource("ArrayMesh_pyyiy")
 
 [node name="Shore_00_12_10" type="StaticBody3D" parent="Boundary" unique_id=544649334]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_00_12_10" unique_id=241116541]
@@ -25213,6 +25366,7 @@ material_override = SubResource("StandardMaterial3D_lbi8p")
 mesh = SubResource("ArrayMesh_54n5t")
 
 [node name="Shore_00_13_11" type="StaticBody3D" parent="Boundary" unique_id=1153342135]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_00_13_11" unique_id=1507095903]
@@ -25223,6 +25377,7 @@ material_override = SubResource("StandardMaterial3D_lbi8p")
 mesh = SubResource("ArrayMesh_8avm6")
 
 [node name="Shore_00_14_12" type="StaticBody3D" parent="Boundary" unique_id=1036582764]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_00_14_12" unique_id=586367740]
@@ -25233,6 +25388,7 @@ material_override = SubResource("StandardMaterial3D_lbi8p")
 mesh = SubResource("ArrayMesh_hdxln")
 
 [node name="Shore_00_15_13" type="StaticBody3D" parent="Boundary" unique_id=1919934262]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_00_15_13" unique_id=979391580]
@@ -25243,6 +25399,7 @@ material_override = SubResource("StandardMaterial3D_lbi8p")
 mesh = SubResource("ArrayMesh_myhxe")
 
 [node name="Shore_01_00_14" type="StaticBody3D" parent="Boundary" unique_id=363958575]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_01_00_14" unique_id=1991876493]
@@ -25253,6 +25410,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_edn1r")
 
 [node name="Shore_01_01_15" type="StaticBody3D" parent="Boundary" unique_id=1745700672]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_01_01_15" unique_id=1465015998]
@@ -25263,6 +25421,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_6umgt")
 
 [node name="Shore_01_02_16" type="StaticBody3D" parent="Boundary" unique_id=1141515241]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_01_02_16" unique_id=1765712891]
@@ -25273,6 +25432,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_00wc3")
 
 [node name="Shore_01_03_17" type="StaticBody3D" parent="Boundary" unique_id=2014317286]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_01_03_17" unique_id=150221257]
@@ -25283,6 +25443,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_7hgae")
 
 [node name="Shore_01_04_18" type="StaticBody3D" parent="Boundary" unique_id=1549189374]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_01_04_18" unique_id=1681751197]
@@ -25293,6 +25454,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_pus0b")
 
 [node name="Shore_01_05_19" type="StaticBody3D" parent="Boundary" unique_id=292258032]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_01_05_19" unique_id=339520037]
@@ -25303,6 +25465,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_j0pwn")
 
 [node name="Shore_01_06_20" type="StaticBody3D" parent="Boundary" unique_id=521840503]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_01_06_20" unique_id=1167015108]
@@ -25327,6 +25490,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_di8tg")
 
 [node name="Shore_01_07_21" type="StaticBody3D" parent="Boundary" unique_id=1303010267]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_01_07_21" unique_id=1003800341]
@@ -25351,6 +25515,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_yf4ff")
 
 [node name="Shore_01_08_22" type="StaticBody3D" parent="Boundary" unique_id=1567478404]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_01_08_22" unique_id=554701308]
@@ -25361,6 +25526,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_w04j2")
 
 [node name="Shore_01_09_23" type="StaticBody3D" parent="Boundary" unique_id=832840830]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_01_09_23" unique_id=308062513]
@@ -25371,6 +25537,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_rjpwc")
 
 [node name="Shore_01_10_24" type="StaticBody3D" parent="Boundary" unique_id=119353283]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_01_10_24" unique_id=1570691635]
@@ -25381,6 +25548,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_c06tk")
 
 [node name="Shore_01_11_25" type="StaticBody3D" parent="Boundary" unique_id=500862873]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_01_11_25" unique_id=145855294]
@@ -25391,6 +25559,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_uy56c")
 
 [node name="Shore_01_12_26" type="StaticBody3D" parent="Boundary" unique_id=1793983734]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_01_12_26" unique_id=715276131]
@@ -25401,6 +25570,7 @@ material_override = SubResource("StandardMaterial3D_lbi8p")
 mesh = SubResource("ArrayMesh_lii41")
 
 [node name="Shore_01_13_27" type="StaticBody3D" parent="Boundary" unique_id=956267244]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_01_13_27" unique_id=1577619293]
@@ -25411,6 +25581,7 @@ material_override = SubResource("StandardMaterial3D_lbi8p")
 mesh = SubResource("ArrayMesh_h87f1")
 
 [node name="Shore_01_14_28" type="StaticBody3D" parent="Boundary" unique_id=834837293]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_01_14_28" unique_id=988186398]
@@ -25421,6 +25592,7 @@ material_override = SubResource("StandardMaterial3D_lbi8p")
 mesh = SubResource("ArrayMesh_cur5k")
 
 [node name="Shore_01_15_29" type="StaticBody3D" parent="Boundary" unique_id=2035460567]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_01_15_29" unique_id=1927507088]
@@ -25431,6 +25603,7 @@ material_override = SubResource("StandardMaterial3D_lbi8p")
 mesh = SubResource("ArrayMesh_anm5j")
 
 [node name="Shore_01_16_30" type="StaticBody3D" parent="Boundary" unique_id=1917954573]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_01_16_30" unique_id=1893982230]
@@ -25441,6 +25614,7 @@ material_override = SubResource("StandardMaterial3D_lbi8p")
 mesh = SubResource("ArrayMesh_fipmc")
 
 [node name="Shore_02_01_31" type="StaticBody3D" parent="Boundary" unique_id=1150462146]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_02_01_31" unique_id=208249508]
@@ -25451,6 +25625,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_puwgs")
 
 [node name="Shore_02_15_46" type="StaticBody3D" parent="Boundary" unique_id=1550642200]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_02_15_46" unique_id=1551444456]
@@ -25461,6 +25636,7 @@ material_override = SubResource("StandardMaterial3D_lbi8p")
 mesh = SubResource("ArrayMesh_2hqa4")
 
 [node name="Shore_02_16_47" type="StaticBody3D" parent="Boundary" unique_id=1926881157]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_02_16_47" unique_id=1286810890]
@@ -25471,6 +25647,7 @@ material_override = SubResource("StandardMaterial3D_lbi8p")
 mesh = SubResource("ArrayMesh_yqjyh")
 
 [node name="Shore_03_01_48" type="StaticBody3D" parent="Boundary" unique_id=280228736]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_03_01_48" unique_id=1963771911]
@@ -25488,6 +25665,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_7pgmh")
 
 [node name="Shore_03_15_62" type="StaticBody3D" parent="Boundary" unique_id=1203837085]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_03_15_62" unique_id=1606093526]
@@ -25498,6 +25676,7 @@ material_override = SubResource("StandardMaterial3D_lbi8p")
 mesh = SubResource("ArrayMesh_5g152")
 
 [node name="Shore_03_16_63" type="StaticBody3D" parent="Boundary" unique_id=209172980]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_03_16_63" unique_id=1093223893]
@@ -25508,6 +25687,7 @@ material_override = SubResource("StandardMaterial3D_lbi8p")
 mesh = SubResource("ArrayMesh_vv3il")
 
 [node name="Shore_04_00_64" type="StaticBody3D" parent="Boundary" unique_id=1839154300]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_04_00_64" unique_id=1938419617]
@@ -25518,6 +25698,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_8l55u")
 
 [node name="Shore_04_01_65" type="StaticBody3D" parent="Boundary" unique_id=483367621]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_04_01_65" unique_id=380808694]
@@ -25528,6 +25709,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_1dikw")
 
 [node name="Shore_04_15_79" type="StaticBody3D" parent="Boundary" unique_id=1033013989]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_04_15_79" unique_id=330577853]
@@ -25538,6 +25720,7 @@ material_override = SubResource("StandardMaterial3D_lbi8p")
 mesh = SubResource("ArrayMesh_rciop")
 
 [node name="Shore_04_16_80" type="StaticBody3D" parent="Boundary" unique_id=2099366532]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_04_16_80" unique_id=1960727115]
@@ -25555,6 +25738,7 @@ material_override = SubResource("StandardMaterial3D_lbi8p")
 mesh = SubResource("ArrayMesh_iiawa")
 
 [node name="Shore_05_00_81" type="StaticBody3D" parent="Boundary" unique_id=1098486803]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_05_00_81" unique_id=580125716]
@@ -25565,6 +25749,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_58pvx")
 
 [node name="Shore_05_01_82" type="StaticBody3D" parent="Boundary" unique_id=1330338591]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_05_01_82" unique_id=349660630]
@@ -25575,6 +25760,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_otn84")
 
 [node name="Shore_05_15_94" type="StaticBody3D" parent="Boundary" unique_id=850111938]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_05_15_94" unique_id=491298316]
@@ -25585,6 +25771,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_2r0p4")
 
 [node name="Shore_05_16_95" type="StaticBody3D" parent="Boundary" unique_id=1159493839]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_05_16_95" unique_id=1101470118]
@@ -25595,6 +25782,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_lp2sb")
 
 [node name="Shore_06_00_96" type="StaticBody3D" parent="Boundary" unique_id=1339973877]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_06_00_96" unique_id=1932712738]
@@ -25605,6 +25793,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_7rja4")
 
 [node name="Shore_06_01_97" type="StaticBody3D" parent="Boundary" unique_id=981874459]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_06_01_97" unique_id=1900086342]
@@ -25615,6 +25804,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_eiep7")
 
 [node name="Shore_06_15_113" type="StaticBody3D" parent="Boundary" unique_id=1247255035]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_06_15_113" unique_id=2057221468]
@@ -25625,6 +25815,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_itokj")
 
 [node name="Shore_06_16_114" type="StaticBody3D" parent="Boundary" unique_id=1954828102]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_06_16_114" unique_id=1188696174]
@@ -25635,6 +25826,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_7kvqa")
 
 [node name="Shore_07_00_115" type="StaticBody3D" parent="Boundary" unique_id=567774249]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_07_00_115" unique_id=1941438088]
@@ -25645,6 +25837,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_xqt6i")
 
 [node name="Shore_07_01_116" type="StaticBody3D" parent="Boundary" unique_id=2098741171]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_07_01_116" unique_id=1457373782]
@@ -25655,6 +25848,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_t8wpc")
 
 [node name="Shore_07_15_132" type="StaticBody3D" parent="Boundary" unique_id=195878466]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_07_15_132" unique_id=1830175090]
@@ -25665,6 +25859,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_t6ccx")
 
 [node name="Shore_07_16_133" type="StaticBody3D" parent="Boundary" unique_id=1986026008]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_07_16_133" unique_id=1666903599]
@@ -25675,6 +25870,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_2vjnx")
 
 [node name="Shore_08_01_134" type="StaticBody3D" parent="Boundary" unique_id=738144572]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_08_01_134" unique_id=1505124691]
@@ -25692,6 +25888,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_g70j7")
 
 [node name="Shore_08_15_153" type="StaticBody3D" parent="Boundary" unique_id=2014580226]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_08_15_153" unique_id=342993355]
@@ -25702,6 +25899,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_odm0p")
 
 [node name="Shore_08_16_154" type="StaticBody3D" parent="Boundary" unique_id=835499041]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_08_16_154" unique_id=1039776748]
@@ -25712,6 +25910,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_oo7pw")
 
 [node name="Shore_09_00_155" type="StaticBody3D" parent="Boundary" unique_id=34500822]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_09_00_155" unique_id=1514108474]
@@ -25722,6 +25921,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_ekj7i")
 
 [node name="Shore_09_01_156" type="StaticBody3D" parent="Boundary" unique_id=1508901781]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_09_01_156" unique_id=1806705317]
@@ -25732,6 +25932,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_5jv7g")
 
 [node name="Shore_09_15_169" type="StaticBody3D" parent="Boundary" unique_id=1937780554]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_09_15_169" unique_id=1095842245]
@@ -25749,6 +25950,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_a6by4")
 
 [node name="Shore_09_16_170" type="StaticBody3D" parent="Boundary" unique_id=416222270]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_09_16_170" unique_id=729790410]
@@ -25759,6 +25961,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_cg5hf")
 
 [node name="Shore_10_00_171" type="StaticBody3D" parent="Boundary" unique_id=1953694908]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_10_00_171" unique_id=806690465]
@@ -25769,6 +25972,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_l8go8")
 
 [node name="Shore_10_01_172" type="StaticBody3D" parent="Boundary" unique_id=140973578]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_10_01_172" unique_id=2064391650]
@@ -25779,6 +25983,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_6aa20")
 
 [node name="Shore_10_15_184" type="StaticBody3D" parent="Boundary" unique_id=382786753]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_10_15_184" unique_id=608596870]
@@ -25789,6 +25994,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_rcrhu")
 
 [node name="Shore_10_16_185" type="StaticBody3D" parent="Boundary" unique_id=1827718801]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_10_16_185" unique_id=28256981]
@@ -25799,6 +26005,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_vl4gp")
 
 [node name="Shore_11_00_186" type="StaticBody3D" parent="Boundary" unique_id=32907714]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_11_00_186" unique_id=1307137422]
@@ -25809,6 +26016,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_uhf00")
 
 [node name="Shore_11_01_187" type="StaticBody3D" parent="Boundary" unique_id=1555324531]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_11_01_187" unique_id=595464268]
@@ -25819,6 +26027,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_1jidp")
 
 [node name="Shore_11_15_200" type="StaticBody3D" parent="Boundary" unique_id=941458152]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_11_15_200" unique_id=1630107293]
@@ -25829,6 +26038,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_a68q5")
 
 [node name="Shore_11_16_201" type="StaticBody3D" parent="Boundary" unique_id=1468322073]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_11_16_201" unique_id=1239463336]
@@ -25839,6 +26049,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_df7o7")
 
 [node name="Shore_12_00_202" type="StaticBody3D" parent="Boundary" unique_id=1266725118]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_12_00_202" unique_id=53438706]
@@ -25849,6 +26060,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_1yrus")
 
 [node name="Shore_12_01_203" type="StaticBody3D" parent="Boundary" unique_id=1766943941]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_12_01_203" unique_id=1707369351]
@@ -25859,6 +26071,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_ji1hq")
 
 [node name="Shore_12_02_204" type="StaticBody3D" parent="Boundary" unique_id=699625847]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_12_02_204" unique_id=173612556]
@@ -25869,6 +26082,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_2seiu")
 
 [node name="Shore_12_03_205" type="StaticBody3D" parent="Boundary" unique_id=1278466003]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_12_03_205" unique_id=1808420363]
@@ -25879,6 +26093,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_s1xph")
 
 [node name="Shore_12_04_206" type="StaticBody3D" parent="Boundary" unique_id=145756693]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_12_04_206" unique_id=1645944352]
@@ -25889,6 +26104,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_n6a87")
 
 [node name="Shore_12_05_207" type="StaticBody3D" parent="Boundary" unique_id=471202613]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_12_05_207" unique_id=783560868]
@@ -25906,6 +26122,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_l3lxx")
 
 [node name="Shore_12_06_208" type="StaticBody3D" parent="Boundary" unique_id=1722078867]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_12_06_208" unique_id=1855701939]
@@ -25916,6 +26133,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_dksk0")
 
 [node name="Shore_12_07_209" type="StaticBody3D" parent="Boundary" unique_id=1616208692]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_12_07_209" unique_id=445725105]
@@ -25933,6 +26151,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_ed567")
 
 [node name="Shore_12_08_210" type="StaticBody3D" parent="Boundary" unique_id=1074583336]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_12_08_210" unique_id=1414269776]
@@ -25950,6 +26169,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_0721n")
 
 [node name="Shore_12_09_211" type="StaticBody3D" parent="Boundary" unique_id=167754276]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_12_09_211" unique_id=1729200543]
@@ -25974,6 +26194,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_wv6yp")
 
 [node name="Shore_12_10_212" type="StaticBody3D" parent="Boundary" unique_id=982488030]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_12_10_212" unique_id=1892207654]
@@ -25984,6 +26205,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_6hbwd")
 
 [node name="Shore_12_11_213" type="StaticBody3D" parent="Boundary" unique_id=1200241933]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_12_11_213" unique_id=1729988076]
@@ -25994,6 +26216,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_k326l")
 
 [node name="Shore_12_12_214" type="StaticBody3D" parent="Boundary" unique_id=953997717]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_12_12_214" unique_id=719045893]
@@ -26011,6 +26234,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_2ek2x")
 
 [node name="Shore_12_13_215" type="StaticBody3D" parent="Boundary" unique_id=1034918660]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_12_13_215" unique_id=1028559581]
@@ -26021,6 +26245,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_w75qv")
 
 [node name="Shore_12_14_216" type="StaticBody3D" parent="Boundary" unique_id=1629108845]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_12_14_216" unique_id=1465948090]
@@ -26031,6 +26256,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_omgme")
 
 [node name="Shore_12_15_217" type="StaticBody3D" parent="Boundary" unique_id=1420266938]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_12_15_217" unique_id=837678086]
@@ -26041,6 +26267,7 @@ material_override = SubResource("StandardMaterial3D_cjvki")
 mesh = SubResource("ArrayMesh_u0wmp")
 
 [node name="Shore_12_16_218" type="StaticBody3D" parent="Boundary" unique_id=470746764]
+collision_layer = 5
 collision_mask = 0
 
 [node name="SolidBank0" type="CollisionShape3D" parent="Boundary/Shore_12_16_218" unique_id=1822265398]
@@ -26230,6 +26457,7 @@ mesh = SubResource("CylinderMesh_tclvc")
 [node name="Escarpment" type="Node3D" parent="Dressing/S00C" unique_id=350954007]
 
 [node name="Rim_00" type="StaticBody3D" parent="Dressing/S00C/Escarpment" unique_id=1931438370]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/Escarpment/Rim_00" unique_id=2069403983]
@@ -26240,6 +26468,7 @@ material_override = SubResource("S00C_StandardMaterial3D_0n55w")
 mesh = SubResource("S00C_ArrayMesh_660er")
 
 [node name="Rim_01" type="StaticBody3D" parent="Dressing/S00C/Escarpment" unique_id=789590650]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/Escarpment/Rim_01" unique_id=836886329]
@@ -26250,6 +26479,7 @@ material_override = SubResource("S00C_StandardMaterial3D_0n55w")
 mesh = SubResource("S00C_ArrayMesh_35cxa")
 
 [node name="Rim_02" type="StaticBody3D" parent="Dressing/S00C/Escarpment" unique_id=1842875918]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/Escarpment/Rim_02" unique_id=263687530]
@@ -26260,6 +26490,7 @@ material_override = SubResource("S00C_StandardMaterial3D_0n55w")
 mesh = SubResource("S00C_ArrayMesh_6jcch")
 
 [node name="Rim_03" type="StaticBody3D" parent="Dressing/S00C/Escarpment" unique_id=1531160746]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/Escarpment/Rim_03" unique_id=1846002818]
@@ -26270,6 +26501,7 @@ material_override = SubResource("S00C_StandardMaterial3D_0n55w")
 mesh = SubResource("S00C_ArrayMesh_mgsd6")
 
 [node name="Rim_04" type="StaticBody3D" parent="Dressing/S00C/Escarpment" unique_id=2051974445]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/Escarpment/Rim_04" unique_id=1064107827]
@@ -26280,6 +26512,7 @@ material_override = SubResource("S00C_StandardMaterial3D_0n55w")
 mesh = SubResource("S00C_ArrayMesh_ur2ws")
 
 [node name="Rim_05" type="StaticBody3D" parent="Dressing/S00C/Escarpment" unique_id=629434373]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/Escarpment/Rim_05" unique_id=1786198178]
@@ -26290,6 +26523,7 @@ material_override = SubResource("S00C_StandardMaterial3D_0n55w")
 mesh = SubResource("S00C_ArrayMesh_74see")
 
 [node name="Rim_06" type="StaticBody3D" parent="Dressing/S00C/Escarpment" unique_id=1168442394]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/Escarpment/Rim_06" unique_id=930205455]
@@ -26300,6 +26534,7 @@ material_override = SubResource("S00C_StandardMaterial3D_0n55w")
 mesh = SubResource("S00C_ArrayMesh_4kkf6")
 
 [node name="Rim_07" type="StaticBody3D" parent="Dressing/S00C/Escarpment" unique_id=83719009]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/Escarpment/Rim_07" unique_id=769505064]
@@ -26310,6 +26545,7 @@ material_override = SubResource("S00C_StandardMaterial3D_0n55w")
 mesh = SubResource("S00C_ArrayMesh_uk1p3")
 
 [node name="Rim_08" type="StaticBody3D" parent="Dressing/S00C/Escarpment" unique_id=1986197143]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/Escarpment/Rim_08" unique_id=1821630595]
@@ -26320,6 +26556,7 @@ material_override = SubResource("S00C_StandardMaterial3D_0n55w")
 mesh = SubResource("S00C_ArrayMesh_or7j3")
 
 [node name="Rim_09" type="StaticBody3D" parent="Dressing/S00C/Escarpment" unique_id=1351234770]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/Escarpment/Rim_09" unique_id=165829066]
@@ -26330,6 +26567,7 @@ material_override = SubResource("S00C_StandardMaterial3D_6lwjo")
 mesh = SubResource("S00C_ArrayMesh_g2jh0")
 
 [node name="Rim_10" type="StaticBody3D" parent="Dressing/S00C/Escarpment" unique_id=1436430870]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/Escarpment/Rim_10" unique_id=2076897855]
@@ -26340,6 +26578,7 @@ material_override = SubResource("S00C_StandardMaterial3D_6lwjo")
 mesh = SubResource("S00C_ArrayMesh_7pg27")
 
 [node name="Rim_11" type="StaticBody3D" parent="Dressing/S00C/Escarpment" unique_id=1070286695]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/Escarpment/Rim_11" unique_id=1253550301]
@@ -26350,6 +26589,7 @@ material_override = SubResource("S00C_StandardMaterial3D_6lwjo")
 mesh = SubResource("S00C_ArrayMesh_slvtg")
 
 [node name="Rim_12" type="StaticBody3D" parent="Dressing/S00C/Escarpment" unique_id=1706489133]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/Escarpment/Rim_12" unique_id=1625168164]
@@ -26360,6 +26600,7 @@ material_override = SubResource("S00C_StandardMaterial3D_0n55w")
 mesh = SubResource("S00C_ArrayMesh_qc56j")
 
 [node name="Rim_13" type="StaticBody3D" parent="Dressing/S00C/Escarpment" unique_id=162768279]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/Escarpment/Rim_13" unique_id=309302467]
@@ -26370,6 +26611,7 @@ material_override = SubResource("S00C_StandardMaterial3D_0n55w")
 mesh = SubResource("S00C_ArrayMesh_vdeij")
 
 [node name="Rim_14" type="StaticBody3D" parent="Dressing/S00C/Escarpment" unique_id=1148803968]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/Escarpment/Rim_14" unique_id=378111310]
@@ -26380,6 +26622,7 @@ material_override = SubResource("S00C_StandardMaterial3D_0n55w")
 mesh = SubResource("S00C_ArrayMesh_a4dgy")
 
 [node name="Rim_15" type="StaticBody3D" parent="Dressing/S00C/Escarpment" unique_id=107202547]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/Escarpment/Rim_15" unique_id=807604421]
@@ -26390,6 +26633,7 @@ material_override = SubResource("S00C_StandardMaterial3D_0n55w")
 mesh = SubResource("S00C_ArrayMesh_ka7oh")
 
 [node name="Rim_16" type="StaticBody3D" parent="Dressing/S00C/Escarpment" unique_id=1478805594]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/Escarpment/Rim_16" unique_id=647544853]
@@ -26400,6 +26644,7 @@ material_override = SubResource("S00C_StandardMaterial3D_0n55w")
 mesh = SubResource("S00C_ArrayMesh_hy31q")
 
 [node name="Rim_17" type="StaticBody3D" parent="Dressing/S00C/Escarpment" unique_id=1247290504]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/Escarpment/Rim_17" unique_id=566609117]
@@ -26410,6 +26655,7 @@ material_override = SubResource("S00C_StandardMaterial3D_0n55w")
 mesh = SubResource("S00C_ArrayMesh_vkxa2")
 
 [node name="Rim_18" type="StaticBody3D" parent="Dressing/S00C/Escarpment" unique_id=1844375900]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/Escarpment/Rim_18" unique_id=1013186330]
@@ -26420,6 +26666,7 @@ material_override = SubResource("S00C_StandardMaterial3D_0n55w")
 mesh = SubResource("S00C_ArrayMesh_crb0h")
 
 [node name="Rim_19" type="StaticBody3D" parent="Dressing/S00C/Escarpment" unique_id=291987500]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/Escarpment/Rim_19" unique_id=876902858]
@@ -26430,6 +26677,7 @@ material_override = SubResource("S00C_StandardMaterial3D_0n55w")
 mesh = SubResource("S00C_ArrayMesh_5m5md")
 
 [node name="Rim_20" type="StaticBody3D" parent="Dressing/S00C/Escarpment" unique_id=1663879404]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/Escarpment/Rim_20" unique_id=281900615]
@@ -26445,6 +26693,7 @@ mesh = SubResource("S00C_ArrayMesh_tvlwx")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37, 7.4, 14.5)
 
 [node name="Trunk" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_00" unique_id=1203413504]
+collision_layer = 5
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.85, 0)
 collision_mask = 0
 
@@ -26456,6 +26705,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_CylinderMesh_jruld")
 
 [node name="Buttress0" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_00" unique_id=2099634552]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/RimTree_00/Buttress0" unique_id=1944256848]
@@ -26466,6 +26716,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_bke1m")
 
 [node name="Buttress1" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_00" unique_id=1818499654]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/RimTree_00/Buttress1" unique_id=532712918]
@@ -26476,6 +26727,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_p4eub")
 
 [node name="Buttress2" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_00" unique_id=18235826]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/RimTree_00/Buttress2" unique_id=1187716864]
@@ -26486,6 +26738,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_lhypg")
 
 [node name="Buttress3" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_00" unique_id=2049313823]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/RimTree_00/Buttress3" unique_id=1894051263]
@@ -26534,6 +26787,7 @@ mesh = SubResource("S00C_CylinderMesh_3cqo4")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23, 7.4, 13.5)
 
 [node name="Trunk" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_01" unique_id=1786269751]
+collision_layer = 5
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
 collision_mask = 0
 
@@ -26545,6 +26799,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_CylinderMesh_ghgba")
 
 [node name="Buttress0" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_01" unique_id=767943693]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/RimTree_01/Buttress0" unique_id=1981329748]
@@ -26555,6 +26810,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_e8oaf")
 
 [node name="Buttress1" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_01" unique_id=1229742481]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/RimTree_01/Buttress1" unique_id=1881201191]
@@ -26565,6 +26821,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_2otvo")
 
 [node name="Buttress2" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_01" unique_id=829524516]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/RimTree_01/Buttress2" unique_id=999466136]
@@ -26575,6 +26832,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_e4cuw")
 
 [node name="Buttress3" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_01" unique_id=1722232248]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/RimTree_01/Buttress3" unique_id=1242350947]
@@ -26623,6 +26881,7 @@ mesh = SubResource("S00C_CylinderMesh_q7egi")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 7.4, 13)
 
 [node name="Trunk" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_02" unique_id=1018513378]
+collision_layer = 5
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.85, 0)
 collision_mask = 0
 
@@ -26634,6 +26893,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_CylinderMesh_modhq")
 
 [node name="Buttress0" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_02" unique_id=485264905]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/RimTree_02/Buttress0" unique_id=394293950]
@@ -26644,6 +26904,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_offu0")
 
 [node name="Buttress1" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_02" unique_id=449496603]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/RimTree_02/Buttress1" unique_id=1082090411]
@@ -26654,6 +26915,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_jubrp")
 
 [node name="Buttress2" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_02" unique_id=1580540052]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/RimTree_02/Buttress2" unique_id=1375576592]
@@ -26664,6 +26926,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_qpuww")
 
 [node name="Buttress3" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_02" unique_id=893940520]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/RimTree_02/Buttress3" unique_id=1736944753]
@@ -26712,6 +26975,7 @@ mesh = SubResource("S00C_CylinderMesh_1ni5x")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, 7.4, 13)
 
 [node name="Trunk" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_03" unique_id=1323350531]
+collision_layer = 5
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.85, 0)
 collision_mask = 0
 
@@ -26723,6 +26987,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_CylinderMesh_1b4ow")
 
 [node name="Buttress0" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_03" unique_id=1840139460]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/RimTree_03/Buttress0" unique_id=1947491665]
@@ -26733,6 +26998,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_mlc1u")
 
 [node name="Buttress1" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_03" unique_id=325264739]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/RimTree_03/Buttress1" unique_id=738983049]
@@ -26743,6 +27009,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_78tti")
 
 [node name="Buttress2" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_03" unique_id=356435040]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/RimTree_03/Buttress2" unique_id=1999858403]
@@ -26753,6 +27020,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_vo1py")
 
 [node name="Buttress3" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_03" unique_id=830881778]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/RimTree_03/Buttress3" unique_id=1591188600]
@@ -26801,6 +27069,7 @@ mesh = SubResource("S00C_CylinderMesh_oe15j")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.5, 7.4, 12.5)
 
 [node name="Trunk" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_04" unique_id=559169902]
+collision_layer = 5
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
 collision_mask = 0
 
@@ -26812,6 +27081,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_CylinderMesh_5nl5u")
 
 [node name="Buttress0" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_04" unique_id=1371757675]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/RimTree_04/Buttress0" unique_id=568983965]
@@ -26822,6 +27092,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_2p5cq")
 
 [node name="Buttress1" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_04" unique_id=2027913848]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/RimTree_04/Buttress1" unique_id=263312687]
@@ -26832,6 +27103,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_26lxl")
 
 [node name="Buttress2" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_04" unique_id=504218876]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/RimTree_04/Buttress2" unique_id=3970432]
@@ -26842,6 +27114,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_d2c43")
 
 [node name="Buttress3" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_04" unique_id=1164484492]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/RimTree_04/Buttress3" unique_id=1584285171]
@@ -26890,6 +27163,7 @@ mesh = SubResource("S00C_CylinderMesh_rfoq5")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45, 7.4, 9)
 
 [node name="Trunk" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_05" unique_id=2039402632]
+collision_layer = 5
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.85, 0)
 collision_mask = 0
 
@@ -26901,6 +27175,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_CylinderMesh_bsjx5")
 
 [node name="Buttress0" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_05" unique_id=2146315230]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/RimTree_05/Buttress0" unique_id=1635139784]
@@ -26911,6 +27186,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_nyimh")
 
 [node name="Buttress1" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_05" unique_id=339555983]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/RimTree_05/Buttress1" unique_id=531333110]
@@ -26921,6 +27197,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_p374m")
 
 [node name="Buttress2" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_05" unique_id=1473862188]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/RimTree_05/Buttress2" unique_id=150470491]
@@ -26931,6 +27208,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_mpp0s")
 
 [node name="Buttress3" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_05" unique_id=1942714824]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/RimTree_05/Buttress3" unique_id=346789420]
@@ -26979,6 +27257,7 @@ mesh = SubResource("S00C_CylinderMesh_yp28m")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45.5, 7.4, -2)
 
 [node name="Trunk" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_06" unique_id=973827720]
+collision_layer = 5
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.85, 0)
 collision_mask = 0
 
@@ -26990,6 +27269,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_CylinderMesh_yqhba")
 
 [node name="Buttress0" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_06" unique_id=830875934]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/RimTree_06/Buttress0" unique_id=516947457]
@@ -27000,6 +27280,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_u33dn")
 
 [node name="Buttress1" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_06" unique_id=1626635910]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/RimTree_06/Buttress1" unique_id=1492385151]
@@ -27010,6 +27291,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_f87rm")
 
 [node name="Buttress2" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_06" unique_id=445190451]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/RimTree_06/Buttress2" unique_id=1110524884]
@@ -27020,6 +27302,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_fk7pk")
 
 [node name="Buttress3" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_06" unique_id=1258307496]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/RimTree_06/Buttress3" unique_id=191833733]
@@ -27068,6 +27351,7 @@ mesh = SubResource("S00C_CylinderMesh_d7mda")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45.5, 7.4, -15.5)
 
 [node name="Trunk" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_07" unique_id=1910949282]
+collision_layer = 5
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
 collision_mask = 0
 
@@ -27079,6 +27363,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_CylinderMesh_yvl2b")
 
 [node name="Buttress0" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_07" unique_id=1704143230]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/RimTree_07/Buttress0" unique_id=1160293915]
@@ -27089,6 +27374,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_o7k17")
 
 [node name="Buttress1" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_07" unique_id=1950262031]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/RimTree_07/Buttress1" unique_id=381239307]
@@ -27099,6 +27385,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_vi7kq")
 
 [node name="Buttress2" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_07" unique_id=937918216]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/RimTree_07/Buttress2" unique_id=78703127]
@@ -27109,6 +27396,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_wdbbm")
 
 [node name="Buttress3" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_07" unique_id=969587845]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/RimTree_07/Buttress3" unique_id=1093946250]
@@ -27157,6 +27445,7 @@ mesh = SubResource("S00C_CylinderMesh_x55a5")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46, 7.4, -29.5)
 
 [node name="Trunk" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_08" unique_id=1778529448]
+collision_layer = 5
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.85, 0)
 collision_mask = 0
 
@@ -27168,6 +27457,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_CylinderMesh_kr54a")
 
 [node name="Buttress0" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_08" unique_id=384699118]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/RimTree_08/Buttress0" unique_id=1094863796]
@@ -27178,6 +27468,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_2vsvm")
 
 [node name="Buttress1" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_08" unique_id=176769412]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/RimTree_08/Buttress1" unique_id=669361069]
@@ -27188,6 +27479,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_oot0j")
 
 [node name="Buttress2" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_08" unique_id=929667720]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/RimTree_08/Buttress2" unique_id=1824767949]
@@ -27198,6 +27490,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_xs11d")
 
 [node name="Buttress3" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_08" unique_id=864621339]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/RimTree_08/Buttress3" unique_id=771764032]
@@ -27246,6 +27539,7 @@ mesh = SubResource("S00C_CylinderMesh_mtuc5")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45.5, 7.4, -47)
 
 [node name="Trunk" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_09" unique_id=824832933]
+collision_layer = 5
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.85, 0)
 collision_mask = 0
 
@@ -27257,6 +27551,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_CylinderMesh_quhmy")
 
 [node name="Buttress0" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_09" unique_id=1806383738]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/RimTree_09/Buttress0" unique_id=23885194]
@@ -27267,6 +27562,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_27a77")
 
 [node name="Buttress1" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_09" unique_id=1960420397]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/RimTree_09/Buttress1" unique_id=686510759]
@@ -27277,6 +27573,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_8lbxh")
 
 [node name="Buttress2" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_09" unique_id=1854033654]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/RimTree_09/Buttress2" unique_id=1293627124]
@@ -27287,6 +27584,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_yoia0")
 
 [node name="Buttress3" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_09" unique_id=536471580]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/RimTree_09/Buttress3" unique_id=739775811]
@@ -27335,6 +27633,7 @@ mesh = SubResource("S00C_CylinderMesh_dos5b")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41, 7.4, -58.5)
 
 [node name="Trunk" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_10" unique_id=837271473]
+collision_layer = 5
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
 collision_mask = 0
 
@@ -27346,6 +27645,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_CylinderMesh_nivpy")
 
 [node name="Buttress0" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_10" unique_id=1001895468]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/RimTree_10/Buttress0" unique_id=1244953407]
@@ -27356,6 +27656,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_aakpd")
 
 [node name="Buttress1" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_10" unique_id=1269388300]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/RimTree_10/Buttress1" unique_id=48236149]
@@ -27366,6 +27667,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_ob6u0")
 
 [node name="Buttress2" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_10" unique_id=78429119]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/RimTree_10/Buttress2" unique_id=24862338]
@@ -27376,6 +27678,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_td0jr")
 
 [node name="Buttress3" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_10" unique_id=1588332660]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/RimTree_10/Buttress3" unique_id=198673384]
@@ -27424,6 +27727,7 @@ mesh = SubResource("S00C_CylinderMesh_6r0jn")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.5, 7.4, -59)
 
 [node name="Trunk" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_11" unique_id=692575649]
+collision_layer = 5
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.85, 0)
 collision_mask = 0
 
@@ -27435,6 +27739,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_CylinderMesh_u3xiu")
 
 [node name="Buttress0" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_11" unique_id=1621997158]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/RimTree_11/Buttress0" unique_id=1863652326]
@@ -27445,6 +27750,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_0j8oj")
 
 [node name="Buttress1" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_11" unique_id=285151354]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/RimTree_11/Buttress1" unique_id=1063900410]
@@ -27455,6 +27761,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_80hd7")
 
 [node name="Buttress2" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_11" unique_id=630899984]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/RimTree_11/Buttress2" unique_id=1852232593]
@@ -27465,6 +27772,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_x0ojj")
 
 [node name="Buttress3" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_11" unique_id=204572409]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/RimTree_11/Buttress3" unique_id=377271460]
@@ -27513,6 +27821,7 @@ mesh = SubResource("S00C_CylinderMesh_qt42c")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 7.4, -59)
 
 [node name="Trunk" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_12" unique_id=618924108]
+collision_layer = 5
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.85, 0)
 collision_mask = 0
 
@@ -27524,6 +27833,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_CylinderMesh_ch324")
 
 [node name="Buttress0" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_12" unique_id=1455956891]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/RimTree_12/Buttress0" unique_id=1795765360]
@@ -27534,6 +27844,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_nf3j1")
 
 [node name="Buttress1" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_12" unique_id=1289463426]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/RimTree_12/Buttress1" unique_id=1143573305]
@@ -27544,6 +27855,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_gnlti")
 
 [node name="Buttress2" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_12" unique_id=1260956854]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/RimTree_12/Buttress2" unique_id=1231128180]
@@ -27554,6 +27866,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_gbla1")
 
 [node name="Buttress3" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_12" unique_id=458612635]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/RimTree_12/Buttress3" unique_id=2105737062]
@@ -27602,6 +27915,7 @@ mesh = SubResource("S00C_CylinderMesh_ivsjb")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 7.4, -59)
 
 [node name="Trunk" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_13" unique_id=1192121274]
+collision_layer = 5
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
 collision_mask = 0
 
@@ -27613,6 +27927,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_CylinderMesh_ooku1")
 
 [node name="Buttress0" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_13" unique_id=1386354884]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/RimTree_13/Buttress0" unique_id=59579459]
@@ -27623,6 +27938,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_ww6uv")
 
 [node name="Buttress1" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_13" unique_id=811748594]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/RimTree_13/Buttress1" unique_id=1726575708]
@@ -27633,6 +27949,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_ryaw1")
 
 [node name="Buttress2" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_13" unique_id=1420579084]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/RimTree_13/Buttress2" unique_id=1504576696]
@@ -27643,6 +27960,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_i8shr")
 
 [node name="Buttress3" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_13" unique_id=1751685423]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/RimTree_13/Buttress3" unique_id=895050633]
@@ -27691,6 +28009,7 @@ mesh = SubResource("S00C_CylinderMesh_yuqjw")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.5, 7.4, -59)
 
 [node name="Trunk" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_14" unique_id=1241247597]
+collision_layer = 5
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.85, 0)
 collision_mask = 0
 
@@ -27702,6 +28021,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_CylinderMesh_fykf2")
 
 [node name="Buttress0" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_14" unique_id=1481494355]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/RimTree_14/Buttress0" unique_id=1862293388]
@@ -27712,6 +28032,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_hwx63")
 
 [node name="Buttress1" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_14" unique_id=824691389]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/RimTree_14/Buttress1" unique_id=810566417]
@@ -27722,6 +28043,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_mmb3q")
 
 [node name="Buttress2" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_14" unique_id=1054947530]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/RimTree_14/Buttress2" unique_id=642730952]
@@ -27732,6 +28054,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_dmv82")
 
 [node name="Buttress3" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_14" unique_id=1744314129]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/RimTree_14/Buttress3" unique_id=1365396083]
@@ -27780,6 +28103,7 @@ mesh = SubResource("S00C_CylinderMesh_5a5bh")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -39, 7.4, -58.5)
 
 [node name="Trunk" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_15" unique_id=241581805]
+collision_layer = 5
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.85, 0)
 collision_mask = 0
 
@@ -27791,6 +28115,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_CylinderMesh_46nj6")
 
 [node name="Buttress0" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_15" unique_id=984848314]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/RimTree_15/Buttress0" unique_id=548810367]
@@ -27801,6 +28126,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_p4joa")
 
 [node name="Buttress1" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_15" unique_id=895116847]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/RimTree_15/Buttress1" unique_id=2040303503]
@@ -27811,6 +28137,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_xu8p5")
 
 [node name="Buttress2" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_15" unique_id=1189526791]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/RimTree_15/Buttress2" unique_id=1266394055]
@@ -27821,6 +28148,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_ov0q2")
 
 [node name="Buttress3" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_15" unique_id=2070978438]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/RimTree_15/Buttress3" unique_id=236327731]
@@ -27869,6 +28197,7 @@ mesh = SubResource("S00C_CylinderMesh_cn3rr")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -45.5, 7.4, -49.5)
 
 [node name="Trunk" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_16" unique_id=1996486617]
+collision_layer = 5
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
 collision_mask = 0
 
@@ -27880,6 +28209,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_CylinderMesh_bk8w1")
 
 [node name="Buttress0" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_16" unique_id=951459847]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/RimTree_16/Buttress0" unique_id=986434721]
@@ -27890,6 +28220,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_247hd")
 
 [node name="Buttress1" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_16" unique_id=1956363000]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/RimTree_16/Buttress1" unique_id=959963089]
@@ -27900,6 +28231,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_wsnik")
 
 [node name="Buttress2" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_16" unique_id=387194151]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/RimTree_16/Buttress2" unique_id=1526390437]
@@ -27910,6 +28242,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_ha3qu")
 
 [node name="Buttress3" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_16" unique_id=1079307793]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/RimTree_16/Buttress3" unique_id=356716094]
@@ -27958,6 +28291,7 @@ mesh = SubResource("S00C_CylinderMesh_duv2p")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -46.5, 7.4, -35.5)
 
 [node name="Trunk" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_17" unique_id=2007282665]
+collision_layer = 5
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.85, 0)
 collision_mask = 0
 
@@ -27969,6 +28303,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_CylinderMesh_l44w7")
 
 [node name="Buttress0" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_17" unique_id=1120197152]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/RimTree_17/Buttress0" unique_id=587546960]
@@ -27979,6 +28314,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_bc6an")
 
 [node name="Buttress1" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_17" unique_id=810982837]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/RimTree_17/Buttress1" unique_id=1952970978]
@@ -27989,6 +28325,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_n30rg")
 
 [node name="Buttress2" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_17" unique_id=501042957]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/RimTree_17/Buttress2" unique_id=1231380400]
@@ -27999,6 +28336,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_trbgg")
 
 [node name="Buttress3" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_17" unique_id=1691259023]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/RimTree_17/Buttress3" unique_id=1646805704]
@@ -28047,6 +28385,7 @@ mesh = SubResource("S00C_CylinderMesh_npw2l")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -46.5, 7.4, -21.5)
 
 [node name="Trunk" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_18" unique_id=1553350699]
+collision_layer = 5
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.85, 0)
 collision_mask = 0
 
@@ -28058,6 +28397,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_CylinderMesh_u0dem")
 
 [node name="Buttress0" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_18" unique_id=1195325008]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/RimTree_18/Buttress0" unique_id=1376667055]
@@ -28068,6 +28408,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_fvrv1")
 
 [node name="Buttress1" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_18" unique_id=1914650861]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/RimTree_18/Buttress1" unique_id=1665474018]
@@ -28078,6 +28419,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_6xvfq")
 
 [node name="Buttress2" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_18" unique_id=668611520]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/RimTree_18/Buttress2" unique_id=1439062231]
@@ -28088,6 +28430,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_1jk4u")
 
 [node name="Buttress3" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_18" unique_id=154842236]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/RimTree_18/Buttress3" unique_id=238266261]
@@ -28136,6 +28479,7 @@ mesh = SubResource("S00C_CylinderMesh_wm17n")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -46, 7.4, -6)
 
 [node name="Trunk" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_19" unique_id=1256445482]
+collision_layer = 5
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
 collision_mask = 0
 
@@ -28147,6 +28491,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_CylinderMesh_5h5qq")
 
 [node name="Buttress0" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_19" unique_id=1899040860]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/RimTree_19/Buttress0" unique_id=768937420]
@@ -28157,6 +28502,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_v3ojp")
 
 [node name="Buttress1" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_19" unique_id=1462723961]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/RimTree_19/Buttress1" unique_id=933948890]
@@ -28167,6 +28513,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_bkol4")
 
 [node name="Buttress2" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_19" unique_id=1960353905]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/RimTree_19/Buttress2" unique_id=710847717]
@@ -28177,6 +28524,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_et5i6")
 
 [node name="Buttress3" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_19" unique_id=96802370]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/RimTree_19/Buttress3" unique_id=997348138]
@@ -28225,6 +28573,7 @@ mesh = SubResource("S00C_CylinderMesh_8s6sq")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -46, 7.4, 8)
 
 [node name="Trunk" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_20" unique_id=1246869266]
+collision_layer = 5
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.85, 0)
 collision_mask = 0
 
@@ -28236,6 +28585,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_CylinderMesh_84cnb")
 
 [node name="Buttress0" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_20" unique_id=737373272]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/RimTree_20/Buttress0" unique_id=1996836757]
@@ -28246,6 +28596,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_50sod")
 
 [node name="Buttress1" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_20" unique_id=618157683]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/RimTree_20/Buttress1" unique_id=1506228244]
@@ -28256,6 +28607,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_4fkdj")
 
 [node name="Buttress2" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_20" unique_id=1967046299]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/RimTree_20/Buttress2" unique_id=1830327046]
@@ -28266,6 +28618,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_doeja")
 
 [node name="Buttress3" type="StaticBody3D" parent="Dressing/S00C/FloodForest/RimTree_20" unique_id=1036775363]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/RimTree_20/Buttress3" unique_id=1334658612]
@@ -28314,6 +28667,7 @@ mesh = SubResource("S00C_CylinderMesh_a0ekm")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 0.31489372, -8)
 
 [node name="Trunk" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_00" unique_id=720162174]
+collision_layer = 5
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1499999, 0)
 collision_mask = 0
 
@@ -28325,6 +28679,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_CylinderMesh_2d132")
 
 [node name="Buttress0" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_00" unique_id=1184822513]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/TreeBase_00/Buttress0" unique_id=1984865311]
@@ -28335,6 +28690,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_8v1gw")
 
 [node name="Buttress1" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_00" unique_id=177187469]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/TreeBase_00/Buttress1" unique_id=167173755]
@@ -28345,6 +28701,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_tyuxc")
 
 [node name="Buttress2" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_00" unique_id=1424059391]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/TreeBase_00/Buttress2" unique_id=403118611]
@@ -28355,6 +28712,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_6u25w")
 
 [node name="Buttress3" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_00" unique_id=471497453]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/TreeBase_00/Buttress3" unique_id=1191494336]
@@ -28403,6 +28761,7 @@ mesh = SubResource("S00C_CylinderMesh_byu5k")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29, 0.46432877, -18)
 
 [node name="Trunk" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_01" unique_id=1178701940]
+collision_layer = 5
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4499998, 0)
 collision_mask = 0
 
@@ -28414,6 +28773,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_CylinderMesh_iyxfk")
 
 [node name="Buttress0" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_01" unique_id=162054123]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/TreeBase_01/Buttress0" unique_id=295797871]
@@ -28424,6 +28784,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_fmm67")
 
 [node name="Buttress1" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_01" unique_id=1375204952]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/TreeBase_01/Buttress1" unique_id=2097909873]
@@ -28434,6 +28795,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_0p2fp")
 
 [node name="Buttress2" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_01" unique_id=1652647506]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/TreeBase_01/Buttress2" unique_id=735220154]
@@ -28444,6 +28806,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_l4u3x")
 
 [node name="Buttress3" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_01" unique_id=5035545]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/TreeBase_01/Buttress3" unique_id=1294834538]
@@ -28492,6 +28855,7 @@ mesh = SubResource("S00C_CylinderMesh_05km4")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21, 0.6212406, -17)
 
 [node name="Trunk" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_02" unique_id=1731857663]
+collision_layer = 5
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.75, 0)
 collision_mask = 0
 
@@ -28503,6 +28867,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_CylinderMesh_rcu27")
 
 [node name="Buttress0" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_02" unique_id=1021078860]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/TreeBase_02/Buttress0" unique_id=431066734]
@@ -28513,6 +28878,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_8iqkk")
 
 [node name="Buttress1" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_02" unique_id=341535688]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/TreeBase_02/Buttress1" unique_id=709444789]
@@ -28523,6 +28889,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_gnmxs")
 
 [node name="Buttress2" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_02" unique_id=1607920136]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/TreeBase_02/Buttress2" unique_id=1934674891]
@@ -28533,6 +28900,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_yjgoe")
 
 [node name="Buttress3" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_02" unique_id=592585057]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/TreeBase_02/Buttress3" unique_id=1967993738]
@@ -28581,6 +28949,7 @@ mesh = SubResource("S00C_CylinderMesh_l4np0")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0.5376091, -27)
 
 [node name="Trunk" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_03" unique_id=247411340]
+collision_layer = 5
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1499999, 0)
 collision_mask = 0
 
@@ -28592,6 +28961,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_CylinderMesh_uhymu")
 
 [node name="Buttress0" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_03" unique_id=1483643133]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/TreeBase_03/Buttress0" unique_id=1904165676]
@@ -28602,6 +28972,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_womt3")
 
 [node name="Buttress1" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_03" unique_id=1393347497]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/TreeBase_03/Buttress1" unique_id=544495860]
@@ -28612,6 +28983,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_rw7r7")
 
 [node name="Buttress2" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_03" unique_id=1918844123]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/TreeBase_03/Buttress2" unique_id=512088290]
@@ -28622,6 +28994,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_s1135")
 
 [node name="Buttress3" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_03" unique_id=1162821494]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/TreeBase_03/Buttress3" unique_id=100850567]
@@ -28670,6 +29043,7 @@ mesh = SubResource("S00C_CylinderMesh_kuoej")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34, 0.82867813, -19)
 
 [node name="Trunk" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_04" unique_id=2130796453]
+collision_layer = 5
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4499998, 0)
 collision_mask = 0
 
@@ -28681,6 +29055,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_CylinderMesh_56fxf")
 
 [node name="Buttress0" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_04" unique_id=1993033274]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/TreeBase_04/Buttress0" unique_id=1481317322]
@@ -28691,6 +29066,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_h0e0m")
 
 [node name="Buttress1" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_04" unique_id=1881264489]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/TreeBase_04/Buttress1" unique_id=1804920497]
@@ -28701,6 +29077,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_vlol3")
 
 [node name="Buttress2" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_04" unique_id=1393855050]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/TreeBase_04/Buttress2" unique_id=818679025]
@@ -28711,6 +29088,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_e7s3r")
 
 [node name="Buttress3" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_04" unique_id=479787458]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/TreeBase_04/Buttress3" unique_id=1518149889]
@@ -28759,6 +29137,7 @@ mesh = SubResource("S00C_CylinderMesh_ev3a2")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38, 1.1097679, -8)
 
 [node name="Trunk" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_05" unique_id=404030055]
+collision_layer = 5
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.75, 0)
 collision_mask = 0
 
@@ -28770,6 +29149,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_CylinderMesh_pd5bt")
 
 [node name="Buttress0" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_05" unique_id=1873113955]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/TreeBase_05/Buttress0" unique_id=1619272031]
@@ -28780,6 +29160,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_nl380")
 
 [node name="Buttress1" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_05" unique_id=1063318717]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/TreeBase_05/Buttress1" unique_id=390284059]
@@ -28790,6 +29171,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_fwk4t")
 
 [node name="Buttress2" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_05" unique_id=1435130659]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/TreeBase_05/Buttress2" unique_id=743619888]
@@ -28800,6 +29182,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_teyr3")
 
 [node name="Buttress3" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_05" unique_id=884281082]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/TreeBase_05/Buttress3" unique_id=113350937]
@@ -28848,6 +29231,7 @@ mesh = SubResource("S00C_CylinderMesh_inw77")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33, 0.6113739, 4)
 
 [node name="Trunk" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_06" unique_id=360558849]
+collision_layer = 5
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1499999, 0)
 collision_mask = 0
 
@@ -28859,6 +29243,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_CylinderMesh_t3jhx")
 
 [node name="Buttress0" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_06" unique_id=935118890]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/TreeBase_06/Buttress0" unique_id=1798777566]
@@ -28869,6 +29254,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_sahum")
 
 [node name="Buttress1" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_06" unique_id=2106565943]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/TreeBase_06/Buttress1" unique_id=602409824]
@@ -28879,6 +29265,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_oh2eu")
 
 [node name="Buttress2" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_06" unique_id=1300429263]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/TreeBase_06/Buttress2" unique_id=248451671]
@@ -28889,6 +29276,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_1qvim")
 
 [node name="Buttress3" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_06" unique_id=339217913]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/TreeBase_06/Buttress3" unique_id=1345127181]
@@ -28937,6 +29325,7 @@ mesh = SubResource("S00C_CylinderMesh_g7437")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 1.1920605, 7)
 
 [node name="Trunk" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_07" unique_id=1662244399]
+collision_layer = 5
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4499998, 0)
 collision_mask = 0
 
@@ -28948,6 +29337,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_CylinderMesh_kao2g")
 
 [node name="Buttress0" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_07" unique_id=1979994103]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/TreeBase_07/Buttress0" unique_id=1514758859]
@@ -28958,6 +29348,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_tqaco")
 
 [node name="Buttress1" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_07" unique_id=1649125466]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/TreeBase_07/Buttress1" unique_id=132520217]
@@ -28968,6 +29359,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_qgn67")
 
 [node name="Buttress2" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_07" unique_id=1814914011]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/TreeBase_07/Buttress2" unique_id=2034112211]
@@ -28978,6 +29370,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_u2dkd")
 
 [node name="Buttress3" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_07" unique_id=648869410]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/TreeBase_07/Buttress3" unique_id=820889600]
@@ -29026,6 +29419,7 @@ mesh = SubResource("S00C_CylinderMesh_iolmq")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 1.567625, 8)
 
 [node name="Trunk" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_08" unique_id=1417848696]
+collision_layer = 5
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.75, 0)
 collision_mask = 0
 
@@ -29037,6 +29431,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_CylinderMesh_nrh34")
 
 [node name="Buttress0" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_08" unique_id=649761949]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/TreeBase_08/Buttress0" unique_id=1139297044]
@@ -29047,6 +29442,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_f5wwk")
 
 [node name="Buttress1" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_08" unique_id=1700252907]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/TreeBase_08/Buttress1" unique_id=717354635]
@@ -29057,6 +29453,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_67ker")
 
 [node name="Buttress2" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_08" unique_id=1388898192]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/TreeBase_08/Buttress2" unique_id=1490231394]
@@ -29067,6 +29464,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_avbut")
 
 [node name="Buttress3" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_08" unique_id=1795702049]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/TreeBase_08/Buttress3" unique_id=371504574]
@@ -29115,6 +29513,7 @@ mesh = SubResource("S00C_CylinderMesh_bj0j8")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 1.3311081, 9)
 
 [node name="Trunk" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_09" unique_id=494611844]
+collision_layer = 5
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1499999, 0)
 collision_mask = 0
 
@@ -29126,6 +29525,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_CylinderMesh_ypso7")
 
 [node name="Buttress0" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_09" unique_id=75730829]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/TreeBase_09/Buttress0" unique_id=50533987]
@@ -29136,6 +29536,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_oqqxr")
 
 [node name="Buttress1" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_09" unique_id=381434522]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/TreeBase_09/Buttress1" unique_id=257174940]
@@ -29146,6 +29547,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_xwv6c")
 
 [node name="Buttress2" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_09" unique_id=285210081]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/TreeBase_09/Buttress2" unique_id=264358043]
@@ -29156,6 +29558,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_av7d3")
 
 [node name="Buttress3" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_09" unique_id=1026630094]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/TreeBase_09/Buttress3" unique_id=1074687183]
@@ -29204,6 +29607,7 @@ mesh = SubResource("S00C_CylinderMesh_cj2hg")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0.25, -27)
 
 [node name="Trunk" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_10" unique_id=124041697]
+collision_layer = 5
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4499998, 0)
 collision_mask = 0
 
@@ -29215,6 +29619,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_CylinderMesh_etc4g")
 
 [node name="Buttress0" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_10" unique_id=1939805265]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/TreeBase_10/Buttress0" unique_id=909830286]
@@ -29225,6 +29630,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_w3xyi")
 
 [node name="Buttress1" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_10" unique_id=727216828]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/TreeBase_10/Buttress1" unique_id=269077303]
@@ -29235,6 +29641,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_xhlgv")
 
 [node name="Buttress2" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_10" unique_id=1477633860]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/TreeBase_10/Buttress2" unique_id=388581220]
@@ -29245,6 +29652,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_w1ah5")
 
 [node name="Buttress3" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_10" unique_id=523969925]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/TreeBase_10/Buttress3" unique_id=1737937844]
@@ -29293,6 +29701,7 @@ mesh = SubResource("S00C_CylinderMesh_g8fxb")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0.54335403, -24)
 
 [node name="Trunk" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_11" unique_id=1195643291]
+collision_layer = 5
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.75, 0)
 collision_mask = 0
 
@@ -29304,6 +29713,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_CylinderMesh_teujt")
 
 [node name="Buttress0" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_11" unique_id=1903162125]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/TreeBase_11/Buttress0" unique_id=725969370]
@@ -29314,6 +29724,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_w40go")
 
 [node name="Buttress1" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_11" unique_id=2024405382]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/TreeBase_11/Buttress1" unique_id=1927891500]
@@ -29324,6 +29735,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_2kdpu")
 
 [node name="Buttress2" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_11" unique_id=335635493]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/TreeBase_11/Buttress2" unique_id=498253366]
@@ -29334,6 +29746,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_1dyrq")
 
 [node name="Buttress3" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_11" unique_id=1057047574]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/TreeBase_11/Buttress3" unique_id=1315513677]
@@ -29382,6 +29795,7 @@ mesh = SubResource("S00C_CylinderMesh_4inte")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0.56650734, -50)
 
 [node name="Trunk" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_12" unique_id=581322084]
+collision_layer = 5
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1499999, 0)
 collision_mask = 0
 
@@ -29393,6 +29807,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_CylinderMesh_i1rtr")
 
 [node name="Buttress0" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_12" unique_id=175234752]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/TreeBase_12/Buttress0" unique_id=825158629]
@@ -29403,6 +29818,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_7nmht")
 
 [node name="Buttress1" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_12" unique_id=2099588530]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/TreeBase_12/Buttress1" unique_id=559961037]
@@ -29413,6 +29829,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_ow2vh")
 
 [node name="Buttress2" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_12" unique_id=1555390862]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/TreeBase_12/Buttress2" unique_id=566924431]
@@ -29423,6 +29840,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_dr3dd")
 
 [node name="Buttress3" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_12" unique_id=1253986040]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/TreeBase_12/Buttress3" unique_id=83863873]
@@ -29471,6 +29889,7 @@ mesh = SubResource("S00C_CylinderMesh_7hqi7")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 1.5800209, -53)
 
 [node name="Trunk" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_13" unique_id=961112368]
+collision_layer = 5
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4499998, 0)
 collision_mask = 0
 
@@ -29482,6 +29901,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_CylinderMesh_wr5ww")
 
 [node name="Buttress0" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_13" unique_id=1665232873]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/TreeBase_13/Buttress0" unique_id=319734938]
@@ -29492,6 +29912,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_ceuc1")
 
 [node name="Buttress1" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_13" unique_id=891366384]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/TreeBase_13/Buttress1" unique_id=1095544034]
@@ -29502,6 +29923,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_o0460")
 
 [node name="Buttress2" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_13" unique_id=1546945916]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/TreeBase_13/Buttress2" unique_id=1834511203]
@@ -29512,6 +29934,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_p01f7")
 
 [node name="Buttress3" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_13" unique_id=422507650]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/TreeBase_13/Buttress3" unique_id=1549306566]
@@ -29560,6 +29983,7 @@ mesh = SubResource("S00C_CylinderMesh_jxpay")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 3.1508465, -49)
 
 [node name="Trunk" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_14" unique_id=1094041786]
+collision_layer = 5
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.75, 0)
 collision_mask = 0
 
@@ -29571,6 +29995,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_CylinderMesh_ym4eh")
 
 [node name="Buttress0" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_14" unique_id=240351633]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/TreeBase_14/Buttress0" unique_id=1836482727]
@@ -29581,6 +30006,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_opnjv")
 
 [node name="Buttress1" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_14" unique_id=798427458]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/TreeBase_14/Buttress1" unique_id=457265086]
@@ -29591,6 +30017,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_bvtgb")
 
 [node name="Buttress2" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_14" unique_id=994465918]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/TreeBase_14/Buttress2" unique_id=266210218]
@@ -29601,6 +30028,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_tw4qo")
 
 [node name="Buttress3" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_14" unique_id=267848293]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/TreeBase_14/Buttress3" unique_id=1608684153]
@@ -29649,6 +30077,7 @@ mesh = SubResource("S00C_CylinderMesh_tb146")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35, 2.6189346, -39)
 
 [node name="Trunk" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_15" unique_id=176024167]
+collision_layer = 5
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1499999, 0)
 collision_mask = 0
 
@@ -29660,6 +30089,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_CylinderMesh_2t51d")
 
 [node name="Buttress0" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_15" unique_id=1188484560]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/TreeBase_15/Buttress0" unique_id=1673201295]
@@ -29670,6 +30100,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_mccc1")
 
 [node name="Buttress1" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_15" unique_id=620722223]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/TreeBase_15/Buttress1" unique_id=1916324156]
@@ -29680,6 +30111,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_0b1ny")
 
 [node name="Buttress2" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_15" unique_id=787119683]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/TreeBase_15/Buttress2" unique_id=380656334]
@@ -29690,6 +30122,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_isut7")
 
 [node name="Buttress3" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_15" unique_id=1629231466]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/TreeBase_15/Buttress3" unique_id=1779620858]
@@ -29738,6 +30171,7 @@ mesh = SubResource("S00C_CylinderMesh_rcnwq")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37, 1.5341244, -7)
 
 [node name="Trunk" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_16" unique_id=1231759567]
+collision_layer = 5
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4499998, 0)
 collision_mask = 0
 
@@ -29749,6 +30183,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_CylinderMesh_ieask")
 
 [node name="Buttress0" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_16" unique_id=1481801953]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/TreeBase_16/Buttress0" unique_id=1867702539]
@@ -29759,6 +30194,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_xuwhm")
 
 [node name="Buttress1" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_16" unique_id=1519990925]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/TreeBase_16/Buttress1" unique_id=94635119]
@@ -29769,6 +30205,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_d3yyw")
 
 [node name="Buttress2" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_16" unique_id=888429403]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/TreeBase_16/Buttress2" unique_id=1390108894]
@@ -29779,6 +30216,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_xl8oq")
 
 [node name="Buttress3" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_16" unique_id=1769723387]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/TreeBase_16/Buttress3" unique_id=186905197]
@@ -29827,6 +30265,7 @@ mesh = SubResource("S00C_CylinderMesh_wuqnk")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0.33184624, -16)
 
 [node name="Trunk" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_17" unique_id=618922227]
+collision_layer = 5
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.75, 0)
 collision_mask = 0
 
@@ -29838,6 +30277,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_CylinderMesh_qghr8")
 
 [node name="Buttress0" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_17" unique_id=312585392]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/TreeBase_17/Buttress0" unique_id=1667723410]
@@ -29848,6 +30288,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_0h7mx")
 
 [node name="Buttress1" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_17" unique_id=1866990220]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/TreeBase_17/Buttress1" unique_id=173309192]
@@ -29858,6 +30299,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_j2u0s")
 
 [node name="Buttress2" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_17" unique_id=578545568]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/TreeBase_17/Buttress2" unique_id=818963004]
@@ -29868,6 +30310,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_ArrayMesh_2uofr")
 
 [node name="Buttress3" type="StaticBody3D" parent="Dressing/S00C/FloodForest/TreeBase_17" unique_id=122774619]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/FloodForest/TreeBase_17/Buttress3" unique_id=1045678269]
@@ -29915,6 +30358,7 @@ mesh = SubResource("S00C_CylinderMesh_i7a2f")
 [node name="WetlandDetail" type="Node3D" parent="Dressing/S00C" unique_id=313433529]
 
 [node name="FallenTimber_18" type="StaticBody3D" parent="Dressing/S00C/WetlandDetail" unique_id=153759885]
+collision_layer = 5
 transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, -9.5, 1, -27)
 collision_mask = 0
 
@@ -29926,6 +30370,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_CylinderMesh_uxdjk")
 
 [node name="FallenTimber_19" type="StaticBody3D" parent="Dressing/S00C/WetlandDetail" unique_id=1311068333]
+collision_layer = 5
 transform = Transform3D(0.5, 0.70710677, 0.5, -0.70710677, 0, 0.70710677, 0.5, -0.70710677, 0.5, 8.5, 1, -26.5)
 collision_mask = 0
 
@@ -29937,6 +30382,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_CylinderMesh_3alna")
 
 [node name="FallenTimber_20" type="StaticBody3D" parent="Dressing/S00C/WetlandDetail" unique_id=1096132838]
+collision_layer = 5
 transform = Transform3D(0.9411765, 0.24253564, 0.23529415, -0.24253564, -1.1920929e-07, 0.97014254, 0.23529415, -0.97014254, 0.058823407, 41, 7, -16)
 collision_mask = 0
 
@@ -29948,6 +30394,7 @@ material_override = SubResource("S00C_StandardMaterial3D_285gd")
 mesh = SubResource("S00C_CylinderMesh_r1tgw")
 
 [node name="FallenTimber_21" type="StaticBody3D" parent="Dressing/S00C/WetlandDetail" unique_id=1172542722]
+collision_layer = 5
 transform = Transform3D(0.98, -0.1414214, -0.14000003, 0.1414214, -1.1920929e-07, 0.9899495, -0.14000003, -0.9899495, 0.019999921, -39.5, 6, -33.5)
 collision_mask = 0
 
@@ -30319,6 +30766,7 @@ material_override = SubResource("S00C_StandardMaterial3D_nduk5")
 mesh = SubResource("S00C_CylinderMesh_am1xd")
 
 [node name="MudLens_94" type="StaticBody3D" parent="Dressing/S00C/WetlandDetail" unique_id=55311033]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/WetlandDetail/MudLens_94" unique_id=838865235]
@@ -30329,6 +30777,7 @@ material_override = SubResource("S00C_StandardMaterial3D_0n55w")
 mesh = SubResource("S00C_ArrayMesh_g2fjm")
 
 [node name="MudLens_95" type="StaticBody3D" parent="Dressing/S00C/WetlandDetail" unique_id=1860670108]
+collision_layer = 5
 collision_mask = 0
 
 [node name="Solid" type="CollisionShape3D" parent="Dressing/S00C/WetlandDetail/MudLens_95" unique_id=1003553269]
@@ -33255,3 +33704,5 @@ mesh = SubResource("S00C_SphereMesh_578jf")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4900876, 8.7, -0.785378)
 material_override = SubResource("S00C_StandardMaterial3D_nxj0o")
 mesh = SubResource("S00C_SphereMesh_578jf")
+
+[node name="S03Cover" parent="Dressing" instance=ExtResource("1_s03_cover")]

@@ -1,0 +1,2093 @@
+[gd_scene format=4]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2m2n2"]
+albedo_color = Color(0.065, 0.14, 0.13, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_atomm"]
+top_radius = 0.0935
+bottom_radius = 0.17
+height = 3.1827662
+radial_segments = 7
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_0muog"]
+height = 3.1827662
+radius = 0.17
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_w3iuh"]
+top_radius = 0.0385
+bottom_radius = 0.07
+height = 1.456
+radial_segments = 7
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_3khfy"]
+height = 1.456
+radius = 0.07
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wq4xy"]
+transparency = 1
+cull_mode = 2
+albedo_color = Color(0.08, 0.36, 0.27, 0.24)
+roughness = 0.95
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_h3yo7"]
+_surfaces = [{
+"aabb": AABB(-2.0076108, -0.3, -1.7166152, 3.7643833, 0.48976415, 3.6349459),
+"format": 34359738375,
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 390,
+"vertex_data": PackedByteArray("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")
+}]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_ejnog"]
+top_radius = 0.0385
+bottom_radius = 0.07
+height = 1.469481
+radial_segments = 7
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_mhqry"]
+height = 1.469481
+radius = 0.07
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_kapo1"]
+top_radius = 0.0385
+bottom_radius = 0.07
+height = 1.4653517
+radial_segments = 7
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_p2p2c"]
+height = 1.4653517
+radius = 0.07
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_x4om1"]
+top_radius = 0.0385
+bottom_radius = 0.07
+height = 1.457278
+radial_segments = 7
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_rpwti"]
+height = 1.457278
+radius = 0.07
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1yoti"]
+cull_mode = 2
+albedo_color = Color(0.075, 0.32, 0.24, 1)
+roughness = 0.95
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_bva18"]
+top_radius = 0.0935
+bottom_radius = 0.17
+height = 2.9410884
+radial_segments = 7
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_m3boy"]
+height = 2.9410884
+radius = 0.17
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_4f1vi"]
+top_radius = 0.0385
+bottom_radius = 0.07
+height = 1.6119999
+radial_segments = 7
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_uixxe"]
+height = 1.6119999
+radius = 0.07
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_338ao"]
+top_radius = 0.0385
+bottom_radius = 0.07
+height = 1.6269252
+radial_segments = 7
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_gjx5m"]
+height = 1.6269252
+radius = 0.07
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_53021"]
+top_radius = 0.0385
+bottom_radius = 0.07
+height = 1.6223534
+radial_segments = 7
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_ka17r"]
+height = 1.6223534
+radius = 0.07
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_0jqvk"]
+top_radius = 0.0385
+bottom_radius = 0.07
+height = 1.6134151
+radial_segments = 7
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_qx5fn"]
+height = 1.6134151
+radius = 0.07
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_sf5lx"]
+top_radius = 0.0935
+bottom_radius = 0.17
+height = 2.8089144
+radial_segments = 7
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_olq5m"]
+height = 2.8089144
+radius = 0.17
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_vbaat"]
+top_radius = 0.0385
+bottom_radius = 0.07
+height = 1.404
+radial_segments = 7
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_dhbkd"]
+height = 1.404
+radius = 0.07
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_jmh00"]
+top_radius = 0.0385
+bottom_radius = 0.07
+height = 1.4169996
+radial_segments = 7
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_yvh73"]
+height = 1.4169996
+radius = 0.07
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_k6820"]
+top_radius = 0.0385
+bottom_radius = 0.07
+height = 1.4130176
+radial_segments = 7
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_xchxb"]
+height = 1.4130176
+radius = 0.07
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_cxeq8"]
+top_radius = 0.0385
+bottom_radius = 0.07
+height = 1.4052327
+radial_segments = 7
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_p5nem"]
+height = 1.4052327
+radius = 0.07
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_8f0gq"]
+top_radius = 0.0935
+bottom_radius = 0.17
+height = 2.8248894
+radial_segments = 7
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_uamdo"]
+height = 2.8248894
+radius = 0.17
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_448vr"]
+top_radius = 0.0385
+bottom_radius = 0.07
+height = 1.3519998
+radial_segments = 7
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_bupqm"]
+height = 1.3519998
+radius = 0.07
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_gx2i6"]
+top_radius = 0.0385
+bottom_radius = 0.07
+height = 1.3645178
+radial_segments = 7
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_73ipg"]
+height = 1.3645178
+radius = 0.07
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_aojqf"]
+top_radius = 0.0385
+bottom_radius = 0.07
+height = 1.3606834
+radial_segments = 7
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_cqlc1"]
+height = 1.3606834
+radius = 0.07
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_vsd2j"]
+top_radius = 0.0385
+bottom_radius = 0.07
+height = 1.3531868
+radial_segments = 7
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_wrjio"]
+height = 1.3531868
+radius = 0.07
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_jlmn3"]
+top_radius = 0.0935
+bottom_radius = 0.17
+height = 2.974895
+radial_segments = 7
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_t4lvp"]
+height = 2.974895
+radius = 0.17
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_qnjkg"]
+top_radius = 0.0385
+bottom_radius = 0.07
+height = 1.4039999
+radial_segments = 7
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_6btqo"]
+height = 1.4039999
+radius = 0.07
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_d1a0t"]
+top_radius = 0.0385
+bottom_radius = 0.07
+height = 1.4169993
+radial_segments = 7
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_kq016"]
+height = 1.4169993
+radius = 0.07
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_is58l"]
+top_radius = 0.0385
+bottom_radius = 0.07
+height = 1.4130175
+radial_segments = 7
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_cq6kd"]
+height = 1.4130175
+radius = 0.07
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_q0ofy"]
+top_radius = 0.0385
+bottom_radius = 0.07
+height = 1.4052327
+radial_segments = 7
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_d86gn"]
+height = 1.4052327
+radius = 0.07
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_3oo7b"]
+top_radius = 0.0935
+bottom_radius = 0.17
+height = 4.0902324
+radial_segments = 7
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_jl57v"]
+height = 4.0902324
+radius = 0.17
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_ni6r3"]
+top_radius = 0.0385
+bottom_radius = 0.07
+height = 1.7159998
+radial_segments = 7
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_ep4ut"]
+height = 1.7159998
+radius = 0.07
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_o6ekx"]
+top_radius = 0.0385
+bottom_radius = 0.07
+height = 1.731888
+radial_segments = 7
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_3s8o2"]
+height = 1.731888
+radius = 0.07
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_yt7mx"]
+top_radius = 0.0385
+bottom_radius = 0.07
+height = 1.7270216
+radial_segments = 7
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_yl42y"]
+height = 1.7270216
+radius = 0.07
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_dpl58"]
+top_radius = 0.0385
+bottom_radius = 0.07
+height = 1.7175064
+radial_segments = 7
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_eyntc"]
+height = 1.7175064
+radius = 0.07
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_yvmx7"]
+top_radius = 0.0935
+bottom_radius = 0.17
+height = 4.4598207
+radial_segments = 7
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_r7fht"]
+height = 4.4598207
+radius = 0.17
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_aa36u"]
+top_radius = 0.0385
+bottom_radius = 0.07
+height = 1.56
+radial_segments = 7
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_lw4hw"]
+height = 1.56
+radius = 0.07
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_duhuq"]
+top_radius = 0.0385
+bottom_radius = 0.07
+height = 1.574444
+radial_segments = 7
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_1wp12"]
+height = 1.574444
+radius = 0.07
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_m2he1"]
+top_radius = 0.0385
+bottom_radius = 0.07
+height = 1.5700196
+radial_segments = 7
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_xdvhh"]
+height = 1.5700196
+radius = 0.07
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_m8jqb"]
+top_radius = 0.0385
+bottom_radius = 0.07
+height = 1.5613697
+radial_segments = 7
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_ck7mb"]
+height = 1.5613697
+radius = 0.07
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_yjxw4"]
+albedo_color = Color(0.11, 0.38, 0.28, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_0ep5x"]
+top_radius = 0.28
+bottom_radius = 0.28
+height = 0.018
+radial_segments = 9
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_axf4b"]
+top_radius = 0.0935
+bottom_radius = 0.17
+height = 3.7389839
+radial_segments = 7
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_4piy2"]
+height = 3.7389839
+radius = 0.17
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_rpgtd"]
+top_radius = 0.0385
+bottom_radius = 0.07
+height = 1.3519999
+radial_segments = 7
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_46rv7"]
+height = 1.3519999
+radius = 0.07
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_11s25"]
+top_radius = 0.0385
+bottom_radius = 0.07
+height = 1.3645179
+radial_segments = 7
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_sfpv4"]
+height = 1.3645179
+radius = 0.07
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_pfkll"]
+top_radius = 0.0385
+bottom_radius = 0.07
+height = 1.3606834
+radial_segments = 7
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_bgnny"]
+height = 1.3606834
+radius = 0.07
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_r6l56"]
+top_radius = 0.0385
+bottom_radius = 0.07
+height = 1.3531868
+radial_segments = 7
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_bqvp6"]
+height = 1.3531868
+radius = 0.07
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_npmaw"]
+top_radius = 0.0935
+bottom_radius = 0.17
+height = 4.124318
+radial_segments = 7
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_6iyfj"]
+height = 4.124318
+radius = 0.17
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_8011o"]
+top_radius = 0.0385
+bottom_radius = 0.07
+height = 1.248
+radial_segments = 7
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_o6jxh"]
+height = 1.248
+radius = 0.07
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_cgr46"]
+top_radius = 0.0385
+bottom_radius = 0.07
+height = 1.2595552
+radial_segments = 7
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_fgg81"]
+height = 1.2595552
+radius = 0.07
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_s8t3y"]
+top_radius = 0.0385
+bottom_radius = 0.07
+height = 1.2560159
+radial_segments = 7
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_4djfk"]
+height = 1.2560159
+radius = 0.07
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_kwxyo"]
+top_radius = 0.0385
+bottom_radius = 0.07
+height = 1.2490957
+radial_segments = 7
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_o8wwm"]
+height = 1.2490957
+radius = 0.07
+
+[node name="S03Cover" type="Node3D" unique_id=169524390]
+
+[node name="B_ShadedChannel" type="Node3D" parent="." unique_id=589915677]
+
+[node name="Tree_00_Overhang" type="Node3D" parent="B_ShadedChannel" unique_id=357714916]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 0.31489372, -8)
+metadata/supported_by = "Dressing/S00C/FloodForest/TreeBase_00"
+
+[node name="CanopyBough" type="StaticBody3D" parent="B_ShadedChannel/Tree_00_Overhang" unique_id=1440455501]
+transform = Transform3D(0.79151523, -0.56554574, -0.23164973, 0.56554574, 0.53412664, 0.6283842, -0.23164973, -0.6283842, 0.7426114, -0.9, 4.15, -1)
+collision_layer = 5
+collision_mask = 0
+
+[node name="Wood" type="MeshInstance3D" parent="B_ShadedChannel/Tree_00_Overhang/CanopyBough" unique_id=1788557920]
+material_override = SubResource("StandardMaterial3D_2m2n2")
+mesh = SubResource("CylinderMesh_atomm")
+
+[node name="Solid" type="CollisionShape3D" parent="B_ShadedChannel/Tree_00_Overhang/CanopyBough" unique_id=2088826426]
+shape = SubResource("CylinderShape3D_0muog")
+
+[node name="CrownBranch_0" type="StaticBody3D" parent="B_ShadedChannel/Tree_00_Overhang" unique_id=37173376]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, -1.072, 5, -2)
+collision_layer = 5
+collision_mask = 0
+
+[node name="Wood" type="MeshInstance3D" parent="B_ShadedChannel/Tree_00_Overhang/CrownBranch_0" unique_id=85914738]
+material_override = SubResource("StandardMaterial3D_2m2n2")
+mesh = SubResource("CylinderMesh_w3iuh")
+
+[node name="Solid" type="CollisionShape3D" parent="B_ShadedChannel/Tree_00_Overhang/CrownBranch_0" unique_id=2022064488]
+shape = SubResource("CylinderShape3D_3khfy")
+
+[node name="WaterRoofFronds_0" type="MeshInstance3D" parent="B_ShadedChannel/Tree_00_Overhang" unique_id=1848896250]
+transform = Transform3D(1.876, 0, 0, 0, 1.4, 0, 0, 0, 1.876, -0.34399998, 5, -2)
+material_override = SubResource("StandardMaterial3D_wq4xy")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="CrownBranch_1" type="StaticBody3D" parent="B_ShadedChannel/Tree_00_Overhang" unique_id=333359038]
+transform = Transform3D(1, 0, 0, 0, 0.13514334, -0.99082613, 0, 0.99082613, 0.13514334, -1.8, 5.0992956, -1.2720001)
+collision_layer = 5
+collision_mask = 0
+
+[node name="Wood" type="MeshInstance3D" parent="B_ShadedChannel/Tree_00_Overhang/CrownBranch_1" unique_id=938681556]
+material_override = SubResource("StandardMaterial3D_2m2n2")
+mesh = SubResource("CylinderMesh_ejnog")
+
+[node name="Solid" type="CollisionShape3D" parent="B_ShadedChannel/Tree_00_Overhang/CrownBranch_1" unique_id=1205112893]
+shape = SubResource("CylinderShape3D_mhqry")
+
+[node name="WaterRoofFronds_1" type="MeshInstance3D" parent="B_ShadedChannel/Tree_00_Overhang" unique_id=992623985]
+transform = Transform3D(-8.2002565e-08, 0, 1.876, 0, 1.4, 0, -1.876, 0, -8.2002565e-08, -1.8, 5.1985908, -0.544)
+material_override = SubResource("StandardMaterial3D_wq4xy")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="CrownBranch_2" type="StaticBody3D" parent="B_ShadedChannel/Tree_00_Overhang" unique_id=55697211]
+transform = Transform3D(-0.11279595, -0.99361825, 0, 0.99361825, -0.11279595, 0, 0, 0, 1, -2.5279999, 4.9173574, -2)
+collision_layer = 5
+collision_mask = 0
+
+[node name="Wood" type="MeshInstance3D" parent="B_ShadedChannel/Tree_00_Overhang/CrownBranch_2" unique_id=475221160]
+material_override = SubResource("StandardMaterial3D_2m2n2")
+mesh = SubResource("CylinderMesh_kapo1")
+
+[node name="Solid" type="CollisionShape3D" parent="B_ShadedChannel/Tree_00_Overhang/CrownBranch_2" unique_id=20639940]
+shape = SubResource("CylinderShape3D_p2p2c")
+
+[node name="WaterRoofFronds_2" type="MeshInstance3D" parent="B_ShadedChannel/Tree_00_Overhang" unique_id=349951474]
+transform = Transform3D(-1.876, 0, -1.6400513e-07, 0, 1.4, 0, 1.6400513e-07, 0, -1.876, -3.256, 4.8347144, -2)
+material_override = SubResource("StandardMaterial3D_wq4xy")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="CrownBranch_3" type="StaticBody3D" parent="B_ShadedChannel/Tree_00_Overhang" unique_id=1469506185]
+transform = Transform3D(1, 0, 0, 0, -0.04187548, 0.99912286, 0, -0.99912286, -0.04187548, -1.8, 4.969488, -2.728)
+collision_layer = 5
+collision_mask = 0
+
+[node name="Wood" type="MeshInstance3D" parent="B_ShadedChannel/Tree_00_Overhang/CrownBranch_3" unique_id=960044177]
+material_override = SubResource("StandardMaterial3D_2m2n2")
+mesh = SubResource("CylinderMesh_x4om1")
+
+[node name="Solid" type="CollisionShape3D" parent="B_ShadedChannel/Tree_00_Overhang/CrownBranch_3" unique_id=1768154055]
+shape = SubResource("CylinderShape3D_rpwti")
+
+[node name="WaterRoofFronds_3" type="MeshInstance3D" parent="B_ShadedChannel/Tree_00_Overhang" unique_id=1167423490]
+transform = Transform3D(2.2371077e-08, 0, -1.876, 0, 1.4, 0, 1.876, 0, 2.2371077e-08, -1.8, 4.938976, -3.4559999)
+material_override = SubResource("StandardMaterial3D_wq4xy")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="BankCrown_0" type="MeshInstance3D" parent="B_ShadedChannel/Tree_00_Overhang" unique_id=197389969]
+transform = Transform3D(1.3, 0, 0, 0, 1, 0, 0, 0, 1.3, 1, 4, 0)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="BankCrown_1" type="MeshInstance3D" parent="B_ShadedChannel/Tree_00_Overhang" unique_id=2104065496]
+transform = Transform3D(-0.037959408, 0, 1.2994456, 0, 1, 0, -1.2994456, 0, -0.037959408, -0.66627604, 4.3, 0.7457052)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="BankCrown_2" type="MeshInstance3D" parent="B_ShadedChannel/Tree_00_Overhang" unique_id=1979570623]
+transform = Transform3D(-1.2977831, 0, -0.07588645, 0, 1, 0, 0.07588645, 0, -1.2977831, -0.112152524, 4.6, -0.993691)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="ShoreFern_00_00" type="MeshInstance3D" parent="B_ShadedChannel" unique_id=1730785136]
+transform = Transform3D(0.5, 0, 0, 0, 1.1, 0, 0, 0, 0.65, -20.1, 0.47, -8)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="ShoreFern_00_01" type="MeshInstance3D" parent="B_ShadedChannel" unique_id=1144301466]
+transform = Transform3D(-0.4571674, 0, 0.4390702, 0, 1.1, 0, -0.41880545, 0, -0.47928837, -23.754932, 1.8141735, -6.392326)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="ShoreFern_00_04" type="MeshInstance3D" parent="B_ShadedChannel" unique_id=1494034133]
+transform = Transform3D(-0.61052376, 0, -0.1132101, 0, 1.1, 0, 0.10798503, 0, -0.6400652, -24.343624, 0.58877254, -8.414523)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="ShoreFern_00_07" type="MeshInstance3D" parent="B_ShadedChannel" unique_id=2068330131]
+transform = Transform3D(-0.28577438, 0, -0.5768349, 0, 1.1, 0, 0.5502118, 0, -0.29960215, -23.097006, 0.5103519, -10.1121025)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="ShoreFern_00_09" type="MeshInstance3D" parent="B_ShadedChannel" unique_id=411471010]
+transform = Transform3D(-0.4621672, 0, 0.24802917, 0, 1.1, 0, -0.19079168, 0, -0.6008173, -23.756235, 1.5743034, -7.274992)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="Tree_01_Overhang" type="Node3D" parent="B_ShadedChannel" unique_id=564193356]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29, 0.46432877, -18)
+metadata/supported_by = "Dressing/S00C/FloodForest/TreeBase_01"
+
+[node name="CanopyBough" type="StaticBody3D" parent="B_ShadedChannel/Tree_01_Overhang" unique_id=330312462]
+transform = Transform3D(0.57801735, 0.8160245, 0, -0.8160245, 0.57801735, 0, 0, 0, 1, 1.2, 4.15, 0)
+collision_layer = 5
+collision_mask = 0
+
+[node name="Wood" type="MeshInstance3D" parent="B_ShadedChannel/Tree_01_Overhang/CanopyBough" unique_id=1917061965]
+material_override = SubResource("StandardMaterial3D_2m2n2")
+mesh = SubResource("CylinderMesh_bva18")
+
+[node name="Solid" type="CollisionShape3D" parent="B_ShadedChannel/Tree_01_Overhang/CanopyBough" unique_id=127848995]
+shape = SubResource("CylinderShape3D_m3boy")
+
+[node name="CrownBranch_0" type="StaticBody3D" parent="B_ShadedChannel/Tree_01_Overhang" unique_id=1955665379]
+transform = Transform3D(0.13076568, 0.9323274, -0.33714396, -0.9323274, 0, -0.36161542, -0.33714396, 0.36161542, 0.86923426, 3.1514559, 5, 0.291462)
+collision_layer = 5
+collision_mask = 0
+
+[node name="Wood" type="MeshInstance3D" parent="B_ShadedChannel/Tree_01_Overhang/CrownBranch_0" unique_id=1781478074]
+material_override = SubResource("StandardMaterial3D_2m2n2")
+mesh = SubResource("CylinderMesh_4f1vi")
+
+[node name="Solid" type="CollisionShape3D" parent="B_ShadedChannel/Tree_01_Overhang/CrownBranch_0" unique_id=1945502720]
+shape = SubResource("CylinderShape3D_uixxe")
+
+[node name="WaterRoofFronds_0" type="MeshInstance3D" parent="B_ShadedChannel/Tree_01_Overhang" unique_id=1445613774]
+transform = Transform3D(1.9364438, 0, 0.75107527, 0, 1.4, 0, -0.75107527, 0, 1.9364438, 3.9029117, 5, 0.582924)
+material_override = SubResource("StandardMaterial3D_wq4xy")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="CrownBranch_1" type="StaticBody3D" parent="B_ShadedChannel/Tree_01_Overhang" unique_id=1736461925]
+transform = Transform3D(0.8869064, -0.358298, 0.29158118, 0.358298, 0.13514334, -0.92377424, 0.29158118, 0.92377424, 0.24823695, 2.1085382, 5.109934, 0.7514558)
+collision_layer = 5
+collision_mask = 0
+
+[node name="Wood" type="MeshInstance3D" parent="B_ShadedChannel/Tree_01_Overhang/CrownBranch_1" unique_id=586418829]
+material_override = SubResource("StandardMaterial3D_2m2n2")
+mesh = SubResource("CylinderMesh_338ao")
+
+[node name="Solid" type="CollisionShape3D" parent="B_ShadedChannel/Tree_01_Overhang/CrownBranch_1" unique_id=208874412]
+shape = SubResource("CylinderShape3D_gjx5m")
+
+[node name="WaterRoofFronds_1" type="MeshInstance3D" parent="B_ShadedChannel/Tree_01_Overhang" unique_id=107962258]
+transform = Transform3D(-0.7510753, 0, 1.9364438, 0, 1.4, 0, -1.9364438, 0, -0.7510753, 1.8170761, 5.219868, 1.5029116)
+material_override = SubResource("StandardMaterial3D_wq4xy")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="CrownBranch_2" type="StaticBody3D" parent="B_ShadedChannel/Tree_01_Overhang" unique_id=2142339253]
+transform = Transform3D(0.032719612, -0.9263774, -0.3751724, 0.9263774, -0.11279595, 0.35930768, -0.3751724, -0.35930768, 0.85448444, 1.6485443, 4.9085026, -0.291462)
+collision_layer = 5
+collision_mask = 0
+
+[node name="Wood" type="MeshInstance3D" parent="B_ShadedChannel/Tree_01_Overhang/CrownBranch_2" unique_id=1487363440]
+material_override = SubResource("StandardMaterial3D_2m2n2")
+mesh = SubResource("CylinderMesh_53021")
+
+[node name="Solid" type="CollisionShape3D" parent="B_ShadedChannel/Tree_01_Overhang/CrownBranch_2" unique_id=1372221388]
+shape = SubResource("CylinderShape3D_ka17r")
+
+[node name="WaterRoofFronds_2" type="MeshInstance3D" parent="B_ShadedChannel/Tree_01_Overhang" unique_id=696211063]
+transform = Transform3D(-1.9364438, 0, -0.7510752, 0, 1.4, 0, 0.7510752, 0, -1.9364438, 0.8970885, 4.817005, -0.582924)
+material_override = SubResource("StandardMaterial3D_wq4xy")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="CrownBranch_3" type="StaticBody3D" parent="B_ShadedChannel/Tree_01_Overhang" unique_id=1268273873]
+transform = Transform3D(0.86375844, 0.36129817, 0.35126197, -0.36129817, -0.04187548, 0.9315096, 0.35126197, -0.9315096, 0.094366014, 2.691462, 4.966219, -0.7514558)
+collision_layer = 5
+collision_mask = 0
+
+[node name="Wood" type="MeshInstance3D" parent="B_ShadedChannel/Tree_01_Overhang/CrownBranch_3" unique_id=1610497707]
+material_override = SubResource("StandardMaterial3D_2m2n2")
+mesh = SubResource("CylinderMesh_0jqvk")
+
+[node name="Solid" type="CollisionShape3D" parent="B_ShadedChannel/Tree_01_Overhang/CrownBranch_3" unique_id=746171946]
+shape = SubResource("CylinderShape3D_qx5fn")
+
+[node name="WaterRoofFronds_3" type="MeshInstance3D" parent="B_ShadedChannel/Tree_01_Overhang" unique_id=945879726]
+transform = Transform3D(0.751075, 0, -1.9364439, 0, 1.4, 0, 1.9364439, 0, 0.751075, 2.982924, 4.9324374, -1.5029116)
+material_override = SubResource("StandardMaterial3D_wq4xy")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="BankCrown_0" type="MeshInstance3D" parent="B_ShadedChannel/Tree_01_Overhang" unique_id=2057926621]
+transform = Transform3D(1.3, 0, 0, 0, 1, 0, 0, 0, 1.3, 1, 4, 0)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="BankCrown_1" type="MeshInstance3D" parent="B_ShadedChannel/Tree_01_Overhang" unique_id=813458325]
+transform = Transform3D(-0.037959408, 0, 1.2994456, 0, 1, 0, -1.2994456, 0, -0.037959408, -0.66627604, 4.3, 0.7457052)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="BankCrown_2" type="MeshInstance3D" parent="B_ShadedChannel/Tree_01_Overhang" unique_id=1035132015]
+transform = Transform3D(-1.2977831, 0, -0.07588645, 0, 1, 0, 0.07588645, 0, -1.2977831, -0.112152524, 4.6, -0.993691)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="ShoreFern_01_00" type="MeshInstance3D" parent="B_ShadedChannel" unique_id=443479523]
+transform = Transform3D(0.27015114, 0, 0.5469561, 0, 1.1, 0, -0.42073548, 0, 0.35119647, -27.973425, 0.510865, -16.401205)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="ShoreFern_01_01" type="MeshInstance3D" parent="B_ShadedChannel" unique_id=943627441]
+transform = Transform3D(-0.5994212, 0, -0.1660766, 0, 1.1, 0, 0.15841153, 0, -0.6284254, -31.301004, 0.9226482, -18.608095)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="ShoreFern_01_03" type="MeshInstance3D" parent="B_ShadedChannel" unique_id=1581810756]
+transform = Transform3D(-0.16952083, 0, 0.61150134, 0, 1.1, 0, -0.47038567, 0, -0.22037706, -29.64418, 0.5916221, -16.212534)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="ShoreFern_01_04" type="MeshInstance3D" parent="B_ShadedChannel" unique_id=788243041]
+transform = Transform3D(-0.23900113, 0, -0.59976393, 0, 1.1, 0, 0.5720826, 0, -0.25056568, -29.917456, 0.86437106, -20.196058)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="ShoreFern_01_06" type="MeshInstance3D" parent="B_ShadedChannel" unique_id=1241949716]
+transform = Transform3D(-0.4764401, 0, 0.19717543, 0, 1.1, 0, -0.1516734, 0, -0.6193721, -30.810472, 0.7687061, -17.423641)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="ShoreFern_01_07" type="MeshInstance3D" parent="B_ShadedChannel" unique_id=1015817344]
+transform = Transform3D(0.30858272, 0, -0.5637718, 0, 1.1, 0, 0.53775156, 0, 0.3235141, -27.815443, 0.599839, -20.064274)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="ShoreFern_01_09" type="MeshInstance3D" parent="B_ShadedChannel" unique_id=279710193]
+transform = Transform3D(-0.41025567, 0, -0.37155965, 0, 1.1, 0, 0.28581512, 0, -0.53333235, -30.558971, 0.9029815, -19.086098)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="ShoreFern_01_11" type="MeshInstance3D" parent="B_ShadedChannel" unique_id=1885280732]
+transform = Transform3D(-0.47446662, 0, 0.49880865, 0, 1.1, 0, -0.5678745, 0, -0.4167612, -30.833748, 0.5788944, -15.805241)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="Tree_02_Overhang" type="Node3D" parent="B_ShadedChannel" unique_id=963055546]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21, 0.6212406, -17)
+metadata/supported_by = "Dressing/S00C/FloodForest/TreeBase_02"
+
+[node name="CanopyBough" type="StaticBody3D" parent="B_ShadedChannel/Tree_02_Overhang" unique_id=1547753386]
+transform = Transform3D(0.61784905, -0.78322077, -0.069481984, 0.78322077, 0.60521597, 0.14240377, -0.069481984, -0.14240377, 0.9873669, -1.1, 4.15, -0.2)
+collision_layer = 5
+collision_mask = 0
+
+[node name="Wood" type="MeshInstance3D" parent="B_ShadedChannel/Tree_02_Overhang/CanopyBough" unique_id=2077643078]
+material_override = SubResource("StandardMaterial3D_2m2n2")
+mesh = SubResource("CylinderMesh_sf5lx")
+
+[node name="Solid" type="CollisionShape3D" parent="B_ShadedChannel/Tree_02_Overhang/CanopyBough" unique_id=1148423584]
+shape = SubResource("CylinderShape3D_olq5m")
+
+[node name="CrownBranch_0" type="StaticBody3D" parent="B_ShadedChannel/Tree_02_Overhang" unique_id=182434525]
+transform = Transform3D(0.4546641, 0.7384686, -0.49794045, -0.7384686, 0, -0.6742878, -0.49794045, 0.6742878, 0.5453359, -1.6815951, 5, 0.07335012)
+collision_layer = 5
+collision_mask = 0
+
+[node name="Wood" type="MeshInstance3D" parent="B_ShadedChannel/Tree_02_Overhang/CrownBranch_0" unique_id=191797739]
+material_override = SubResource("StandardMaterial3D_2m2n2")
+mesh = SubResource("CylinderMesh_vbaat")
+
+[node name="Solid" type="CollisionShape3D" parent="B_ShadedChannel/Tree_02_Overhang/CrownBranch_0" unique_id=177316174]
+shape = SubResource("CylinderShape3D_dhbkd")
+
+[node name="WaterRoofFronds_0" type="MeshInstance3D" parent="B_ShadedChannel/Tree_02_Overhang" unique_id=1189533581]
+transform = Transform3D(1.3358896, 0, 1.2197869, 0, 1.4, 0, -1.2197869, 0, 1.3358896, -1.1631901, 5, 0.54670024)
+material_override = SubResource("StandardMaterial3D_wq4xy")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="CrownBranch_1" type="StaticBody3D" parent="B_ShadedChannel/Tree_02_Overhang" unique_id=1053955058]
+transform = Transform3D(0.6067805, -0.6681021, 0.43064716, 0.6681021, 0.13514316, -0.73169386, 0.43064716, 0.73169386, 0.52836263, -2.6733503, 5.095749, 0.11840497)
+collision_layer = 5
+collision_mask = 0
+
+[node name="Wood" type="MeshInstance3D" parent="B_ShadedChannel/Tree_02_Overhang/CrownBranch_1" unique_id=936940222]
+material_override = SubResource("StandardMaterial3D_2m2n2")
+mesh = SubResource("CylinderMesh_jmh00")
+
+[node name="Solid" type="CollisionShape3D" parent="B_ShadedChannel/Tree_02_Overhang/CrownBranch_1" unique_id=1349205330]
+shape = SubResource("CylinderShape3D_yvh73")
+
+[node name="WaterRoofFronds_1" type="MeshInstance3D" parent="B_ShadedChannel/Tree_02_Overhang" unique_id=1458540229]
+transform = Transform3D(-1.2197868, 0, 1.3358897, 0, 1.4, 0, -1.3358897, 0, -1.2197868, -3.1467004, 5.191498, 0.63680995)
+material_override = SubResource("StandardMaterial3D_wq4xy")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="CrownBranch_2" type="StaticBody3D" parent="B_ShadedChannel/Tree_02_Overhang" unique_id=818421525]
+transform = Transform3D(0.39315236, -0.7337558, -0.5541062, 0.7337558, -0.11279607, 0.6699847, -0.5541062, -0.6699847, 0.49405152, -2.718405, 4.9203086, -0.8733501)
+collision_layer = 5
+collision_mask = 0
+
+[node name="Wood" type="MeshInstance3D" parent="B_ShadedChannel/Tree_02_Overhang/CrownBranch_2" unique_id=1201809584]
+material_override = SubResource("StandardMaterial3D_2m2n2")
+mesh = SubResource("CylinderMesh_k6820")
+
+[node name="Solid" type="CollisionShape3D" parent="B_ShadedChannel/Tree_02_Overhang/CrownBranch_2" unique_id=1664804373]
+shape = SubResource("CylinderShape3D_xchxb")
+
+[node name="WaterRoofFronds_2" type="MeshInstance3D" parent="B_ShadedChannel/Tree_02_Overhang" unique_id=1096161030]
+transform = Transform3D(-1.3358895, 0, -1.219787, 0, 1.4, 0, 1.219787, 0, -1.3358895, -3.23681, 4.840617, -1.3467002)
+material_override = SubResource("StandardMaterial3D_wq4xy")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="CrownBranch_3" type="StaticBody3D" parent="B_ShadedChannel/Tree_02_Overhang" unique_id=1281857118]
+transform = Transform3D(0.5262964, 0.67369646, 0.5187921, -0.67369646, -0.04187584, 0.73782086, 0.5187921, -0.73782086, 0.43182772, -1.72665, 4.9705772, -0.91840494)
+collision_layer = 5
+collision_mask = 0
+
+[node name="Wood" type="MeshInstance3D" parent="B_ShadedChannel/Tree_02_Overhang/CrownBranch_3" unique_id=313976645]
+material_override = SubResource("StandardMaterial3D_2m2n2")
+mesh = SubResource("CylinderMesh_cxeq8")
+
+[node name="Solid" type="CollisionShape3D" parent="B_ShadedChannel/Tree_02_Overhang/CrownBranch_3" unique_id=194841690]
+shape = SubResource("CylinderShape3D_p5nem")
+
+[node name="WaterRoofFronds_3" type="MeshInstance3D" parent="B_ShadedChannel/Tree_02_Overhang" unique_id=2059477474]
+transform = Transform3D(1.2197865, 0, -1.3358899, 0, 1.4, 0, 1.3358899, 0, 1.2197865, -1.2532998, 4.941155, -1.4368099)
+material_override = SubResource("StandardMaterial3D_wq4xy")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="BankCrown_0" type="MeshInstance3D" parent="B_ShadedChannel/Tree_02_Overhang" unique_id=318458259]
+transform = Transform3D(1.3, 0, 0, 0, 1, 0, 0, 0, 1.3, 1, 4, 0)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="BankCrown_1" type="MeshInstance3D" parent="B_ShadedChannel/Tree_02_Overhang" unique_id=596684170]
+transform = Transform3D(-0.037959408, 0, 1.2994456, 0, 1, 0, -1.2994456, 0, -0.037959408, -0.66627604, 4.3, 0.7457052)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="BankCrown_2" type="MeshInstance3D" parent="B_ShadedChannel/Tree_02_Overhang" unique_id=1136471582]
+transform = Transform3D(-1.2977831, 0, -0.07588645, 0, 1, 0, 0.07588645, 0, -1.2977831, -0.112152524, 4.6, -0.993691)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="ShoreFern_02_00" type="MeshInstance3D" parent="B_ShadedChannel" unique_id=344484990]
+transform = Transform3D(-0.20807342, 0, 0.5910433, 0, 1.1, 0, -0.4546487, 0, -0.27049544, -21.79068, 0.6939056, -15.272335)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="ShoreFern_02_01" type="MeshInstance3D" parent="B_ShadedChannel" unique_id=1544330127]
+transform = Transform3D(-0.19056997, 0, -0.6185333, 0, 1.1, 0, 0.58998567, 0, -0.19979107, -21.731543, 0.60964274, -19.264784)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="ShoreFern_02_02" type="MeshInstance3D" parent="B_ShadedChannel" unique_id=659413316]
+transform = Transform3D(0.6433834, 0, 0.3211285, 0, 1.1, 0, -0.36559245, 0, 0.565134, -18.51341, 0.8879669, -15.587035)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="ShoreFern_02_03" type="MeshInstance3D" parent="B_ShadedChannel" unique_id=1343637182]
+transform = Transform3D(-0.4874084, 0, 0.1449547, 0, 1.1, 0, -0.111503616, 0, -0.6336309, -22.852152, 0.79688334, -16.576286)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="ShoreFern_02_04" type="MeshInstance3D" parent="B_ShadedChannel" unique_id=1003349239]
+transform = Transform3D(0.35225803, 0, -0.5348976, 0, 1.1, 0, 0.51021004, 0, 0.36930275, -19.647783, 0.6630714, -18.958548)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="ShoreFern_02_05" type="MeshInstance3D" parent="B_ShadedChannel" unique_id=612512173]
+transform = Transform3D(0.10133235, 0, 0.64387697, 0, 1.1, 0, -0.7330292, 0, 0.08900814, -20.608364, 0.5698402, -14.166942)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="ShoreFern_02_06" type="MeshInstance3D" parent="B_ShadedChannel" unique_id=1807208832]
+transform = Transform3D(-0.38505077, 0, -0.41464886, 0, 1.1, 0, 0.31896067, 0, -0.500566, -22.463192, 0.6629245, -18.212051)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="ShoreFern_02_07" type="MeshInstance3D" parent="B_ShadedChannel" unique_id=1517744865]
+transform = Transform3D(0.6192303, 0, -0.032379445, 0, 1.1, 0, 0.030885011, 0, 0.649193, -18.622955, 0.8344028, -17.11856)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="ShoreFern_02_08" type="MeshInstance3D" parent="B_ShadedChannel" unique_id=1987665799]
+transform = Transform3D(-0.5200732, 0, 0.46240082, 0, 1.1, 0, -0.5264256, 0, -0.45682102, -23.010012, 0.49107048, -14.965436)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="ShoreFern_02_09" type="MeshInstance3D" parent="B_ShadedChannel" unique_id=721995013]
+transform = Transform3D(0.018843032, 0, -0.6495382, 0, 1.1, 0, 0.49964482, 0, 0.02449594, -20.928396, 0.6642406, -18.898651)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="ShoreFern_02_10" type="MeshInstance3D" parent="B_ShadedChannel" unique_id=1571945645]
+transform = Transform3D(0.40127933, 0, 0.4954945, 0, 1.1, 0, -0.47262558, 0, 0.42069605, -19.459606, 0.7828891, -15.185727)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="ShoreFern_02_11" type="MeshInstance3D" parent="B_ShadedChannel" unique_id=1610137218]
+transform = Transform3D(-0.7342053, 0, -0.081185, 0, 1.1, 0, 0.092426, 0, -0.64491004, -23.837605, 0.47829124, -17.357212)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="Tree_03_Overhang" type="Node3D" parent="B_ShadedChannel" unique_id=2061256186]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0.5376091, -27)
+metadata/supported_by = "Dressing/S00C/FloodForest/TreeBase_03"
+
+[node name="CanopyBough" type="StaticBody3D" parent="B_ShadedChannel/Tree_03_Overhang" unique_id=553928660]
+transform = Transform3D(0.6213517, 0.7787916, 0.086056426, -0.7787916, 0.60179347, 0.1769981, 0.086056426, -0.1769981, 0.98044175, 1.1, 4.15, -0.25)
+collision_layer = 5
+collision_mask = 0
+
+[node name="Wood" type="MeshInstance3D" parent="B_ShadedChannel/Tree_03_Overhang/CanopyBough" unique_id=1696793445]
+material_override = SubResource("StandardMaterial3D_2m2n2")
+mesh = SubResource("CylinderMesh_8f0gq")
+
+[node name="Solid" type="CollisionShape3D" parent="B_ShadedChannel/Tree_03_Overhang/CanopyBough" unique_id=1408972912]
+shape = SubResource("CylinderShape3D_uamdo")
+
+[node name="CrownBranch_0" type="StaticBody3D" parent="B_ShadedChannel/Tree_03_Overhang" unique_id=603275062]
+transform = Transform3D(0.80227613, 0.4446615, -0.39828274, -0.4446615, 0, -0.8956987, -0.39828274, 0.8956987, 0.1977238, 2.5005913, 5, 0.105492234)
+collision_layer = 5
+collision_mask = 0
+
+[node name="Wood" type="MeshInstance3D" parent="B_ShadedChannel/Tree_03_Overhang/CrownBranch_0" unique_id=11183658]
+material_override = SubResource("StandardMaterial3D_2m2n2")
+mesh = SubResource("CylinderMesh_448vr")
+
+[node name="Solid" type="CollisionShape3D" parent="B_ShadedChannel/Tree_03_Overhang/CrownBranch_0" unique_id=1811043576]
+shape = SubResource("CylinderShape3D_bupqm")
+
+[node name="WaterRoofFronds_0" type="MeshInstance3D" parent="B_ShadedChannel/Tree_03_Overhang" unique_id=1443124534]
+transform = Transform3D(0.7746003, 0, 1.560307, 0, 1.4, 0, -1.560307, 0, 0.7746003, 2.8011823, 5, 0.71098447)
+material_override = SubResource("StandardMaterial3D_wq4xy")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="CrownBranch_1" type="StaticBody3D" parent="B_ShadedChannel/Tree_03_Overhang" unique_id=1027376559]
+transform = Transform3D(0.30614603, -0.88748163, 0.34445757, 0.88748163, 0.13514316, -0.44058225, 0.34445757, 0.44058225, 0.82899714, 1.5945078, 5.0922027, -0.19940883)
+collision_layer = 5
+collision_mask = 0
+
+[node name="Wood" type="MeshInstance3D" parent="B_ShadedChannel/Tree_03_Overhang/CrownBranch_1" unique_id=611637116]
+material_override = SubResource("StandardMaterial3D_2m2n2")
+mesh = SubResource("CylinderMesh_gx2i6")
+
+[node name="Solid" type="CollisionShape3D" parent="B_ShadedChannel/Tree_03_Overhang/CrownBranch_1" unique_id=616839094]
+shape = SubResource("CylinderShape3D_73ipg")
+
+[node name="WaterRoofFronds_1" type="MeshInstance3D" parent="B_ShadedChannel/Tree_03_Overhang" unique_id=2063774663]
+transform = Transform3D(-1.5603071, 0, 0.77460027, 0, 1.4, 0, -0.77460027, 0, -1.5603071, 0.9890156, 5.1844053, 0.10118234)
+material_override = SubResource("StandardMaterial3D_wq4xy")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="CrownBranch_2" type="StaticBody3D" parent="B_ShadedChannel/Tree_03_Overhang" unique_id=1277258]
+transform = Transform3D(0.7799736, -0.44182378, -0.44320744, 0.44182378, -0.11279595, 0.88998246, -0.44320744, -0.88998246, 0.107230365, 1.8994088, 4.92326, -1.1054922)
+collision_layer = 5
+collision_mask = 0
+
+[node name="Wood" type="MeshInstance3D" parent="B_ShadedChannel/Tree_03_Overhang/CrownBranch_2" unique_id=514589209]
+material_override = SubResource("StandardMaterial3D_2m2n2")
+mesh = SubResource("CylinderMesh_aojqf")
+
+[node name="Solid" type="CollisionShape3D" parent="B_ShadedChannel/Tree_03_Overhang/CrownBranch_2" unique_id=12018352]
+shape = SubResource("CylinderShape3D_cqlc1")
+
+[node name="WaterRoofFronds_2" type="MeshInstance3D" parent="B_ShadedChannel/Tree_03_Overhang" unique_id=464221472]
+transform = Transform3D(-0.7746004, 0, -1.560307, 0, 1.4, 0, 1.560307, 0, -0.7746004, 1.5988177, 4.8465204, -1.7109845)
+material_override = SubResource("StandardMaterial3D_wq4xy")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="CrownBranch_3" type="StaticBody3D" parent="B_ShadedChannel/Tree_03_Overhang" unique_id=2104688146]
+transform = Transform3D(0.16412818, 0.894913, 0.41496107, -0.894913, -0.04187548, 0.44427153, 0.41496107, -0.44427153, 0.7939963, 2.8054924, 4.9716673, -0.8005912)
+collision_layer = 5
+collision_mask = 0
+
+[node name="Wood" type="MeshInstance3D" parent="B_ShadedChannel/Tree_03_Overhang/CrownBranch_3" unique_id=831862392]
+material_override = SubResource("StandardMaterial3D_2m2n2")
+mesh = SubResource("CylinderMesh_vsd2j")
+
+[node name="Solid" type="CollisionShape3D" parent="B_ShadedChannel/Tree_03_Overhang/CrownBranch_3" unique_id=909940266]
+shape = SubResource("CylinderShape3D_wrjio")
+
+[node name="WaterRoofFronds_3" type="MeshInstance3D" parent="B_ShadedChannel/Tree_03_Overhang" unique_id=1685507232]
+transform = Transform3D(1.5603071, 0, -0.7746001, 0, 1.4, 0, 0.7746001, 0, 1.5603071, 3.4109845, 4.9433346, -1.1011823)
+material_override = SubResource("StandardMaterial3D_wq4xy")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="BankCrown_0" type="MeshInstance3D" parent="B_ShadedChannel/Tree_03_Overhang" unique_id=628283070]
+transform = Transform3D(1.3, 0, 0, 0, 1, 0, 0, 0, 1.3, 1, 4, 0)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="BankCrown_1" type="MeshInstance3D" parent="B_ShadedChannel/Tree_03_Overhang" unique_id=1561917810]
+transform = Transform3D(-0.037959408, 0, 1.2994456, 0, 1, 0, -1.2994456, 0, -0.037959408, -0.66627604, 4.3, 0.7457052)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="BankCrown_2" type="MeshInstance3D" parent="B_ShadedChannel/Tree_03_Overhang" unique_id=147634558]
+transform = Transform3D(-1.2977831, 0, -0.07588645, 0, 1, 0, 0.07588645, 0, -1.2977831, -0.112152524, 4.6, -0.993691)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="ShoreFern_03_00" type="MeshInstance3D" parent="B_ShadedChannel" unique_id=1699490274]
+transform = Transform3D(-0.49499625, 0, 0.091727994, 0, 1.1, 0, -0.07056, 0, -0.6434951, -25.880985, 0.88058543, -26.731873)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="ShoreFern_03_01" type="MeshInstance3D" parent="B_ShadedChannel" unique_id=58363870]
+transform = Transform3D(0.39349043, 0, -0.5023134, 0, 1.1, 0, 0.4791297, 0, 0.41253027, -22.489504, 0.7444141, -28.839241)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="ShoreFern_03_02" type="MeshInstance3D" parent="B_ShadedChannel" unique_id=1262632346]
+transform = Transform3D(0.039986063, 0, 0.64905035, 0, 1.1, 0, -0.7389189, 0, 0.035122894, -23.845459, 0.5403526, -24.144178)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="ShoreFern_03_03" type="MeshInstance3D" parent="B_ShadedChannel" unique_id=1210443067]
+transform = Transform3D(-0.35717493, 0, -0.45486262, 0, 1.1, 0, 0.34989434, 0, -0.4643274, -25.357264, 0.935704, -28.3296)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="ShoreFern_03_05" type="MeshInstance3D" parent="B_ShadedChannel" unique_id=390602697]
+transform = Transform3D(-0.5620727, 0, 0.42278597, 0, 1.1, 0, -0.4813256, 0, -0.49371246, -26.172335, 0.74918437, -25.139742)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="ShoreFern_03_06" type="MeshInstance3D" parent="B_ShadedChannel" unique_id=816110079]
+transform = Transform3D(0.06035233, 0, -0.64524746, 0, 1.1, 0, 0.49634424, 0, 0.078458026, -23.77066, 0.86451983, -28.886108)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="ShoreFern_03_07" type="MeshInstance3D" parent="B_ShadedChannel" unique_id=141156852]
+transform = Transform3D(0.3605604, 0, 0.52878237, 0, 1.1, 0, -0.50437707, 0, 0.37800682, -22.615911, 0.5444381, -25.063845)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="ShoreFern_03_08" type="MeshInstance3D" parent="B_ShadedChannel" unique_id=1925140191]
+transform = Transform3D(-0.72396857, 0, -0.13456538, 0, 1.1, 0, 0.15319753, 0, -0.6359183, -26.79804, 1.007426, -27.592087)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="ShoreFern_03_09" type="MeshInstance3D" parent="B_ShadedChannel" unique_id=1864846742]
+transform = Transform3D(0.43061754, 0, -0.3303344, 0, 1.1, 0, 0.2541034, 0, 0.5598028, -22.363653, 0.67364764, -27.965593)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="ShoreFern_03_10" type="MeshInstance3D" parent="B_ShadedChannel" unique_id=2073425717]
+transform = Transform3D(-0.18088853, 0, 0.6217203, 0, 1.1, 0, -0.59302557, 0, -0.18964121, -24.69438, 0.6386268, -24.723547)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="ShoreFern_03_11" type="MeshInstance3D" parent="B_ShadedChannel" unique_id=1669918096]
+transform = Transform3D(-0.31891903, 0, -0.58653754, 0, 1.1, 0, 0.6677504, 0, -0.28013158, -25.232582, 1.0824859, -29.580765)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="Tree_04_Overhang" type="Node3D" parent="B_ShadedChannel" unique_id=1579199644]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34, 0.82867813, -19)
+metadata/supported_by = "Dressing/S00C/FloodForest/TreeBase_04"
+
+[node name="CanopyBough" type="StaticBody3D" parent="B_ShadedChannel/Tree_04_Overhang" unique_id=1424227220]
+transform = Transform3D(0.7123817, 0.6722926, -0.20133278, -0.6722926, 0.5714488, -0.4706048, -0.20133278, 0.4706048, 0.8590671, 1, 4.15, 0.7)
+collision_layer = 5
+collision_mask = 0
+
+[node name="Wood" type="MeshInstance3D" parent="B_ShadedChannel/Tree_04_Overhang/CanopyBough" unique_id=127743962]
+material_override = SubResource("StandardMaterial3D_2m2n2")
+mesh = SubResource("CylinderMesh_jlmn3")
+
+[node name="Solid" type="CollisionShape3D" parent="B_ShadedChannel/Tree_04_Overhang/CanopyBough" unique_id=1412044623]
+shape = SubResource("CylinderShape3D_t4lvp")
+
+[node name="CrownBranch_0" type="StaticBody3D" parent="B_ShadedChannel/Tree_04_Overhang" unique_id=952143342]
+transform = Transform3D(0.9917787, 0.090671584, -0.090298094, -0.090671584, 0, -0.99588084, -0.090298094, 0.99588084, 0.008221328, 2.0636516, 5, 2.0991082)
+collision_layer = 5
+collision_mask = 0
+
+[node name="Wood" type="MeshInstance3D" parent="B_ShadedChannel/Tree_04_Overhang/CrownBranch_0" unique_id=1297572179]
+material_override = SubResource("StandardMaterial3D_2m2n2")
+mesh = SubResource("CylinderMesh_qnjkg")
+
+[node name="Solid" type="CollisionShape3D" parent="B_ShadedChannel/Tree_04_Overhang/CrownBranch_0" unique_id=166547124]
+shape = SubResource("CylinderShape3D_6btqo")
+
+[node name="WaterRoofFronds_0" type="MeshInstance3D" parent="B_ShadedChannel/Tree_04_Overhang" unique_id=1285673807]
+transform = Transform3D(0.16402493, 0, 1.8015485, 0, 1.4, 0, -1.8015485, 0, 0.16402493, 2.127303, 5, 2.7982166)
+material_override = SubResource("StandardMaterial3D_wq4xy")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="CrownBranch_1" type="StaticBody3D" parent="B_ShadedChannel/Tree_04_Overhang" unique_id=1692231262]
+transform = Transform3D(0.14225358, -0.98674464, 0.07809498, 0.98674464, 0.13514328, -0.089839846, 0.07809498, 0.089839846, 0.9928897, 1.3008916, 5.095749, 1.4636514)
+collision_layer = 5
+collision_mask = 0
+
+[node name="Wood" type="MeshInstance3D" parent="B_ShadedChannel/Tree_04_Overhang/CrownBranch_1" unique_id=1893856948]
+material_override = SubResource("StandardMaterial3D_2m2n2")
+mesh = SubResource("CylinderMesh_d1a0t")
+
+[node name="Solid" type="CollisionShape3D" parent="B_ShadedChannel/Tree_04_Overhang/CrownBranch_1" unique_id=662223268]
+shape = SubResource("CylinderShape3D_kq016")
+
+[node name="WaterRoofFronds_1" type="MeshInstance3D" parent="B_ShadedChannel/Tree_04_Overhang" unique_id=409175503]
+transform = Transform3D(-1.8015485, 0, 0.16402507, 0, 1.4, 0, -0.16402507, 0, -1.8015485, 0.6017834, 5.191498, 1.527303)
+material_override = SubResource("StandardMaterial3D_wq4xy")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="CrownBranch_2" type="StaticBody3D" parent="B_ShadedChannel/Tree_04_Overhang" unique_id=7081786]
+transform = Transform3D(0.99085134, -0.090093, -0.10048344, 0.090093, -0.11279607, 0.98952526, -0.10048344, -0.98952526, -0.10364735, 1.9363484, 4.9203086, 0.7008917)
+collision_layer = 5
+collision_mask = 0
+
+[node name="Wood" type="MeshInstance3D" parent="B_ShadedChannel/Tree_04_Overhang/CrownBranch_2" unique_id=327732705]
+material_override = SubResource("StandardMaterial3D_2m2n2")
+mesh = SubResource("CylinderMesh_is58l")
+
+[node name="Solid" type="CollisionShape3D" parent="B_ShadedChannel/Tree_04_Overhang/CrownBranch_2" unique_id=1106980909]
+shape = SubResource("CylinderShape3D_cq6kd")
+
+[node name="WaterRoofFronds_2" type="MeshInstance3D" parent="B_ShadedChannel/Tree_04_Overhang" unique_id=605018533]
+transform = Transform3D(-0.1640252, 0, -1.8015485, 0, 1.4, 0, 1.8015485, 0, -0.1640252, 1.872697, 4.840617, 0.001783371)
+material_override = SubResource("StandardMaterial3D_wq4xy")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="CrownBranch_3" type="StaticBody3D" parent="B_ShadedChannel/Tree_04_Overhang" unique_id=59107894]
+transform = Transform3D(-0.033310175, 0.99500734, 0.09407948, -0.99500734, -0.04187584, 0.09059213, 0.09407948, -0.09059213, 0.9914344, 2.6991084, 4.9705772, 1.3363485)
+collision_layer = 5
+collision_mask = 0
+
+[node name="Wood" type="MeshInstance3D" parent="B_ShadedChannel/Tree_04_Overhang/CrownBranch_3" unique_id=1153766516]
+material_override = SubResource("StandardMaterial3D_2m2n2")
+mesh = SubResource("CylinderMesh_q0ofy")
+
+[node name="Solid" type="CollisionShape3D" parent="B_ShadedChannel/Tree_04_Overhang/CrownBranch_3" unique_id=1959917010]
+shape = SubResource("CylinderShape3D_d86gn")
+
+[node name="WaterRoofFronds_3" type="MeshInstance3D" parent="B_ShadedChannel/Tree_04_Overhang" unique_id=2023771603]
+transform = Transform3D(1.8015485, 0, -0.1640249, 0, 1.4, 0, 0.1640249, 0, 1.8015485, 3.3982167, 4.941155, 1.272697)
+material_override = SubResource("StandardMaterial3D_wq4xy")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="BankCrown_0" type="MeshInstance3D" parent="B_ShadedChannel/Tree_04_Overhang" unique_id=215114747]
+transform = Transform3D(1.3, 0, 0, 0, 1, 0, 0, 0, 1.3, 1, 4, 0)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="BankCrown_1" type="MeshInstance3D" parent="B_ShadedChannel/Tree_04_Overhang" unique_id=1367656450]
+transform = Transform3D(-0.037959408, 0, 1.2994456, 0, 1, 0, -1.2994456, 0, -0.037959408, -0.66627604, 4.3, 0.7457052)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="BankCrown_2" type="MeshInstance3D" parent="B_ShadedChannel/Tree_04_Overhang" unique_id=1795262517]
+transform = Transform3D(-1.2977831, 0, -0.07588645, 0, 1, 0, 0.07588645, 0, -1.2977831, -0.112152524, 4.6, -0.993691)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="ShoreFern_04_00" type="MeshInstance3D" parent="B_ShadedChannel" unique_id=84753909]
+transform = Transform3D(-0.3268218, 0, -0.4919216, 0, 1.1, 0, 0.37840125, 0, -0.42486832, -35.241924, 1.4603794, -20.437925)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="ShoreFern_04_01" type="MeshInstance3D" parent="B_ShadedChannel" unique_id=738858148]
+transform = Transform3D(0.61577755, 0, 0.07573119, 0, 1.1, 0, -0.072235905, 0, 0.6455732, -31.63621, 0.946059, -18.722708)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="ShoreFern_04_02" type="MeshInstance3D" parent="B_ShadedChannel" unique_id=16930920]
+transform = Transform3D(-0.60017425, 0, 0.38023832, 0, 1.1, 0, -0.43288672, 0, -0.52718, -36.31959, 1.4674251, -17.326952)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="ShoreFern_04_03" type="MeshInstance3D" parent="B_ShadedChannel" unique_id=392759178]
+transform = Transform3D(0.10144351, 0, -0.6364814, 0, 1.1, 0, 0.48960108, 0, 0.13187656, -33.614513, 1.2562568, -20.860483)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="ShoreFern_04_04" type="MeshInstance3D" parent="B_ShadedChannel" unique_id=1966857403]
+transform = Transform3D(0.3173416, 0, 0.558402, 0, 1.1, 0, -0.5326296, 0, 0.33269683, -32.78182, 0.7719486, -16.955389)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="ShoreFern_04_05" type="MeshInstance3D" parent="B_ShadedChannel" unique_id=1651426331]
+transform = Transform3D(-0.7087107, 0, -0.1870125, 0, 1.1, 0, 0.21290654, 0, -0.6225161, -36.73907, 1.7711952, -19.822855)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="ShoreFern_04_06" type="MeshInstance3D" parent="B_ShadedChannel" unique_id=1475176042]
+transform = Transform3D(0.45026776, 0, -0.28260854, 0, 1.1, 0, 0.2173912, 0, 0.58534807, -32.288982, 1.0952632, -19.826086)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="ShoreFern_04_07" type="MeshInstance3D" parent="B_ShadedChannel" unique_id=386014599]
+transform = Transform3D(-0.22960706, 0, 0.60378414, 0, 1.1, 0, -0.5759172, 0, -0.24071707, -34.881393, 1.0771949, -16.78922)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="ShoreFern_04_08" type="MeshInstance3D" parent="B_ShadedChannel" unique_id=662223106]
+transform = Transform3D(-0.26225063, 0, -0.6078128, 0, 1.1, 0, 0.69197154, 0, -0.23035528, -35.013565, 1.5057628, -21.674376)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="ShoreFern_04_09" type="MeshInstance3D" parent="B_ShadedChannel" unique_id=1069250465]
+transform = Transform3D(0.44648427, 0, 0.29257736, 0, 1.1, 0, -0.22505952, 0, 0.58042955, -32.30336, 0.8977821, -18.144773)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="ShoreFern_04_10" type="MeshInstance3D" parent="B_ShadedChannel" unique_id=1494756579]
+transform = Transform3D(-0.59674835, 0, 0.17633937, 0, 1.1, 0, -0.16820064, 0, -0.6256232, -36.290745, 1.5439079, -18.354328)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="ShoreFern_04_11" type="MeshInstance3D" parent="B_ShadedChannel" unique_id=1438934293]
+transform = Transform3D(0.38957995, 0, -0.5526302, 0, 1.1, 0, 0.62914824, 0, 0.34219858, -32.494328, 1.2073295, -21.431574)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="G_LeafRefuge" type="Node3D" parent="." unique_id=1726069919]
+
+[node name="Tree_06_Overhang" type="Node3D" parent="G_LeafRefuge" unique_id=584649408]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33, 0.6113739, 4)
+metadata/supported_by = "Dressing/S00C/FloodForest/TreeBase_06"
+
+[node name="CanopyBough" type="StaticBody3D" parent="G_LeafRefuge/Tree_06_Overhang" unique_id=1814976683]
+transform = Transform3D(0.6199869, 0.7334547, 0.2786763, -0.7334547, 0.41562426, 0.53786683, 0.2786763, -0.53786683, 0.79563737, 1.5, 4.15, -1.1)
+collision_layer = 5
+collision_mask = 0
+
+[node name="Wood" type="MeshInstance3D" parent="G_LeafRefuge/Tree_06_Overhang/CanopyBough" unique_id=1049393545]
+material_override = SubResource("StandardMaterial3D_2m2n2")
+mesh = SubResource("CylinderMesh_3oo7b")
+
+[node name="Solid" type="CollisionShape3D" parent="G_LeafRefuge/Tree_06_Overhang/CanopyBough" unique_id=1987348235]
+shape = SubResource("CylinderShape3D_jl57v")
+
+[node name="CrownBranch_0" type="StaticBody3D" parent="G_LeafRefuge/Tree_06_Overhang" unique_id=1785960900]
+transform = Transform3D(0.6345166, -0.6045522, 0.48156545, 0.6045522, 0, -0.7965655, 0.48156545, 0.7965655, 0.3654834, 2.4812942, 5, -1.516547)
+collision_layer = 5
+collision_mask = 0
+
+[node name="Wood" type="MeshInstance3D" parent="G_LeafRefuge/Tree_06_Overhang/CrownBranch_0" unique_id=1389513409]
+material_override = SubResource("StandardMaterial3D_2m2n2")
+mesh = SubResource("CylinderMesh_ni6r3")
+
+[node name="Solid" type="CollisionShape3D" parent="G_LeafRefuge/Tree_06_Overhang/CrownBranch_0" unique_id=127955959]
+shape = SubResource("CylinderShape3D_ep4ut")
+
+[node name="WaterRoofFronds_0" type="MeshInstance3D" parent="G_LeafRefuge/Tree_06_Overhang" unique_id=1165763761]
+transform = Transform3D(-1.336665, 0, 1.7612063, 0, 1.4, 0, -1.7612063, 0, -1.336665, 1.9625884, 5, -0.83309376)
+material_override = SubResource("StandardMaterial3D_wq4xy")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="CrownBranch_1" type="StaticBody3D" parent="G_LeafRefuge/Tree_06_Overhang" unique_id=1154375653]
+transform = Transform3D(0.45123398, -0.7892579, -0.41648513, 0.7892579, 0.13514322, 0.59900606, -0.41648513, -0.59900606, 0.68390924, 2.316547, 5.1170263, -2.7187057)
+collision_layer = 5
+collision_mask = 0
+
+[node name="Wood" type="MeshInstance3D" parent="G_LeafRefuge/Tree_06_Overhang/CrownBranch_1" unique_id=1730963552]
+material_override = SubResource("StandardMaterial3D_2m2n2")
+mesh = SubResource("CylinderMesh_o6ekx")
+
+[node name="Solid" type="CollisionShape3D" parent="G_LeafRefuge/Tree_06_Overhang/CrownBranch_1" unique_id=474986399]
+shape = SubResource("CylinderShape3D_3s8o2")
+
+[node name="WaterRoofFronds_1" type="MeshInstance3D" parent="G_LeafRefuge/Tree_06_Overhang" unique_id=280731384]
+transform = Transform3D(-1.7612063, 0, -1.3366649, 0, 1.4, 0, 1.3366649, 0, -1.7612063, 1.6330937, 5.234053, -3.2374115)
+material_override = SubResource("StandardMaterial3D_wq4xy")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="CrownBranch_2" type="StaticBody3D" parent="G_LeafRefuge/Tree_06_Overhang" unique_id=1753380344]
+transform = Transform3D(0.5932916, 0.60069406, 0.535884, -0.60069406, -0.11279583, 0.7914819, 0.535884, -0.7914819, 0.29391253, 3.5187058, 4.9025993, -2.8834534)
+collision_layer = 5
+collision_mask = 0
+
+[node name="Wood" type="MeshInstance3D" parent="G_LeafRefuge/Tree_06_Overhang/CrownBranch_2" unique_id=355233016]
+material_override = SubResource("StandardMaterial3D_2m2n2")
+mesh = SubResource("CylinderMesh_yt7mx")
+
+[node name="Solid" type="CollisionShape3D" parent="G_LeafRefuge/Tree_06_Overhang/CrownBranch_2" unique_id=460730307]
+shape = SubResource("CylinderShape3D_yl42y")
+
+[node name="WaterRoofFronds_2" type="MeshInstance3D" parent="G_LeafRefuge/Tree_06_Overhang" unique_id=1157147463]
+transform = Transform3D(1.3366653, 0, -1.7612062, 0, 1.4, 0, 1.7612062, 0, 1.3366653, 4.0374117, 4.805199, -3.5669065)
+material_override = SubResource("StandardMaterial3D_wq4xy")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="CrownBranch_3" type="StaticBody3D" parent="G_LeafRefuge/Tree_06_Overhang" unique_id=1834524068]
+transform = Transform3D(0.33891279, 0.7958667, -0.5017312, -0.7958667, -0.041875362, -0.60402197, -0.5017312, 0.60402197, 0.6192118, 3.683453, 4.9640393, -1.6812942)
+collision_layer = 5
+collision_mask = 0
+
+[node name="Wood" type="MeshInstance3D" parent="G_LeafRefuge/Tree_06_Overhang/CrownBranch_3" unique_id=1976518404]
+material_override = SubResource("StandardMaterial3D_2m2n2")
+mesh = SubResource("CylinderMesh_dpl58")
+
+[node name="Solid" type="CollisionShape3D" parent="G_LeafRefuge/Tree_06_Overhang/CrownBranch_3" unique_id=1919973787]
+shape = SubResource("CylinderShape3D_eyntc")
+
+[node name="WaterRoofFronds_3" type="MeshInstance3D" parent="G_LeafRefuge/Tree_06_Overhang" unique_id=312764356]
+transform = Transform3D(1.7612065, 0, 1.3366647, 0, 1.4, 0, -1.3366647, 0, 1.7612065, 4.366906, 4.9280787, -1.1625885)
+material_override = SubResource("StandardMaterial3D_wq4xy")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="BankCrown_0" type="MeshInstance3D" parent="G_LeafRefuge/Tree_06_Overhang" unique_id=1970534694]
+transform = Transform3D(1.3, 0, 0, 0, 1, 0, 0, 0, 1.3, 1, 4, 0)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="BankCrown_1" type="MeshInstance3D" parent="G_LeafRefuge/Tree_06_Overhang" unique_id=374588007]
+transform = Transform3D(-0.037959408, 0, 1.2994456, 0, 1, 0, -1.2994456, 0, -0.037959408, -0.66627604, 4.3, 0.7457052)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="BankCrown_2" type="MeshInstance3D" parent="G_LeafRefuge/Tree_06_Overhang" unique_id=34675846]
+transform = Transform3D(-1.2977831, 0, -0.07588645, 0, 1, 0, 0.07588645, 0, -1.2977831, -0.112152524, 4.6, -0.993691)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="ShoreFern_06_00" type="MeshInstance3D" parent="G_LeafRefuge" unique_id=708224990]
+transform = Transform3D(0.48008513, 0, -0.18162006, 0, 1.1, 0, 0.13970774, 0, 0.62411064, -31.175676, 1.6154995, 3.4691095)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="ShoreFern_06_01" type="MeshInstance3D" parent="G_LeafRefuge" unique_id=1483034779]
+transform = Transform3D(-0.32193753, 0, 0.55550295, 0, 1.1, 0, -0.5298644, 0, -0.33751515, -34.235825, 1.4533546, 6.0339947)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="ShoreFern_06_02" type="MeshInstance3D" parent="G_LeafRefuge" unique_id=1510024901]
+transform = Transform3D(-0.14386214, 0, -0.6375984, 0, 1.1, 0, 0.7258813, 0, -0.1263654, -33.556007, 0.63015056, 1.194567)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="ShoreFern_06_03" type="MeshInstance3D" parent="G_LeafRefuge" unique_id=1454885494]
+transform = Transform3D(0.40297762, 0, 0.38478473, 0, 1.1, 0, -0.29598826, 0, 0.5238709, -31.468685, 0.82995677, 5.124756)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="ShoreFern_06_04" type="MeshInstance3D" parent="G_LeafRefuge" unique_id=1573317833]
+transform = Transform3D(-0.61637944, 0, 0.070143156, 0, 1.1, 0, -0.06690578, 0, -0.64620423, -35.3661, 1.5220878, 4.256832)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="ShoreFern_06_06" type="MeshInstance3D" parent="G_LeafRefuge" unique_id=1973986769]
+transform = Transform3D(0.010295751, 0, 0.6498622, 0, 1.1, 0, -0.499894, 0, 0.013384475, -32.960876, 1.1589687, 5.899597)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="ShoreFern_06_07" type="MeshInstance3D" parent="G_LeafRefuge" unique_id=1463823458]
+transform = Transform3D(-0.42812976, 0, -0.47014624, 0, 1.1, 0, 0.4484472, 0, -0.44884568, -34.643467, 1.0567234, 2.2785425)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="ShoreFern_06_08" type="MeshInstance3D" parent="G_LeafRefuge" unique_id=1104069734]
+transform = Transform3D(0.7383427, 0, 0.043477926, 0, 1.1, 0, -0.04949795, 0, 0.64854425, -30.146404, 1.5842342, 4.1913023)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="ShoreFern_06_09" type="MeshInstance3D" parent="G_LeafRefuge" unique_id=180243261]
+transform = Transform3D(-0.39044908, 0, 0.40602794, 0, 1.1, 0, -0.3123292, 0, -0.5075838, -34.483707, 1.4065368, 5.1868505)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="ShoreFern_06_11" type="MeshInstance3D" parent="G_LeafRefuge" unique_id=1999753133]
+transform = Transform3D(0.40996155, 0, 0.5411349, 0, 1.1, 0, -0.6160613, 0, 0.36010134, -31.415556, 1.1125267, 6.380995)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="Tree_07_Overhang" type="Node3D" parent="G_LeafRefuge" unique_id=240622867]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 1.1920605, 7)
+metadata/supported_by = "Dressing/S00C/FloodForest/TreeBase_07"
+
+[node name="CanopyBough" type="StaticBody3D" parent="G_LeafRefuge/Tree_07_Overhang" unique_id=1873704333]
+transform = Transform3D(0.6272527, -0.7175177, -0.30285722, 0.7175177, 0.38118118, 0.5829831, -0.30285722, -0.5829831, 0.75392854, -1.6, 4.15, -1.3)
+collision_layer = 5
+collision_mask = 0
+
+[node name="Wood" type="MeshInstance3D" parent="G_LeafRefuge/Tree_07_Overhang/CanopyBough" unique_id=1289682093]
+material_override = SubResource("StandardMaterial3D_2m2n2")
+mesh = SubResource("CylinderMesh_yvmx7")
+
+[node name="Solid" type="CollisionShape3D" parent="G_LeafRefuge/Tree_07_Overhang/CanopyBough" unique_id=1738472003]
+shape = SubResource("CylinderShape3D_r7fht")
+
+[node name="CrownBranch_0" type="StaticBody3D" parent="G_LeafRefuge/Tree_07_Overhang" unique_id=784437632]
+transform = Transform3D(0.27462244, -0.851691, 0.44632384, 0.851691, 0, -0.52404433, 0.44632384, 0.52404433, 0.72537756, -3.8643188, 5, -2.1912453)
+collision_layer = 5
+collision_mask = 0
+
+[node name="Wood" type="MeshInstance3D" parent="G_LeafRefuge/Tree_07_Overhang/CrownBranch_0" unique_id=165602934]
+material_override = SubResource("StandardMaterial3D_2m2n2")
+mesh = SubResource("CylinderMesh_aa36u")
+
+[node name="Solid" type="CollisionShape3D" parent="G_LeafRefuge/Tree_07_Overhang/CrownBranch_0" unique_id=971787440]
+shape = SubResource("CylinderShape3D_lw4hw")
+
+[node name="WaterRoofFronds_0" type="MeshInstance3D" parent="G_LeafRefuge/Tree_07_Overhang" unique_id=288427981]
+transform = Transform3D(-1.7118988, 0, 1.0533292, 0, 1.4, 0, -1.0533292, 0, -1.7118988, -4.528638, 5, -1.7824907)
+material_override = SubResource("StandardMaterial3D_wq4xy")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="CrownBranch_1" type="StaticBody3D" parent="G_LeafRefuge/Tree_07_Overhang" unique_id=1848289793]
+transform = Transform3D(0.76249087, -0.51923686, -0.38600618, 0.51923686, 0.13514334, 0.8438776, -0.38600618, -0.8438776, 0.37265247, -3.6087546, 5.106388, -3.264319)
+collision_layer = 5
+collision_mask = 0
+
+[node name="Wood" type="MeshInstance3D" parent="G_LeafRefuge/Tree_07_Overhang/CrownBranch_1" unique_id=398440472]
+material_override = SubResource("StandardMaterial3D_2m2n2")
+mesh = SubResource("CylinderMesh_duhuq")
+
+[node name="Solid" type="CollisionShape3D" parent="G_LeafRefuge/Tree_07_Overhang/CrownBranch_1" unique_id=1863744919]
+shape = SubResource("CylinderShape3D_1wp12")
+
+[node name="WaterRoofFronds_1" type="MeshInstance3D" parent="G_LeafRefuge/Tree_07_Overhang" unique_id=459954008]
+transform = Transform3D(-1.0533293, 0, -1.7118987, 0, 1.4, 0, 1.7118987, 0, -1.0533293, -4.0175095, 5.2127757, -3.928638)
+material_override = SubResource("StandardMaterial3D_wq4xy")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="CrownBranch_2" type="StaticBody3D" parent="G_LeafRefuge/Tree_07_Overhang" unique_id=1568233822]
+transform = Transform3D(0.19280297, 0.8462557, 0.4966673, -0.8462557, -0.11279571, 0.5207, 0.4966673, -0.5207, 0.69440126, -2.535681, 4.911454, -3.0087545)
+collision_layer = 5
+collision_mask = 0
+
+[node name="Wood" type="MeshInstance3D" parent="G_LeafRefuge/Tree_07_Overhang/CrownBranch_2" unique_id=103634592]
+material_override = SubResource("StandardMaterial3D_2m2n2")
+mesh = SubResource("CylinderMesh_m2he1")
+
+[node name="Solid" type="CollisionShape3D" parent="G_LeafRefuge/Tree_07_Overhang/CrownBranch_2" unique_id=481827932]
+shape = SubResource("CylinderShape3D_xdvhh")
+
+[node name="WaterRoofFronds_2" type="MeshInstance3D" parent="G_LeafRefuge/Tree_07_Overhang" unique_id=1786955147]
+transform = Transform3D(1.7118989, 0, -1.0533291, 0, 1.4, 0, 1.0533291, 0, 1.7118989, -1.8713621, 4.8229084, -3.417509)
+material_override = SubResource("StandardMaterial3D_wq4xy")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="CrownBranch_3" type="StaticBody3D" parent="G_LeafRefuge/Tree_07_Overhang" unique_id=2067077801]
+transform = Transform3D(0.71387744, 0.5235847, -0.46501404, -0.5235847, -0.04187584, -0.8509439, -0.46501404, 0.8509439, 0.24424672, -2.7912455, 4.967308, -1.9356809)
+collision_layer = 5
+collision_mask = 0
+
+[node name="Wood" type="MeshInstance3D" parent="G_LeafRefuge/Tree_07_Overhang/CrownBranch_3" unique_id=131634211]
+material_override = SubResource("StandardMaterial3D_2m2n2")
+mesh = SubResource("CylinderMesh_m8jqb")
+
+[node name="Solid" type="CollisionShape3D" parent="G_LeafRefuge/Tree_07_Overhang/CrownBranch_3" unique_id=1324502459]
+shape = SubResource("CylinderShape3D_ck7mb")
+
+[node name="WaterRoofFronds_3" type="MeshInstance3D" parent="G_LeafRefuge/Tree_07_Overhang" unique_id=1836236694]
+transform = Transform3D(1.0533289, 0, 1.711899, 0, 1.4, 0, -1.711899, 0, 1.0533289, -2.3824909, 4.9346166, -1.271362)
+material_override = SubResource("StandardMaterial3D_wq4xy")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="BankCrown_0" type="MeshInstance3D" parent="G_LeafRefuge/Tree_07_Overhang" unique_id=160794733]
+transform = Transform3D(1.3, 0, 0, 0, 1, 0, 0, 0, 1.3, 1, 4, 0)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="BankCrown_1" type="MeshInstance3D" parent="G_LeafRefuge/Tree_07_Overhang" unique_id=362571601]
+transform = Transform3D(-0.037959408, 0, 1.2994456, 0, 1, 0, -1.2994456, 0, -0.037959408, -0.66627604, 4.3, 0.7457052)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="BankCrown_2" type="MeshInstance3D" parent="G_LeafRefuge/Tree_07_Overhang" unique_id=878217829]
+transform = Transform3D(-1.2977831, 0, -0.07588645, 0, 1, 0, 0.07588645, 0, -1.2977831, -0.112152524, 4.6, -0.993691)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="ShoreFern_07_00" type="MeshInstance3D" parent="G_LeafRefuge" unique_id=1127306370]
+transform = Transform3D(0.37695113, 0, 0.42704126, 0, 1.1, 0, -0.3284933, 0, 0.49003646, -18.567585, 1.833844, 8.248275)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="ShoreFern_07_01" type="MeshInstance3D" parent="G_LeafRefuge" unique_id=335777401]
+transform = Transform3D(-0.61980903, 0, 0.0161303, 0, 1.1, 0, -0.015385826, 0, -0.64979976, -22.379267, 1.57219, 7.0590606)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="ShoreFern_07_03" type="MeshInstance3D" parent="G_LeafRefuge" unique_id=2115784199]
+transform = Transform3D(-0.031335805, 0, 0.6487222, 0, 1.1, 0, -0.4990171, 0, -0.040736545, -20.119076, 2.2598922, 8.896265)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="ShoreFern_07_04" type="MeshInstance3D" parent="G_LeafRefuge" unique_id=313140683]
+transform = Transform3D(-0.38933054, 0, -0.5058636, 0, 1.1, 0, 0.48251605, 0, -0.4081691, -21.494528, 0.73392177, 5.1477613)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="ShoreFern_07_05" type="MeshInstance3D" parent="G_LeafRefuge" unique_id=2089168210]
+transform = Transform3D(0.73166364, 0, 0.09729148, 0, 1.1, 0, -0.11076261, 0, 0.6426775, -17.172218, 1.3808239, 7.4280834)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="ShoreFern_07_06" type="MeshInstance3D" parent="G_LeafRefuge" unique_id=1039119755]
+transform = Transform3D(-0.41508347, 0, 0.36238468, 0, 1.1, 0, -0.27875745, 0, -0.5396085, -21.577318, 1.990443, 8.059278)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="ShoreFern_07_08" type="MeshInstance3D" parent="G_LeafRefuge" unique_id=299059665]
+transform = Transform3D(0.35727718, 0, 0.5692224, 0, 1.1, 0, -0.6480378, 0, 0.31382453, -18.619171, 2.4146087, 9.504578)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="ShoreFern_07_09" type="MeshInstance3D" parent="G_LeafRefuge" unique_id=745544809]
+transform = Transform3D(-0.4737765, 0, -0.20773919, 0, 1.1, 0, 0.15979938, 0, -0.6159094, -21.80035, 1.2912033, 6.392762)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="ShoreFern_07_10" type="MeshInstance3D" parent="G_LeafRefuge" unique_id=937115952]
+transform = Transform3D(0.5670399, 0, -0.2628626, 0, 1.1, 0, 0.25073048, 0, 0.5944773, -17.823298, 0.844033, 6.0375195)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="ShoreFern_07_11" type="MeshInstance3D" parent="G_LeafRefuge" unique_id=1132892729]
+transform = Transform3D(-0.29689452, 0, 0.5953913, 0, 1.1, 0, -0.6778301, 0, -0.26078573, -21.147459, 2.667422, 9.61972)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="FloatingLeaf_22" type="MeshInstance3D" parent="G_LeafRefuge" unique_id=1057993102]
+transform = Transform3D(0.7, 0, 0, 0, 1, 0, 0, 0, 0.7, -31, -0.115, -0.7)
+material_override = SubResource("StandardMaterial3D_yjxw4")
+mesh = SubResource("CylinderMesh_0ep5x")
+
+[node name="FloatingLeaf_23" type="MeshInstance3D" parent="G_LeafRefuge" unique_id=1448532704]
+transform = Transform3D(0.9, 0, 0, 0, 1, 0, 0, 0, 0.9, -31.258078, -0.109, -0.46357754)
+material_override = SubResource("StandardMaterial3D_yjxw4")
+mesh = SubResource("CylinderMesh_0ep5x")
+
+[node name="FloatingLeaf_24" type="MeshInstance3D" parent="G_LeafRefuge" unique_id=658840183]
+transform = Transform3D(1.1, 0, 0, 0, 1, 0, 0, 0, 1.1, -30.95673, -0.103, -1.1930797)
+material_override = SubResource("StandardMaterial3D_yjxw4")
+mesh = SubResource("CylinderMesh_0ep5x")
+
+[node name="FloatingLeaf_25" type="MeshInstance3D" parent="G_LeafRefuge" unique_id=11877168]
+transform = Transform3D(1.3, 0, 0, 0, 1, 0, 0, 0, 1.3, -30.63115, -0.115, -0.2189087)
+material_override = SubResource("StandardMaterial3D_yjxw4")
+mesh = SubResource("CylinderMesh_0ep5x")
+
+[node name="FloatingLeaf_26" type="MeshInstance3D" parent="G_LeafRefuge" unique_id=1087098102]
+transform = Transform3D(0.7, 0, 0, 0, 1, 0, 0, 0, 0.7, -31.6893, -0.109, -0.8219184)
+material_override = SubResource("StandardMaterial3D_yjxw4")
+mesh = SubResource("CylinderMesh_0ep5x")
+
+[node name="FloatingLeaf_27" type="MeshInstance3D" parent="G_LeafRefuge" unique_id=866535084]
+transform = Transform3D(0.9, 0, 0, 0, 1, 0, 0, 0, 0.9, -30.339664, -0.103, -1.1200668)
+material_override = SubResource("StandardMaterial3D_yjxw4")
+mesh = SubResource("CylinderMesh_0ep5x")
+
+[node name="FloatingLeaf_28" type="MeshInstance3D" parent="G_LeafRefuge" unique_id=225864494]
+transform = Transform3D(1.1, 0, 0, 0, 1, 0, 0, 0, 1.1, -31.222548, -0.115, 0.12793261)
+material_override = SubResource("StandardMaterial3D_yjxw4")
+mesh = SubResource("CylinderMesh_0ep5x")
+
+[node name="FloatingLeaf_29" type="MeshInstance3D" parent="G_LeafRefuge" unique_id=1389204654]
+transform = Transform3D(1.3, 0, 0, 0, 1, 0, 0, 0, 1.3, -31.426825, -0.109, -1.5217791)
+material_override = SubResource("StandardMaterial3D_yjxw4")
+mesh = SubResource("CylinderMesh_0ep5x")
+
+[node name="FloatingLeaf_30" type="MeshInstance3D" parent="G_LeafRefuge" unique_id=1313448141]
+transform = Transform3D(0.7, 0, 0, 0, 1, 0, 0, 0, 0.7, -30.07011, -0.103, -0.3604331)
+material_override = SubResource("StandardMaterial3D_yjxw4")
+mesh = SubResource("CylinderMesh_0ep5x")
+
+[node name="FloatingLeaf_31" type="MeshInstance3D" parent="G_LeafRefuge" unique_id=1395411086]
+transform = Transform3D(0.9, 0, 0, 0, 1, 0, 0, 0, 0.9, -31.97055, -0.115, -0.29933754)
+material_override = SubResource("StandardMaterial3D_yjxw4")
+mesh = SubResource("CylinderMesh_0ep5x")
+
+[node name="FloatingLeaf_32" type="MeshInstance3D" parent="G_LeafRefuge" unique_id=1692751215]
+transform = Transform3D(1.1, 0, 0, 0, 1, 0, 0, 0, 1.1, -30.53092, -0.109, -1.7024794)
+material_override = SubResource("StandardMaterial3D_yjxw4")
+mesh = SubResource("CylinderMesh_0ep5x")
+
+[node name="FloatingLeaf_33" type="MeshInstance3D" parent="G_LeafRefuge" unique_id=797108876]
+transform = Transform3D(1.3, 0, 0, 0, 1, 0, 0, 0, 1.3, -30.652546, -0.103, 0.40759915)
+material_override = SubResource("StandardMaterial3D_yjxw4")
+mesh = SubResource("CylinderMesh_0ep5x")
+
+[node name="FloatingLeaf_34" type="MeshInstance3D" parent="G_LeafRefuge" unique_id=1552325167]
+transform = Transform3D(0.7, 0, 0, 0, 1, 0, 0, 0, 0.7, -32.049038, -0.115, -1.3078837)
+material_override = SubResource("StandardMaterial3D_yjxw4")
+mesh = SubResource("CylinderMesh_0ep5x")
+
+[node name="FloatingLeaf_35" type="MeshInstance3D" parent="G_LeafRefuge" unique_id=1760115012]
+transform = Transform3D(0.9, 0, 0, 0, 1, 0, 0, 0, 0.9, -29.767502, -0.109, -0.9710154)
+material_override = SubResource("StandardMaterial3D_yjxw4")
+mesh = SubResource("CylinderMesh_0ep5x")
+
+[node name="FloatingLeaf_36" type="MeshInstance3D" parent="G_LeafRefuge" unique_id=1598043547]
+transform = Transform3D(1.1, 0, 0, 0, 1, 0, 0, 0, 1.1, -31.75313, -0.103, 0.37135226)
+material_override = SubResource("StandardMaterial3D_yjxw4")
+mesh = SubResource("CylinderMesh_0ep5x")
+
+[node name="FloatingLeaf_37" type="MeshInstance3D" parent="G_LeafRefuge" unique_id=731057201]
+transform = Transform3D(0.7, 0, 0, 0, 1, 0, 0, 0, 0.7, -29, -0.115, 3)
+material_override = SubResource("StandardMaterial3D_yjxw4")
+mesh = SubResource("CylinderMesh_0ep5x")
+
+[node name="FloatingLeaf_38" type="MeshInstance3D" parent="G_LeafRefuge" unique_id=639195608]
+transform = Transform3D(0.9, 0, 0, 0, 1, 0, 0, 0, 0.9, -29.258078, -0.109, 3.2364225)
+material_override = SubResource("StandardMaterial3D_yjxw4")
+mesh = SubResource("CylinderMesh_0ep5x")
+
+[node name="FloatingLeaf_39" type="MeshInstance3D" parent="G_LeafRefuge" unique_id=1733075851]
+transform = Transform3D(1.1, 0, 0, 0, 1, 0, 0, 0, 1.1, -28.95673, -0.103, 2.5069203)
+material_override = SubResource("StandardMaterial3D_yjxw4")
+mesh = SubResource("CylinderMesh_0ep5x")
+
+[node name="FloatingLeaf_40" type="MeshInstance3D" parent="G_LeafRefuge" unique_id=913742552]
+transform = Transform3D(1.3, 0, 0, 0, 1, 0, 0, 0, 1.3, -28.63115, -0.115, 3.4810913)
+material_override = SubResource("StandardMaterial3D_yjxw4")
+mesh = SubResource("CylinderMesh_0ep5x")
+
+[node name="FloatingLeaf_41" type="MeshInstance3D" parent="G_LeafRefuge" unique_id=1578238767]
+transform = Transform3D(0.7, 0, 0, 0, 1, 0, 0, 0, 0.7, -29.6893, -0.109, 2.8780816)
+material_override = SubResource("StandardMaterial3D_yjxw4")
+mesh = SubResource("CylinderMesh_0ep5x")
+
+[node name="FloatingLeaf_42" type="MeshInstance3D" parent="G_LeafRefuge" unique_id=1631367476]
+transform = Transform3D(0.9, 0, 0, 0, 1, 0, 0, 0, 0.9, -28.339664, -0.103, 2.5799332)
+material_override = SubResource("StandardMaterial3D_yjxw4")
+mesh = SubResource("CylinderMesh_0ep5x")
+
+[node name="FloatingLeaf_43" type="MeshInstance3D" parent="G_LeafRefuge" unique_id=1856365534]
+transform = Transform3D(1.1, 0, 0, 0, 1, 0, 0, 0, 1.1, -29.222548, -0.115, 3.8279326)
+material_override = SubResource("StandardMaterial3D_yjxw4")
+mesh = SubResource("CylinderMesh_0ep5x")
+
+[node name="FloatingLeaf_44" type="MeshInstance3D" parent="G_LeafRefuge" unique_id=543699738]
+transform = Transform3D(1.3, 0, 0, 0, 1, 0, 0, 0, 1.3, -29.426825, -0.109, 2.178221)
+material_override = SubResource("StandardMaterial3D_yjxw4")
+mesh = SubResource("CylinderMesh_0ep5x")
+
+[node name="FloatingLeaf_45" type="MeshInstance3D" parent="G_LeafRefuge" unique_id=1247900445]
+transform = Transform3D(0.7, 0, 0, 0, 1, 0, 0, 0, 0.7, -28.07011, -0.103, 3.339567)
+material_override = SubResource("StandardMaterial3D_yjxw4")
+mesh = SubResource("CylinderMesh_0ep5x")
+
+[node name="FloatingLeaf_46" type="MeshInstance3D" parent="G_LeafRefuge" unique_id=541092013]
+transform = Transform3D(0.9, 0, 0, 0, 1, 0, 0, 0, 0.9, -29.97055, -0.115, 3.4006624)
+material_override = SubResource("StandardMaterial3D_yjxw4")
+mesh = SubResource("CylinderMesh_0ep5x")
+
+[node name="FloatingLeaf_47" type="MeshInstance3D" parent="G_LeafRefuge" unique_id=598522154]
+transform = Transform3D(1.1, 0, 0, 0, 1, 0, 0, 0, 1.1, -28.53092, -0.109, 1.9975207)
+material_override = SubResource("StandardMaterial3D_yjxw4")
+mesh = SubResource("CylinderMesh_0ep5x")
+
+[node name="FloatingLeaf_48" type="MeshInstance3D" parent="G_LeafRefuge" unique_id=1740088369]
+transform = Transform3D(1.3, 0, 0, 0, 1, 0, 0, 0, 1.3, -28.652546, -0.103, 4.1075993)
+material_override = SubResource("StandardMaterial3D_yjxw4")
+mesh = SubResource("CylinderMesh_0ep5x")
+
+[node name="FloatingLeaf_49" type="MeshInstance3D" parent="G_LeafRefuge" unique_id=340208079]
+transform = Transform3D(0.7, 0, 0, 0, 1, 0, 0, 0, 0.7, -30.049036, -0.115, 2.3921163)
+material_override = SubResource("StandardMaterial3D_yjxw4")
+mesh = SubResource("CylinderMesh_0ep5x")
+
+[node name="FloatingLeaf_50" type="MeshInstance3D" parent="G_LeafRefuge" unique_id=22114497]
+transform = Transform3D(0.9, 0, 0, 0, 1, 0, 0, 0, 0.9, -27.767502, -0.109, 2.7289846)
+material_override = SubResource("StandardMaterial3D_yjxw4")
+mesh = SubResource("CylinderMesh_0ep5x")
+
+[node name="FloatingLeaf_51" type="MeshInstance3D" parent="G_LeafRefuge" unique_id=338331526]
+transform = Transform3D(1.1, 0, 0, 0, 1, 0, 0, 0, 1.1, -29.75313, -0.103, 4.071352)
+material_override = SubResource("StandardMaterial3D_yjxw4")
+mesh = SubResource("CylinderMesh_0ep5x")
+
+[node name="FloatingLeaf_52" type="MeshInstance3D" parent="G_LeafRefuge" unique_id=980195057]
+transform = Transform3D(0.7, 0, 0, 0, 1, 0, 0, 0, 0.7, -24, -0.115, 1.6)
+material_override = SubResource("StandardMaterial3D_yjxw4")
+mesh = SubResource("CylinderMesh_0ep5x")
+
+[node name="FloatingLeaf_53" type="MeshInstance3D" parent="G_LeafRefuge" unique_id=92114186]
+transform = Transform3D(0.9, 0, 0, 0, 1, 0, 0, 0, 0.9, -24.258078, -0.109, 1.8364224)
+material_override = SubResource("StandardMaterial3D_yjxw4")
+mesh = SubResource("CylinderMesh_0ep5x")
+
+[node name="FloatingLeaf_54" type="MeshInstance3D" parent="G_LeafRefuge" unique_id=1151331129]
+transform = Transform3D(1.1, 0, 0, 0, 1, 0, 0, 0, 1.1, -23.95673, -0.103, 1.1069202)
+material_override = SubResource("StandardMaterial3D_yjxw4")
+mesh = SubResource("CylinderMesh_0ep5x")
+
+[node name="FloatingLeaf_55" type="MeshInstance3D" parent="G_LeafRefuge" unique_id=1487106822]
+transform = Transform3D(1.3, 0, 0, 0, 1, 0, 0, 0, 1.3, -23.63115, -0.115, 2.0810914)
+material_override = SubResource("StandardMaterial3D_yjxw4")
+mesh = SubResource("CylinderMesh_0ep5x")
+
+[node name="FloatingLeaf_56" type="MeshInstance3D" parent="G_LeafRefuge" unique_id=430980371]
+transform = Transform3D(0.7, 0, 0, 0, 1, 0, 0, 0, 0.7, -24.6893, -0.109, 1.4780816)
+material_override = SubResource("StandardMaterial3D_yjxw4")
+mesh = SubResource("CylinderMesh_0ep5x")
+
+[node name="FloatingLeaf_57" type="MeshInstance3D" parent="G_LeafRefuge" unique_id=839758825]
+transform = Transform3D(0.9, 0, 0, 0, 1, 0, 0, 0, 0.9, -23.339664, -0.103, 1.1799332)
+material_override = SubResource("StandardMaterial3D_yjxw4")
+mesh = SubResource("CylinderMesh_0ep5x")
+
+[node name="FloatingLeaf_58" type="MeshInstance3D" parent="G_LeafRefuge" unique_id=596810637]
+transform = Transform3D(1.1, 0, 0, 0, 1, 0, 0, 0, 1.1, -24.222548, -0.115, 2.4279327)
+material_override = SubResource("StandardMaterial3D_yjxw4")
+mesh = SubResource("CylinderMesh_0ep5x")
+
+[node name="FloatingLeaf_59" type="MeshInstance3D" parent="G_LeafRefuge" unique_id=1823724654]
+transform = Transform3D(1.3, 0, 0, 0, 1, 0, 0, 0, 1.3, -24.426825, -0.109, 0.77822095)
+material_override = SubResource("StandardMaterial3D_yjxw4")
+mesh = SubResource("CylinderMesh_0ep5x")
+
+[node name="FloatingLeaf_60" type="MeshInstance3D" parent="G_LeafRefuge" unique_id=1076776342]
+transform = Transform3D(0.7, 0, 0, 0, 1, 0, 0, 0, 0.7, -23.07011, -0.103, 1.9395669)
+material_override = SubResource("StandardMaterial3D_yjxw4")
+mesh = SubResource("CylinderMesh_0ep5x")
+
+[node name="FloatingLeaf_61" type="MeshInstance3D" parent="G_LeafRefuge" unique_id=1959277180]
+transform = Transform3D(0.9, 0, 0, 0, 1, 0, 0, 0, 0.9, -24.97055, -0.115, 2.0006626)
+material_override = SubResource("StandardMaterial3D_yjxw4")
+mesh = SubResource("CylinderMesh_0ep5x")
+
+[node name="FloatingLeaf_62" type="MeshInstance3D" parent="G_LeafRefuge" unique_id=2049219627]
+transform = Transform3D(1.1, 0, 0, 0, 1, 0, 0, 0, 1.1, -23.53092, -0.109, 0.5975207)
+material_override = SubResource("StandardMaterial3D_yjxw4")
+mesh = SubResource("CylinderMesh_0ep5x")
+
+[node name="FloatingLeaf_63" type="MeshInstance3D" parent="G_LeafRefuge" unique_id=1159457186]
+transform = Transform3D(1.3, 0, 0, 0, 1, 0, 0, 0, 1.3, -23.652546, -0.103, 2.7075992)
+material_override = SubResource("StandardMaterial3D_yjxw4")
+mesh = SubResource("CylinderMesh_0ep5x")
+
+[node name="FloatingLeaf_64" type="MeshInstance3D" parent="G_LeafRefuge" unique_id=842808583]
+transform = Transform3D(0.7, 0, 0, 0, 1, 0, 0, 0, 0.7, -25.049036, -0.115, 0.9921163)
+material_override = SubResource("StandardMaterial3D_yjxw4")
+mesh = SubResource("CylinderMesh_0ep5x")
+
+[node name="FloatingLeaf_65" type="MeshInstance3D" parent="G_LeafRefuge" unique_id=1865455294]
+transform = Transform3D(0.9, 0, 0, 0, 1, 0, 0, 0, 0.9, -22.767502, -0.109, 1.3289846)
+material_override = SubResource("StandardMaterial3D_yjxw4")
+mesh = SubResource("CylinderMesh_0ep5x")
+
+[node name="FloatingLeaf_66" type="MeshInstance3D" parent="G_LeafRefuge" unique_id=212820969]
+transform = Transform3D(1.1, 0, 0, 0, 1, 0, 0, 0, 1.1, -24.75313, -0.103, 2.6713524)
+material_override = SubResource("StandardMaterial3D_yjxw4")
+mesh = SubResource("CylinderMesh_0ep5x")
+
+[node name="FloatingLeaf_67" type="MeshInstance3D" parent="G_LeafRefuge" unique_id=553831229]
+transform = Transform3D(0.7, 0, 0, 0, 1, 0, 0, 0, 0.7, -30, -0.115, -3.4)
+material_override = SubResource("StandardMaterial3D_yjxw4")
+mesh = SubResource("CylinderMesh_0ep5x")
+
+[node name="FloatingLeaf_68" type="MeshInstance3D" parent="G_LeafRefuge" unique_id=1481011207]
+transform = Transform3D(0.9, 0, 0, 0, 1, 0, 0, 0, 0.9, -30.258078, -0.109, -3.1635776)
+material_override = SubResource("StandardMaterial3D_yjxw4")
+mesh = SubResource("CylinderMesh_0ep5x")
+
+[node name="FloatingLeaf_69" type="MeshInstance3D" parent="G_LeafRefuge" unique_id=889228017]
+transform = Transform3D(1.1, 0, 0, 0, 1, 0, 0, 0, 1.1, -29.95673, -0.103, -3.8930798)
+material_override = SubResource("StandardMaterial3D_yjxw4")
+mesh = SubResource("CylinderMesh_0ep5x")
+
+[node name="FloatingLeaf_70" type="MeshInstance3D" parent="G_LeafRefuge" unique_id=1207383159]
+transform = Transform3D(1.3, 0, 0, 0, 1, 0, 0, 0, 1.3, -29.63115, -0.115, -2.9189088)
+material_override = SubResource("StandardMaterial3D_yjxw4")
+mesh = SubResource("CylinderMesh_0ep5x")
+
+[node name="FloatingLeaf_71" type="MeshInstance3D" parent="G_LeafRefuge" unique_id=1133312670]
+transform = Transform3D(0.7, 0, 0, 0, 1, 0, 0, 0, 0.7, -30.6893, -0.109, -3.5219185)
+material_override = SubResource("StandardMaterial3D_yjxw4")
+mesh = SubResource("CylinderMesh_0ep5x")
+
+[node name="FloatingLeaf_72" type="MeshInstance3D" parent="G_LeafRefuge" unique_id=749101180]
+transform = Transform3D(0.9, 0, 0, 0, 1, 0, 0, 0, 0.9, -29.339664, -0.103, -3.820067)
+material_override = SubResource("StandardMaterial3D_yjxw4")
+mesh = SubResource("CylinderMesh_0ep5x")
+
+[node name="FloatingLeaf_73" type="MeshInstance3D" parent="G_LeafRefuge" unique_id=1208233752]
+transform = Transform3D(1.1, 0, 0, 0, 1, 0, 0, 0, 1.1, -30.222548, -0.115, -2.5720675)
+material_override = SubResource("StandardMaterial3D_yjxw4")
+mesh = SubResource("CylinderMesh_0ep5x")
+
+[node name="FloatingLeaf_74" type="MeshInstance3D" parent="G_LeafRefuge" unique_id=352783859]
+transform = Transform3D(1.3, 0, 0, 0, 1, 0, 0, 0, 1.3, -30.426825, -0.109, -4.2217793)
+material_override = SubResource("StandardMaterial3D_yjxw4")
+mesh = SubResource("CylinderMesh_0ep5x")
+
+[node name="FloatingLeaf_75" type="MeshInstance3D" parent="G_LeafRefuge" unique_id=851334418]
+transform = Transform3D(0.7, 0, 0, 0, 1, 0, 0, 0, 0.7, -29.07011, -0.103, -3.0604331)
+material_override = SubResource("StandardMaterial3D_yjxw4")
+mesh = SubResource("CylinderMesh_0ep5x")
+
+[node name="FloatingLeaf_76" type="MeshInstance3D" parent="G_LeafRefuge" unique_id=843878131]
+transform = Transform3D(0.9, 0, 0, 0, 1, 0, 0, 0, 0.9, -30.97055, -0.115, -2.9993377)
+material_override = SubResource("StandardMaterial3D_yjxw4")
+mesh = SubResource("CylinderMesh_0ep5x")
+
+[node name="FloatingLeaf_77" type="MeshInstance3D" parent="G_LeafRefuge" unique_id=860935613]
+transform = Transform3D(1.1, 0, 0, 0, 1, 0, 0, 0, 1.1, -29.53092, -0.109, -4.402479)
+material_override = SubResource("StandardMaterial3D_yjxw4")
+mesh = SubResource("CylinderMesh_0ep5x")
+
+[node name="FloatingLeaf_78" type="MeshInstance3D" parent="G_LeafRefuge" unique_id=2089268065]
+transform = Transform3D(1.3, 0, 0, 0, 1, 0, 0, 0, 1.3, -29.652546, -0.103, -2.2924008)
+material_override = SubResource("StandardMaterial3D_yjxw4")
+mesh = SubResource("CylinderMesh_0ep5x")
+
+[node name="FloatingLeaf_79" type="MeshInstance3D" parent="G_LeafRefuge" unique_id=1102730164]
+transform = Transform3D(0.7, 0, 0, 0, 1, 0, 0, 0, 0.7, -31.049036, -0.115, -4.007884)
+material_override = SubResource("StandardMaterial3D_yjxw4")
+mesh = SubResource("CylinderMesh_0ep5x")
+
+[node name="FloatingLeaf_80" type="MeshInstance3D" parent="G_LeafRefuge" unique_id=1127221298]
+transform = Transform3D(0.9, 0, 0, 0, 1, 0, 0, 0, 0.9, -28.767502, -0.109, -3.6710155)
+material_override = SubResource("StandardMaterial3D_yjxw4")
+mesh = SubResource("CylinderMesh_0ep5x")
+
+[node name="FloatingLeaf_81" type="MeshInstance3D" parent="G_LeafRefuge" unique_id=2032675467]
+transform = Transform3D(1.1, 0, 0, 0, 1, 0, 0, 0, 1.1, -30.75313, -0.103, -2.3286479)
+material_override = SubResource("StandardMaterial3D_yjxw4")
+mesh = SubResource("CylinderMesh_0ep5x")
+
+[node name="D_LogPockets" type="Node3D" parent="." unique_id=310740371]
+
+[node name="Tree_10_Overhang" type="Node3D" parent="D_LogPockets" unique_id=1736522981]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0.25, -27)
+metadata/supported_by = "Dressing/S00C/FloodForest/TreeBase_10"
+
+[node name="CanopyBough" type="StaticBody3D" parent="D_LogPockets/Tree_10_Overhang" unique_id=1172441621]
+transform = Transform3D(0.76200163, 0.5883951, 0.2704527, -0.5883951, 0.454669, 0.6686309, 0.2704527, -0.6686309, 0.69266737, 1.1, 4.15, -1.25)
+collision_layer = 5
+collision_mask = 0
+
+[node name="Wood" type="MeshInstance3D" parent="D_LogPockets/Tree_10_Overhang/CanopyBough" unique_id=501056966]
+material_override = SubResource("StandardMaterial3D_2m2n2")
+mesh = SubResource("CylinderMesh_axf4b")
+
+[node name="Solid" type="CollisionShape3D" parent="D_LogPockets/Tree_10_Overhang/CanopyBough" unique_id=429999508]
+shape = SubResource("CylinderShape3D_4piy2")
+
+[node name="CrownBranch_0" type="StaticBody3D" parent="D_LogPockets/Tree_10_Overhang" unique_id=12571710]
+transform = Transform3D(0.2807263, -0.8481, -0.44935408, 0.8481, 0, 0.5298362, -0.44935408, -0.5298362, 0.7192736, 1.6266844, 5, -2.858169)
+collision_layer = 5
+collision_mask = 0
+
+[node name="Wood" type="MeshInstance3D" parent="D_LogPockets/Tree_10_Overhang/CrownBranch_0" unique_id=1218302253]
+material_override = SubResource("StandardMaterial3D_2m2n2")
+mesh = SubResource("CylinderMesh_rpgtd")
+
+[node name="Solid" type="CollisionShape3D" parent="D_LogPockets/Tree_10_Overhang/CrownBranch_0" unique_id=82761658]
+shape = SubResource("CylinderShape3D_46rv7")
+
+[node name="WaterRoofFronds_0" type="MeshInstance3D" parent="D_LogPockets/Tree_10_Overhang" unique_id=811530214]
+transform = Transform3D(-1.4773902, 0, -0.9229746, 0, 1.4, 0, 0.9229746, 0, -1.4773902, 1.0533689, 5, -3.2163384)
+material_override = SubResource("StandardMaterial3D_wq4xy")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="CrownBranch_1" type="StaticBody3D" parent="D_LogPockets/Tree_10_Overhang" unique_id=1103800160]
+transform = Transform3D(0.7572119, 0.5249755, 0.38862693, -0.5249755, 0.13514316, 0.8403197, 0.38862693, -0.8403197, 0.37793124, 2.5581694, 5.0922027, -3.0733156)
+collision_layer = 5
+collision_mask = 0
+
+[node name="Wood" type="MeshInstance3D" parent="D_LogPockets/Tree_10_Overhang/CrownBranch_1" unique_id=1648061695]
+material_override = SubResource("StandardMaterial3D_2m2n2")
+mesh = SubResource("CylinderMesh_11s25")
+
+[node name="Solid" type="CollisionShape3D" parent="D_LogPockets/Tree_10_Overhang/CrownBranch_1" unique_id=34648583]
+shape = SubResource("CylinderShape3D_sfpv4")
+
+[node name="WaterRoofFronds_1" type="MeshInstance3D" parent="D_LogPockets/Tree_10_Overhang" unique_id=1477900045]
+transform = Transform3D(0.9229745, 0, -1.4773903, 0, 1.4, 0, 1.4773903, 0, 0.9229745, 2.9163384, 5.1844053, -3.6466312)
+material_override = SubResource("StandardMaterial3D_wq4xy")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="CrownBranch_2" type="StaticBody3D" parent="D_LogPockets/Tree_10_Overhang" unique_id=447250545]
+transform = Transform3D(0.19959533, 0.84268755, -0.5000394, -0.84268755, -0.11279583, -0.52645487, -0.5000394, 0.52645487, 0.6876088, 2.7733154, 4.92326, -2.141831)
+collision_layer = 5
+collision_mask = 0
+
+[node name="Wood" type="MeshInstance3D" parent="D_LogPockets/Tree_10_Overhang/CrownBranch_2" unique_id=2041110813]
+material_override = SubResource("StandardMaterial3D_2m2n2")
+mesh = SubResource("CylinderMesh_pfkll")
+
+[node name="Solid" type="CollisionShape3D" parent="D_LogPockets/Tree_10_Overhang/CrownBranch_2" unique_id=15637994]
+shape = SubResource("CylinderShape3D_bgnny")
+
+[node name="WaterRoofFronds_2" type="MeshInstance3D" parent="D_LogPockets/Tree_10_Overhang" unique_id=1586798259]
+transform = Transform3D(1.47739, 0, 0.9229747, 0, 1.4, 0, -0.9229747, 0, 1.47739, 3.346631, 4.8465204, -1.7836616)
+material_override = SubResource("StandardMaterial3D_wq4xy")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="CrownBranch_3" type="StaticBody3D" parent="D_LogPockets/Tree_10_Overhang" unique_id=413842138]
+transform = Transform3D(0.7075181, -0.5293714, 0.468171, 0.5293714, -0.0418756, -0.84735614, 0.468171, 0.84735614, 0.2506063, 1.8418308, 4.9716673, -1.9266844)
+collision_layer = 5
+collision_mask = 0
+
+[node name="Wood" type="MeshInstance3D" parent="D_LogPockets/Tree_10_Overhang/CrownBranch_3" unique_id=314827288]
+material_override = SubResource("StandardMaterial3D_2m2n2")
+mesh = SubResource("CylinderMesh_r6l56")
+
+[node name="Solid" type="CollisionShape3D" parent="D_LogPockets/Tree_10_Overhang/CrownBranch_3" unique_id=681194488]
+shape = SubResource("CylinderShape3D_bqvp6")
+
+[node name="WaterRoofFronds_3" type="MeshInstance3D" parent="D_LogPockets/Tree_10_Overhang" unique_id=757636839]
+transform = Transform3D(-0.9229743, 0, 1.4773904, 0, 1.4, 0, -1.4773904, 0, -0.9229743, 1.4836617, 4.9433346, -1.3533689)
+material_override = SubResource("StandardMaterial3D_wq4xy")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="BankCrown_0" type="MeshInstance3D" parent="D_LogPockets/Tree_10_Overhang" unique_id=144073968]
+transform = Transform3D(1.3, 0, 0, 0, 1, 0, 0, 0, 1.3, 1, 4, 0)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="BankCrown_1" type="MeshInstance3D" parent="D_LogPockets/Tree_10_Overhang" unique_id=49988825]
+transform = Transform3D(-0.037959408, 0, 1.2994456, 0, 1, 0, -1.2994456, 0, -0.037959408, -0.66627604, 4.3, 0.7457052)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="BankCrown_2" type="MeshInstance3D" parent="D_LogPockets/Tree_10_Overhang" unique_id=791293360]
+transform = Transform3D(-1.2977831, 0, -0.07588645, 0, 1, 0, 0.07588645, 0, -1.2977831, -0.112152524, 4.6, -0.993691)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="ShoreFern_10_00" type="MeshInstance3D" parent="D_LogPockets" unique_id=427105093]
+transform = Transform3D(-0.41953576, 0, -0.35361373, 0, 1.1, 0, 0.27201056, 0, -0.54539645, -11.594236, 0.47, -28.03364)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="ShoreFern_10_05" type="MeshInstance3D" parent="D_LogPockets" unique_id=12223518]
+transform = Transform3D(-0.7399723, 0, -0.005623179, 0, 1.1, 0, 0.0064017735, 0, -0.64997566, -12.859893, 0.4699981, -27.024742)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="ShoreFern_10_06" type="MeshInstance3D" parent="D_LogPockets" unique_id=1668316318]
+transform = Transform3D(0.37159127, 0, -0.43490764, 0, 1.1, 0, 0.33454436, 0, 0.48306865, -8.587952, 1.4715263, -28.271267)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="ShoreFern_10_08" type="MeshInstance3D" parent="D_LogPockets" unique_id=659585082]
+transform = Transform3D(-0.44515282, 0, -0.51923895, 0, 1.1, 0, 0.5911336, 0, -0.39101258, -11.720456, 0.4700019, -29.28465)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="ShoreFern_10_09" type="MeshInstance3D" parent="D_LogPockets" unique_id=288927008]
+transform = Transform3D(0.49158606, 0, 0.1187431, 0, 1.1, 0, -0.09134085, 0, 0.63906187, -8.131973, 1.4564846, -26.652905)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="ShoreFern_10_10" type="MeshInstance3D" parent="D_LogPockets" unique_id=338754883]
+transform = Transform3D(-0.52598214, 0, 0.34412462, 0, 1.1, 0, -0.32824197, 0, -0.55143285, -12.0190935, 0.4699981, -25.739975)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="ShoreFern_10_11" type="MeshInstance3D" parent="D_LogPockets" unique_id=47683780]
+transform = Transform3D(0.19826797, 0, -0.62623495, 0, 1.1, 0, 0.71294445, 0, 0.17415428, -9.233719, 1.6193497, -29.75543)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="Tree_11_Overhang" type="Node3D" parent="D_LogPockets" unique_id=1232927220]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0.54335403, -24)
+metadata/supported_by = "Dressing/S00C/FloodForest/TreeBase_11"
+
+[node name="CanopyBough" type="StaticBody3D" parent="D_LogPockets/Tree_11_Overhang" unique_id=1177354276]
+transform = Transform3D(0.8934281, -0.3879429, -0.22646528, 0.3879429, 0.41218936, 0.8243787, -0.22646528, -0.8243787, 0.5187613, -0.8, 4.15, -1.7)
+collision_layer = 5
+collision_mask = 0
+
+[node name="Wood" type="MeshInstance3D" parent="D_LogPockets/Tree_11_Overhang/CanopyBough" unique_id=1585807319]
+material_override = SubResource("StandardMaterial3D_2m2n2")
+mesh = SubResource("CylinderMesh_npmaw")
+
+[node name="Solid" type="CollisionShape3D" parent="D_LogPockets/Tree_11_Overhang/CanopyBough" unique_id=944910258]
+shape = SubResource("CylinderShape3D_6iyfj")
+
+[node name="CrownBranch_0" type="StaticBody3D" parent="D_LogPockets/Tree_11_Overhang" unique_id=1109182153]
+transform = Transform3D(0.6410674, -0.5991098, -0.47968742, 0.5991098, -1.1920929e-07, 0.80066687, -0.47968742, -0.80066687, 0.35893255, -1.9738445, 5, -3.8996162)
+collision_layer = 5
+collision_mask = 0
+
+[node name="Wood" type="MeshInstance3D" parent="D_LogPockets/Tree_11_Overhang/CrownBranch_0" unique_id=584490747]
+material_override = SubResource("StandardMaterial3D_2m2n2")
+mesh = SubResource("CylinderMesh_8011o")
+
+[node name="Solid" type="CollisionShape3D" parent="D_LogPockets/Tree_11_Overhang/CrownBranch_0" unique_id=412436789]
+shape = SubResource("CylinderShape3D_o6jxh")
+
+[node name="WaterRoofFronds_0" type="MeshInstance3D" parent="D_LogPockets/Tree_11_Overhang" unique_id=1428039732]
+transform = Transform3D(-0.96336854, 0, -1.2874724, 0, 1.4, 0, 1.2874724, 0, -0.96336854, -2.3476892, 5, -4.3992324)
+material_override = SubResource("StandardMaterial3D_wq4xy")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="CrownBranch_1" type="StaticBody3D" parent="D_LogPockets/Tree_11_Overhang" unique_id=1113946141]
+transform = Transform3D(0.44556856, 0.7933216, 0.41486096, -0.7933216, 0.13514316, 0.59361374, 0.41486096, -0.59361374, 0.6895746, -1.1003839, 5.08511, -3.7738447)
+collision_layer = 5
+collision_mask = 0
+
+[node name="Wood" type="MeshInstance3D" parent="D_LogPockets/Tree_11_Overhang/CrownBranch_1" unique_id=1905093337]
+material_override = SubResource("StandardMaterial3D_2m2n2")
+mesh = SubResource("CylinderMesh_cgr46")
+
+[node name="Solid" type="CollisionShape3D" parent="D_LogPockets/Tree_11_Overhang/CrownBranch_1" unique_id=1094794117]
+shape = SubResource("CylinderShape3D_fgg81")
+
+[node name="WaterRoofFronds_1" type="MeshInstance3D" parent="D_LogPockets/Tree_11_Overhang" unique_id=1727054216]
+transform = Transform3D(1.2874721, 0, -0.963369, 0, 1.4, 0, 0.963369, 0, 1.2874721, -0.6007678, 5.1702204, -4.1476893)
+material_override = SubResource("StandardMaterial3D_wq4xy")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="CrownBranch_2" type="StaticBody3D" parent="D_LogPockets/Tree_11_Overhang" unique_id=813766672]
+transform = Transform3D(0.6005811, 0.5952865, -0.5337943, -0.5952865, -0.11279607, -0.7955571, -0.5337943, 0.7955571, 0.28662276, -1.2261554, 4.929163, -2.900384)
+collision_layer = 5
+collision_mask = 0
+
+[node name="Wood" type="MeshInstance3D" parent="D_LogPockets/Tree_11_Overhang/CrownBranch_2" unique_id=1062370193]
+material_override = SubResource("StandardMaterial3D_2m2n2")
+mesh = SubResource("CylinderMesh_s8t3y")
+
+[node name="Solid" type="CollisionShape3D" parent="D_LogPockets/Tree_11_Overhang/CrownBranch_2" unique_id=1127016668]
+shape = SubResource("CylinderShape3D_4djfk")
+
+[node name="WaterRoofFronds_2" type="MeshInstance3D" parent="D_LogPockets/Tree_11_Overhang" unique_id=1731347829]
+transform = Transform3D(0.9633687, 0, 1.2874722, 0, 1.4, 0, -1.2874722, 0, 0.9633687, -0.8523108, 4.8583264, -2.4007678)
+material_override = SubResource("StandardMaterial3D_wq4xy")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="CrownBranch_3" type="StaticBody3D" parent="D_LogPockets/Tree_11_Overhang" unique_id=434913850]
+transform = Transform3D(0.33208758, -0.7999645, 0.4997747, 0.7999645, -0.04187572, -0.5985845, 0.4997747, 0.5985845, 0.62603664, -2.099616, 4.9738464, -3.0261555)
+collision_layer = 5
+collision_mask = 0
+
+[node name="Wood" type="MeshInstance3D" parent="D_LogPockets/Tree_11_Overhang/CrownBranch_3" unique_id=1665270334]
+material_override = SubResource("StandardMaterial3D_2m2n2")
+mesh = SubResource("CylinderMesh_kwxyo")
+
+[node name="Solid" type="CollisionShape3D" parent="D_LogPockets/Tree_11_Overhang/CrownBranch_3" unique_id=1599306791]
+shape = SubResource("CylinderShape3D_o8wwm")
+
+[node name="WaterRoofFronds_3" type="MeshInstance3D" parent="D_LogPockets/Tree_11_Overhang" unique_id=607602175]
+transform = Transform3D(-1.287472, 0, 0.9633692, 0, 1.4, 0, -0.9633692, 0, -1.287472, -2.5992322, 4.9476933, -2.6523108)
+material_override = SubResource("StandardMaterial3D_wq4xy")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="BankCrown_0" type="MeshInstance3D" parent="D_LogPockets/Tree_11_Overhang" unique_id=2133836451]
+transform = Transform3D(1.3, 0, 0, 0, 1, 0, 0, 0, 1.3, 1, 4, 0)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="BankCrown_1" type="MeshInstance3D" parent="D_LogPockets/Tree_11_Overhang" unique_id=1760694967]
+transform = Transform3D(-0.037959408, 0, 1.2994456, 0, 1, 0, -1.2994456, 0, -0.037959408, -0.66627604, 4.3, 0.7457052)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="BankCrown_2" type="MeshInstance3D" parent="D_LogPockets/Tree_11_Overhang" unique_id=401497776]
+transform = Transform3D(-1.2977831, 0, -0.07588645, 0, 1, 0, 0.07588645, 0, -1.2977831, -0.112152524, 4.6, -0.993691)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="ShoreFern_11_01" type="MeshInstance3D" parent="D_LogPockets" unique_id=519201045]
+transform = Transform3D(0.4167783, 0, 0.48122662, 0, 1.1, 0, -0.4590162, 0, 0.43694496, 4.5998898, 1.603543, -22.237968)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="ShoreFern_11_02" type="MeshInstance3D" parent="D_LogPockets" unique_id=2003759330]
+transform = Transform3D(-0.73687345, 0, -0.059687726, 0, 1.1, 0, 0.067952186, 0, -0.6472537, 0.15208364, 0.59313273, -24.262627)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="ShoreFern_11_04" type="MeshInstance3D" parent="D_LogPockets" unique_id=63690874]
+transform = Transform3D(-0.11068597, 0, 0.6395579, 0, 1.1, 0, -0.61003983, 0, -0.11604173, 2.575109, 1.3159549, -21.658234)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="ShoreFern_11_06" type="MeshInstance3D" parent="D_LogPockets" unique_id=703924415]
+transform = Transform3D(0.482281, 0, 0.17150663, 0, 1.1, 0, -0.13192818, 0, 0.6269653, 4.8326674, 1.1032302, -23.498672)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="ShoreFern_11_07" type="MeshInstance3D" parent="D_LogPockets" unique_id=574533487]
+transform = Transform3D(-0.5514711, 0, 0.29704633, 0, 1.1, 0, -0.2833365, 0, -0.5781552, 0.8830631, 1.0478332, -22.912352)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="ShoreFern_11_09" type="MeshInstance3D" parent="D_LogPockets" unique_id=358362208]
+transform = Transform3D(0.18874441, 0, 0.60190916, 0, 1.1, 0, -0.46300706, 0, 0.24536772, 3.7172284, 1.4081104, -22.240574)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")
+
+[node name="ShoreFern_11_11" type="MeshInstance3D" parent="D_LogPockets" unique_id=670500376]
+transform = Transform3D(0.70704675, 0, -0.19181043, 0, 1.1, 0, 0.2183688, 0, 0.62105453, 5.7326407, 0.7717159, -24.843964)
+material_override = SubResource("StandardMaterial3D_1yoti")
+mesh = SubResource("ArrayMesh_h3yo7")

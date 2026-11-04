@@ -58,6 +58,9 @@ monitorable = false
 script = ExtResource("2_zone")
 zone_id = "B"
 zone_priority = 10
+environment_kind = "CoverZone"
+cover_multiplier = 0.55
+noise_multiplier = 0.65
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="RootChannelZone"]
 shape = SubResource("Shape_B")
@@ -70,6 +73,9 @@ monitorable = false
 script = ExtResource("2_zone")
 zone_id = "C"
 zone_priority = 10
+environment_kind = "ExposureZone"
+cover_multiplier = 1.2
+noise_multiplier = 1.35
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="OpenWaterZone"]
 shape = SubResource("Shape_C")
@@ -82,6 +88,9 @@ monitorable = false
 script = ExtResource("2_zone")
 zone_id = "D"
 zone_priority = 20
+environment_kind = "CoverZone"
+cover_multiplier = 0.75
+noise_multiplier = 0.85
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="AmbushZone"]
 shape = SubResource("Shape_D")
@@ -118,6 +127,9 @@ monitorable = false
 script = ExtResource("2_zone")
 zone_id = "G"
 zone_priority = 30
+environment_kind = "CoverZone"
+cover_multiplier = 0.6
+noise_multiplier = 0.6
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="LeafRefugeZone"]
 shape = SubResource("Shape_G")
@@ -130,7 +142,7 @@ anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 16.0
-offset_top = -64.0
+offset_top = -88.0
 offset_right = 620.0
 offset_bottom = -16.0
 grow_vertical = 0
