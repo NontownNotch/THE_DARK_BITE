@@ -11,6 +11,7 @@ signal pose_changed(side: int, tracking_lost: bool, quality: float)
 @export_file var python_executable: String = ""
 @export var bridge_arguments: PackedStringArray = []
 @export var preview_enabled := true
+@export_range(1024, 65535) var preview_port: int = 5056
 @export var source_max_age_seconds := 0.3
 
 var side: int = 0
@@ -71,9 +72,8 @@ func start_bridge() -> void:
 	if not FileAccess.file_exists(executable) or not FileAccess.file_exists(script):
 		bridge_status = "FAILED: missing Python/bridge; set PoseReceiver.python_executable"
 		return
-	var arguments := PackedStringArray(["-u", script, "--managed"])
-	if not preview_enabled:
-		arguments.append("--no-preview")
+	var arguments := PackedStringArray(["-u", script, "--managed", "--no-preview",
+		"--preview-port", str(preview_port)])
 	arguments.append_array(bridge_arguments)
 	_bridge_output = ""
 	_bridge_pipes = OS.execute_with_pipe(executable, arguments, false)

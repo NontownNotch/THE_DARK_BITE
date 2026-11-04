@@ -9,6 +9,15 @@ extends CanvasLayer
 @export var panel_offset: Vector2 = Vector2(16, 16)
 
 var _label: Label
+var _preview_layer: CanvasLayer
+var _preview_panel: PanelContainer
+var _preview_status: Label
+var _preview_image: TextureRect
+var _preview_http: HTTPRequest
+var _preview_elapsed := 0.0
+var _preview_waiting := false
+var _preview_pid := -1
+var _preview_frame_ms := -1
 
 
 func _ready() -> void:
@@ -33,17 +42,84 @@ func _ready() -> void:
 		mode_status, state_status, pose_status, controller_status, feedback_status
 	]
 	margin.add_child(label)
+	_create_preview()
 
 
-func _process(_delta: float) -> void:
+func _create_preview() -> void:
+	# A sibling layer keeps V independent of the F1 debug visibility.
+	_preview_layer = CanvasLayer.new()
+	_preview_layer.name = "PosePreview"
+	_preview_layer.layer = 11
+	get_parent().add_child.call_deferred(_preview_layer)
+	_preview_panel = PanelContainer.new()
+	_preview_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_preview_panel.hide()
+	_preview_layer.add_child(_preview_panel)
+	var column := VBoxContainer.new()
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_preview_panel.add_child(column)
+	_preview_status = Label.new()
+	_preview_status.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(_preview_status)
+	_preview_image = TextureRect.new()
+	_preview_image.custom_minimum_size = Vector2(384, 216)
+	_preview_image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_preview_image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_preview_image.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(_preview_image)
+	_preview_http = HTTPRequest.new()
+	_preview_http.timeout = 0.5
+	_preview_http.body_size_limit = 262144
+	_preview_http.request_completed.connect(_preview_received)
+	_preview_layer.add_child(_preview_http)
+
+
+func _process(delta: float) -> void:
 	_refresh()
+	_refresh_preview(delta)
+
+
+func _refresh_preview(delta: float) -> void:
+	if not get_parent().is_node_ready() or get_parent().get("gateway") == null:
+		return
+	var gateway = get_parent().gateway
+	var pose = gateway.pose
+	_preview_panel.visible = pose.preview_enabled and gateway.mode == "live_hardware"
+	if not _preview_panel.visible or pose.bridge_pid != _preview_pid:
+		_preview_http.cancel_request()
+		_preview_waiting = false
+		_preview_image.texture = null
+		_preview_frame_ms = -1
+	_preview_pid = pose.bridge_pid
+	if not _preview_panel.visible:
+		return
+	_preview_panel.position = (get_viewport().get_visible_rect().size - _preview_panel.size - Vector2(16, 16)).max(Vector2(8, 8))
+	_preview_status.text = "V: preview | Pose: %s" % ("LOST / reacquiring" if pose.tracking_lost else "OK")
+	if _preview_frame_ms < 0 or Time.get_ticks_msec() - _preview_frame_ms > 1000:
+		_preview_image.texture = null
+		_preview_status.text += " | waiting for image"
+	_preview_elapsed += delta
+	if _preview_elapsed < 0.2 or _preview_waiting or pose.bridge_pid <= 0:
+		return
+	_preview_elapsed = 0.0
+	_preview_waiting = _preview_http.request("http://127.0.0.1:%d/preview.jpg" % pose.preview_port) == OK
+
+
+func _preview_received(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
+	_preview_waiting = false
+	if result != HTTPRequest.RESULT_SUCCESS or code != 200 or not _preview_panel.visible:
+		return
+	var image := Image.new()
+	if image.load_jpg_from_buffer(body) == OK and image.get_width() <= 640 and image.get_height() <= 640:
+		_preview_image.texture = ImageTexture.create_from_image(image)
+		_preview_frame_ms = Time.get_ticks_msec()
 
 
 func _refresh() -> void:
 	if not get_parent().is_node_ready() or not get_parent().has_method("debug_text"):
 		return
 	_label.text = ("W/S: forward/back | A/D: gradual turn | Space: attack\n"
-		+ "F1: panel | live: Pose left/right + pitch forward/back + L2/R2 attack\n"
+		+ "F1: panel | V: camera preview | live: Pose left/right + pitch forward/back + L2/R2 attack\n"
 		+ get_parent().gateway.debug_text() + "\n"
 		+ get_parent().debug_text())
 
@@ -53,3 +129,13 @@ func _input(event: InputEvent) -> void:
 		if event.pressed and not event.echo and event.keycode == KEY_F1:
 			visible = not visible
 			get_viewport().set_input_as_handled()
+		elif event.pressed and not event.echo and event.keycode == KEY_V:
+			var gateway = get_parent().get("gateway")
+			if gateway != null:
+				gateway.pose.preview_enabled = not gateway.pose.preview_enabled
+				get_viewport().set_input_as_handled()
+
+
+func _exit_tree() -> void:
+	if is_instance_valid(_preview_layer):
+		_preview_layer.queue_free()

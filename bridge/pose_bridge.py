@@ -1,6 +1,7 @@
-﻿"""Windows shoulder tracking -> localhost UDP; preview stays inside Python."""
+"""Windows shoulder tracking -> localhost UDP; annotated preview stays local."""
 import argparse
 from collections import deque
+from http.server import BaseHTTPRequestHandler, HTTPServer
 import json
 import math
 import os
@@ -36,7 +37,7 @@ class IntentFilter:
 
     def deadzone_for(self, limit):
         # Preserve travel near frame edges while allowing a useful central band.
-        return min(self.c.deadzone, limit * .4)
+        return min(self.c.deadzone, limit * .6)
 
     def update(self, center, quality, now, width=.4, captured=None):
         captured = now if captured is None else captured
@@ -48,12 +49,13 @@ class IntentFilter:
         if self.neutral is not None and self.last_valid is not None and now - self.last_valid > self.c.lost_seconds:
             self.paused = True
         threshold = self.c.quality if self.neutral is None else (
-            self.c.tracking_quality if self.last_valid is not None and now - self.last_valid <= self.c.lost_seconds else self.c.reacquire_quality)
+            self.c.tracking_quality if not self.paused and self.last_valid is not None and now - self.last_valid <= self.c.lost_seconds else self.c.reacquire_quality)
         usable = (center is not None and math.isfinite(center) and .005 < center < .995
                   and math.isfinite(width) and .06 < width < .8
                   and math.isfinite(quality) and threshold <= quality <= 1)
-        if not usable or self.paused:
+        if not usable:
             return self._invalid(now)
+        self.paused = False  # A fresh, reacquired observation releases loss pause.
         if self.neutral is None:
             if self.samples and captured - self.samples[-1][0] > .35:
                 self.samples.clear()
@@ -99,10 +101,11 @@ def arguments(argv=None):
     p.add_argument('--preview', action=argparse.BooleanOptionalAction, default=True)
     p.add_argument('--duration', type=float, default=0)
     p.add_argument('--camera', type=int, default=0)
+    p.add_argument('--preview-port', type=int, default=0, help='loopback in-memory JPEG preview; 0 uses OpenCV window')
     p.add_argument('--model', type=Path, default=Path(__file__).parent / 'models/pose_landmarker.task')
     p.add_argument('--mirror', action=argparse.BooleanOptionalAction, default=True)
     p.add_argument('--calibration-samples', type=int, default=12)
-    for name, default in [('hz', 15), ('deadzone', .08), ('range-units', .25), ('smoothing', .08),
+    for name, default in [('hz', 15), ('deadzone', .12), ('range-units', .25), ('smoothing', .08),
                           ('quality', .6), ('tracking-quality', .4), ('reacquire-quality', .55),
                           ('max-age', .3), ('lost-seconds', .75), ('calibration-seconds', 1.0),
                           ('preview-hz', 5), ('detection-quality', .45)]:
@@ -112,9 +115,55 @@ def arguments(argv=None):
             not 10 <= c.hz <= 20 or not 0 < c.range_units <= 1 or not 0 <= c.deadzone < c.range_units or
             not 0 <= c.tracking_quality <= c.reacquire_quality <= c.quality <= 1 or
             not 0 < c.detection_quality <= 1 or not 0 < c.preview_hz <= 15 or c.calibration_samples < 2 or
-            min(c.smoothing, c.max_age, c.lost_seconds, c.calibration_seconds) <= 0 or c.duration < 0):
+            min(c.smoothing, c.max_age, c.lost_seconds, c.calibration_seconds) <= 0 or c.duration < 0 or
+            not 0 <= c.preview_port <= 65535):
         p.error('invalid thresholds, duration, sample count or Hz')
     return c
+
+
+class PreviewServer:
+    """One low-resolution annotated JPEG in RAM; never affects Pose readiness."""
+    def __init__(self, port):
+        self.frame = b''
+        owner = self
+
+        class Handler(BaseHTTPRequestHandler):
+            def setup(self):
+                self.request.settimeout(.1)
+                super().setup()
+
+            def do_GET(self):
+                frame = owner.frame  # Immutable snapshot; no frame history or files.
+                code = 200 if self.path == '/preview.jpg' and frame else 503
+                self.send_response(code)
+                self.send_header('Content-Type', 'image/jpeg')
+                self.send_header('Content-Length', str(len(frame) if code == 200 else 0))
+                self.send_header('Cache-Control', 'no-store')
+                self.end_headers()
+                if code == 200:
+                    try:
+                        self.wfile.write(frame)
+                    except OSError:
+                        pass
+
+            def log_message(self, *_args):
+                pass
+
+        self.server = HTTPServer(('127.0.0.1', port), Handler)
+        self.server.timeout = .1
+        self.stop = threading.Event()
+        self.thread = threading.Thread(target=self._serve, daemon=True)
+        self.thread.start()
+
+    def _serve(self):
+        while not self.stop.is_set():
+            self.server.handle_request()
+
+    def close(self):
+        self.stop.set()
+        self.thread.join(timeout=1)
+        self.server.server_close()
+        self.frame = b''
 
 
 class CameraSource:
@@ -200,9 +249,9 @@ class CameraSource:
         self.observation = (center, width, quality, captured)
         return self.observation
 
-    def preview(self, tracker, age_ms):
+    def preview(self, tracker, age_ms, stream=None):
         key = ''
-        if not self.c.preview or self.frame is None:
+        if (not self.c.preview and stream is None) or self.frame is None:
             return key
         cv = self.cv
         if time.monotonic() - self.preview_time >= 1 / self.c.preview_hz:
@@ -223,16 +272,24 @@ class CameraSource:
                 cv.rectangle(frame, (x1, 0), (x2, h - 1), (180, 140, 40), 1)
             if self.c.mirror:
                 frame = cv.flip(frame, 1)  # Display only; inference always uses the unmirrored image.
-            phase = 'PAUSED - recenter with R' if tracker.paused else ('READY' if tracker.valid else 'CALIBRATING / LOST')
+            phase = 'LOST - waiting to reacquire' if tracker.paused else ('READY' if tracker.valid else 'CALIBRATING / LOST')
             if tracker.valid and tracker.smooth == 0.0:
                 phase = 'READY: CENTER'
             if tracker.neutral is None:
                 phase = f'NEUTRAL {len(tracker.samples)}/{self.c.calibration_samples} (1s)'
             cv.rectangle(frame, (0, h - 56), (w, h), (10, 20, 25), -1)
-            for i, text in enumerate([f'{phase} x={tracker.smooth:+.2f} q={self.observation[2]:.2f} age={age_ms:.0f}ms', 'C/R: recenter | M: mirror | Q: close bridge']):
+            controls = 'V: preview | R: recenter | F2: camera' if stream else 'C/R: recenter | M: mirror | Q: close bridge'
+            for i, text in enumerate([f'{phase} x={tracker.smooth:+.2f} q={self.observation[2]:.2f} age={age_ms:.0f}ms', controls]):
                 cv.putText(frame, text, (5, h - 34 + i * 20), cv.FONT_HERSHEY_SIMPLEX, .39, (200, 240, 240), 1)
+            if stream:
+                ok, jpeg = cv.imencode('.jpg', frame, [cv.IMWRITE_JPEG_QUALITY, 75])
+                if ok:
+                    stream.frame = jpeg.tobytes()
+                return key
             cv.imshow(self.window, frame)
             self.preview_open = True
+        if stream:
+            return key
         code = cv.waitKey(1) & 0xff
         if code in (ord('c'), ord('r'), ord('m'), ord('q')):
             key = chr(code)
@@ -290,12 +347,18 @@ def control_reader(commands, stop):
 
 def main():
     c, commands, stop = arguments(), queue.Queue(maxsize=16), threading.Event()
-    tracker, source = IntentFilter(c), None
+    tracker, source, preview_stream = IntentFilter(c), None, None
     start, seq, revision = time.monotonic(), 0, 0
     session = str(time.monotonic_ns())
     print('C/R: recenter 1s; M: mirror; Q: quit. Local preview only.', flush=True)
     try:
         source = None if c.simulate else CameraSource(c)
+        if c.preview_port and source:
+            try:
+                preview_stream = PreviewServer(c.preview_port)
+            except OSError as exc:
+                print(f'PREVIEW unavailable (Pose continues): {exc}', file=sys.stderr, flush=True)
+                c.preview = False
         # Initialize native modules before a blocked Windows CRT stdin read can
         # contend with their console-stream inspection during import.
         if c.managed:
@@ -326,13 +389,13 @@ def main():
                     valid=valid, quality=round(quality, 3), calibrated=tracker.neutral is not None, paused=tracker.paused,
                     capture_id=round(captured * 1e9) if captured is not None else 0,
                     capture_age_ms=round(age, 2), sent_unix_ms=time.time() * 1000,
-                    preview_shown=bool(source and source.preview_open), rejected_jumps=tracker.rejected_jumps,
+                    preview_shown=bool(source and (source.preview_open or (preview_stream and preview_stream.frame))), rejected_jumps=tracker.rejected_jumps,
                     inference_ms=round(source.inference_ms, 2) if source else 0,
                     overwritten=source.overwritten if source else 0, discarded=source.discarded if source else 0)
                 sender.sendto(json.dumps(packet, allow_nan=False).encode(), ('127.0.0.1', 5055))
                 print(json.dumps(packet), flush=True)
                 if source:
-                    preview_key = source.preview(tracker, age)
+                    preview_key = source.preview(tracker, age, preview_stream)
                     if preview_key:
                         commands.put_nowait(preview_key)
                 seq += 1
@@ -343,6 +406,8 @@ def main():
         print(f'ERROR: {exc}', flush=True)
         return 1
     finally:
+        if preview_stream:
+            preview_stream.close()
         if source:
             source.close()
     return 0

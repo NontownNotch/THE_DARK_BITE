@@ -7,10 +7,11 @@ import subprocess
 import threading
 from types import SimpleNamespace
 import unittest
+from urllib.request import urlopen
 from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'bridge'))
-from pose_bridge import IntentFilter, CameraSource, arguments, control_reader
+from pose_bridge import IntentFilter, CameraSource, PreviewServer, arguments, control_reader
 
 
 class PoseBridgeTest(unittest.TestCase):
@@ -40,9 +41,9 @@ class PoseBridgeTest(unittest.TestCase):
 
     def test_continuous_strength_neutral_mirror_and_saturation(self):
         self.feed()
-        self.feed(.54)
+        self.feed(.556)
         small = self.filter.smooth
-        self.feed(.57)
+        self.feed(.576)
         medium = self.filter.smooth
         self.feed(.60)
         self.assertTrue(-1 <= self.filter.smooth < medium < small < 0)
@@ -73,7 +74,7 @@ class PoseBridgeTest(unittest.TestCase):
         for width in [.2, .4, .6]:
             self.filter = IntentFilter(self.c)
             self.feed(width=width)
-            for fraction in [.02, -.04, .07, -.07, 0]:
+            for fraction in [.02, -.04, .07, -.07, .11, -.11, 0]:
                 self.assertEqual(self.feed(.5 + fraction * width, .15, width=width), (0, True))
                 self.assertEqual(self.filter.smooth, 0.0)
 
@@ -94,7 +95,7 @@ class PoseBridgeTest(unittest.TestCase):
         self.assertFalse(self.feed(float('nan'), .05)[1])
         self.assertFalse(self.feed(.999, .05)[1])
 
-    def test_short_loss_zero_turn_long_loss_requires_manual_recenter(self):
+    def test_short_and_long_loss_recover_without_manual_recenter(self):
         self.feed()
         self.feed(.60)
         self.assertEqual(self.feed(None, .1, 0), (0, False))
@@ -103,9 +104,14 @@ class PoseBridgeTest(unittest.TestCase):
         self.assertTrue(self.feed(.55, .2)[1])
         self.feed(None, 1, 0)
         self.assertTrue(self.filter.paused)
-        self.assertEqual(self.feed(), (0, False))
-        self.filter = IntentFilter(self.c)
-        self.assertEqual(self.feed(), (0, True))
+        neutral, width = self.filter.neutral, self.filter.width
+        self.assertEqual(self.feed(.55, .2, quality=.54), (0, False))
+        self.assertEqual(self.filter.smooth, 0)
+        self.assertEqual(self.feed(.5, .05, quality=.55), (0, True))
+        self.assertFalse(self.filter.paused)
+        self.assertEqual((self.filter.neutral, self.filter.width), (neutral, width))
+        self.assertTrue(self.feed(.6)[1])
+        self.assertLess(self.filter.smooth, -.99)
 
     def test_stale_capture_pauses_even_when_snapshots_continue(self):
         self.feed()
@@ -113,7 +119,8 @@ class PoseBridgeTest(unittest.TestCase):
         self.now += .31
         self.assertEqual(self.filter.update(.5, 1, self.now, .4, captured), (0, False))
         self.assertTrue(self.filter.paused)
-        self.assertEqual(self.feed(), (0, False))
+        self.assertEqual(self.feed(), (0, True))
+        self.assertFalse(self.filter.paused)
 
     def test_single_jump_needs_a_second_new_capture(self):
         self.feed()
@@ -178,6 +185,38 @@ class PoseBridgeTest(unittest.TestCase):
         self.assertEqual(commands.get_nowait(), 'r')
         self.assertTrue(commands.empty())  # Oversized line tail must not become a new command.
         self.assertTrue(stop.is_set())
+
+    def test_integrated_preview_uses_annotated_jpeg_without_native_window(self):
+        source = CameraSource.__new__(CameraSource)
+        source.c, source.frame = self.c, SimpleNamespace(shape=(480, 640, 3))
+        source.points, source.preview_time, source.preview_open = None, 0, False
+        source.observation = (.5, .4, .9, 0)
+        cv = source.cv = Mock()
+        cv.resize.return_value = cv.flip.return_value = SimpleNamespace(shape=(288, 384, 3))
+        jpeg = Mock()
+        jpeg.tobytes.return_value = b'annotated-jpeg'
+        cv.imencode.return_value = (True, jpeg)
+        stream = SimpleNamespace(frame=b'')
+        self.c.preview = False
+        self.feed()
+        source.preview(self.filter, 20, stream)
+        self.assertEqual(stream.frame, b'annotated-jpeg')
+        cv.imshow.assert_not_called()
+        cv.waitKey.assert_not_called()
+
+    def test_preview_http_serves_memory_only_and_releases_port(self):
+        server = PreviewServer(0)
+        port = server.server.server_port
+        try:
+            server.frame = b'jpeg-snapshot'
+            with urlopen(f'http://127.0.0.1:{port}/preview.jpg', timeout=1) as response:
+                self.assertEqual(response.read(), b'jpeg-snapshot')
+                self.assertEqual(response.headers['Cache-Control'], 'no-store')
+        finally:
+            server.close()
+        self.assertFalse(server.thread.is_alive())
+        replacement = PreviewServer(port)
+        replacement.close()
 
     def test_managed_child_exits_on_parent_eof(self):
         bridge = Path(__file__).resolve().parents[1] / 'bridge/pose_bridge.py'

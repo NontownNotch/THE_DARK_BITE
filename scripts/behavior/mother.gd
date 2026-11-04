@@ -5,7 +5,7 @@ enum Motion { MANUAL, BRANCH, AVOID, BLOCKED, RETURN }
 
 @export var move_speed: float = 3.0
 @export var return_speed: float = 3.6
-@export var turn_speed: float = 1.4
+@export var turn_speed: float = 1.0
 @export var steering_response: float = 4.0
 @export var look_ahead: float = 1.5
 @export var avoidance_angle: float = 0.8

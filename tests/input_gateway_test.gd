@@ -119,7 +119,7 @@ func _bridge_process() -> void:
 	if camera:
 		_check(gateway.pose._capture_id > 0, "camera delivered a real captured frame")
 	if gateway.pose.preview_enabled:
-		_check(gateway.pose.preview_visible, "local OpenCV preview displayed a frame")
+		_check(gateway.pose.preview_visible, "Python generated a local preview frame")
 	if gateway.pose.seq < 2:
 		print("BRIDGE_DIAGNOSTIC ", gateway.pose._bridge_output)
 	print("BRIDGE_SMOKE camera=%s seq=%d lost=%s status=%s" % [camera, gateway.pose.seq, gateway.pose.tracking_lost, gateway.pose.bridge_status])

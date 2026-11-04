@@ -42,7 +42,7 @@ config/interaction.json          调试参数/阶段阈值（如确需）
 - 示例：`{"v":1,"seq":17,"side":-1,"quality":0.90,"valid":true}`。
 - 当前桥接发v2：新增`x∈[-1,1]`、`session`、`revision`、`calibrated`、`paused`、`capture_id`、`capture_age_ms`和`sent_unix_ms`。完整规则见`CONTROL_SPEC.md`；v1仍按side满幅转向，v2不再二次肩宽归一化。
 - 仅最新帧进入推理；接收器同时检查采集年龄、同机UTC发送到接收的年龄、接收后本地等待，总预算300ms。Python/Godot单调时钟零点不比较；UTC回跳/未来包保守失效，重复capture_id不刷新有效期，预览不参与就绪判断。
-- Python内OpenCV预览，不经UDP传图，不记录图片/视频。失焦时网关输出零意向但保持识别/预览；回游戏仅使用新鲜输入，扳机必须先释放。F2关闭及正常退出只清理自有进程。
+- Python采集/识别并在内存标注缩小预览；自动启动通过127.0.0.1:5056 HTTP向Godot调试UI提供JPEG，V开关显示，独立CLI保留OpenCV窗口。不经UDP传图、不落盘；Godot不接触原始摄像头帧。失焦时网关输出零意向但保持识别/预览；回游戏仅使用新鲜输入，扳机必须先释放。F2关闭及正常退出只清理自有进程。
 - 侧向：左=-1、中立=0、右=+1（实际镜像以现场校准为准）。
 - v1兼容路径若350ms未收到有效新包，标记`tracking_lost`；v2采用上述更严格300ms总年龄预算。不追加新方向、保持已确认路线，允许键盘接管；不能保留旧非零转向速度。忽略乱序消息；协议变更同步`docs/CONTROL_SPEC.md`。
 

@@ -6,6 +6,10 @@ var receiver
 var failures: int = 0
 var sender := PacketPeerUDP.new()
 
+class PreviewHost extends Node:
+	var gateway := {"mode": "live_hardware", "pose": {"preview_enabled": true,
+		"bridge_pid": 1, "tracking_lost": true, "preview_port": 15056}}
+
 
 func _initialize() -> void:
 	call_deferred("_run")
@@ -81,8 +85,64 @@ func _run() -> void:
 	# Polling happens once per frame; report actual elapsed rather than inventing precision.
 	print("UDP timeout observed at %dms (configured %dms)" % [elapsed, deadline])
 	sender.close()
+	await _preview_test()
 	print("POSE_RECEIVER_TEST: %s (%d failures)" % ["PASS" if failures == 0 else "FAIL", failures])
 	quit(0 if failures == 0 else 1)
+
+
+func _preview_test() -> void:
+	# Synthetic JPEG over real loopback HTTP; never opens a camera.
+	var server := TCPServer.new()
+	if server.listen(15056, "127.0.0.1") != OK:
+		_check(false, "preview test loopback port available")
+		return
+	var host := PreviewHost.new()
+	root.add_child(host)
+	var overlay = load("res://scripts/ui/debug_overlay.gd").new()
+	host.add_child(overlay)
+	var image := Image.create(16, 12, false, Image.FORMAT_RGB8)
+	image.fill(Color.DARK_CYAN)
+	var jpeg := image.save_jpg_to_buffer()
+	var peer: StreamPeerTCP
+	var replied := false
+	var deadline := Time.get_ticks_msec() + 2000
+	while overlay._preview_image.texture == null and Time.get_ticks_msec() < deadline:
+		if peer == null and server.is_connection_available():
+			peer = server.take_connection()
+		if peer != null and not replied:
+			peer.poll()
+			if peer.get_available_bytes() > 0:
+				var request := peer.get_utf8_string(peer.get_available_bytes())
+				_check(request.begins_with("GET /preview.jpg "), "preview requests annotated endpoint")
+				peer.put_data(("HTTP/1.1 200 OK\r\nContent-Type: image/jpeg\r\nContent-Length: %d\r\nConnection: close\r\n\r\n" % jpeg.size()).to_utf8_buffer())
+				peer.put_data(jpeg)
+				replied = true
+		await process_frame
+	_check(overlay._preview_image.texture != null, "loopback JPEG becomes game preview texture")
+	if peer != null:
+		peer.disconnect_from_host()
+	server.stop()
+	overlay.set_process(false)
+	var event := InputEventKey.new()
+	event.pressed = true
+	for key in [KEY_F3, KEY_F4]:
+		event.keycode = key
+		overlay._input(event)
+		_check(host.gateway.pose.preview_enabled, "existing F3/F4 do not toggle preview")
+	event.keycode = KEY_F1
+	overlay._input(event)
+	_check(not overlay.visible and overlay._preview_panel.visible, "F1 leaves sibling preview visible")
+	event.keycode = KEY_V
+	event.echo = true
+	overlay._input(event)
+	_check(host.gateway.pose.preview_enabled, "V echo ignored")
+	event.echo = false
+	overlay._input(event)
+	overlay._refresh_preview(0.0)
+	_check(not overlay._preview_panel.visible and overlay._preview_image.texture == null, "V hides preview and clears image")
+	_check(host.gateway.mode == "live_hardware", "V leaves Pose mode enabled")
+	host.queue_free()
+	await process_frame
 
 
 func _packet(sequence: int, direction: int) -> Dictionary:
@@ -126,20 +186,27 @@ func _continuous_protocol(now: int) -> void:
 	_check(receiver.tracking_lost, "future wall-clock packet cannot drive input")
 	receiver._accept(_v2(105, -0.6, 5), now + 5)
 	_check(receiver.turn == -0.6 and receiver.side == -1, "fresh source restores continuous input")
+	packet = _v2(106, 0.0, 6)
+	packet.valid = false
+	packet.paused = true
+	receiver._accept(packet, now + 6)
+	_check(receiver.tracking_lost and receiver.turn == 0, "long-loss pause clears Pose")
+	receiver._accept(_v2(107, -0.6, 7), now + 800)
+	_check(not receiver.tracking_lost and receiver.turn == -0.6, "reacquired Pose resumes same session/revision without R")
 	receiver._await_revision = 1
-	receiver._accept(_v2(106, -1.0, 6), now + 6)
+	receiver._accept(_v2(108, -1.0, 8), now + 801)
 	_check(receiver.turn == -0.6, "old calibration cannot acknowledge a new request")
-	packet = _v2(107, 0.0, 7)
+	packet = _v2(109, 0.0, 9)
 	packet.revision = 1
 	packet.calibrated = false
 	packet.valid = false
-	receiver._accept(packet, now + 7)
+	receiver._accept(packet, now + 802)
 	_check(receiver.tracking_lost, "new calibration blocks shoulder turn")
-	packet = _v2(108, 0.5, 8)
+	packet = _v2(110, 0.5, 10)
 	packet.revision = 1
-	receiver._accept(packet, now + 8)
+	receiver._accept(packet, now + 803)
 	_check(receiver.turn == 0.5, "new calibrated revision accepted")
-	receiver._check_timeout(now + 308)
+	receiver._check_timeout(now + 1103)
 	_check(receiver.tracking_lost and receiver.turn == 0, "v2 total age budget 300ms")
 
 
