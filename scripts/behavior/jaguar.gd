@@ -12,9 +12,9 @@ enum Behavior { REST, NOTICE, INVESTIGATE, CHASE, LOSE_TARGET, SEARCH, RETURN_TO
 @export var safe_seconds := 2.5
 @export var replan_seconds := 0.65
 @export var attack_range := 2.0
-@export var attack_windup := 0.45
+@export var attack_windup := 0.7
 @export var attack_cooldown := 2.5
-@export var escape_seconds := 1.2
+@export var escape_seconds := 1.8
 @export var encounter_entry_radius := 22.0
 
 var enemy_id := "jaguar_01"

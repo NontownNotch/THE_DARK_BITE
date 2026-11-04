@@ -1,15 +1,14 @@
-# LEVEL01 HANDOFF — 每个任务完成后更新，最多15行
-- 2026-11-04：E04人工返工，WAITING_TEST；用户确认看到短暂水面绕行时母体仍在A/赶路。
-- 根因核心行为时序：阶段信号立即消耗调查/搜索，返F便cleared/active=false，晚到玩家无交互。
-- 已复现A等待60s→旧THREAT_FADING/cleared=true/active=false→靠近F仍REST/out_of_range。
-- 修复：阶段先挂起；母体到D或F水边水平22m内，才NOTICE/调查固定D点，不用母体位置作为介绍线索。
-- 真正听到声音/看见母体仍可提前响应；原感知/搜索预算/断线/冷却/禁入/碰撞路径不变。
-- F1显示WAITING_D/F；关卡目标明确沿B/C接近D/F。A原地等待不再冒充隐蔽绕行完成。
-- 北侧B接近后隐蔽经G退出，仍能不被发现、不攻击推进；返F只发一次解除事件。
-- 原复现修后A等待保持SEARCH_ENCOUNTER/active=true，接近F后CHASE/clear_body_sample。
-- Jaguar44/Director193/Tegu29共266项零失败，CORE_LOOP PASS；全部退出0。
-- headless import/原main12帧/临时端口同场景12帧均退出0、无ERROR/WARNING；本次5055绑定正常。
-- 自动命令不足5分钟；Python未改，场景/project/母体/弱敌/输入/反馈/外设无本轮改动。
-- 保留前轮全部未提交改动，无依赖/commit/push、无需Git回退；未实施下一阶段。
-- 关键jaguar.gd/level_director.gd/jaguar_test.gd；准确命令与2步复现+2步回归见14_TASK_TRACKER最新修复节。
-- 三项玩法仍WAITING_FOR_USER_TEST，实际路线/G断线/视觉/硬件UNVERIFIED；下一步仅用户复验E04。
+﻿# LEVEL01 HANDOFF — 每个任务完成后更新，最多15行
+- 2026-11-05 I02 IN_PROGRESS/WAITING_TEST；用户验收上一任务，明确跳过G01–I01，未实施被跳过项。
+- 保留用户手改E04/C01 PASS；场景/相机/模型/外设/输入/反馈/母体/弱敌/共享感知及导航无改动。
+- 攻击组仅两参数：Jaguar前摇0.45→0.70s、脱离暂停1.20→1.80s，其余保持。
+- 目标提示D→C或B→G断线、F1观察前摇，THREAT_FADING注明当前演示结束。
+- 意向脚本重放A慢B北段→G、B快速C/F→D/C、C在F多暴露12s→E/D/B；无瞬移/U/强行阶段。
+- 新总模拟秒175.28/192.28/231.93；CHASE进入0/5/5、接触0/2/4（旧0/3/6），脱离各1/1，无重叠。
+- 三路仅到THREAT_FADING并回A，不是完整通关；G02识别升级、守护边界/完整结算仍未实现。
+- import/main12帧退出0无ERROR；Jaguar44/Director193/Combat25共262断言零失败、退出0。
+- 未通过：专项沙箱证书错误；Director/Combat既存material=null释放错误仍在，不算全绿；Python未改。
+- 修改5文件：jaguar.gd、level_director.gd、AI_HANDOFF、本文件、14_TASK_TRACKER；无依赖/Git操作。
+- 准确CLI/旧新值/路线数据/4步F5/13回归范围见14_TASK_TRACKER最新I02节；工具日志在忽略目录.godot/i02。
+- 三项人工验收均WAITING_FOR_USER_TEST；完整局时长/通关、视觉/手感/硬件UNVERIFIED。
+- 下一步仅用户复验I02；不进入Q或补G/I。运行Godot 4.7.2打开工程F5→Enter两次。

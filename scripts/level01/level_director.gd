@@ -16,8 +16,8 @@ const OBJECTIVES := {
 	Phase.WARNING: ["warning", "幼体警报：巢穴外圈有威胁！向北从 B 暗渠或 C 开阔水道接近 D/E。"],
 	Phase.APPROACH: ["approach", "接近 D 沉木交汇 / E 泥岸，观察威胁。可随时改走 B 暗渠或 C 开阔水道。"],
 	Phase.FIRST_RESOLVED: ["first_resolved", "弱敌已撤离，幼体外圈暂时安全。北岸传来新的动静。"],
-	Phase.SEARCH_ENCOUNTER: ["search_encounter", "沿 B/C 接近 D/F 北岸，观察美洲豹；可潜行绕过，或露面引开后利用 G 断线。"],
-	Phase.THREAT_FADING: ["threat_fading", "美洲豹已放弃搜索并返回北岸。守护幼体；R 可重新演示。"],
+	Phase.SEARCH_ENCOUNTER: ["search_encounter", "沿 B/C 接近 D/F。水声会引来调查；露面会被追击。停止追逐，可经 D→C 或 B→G 断线；F1 查看搜索/攻击前摇。"],
+	Phase.THREAT_FADING: ["threat_fading", "美洲豹已放弃搜索并返回北岸。沿 C 或 B→G 返回幼体；本阶段演示已结束，R 重试。"],
 }
 const LEARN_ACTIONS := ["W 前进", "S 后退", "A 左转", "D 右转", "Space / L2+R2 威慑"]
 const ALL_ACTIONS := (1 << 5) - 1

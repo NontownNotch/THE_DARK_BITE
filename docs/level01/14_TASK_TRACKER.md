@@ -18,18 +18,69 @@
 | E01 | 敌人 | 共用视觉/水声/记忆感知 | S03 | P01–P06 | PASS |
 | E02 | 敌人 | 泰加蜥巡游→接近幼体→逃离 | E01,F02 | E01–E02 | PASS |
 | E03 | 敌人 | 短距离攻击/威慑与受击判定 | E02 | E03–E04 | PASS |
-| E04 | 敌人 | 美洲豹调查→搜索→追击→脱离 | E01,S04,F03 | E05–E07 | WAITING_TEST |
-| C01 | 相机 | 前向贴身/窄区上半身约50%屏高/F4全图调试 | S01,S04 | B/C/D与调试返回；自动33项通过，待人工取景验收 | WAITING_TEST |
+| E04 | 敌人 | 美洲豹调查→搜索→追击→脱离 | E01,S04,F03 | E05–E07 | PASS |
+| C01 | 相机 | 前向贴身/窄区上半身约50%屏高/F4全图调试 | S01,S04 | B/C/D与调试返回；自动33项通过，待人工取景验收 | PASS |
 | G01 | 守护 | 幼体安全与直接威胁/压力 | F03,E04 | G01–G02 | TODO |
 | G02 | 守护 | 过度追杀识别与有限威胁升级 | G01 | G03–G04 | TODO |
 | G03 | 守护 | 感知关注/语义音效和触觉接口 | G01 | G05 | TODO |
 | G04 | 守护 | 安全条件、自主返回、可理解动作 | G01,S04,G03 | G06–G10 | TODO |
 | I01 | 整合 | 完整关卡阶段/检查点/结算/重试 | F03,E04,G04 | F06–F09、X01–X05 | TODO |
-| I02 | 整合 | 三条路径+节奏+数值调整 | I01,G02 | 全部主流程 3 次 | TODO |
+| I02 | 整合 | 三条路径+节奏+数值调整 | I01,G02（用户授权跳过G01–I01） | 现有遭遇三路线待人工；完整通关条件未具备 | IN_PROGRESS/WAITING_TEST |
 | Q01 | 验收 | 自动冒烟/日志与手动回归 | 各阶段持续 | `12`, `13` | TODO |
 | Q02 | 验收 | 无讲解试玩、Bug 归档与冻结 | I02,Q01 | 无 P0 阻断/能从头玩到结算 | TODO |
 
 ## 分块里程碑
+
+### I02 参数平衡（2026-11-05；IN_PROGRESS/WAITING_TEST）
+
+用户已验收上一任务，并明确跳过G01–I01。本轮只平衡现有F03/E04遭遇，不补做幼体安全、追杀升级、自主回归规则、结算/检查点；I02完整通关验收尚不具备。保留用户手改的E04/C01 PASS，未执行下一阶段。
+
+修改5文件：`scripts/behavior/jaguar.gd`、`scripts/level01/level_director.gd`、`docs/AI_HANDOFF.md`、`docs/level01/24_HANDOFF.md`、本看板。所有场景、输入/外设/反馈、母体/弱敌/共享感知/导航无改动；无依赖或Git提交。目标文字增加D→C、B→G断线出口、F1状态提示及当前演示结束边界。
+
+**仅调一组：强敌攻击后的恢复空间。**
+
+| 参数 | 旧值→新值 | 依据与结果 | 保留 |
+|---|---|---|---|
+| Jaguar.attack_windup | 0.45→0.70s | 增加观察前摇后退开的时间；持续暴露仍受击 | 是，待手测 |
+| Jaguar.escape_seconds | 1.20→1.80s | 延长既有接触/挥空/受击后的移动暂停，不新增无敌机制 | 是，待手测 |
+
+攻击距离2m、冷却2.5s、追速3.1、搜索14s、警觉/RETURN均保留。基线为本轮开始工作区；原脚本/看板副本在忽略目录`.godot/i02/`，不自动回滚。
+
+**自动路线重放，非人工通关**：真实main实例、`game._physics_process()`与Input动作，实际母体碰撞/转向、真实弱敌解除，无瞬移/U/强行阶段。相同开局先在A北湾`(0,-3)↔(0,2.3)`往返阻断弱敌并等待撤离。慢行为9/20帧按W，快速为持续W，速度上限仍3m/s，无独立冲刺键。路线工具仅本机忽略目录留档，不是发布依赖。
+
+| 路线（任务A/B/C不等于地图区域） | 接近段秒 | 总秒：旧→新 | CHASE进入：旧→新 | 接触：旧→新 | 脱离/回A | 美洲豹边界次数 |
+|---|---:|---:|---:|---:|---|---:|
+| A 慢速：B北段(-19,-29)观察，退回(-25,-14)经G回A | 40.55 | 175.28→175.28 | 0→0 | 0→0 | 1/1→1/1 | 0 |
+| B 快速：C→D→F水边，立即F→D→C→A | 27.80 | 192.60→192.28 | 6→5 | 3→2 | 1/1→1/1 | 1 |
+| C 暴露：同B到F，多停留12s，沿EF→E→D→B→A | 27.80 | 231.40→231.93 | 4→5 | 6→4 | 1/1→1/1 | 1 |
+
+三路均到THREAT_FADING、弱敌解除且无母体重叠，**不是COMPLETE或完整关卡通关**。CHASE包含失线重获，不是不同敌人数；边界为美洲豹活动/巢穴禁入边界，守护边界仍DISABLED。C以持续暴露代理过度追逐风险，G02追杀识别/升级未实现。A/B终点不同，接近段时间不作精确提速比例。东侧D/C、西侧E/B两条连续水路均可脱离，各单次1/1不代表真人成功率。紧凑遭遇模拟约3–4分钟，完整局8–15分钟未验。
+
+首版工具在D等待未解除弱敌、回A后才进入强敌阶段，停在WAITING_D/F；另有追到岸边后脚本路径停滞。失败保留在`routes_before.log`，不当作生产Bug；修正工具开局/水路目标点后才采纳上表，未改已验收AI。
+
+**准确命令**（工程根；自动检查墙钟<5分钟；Python未改）：
+
+```powershell
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --editor --import --log-file .godot/i02/import.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --quit-after 12 --log-file .godot/i02/main.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script .godot/i02/routes.gd --log-file .godot/i02/routes_baseline_final.log -- --baseline
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script .godot/i02/routes.gd --log-file .godot/i02/routes_final.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/jaguar_test.gd --log-file .godot/i02/jaguar.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/director_test.gd --log-file .godot/i02/director.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/combat_test.gd --log-file .godot/i02/combat.log
+git -c safe.directory=C:/KAIXIN/the-dark-bite diff --check
+```
+
+最终均退出0；Jaguar44/Director193/Combat25共262断言零失败。最终import/main正常权限下无ERROR/WARNING。初次沙箱import有系统证书/编辑器设置权限错误，正常权限复核解除；路线/专项沙箱运行仍有证书错误，Director/Combat另有交接已记录的`Parameter material is null`释放错误，**不算全绿，未修复**。
+
+**13_REGRESSION**：R0 import/main/真实意向移动自动覆盖，视觉/F1待人验；R1两条返回路线实际步进无重叠，未扩测未改地形；R2既有阶段/重试、R3遮挡/失线/攻击冷却由Director/Jaguar/Combat覆盖；R4仅无击杀驱离与可停止暴露可测，守护RETURN/升级上限/结算属跳过项，UNVERIFIED。未跑全项目回归。
+
+**F5人工验收：以下全部WAITING_FOR_USER_TEST。**
+
+1. F5→Enter两次；W/S、A/D、Space核对，F1看状态、F4临时全图。在A北湾接近泰加蜥阻断其靠近幼体，等“弱敌撤离/北岸新动静”；勿用U代替自然驱离。核对原模型、水面、相机和外设接口，无新增报错。
+2. R重来并完成步骤1。慢速路线A：间歇W走地图B到北段(-19,-29)，观察D后退回(-25,-14)，经G回A。记录用时/发现/接触/搜索，验证隐蔽绕过不会必然被发现。
+3. R重来并完成步骤1。快速路线B：持续W经C→D→F水边(20,-44)，露面后沿F→D→C回A。观察CHASE/LOSE_TARGET/SEARCH与攻击前摇，试S退开，确认可脱离且风险高于慢行。
+4. R重来并完成步骤1。路线C：到F后多停留/尝试继续接近12秒，观察更多前摇/接触提示，再沿F→E水边(-10,-47)→D→B（可经G）回A，确认仍可恢复。只验至THREAT_FADING；完整结算/守护边界/追杀升级/实体硬件UNVERIFIED，不进入下一阶段。
 
 ### 泰加蜥任务C：确认撤离、重试限制与节点删除（2026-11-04；WAITING_TEST）
 

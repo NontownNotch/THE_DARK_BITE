@@ -1,12 +1,12 @@
-# AI_HANDOFF
-- 2026-11-05动物视觉替换：两角色VisualRoot/AnimalModel挂GLB，旧网格layers=0保留；原MeshInstance3D、碰撞/移动/攻击/感知/AI/输入不变，无动画/依赖/Git提交。
-- 文件：scenes/main.tscn、scripts/behavior/animal_visual.gd（及Godot UID）、tests/tegu_encounter_test.gd、docs/DECISIONS.md、本文件；原main备份/截图/日志仅在忽略目录.godot/animal_swap/。
-- Inspector选MotherPlaceholder或EnemyPlaceholder下VisualRoot→Model placement：model_scale调比例、height_offset调脚底/水线（减小更沉）、horizontal_offset调中心、yaw_degrees调朝向；勿缩放角色根节点。临时恢复灰盒：根layers=1、VisualRoot隐藏。
-- 当前母体scale=0.156/height=-0.55/yaw=180°，长2.804宽0.531，底Y=-0.20/背顶0.142/水面-0.135；泰加蜥0.000955/-0.325/180°，长1.201宽0.452，脚底Y≈0.084。R重建源GLB，禁播自带片段。
-- 自动：最终import及main12帧退出0且无ERROR/WARNING；Combat25/Encounter32断言全过、退出0，但释放场景仍报Parameter material is null（dummy及此前GLES3均见），不算全绿；两次有界材质修正后停止。Python未改。
-- 准确命令（工程根）：$g='C:/Godot/Godot_v4.7.2-stable_win64_console.exe'；图形Encounter为最终源GLB重建前的交叉验证，亦退出0但有材质错误。
-- & $g --headless --path . --editor --import --log-file .godot/animal_swap/import.log → 0；& $g --headless --path . --quit-after 12 --log-file .godot/animal_swap/main.log → 0。
-- & $g --headless --path . --fixed-fps 60 --script tests/combat_test.gd --log-file .godot/animal_swap/combat.log → 0；& $g --headless --path . --fixed-fps 60 --script tests/tegu_encounter_test.gd --log-file .godot/animal_swap/encounter.log → 0（有上述错误）。
-- 图形核验命令：隐藏Start-Process运行Godot参数 --path C:/KAIXIN/the-dark-bite --fixed-fps 60 --script tests/tegu_encounter_test.gd --log-file .godot/animal_swap/encounter_render.log → 0；main/MotherPlaceholder/EnemyPlaceholder.png已查看，朝向/尺寸有图形证据，视觉质量仍由用户确认。
-- 手验UNVERIFIED：F5→Enter两次，W/S进退、A/D转向核对鼻尖朝前与水线；靠近敌人面向目标Space命中→短反应消失，R恢复一次；另开局接近敌人看EVADE，U仅作DEBUG撤离隔离检查，F1看退出/移除，R后须保留模型；对岸/树根持续W不穿透，S能退，旧较宽碰撞会有安全间隙。
-- 下一步：用户验收移动/攻击/自然避让撤离/碰撞/水线；材质释放错误待另行定位，不声称已修。任务C仍WAITING_TEST，守护边界关闭，幼体扣血/失败仍未接入，外设UNVERIFIED。git diff --check退出0。
+﻿# AI_HANDOFF
+- 2026-11-05 I02 IN_PROGRESS/WAITING_TEST；用户验收上一任务，授权跳过G01–I01，未补做跳过项或下一阶段。
+- 只调Jaguar攻击组：attack_windup 0.45→0.70s、escape_seconds 1.20→1.80s；其余参数保持。
+- LevelDirector目标提示D→C、B→G断线及F1；THREAT_FADING明确演示结束，不冒充结算。
+- 三路真实意向重放至THREAT_FADING并回A：175.28/192.28/231.93模拟秒，CHASE 0/5/5、接触0/2/4，脱离各1/1，无重叠。
+- A从B北段经G绕过；B经F-D-C；C在F多暴露12s后F-E-D-B；无瞬移/U/强行阶段，不代表人工通关。
+- Godot import/main12帧退出0无ERROR；Jaguar44/Director193/Combat25共262断言零失败、退出0。
+- 未通过：专项沙箱证书错误；Director/Combat既存material=null释放错误未修，不算全绿；守护/升级/完整结算未实现。
+- 修改5文件：jaguar.gd、level_director.gd、本文件、level01/24_HANDOFF.md、14_TASK_TRACKER.md；保留用户E04/C01 PASS。
+- 场景/模型/相机/外设/输入/反馈/母体/弱敌/感知/导航未改；无Python/依赖/Git操作，工具日志仅.godot/i02。
+- 运行Godot 4.7.2打开工程F5→Enter两次；准确CLI、旧新值、路线数据与4步手测见14_TASK_TRACKER最新I02节。
+- 下一步仅用户复验I02；三项均WAITING_FOR_USER_TEST，完整局条件未具备、硬件UNVERIFIED；旧模型调节见VisualRoot/Model placement。
