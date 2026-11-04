@@ -16,7 +16,8 @@ const OBJECTIVES := {
 	Phase.WARNING: ["warning", "幼体警报：巢穴外圈有威胁！向北从 B 暗渠或 C 开阔水道接近 D/E。"],
 	Phase.APPROACH: ["approach", "接近 D 沉木交汇 / E 泥岸，观察威胁。可随时改走 B 暗渠或 C 开阔水道。"],
 	Phase.FIRST_RESOLVED: ["first_resolved", "弱敌已撤离，幼体外圈暂时安全。北岸传来新的动静。"],
-	Phase.SEARCH_ENCOUNTER: ["search_encounter", "留意北岸的动静，保持与幼体的联系。"],
+	Phase.SEARCH_ENCOUNTER: ["search_encounter", "沿 B/C 接近 D/F 北岸，观察美洲豹；可潜行绕过，或露面引开后利用 G 断线。"],
+	Phase.THREAT_FADING: ["threat_fading", "美洲豹已放弃搜索并返回北岸。守护幼体；R 可重新演示。"],
 }
 const LEARN_ACTIONS := ["W 前进", "S 后退", "A 左转", "D 右转", "Space / L2+R2 威慑"]
 const ALL_ACTIONS := (1 << 5) - 1
@@ -106,6 +107,13 @@ func report_weak_threat_resolved(enemy_id: String, method: String) -> bool:
 	_near_threat = false
 	_resolved_elapsed = 0.0
 	_set_phase(Phase.FIRST_RESOLVED, "weak_threat_resolved")
+	return true
+
+
+func report_strong_encounter_cleared() -> bool:
+	if phase != Phase.SEARCH_ENCOUNTER:
+		return false
+	_set_phase(Phase.THREAT_FADING, "strong_encounter_cleared")
 	return true
 
 

@@ -87,8 +87,10 @@ func _resolve(attacker: Node3D, targets: Array) -> void:
 		if _hit_targets.has(key):
 			continue
 		var offset: Vector3 = target.global_position - attacker.global_position
-		reason = "out_of_range"
 		if offset.length() > attack_radius:
+			# A distant second target must not erase a nearby target's arc/cover result.
+			if reason == "no_active_target":
+				reason = "out_of_range"
 			continue
 		var horizontal := Vector3(offset.x, 0.0, offset.z)
 		var forward := -attacker.global_basis.z

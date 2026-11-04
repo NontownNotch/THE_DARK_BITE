@@ -31,6 +31,9 @@ func _ready() -> void:
 		_add_route(PackedVector2Array([Vector2(-0.5,5), Vector2(0,2.3), route[1]]), route[0])
 	# Follow the existing sloping shore, not the raised rock landmark's nominal Y.
 	_add_route(PackedVector2Array([Vector2(28,-48), Vector2(28,-47), Vector2(27,-46), Vector2(27,-45), Vector2(27,-44), Vector2(26,-44), Vector2(24,-44), Vector2(20,-44)]), "jaguar_shore")
+	# The elevated sphere's surface ray catches a B root between two samples.
+	# A swept east-side water detour connects G without crossing the nest zone.
+	_add_route(PackedVector2Array([Vector2(-25.675,-17), Vector2(-25.075,-17), Vector2(-24.943823,-18.24585), Vector2(-25.543823,-18.24585)]), "jaguar_b_detour")
 	var debug := preload("res://scripts/level01/waypoint_debug.gd").new()
 	add_child(debug)
 
@@ -61,7 +64,7 @@ func anchor(zone: String, role: String = "mother") -> Vector3:
 func path_reachable(from: Vector3, to: Vector3, role: String = "mother") -> bool:
 	return request_path(from, to, role).ok
 
-func request_path(from: Vector3, to: Vector3, role: String = "mother") -> Dictionary:
+func request_path(from: Vector3, to: Vector3, role: String = "mother", allowed: Callable = Callable()) -> Dictionary:
 	if role not in ["mother", "jaguar"]:
 		return _result(false, "unsupported_role: " + role)
 	_space = get_world_3d().direct_space_state
@@ -70,7 +73,7 @@ func request_path(from: Vector3, to: Vector3, role: String = "mother") -> Dictio
 		_shape.radius = jaguar_radius
 	_edge_cache.clear()
 	# Clear open water can use a swept direct segment; never bypass a test closure.
-	if disabled_routes.is_empty() and _clear(from, to, role):
+	if disabled_routes.is_empty() and _clear(from, to, role, allowed):
 		return _result(true, "direct_clear", _sample_path(PackedVector3Array([from, to]), role))
 	var points: Array[Vector3] = []
 	for point in _points:
@@ -82,7 +85,7 @@ func request_path(from: Vector3, to: Vector3, role: String = "mother") -> Dictio
 	var attachments := {start: [], goal: []}
 	for endpoint in [start, goal]:
 		for id in _points.size():
-			if points[id].distance_to(points[endpoint]) <= attachment_distance and _clear(points[endpoint], points[id], role):
+			if points[id].distance_to(points[endpoint]) <= attachment_distance and _clear(points[endpoint], points[id], role, allowed):
 				attachments[endpoint].append(id)
 	if attachments[start].is_empty() or attachments[goal].is_empty():
 		return _result(false, "path_unreachable: no clear endpoint attachment")
@@ -111,11 +114,11 @@ func request_path(from: Vector3, to: Vector3, role: String = "mother") -> Dictio
 				neighbors.append([goal, "attachment"])
 		for edge in neighbors:
 			var next: int = edge[0]
-			if edge[1] in disabled_routes or (role == "mother" and edge[1] == "jaguar_shore"):
+			if edge[1] in disabled_routes or (role == "mother" and edge[1] in ["jaguar_shore", "jaguar_b_detour"]):
 				continue
 			var key := Vector2i(mini(current,next), maxi(current,next))
 			if not _edge_cache.has(key):
-				_edge_cache[key] = _clear(points[current], points[next], role)
+				_edge_cache[key] = _clear(points[current], points[next], role, allowed)
 			if not _edge_cache[key]:
 				continue
 			var distance: float = cost[current] + points[current].distance_to(points[next])
@@ -131,7 +134,7 @@ func _surface(point: Vector3) -> Vector3:
 	var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(point.x,8,point.z), Vector3(point.x,-0.1,point.z), obstacle_mask))
 	return Vector3(point.x, maxf(0.0, hit.position.y if not hit.is_empty() else 0.0) + jaguar_height, point.z)
 
-func _clear(from: Vector3, to: Vector3, role: String) -> bool:
+func _clear(from: Vector3, to: Vector3, role: String, allowed: Callable = Callable()) -> bool:
 	var count := maxi(1, ceili(from.distance_to(to)/0.25))
 	var previous := from
 	for i in range(1, count+1):
@@ -141,6 +144,8 @@ func _clear(from: Vector3, to: Vector3, role: String) -> bool:
 			var horizontal := Vector2(point.x-previous.x, point.z-previous.z).length()
 			if absf(point.y-previous.y) > maxf(jaguar_max_step, horizontal*jaguar_max_slope):
 				return false
+		if allowed.is_valid() and not allowed.call(point):
+			return false
 		var direction := point-previous
 		var yaw := atan2(-direction.x,-direction.z) if direction.length_squared() > 0.000001 else 0.0
 		var query := PhysicsShapeQueryParameters3D.new()

@@ -30,6 +30,7 @@ var _fading := false
 var director = preload("res://scripts/level01/level_director.gd").new()
 var noise = preload("res://scripts/level01/noise_emitter.gd").new()
 var combat = preload("res://scripts/level01/combat_resolver.gd").new()
+var jaguar = preload("res://scripts/behavior/jaguar.gd").new()
 var weak_threat_cleared := false
 
 
@@ -47,6 +48,12 @@ func _ready() -> void:
 	noise.name = "NoiseEmitter"
 	add_child(noise)
 	noise.noise_emitted.connect(enemy.receive_noise)
+	jaguar.name = "Jaguar"
+	add_child(jaguar)
+	noise.noise_emitted.connect(jaguar.receive_noise)
+	director.search_encounter_requested.connect(jaguar.begin_encounter)
+	jaguar.strong_encounter_cleared.connect(director.report_strong_encounter_cleared)
+	jaguar.mother_struck.connect(_on_mother_struck)
 	# Combat already gates accepted impacts; rejected presses must not emit noise.
 	noise.attack_interval = 0.0
 	combat.name = "CombatResolver"
@@ -74,6 +81,7 @@ func reset_loop() -> void:
 	_fading = false
 	mother.reset_actor()
 	enemy.reset_actor()
+	jaguar.reset_actor()
 	noise.reset()
 	combat.reset()
 	weak_threat_cleared = false
@@ -113,8 +121,9 @@ func _physics_process(delta: float) -> void:
 	var context: Dictionary = $GameplayZones.get_exposure_at(mother.global_position)
 	noise.sample(mother.global_position, mother.position.distance_to(previous_position) / maxf(delta, 0.001),
 		false, delta, context.noise_multiplier, mother.get_instance_id())
-	var can_attack: bool = state != State.RETURN and director.phase in [director.Phase.GUARD, director.Phase.WARNING, director.Phase.APPROACH]
-	combat.advance(delta, mother, [enemy], can_attack)
+	jaguar.advance(delta)
+	var can_attack: bool = state != State.RETURN and director.phase in [director.Phase.GUARD, director.Phase.WARNING, director.Phase.APPROACH, director.Phase.FIRST_RESOLVED, director.Phase.SEARCH_ENCOUNTER]
+	combat.advance(delta, mother, [enemy, jaguar], can_attack)
 	if intent.attack_pressed and can_attack:
 		_try_attack(intent.get("attack_strength", "weak"))
 	if state == State.RETURN:
@@ -159,7 +168,7 @@ func _update_pursuit(intent: Dictionary, previous_position: Vector3, delta: floa
 	from_nest.y = 0.0
 	# Keep the original fading/return timing; the 3s semantic event gates F03,
 	# while actual danger occupancy prevents return during an unresolved close threat.
-	var safe: bool = not enemy.threat_to_offspring and enemy.threat_level <= safe_threat
+	var safe: bool = not enemy.threat_to_offspring and enemy.threat_level <= safe_threat and jaguar.behavior != jaguar.Behavior.CHASE
 	var pursuing: bool = (safe and enemy.behavior in [enemy.Behavior.FLEE, enemy.Behavior.EXITED]
 		and mother.distance_to_offspring(offspring) > return_distance
 		and intent.forward > 0.0 and motion.length_squared() > 0.000001
@@ -176,7 +185,7 @@ func _update_pursuit(intent: Dictionary, previous_position: Vector3, delta: floa
 
 
 func _try_attack(strength: String = "weak") -> void:
-	if state == State.RETURN or director.phase not in [director.Phase.GUARD, director.Phase.WARNING, director.Phase.APPROACH]:
+	if state == State.RETURN or director.phase not in [director.Phase.GUARD, director.Phase.WARNING, director.Phase.APPROACH, director.Phase.FIRST_RESOLVED, director.Phase.SEARCH_ENCOUNTER]:
 		return
 	attack_message = "WINDUP: short frontal attack" if combat.request_attack(strength) else "Recovering (%.1fs)" % combat.remaining
 
@@ -186,9 +195,10 @@ func _on_attack_resolved(result: Dictionary) -> void:
 	noise.sample(mother.global_position, 0.0, true, 0.0, context.noise_multiplier, mother.get_instance_id())
 	if result.hits > 0:
 		feedback.emit_event("attack_strong" if result.grade == "strong" else "attack_weak", result.strength)
-		state = State.DISENGAGE
-		_pursuit_elapsed = 0.0
-		attack_message = "HIT #%d: threat recoils then flees" % result.attack_id
+		if director.phase in [director.Phase.GUARD, director.Phase.WARNING, director.Phase.APPROACH]:
+			state = State.DISENGAGE
+			_pursuit_elapsed = 0.0
+		attack_message = "HIT #%d: threat recoils" % result.attack_id
 	else:
 		feedback.emit_event("water_ripple", 1.0)
 		attack_message = "MISS #%d: %s; splash noise" % [result.attack_id, result.reason]
@@ -200,6 +210,11 @@ func _finish_cycle() -> void:
 	_guard_elapsed = 0.0
 	_pursuit_elapsed = 0.0
 	attack_message = "Weak threat resolved; R restarts"
+
+
+func _on_mother_struck() -> void:
+	attack_message = "Jaguar contact: escape window"
+	feedback.emit_event("attack_weak")
 
 
 func _on_nest_threat() -> void:
@@ -223,7 +238,7 @@ func _debug_flee() -> void:
 
 func debug_text() -> String:
 	var status := ("AUTONOMOUS_RETURN: %s at %s" % [mother.return_path_reason, mother.position]) if state == State.RETURN else attack_message
-	return director.debug_text() + "\n" + enemy.debug_text() + "\ncombat: %s #%d (%.2fs)\n" % [combat.Stage.keys()[combat.stage], combat.attack_id, combat.remaining] + ("state: %s | cycles: %d\nmotion: %s | heading: %.0f deg | pursuit: %.1f/%.1fs\n"
+	return director.debug_text() + "\n" + enemy.debug_text() + "\n" + jaguar.debug_text() + "\ncombat: %s #%d (%.2fs)\n" % [combat.Stage.keys()[combat.stage], combat.attack_id, combat.remaining] + ("state: %s | cycles: %d\nmotion: %s | heading: %.0f deg | pursuit: %.1f/%.1fs\n"
 		+ "enemy: %s | threat: %.2f\nattack distance: %.1f / %.1f | nest distance: %.1f\n%s") % [
 		State.keys()[state], completed_cycles, mother.Motion.keys()[mother.motion_state],
 		rad_to_deg(mother.rotation.y), _pursuit_elapsed, pursuit_seconds,

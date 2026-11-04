@@ -1,14 +1,15 @@
 # LEVEL01 HANDOFF — 每个任务完成后更新，最多15行
-- 2026-11-04用户已验收E02/E03；本轮仅F03，WAITING_TEST，不实施E04。
-- 起点仅14_TASK_TRACKER的E03 PASS用户改动，保留；project/场景/手调视觉/母体/敌人/输入/反馈/外设源码无diff。
-- E02仍唯一负责幼体16m危险圈及FLEE圈外连续3s，回圈清零；命中/击杀/看见敌人不作为解除条件。
-- game_loop解除事件挂Director：GUARD/WARNING/APPROACH均可FIRST_RESOLVED，不再卡警报/接近。
-- weak_resolution记录enemy_id/method（retreat或attack_flee）；重复结果不重启过渡。
-- FIRST_RESOLVED显示暂时安全/北岸动静文字；first_resolved_seconds=2.5后SEARCH_ENCOUNTER。
-- search_encounter_requested单次接口留后续E04；本轮无Jaguar AI/后续phase/结算/完整检查点。
-- R清结果和过渡计时；保留原自主返航与旧循环单次计数；旧快照只恢复INTRO至APPROACH。
-- import/主场景12帧、director193/tegu29/combat25/input61/core_loop最终退出0，最终无ERROR/WARNING。
-- 首次弱敌回归重复计数已修；沙箱证书/编辑器权限噪声正常环境已解除；自动命令不足5分钟。
-- 三项F5人工验收WAITING_FOR_USER_TEST；视觉/路线/真实外设UNVERIFIED；准确命令及5步见14_TASK_TRACKER的F03节。
-- 关键scripts/level01/level_director.gd、scripts/core/game_loop.gd、tests/director_test.gd、tests/tegu_test.gd。
-- 无Python改动/依赖/commit/push；下一步仅用户验收F03、自行提交并指定下一任务。
+- 2026-11-04：E04人工返工，WAITING_TEST；用户确认看到短暂水面绕行时母体仍在A/赶路。
+- 根因核心行为时序：阶段信号立即消耗调查/搜索，返F便cleared/active=false，晚到玩家无交互。
+- 已复现A等待60s→旧THREAT_FADING/cleared=true/active=false→靠近F仍REST/out_of_range。
+- 修复：阶段先挂起；母体到D或F水边水平22m内，才NOTICE/调查固定D点，不用母体位置作为介绍线索。
+- 真正听到声音/看见母体仍可提前响应；原感知/搜索预算/断线/冷却/禁入/碰撞路径不变。
+- F1显示WAITING_D/F；关卡目标明确沿B/C接近D/F。A原地等待不再冒充隐蔽绕行完成。
+- 北侧B接近后隐蔽经G退出，仍能不被发现、不攻击推进；返F只发一次解除事件。
+- 原复现修后A等待保持SEARCH_ENCOUNTER/active=true，接近F后CHASE/clear_body_sample。
+- Jaguar44/Director193/Tegu29共266项零失败，CORE_LOOP PASS；全部退出0。
+- headless import/原main12帧/临时端口同场景12帧均退出0、无ERROR/WARNING；本次5055绑定正常。
+- 自动命令不足5分钟；Python未改，场景/project/母体/弱敌/输入/反馈/外设无本轮改动。
+- 保留前轮全部未提交改动，无依赖/commit/push、无需Git回退；未实施下一阶段。
+- 关键jaguar.gd/level_director.gd/jaguar_test.gd；准确命令与2步复现+2步回归见14_TASK_TRACKER最新修复节。
+- 三项玩法仍WAITING_FOR_USER_TEST，实际路线/G断线/视觉/硬件UNVERIFIED；下一步仅用户复验E04。

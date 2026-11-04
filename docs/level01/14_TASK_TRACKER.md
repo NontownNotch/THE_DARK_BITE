@@ -18,7 +18,7 @@
 | E01 | 敌人 | 共用视觉/水声/记忆感知 | S03 | P01–P06 | PASS |
 | E02 | 敌人 | 泰加蜥巡游→接近幼体→逃离 | E01,F02 | E01–E02 | PASS |
 | E03 | 敌人 | 短距离攻击/威慑与受击判定 | E02 | E03–E04 | PASS |
-| E04 | 敌人 | 美洲豹调查→搜索→追击→脱离 | E01,S04,F03 | E05–E07 | TODO |
+| E04 | 敌人 | 美洲豹调查→搜索→追击→脱离 | E01,S04,F03 | E05–E07 | WAITING_TEST |
 | G01 | 守护 | 幼体安全与直接威胁/压力 | F03,E04 | G01–G02 | TODO |
 | G02 | 守护 | 过度追杀识别与有限威胁升级 | G01 | G03–G04 | TODO |
 | G03 | 守护 | 感知关注/语义音效和触觉接口 | G01 | G05 | TODO |
@@ -29,6 +29,94 @@
 | Q02 | 验收 | 无讲解试玩、Bug 归档与冻结 | I02,Q01 | 无 P0 阻断/能从头玩到结算 | TODO |
 
 ## 分块里程碑
+
+### E04 修复：玩家赶路时遭遇过早结束（2026-11-04；WAITING_TEST）
+
+**根因（核心行为层）**：用户确认球返回岸上时母体仍在A或赶路。旧阶段信号立即开始F水边小范围调查，玩家未到北岸就能完成搜索、永久设置cleared/active=false。最短复现确认为：A等待60s，旧THREAT_FADING/cleared=true/active=false；再接近F，仍REST、感知停在旧out_of_range。初次测试错误地把“停留A即可完成”作为绕过遭遇，现已纠正。
+
+**本轮修改主项（5项）**：`scripts/behavior/jaguar.gd`、`scripts/level01/level_director.gd`、`tests/jaguar_test.gd`、`docs/AI_HANDOFF.md`、本看板；另同步关卡交接。保留此前所有未提交工作，无场景/project/母体/弱敌/输入/外设改动，无依赖/commit/push，无需Git回退，不进入下一阶段。
+
+- 阶段信号只挂起遭遇；母体接近D或F水边水平22m内才触发介绍，或被真实水声/视觉提前惊动。介绍调查固定D点，沿F→D既有路线接近北岸；不读取隐藏母体位置来追踪。
+- F1新增WAITING_D/F状态，目标明确沿B/C接近D/F。等待/赶路不会消费搜索预算；原地A不算经过强敌阶段。进入北侧B后隐蔽退回G仍可不被发现、不攻击结束，保持有限搜索和原有遮挡/冷却/碰撞，不以延长计时掩盖问题。
+- 修后同一复现：A等待60s仍SEARCH_ENCOUNTER/active=true，之后接近F能进入CHASE/clear_body_sample。新增等待后抵达、挂起不消费、隐蔽进入后绕行的回归。
+
+**准确检查命令**（工程根目录PowerShell，正常用户环境，每条Godot命令退出 **0**；最终日志无ERROR/WARNING）：
+
+```powershell
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --editor --import --log-file C:/KAIXIN/the-dark-bite/.godot/e04_late/import.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --quit-after 12 --log-file C:/KAIXIN/the-dark-bite/.godot/e04_late/main.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --script .godot/e04/keyboard_smoke.gd --quit-after 12 --log-file C:/KAIXIN/the-dark-bite/.godot/e04_late/smoke.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script .godot/e04_late/repro.gd --log-file C:/KAIXIN/the-dark-bite/.godot/e04_late/after.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/jaguar_test.gd --log-file C:/KAIXIN/the-dark-bite/.godot/e04_late/jaguar.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/director_test.gd --log-file C:/KAIXIN/the-dark-bite/.godot/e04_late/director.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/tegu_test.gd --log-file C:/KAIXIN/the-dark-bite/.godot/e04_late/tegu.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/core_loop_test.gd --log-file C:/KAIXIN/the-dark-bite/.godot/e04_late/core.log
+git -c safe.directory=C:/KAIXIN/the-dark-bite diff --check
+git -c safe.directory=C:/KAIXIN/the-dark-bite diff --exit-code -- project.godot scenes scripts/behavior/mother.gd scripts/behavior/enemy.gd scripts/core/input_gateway.gd scripts/input scripts/feedback
+```
+
+Jaguar **44**、Director **193**、Tegu **29**，共 **266项/零失败**；CORE_LOOP **PASS/0 failures**。关联R0启动/原样保护、R2阶段顺序与R3等待后感知/追逐/有限搜索通过定向自动检查。未扩大到全地图/硬件回归；本次主场景5055绑定正常。Python未改，自动命令不足5分钟；忽略目录中的复现和临时端口脚本不作为产品依赖。
+
+**两步复现核对 + 两步回归（F5，均WAITING_FOR_USER_TEST）**：
+
+1. 停旧运行实例，F5→Enter两次→U，留A等待60s。旧版此时已THREAT_FADING；修后应仍SEARCH_ENCOUNTER，F1为WAITING_D/F，豹留岸待机，不应提前结束遭遇。
+2. 随后用W/S/A/D沿B/C到D，再靠近F水边；不用Remote挪豹或重开关卡。应看到它沿F→D调查；露面后能确认/CHASE，不能因晚到完全无交互。可在开阔水边Space制造水花观察调查，未被看见时不能直接定位。
+3. 追击后利用D/B/G根木断线，确认最后目击点→最多三点有限搜索→返F；近身前摇时退开应挥空，母体正面Space只短退、不一击完成。实际路线、视觉与声音/控制器效果UNVERIFIED。
+4. R重开→Enter两次→U，沿B接近北侧（如B至D的(-19,-29)一带）后隐蔽转G退出，不攻击也应在有限搜索/返F后THREAT_FADING；再次R清证据。仅一直停在A不再作为“经过阶段的隐蔽绕行”。
+
+三项E04玩法仍等待人工验收；以上步骤替代初次实现中“留A也能自动完成”的错误验收条件。
+
+### E04 初次实现记录（2026-11-04；验收步骤以上方修复记录为准）
+
+用户已验收F03，E01/S04/F03前置均PASS；干净工作区起步。仅E04；所有保存场景、手调Transform/相机/材质/灯光、project、母体/弱敌/输入/反馈/MediaPipe/DualSense源码均无diff；无依赖、commit/push或下一阶段实现。
+
+主要修改文件（列5项）：`scripts/behavior/jaguar.gd`、`scripts/level01/jaguar_motion.gd`、`scripts/level01/waypoint_routes.gd`、`scripts/core/game_loop.gd`、`scripts/level01/level_director.gd`。另增加定向测试、适配旧弱敌阶段断言及多目标未命中原因，按规则同步两份交接/本看板及最短架构决定。新脚本附常规Godot `.uid`；`.godot/e04`仅本地忽略的日志/审计入口，无缓存入库。
+
+实现与边界：
+
+- Main运行时仅一只Jaguar，F合法岸肩(28,3.521,-48)出生；橙红球占位与S04真实扫掠半径0.4一致，沿已有坡岸/水边移动，不重建灰盒或制作正式动物模型。
+- 复用E01感知（18m视距、mask5，含实体及遮挡层）。弱敌攻击/游动水声经原NoiseEmitter局部接线；NOTICE停顿.7s后调查事件快照，阶段介绍仅给F水边位置，不提供母体坐标。
+- 视觉累积确认且当帧可见才CHASE；失视立即取消接触前摇、锁最后目击位置，LOSE_TARGET到线索→最多3个可达观察点，搜索总预算14s。调查/赶往最后线索各限25s；新声音不重置预算，不跟踪不可见母体位置。
+- 活动半径80m、幼体18m禁入参与逐段图搜索，不仅拒绝最终路径。B中段一处树根导致球体地表采样断路，增加0.6m东侧水道绕行航点；母体不使用此专属边，既有母体导航回归保留。F→D→G→F逐帧实走/边界检查通过，无瞬移；新动态障碍会安全停止并显示path_unreachable，不宣称能自动解决任意堵路。
+- 反击前兆.45s，真实接触时重查视线/距离，2.5s冷却，命中/挥空均有1.2s停止追击的逃生窗口；同一攻击ID不重复接收。母体Space可使豹短退，不会一击杀死或直接完成。接触仅经既有FeedbackManager发语义反馈；本轮无生命、失败、结算或完整检查点系统。
+- 返F且2.5s未见母体，单次发strong_encounter_cleared，Director只据此从SEARCH_ENCOUNTER到THREAT_FADING；完全未被发现也能推进。到此边界停止，不实施G01以后内容。R取消搜索/前摇/过渡与旧证据；追逐中不会因为弱敌已淡出错误开启旧返航。
+
+自动检查（工程根目录PowerShell；正常用户环境，以下分别退出 **0**）：
+
+```powershell
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --editor --import --log-file C:/KAIXIN/the-dark-bite/.godot/e04/import_final.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --script .godot/e04/keyboard_smoke.gd --quit-after 12 --log-file C:/KAIXIN/the-dark-bite/.godot/e04/keyboard_smoke.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/jaguar_test.gd --log-file C:/KAIXIN/the-dark-bite/.godot/e04/jaguar_final.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/director_test.gd --log-file C:/KAIXIN/the-dark-bite/.godot/e04/director.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/waypoints_test.gd --log-file C:/KAIXIN/the-dark-bite/.godot/e04/waypoints.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/combat_test.gd --log-file C:/KAIXIN/the-dark-bite/.godot/e04/combat_final.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/perception_test.gd --log-file C:/KAIXIN/the-dark-bite/.godot/e04/perception.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/tegu_test.gd --log-file C:/KAIXIN/the-dark-bite/.godot/e04/tegu_final.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/core_loop_test.gd --log-file C:/KAIXIN/the-dark-bite/.godot/e04/core.log
+git -c safe.directory=C:/KAIXIN/the-dark-bite diff --check
+git -c safe.directory=C:/KAIXIN/the-dark-bite diff --exit-code -- project.godot scenes scripts/behavior/mother.gd scripts/behavior/enemy.gd scripts/core/input_gateway.gd scripts/input scripts/feedback
+```
+
+Jaguar **40**、Director **193**、Waypoints **52**、Combat **25**、Perception **47**、Tegu **29**，共 **386项零失败**；CORE_LOOP **PASS/0 failures**。上述最终日志无ERROR/WARNING。keyboard_smoke只实例化原main，将该测试实例的UDP端口设为0；生产5055不变，不是替代场景。适用13_REGRESSION的R0解析/原样保护/键盘/停止/转向/F1及R3感知、声音证据、断线、有限搜索、冷却已定向覆盖；原核心返航及S04路径定向回归通过，未跑全地图/全流程。Python未改，自动命令累计不足5分钟。
+
+以下环境相关检查如实保留：
+
+```powershell
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --quit-after 12 --log-file C:/KAIXIN/the-dark-bite/.godot/e04/main_final.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --script tests/input_gateway_test.gd --log-file C:/KAIXIN/the-dark-bite/.godot/e04/input.log
+Get-NetUDPEndpoint -LocalPort 5055 -ErrorAction SilentlyContinue | Select-Object LocalAddress,LocalPort,OwningProcess
+```
+
+原main12帧退出 **0**，但有`Pose UDP bind failed`，不能称无错启动；INPUT_GATEWAY退出 **1**（61项中1失败：F2 starts Python bridge）。只读端口查询退出0，证实用户Godot进程 **PID15280** 占127.0.0.1:5055；未结束用户进程、未改驱动/生产端口、未反复跑相同失败命令。释放旧运行实例后主入口/该F2项需人类复测，当前 **UNVERIFIED**。沙箱首次证书/编辑器设置权限噪声在正常用户环境解除。早期G路线失败经边界选路/树根绕行两次修补后通过；旧攻击测试远处第二目标覆盖近处未命中原因已修根因，旧弱敌长测试现在按真实Jaguar cleared核对阶段。定向测试快速模拟曾造成退出音频资源警告，仅测试关闭真实音频混音后消除，仍验证语义反馈接线。
+
+F5人工验收（6步，三个玩法验收均 **WAITING_FOR_USER_TEST**）：
+
+1. 自行停止旧游戏释放5055，再F5→Enter两次。检查原构图/错误面板、W/S/A/D和松开停止、F1/R。为看全图，可仅Remote临时设MainCamera position=(-.5,100,-22.5)、rotation_degrees=(-90,0,0)、Projection=Orthogonal、Size=105，不保存场景。F1含Jaguar状态、可见/确认、声音种类、known、搜索点、前摇/冷却、路径原因。
+2. **声音调查（验收①）**：R→Enter两次，先不按U；仅Remote将MotherPlaceholder设(18,.35,-44)，Space挥空制造真实attack_impact水花。看到Jaguar NOTICE后，将母体移到G(-27,.35,0)停住、不继续发声。应先停顿/转向，再沿F岸肩调查原(18,-44)声源；不能直接CHASE隐藏的G母体。也可真实游到F水边附近制造游动水声。Remote定位仅隔离证据测试，不代替路线验收。
+3. **追逐/断线（验收②）**：R→Enter两次→U，等SEARCH_ENCOUNTER；可仅Remote把母体起点设(17,.35,-44)。让Jaguar从F实际靠近并看见，累积到CHASE；沿F水边→(12,-38)→D(-1,-32)，再沿原B通道至G(-27,0)利用根系/浮叶断线。应LOSE_TARGET走最后目击点→SEARCH检查最多3点→有限时间后RETURN_TO_BANK，known不能随着隐藏母体实时移动。直接Remote移到G只能辅助隔离断线，实际G潜行效果仍须这条手操路线验收。
+4. **隐蔽绕行（验收③）**：R→Enter两次→U，从A沿B/G慢行、避开F视野（也可先留A隔离未发现路径）。从未CHASE也应完成调查/有限搜索并返F，phase到THREAT_FADING；不能要求攻击/击杀或强制先被发现。若听到新水声或再次露面，按真实证据观察，不能把仍在看见母体时的持续追逐判为失败。
+5. **接触/防御**：重开一轮在F水边让Jaguar确认并靠到2m内，观察.45s前兆、每次接触间至少2.5s及1.2s停顿；前兆时退开应挥空，无延迟命中。母体朝向豹、2.8m内Space仅短退/反馈，不应立即完成遭遇。声音/触觉的主观可读性及真实控制器均UNVERIFIED。
+6. 搜索或接触前摇中R至少两次，确认INTRO、Jaguar回F、证据/搜索/前摇清零，无延迟跳阶段或第二只豹；停止再F5恢复所有Remote临时参数。重新核对释放5055后的原主入口/F2及错误面板。三项玩法、视觉/手操、摄像头/手柄/高级触觉仍待人验；确认后用户自行提交，再指定下一任务。
 
 ### F03 弱敌解除与阶段防卡死（2026-11-04；PASS）
 

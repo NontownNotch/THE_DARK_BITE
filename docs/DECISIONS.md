@@ -13,3 +13,5 @@
 | 2026-11-04 | F01由运行时LevelDirector唯一持有关卡phase/目标，原game_loop.State仅管理旧演示循环 | 不改人类主场景；ObjectiveUI只订阅，Dictionary快照限已实施阶段，不提前实现I01检查点 |
 
 后续每次只新增真正影响接口/依赖/平台的决定；不要记录每个细微改动。
+
+| 2026-11-04 | E04运行时单只Jaguar，复用E01感知及S04球形水陆路径；Director仅消费strong_encounter_cleared到THREAT_FADING | 保留人类场景及设备接口；攻击为有前兆/冷却/逃生窗口的语义接触反馈，不引入I01生命/失败系统；后续G/I任务另行接入 |

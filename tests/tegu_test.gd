@@ -83,7 +83,8 @@ func run() -> void:
 	ticks(180)
 	check(resolved_events == 1 and enemy.behavior == enemy.Behavior.EXITED and game.completed_cycles == 1,
 		"existing exited node neither respawns nor double-counts completed encounter")
-	check(game.director.phase == game.director.Phase.SEARCH_ENCOUNTER, "F03 consumes actual flee resolution and completes short transition")
+	var expected_phase = game.director.Phase.THREAT_FADING if game.jaguar.cleared else game.director.Phase.SEARCH_ENCOUNTER
+	check(game.director.phase == expected_phase, "F03 consumes actual flee resolution; E04 advances only after its semantic clearance")
 	# Retain the original safety/intent boundary after a resolved encounter.
 	game.mother.global_position = Vector3(0, 0.35, -6)
 	game.mother.rotation.y = 0.0

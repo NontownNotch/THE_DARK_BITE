@@ -1,12 +1,12 @@
 # AI_HANDOFF
-- 2026-11-04：用户已验收E02/E03；本轮仅F03，WAITING_TEST，不实施E04。
-- 起点仅看板E03 PASS用户改动，保留；project/全部场景/母体/敌人/输入/反馈/外设源码无diff。
-- 复用E02：FLEE圈外连续resolved_seconds=3，回圈清零，不凭命中/击杀/是否被看见推进。
-- game_loop消费weak_threat_resolved，Director从GUARD/WARNING/APPROACH进入FIRST_RESOLVED。
-- 解除提示/北岸动静文字→first_resolved_seconds=2.5→SEARCH_ENCOUNTER及单次search_encounter_requested。
-- R清结果/过渡计时；weak_resolution={enemy_id,method}；无强敌AI/后续完成/检查点。
-- import、主场景12帧、director193/tegu29/combat25/input61/core_loop最终退出0，最终无ERROR/WARNING。
-- 已修首次弱敌回归重复循环计数；沙箱权限噪声正常环境已解除，自动命令不足5分钟。
-- 三项人工验收WAITING_FOR_USER_TEST；真实外设/视觉UNVERIFIED；准确命令及5步F5见14_TASK_TRACKER的F03节。
-- 关键level_director.gd/game_loop.gd及director_test.gd/tegu_test.gd；Python未改，无依赖/commit/push。
-- 下一步仅用户验收F03并自行提交，再指定下一任务。
+- 2026-11-04：E04人工反馈返工，WAITING_TEST；用户仍在A/赶路时豹已搜索完并永久停用。
+- 最短复现已证实：A等待60s→旧cleared=true/active=false；随后靠近仍REST，无感知。
+- 修复仅E04时序：SEARCH_ENCOUNTER先挂起，母体到D或F水边22m内再启动北岸调查。
+- 介绍线索改为固定D点；真实声音/视觉仍可提前触发，不透露隐藏母体坐标，不延长搜索/削弱遮挡。
+- 新WAITING_D/F诊断及北岸路线目标；进入北侧B后隐蔽退G仍可无攻击推进，原地A不算绕过遭遇。
+- Jaguar44/Director193/Tegu29共266项零失败，CORE_LOOP PASS；import/原main12帧/隔离12帧均退出0无错。
+- 同一复现修后：A等待SEARCH_ENCOUNTER/active=true；再接近F→CHASE/clear_body_sample。
+- 本轮自动命令不足5分钟，Python未改；场景/project/母体/弱敌/外设接口无本轮改动。
+- 保留上一轮全部未提交改动；无依赖/commit/push，无需回退上一提交，不做下一阶段。
+- 关键jaguar.gd/level_director.gd/jaguar_test.gd；两步复现及两步回归、准确命令见14_TASK_TRACKER最新E04修复节。
+- 三项玩法人工WAITING_FOR_USER_TEST；实际路线/G断线/视觉/硬件UNVERIFIED；下一步仅用户复验E04。
