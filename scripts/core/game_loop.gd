@@ -6,6 +6,7 @@ enum State { GUARD, ALERT, APPROACH, DISENGAGE, RETURN }
 @export var guard_seconds: float = 2.0
 @export var return_distance: float = 8.0
 @export var return_home_radius: float = 3.2
+@export var pursuit_return_enabled: bool = false
 @export var pursuit_seconds: float = 1.2
 @export_range(0.0, 1.0) var pursuit_alignment: float = 0.75
 @export_range(0.0, 1.0) var safe_threat: float = 0.15
@@ -169,7 +170,7 @@ func _update_pursuit(intent: Dictionary, previous_position: Vector3, delta: floa
 	# Keep the original fading/return timing; the 3s semantic event gates F03,
 	# while actual danger occupancy prevents return during an unresolved close threat.
 	var safe: bool = not enemy.threat_to_offspring and enemy.threat_level <= safe_threat and jaguar.behavior != jaguar.Behavior.CHASE
-	var pursuing: bool = (safe and enemy.behavior in [enemy.Behavior.FLEE, enemy.Behavior.EXITED]
+	var pursuing: bool = (pursuit_return_enabled and safe and enemy.behavior in [enemy.Behavior.FLEE, enemy.Behavior.EXITED]
 		and mother.distance_to_offspring(offspring) > return_distance
 		and intent.forward > 0.0 and motion.length_squared() > 0.000001
 		and motion.normalized().dot(to_enemy.normalized()) >= pursuit_alignment
@@ -181,7 +182,9 @@ func _update_pursuit(intent: Dictionary, previous_position: Vector3, delta: floa
 	elif safe and mother.distance_to_offspring(offspring) <= return_home_radius:
 		_finish_cycle()
 	elif safe:
-		attack_message = "Threat faded; free steering. Sustained distant pursuit triggers return"
+		attack_message = "Threat faded; free steering"
+		if pursuit_return_enabled:
+			attack_message += ". Sustained distant pursuit triggers return"
 
 
 func _try_attack(strength: String = "weak") -> void:

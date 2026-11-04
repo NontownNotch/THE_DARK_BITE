@@ -1,12 +1,12 @@
 ﻿# AI_HANDOFF
-- 2026-11-04：C01前向视野/较大惯性/F4全图调试已实现，WAITING_TEST，待人工视觉确认。
-- 复用原MainCamera；本轮未再改main场景/地形/材质/灯光，保留上一轮全部未提交文件。
-- Inspector：默认Pitch30°、Follow2、Rotation1.2、Profile1.4；响应越小惯性越大，七区构图均可调。
-- 低角度收镜时按实际臂长缩减留白/滞后，避免母体挤出屏幕；回伸1.1、预测收镜4。
-- F4切换固定正交全图，Position(-.5,100,-22.5)/Size125可调；仅debug build，原跟随后台继续。
-- 全图不暂停游戏，无敌人轮廓/坐标提示；未改母体/输入/外设/敌人感知，无新依赖。
-- import、原main12帧、camera_test退出均0无错；28项零失败、4782采样帧，原返航失败当前通过。
-- B/C/b_cross最大单帧位移.204/.147/.135m，D自主返巢.907m，母体在画内且中心无遮挡。
-- 下一步仅C01人工体验：F5→Enter两次走B/C/D，F4往返，F3+4/6/7返巢；视觉/硬件UNVERIFIED。
-- 关键camera_rig.gd、camera_test.gd；准确命令/参数/手验见docs/level01/14_TASK_TRACKER最新C01节。
-- E04仍WAITING_TEST，其他编号不推进；Python未改，无commit/push，日志仅忽略目录。
+- 2026-11-04：按用户要求暂时暂停“驱离后持续追逐→自动回归”；WAITING_TEST，不推进G02。
+- game_loop.gd新增pursuit_return_enabled=false；关闭时不累计/保留追逐计时，不触发RETURN。
+- 同步移除关闭状态的追逐返航提示；保留自行回巢结算、母体返回能力及调试入口。
+- 恢复：主节点Inspector勾选Pursuit Return Enabled；用户暂停要求优先于旧返航验收说明。
+- 本轮import、原main12帧、CORE_LOOP均退出0无错；默认暂停及显式开启原流程均验证通过。
+- 本轮关键scripts/core/game_loop.gd、tests/core_loop_test.gd；Python未改。
+- S02连续弯道修复保留：滚动更新避障基准；长弯/交替弯12项通过，待人工手验。
+- 既有地形回归2519项/2失败、退出1：斜墙±0.6rad停147帧，与HEAD对照相同。
+- 准确命令/退出码见docs/level01/14_TASK_TRACKER临时配置节及S02连续弯道节。
+- 下一步F5→Enter两次→驱离后持续追逐不自动返航；原连续弯也待手验，玩法/硬件UNVERIFIED。
+- C01/E04仍WAITING_TEST；保留全部未提交改动，无场景/依赖修改或commit/push，日志仅忽略目录。

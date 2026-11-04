@@ -31,6 +31,50 @@
 
 ## 分块里程碑
 
+### 临时配置：暂停驱离后追逐触发自动回归（2026-11-04；WAITING_TEST）
+
+用户明确要求暂时暂停此内容。`game_loop.gd`新增Inspector开关`pursuit_return_enabled=false`；关闭时持续追逐不累计计时、不触发RETURN，清空旧计时，安全提示不再预告追逐返航。保留玩家自行回到幼体附近后的结算、母体返回能力及调试返回入口；恢复时勾选主节点的Pursuit Return Enabled。不推进G02或删除原逻辑。
+
+本轮修改4项：`scripts/core/game_loop.gd`、`tests/core_loop_test.gd`、`docs/AI_HANDOFF.md`、本看板；保留上一轮连续弯道的未提交改动，未改场景/依赖，无commit/push。新增默认关闭、实际追逐移动、计时清零及提示检查；测试随后显式开启开关，原追逐条件/两轮流程/返回回归继续通过。
+
+准确命令（工程根目录PowerShell，正常用户环境，三条退出码均0，无ERROR/WARNING；不足5分钟）：
+
+```powershell
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --editor --import --log-file .godot/pursuit_pause_import.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --quit-after 12 --log-file .godot/pursuit_pause_main.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/core_loop_test.gd --log-file .godot/pursuit_pause_core.log
+```
+
+CORE_LOOP_TEST: PASS/0 failures。Python未改。人工：F5→Enter两次，驱离弱威胁后远离幼体持续追逐，应保持自由移动；如需恢复，在主节点Inspector勾选Pursuit Return Enabled再运行。实际玩法/硬件UNVERIFIED。此临时要求优先于旧章节“持续追逐应触发返航”的验收说明。
+
+### S02 定向修复：连续弯道的累计转向（2026-11-04；WAITING_TEST）
+
+核心行为层：持续W、不给新转向意向，左右长弯均于累计±0.8rad（约46°）停住1032帧。`_avoid_goal`保留旧方向，身体偏角上限阻止后续转弯。仅在找到安全绕行方向、完成本段转向且还需同向转弯时，将局部基准推进到实际身体朝向。保留角速度、扫掠、死路拒绝、松开停止及新意向；RETURN/BRANCH固定目标不推进。
+
+修改4项：`scripts/behavior/mother.gd`、`tests/terrain_test.gd`、`docs/AI_HANDOFF.md`、本看板。起步Git干净；未改场景/依赖/架构，无commit/push/回退。
+
+最终定向12项零失败：左右长弯均超过180°，两个120°反向弯均完整通过，四例无重叠/停滞，松W停止。import、原main12帧、CORE_LOOP均退出0无ERROR/WARNING。新增测试的类型推断错误已修正；交替弯检查点从弯内移至第二弯出口，安全阈值不变。
+
+地形回归在补充交替弯前执行：2519项/2失败、退出1。仅斜墙±0.6rad停147帧；HEAD原母体局部对照33项/同2失败、退出1，位置/朝向一致，属于既有问题，不标全绿。原两障碍、死路、S退出、新转向/分支及路线通过；补充交替弯后只重跑定向检查。
+
+准确命令（工程根目录PowerShell，正常用户环境；自动运行累计不足5分钟）：
+
+```powershell
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --editor --import --log-file .godot/bend_import.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --quit-after 12 --log-file .godot/bend_main.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/terrain_test.gd --log-file .godot/bend_terrain.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/core_loop_test.gd --log-file .godot/bend_core.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script .godot/bend_baseline_test.gd --log-file .godot/bend_baseline_local.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/terrain_test.gd --log-file .godot/bend_focused.log -- --bends-only
+git -c safe.directory=C:/KAIXIN/the-dark-bite diff --check
+git -c safe.directory=C:/KAIXIN/the-dark-bite diff --exit-code -- project.godot scenes
+```
+
+退出码依次0、0、1、0、1、0、0、0。HEAD母体脚本及局部对照仅写入`.godot/`，不是产品依赖；最初沙箱根证书错误在正常环境重跑后消失。Python未改，缓存/日志不入库。
+
+人工两步复现：①F5→Enter两次，W前进、A/D进入原卡点水道；②松A/D、保持W，旧版后续弯在累计约46°后可能卡住。
+人工两步回归：①同路线持续W走同向及交替弯，检查持续缓转、无贴岸停死；②松W停车、S退开、A/D改向，F4可观察全图。实际路线/视觉/硬件UNVERIFIED。下一步仅手验此修复，C01/E04保留WAITING_TEST，无需Git回退。
+
 ### C01 反馈调整：前向视野、较大惯性、全图调试（2026-11-04；WAITING_TEST）
 
 本节为当前状态；下方初次实现记录只作历史。保留此前所有未提交文件，本轮只改4项：`scripts/level01/camera_rig.gd`、`tests/camera_test.gd`、本看板、`docs/AI_HANDOFF.md`。本轮没有再改main.tscn或原MainCamera的保存属性，没有改地形/材质/灯光/输入/外设/敌人感知，无依赖、commit/push。

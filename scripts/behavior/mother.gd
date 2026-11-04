@@ -189,6 +189,12 @@ func _navigate(desired_yaw: float, speed: float, delta: float, turn_side: float 
 			else:
 				motion_state = Motion.AVOID
 				desired_yaw = _avoid_heading
+				# Carry a completed local turn into the next bend. Keep fixed route
+				# goals for RETURN/BRANCH; never advance the anchor in a dead end.
+				var completed := angle_difference(_avoid_goal, rotation.y)
+				var remaining := angle_difference(rotation.y, desired_yaw)
+				if not returning and not _at_branch and is_zero_approx(turn_side) and completed*remaining > 0.0 and absf(completed) >= avoidance_turn_limit - turn_speed*delta:
+					_avoid_goal = rotation.y
 		elif not is_nan(_avoid_goal):
 			motion_state = Motion.AVOID
 			_avoid_heading = NAN

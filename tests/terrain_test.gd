@@ -43,6 +43,12 @@ func run() -> void:
 	await physics_frame
 	mother = scene.get_node("MotherPlaceholder")
 	terrain = scene.get_node("TerrainRoot")
+	await continuous_bends()
+	if "--bends-only" in OS.get_cmdline_user_args():
+		print("CONTINUOUS_BENDS: ", checks, " checks, ", failures, " failures")
+		scene.free()
+		quit(1 if failures else 0)
+		return
 	await oblique_contact()
 	await automatic_avoidance()
 	contact_recovery()
@@ -242,6 +248,68 @@ func automatic_avoidance() -> void:
 	for frame in 60:
 		actor.advance({"side":0,"turn":0.0,"forward":-1.0}, 1.0/60)
 	check(actor.position.z > stopped.z+1, "S leaves the dead end")
+	fixture.free()
+
+func continuous_bends() -> void:
+	# A full-size body must follow successive bends beyond its initial heading fan.
+	for side in [-1.0, 1.0]:
+		for reverse_bend in [false, true]:
+			await continuous_bend_case(side, reverse_bend)
+
+func continuous_bend_case(side: float, reverse_bend: bool) -> void:
+	var fixture := Node3D.new()
+	fixture.position.x = 300.0
+	root.add_child(fixture)
+	for radius in [6.0, 10.0]:
+		for segment in range(-2, 26 if reverse_bend else 22):
+			var a := deg_to_rad(float(segment)*10.0)
+			var b := a + deg_to_rad(10.0)
+			var start := Vector3(side*radius*cos(a), 0.5, -radius*sin(a))
+			var end := Vector3(side*radius*cos(b), 0.5, -radius*sin(b))
+			if reverse_bend and segment >= 12:
+				# Join a 120-degree bend to an opposite 120-degree bend.
+				var center := Vector3(-side*8.0, 0.0, -8.0*sqrt(3.0))
+				a = deg_to_rad(60.0 + float(segment-12)*10.0)
+				b = a + deg_to_rad(10.0)
+				var opposite_radius: float = 16.0-radius
+				start = center + Vector3(side*opposite_radius*cos(a), 0.5, opposite_radius*sin(a))
+				end = center + Vector3(side*opposite_radius*cos(b), 0.5, opposite_radius*sin(b))
+			var wall := StaticBody3D.new()
+			wall.position = (start+end)*0.5
+			wall.rotation.y = atan2(-(end.x-start.x), -(end.z-start.z))
+			var collision := CollisionShape3D.new()
+			collision.shape = BoxShape3D.new()
+			collision.shape.size = Vector3(0.3, 2.0, start.distance_to(end)+0.04)
+			wall.add_child(collision)
+			fixture.add_child(wall)
+	var actor = mother.duplicate()
+	actor.position = Vector3(side*8.0, 0.35, 0.0)
+	fixture.add_child(actor)
+	await physics_frame
+	await physics_frame
+	var yaw_total := 0.0
+	var max_turn := 0.0
+	var overlaps := false
+	var stall := 0
+	var longest_stall := 0
+	for frame in 1800:
+		var before: Vector3 = actor.position
+		var yaw: float = actor.rotation.y
+		actor.advance({"side":0, "turn":0.0, "forward":1.0}, 1.0/60.0)
+		yaw_total += angle_difference(yaw, actor.rotation.y)
+		max_turn = maxf(max_turn, yaw_total*side)
+		overlaps = overlaps or not actor._is_clear(actor.rotation.y, Vector3.ZERO)
+		stall = stall+1 if actor.position.distance_to(before)<0.001 else 0
+		longest_stall = maxi(longest_stall, stall)
+		if actor.position.x*side < -14.0 and actor.position.z < -15.5 if reverse_bend else yaw_total*side > PI and actor.position.x*side < -6.0:
+			break
+	var finished: bool = actor.position.x*side < -14.0 and actor.position.z < -15.5 and max_turn > 1.5 and max_turn-yaw_total*side > 1.0 if reverse_bend else yaw_total*side > PI and actor.position.x*side < -6.0
+	check(finished, "Held W follows continuous bends: side=%s reverse=%s" % [side, reverse_bend])
+	check(not overlaps and longest_stall < 60, "Continuous bends stay clear without one-second stall: "+str(side))
+	var stopped: Vector3 = actor.position
+	actor.advance({"side":0, "turn":0.0, "forward":0.0}, 1.0/60.0)
+	check(actor.position == stopped, "Releasing W stops continuous avoidance")
+	print("CONTINUOUS_BEND side=", side, " reverse=", reverse_bend, " end=", actor.position, " yaw=", yaw_total, " stall=", longest_stall)
 	fixture.free()
 
 func oblique_contact() -> void:

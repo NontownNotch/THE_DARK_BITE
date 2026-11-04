@@ -135,6 +135,18 @@ func _faded() -> void:
 
 
 func _return_conditions() -> void:
+	_check(not game.pursuit_return_enabled, "pursuit return is paused by default")
+	_faded()
+	game._pursuit_elapsed = game.pursuit_seconds
+	var start: Vector3 = game.mother.position
+	Input.action_press("intent_forward")
+	await _step(150)
+	_check(game.mother.position.distance_to(start) > 2.0, "paused pursuit still permits actual forward travel")
+	_check(game.state == game.State.DISENGAGE and not game.mother.returning and game._pursuit_elapsed == 0.0,
+		"sustained pursuit cannot trigger return or retain its timer while paused")
+	_check(not game.attack_message.contains("triggers return"), "paused pursuit does not advertise automatic return")
+	# Keep the original return regression available for explicitly re-enabling it.
+	game.pursuit_return_enabled = true
 	_faded()
 	var position: Vector3 = game.mother.position
 	await _step(150)
