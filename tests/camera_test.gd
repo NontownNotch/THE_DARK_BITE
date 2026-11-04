@@ -12,6 +12,7 @@ var max_camera_step := 0.0
 
 
 func _initialize() -> void:
+	root.size = Vector2i(1280, 720)
 	call_deferred("run")
 
 
@@ -30,7 +31,8 @@ func frames(count: int) -> void:
 
 func inspect_frame(previous: Vector3) -> void:
 	route_frames += 1
-	var focus: Vector3 = mother.global_position
+	# The rear half is deliberately cropped in narrow zones; observe the front.
+	var focus: Vector3 = mother.to_global(Vector3(0, 0, -0.7)) if rig.profile_id in ["B", "G"] else mother.global_position
 	var screen := camera.unproject_position(focus)
 	var viewport := root.get_visible_rect().size
 	var in_view := not camera.is_position_behind(focus) and Rect2(viewport * 0.05, viewport * 0.9).has_point(screen)
@@ -81,7 +83,7 @@ func run() -> void:
 	camera = rig.camera
 	await frames(120)
 	check(camera == original and camera.get_parent() == rig.arm and camera.current, "reuse sole authored current Camera3D under SpringArm")
-	check(is_equal_approx(rig.pitch_degrees, 30.0), "default 30 degree forward-looking pitch")
+	check(is_equal_approx(rig.pitch_degrees, 20.0), "default 20 degree forward-looking pitch")
 	var toggle := InputEventKey.new()
 	toggle.keycode = rig.overview_key
 	toggle.pressed = true
@@ -116,6 +118,33 @@ func run() -> void:
 		check(rig.profile_id == entry[0], "position-only profile " + entry[0])
 		profiles.append(rig._profile.x)
 	check(profiles[1] < profiles[0] and profiles[2] > profiles[3], "B close / C wide profiles")
+	for entry in [["C", Vector3(21,0.35,-17)], ["B", Vector3(-25.675,0.35,-17)]]:
+		mother.position = entry[1]
+		mother.rotation.y = 0.0
+		rig._snap()
+		await frames(300)
+		var bounds: AABB = mother.get_aabb()
+		var tail := camera.unproject_position(mother.to_global(Vector3(0, bounds.position.y, bounds.end.z))) / root.get_visible_rect().size
+		var nose := camera.unproject_position(mother.to_global(Vector3(0, bounds.position.y, bounds.position.z))) / root.get_visible_rect().size
+		var middle := camera.unproject_position(mother.to_global(Vector3(0, bounds.position.y, bounds.get_center().z))) / root.get_visible_rect().size
+		if entry[0] == "C":
+			check(tail.y > 0.90 and tail.y < 0.99 and nose.y > 0.05, "open water: complete body ends just above bottom edge")
+		else:
+			# In an over-body close-up the tail can lie behind the camera plane.
+			var rear_outside := camera.is_position_behind(mother.to_global(Vector3(0, bounds.position.y, bounds.end.z))) or tail.y > 1.0
+			check(rear_outside and middle.y > 0.90 and middle.y < 0.99 and nose.y > 0.05 and nose.y < 0.95, "narrow water: front half visible, rear half outside frame")
+			var top := 1.0
+			for x in [bounds.position.x, bounds.end.x]:
+				for y in [bounds.position.y, bounds.end.y]:
+					for z in [bounds.position.z, bounds.get_center().z]:
+						var point := camera.unproject_position(mother.to_global(Vector3(x,y,z))) / root.get_visible_rect().size
+						top = minf(top, point.y)
+			var height: float = rig.body_screen_bottom - top
+			check(height >= 0.45 and height <= 0.55, "narrow visible upper body occupies about half viewport height (%.3f)" % height)
+			print("CAMERA_BODY_HEIGHT %.3f" % height)
+		var forward: Vector3 = -camera.global_basis.z
+		check(rad_to_deg(asin(clampf(-forward.y, -1.0, 1.0))) < 12.0, "settled view points forward with less than 12 degrees downward tilt")
+		print("CAMERA_BODY %s tail=%s middle=%s nose=%s" % [entry[0], tail, middle, nose])
 	# Changing hidden enemy information cannot affect profile or framing.
 	var before: Vector3 = rig._select_profile()
 	game.jaguar.position += Vector3(30,0,30)

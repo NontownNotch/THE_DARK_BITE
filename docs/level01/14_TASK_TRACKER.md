@@ -19,7 +19,7 @@
 | E02 | 敌人 | 泰加蜥巡游→接近幼体→逃离 | E01,F02 | E01–E02 | PASS |
 | E03 | 敌人 | 短距离攻击/威慑与受击判定 | E02 | E03–E04 | PASS |
 | E04 | 敌人 | 美洲豹调查→搜索→追击→脱离 | E01,S04,F03 | E05–E07 | WAITING_TEST |
-| C01 | 相机 | 前向惯性跟随/分区构图/防遮挡/F4全图调试 | S01,S04 | B/C/D与自主返回；自动28项通过，待人工构图/惯性验收 | WAITING_TEST |
+| C01 | 相机 | 前向贴身/窄区上半身约50%屏高/F4全图调试 | S01,S04 | B/C/D与调试返回；自动33项通过，待人工取景验收 | WAITING_TEST |
 | G01 | 守护 | 幼体安全与直接威胁/压力 | F03,E04 | G01–G02 | TODO |
 | G02 | 守护 | 过度追杀识别与有限威胁升级 | G01 | G03–G04 | TODO |
 | G03 | 守护 | 感知关注/语义音效和触觉接口 | G01 | G05 | TODO |
@@ -30,6 +30,71 @@
 | Q02 | 验收 | 无讲解试玩、Bug 归档与冻结 | I02,Q01 | 无 P0 阻断/能从头玩到结算 | TODO |
 
 ## 分块里程碑
+
+### C01 开阔区进一步拉近（2026-11-04；WAITING_TEST）
+
+本轮只改`camera_rig.gd`、本看板、`docs/AI_HANDOFF.md`三项，保留此前全部未提交相机/测试改动；无场景/角色/外设/依赖或Git提交操作。非窄区距离缩短约四分之一：默认5.5→4.2m、A5.2→4、C6→4.5、D5.2→4、E/F5.8→4.3、RETURN5.6→4.2。窄区B/G仍1.1m、可见前半身约半屏；20°碰撞臂、身体下沿.96、F4及跟随响应均保留。Lag Distance Ratio由.22→.28，补偿短臂对滞后位移的限制，保留原突变输入惯性检查，不放宽断言。
+
+已有camera_test原样复用：最终 **33项零失败、4782采样帧**；C尾端Y=.96009、身体中部=.74260、前端底部=.64636，全身贴下沿且在画内；B可见前半身占屏高仍50.9%。B/C/b_cross/真实D调试返巢最大单帧位移.113/.059/.112/.103m，F4、惯性及实体遮挡收放通过。初次拉近时惯性位移限幅断言失败，补偿上述比例后通过；不扩大玩法测试。Python未改。
+
+准确命令（工程根目录PowerShell，正常用户环境，以下均退出 **0**，Godot日志无ERROR/WARNING，自动耗时不足5分钟）：
+
+```powershell
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --editor --import --log-file .godot/c01_open_close_import.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --quit-after 12 --log-file .godot/c01_open_close_main.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/camera_test.gd --log-file .godot/c01_open_close_camera.log
+git -c safe.directory=C:/KAIXIN/the-dark-bite diff --check
+git -c safe.directory=C:/KAIXIN/the-dark-bite diff --exit-code -- project.godot scenes scripts/behavior scripts/core scripts/input scripts/feedback tests/core_loop_test.gd tests/terrain_test.gd
+```
+
+人工待验：F5→Enter两次→F1隐藏UI，在A/C前进、停下、转向，确认比上一版更近且全身贴下沿；C→D→B检查渐变、B仍前半身约半屏；贴根木收放镜头，F4往返切换。需要再调时选CameraRig修改各Profile.X。视觉舒适度、实际全路线/窗口宽高比、F/G调试返回与硬件 **UNVERIFIED**；追逐触发自动返航仍暂停，旧S02斜墙失败不变，不标人工PASS。
+
+### C01 上半身约占50%屏高、更向前（2026-11-04；WAITING_TEST）
+
+用户已明确“50%”指母体可见的上半身约占画面高度50%，不是远景占比。本节替代旧相机参数；开阔全身、窄区前半身的分区规则保持。保留此前未提交改动，本轮仍仅修改`camera_rig.gd`、`camera_test.gd`、本看板、`docs/AI_HANDOFF.md`四项，场景/外观/母体/输入/外设/感知/依赖不变，无commit/push。
+
+**参数**：CameraRig Pitch Degrees从30→20，Focus Height从.45→.1；B/G Root Profile=(1.1,0,.2)，其他区域距离保留上一节5.2–6m。身体下沿仍=.96、窄区裁切=.5；Follow2/Rotation1.2/Profile1.4及F4不变。稳定构图下C/B实际镜头向下角均小于12°（碰撞臂角与最终取景角不同），看向前方的程度增加；超近景镜头位于身体上方，尾部可在镜头后方。模型/镜头FOV未改；修改参数仍通过Inspector。
+
+**自动结果**：1280×720投影，B可见前半身AABB从最高点至画面裁切线占屏高 **.509**，符合45%–55%范围；身体中部Y=.95737、前端底部Y=.61186，后半身不入镜。C尾端Y=.96007，全身仍贴下沿。33项零失败、4782路线/调试返回采样帧；B/C/b_cross/实际D调试返巢最大单帧位移.140/.067/.140/.136m，可见身体采样点在画内且视线无遮挡，F4/惯性保持。第一次1m试值占53.8%，再微调至1.1m得到50.9%；后部投影检查同时识别“在镜头后方”的画外情况，未改变跳变/遮挡阈值。
+
+**准确命令**（工程根目录PowerShell，正常用户环境，各退出 **0**，Godot日志无ERROR/WARNING，自动总耗时不足5分钟）：
+
+```powershell
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --editor --import --log-file .godot/c01_half_import.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --quit-after 12 --log-file .godot/c01_half_main.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/camera_test.gd --log-file .godot/c01_half_camera.log
+git -c safe.directory=C:/KAIXIN/the-dark-bite diff --check
+git -c safe.directory=C:/KAIXIN/the-dark-bite diff --exit-code -- project.godot scenes scripts/behavior scripts/core scripts/input scripts/feedback tests/core_loop_test.gd tests/terrain_test.gd
+```
+
+**人工**：F5→Enter两次→F1隐藏UI，在C检查更向前且完整身体贴下沿；沿原路线入B停车观察，头/前半身约占画面下方一半，后部画外。W/S/A/D慢行、倒退、转向、贴近根木，再出B确认平滑恢复；F4往返、F3→4调试返回照常可用。Inspector可调Pitch/Focus Height/Root Profile.X微调远近角度，Narrow Body Crop控制身体裁切，Body Screen Bottom控制下沿。不同宽高比、运动中构图舒适度、真实键盘全路线/F/G返回镜头及硬件 **UNVERIFIED**，不将投影检查标为人工PASS。追逐触发自动返航仍暂停；原S02两个斜墙失败保留。Python未改，无语法检查项。
+
+### C01 贴近身体构图（2026-11-04；WAITING_TEST）
+
+本节为当前相机参数与验收，替代下方旧远景参数；保留用户暂停追逐触发自动返航的配置，不修改该功能。本轮起步Git干净，仅修改4项：`scripts/level01/camera_rig.gd`、`tests/camera_test.gd`、本看板、`docs/AI_HANDOFF.md`。原场景、镜头资源属性、地形/材质/灯光、母体/输入/外设/感知均未改，无依赖/commit/push。
+
+**实现**：沿用30°物理碰撞臂和原惯性响应，距离缩短为默认5.5m、A=5.2、B/G=3.6、C=6、D=5.2、E/F=5.8、RETURN=5.6。Profile仍是`(距离,俯角偏移,前向留白上限)`，可在Inspector继续调节。新增Body Framing：Body Screen Bottom=.96、Narrow Body Crop=.5、Framing Response=2。按母体现有mesh AABB长度计算取景锚点：开阔区锚定身体尾端，窄区B/G锚定身体中部，通过原Camera3D的局部俯仰平滑放到画面下沿；后者有意裁掉后半身，保留朝前的头/前半身。没有移动角色、改网格或缩放FOV。低俯角镜头/距离因避障可暂时收缩，身体取景会逐渐恢复；F4全图仍固定、切回同一跟随镜头。
+
+**自动验收**：1280×720（16:9）投影实测，C尾端Y=.96008、身体中部=.77907、头端=.67370；B尾端Y=1.51966（画外）、中部=.95919、头端=.75382。单位为屏幕高度比例。30项零失败，4782帧路线/返回采样；B/C/b_cross最大单帧镜头位移.082/.065/.081m，真实D调试返航.077m，所有路线被检查的可见身体部分均在画内且中心视线无遮挡。窄区连续性检查改为前半身采样点，适配用户明确要求的后半身裁切；1m跳变阈值、实体遮挡/F4/惯性检查保留。当前渲染构图目标通过投影验证，正式视觉体感仍UNVERIFIED。
+
+**准确命令**（工程根目录PowerShell，正常Godot用户环境；各退出码 **0**，Godot日志无ERROR/WARNING；自动耗时不足5分钟）：
+
+```powershell
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --editor --import --log-file .godot/c01_close_import.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --quit-after 12 --log-file .godot/c01_close_main.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/camera_test.gd --log-file .godot/c01_close_camera.log
+git -c safe.directory=C:/KAIXIN/the-dark-bite diff --check
+git -c safe.directory=C:/KAIXIN/the-dark-bite diff --exit-code -- project.godot scenes scripts/behavior scripts/core scripts/input scripts/feedback tests/core_loop_test.gd tests/terrain_test.gd
+```
+
+Python未改，不适用语法检查；未扩大全玩法、全地形或硬件测试。原S02地形回归的两个既有斜墙失败不在本任务修复范围，不改为PASS。
+
+**人工验收（WAITING_FOR_USER_TEST）**：
+
+1. 停止旧运行，F5→Enter两次；F1隐藏原诊断遮挡画面。在A及C水道正常前进、停下与转向，镜头应更贴近，身体完整入镜、尾端约贴画面下沿，前方仍能判断水路；惯性保持，不应突然锁定朝向。
+2. 沿旧C01记录的实际路线进入B暗渠，检查逐渐拉近到约3.6m，画面下沿裁在身体中部附近，只留头/前半身；停下、倒退、通过根系后恢复。B/G与开阔区来回跨界，裁切和镜头俯仰应渐变，没有突然切镜。与根木发生相机避障时优先保持前半身可见。
+3. Inspector/CameraRig中用Profile的X调距离；Body Screen Bottom越接近1身体越靠下，Narrow Body Crop=0为全身、.5为前半身；Framing Response越小取景调整越慢。先在Remote试调，确认后按需保存Local参数。不同窗口宽高比和真实视觉舒适度由用户验证。
+4. F4全图→F4切回，确认原贴身构图恢复；F3→4调试D返航检查窄渠/出渠变化。追逐触发自动返航仍保持暂停，不要求驱离后持续追逐触发。实机全路线/F/G返航镜头与硬件仍UNVERIFIED。
 
 ### 临时配置：暂停驱离后追逐触发自动回归（2026-11-04；WAITING_TEST）
 

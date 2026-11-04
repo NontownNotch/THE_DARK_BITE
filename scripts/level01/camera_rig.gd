@@ -7,18 +7,23 @@ extends Node3D
 @export_node_path("Node3D") var zones_path := NodePath("../GameplayZones")
 @export_node_path("Node3D") var foliage_path := NodePath("../TerrainRoot/Dressing/S00C/FloodForest")
 @export_group("Framing")
-@export_range(20.0, 80.0, 0.5) var pitch_degrees := 30.0
-@export_range(0.1, 3.0, 0.05) var focus_height := 0.45
+@export_range(10.0, 80.0, 0.5) var pitch_degrees := 20.0
+@export_range(0.05, 3.0, 0.05) var focus_height := 0.1
 @export_range(0.0, 0.5, 0.01) var lead_distance_ratio := 0.18
-@export_range(0.05, 0.5, 0.01) var lag_distance_ratio := 0.22
+@export_range(0.05, 0.5, 0.01) var lag_distance_ratio := 0.28
 ## Each profile is (arm distance metres, pitch offset degrees, forward lead metres).
-@export var default_profile := Vector3(12.0, 0.0, 3.2)
-@export var nest_profile := Vector3(11.0, 0.0, 2.0)
-@export var root_profile := Vector3(8.0, 6.0, 1.0)
-@export var water_profile := Vector3(15.0, 0.0, 4.0)
-@export var junction_profile := Vector3(12.0, 2.0, 2.8)
-@export var search_profile := Vector3(13.0, 0.0, 3.0)
-@export var return_profile := Vector3(13.0, 0.0, 3.3)
+@export var default_profile := Vector3(4.2, 0.0, 1.2)
+@export var nest_profile := Vector3(4.0, 0.0, 1.0)
+@export var root_profile := Vector3(1.1, 0.0, 0.2)
+@export var water_profile := Vector3(4.5, 0.0, 1.4)
+@export var junction_profile := Vector3(4.0, 2.0, 1.0)
+@export var search_profile := Vector3(4.3, 0.0, 1.2)
+@export var return_profile := Vector3(4.2, 0.0, 1.2)
+@export_group("Body framing")
+## Normalized screen Y; 1.0 is the bottom edge. Narrow crop hides the rear half.
+@export_range(0.6, 1.0, 0.01) var body_screen_bottom := 0.96
+@export_range(0.0, 0.8, 0.05) var narrow_body_crop := 0.5
+@export_range(0.1, 10.0, 0.1) var framing_response := 2.0
 @export_group("Smoothing (response per second)")
 @export_range(0.1, 20.0, 0.1) var follow_response := 2.0
 @export_range(0.1, 20.0, 0.1) var rotation_response := 1.2
@@ -47,6 +52,7 @@ var _blocked_for := 0.0
 var _arm_sampled := false
 var _sphere := SphereShape3D.new()
 var _overview: Camera3D
+var _body_crop := 0.0
 @onready var mother: Node3D = get_node(mother_path)
 @onready var camera: Camera3D = get_node(camera_path)
 @onready var zones: Node3D = get_node(zones_path)
@@ -90,6 +96,22 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
+func _process(delta: float) -> void:
+	if camera.get_parent() != arm or not mother is MeshInstance3D:
+		return
+	_body_crop = lerpf(_body_crop, narrow_body_crop if profile_id in ["B", "G"] else 0.0, 1.0 - exp(-profile_response * delta))
+	var bounds := (mother as MeshInstance3D).get_aabb()
+	var anchor := mother.to_global(Vector3(bounds.get_center().x, bounds.position.y, bounds.end.z - bounds.size.z * _body_crop))
+	var local := arm.global_basis.inverse() * (anchor - camera.global_position)
+	if local.z >= -camera.near:
+		return
+	# Keep the chosen body cut at the lower edge without moving the collision arm.
+	var vertical_scale := camera.get_camera_projection().y.y
+	var screen_angle := atan((1.0 - 2.0 * body_screen_bottom) / vertical_scale)
+	var pitch := atan2(local.y, -local.z) - screen_angle
+	camera.rotation.x = lerp_angle(camera.rotation.x, pitch, 1.0 - exp(-framing_response * delta))
+
+
 func _create_canopy_proxies() -> void:
 	var foliage := get_node_or_null(foliage_path)
 	if foliage == null:
@@ -131,7 +153,7 @@ func _snap() -> void:
 	_last_mother = mother.global_position
 	global_position = mother.global_position + Vector3.UP * focus_height
 	global_rotation = Vector3(0.0, mother.global_rotation.y, 0.0)
-	arm.rotation.x = -deg_to_rad(clampf(pitch_degrees + _profile.y, 20.0, 80.0))
+	arm.rotation.x = -deg_to_rad(clampf(pitch_degrees + _profile.y, 10.0, 80.0))
 	arm.spring_length = maxf(0.0, _profile.x)
 	_blocked_for = 0.0
 	_arm_sampled = false
@@ -149,7 +171,7 @@ func _physics_process(delta: float) -> void:
 	_profile = _profile.lerp(_select_profile(), 1.0 - exp(-profile_response * delta))
 	var previous_yaw := global_rotation.y
 	global_rotation.y = lerp_angle(global_rotation.y, mother.global_rotation.y, 1.0 - exp(-rotation_response * delta))
-	arm.rotation.x = lerp_angle(arm.rotation.x, -deg_to_rad(clampf(pitch_degrees + _profile.y, 20.0, 80.0)), 1.0 - exp(-profile_response * delta))
+	arm.rotation.x = lerp_angle(arm.rotation.x, -deg_to_rad(clampf(pitch_degrees + _profile.y, 10.0, 80.0)), 1.0 - exp(-profile_response * delta))
 	_sphere.radius = maxf(collision_radius, camera.near * 1.5)
 	arm.collision_mask = collision_mask
 	arm.margin = collision_margin

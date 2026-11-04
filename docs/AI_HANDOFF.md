@@ -1,12 +1,12 @@
 ﻿# AI_HANDOFF
-- 2026-11-04：按用户要求暂时暂停“驱离后持续追逐→自动回归”；WAITING_TEST，不推进G02。
-- game_loop.gd新增pursuit_return_enabled=false；关闭时不累计/保留追逐计时，不触发RETURN。
-- 同步移除关闭状态的追逐返航提示；保留自行回巢结算、母体返回能力及调试入口。
-- 恢复：主节点Inspector勾选Pursuit Return Enabled；用户暂停要求优先于旧返航验收说明。
-- 本轮import、原main12帧、CORE_LOOP均退出0无错；默认暂停及显式开启原流程均验证通过。
-- 本轮关键scripts/core/game_loop.gd、tests/core_loop_test.gd；Python未改。
-- S02连续弯道修复保留：滚动更新避障基准；长弯/交替弯12项通过，待人工手验。
-- 既有地形回归2519项/2失败、退出1：斜墙±0.6rad停147帧，与HEAD对照相同。
-- 准确命令/退出码见docs/level01/14_TASK_TRACKER临时配置节及S02连续弯道节。
-- 下一步F5→Enter两次→驱离后持续追逐不自动返航；原连续弯也待手验，玩法/硬件UNVERIFIED。
-- C01/E04仍WAITING_TEST；保留全部未提交改动，无场景/依赖修改或commit/push，日志仅忽略目录。
+- 2026-11-04：C01开阔区进一步拉近，WAITING_TEST；本节参数替代此前5.2–6m远景。
+- 非窄区距离默认4.2/A4/C4.5/D4/E-F4.3/RETURN4.2m；B/G仍1.1m、前半身占屏高50.9%。
+- Pitch20°/Focus=.1/下沿.96保留；Lag Distance Ratio=.28补偿短臂位移限制，原惯性响应/F4不变。
+- C全身尾端Y=.9601/中部=.7426/前端底部=.6464，完整身体贴画面下沿；参数均Inspector可调。
+- import、原main12帧、最终相机33项检查均退出0无错，4782路线/调试返航帧。
+- B/C/b_cross/调试D返回最大单帧位移.113/.059/.112/.103m；原惯性断言保持并通过。
+- 本轮仅camera_rig.gd及两文档；原测试未再改，保留全部未提交工作，无场景/角色/输入/外设/感知修改。
+- 用户暂停要求仍保持pursuit_return_enabled=false；S02既有2519项/2斜墙失败不属C01，不改为PASS。
+- 下一步F5→Enter两次→F1，确认A/C更贴近且全身、B仍半屏，F4往返；视觉/全路线/硬件UNVERIFIED。
+- 准确命令/手验见14_TASK_TRACKER最新C01开阔区进一步拉近节；测试复用tests/camera_test.gd。
+- C01/E04及暂停配置待人验，不推进其他编号；Python未改，无依赖/commit/push，日志仅忽略目录。
