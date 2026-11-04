@@ -18,6 +18,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	game = load("res://scenes/main.tscn").instantiate()
+	game.get_node("InputGateway").pose.port = 0
 	root.add_child(game)
 	_begin_demo()
 	game.guard_seconds = 1000.0
@@ -128,6 +129,7 @@ func _faded() -> void:
 	game.enemy.position = Vector3(0, game.enemy.spawn.y, -30)
 	game.enemy.behavior = game.enemy.Behavior.FLEE
 	game.enemy.threat_level = 0.0
+	game.enemy.resolved = true
 	game.enemy.flee_speed = 0.0
 	game.state = game.State.DISENGAGE
 
@@ -178,11 +180,17 @@ func _return_conditions() -> void:
 
 
 func _cycles() -> void:
-	game.reset_loop()
-	_begin_demo()
-	game.guard_seconds = 0.1
-	game.enemy.flee_speed = 4.0
 	for cycle in range(2):
+		# Independent near-field starts isolate the legacy keyboard-hit path.
+		# Default E patrol / visual fleeing is covered by tegu_test without overrides.
+		game.reset_loop()
+		_begin_demo()
+		game.enemy.position = Vector3(5, game.enemy.spawn.y, 0)
+		game.enemy.start_approach(true)
+		game.enemy.approach_speed = 0.0
+		game.enemy.flee_speed = 4.0
+		game.enemy.perception.sight_gain = 0.0
+		game.enemy.perception.near_gain = 0.0
 		await _wait_state(game.State.ALERT, 1000)
 		_check(game.warning.visible, "offspring warning")
 		Input.action_press("intent_attack")
@@ -210,7 +218,7 @@ func _cycles() -> void:
 			await _step(1)
 		_check(game.state == game.State.RETURN, "sustained excessive pursuit triggers RETURN")
 		await _complete_return()
-		_check(game.completed_cycles == cycle + 1, "two repeatable cycles counted")
+		_check(game.completed_cycles == 1, "R/reset permits a repeatable encounter without automatic respawn")
 
 
 func _pilot() -> void:

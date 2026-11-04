@@ -4,7 +4,6 @@ extends Node3D
 enum State { GUARD, ALERT, APPROACH, DISENGAGE, RETURN }
 
 @export var guard_seconds: float = 2.0
-@export var warning_radius: float = 7.0
 @export var attack_radius: float = 2.4
 @export var attack_cooldown: float = 0.8
 @export var return_distance: float = 8.0
@@ -32,6 +31,8 @@ var _fade_elapsed := 0.0
 var _feedback_state: State = State.GUARD
 var _fading := false
 var director = preload("res://scripts/level01/level_director.gd").new()
+var noise = preload("res://scripts/level01/noise_emitter.gd").new()
+var weak_threat_cleared := false
 
 
 func _ready() -> void:
@@ -45,6 +46,18 @@ func _ready() -> void:
 	feedback.adapter = gateway.controller
 	add_child(feedback)
 	director.semantic_event.connect(feedback.emit_event)
+	noise.name = "NoiseEmitter"
+	add_child(noise)
+	noise.noise_emitted.connect(enemy.receive_noise)
+	enemy.enemy_started_threatening_nest.connect(_on_nest_threat)
+	enemy.weak_threat_resolved.connect(_on_weak_resolved)
+	if OS.is_debug_build():
+		var button := Button.new()
+		button.name = "EarlyTeguFlee"
+		button.text = "U: 弱敌提前撤离"
+		button.position = Vector2(900, 12)
+		button.pressed.connect(_debug_flee)
+		$DebugOverlay.add_child(button)
 	gateway.reset_requested.connect(reset_loop)
 	reset_loop()
 
@@ -58,6 +71,8 @@ func reset_loop() -> void:
 	_fading = false
 	mother.reset_actor()
 	enemy.reset_actor()
+	noise.reset()
+	weak_threat_cleared = false
 	state = State.GUARD
 	completed_cycles = 0
 	_guard_elapsed = 0.0
@@ -79,19 +94,21 @@ func _physics_process(delta: float) -> void:
 		return
 	_cooldown = maxf(0.0, _cooldown - delta)
 	_pulse_time += delta
-	if state == State.GUARD and enemy.behavior == enemy.Behavior.PATROL:
+	if state == State.GUARD and enemy.behavior == enemy.Behavior.WANDER:
 		_guard_elapsed += delta
 		if _guard_elapsed >= guard_seconds:
 			enemy.start_approach()
 	enemy.advance(offspring, delta)
-	if state == State.GUARD and enemy.threat_level > safe_threat:
-		# Logical NestOuterZone: legacy placeholder distance check until E02 supplies its event.
-		if enemy.position.distance_to(offspring) <= warning_radius:
-			state = State.ALERT
+	if enemy.behavior in [enemy.Behavior.FLEE, enemy.Behavior.EXITED] and state in [State.ALERT, State.APPROACH]:
+		state = State.DISENGAGE
+		attack_message = "Threat fleeing; no attack needed"
 	if state == State.ALERT and not is_zero_approx(float(intent.forward)):
 		state = State.APPROACH
 	var previous_position: Vector3 = mother.position
 	var arrived: bool = mother.advance(intent, delta)
+	var context: Dictionary = $GameplayZones.get_exposure_at(mother.global_position)
+	noise.sample(mother.global_position, mother.position.distance_to(previous_position) / maxf(delta, 0.001),
+		bool(intent.attack_pressed), delta, context.noise_multiplier, mother.get_instance_id())
 	if state == State.RETURN:
 		if arrived:
 			_finish_cycle()
@@ -133,8 +150,10 @@ func _update_pursuit(intent: Dictionary, previous_position: Vector3, delta: floa
 	var from_nest: Vector3 = mother.position - offspring
 	to_enemy.y = 0.0
 	from_nest.y = 0.0
-	var safe: bool = enemy.threat_level <= safe_threat
-	var pursuing: bool = (safe and enemy.behavior == enemy.Behavior.FLEE
+	# Keep the original fading/return timing; the 3s semantic event gates F03,
+	# while actual danger occupancy prevents return during an unresolved close threat.
+	var safe: bool = not enemy.threat_to_offspring and enemy.threat_level <= safe_threat
+	var pursuing: bool = (safe and enemy.behavior in [enemy.Behavior.FLEE, enemy.Behavior.EXITED]
 		and mother.distance_to_offspring(offspring) > return_distance
 		and intent.forward > 0.0 and motion.length_squared() > 0.000001
 		and motion.normalized().dot(to_enemy.normalized()) >= pursuit_alignment
@@ -154,7 +173,7 @@ func _try_attack(strength: String = "weak") -> void:
 		attack_message = "Recovering (%.1fs)" % _cooldown
 		return
 	_cooldown = attack_cooldown
-	if enemy.behavior != enemy.Behavior.APPROACH:
+	if enemy.behavior not in [enemy.Behavior.WANDER, enemy.Behavior.APPROACH, enemy.Behavior.SUSPICIOUS]:
 		attack_message = "No active threat"
 	elif mother.position.distance_to(enemy.position) > attack_radius:
 		attack_message = "Out of range: steer with A/D and approach with W"
@@ -171,13 +190,27 @@ func _finish_cycle() -> void:
 	state = State.GUARD
 	_guard_elapsed = 0.0
 	_pursuit_elapsed = 0.0
-	enemy.reset_actor()
-	attack_message = "Safe again; next threat after guard interval"
+	attack_message = "Weak threat resolved; R restarts"
+
+
+func _on_nest_threat() -> void:
+	if state == State.GUARD:
+		state = State.ALERT
+		director.report_offspring_danger()
+
+
+func _on_weak_resolved() -> void:
+	weak_threat_cleared = true
+
+
+func _debug_flee() -> void:
+	if director.phase not in [director.Phase.INTRO, director.Phase.LEARN]:
+		enemy.debug_flee()
 
 
 func debug_text() -> String:
-	var status := "AUTONOMOUS_RETURN: protecting offspring" if state == State.RETURN else attack_message
-	return director.debug_text() + "\n" + ("state: %s | cycles: %d\nmotion: %s | heading: %.0f deg | pursuit: %.1f/%.1fs\n"
+	var status := ("AUTONOMOUS_RETURN: %s at %s" % [mother.return_path_reason, mother.position]) if state == State.RETURN else attack_message
+	return director.debug_text() + "\n" + enemy.debug_text() + "\n" + ("state: %s | cycles: %d\nmotion: %s | heading: %.0f deg | pursuit: %.1f/%.1fs\n"
 		+ "enemy: %s | threat: %.2f\nattack distance: %.1f / %.1f | nest distance: %.1f\n%s") % [
 		State.keys()[state], completed_cycles, mother.Motion.keys()[mother.motion_state],
 		rad_to_deg(mother.rotation.y), _pursuit_elapsed, pursuit_seconds,
@@ -198,8 +231,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			director.finish_learning(true)
 		KEY_L:
 			if director.report_offspring_danger():
-				enemy.start_approach()
+				enemy.start_approach(true)
 				state = State.ALERT
+		KEY_U:
+			_debug_flee()
 		_:
 			return
 	get_viewport().set_input_as_handled()

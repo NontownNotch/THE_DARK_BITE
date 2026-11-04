@@ -1,12 +1,12 @@
 ﻿# AI_HANDOFF
-- 2026-11-04用户已验收F02，S03前置PASS；本轮仅E01，WAITING_TEST，不实施E02/F03。
-- PerceptionComponent：mask=4、距离/FOV/双采样ray、自身排除、滞回/衰减、视觉/听觉位置快照。
-- NoiseEmitter按实测速度/攻击发局部Dictionary；3/8/15/12m、0.4/0.8s节流，复用S03倍率。
-- 声音只能调查，不能单独确认；失视不读实时位置，6s无证据后has_last_known=false，新声音可更新听觉快照。
-- 独立scenes/tests/perception_test.tscn复用原地形/母体/InputGateway；F1/F3、1–3预设、Z/X/C速度、N禁声。
-- 原project/main与全部既有场景、母体/敌人/输入/反馈/MediaPipe/DualSense源码无diff，无commit/push/依赖变更。
-- import/两场景12帧/perception47项/cover1750项/core_loop PASS最终均退出0且无ERROR；Python未改。
-- 初次类型推断已修复，沙箱证书/设置权限错误正常环境复核解除；视觉/手操/硬件UNVERIFIED。
-- 三项人工验收WAITING_FOR_USER_TEST；准确命令与6步F5/F6见docs/level01/14_TASK_TRACKER.md的E01节。
-- 关键文件perception_component.gd/noise_emitter.gd/perception_test.gd及独立场景，旧敌人暂不消费新感知。
-- 下一步仅人验E01；通过后由用户提交Git并指定下一已满足依赖任务，不自动推进。
+- 2026-11-04：用户已验收E01/F02；本轮仅E02，WAITING_TEST，不实施E03/F03。
+- 同一EnemyPlaceholder运行时从E水边四点巡游，沿S04实地形路线接近巢穴；场景文件不改。
+- enemy.gd接共用Perception：WANDER/APPROACH/SUSPICIOUS/FLEE/EXITED；声音检查快照，视觉确认或原命中驱离。
+- 逻辑NestDangerZone=幼体中点XZ半径16m；入圈单次警报，无幼体扣血；逃离逐步扫第1层实体。
+- 仅圈外连续3s发weak_threat_resolved一次；到出口才EXITED，保留节点且不自动重刷，不重复结束遭遇。
+- loop接NoiseEmitter/敌人事件；U/按钮提前撤离，R重置；3s事件不延迟原淡出返航，圈内不得返航。
+- import/主场景12帧、tegu28/perception47/input61/director125/core_loop最终均退出0，最终日志无ERROR。
+- 中间返航6失败由本轮连接错误耦合3s事件引起，已修复并复跑通过；母体导航未改。
+- project/全部场景/母体/输入/反馈/外设源码无diff；无依赖、commit或push；Python未改。
+- 三项手测WAITING_FOR_USER_TEST；视觉/手操/真实外设UNVERIFIED；命令/5步F5见14_TASK_TRACKER的E02节。
+- 关键enemy.gd/game_loop.gd及tests/{tegu,core_loop,director}_test.gd；下一步仅用户验收E02并自行提交。

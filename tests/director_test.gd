@@ -55,7 +55,8 @@ func _run() -> void:
 	_check(director.phase == director.Phase.GUARD, "W/S/A/D/attack and departure finish learning")
 	_check(phases == 2 and objectives > phases, "tutorial updates prompts without extra phase transitions")
 	_check(practice_attacks == 1 and game.enemy.threat_level == 0.0, "practice attack is semantic placeholder only")
-	for i in range(1200):
+	# E02 now walks from the authored E shore through the actual waterway.
+	for i in range(9000):
 		if director.phase == director.Phase.WARNING:
 			break
 		await _step(1)
@@ -134,13 +135,13 @@ func _warning_boundary() -> void:
 	await _key(KEY_ENTER)
 	game.guard_seconds = 1000.0
 	var count := warnings
-	game.enemy.position = game.offspring + Vector3(0, 0, -game.warning_radius - 1.0)
-	game.enemy.start_approach()
+	game.enemy.position = game.offspring + Vector3(0, 0, -game.enemy.nest_danger_radius - 1.0)
+	game.enemy.start_approach(true)
 	await _step(2)
 	_check(game.director.phase == game.director.Phase.GUARD and warnings == count, "outside NestOuterZone has no warning")
-	game.enemy.position = game.offspring + Vector3(0, 0, -game.warning_radius + 0.1)
+	game.enemy.position = game.offspring + Vector3(0, 0, -game.enemy.nest_danger_radius + 0.1)
 	await _step(2)
-	_check(game.director.phase == game.director.Phase.WARNING and warnings == count + 1, "placeholder crossing NestOuterZone raises one warning")
+	_check(game.director.phase == game.director.Phase.WARNING and warnings == count + 1, "tegu crossing NestDangerZone raises one warning")
 	await _step(240)
 	_check(warnings == count + 1, "remaining in NestOuterZone never repeats warning feedback")
 

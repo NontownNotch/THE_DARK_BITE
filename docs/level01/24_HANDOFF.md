@@ -1,15 +1,15 @@
 ﻿# LEVEL01 HANDOFF — 每个任务完成后更新，最多15行
-- 2026-11-04用户已验收F02，S03前置PASS；本轮仅E01，WAITING_TEST，不实施E02/F03。
-- 开始工作区干净；所有既有场景/地形/相机/灯光/材质/Transform与project.godot无diff，无commit/push/依赖改动。
-- PerceptionComponent复用S03 mask=4；12m/110°、中心/头部ray、自身/目标子碰撞排除，至少一个无遮挡才可见。
-- suspicion滞回20/12、50/38、80/60；开阔约0.67s确认，cover非零；声音只调查不单独确认。
-- last_seen/heard/known仅真实证据更新；失视0.4s撤销确认，无证据0.8s后衰减，6s后has_last_known=false。
-- NoiseEmitter以实测速度/归一化攻击发局部Dictionary；慢/正常/快3/8/15m、攻击12m，间隔0.4/0.8s可调。
-- NoiseEvent=world_position/radius/intensity/kind/emitter_id/timestamp；发射器模拟时间reset不倒退，拒绝自身/重复听觉。
-- 独立scenes/tests/perception_test.tscn复用原terrain/GameplayZones/母体/InputGateway，无敌人AI/phase/外设反馈接入。
-- 独立F1面板、F3遮挡与FOV/ray/噪声/记忆；1倒木/2开阔/3背向听觉，Z/X/C速度、N禁声、R重置。
-- 原F5仍main；独立F6，或人工临时设主场景后F5并恢复；6步及准确命令见14_TASK_TRACKER的E01节。
-- import/两场景12帧/perception47项0失败/cover1750项0失败/core_loop PASS最终均退出0且无ERROR；Python未改。
-- 初次类型推断已修复，沙箱权限错误正常环境复核解除；三项人工验收WAITING_FOR_USER_TEST，视觉/手操/硬件UNVERIFIED。
-- 关键文件scripts/level01/{perception_component,noise_emitter,perception_test}.gd、scenes/tests/perception_test.tscn、tests/perception_test.gd。
-- 下一步仅用户人验E01并自行提交后选下一任务；旧敌人未消费感知，新组件不代表完整敌人AI或高级触觉完成。
+- 2026-11-04用户已验收E01/F02，依赖PASS；本轮仅E02，WAITING_TEST，不实施E03/F03。
+- 开始工作区干净；原project/全部场景/地形/相机/灯光/材质/Transform与外设接口无diff，无commit/push/依赖变更。
+- 同一EnemyPlaceholder运行时出生E水边；复用terrain.route_e末端四点及S04路网，不重建灰盒或改保存的场景节点。
+- enemy.gd实现WANDER/APPROACH/SUSPICIOUS/FLEE/EXITED；复用E01感知，声音只检查最后证据，视觉确认或原攻击入口驱离。
+- loop实测母体速度/归一化攻击喂NoiseEmitter，乘S03倍率后局部连接receive_noise；原输入和反馈链保留。
+- 逻辑NestDangerZone=幼体中点XZ半径16m（enemy export）；入圈发enemy_started_threatening_nest及原警报，无幼体扣血。
+- FLEE选择E/F/G有效出口，S04规划+逐步第1层实体扫掠；不可达停止并显示原因，不穿墙/瞬移/伪造解除。
+- 仅圈外连续3s发一次weak_threat_resolved；到出口且已解除才EXITED，节点保留可见但active_in_level=false，不自动重刷。
+- loop.weak_threat_cleared保留结果；原局部返航沿用淡出时机，圈内禁止返航；3s事件不延迟返航或重复结束遭遇。
+- 调试U/右上“弱敌提前撤离”按钮；R恢复INTRO和同一E敌人；F1/F3沿用；后续phase推进仍留F03。
+- import/主场景12帧、tegu28/perception47/input61/director125/core_loop最终均退出0且无ERROR；中间返航6失败已修复复验。
+- 原测试只适配E出生/新危险半径/不自动重刷；默认无攻击驱离由tegu_test实地形检查；Python未改。
+- 三项手测WAITING_FOR_USER_TEST，视觉/路线手操/真实摄像头/手柄/高级触觉UNVERIFIED；命令与5步F5见14_TASK_TRACKER的E02节。
+- 关键enemy.gd/game_loop.gd、tests/{tegu,core_loop,director}_test.gd；下一步仅用户人验E02、自行提交，再指定下一任务。

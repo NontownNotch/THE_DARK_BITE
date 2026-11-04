@@ -16,7 +16,7 @@
 | F02 | 流程 | 巢穴教学/幼体警报/路线目标 | F01,S03 | F01–F03 | PASS |
 | F03 | 流程 | 驱离/绕行都可推进、阶段抗卡死 | F02,E02 | F04–F05 | TODO |
 | E01 | 敌人 | 共用视觉/水声/记忆感知 | S03 | P01–P06 | PASS |
-| E02 | 敌人 | 泰加蜥巡游→接近幼体→逃离 | E01,F02 | E01–E02 | TODO |
+| E02 | 敌人 | 泰加蜥巡游→接近幼体→逃离 | E01,F02 | E01–E02 | PASS |
 | E03 | 敌人 | 短距离攻击/威慑与受击判定 | E02 | E03–E04 | TODO |
 | E04 | 敌人 | 美洲豹调查→搜索→追击→脱离 | E01,S04,F03 | E05–E07 | TODO |
 | G01 | 守护 | 幼体安全与直接威胁/压力 | F03,E04 | G01–G02 | TODO |
@@ -30,7 +30,50 @@
 
 ## 分块里程碑
 
-### E01 视线、水声与证据记忆（2026-11-04；WAITING_TEST）
+### E02 泰加蜥巡游、警报与非攻击驱离（2026-11-04；PASS）
+
+用户已验收E01/F02；起点工作区干净。仅E02，不实施E03/F03。原project、全部场景/手调视觉、母体/输入/反馈/外设源码无diff，无依赖、commit或push。保存的EnemyPlaceholder Transform不改，运行时出生到E水边；没有第二套灰盒或敌人模型。
+
+主要修改文件（列5项）：scripts/behavior/enemy.gd、scripts/core/game_loop.gd、tests/tegu_test.gd、tests/core_loop_test.gd、tests/director_test.gd。另同步docs/AI_HANDOFF.md、24_HANDOFF.md和本看板，新测试附.uid。
+
+实现与边界：
+- E巡游复用terrain.route_e末端四点和S04路网，短暂停顿后接近巢穴。使用E水边，避开不可达的高处泥岸标记。规划复用母体水平包络；实际弱敌以mesh尺寸圆柱逐步扫第1层实体，失败停止并显示path_unreachable，不穿墙或瞬移。
+- 共用E01感知与S03倍率：WANDER/APPROACH/SUSPICIOUS/FLEE/EXITED。声音只检查最后证据，1.2s后恢复；视觉累积确认可无攻击逃离。原receive_attack(Vector3)命中入口保留，不提前做E03判定。loop按实际速度/归一化攻击喂NoiseEmitter并局部连接receive_noise，无设备API。
+- 逻辑NestDangerZone以幼体中点/XZ半径判断，唯一参数enemy.nest_danger_radius=16m，替代旧loop.warning_radius。外圈先于12m视觉触发警报，确保母体静守时仍可先收到警报。入圈发enemy_started_threatening_nest，原Director在GUARD只接一次，不扣幼体血。
+- FLEE选E/F/G有效出口；圈外连续3s才发weak_threat_resolved一次，回圈清计时。到出口且已解除才enemy_fled/EXITED，保留可见节点、active_in_level=false，不自动重刷。loop.weak_threat_cleared保存结果，存在退出节点不阻断。
+- 局部RETURN保留原淡出时机，并检查真实危险占用；3s语义事件不延迟返航或重复结束同一遭遇。U/右上按钮提前逃离；R重置，F1/F3仍由原模块控制。后续FIRST_RESOLVED/强敌/阶段推进留F03，解除后目标可能仍在WARNING/APPROACH。
+
+准确命令（工程根目录PowerShell；下列最终退出码均 **0**，最终日志无ERROR）：
+
+```powershell
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --editor --import --log-file C:/KAIXIN/the-dark-bite/.godot/e02/import_final.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --quit-after 12 --log-file C:/KAIXIN/the-dark-bite/.godot/e02/main_final.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/tegu_test.gd --log-file C:/KAIXIN/the-dark-bite/.godot/e02/tegu_final.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/core_loop_test.gd --log-file C:/KAIXIN/the-dark-bite/.godot/e02/core_final.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/director_test.gd --log-file C:/KAIXIN/the-dark-bite/.godot/e02/director_final.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/perception_test.gd --log-file C:/KAIXIN/the-dark-bite/.godot/e02/perception.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --script tests/input_gateway_test.gd --log-file C:/KAIXIN/the-dark-bite/.godot/e02/input.log
+git -c safe.directory=C:/KAIXIN/the-dark-bite diff --check
+git -c safe.directory=C:/KAIXIN/the-dark-bite diff --exit-code -- project.godot scenes scripts/behavior/mother.gd scripts/core/input_gateway.gd scripts/input scripts/feedback
+```
+
+TEGU **28**、PERCEPTION **47**、INPUT **61**、DIRECTOR **125**，合计 **261项/零失败**；另CORE_LOOP **PASS/0 failures**。适用13_REGRESSION的R0、R3和已有R2前半段；尚未实现的强敌搜索、后续阶段/结算不标PASS。tegu检查默认四点巡游→真实水路→警报→视觉驱离→有效出口、逐步无重叠/位移上限、3s单次解除/不重复计数、声音快照/有限检查、U/按钮、攻击冷却、圈内不解除/不返航、动态障碍停止、R/F1及原返航边界。
+
+测试维护：core近场命中用例仅关闭视觉增益来隔离原键盘攻击沿，R重置后重复两次；默认无攻击驱离由tegu_test覆盖。director延长真实E走路预算、改用新半径，断言不放宽。中间核心回归6失败定位为本轮误把3s事件耦合到返航，母体停在C口(15.82756,0.35,-4.329068)；恢复原淡出时机后core/tegu/director均通过，未修改母体导航，也不承诺任意点全图返航。
+
+初次沙箱import退出0但证书/编辑器设置权限报错，正常用户环境复核解除；首次tegu听觉超时用例因母体留在转头后的视野内而正确确认，隔离视觉后通过。Python未改，无语法检查项。缓存/虚拟环境未加入版本控制。
+
+F5人工验收（5步；三项均 **PASS**，未亲自操作用户硬件）：
+
+1. 停旧实例释放5055，原工程F5→Enter两次进GUARD；试W/S/A/D移动/停止/转向、F1显隐和R，再Enter两次。确认原构图/材质/灯光和错误面板；不要用L模拟警报替代自然验收。
+2. 若原镜头看不清E，仅在Remote/MainCamera临时设Position=(-10,20,-44)、Rotation Degrees=(-90,0,0)、Projection=Orthogonal、Size=18，观察橙红弱敌四点巡游与停顿，不保存镜头。验收①巡游接近、幼体警报：**PASS**。
+3. Remote镜头改Position=(-0.5,100,-22.5)、Orthogonal Size=105看全图。母体留A、不按Space，等待弱敌沿既有水路接近外圈并报警；它看见母体后应SUSPICIOUS→FLEE。也可适度靠近帮助露面。验收②只靠近/被看见即可驱离：**PASS**。
+4. F1看danger/圈外计时/resolved：须连续离圈3s后resolved=true，到出口后EXITED、threat=0，节点仍在且不重刷；F3辅助观察岸木处无穿越/瞬移。验收③合理逃离且不再威胁：**PASS**。
+5. R→Enter两次，立即U或点右上按钮；约3s后应EXITED/resolved=true，Remote/Main.weak_threat_cleared=true，无击杀也留下结果。后续phase推进留F03，本轮不实现结算。停止重开F5恢复镜头；视觉/手操/摄像头/手柄/高级触觉均 **UNVERIFIED**。动态封路只安全停止；若卡住记录位置和route_reason。
+
+人工通过后由用户自行提交Git并指定下一满足依赖任务，本轮不提前实施E03/F03。
+
+### E01 视线、水声与证据记忆（2026-11-04；PASS）
 
 用户已验收F02，S03前置PASS；起点工作区干净。本轮仅共用组件与独立测试，不接敌人AI，不实施E02/F03。所有既有场景、地形/相机/灯光/材质/Transform、project.godot、母体/敌人、输入/反馈/外设源码无diff；无commit/push/依赖改动。
 
