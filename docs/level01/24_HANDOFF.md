@@ -1,15 +1,15 @@
 # LEVEL01 HANDOFF — 每个任务完成后更新，最多15行
-- 2026-11-04用户已验收S04；仅执行F01，WAITING_TEST，不实施F02或后续编号。
-- 起点工作区干净；主场景及全部地形/相机/灯光/材质/Transform无diff，无commit/push/依赖变更。
-- Main运行时新增LevelDirector/ObjectiveUI；唯一phase enum在level_director.gd，旧game_loop.State仅管理原演示循环。
-- INTRO→LEARN→GUARD→WARNING；Enter开始/跳过，实际移动累计1.5且离幼体≥3.2完成最小学习，参数可调。
-- INTRO/LEARN暂停敌人；GUARD后复用原警报；WARNING停留至重置，不提前做后续阶段/非攻击解决/结算。
-- ObjectiveUI只订阅objective_changed，首次读当前目标；面板避让原底部区域诊断，F1隐藏不影响目标。
-- phase_changed(old,new,reason)/objective_changed(id,text)真实变化仅发一次；R及F5重开回INTRO且不重复连接。
-- snapshot/restore_snapshot为JSON兼容{phase,objective_id,learn_travel}；拒绝未实施阶段/不一致数据，非I01世界检查点。
-- debug专用J重置并进入LEARN、K跳过、L仅GUARD初始化警报；代码和提示均检查OS.is_debug_build。
-- S04 waypoint_debug原4–7起点仅补开始/跳过，保留真实返航；母体/敌人/InputGateway/FeedbackManager/外设未改。
-- import/12帧/director55项零失败/core_loop PASS/waypoints52项零失败，最终退出均0、日志无ERROR。
-- 初次沙箱权限错误正常环境复核解除；模拟输入等待、headless视口诊断已修正；Python未改，原斜墙2失败DEFERRED未动。
-- 关键文件level_director.gd/objective_ui.gd/game_loop.gd/director_test.gd；映射/决策/看板已同步，3份配套.uid新增。
-- F01修正：旧F6/F7/F8冲突编辑器运行/暂停/停止，改J/K/L；新import/12帧/director55项均退出0；编辑器实按仍WAITING_FOR_USER_TEST，无需Git回退；命令/两步回归见看板。
+- 2026-11-04用户已验收F01；前置F01/S03为PASS；本轮仅F02，WAITING_TEST，不实现E01/E02/F03。
+- 起点工作区干净；所有.tscn/地形/相机/灯光/材质/Transform无diff，无commit/push/依赖变更。
+- 复用Main/LevelDirector唯一phase与ObjectiveUI订阅；开放INTRO→LEARN→GUARD→WARNING→APPROACH。
+- LEARN显示W/S/A/D/Space或L2+R2逐项进度；全部意向+实移1.5且离幼体≥3.2完成，也可Enter跳过。
+- INTRO/LEARN仍暂停弱敌；教学攻击只发原attack_weak/strong占位，不打敌人，不新增攻击机制。
+- 逻辑NestOuterZone沿用旧warning_radius=7距幼体检测；旧占位弱敌越界或debug L模拟进入，GUARD仅报一次。
+- Director.semantic_event接现有FeedbackManager.emit_event；offspring_warning每轮一次，原间隔重复发送已移除。
+- WARNING目标提示向北B/C→D/E；任一B/C进入APPROACH，D/E变observe_threat；直接D/E亦可，不锁单路/攻击。
+- 目标只随实际进度变化，换路不倒退；橙红威胁文字/青蓝教学守护；F1仅隐藏旧debug，R清空全部新进度。
+- JSON快照新增learn_actions/near_threat，兼容旧字段，拒绝后续phase；恢复不重播语义警报，非I01检查点。
+- J/K/L及S04调试入口保留；母体/敌人/InputGateway/FeedbackManager/MediaPipe/DualSense源文件未改。
+- import/主场景12帧/director125项0失败/core_loop PASS最终退出0、无ERROR；初次沙箱环境错误复核解除，Python未改。
+- 关键文件level_director.gd/game_loop.gd/objective_ui.gd/director_test.gd；准确命令/5步F5及限制见14_TASK_TRACKER的F02节。
+- 三项人工验收WAITING_FOR_USER_TEST；硬件/声音UNVERIFIED；旧占位敌人仍近巢，E02再接真实路线/信号；验收后用户提交并选下一任务。

@@ -27,5 +27,7 @@ func _ready() -> void:
 	_on_objective_changed(director.objective_id, director.objective_text)
 
 
-func _on_objective_changed(_id: String, text: String) -> void:
+func _on_objective_changed(id: String, text: String) -> void:
 	_label.text = text
+	_label.add_theme_color_override("font_color", Color(1.0, 0.4, 0.2)
+		if id in ["warning", "approach", "observe_threat"] else Color(0.45, 0.9, 0.95))

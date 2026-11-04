@@ -3,16 +3,21 @@ extends Node
 
 signal phase_changed(old_phase: int, new_phase: int, reason: String)
 signal objective_changed(objective_id: String, text: String)
+signal semantic_event(event: String)
 
 enum Phase { INTRO, LEARN, GUARD, WARNING, APPROACH, FIRST_RESOLVED,
 	SEARCH_ENCOUNTER, THREAT_FADING, RETURN, COMPLETE, FAILED }
 
 const OBJECTIVES := {
 	Phase.INTRO: ["intro", "THE DARK BITE — 传递意向，守护幼体。\nEnter：开始"],
-	Phase.LEARN: ["learn", "W/S 前后，A/D 转向；母体会拒绝不安全的方向。\n离开出生点试游，或按 Enter 跳过学习。"],
+	Phase.LEARN: ["learn", "母体会拒绝不安全的方向；离巢试游。Enter：跳过教学"],
 	Phase.GUARD: ["guard", "保护幼体。留意水面的异常。"],
-	Phase.WARNING: ["warning", "幼体发出警报。接近威胁，近距离 Space / L2+R2 威慑。"],
+	Phase.WARNING: ["warning", "幼体警报：巢穴外圈有威胁！向北从 B 暗渠或 C 开阔水道接近 D/E。"],
+	Phase.APPROACH: ["approach", "接近 D 沉木交汇 / E 泥岸，观察威胁。可随时改走 B 暗渠或 C 开阔水道。"],
 }
+const LEARN_ACTIONS := ["W 前进", "S 后退", "A 左转", "D 右转", "Space / L2+R2 威慑"]
+const ALL_ACTIONS := (1 << 5) - 1
+const NEAR_OBJECTIVE := ["observe_threat", "已接近 D/E 危险水域。观察弱敌；近距离 Space / L2+R2 威慑。"]
 
 @export var learn_distance: float = 1.5
 @export var learn_nest_radius: float = 3.2
@@ -21,10 +26,14 @@ var phase: Phase = Phase.INTRO
 var objective_id: String = "intro"
 var objective_text: String = OBJECTIVES[Phase.INTRO][1]
 var _learn_travel: float = 0.0
+var _learn_actions: int = 0
+var _near_threat: bool = false
 
 
 func reset_level() -> void:
 	_learn_travel = 0.0
+	_learn_actions = 0
+	_near_threat = false
 	_set_phase(Phase.INTRO, "reset")
 
 
@@ -32,6 +41,8 @@ func start_level() -> bool:
 	if phase != Phase.INTRO:
 		return false
 	_learn_travel = 0.0
+	_learn_actions = 0
+	_near_threat = false
 	_set_phase(Phase.LEARN, "start")
 	return true
 
@@ -43,11 +54,20 @@ func finish_learning(skipped: bool = false) -> bool:
 	return true
 
 
-func observe_motion(distance: float, nest_distance: float) -> void:
+func observe_motion(distance: float, nest_distance: float, intent: Dictionary = {}) -> void:
 	if phase != Phase.LEARN:
 		return
 	_learn_travel += maxf(distance, 0.0)
-	if _learn_travel >= learn_distance and nest_distance >= learn_nest_radius:
+	var forward: float = intent.get("forward", 0.0)
+	var turn: float = intent.get("turn", intent.get("side", 0.0))
+	var observed := [forward > 0.0, forward < 0.0, turn < 0.0, turn > 0.0, intent.get("attack_pressed", false)]
+	for i in range(observed.size()):
+		if observed[i]:
+			_learn_actions |= 1 << i
+	if intent.get("attack_pressed", false):
+		semantic_event.emit("attack_strong" if intent.get("attack_strength") == "strong" else "attack_weak")
+	_refresh_objective()
+	if _learn_actions == ALL_ACTIONS and _learn_travel >= learn_distance and nest_distance >= learn_nest_radius:
 		finish_learning()
 
 
@@ -55,12 +75,24 @@ func report_offspring_danger() -> bool:
 	if phase != Phase.GUARD:
 		return false
 	_set_phase(Phase.WARNING, "offspring_danger")
+	semantic_event.emit("offspring_warning")
 	return true
+
+
+func observe_zone(zone_id: String) -> void:
+	if phase not in [Phase.WARNING, Phase.APPROACH] or zone_id not in ["B", "C", "D", "E"]:
+		return
+	_near_threat = _near_threat or zone_id in ["D", "E"]
+	if phase == Phase.WARNING:
+		_set_phase(Phase.APPROACH, "approach_waterway")
+	else:
+		_refresh_objective()
 
 
 func snapshot() -> Dictionary:
 	# JSON-compatible level state, not an actor/world checkpoint (I01).
-	return {"phase": int(phase), "objective_id": objective_id, "learn_travel": _learn_travel}
+	return {"phase": int(phase), "objective_id": objective_id, "learn_travel": _learn_travel,
+		"learn_actions": _learn_actions, "near_threat": _near_threat}
 
 
 func restore_snapshot(data: Dictionary) -> bool:
@@ -72,12 +104,24 @@ func restore_snapshot(data: Dictionary) -> bool:
 		return false
 	if not OBJECTIVES.has(int(saved)):
 		return false
-	if data.get("objective_id") != OBJECTIVES[int(saved)][0]:
+	var near = data.get("near_threat", false)
+	if not near is bool or (near and int(saved) != Phase.APPROACH):
+		return false
+	if data.get("objective_id") != (NEAR_OBJECTIVE[0] if near else OBJECTIVES[int(saved)][0]):
 		return false
 	var travel = data.get("learn_travel", 0.0)
 	if not (travel is int or travel is float) or not is_finite(float(travel)) or travel < 0.0:
 		return false
+	var actions = data.get("learn_actions", 0)
+	if not (actions is int or actions is float) or not is_finite(float(actions)):
+		return false
+	if float(actions) != floorf(float(actions)) or actions < 0 or actions > ALL_ACTIONS:
+		return false
 	_learn_travel = float(travel)
+	_learn_actions = int(actions)
+	_near_threat = near
+	if phase == int(saved):
+		_refresh_objective()
 	_set_phase(int(saved), "restore")
 	return true
 
@@ -87,11 +131,26 @@ func _set_phase(next: Phase, reason: String) -> void:
 		return
 	var previous := phase
 	phase = next
-	objective_id = OBJECTIVES[phase][0]
-	objective_text = OBJECTIVES[phase][1]
+	_refresh_objective(false)
 	# Commit phase and objective together before notifying observers.
 	phase_changed.emit(previous, phase, reason)
 	objective_changed.emit(objective_id, objective_text)
+
+
+func _refresh_objective(notify: bool = true) -> void:
+	var entry: Array = NEAR_OBJECTIVE if phase == Phase.APPROACH and _near_threat else OBJECTIVES[phase]
+	var text: String = entry[1]
+	if phase == Phase.LEARN:
+		var prompts: PackedStringArray = []
+		for i in range(LEARN_ACTIONS.size()):
+			prompts.append(("✓ " if _learn_actions & (1 << i) else "○ ") + LEARN_ACTIONS[i])
+		text = "  ".join(prompts) + "\n" + text
+	if objective_id == entry[0] and objective_text == text:
+		return
+	objective_id = entry[0]
+	objective_text = text
+	if notify:
+		objective_changed.emit(objective_id, objective_text)
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -104,5 +163,5 @@ func _unhandled_key_input(event: InputEvent) -> void:
 func debug_text() -> String:
 	var text := "phase: %s | objective: %s" % [Phase.keys()[phase], objective_id]
 	if OS.is_debug_build():
-		text += "\nJ: restart learning | K: skip learning | L: warning (from GUARD)"
+		text += "\nJ: restart learning | K: skip learning | L: simulate outer-zone threat (GUARD)"
 	return text

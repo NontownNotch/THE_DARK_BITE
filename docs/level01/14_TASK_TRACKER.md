@@ -13,7 +13,7 @@
 | S03 | 空间 | 藏身、遮挡、暴露区差异 | S02 | S04–S05、P01 | PASS |
 | S04 | 空间 | 返航/敌人可达航点、导航 debug | S02 | S07、X03 | PASS |
 | F01 | 流程 | LevelDirector 基础状态、目标 UI 与事件 | S01 | F01、F02 | PASS |
-| F02 | 流程 | 巢穴教学/幼体警报/路线目标 | F01,S03 | F01–F03 | TODO |
+| F02 | 流程 | 巢穴教学/幼体警报/路线目标 | F01,S03 | F01–F03 | PASS |
 | F03 | 流程 | 驱离/绕行都可推进、阶段抗卡死 | F02,E02 | F04–F05 | TODO |
 | E01 | 敌人 | 共用视觉/水声/记忆感知 | S03 | P01–P06 | TODO |
 | E02 | 敌人 | 泰加蜥巡游→接近幼体→逃离 | E01,F02 | E01–E02 | TODO |
@@ -30,7 +30,51 @@
 
 ## 分块里程碑
 
-### F01 阶段与目标骨架（2026-11-04；WAITING_TEST）
+### F02 教学、单次幼体警报与双路线目标（2026-11-04；PASS）
+
+用户已验收F01；F01/S03前置均PASS，开始工作区干净。本轮只实施F02，不实现E01/E02弱敌AI、F03解决条件或后续阶段。全部场景及手调视觉、母体/敌人、输入/反馈/外设源文件无diff；未提交、推送、添加依赖。
+
+主要修改文件（列5项）：
+
+1. `scripts/level01/level_director.gd`：教学意向进度、单次语义警报、B/C与D/E目标、快照增量。
+2. `scripts/core/game_loop.gd`：把规范化意向交给教学；消费区域上下文；语义信号接原FeedbackManager，移除间隔重复警报。
+3. `scripts/ui/objective_ui.gd`：教学/守护青蓝、威胁目标橙红；继续只读订阅。
+4. `tests/director_test.gd`：扩展真实主场景定向检查，最终125项零失败。
+5. `docs/level01/14_TASK_TRACKER.md`：本节命令及人工步骤；另按规则更新两份handoff。
+
+实现与边界：
+
+- 教学逐项观察规范化W/S/A/D/攻击意向（可来自原硬件或键盘），加原实际移动/离巢阈值；Enter随时跳过。教学攻击只通过现有FeedbackManager播放attack_weak/strong占位，不调用敌人受击，不提前实现E03。
+- **逻辑NestOuterZone**复用`game_loop.warning_radius=7`的幼体距离检测，不新建/覆盖人类场景。旧占位弱敌进入外圈触发GUARD→WARNING；debug L模拟同一语义入口，J/K/L继续有debug构建保护。E02后可由真实弱敌信号调用`report_offspring_danger()`，本轮不实现新弱敌路线/搜索。
+- `LevelDirector.semantic_event`连接`FeedbackManager.emit_event`，警报只在GUARD→WARNING真实变化后发一次`offspring_warning`；长时间停留、L重复、换路及恢复快照均不重播。保留原程序音/Label3D占位和适配器接口。
+- 点查询复用`GameplayZones.get_exposure_at()`，不依赖探针延迟。B/C任一进入APPROACH，到D/E变`observe_threat`；直接到D/E同样有效，回头/换路不倒退。进路不用攻击，没有特定路线硬门槛。APPROACH保持至重置，不做F03驱离结算。
+- JSON快照保留旧phase/objective_id/learn_travel，新增learn_actions/near_threat；缺新增字段按旧值兼容，同phase教学恢复也刷新目标。不是世界检查点或存档；旧game_loop.State仍管理原演示驱离/追逐/返航。
+
+准确自动命令（工程根目录PowerShell；定向检查在5分钟预算内，以下最终退出码均 **0**）：
+
+```powershell
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --editor --import --log-file C:/KAIXIN/the-dark-bite/.godot/f02/import_verified.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --quit-after 12 --log-file C:/KAIXIN/the-dark-bite/.godot/f02/main.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/director_test.gd --log-file C:/KAIXIN/the-dark-bite/.godot/f02/director_final.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/core_loop_test.gd --log-file C:/KAIXIN/the-dark-bite/.godot/f02/core.log
+git -c safe.directory=C:/KAIXIN/the-dark-bite diff --check
+```
+
+流程检查 **125 checks / 0 failures**，核心循环 **PASS / 0 failures**，最终日志无ERROR。首次沙箱import退出0但有证书/编辑器设置权限错误，正常用户环境复核后消失，未改代码规避环境错误。Python未改，无语法检查项。Git使用单次`-c safe.directory`读取状态/差异，未改全局设置。
+
+适用回归：R0解析/主场景启动、原键盘移动/停止/转向、F1及场景保护已自动检查；R2开场→教学完成/跳过→外圈警报、原驱离/自主返航、R/场景重开已检查。区域用例仅各独立起点定位核查目标语义，**不证明人工全程通行**。非攻击解决与结算重启仍留F03/I01；未运行全地形/敌人/硬件回归。
+
+F5人工验收（5步；验收1教学、验收2单次警报、验收3双路推进均 **PASS**）：
+
+1. 停旧游戏释放5055，F5并聚焦游戏；Enter开始。在A巢穴用W向北试游、S后退、A/D各转向、Space试威慑，查看五项逐个打勾，达到离巢阈值后到GUARD。若已勾全但还在LEARN，再向北安全试游。R→Enter→Enter应直接跳过到GUARD，不被教学锁住。
+2. 在GUARD等待旧占位敌人进入外圈，或按一次L模拟；F1应显示WARNING，橙红目标指出B/C向北接近D/E，原幼体警报图示可见。保持10秒并重复L，确认没有重复警报音/目标刷屏；F1隐藏后正常目标仍在。自动测试已计数语义事件，真实声音仍需人验。
+3. 从A走西侧B暗渠到D沉木交汇（可继续E水边）：F1应从WARNING变APPROACH，目标先提示接近D/E，进入D/E改为观察弱敌。无需攻击；沿途可倒退/改路，目标不回退。沿用现有镜头；需要俯视时只在Remote临时设置MainCamera=(-0.5,100,-22.5)、Rotation=(-90,0,0)、Orthogonal Size=105，不保存场景。
+4. R重来，Enter两次跳过教学，等待警报或L；改从东侧C开阔水道到D/E，应得到相同APPROACH/观察目标。允许B↔C中途切换，不要求补走某一条路或登上E/F高岸。F02在APPROACH停留是预期，驱离结算未实施。
+5. R确认回INTRO、进度清零；J→K→L再重复一轮；停运行并重新F5确认无重复订阅/新增错误。另在原巢穴演示区域接近旧敌人Space驱离、持续过度追逐检查原自主返回；W/S/A/D、F1与原S04的F3+4–7入口保留。不要用开发传送替代步骤3/4真实路线验收。
+
+风险/UNVERIFIED：旧占位敌人仍在原巢穴演示位置，D/E目标仅核查关卡路线语义，真实北岸弱敌接入留E02；实体敌人穿岸的旧限制未改。原镜头下全程路读、窗口/字体排版、真实声音/摄像头/手柄及高级触觉未亲测；不声称自适应扳机/HD Haptics完成。人工验收后由用户自行提交，再选看板下一满足依赖任务。
+
+### F01 阶段与目标骨架（2026-11-04；PASS）
 
 用户已验收上一任务S04；S01前置为PASS。本轮开始工作区干净，仅实施F01。所有`.tscn`、手调Transform/材质/相机/灯光及外设接口文件均无diff；没有commit/push、依赖变更或下一阶段实现。
 
@@ -79,7 +123,7 @@ F5人工验收（五步，全部 **WAITING_FOR_USER_TEST**）：
 
 F01验收1（F5开场/任务/LEARN/GUARD）、验收2（F1阶段/目标不刷屏）、验收3（恢复/重开phase清零且无重复信号）均 **PASS**。风险：窄窗口/字体排版、手操体验和正式导出debug屏蔽需人工验证；自适应扳机/HD Haptics仍未完成。下一步等用户验收并自行提交，不执行F02。
 
-#### F01 快捷键冲突修正（2026-11-04；WAITING_TEST）
+#### F01 快捷键冲突修正（2026-11-04；PASS）
 
 - 用户报告F8退出游戏。输入层根因最可能是本轮开发快捷键与Godot编辑器冲突：F6运行当前场景、F7暂停、F8停止。[Godot官方快捷键表](https://docs.godotengine.org/en/4.6/tutorials/editor/default_key_mapping.html)确认绑定；本机最新godot.log仅有引擎/渲染器信息，无脚本崩溃记录。WARNING已实现，本现象不能作为未实现阶段的正常行为。
 - 最小修正：`game_loop.gd`只将三个调试键改J/K/L；`level_director.gd`改显示提示；`director_test.gd`改相同测试输入；两份handoff、本看板和路径映射同步。阶段/警报/场景/外设接口均未改，不需要通过GitHub Desktop回退上一提交。
@@ -99,7 +143,7 @@ git -c safe.directory=C:/KAIXIN/the-dark-bite diff --check
 # exit 0
 ```
 
-### S04 返航与敌人可达路径（2026-11-04；WAITING_TEST）
+### S04 返航与敌人可达路径（2026-11-04；PASS）
 
 用户已验收S03，S02在看板为PASS。本轮起点工作区干净，只执行S04；沿用DECISIONS已有固定航点决定。全部场景、手调Transform/材质/灯光、原输入/反馈/外设文件无diff，无commit/push/依赖变更。
 

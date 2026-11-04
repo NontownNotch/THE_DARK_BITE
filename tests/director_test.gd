@@ -1,11 +1,13 @@
 extends SceneTree
-## F01 integration against the real F5 scene; no physical hardware claims.
+## F01/F02 integration against the real F5 scene; no physical hardware claims.
 
 var game
 var failures := 0
 var checks := 0
 var phases := 0
 var objectives := 0
+var warnings := 0
+var practice_attacks := 0
 
 
 func _initialize() -> void:
@@ -21,6 +23,7 @@ func _run() -> void:
 	var director = game.director
 	director.phase_changed.connect(_phase_changed)
 	director.objective_changed.connect(_objective_changed)
+	game.feedback.event_reported.connect(_feedback_event)
 	var ui = game.get_node("ObjectiveUI")
 	_check(ui._label.text == director.objective_text, "initial objective seeded without emission")
 	_check(director.phase == director.Phase.INTRO, "F5 starts at INTRO")
@@ -36,21 +39,31 @@ func _run() -> void:
 	await _key(KEY_ENTER)
 	await _step(1)
 	_check(director.phase == director.Phase.LEARN, "Enter starts LEARN")
+	_check(ui._label.get_global_rect().end.y <= zone_label.get_global_rect().position.y,
+		"full tutorial prompts fit above existing zone strip")
 	await _key(KEY_ENTER, true)
 	_check(director.phase == director.Phase.LEARN, "key repeat cannot skip learning")
 	Input.action_press("intent_forward")
 	await _step(40)
 	Input.action_release("intent_forward")
-	_check(director.phase == director.Phase.GUARD, "actual safe movement finishes minimal learning")
-	_check(phases == 2 and objectives == 2, "one phase/objective event per transition")
+	_check(director.phase == director.Phase.LEARN, "W alone leaves remaining tutorial prompts")
+	for action in ["intent_back", "intent_left", "intent_right", "intent_attack"]:
+		Input.action_press(action)
+		await _step(8)
+		Input.action_release(action)
+		await _step(1)
+	_check(director.phase == director.Phase.GUARD, "W/S/A/D/attack and departure finish learning")
+	_check(phases == 2 and objectives > phases, "tutorial updates prompts without extra phase transitions")
+	_check(practice_attacks == 1 and game.enemy.threat_level == 0.0, "practice attack is semantic placeholder only")
 	for i in range(1200):
 		if director.phase == director.Phase.WARNING:
 			break
 		await _step(1)
 	_check(director.phase == director.Phase.WARNING and game.warning.visible, "existing threat raises WARNING")
 	_check(ui._label.text == director.objective_text, "subscriber tracks warning objective")
-	await _step(120)
-	_check(phases == 3 and objectives == 3, "sustained warning does not spam events")
+	var warning_objectives := objectives
+	await _step(240)
+	_check(phases == 3 and objectives == warning_objectives and warnings == 1, "sustained warning emits one semantic event and objective")
 	_check(game.debug_text().contains("phase: WARNING"), "F1 data contains phase")
 	var overlay = game.get_node("DebugOverlay")
 	await _key(KEY_F1)
@@ -65,19 +78,22 @@ func _run() -> void:
 	_check(director.phase == director.Phase.WARNING and ui._label.text == director.objective_text, "restore publishes coherent objective")
 	var count := phases
 	_check(director.restore_snapshot(saved) and phases == count, "same snapshot emits no duplicate phase")
-	_check(objectives == phases, "one objective signal per changed phase")
+	_check(objectives > phases, "tutorial objective updates remain independent of phase")
 	for invalid in [
-		{"phase": 4, "objective_id": "approach"},
+		{"phase": 5, "objective_id": "first_resolved"},
 		{"phase": 1.5, "objective_id": "learn"},
 		{"phase": 1, "objective_id": "warning"},
 		{"phase": 1, "objective_id": "learn", "learn_travel": -1},
+		{"phase": 1, "objective_id": "learn", "learn_actions": 32},
+		{"phase": 3, "objective_id": "warning", "near_threat": true},
 	]:
 		_check(not director.restore_snapshot(invalid) and director.phase == director.Phase.WARNING, "invalid snapshot rejected atomically")
 	for retry in range(3):
 		await _key(KEY_R)
 		count = phases
+		var objective_count := objectives
 		await _key(KEY_R)
-		_check(phases == count and objectives == count, "repeated R does not duplicate signals")
+		_check(phases == count and objectives == objective_count, "repeated R does not duplicate signals")
 		await _key(KEY_ENTER)
 		await _key(KEY_ENTER)
 		_check(director.phase == director.Phase.GUARD, "learning skip remains repeatable")
@@ -90,6 +106,16 @@ func _run() -> void:
 	count = phases
 	await _key(KEY_L)
 	_check(phases == count, "debug warning is idempotent")
+	await _warning_boundary()
+	await _routes()
+	await _key(KEY_J)
+	Input.action_press("intent_left")
+	await _step(2)
+	Input.action_release("intent_left")
+	saved = JSON.parse_string(JSON.stringify(director.snapshot()))
+	await _key(KEY_R)
+	_check(director.restore_snapshot(saved) and director._learn_actions == 4, "JSON restores tutorial progress")
+	_check(ui._label.text.contains("✓ A"), "restored tutorial publishes prompt progress")
 	game.free()
 	game = load("res://scenes/main.tscn").instantiate()
 	game.get_node("InputGateway").pose.port = 0
@@ -100,6 +126,56 @@ func _run() -> void:
 	OS.delay_msec(150)
 	print("DIRECTOR_TEST: %d checks / %d failures" % [checks, failures])
 	quit(0 if failures == 0 else 1)
+
+
+func _warning_boundary() -> void:
+	await _key(KEY_R)
+	await _key(KEY_ENTER)
+	await _key(KEY_ENTER)
+	game.guard_seconds = 1000.0
+	var count := warnings
+	game.enemy.position = game.offspring + Vector3(0, 0, -game.warning_radius - 1.0)
+	game.enemy.start_approach()
+	await _step(2)
+	_check(game.director.phase == game.director.Phase.GUARD and warnings == count, "outside NestOuterZone has no warning")
+	game.enemy.position = game.offspring + Vector3(0, 0, -game.warning_radius + 0.1)
+	await _step(2)
+	_check(game.director.phase == game.director.Phase.WARNING and warnings == count + 1, "placeholder crossing NestOuterZone raises one warning")
+	await _step(240)
+	_check(warnings == count + 1, "remaining in NestOuterZone never repeats warning feedback")
+
+
+func _routes() -> void:
+	var director = game.director
+	var zones = game.get_node("GameplayZones")
+	for route in ["RootChannelZone", "OpenWaterZone", "AmbushZone", "ThreatBankZone"]:
+		await _key(KEY_J)
+		await _key(KEY_K)
+		await _key(KEY_L)
+		var count := warnings
+		game.mother.global_position = zones.get_node(route).global_position
+		await _step(3)
+		_check(director.phase == director.Phase.APPROACH, route + " equally advances WARNING without attack")
+		game.mother.global_position = zones.get_node("AmbushZone").global_position
+		await _step(3)
+		_check(director.objective_id == "observe_threat", route + " reaches same D/E objective")
+		var saved: Dictionary = JSON.parse_string(JSON.stringify(director.snapshot()))
+		_check(director.restore_snapshot(saved), "APPROACH snapshot restores")
+		var count_objectives := objectives
+		game.mother.global_position = zones.get_node("OpenWaterZone").global_position
+		await _step(3)
+		_check(director.objective_id == "observe_threat" and objectives == count_objectives, "route switch does not regress target")
+		_check(warnings == count, "route updates and snapshot do not replay warning")
+		game.enemy.receive_attack(game.mother.position)
+		await _step(240)
+		_check(director.phase == director.Phase.APPROACH, "F02 stops before F03 resolution")
+
+
+func _feedback_event(event: String, _strength: float, _played: bool) -> void:
+	if event == "offspring_warning":
+		warnings += 1
+	elif event in ["attack_weak", "attack_strong"]:
+		practice_attacks += 1
 
 
 func _phase_changed(_old: int, _next: int, _reason: String) -> void:

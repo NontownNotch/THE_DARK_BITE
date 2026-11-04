@@ -27,7 +27,6 @@ var _cooldown: float = 0.0
 var _pulse_time: float = 0.0
 var _pursuit_elapsed: float = 0.0
 var feedback = preload("res://scripts/feedback/feedback_manager.gd").new()
-var _warning_elapsed := 0.0
 var _ripple_elapsed := 0.0
 var _fade_elapsed := 0.0
 var _feedback_state: State = State.GUARD
@@ -45,6 +44,7 @@ func _ready() -> void:
 	feedback.name = "FeedbackManager"
 	feedback.adapter = gateway.controller
 	add_child(feedback)
+	director.semantic_event.connect(feedback.emit_event)
 	gateway.reset_requested.connect(reset_loop)
 	reset_loop()
 
@@ -52,7 +52,6 @@ func _ready() -> void:
 func reset_loop() -> void:
 	director.reset_level()
 	feedback.reset()
-	_warning_elapsed = 0.0
 	_ripple_elapsed = 0.0
 	_fade_elapsed = 0.0
 	_feedback_state = State.GUARD
@@ -76,7 +75,7 @@ func _physics_process(delta: float) -> void:
 	if director.phase == director.Phase.LEARN:
 		var before: Vector3 = mother.position
 		mother.advance(intent, delta)
-		director.observe_motion(mother.position.distance_to(before), mother.distance_to_offspring(offspring))
+		director.observe_motion(mother.position.distance_to(before), mother.distance_to_offspring(offspring), intent)
 		return
 	_cooldown = maxf(0.0, _cooldown - delta)
 	_pulse_time += delta
@@ -86,6 +85,7 @@ func _physics_process(delta: float) -> void:
 			enemy.start_approach()
 	enemy.advance(offspring, delta)
 	if state == State.GUARD and enemy.threat_level > safe_threat:
+		# Logical NestOuterZone: legacy placeholder distance check until E02 supplies its event.
 		if enemy.position.distance_to(offspring) <= warning_radius:
 			state = State.ALERT
 	if state == State.ALERT and not is_zero_approx(float(intent.forward)):
@@ -102,17 +102,14 @@ func _physics_process(delta: float) -> void:
 	warning.visible = state == State.ALERT or state == State.APPROACH
 	if warning.visible:
 		director.report_offspring_danger()
+	director.observe_zone($GameplayZones.get_exposure_at(mother.global_position).zone_id)
 	warning.modulate.a = 0.7 + 0.3 * sin(_pulse_time * 8.0)
 	_update_feedback(delta, previous_position)
 
 
 func _update_feedback(delta: float, previous_position: Vector3) -> void:
-	_warning_elapsed += delta
 	_ripple_elapsed += delta
 	_fade_elapsed += delta
-	if warning.visible and (_feedback_state == State.GUARD or _warning_elapsed >= feedback.warning_interval):
-		feedback.emit_event("offspring_warning")
-		_warning_elapsed = 0.0
 	if state == State.DISENGAGE and enemy.threat_level > 0.0:
 		_fading = true
 		if _fade_elapsed >= feedback.fade_interval:
