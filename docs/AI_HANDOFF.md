@@ -1,12 +1,12 @@
-# AI_HANDOFF
-- 2026-11-04：E04人工反馈返工，WAITING_TEST；用户仍在A/赶路时豹已搜索完并永久停用。
-- 最短复现已证实：A等待60s→旧cleared=true/active=false；随后靠近仍REST，无感知。
-- 修复仅E04时序：SEARCH_ENCOUNTER先挂起，母体到D或F水边22m内再启动北岸调查。
-- 介绍线索改为固定D点；真实声音/视觉仍可提前触发，不透露隐藏母体坐标，不延长搜索/削弱遮挡。
-- 新WAITING_D/F诊断及北岸路线目标；进入北侧B后隐蔽退G仍可无攻击推进，原地A不算绕过遭遇。
-- Jaguar44/Director193/Tegu29共266项零失败，CORE_LOOP PASS；import/原main12帧/隔离12帧均退出0无错。
-- 同一复现修后：A等待SEARCH_ENCOUNTER/active=true；再接近F→CHASE/clear_body_sample。
-- 本轮自动命令不足5分钟，Python未改；场景/project/母体/弱敌/外设接口无本轮改动。
-- 保留上一轮全部未提交改动；无依赖/commit/push，无需回退上一提交，不做下一阶段。
-- 关键jaguar.gd/level_director.gd/jaguar_test.gd；两步复现及两步回归、准确命令见14_TASK_TRACKER最新E04修复节。
-- 三项玩法人工WAITING_FOR_USER_TEST；实际路线/G断线/视觉/硬件UNVERIFIED；下一步仅用户复验E04。
+﻿# AI_HANDOFF
+- 2026-11-04：C01前向视野/较大惯性/F4全图调试已实现，WAITING_TEST，待人工视觉确认。
+- 复用原MainCamera；本轮未再改main场景/地形/材质/灯光，保留上一轮全部未提交文件。
+- Inspector：默认Pitch30°、Follow2、Rotation1.2、Profile1.4；响应越小惯性越大，七区构图均可调。
+- 低角度收镜时按实际臂长缩减留白/滞后，避免母体挤出屏幕；回伸1.1、预测收镜4。
+- F4切换固定正交全图，Position(-.5,100,-22.5)/Size125可调；仅debug build，原跟随后台继续。
+- 全图不暂停游戏，无敌人轮廓/坐标提示；未改母体/输入/外设/敌人感知，无新依赖。
+- import、原main12帧、camera_test退出均0无错；28项零失败、4782采样帧，原返航失败当前通过。
+- B/C/b_cross最大单帧位移.204/.147/.135m，D自主返巢.907m，母体在画内且中心无遮挡。
+- 下一步仅C01人工体验：F5→Enter两次走B/C/D，F4往返，F3+4/6/7返巢；视觉/硬件UNVERIFIED。
+- 关键camera_rig.gd、camera_test.gd；准确命令/参数/手验见docs/level01/14_TASK_TRACKER最新C01节。
+- E04仍WAITING_TEST，其他编号不推进；Python未改，无commit/push，日志仅忽略目录。

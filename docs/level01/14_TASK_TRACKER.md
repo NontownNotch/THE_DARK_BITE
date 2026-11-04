@@ -19,6 +19,7 @@
 | E02 | 敌人 | 泰加蜥巡游→接近幼体→逃离 | E01,F02 | E01–E02 | PASS |
 | E03 | 敌人 | 短距离攻击/威慑与受击判定 | E02 | E03–E04 | PASS |
 | E04 | 敌人 | 美洲豹调查→搜索→追击→脱离 | E01,S04,F03 | E05–E07 | WAITING_TEST |
+| C01 | 相机 | 前向惯性跟随/分区构图/防遮挡/F4全图调试 | S01,S04 | B/C/D与自主返回；自动28项通过，待人工构图/惯性验收 | WAITING_TEST |
 | G01 | 守护 | 幼体安全与直接威胁/压力 | F03,E04 | G01–G02 | TODO |
 | G02 | 守护 | 过度追杀识别与有限威胁升级 | G01 | G03–G04 | TODO |
 | G03 | 守护 | 感知关注/语义音效和触觉接口 | G01 | G05 | TODO |
@@ -29,6 +30,68 @@
 | Q02 | 验收 | 无讲解试玩、Bug 归档与冻结 | I02,Q01 | 无 P0 阻断/能从头玩到结算 | TODO |
 
 ## 分块里程碑
+
+### C01 反馈调整：前向视野、较大惯性、全图调试（2026-11-04；WAITING_TEST）
+
+本节为当前状态；下方初次实现记录只作历史。保留此前所有未提交文件，本轮只改4项：`scripts/level01/camera_rig.gd`、`tests/camera_test.gd`、本看板、`docs/AI_HANDOFF.md`。本轮没有再改main.tscn或原MainCamera的保存属性，没有改地形/材质/灯光/输入/外设/敌人感知，无依赖、commit/push。
+
+- 默认俯角50°→**30°**；Profile变为`(距离m,俯角偏移°,前向留白上限m)`：默认12/0/3.2、A=11/0/2、B/G=8/6/1、C=15/0/4、D=12/2/2.8、E/F=13/0/3、RETURN=13/0/3.3。低角度增加前方水路视野；B/G保留36°障碍构图。
+- Follow Response **6→2**、Rotation Response **3→1.2**、Profile Response **2.5→1.4**；数值越小响应越慢、惯性感越大。回伸1.8→1.1、预测收镜9→4，实际碰撞仍立即安全限制。参数全部在CameraRig Inspector，不写入母体行为。
+- 低角度配合大惯性时，短臂不能支撑完整前向留白；按实际可用臂长限制留白（Lead Distance Ratio=.18）及跟随偏移（Lag Distance Ratio=.22），防止遮挡收镜后把母体挤出画面。不放宽原1m连续性断言。
+- **F4**（Inspector可改Overview Key）在原MainCamera与固定正交DebugOverview之间切换。调试相机仅debug build运行时创建，继承原相机视觉属性；Overview Position默认(-.5,100,-22.5)，Size=125，均Inspector可调。跟随镜头始终在后台更新，切回不重新初始化，不暂停母体/关卡。无敌人标记、轮廓或透墙能力；全图镜头仅用于调试，不进入release build。
+
+**最终自动检查**：28项/0失败、4782路线/返回采样帧；B/C/b_cross最大单帧位移 **.204/.147/.135m**，D真实返巢 **.907m**，全程中心无遮挡且母体在画内。包含实际F4处理、全图固定/四角覆盖、切回原Camera、单帧惯性/最终转向收敛、实体遮挡收臂/回伸及原返回路径；原返航失败在当前参数下已通过，尚不等于人眼认为镜头完全平顺。首次新参数测试出现收镜时母体靠近屏幕底部，通过上述动态留白修复后通过；未改断言。视觉体感仍 **UNVERIFIED**。
+
+**准确命令**（工程根目录PowerShell，正常Godot用户环境；各退出 **0**，日志无ERROR/WARNING；自动耗时合计不足5分钟）：
+
+```powershell
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --editor --import --log-file .godot/c01_forward_import.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --quit-after 12 --log-file .godot/c01_forward_main.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/camera_test.gd --log-file .godot/c01_forward_camera.log
+git -c safe.directory=C:/KAIXIN/the-dark-bite diff --check
+git -c safe.directory=C:/KAIXIN/the-dark-bite diff --exit-code -- project.godot scenes/level01 scripts/behavior scripts/core scripts/input scripts/feedback
+```
+
+Python未改，不适用语法检查；未扩大全玩法回归，未测试实体硬件。日志在忽略目录，不加入Git。
+
+**人工验收（WAITING_FOR_USER_TEST）**：
+
+1. 停旧游戏释放5055，F5→Enter两次，W/S进退、A/D转向再松开：应看到更多前方水路，位置/转向渐进跟上，母体仍在画内。Local或Remote选CameraRig查看Pitch=30、Follow=2、Rotation=1.2；可以继续调低响应增加惯性。F1仍显隐原UI。
+2. 按**F4**查看整个A–G灰盒；继续W/A/D，地图不跟着母体移动，游戏仍在运行；再按F4应切回已持续跟随的镜头。检查四边/巢穴在全图内。Remote/CameraRig的Overview Position、Size可调整调试范围；切回确认无隐藏敌人轮廓/额外坐标提示。
+3. 按下方旧记录的B/C/D实际水路慢行/倒退/转向，但采用本节30°与新参数，不恢复旧50°。贴近B根系和D浮木，确认碰撞收镜时母体仍可见、留白适当缩小，离开后缓慢回伸；镜头角度/滞后舒适度由用户确认。
+4. F3→4触发既有D自主返回，观察D/B连接(-19.67,-27.75)及抵巢构图；途中F4查看全图、再F4切回，确认不会打断返回。F3→6及7分别复验F/G返回；R重新捕获母体。视觉、实际键盘全路线、F/G镜头、帧率和硬件 **UNVERIFIED**。
+
+### C01 初次实现历史（2026-11-04；旧参数/旧结果，以上方调整节为准）
+
+**修改文件（5项）**：`scripts/level01/camera_rig.gd`、`scenes/main.tscn`、`tests/camera_test.gd`、本看板、`docs/AI_HANDOFF.md`。两个脚本附Godot `.uid`。起步工作区干净，无commit/push、依赖或下一阶段实现。主场景仅追加脚本引用及CameraRig/SpringArm共10行；原MainCamera的UID、保存Transform、镜头属性及所有地形/灯光/材质保留，运行时延迟将同一个Camera3D挂到SpringArm并置本地单位变换，不创建替代相机。
+
+**已实现**：默认50°斜俯视、后上方平滑跟随/转向、前向留白；CameraRig Inspector中References/Framing/Smoothing/Obstruction均可调。Profile向量为`(距离m, 俯角偏移°, 前向留白m)`：A=10/0/.8、B/G=7/8/.45、C=14/0/2.2、D=10/4/1.4、E/F搜索地域=11/2/1.4、RETURN=12/0/1.8；B/G狭窄构图优先于RETURN。只读既有区域与母体returning，不读敌人位置/状态，不改InputGateway/MediaPipe/DualSense/敌人感知。
+
+防遮挡使用球形扫掠、初始重叠/母体至镜头对角线检查、运动转向0.6s预测、0.3s延迟回伸和SpringArm最终碰撞保护。原固体/遮挡mask5，另给FloodForest的`*Crown_VisualOnly`建立原网格运行时碰撞，仅layer5(bit16)、mask0；相机mask21，母体/敌人不会检测树冠代理。没有淡化或透墙高亮。代理启动时复制Transform，编辑树冠后须重启F5；远景不加碰撞，突然接触可能立即安全收镜。参考：[Godot 4.7 SpringArm](https://docs.godotengine.org/en/4.7/tutorials/3d/spring_arm.html)。
+
+**自动结果**：最终import及原main12帧均退出0无错；camera_test **22项/1失败、退出1、4782路线/返航采样帧**。B/C/连接D的b_cross均保持母体在屏幕5%安全边距内、中心视线无遮挡，最大单帧镜头位移分别 **.651/.197/.154m**。真实D自主返回成功到巢且中心无遮挡，但D/B连接母体约`(-19.669,.35,-27.745)`仍有 **1.006m/帧**跳变，超过1m测试阈值；**不标PASS，不放宽断言**。预测收臂已改善原B/返航树冠边缘1.91m跳变；两次自动修复后仍有连续性失败，按AGENTS上限停止。下一任务只修C01剩余跳变。阈值不替代人眼对平滑的判断。
+
+**准确命令**（工程根目录PowerShell；自动命令耗时合计不足5分钟；本地日志不入库）：
+
+```powershell
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --editor --import --log-file .godot/c01_import.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --quit-after 12 --log-file .godot/c01_main.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/camera_test.gd --log-file .godot/c01_camera.log
+git -c safe.directory=C:/KAIXIN/the-dark-bite diff --check
+git -c safe.directory=C:/KAIXIN/the-dark-bite diff --exit-code -- project.godot scenes/level01 scripts/behavior scripts/core scripts/input scripts/feedback
+```
+
+退出码依次 **0、0、1、0、0**。首次沙箱import虽退出0但有系统证书/编辑器设置权限错误，获准正常用户环境重跑后无错；初次相机重挂接时机错误已用延迟调用修复，最终启动无报错。Python未改，无语法检查项；不扩大全玩法/硬件回归。
+
+**Godot人工验收（全部UNVERIFIED，先知悉上述未通过项）**：
+
+1. 停旧游戏释放5055，打开main.tscn选Local/CameraRig，确认Pitch Degrees=50并试调45后改回50；展开7个Profile和Obstruction检查可编辑。F5→Enter两次，W/S进退、A/D转向，检查后上方跟随、前方留白与渐进转向；F1显隐原UI。Remote下原MainCamera应在CameraRig/SpringArm3D中。不要套用旧文档的Remote固定俯视镜头。
+2. **B暗渠**：从A沿实际弯水路`(-5,0)→(-13,0)→(-18,-5)→(-18,-10)→(-25,-14)→(-25.675,-17)→(-25,-20)→(-20,-24)→(-19,-29)`慢行；坐标为X/Z参考，不直穿岸。停车、倒退、再进和转向，尤其往返(-25,-20)树冠边缘：母体不能长期被遮满，收镜不应抽动、离开后缓慢回伸。Remote/CameraRig读profile_id；F3调试关掉后再看真实遮挡。
+3. **C水道**：R→Enter两次，沿东水路`(5,0)→(15,-1)→(22,-7)→(18,-14)→(25,-21)→(24,-26)→(3,-33)`到D。应比B远、前方路线可读；多次跨C/D边界和停车转向，构图逐渐变换，没有切镜。
+4. **D交汇/搜索区**：D约(-1,-32)，从西沉木(-9,-28)、北沉木(4,-37.5)两侧低速接近/退开/换向，检查母体可见且收放平滑。沿合法水路去E/F水边，F约(20,-44)，检查地域构图变化；掩体仍不透明，隐藏敌人不出现轮廓/位置提示。实际敌人玩法不计本任务验收。
+5. **自主返回/已知复现**：F3开启原导航调试，按4触发原有D→A返回，松开移动观察全程；D/B连接(-19.67,-27.75)仍可能跳镜，此项目前未通过。再按6检查F水边→A、按7检查G→A，窄渠使用B/G近景、出渠渐变、抵巢恢复A。R应重新捕获母体，不飞越地图。关闭F3再看一次。不要移动母体/敌人坐标或改感知以掩盖失败。
+
+视觉舒适度、树冠整体体感、实际键盘全路线/帧率、F/G返回镜头与实体硬件均 **UNVERIFIED**；自动D返回不等于人工PASS。
 
 ### E04 修复：玩家赶路时遭遇过早结束（2026-11-04；WAITING_TEST）
 

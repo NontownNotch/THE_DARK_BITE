@@ -7,6 +7,7 @@
 [ext_resource type="Script" uid="uid://3mpdxe8vvm4a" path="res://scripts/behavior/enemy.gd" id="5_enemy"]
 [ext_resource type="PackedScene" path="res://scenes/level01/terrain.tscn" id="6_terrain"]
 [ext_resource type="PackedScene" path="res://scenes/level01/gameplay_zones.tscn" id="7_zones"]
+[ext_resource type="Script" path="res://scripts/level01/camera_rig.gd" id="8_camera"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_ground"]
 albedo_color = Color(0.035, 0.12, 0.18, 1)
@@ -86,3 +87,12 @@ script = ExtResource("1_debug_overlay")
 [node name="TerrainRoot" parent="." unique_id=1063259464 instance=ExtResource("6_terrain")]
 
 [node name="GameplayZones" parent="." instance=ExtResource("7_zones")]
+
+[node name="CameraRig" type="Node3D" parent="."]
+script = ExtResource("8_camera")
+
+[node name="SpringArm3D" type="SpringArm3D" parent="CameraRig"]
+rotation = Vector3(-0.87266463, 0, 0)
+collision_mask = 21
+spring_length = 10.0
+margin = 0.12
