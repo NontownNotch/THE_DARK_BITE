@@ -4,8 +4,6 @@ extends Node3D
 enum State { GUARD, ALERT, APPROACH, DISENGAGE, RETURN }
 
 @export var guard_seconds: float = 2.0
-@export var attack_radius: float = 2.4
-@export var attack_cooldown: float = 0.8
 @export var return_distance: float = 8.0
 @export var return_home_radius: float = 3.2
 @export var pursuit_seconds: float = 1.2
@@ -22,7 +20,6 @@ var state: State = State.GUARD
 var completed_cycles: int = 0
 var attack_message: String = "Space: attack when in range"
 var _guard_elapsed: float = 0.0
-var _cooldown: float = 0.0
 var _pulse_time: float = 0.0
 var _pursuit_elapsed: float = 0.0
 var feedback = preload("res://scripts/feedback/feedback_manager.gd").new()
@@ -32,6 +29,7 @@ var _feedback_state: State = State.GUARD
 var _fading := false
 var director = preload("res://scripts/level01/level_director.gd").new()
 var noise = preload("res://scripts/level01/noise_emitter.gd").new()
+var combat = preload("res://scripts/level01/combat_resolver.gd").new()
 var weak_threat_cleared := false
 
 
@@ -49,6 +47,11 @@ func _ready() -> void:
 	noise.name = "NoiseEmitter"
 	add_child(noise)
 	noise.noise_emitted.connect(enemy.receive_noise)
+	# Combat already gates accepted impacts; rejected presses must not emit noise.
+	noise.attack_interval = 0.0
+	combat.name = "CombatResolver"
+	add_child(combat)
+	combat.attack_resolved.connect(_on_attack_resolved)
 	enemy.enemy_started_threatening_nest.connect(_on_nest_threat)
 	enemy.weak_threat_resolved.connect(_on_weak_resolved)
 	if OS.is_debug_build():
@@ -72,11 +75,11 @@ func reset_loop() -> void:
 	mother.reset_actor()
 	enemy.reset_actor()
 	noise.reset()
+	combat.reset()
 	weak_threat_cleared = false
 	state = State.GUARD
 	completed_cycles = 0
 	_guard_elapsed = 0.0
-	_cooldown = 0.0
 	_pulse_time = 0.0
 	_pursuit_elapsed = 0.0
 	warning.visible = false
@@ -86,20 +89,21 @@ func reset_loop() -> void:
 func _physics_process(delta: float) -> void:
 	var intent: Dictionary = gateway.read_intent()
 	if director.phase == director.Phase.INTRO:
+		combat.advance(delta, mother, [], false)
 		return
 	if director.phase == director.Phase.LEARN:
+		combat.advance(delta, mother, [], false)
 		var before: Vector3 = mother.position
 		mother.advance(intent, delta)
 		director.observe_motion(mother.position.distance_to(before), mother.distance_to_offspring(offspring), intent)
 		return
-	_cooldown = maxf(0.0, _cooldown - delta)
 	_pulse_time += delta
 	if state == State.GUARD and enemy.behavior == enemy.Behavior.WANDER:
 		_guard_elapsed += delta
 		if _guard_elapsed >= guard_seconds:
 			enemy.start_approach()
 	enemy.advance(offspring, delta)
-	if enemy.behavior in [enemy.Behavior.FLEE, enemy.Behavior.EXITED] and state in [State.ALERT, State.APPROACH]:
+	if enemy.behavior in [enemy.Behavior.HIT_REACT, enemy.Behavior.FLEE, enemy.Behavior.EXITED] and state in [State.ALERT, State.APPROACH]:
 		state = State.DISENGAGE
 		attack_message = "Threat fleeing; no attack needed"
 	if state == State.ALERT and not is_zero_approx(float(intent.forward)):
@@ -108,14 +112,16 @@ func _physics_process(delta: float) -> void:
 	var arrived: bool = mother.advance(intent, delta)
 	var context: Dictionary = $GameplayZones.get_exposure_at(mother.global_position)
 	noise.sample(mother.global_position, mother.position.distance_to(previous_position) / maxf(delta, 0.001),
-		bool(intent.attack_pressed), delta, context.noise_multiplier, mother.get_instance_id())
+		false, delta, context.noise_multiplier, mother.get_instance_id())
+	var can_attack: bool = state != State.RETURN and director.phase in [director.Phase.GUARD, director.Phase.WARNING, director.Phase.APPROACH]
+	combat.advance(delta, mother, [enemy], can_attack)
+	if intent.attack_pressed and can_attack:
+		_try_attack(intent.get("attack_strength", "weak"))
 	if state == State.RETURN:
 		if arrived:
 			_finish_cycle()
 	elif state == State.DISENGAGE:
 		_update_pursuit(intent, previous_position, delta)
-	elif intent.attack_pressed:
-		_try_attack(intent.get("attack_strength", "weak"))
 	warning.visible = state == State.ALERT or state == State.APPROACH
 	if warning.visible:
 		director.report_offspring_danger()
@@ -169,20 +175,22 @@ func _update_pursuit(intent: Dictionary, previous_position: Vector3, delta: floa
 
 
 func _try_attack(strength: String = "weak") -> void:
-	if _cooldown > 0.0:
-		attack_message = "Recovering (%.1fs)" % _cooldown
+	if state == State.RETURN or director.phase not in [director.Phase.GUARD, director.Phase.WARNING, director.Phase.APPROACH]:
 		return
-	_cooldown = attack_cooldown
-	if enemy.behavior not in [enemy.Behavior.WANDER, enemy.Behavior.APPROACH, enemy.Behavior.SUSPICIOUS]:
-		attack_message = "No active threat"
-	elif mother.position.distance_to(enemy.position) > attack_radius:
-		attack_message = "Out of range: steer with A/D and approach with W"
-	else:
-		feedback.emit_event("attack_strong" if strength == "strong" else "attack_weak")
-		enemy.receive_attack(mother.position)
+	attack_message = "WINDUP: short frontal attack" if combat.request_attack(strength) else "Recovering (%.1fs)" % combat.remaining
+
+
+func _on_attack_resolved(result: Dictionary) -> void:
+	var context: Dictionary = $GameplayZones.get_exposure_at(mother.global_position)
+	noise.sample(mother.global_position, 0.0, true, 0.0, context.noise_multiplier, mother.get_instance_id())
+	if result.hits > 0:
+		feedback.emit_event("attack_strong" if result.grade == "strong" else "attack_weak", result.strength)
 		state = State.DISENGAGE
 		_pursuit_elapsed = 0.0
-		attack_message = "Threat fleeing; returning is optional unless pursuit becomes excessive"
+		attack_message = "HIT #%d: threat recoils then flees" % result.attack_id
+	else:
+		feedback.emit_event("water_ripple", 1.0)
+		attack_message = "MISS #%d: %s; splash noise" % [result.attack_id, result.reason]
 
 
 func _finish_cycle() -> void:
@@ -210,12 +218,12 @@ func _debug_flee() -> void:
 
 func debug_text() -> String:
 	var status := ("AUTONOMOUS_RETURN: %s at %s" % [mother.return_path_reason, mother.position]) if state == State.RETURN else attack_message
-	return director.debug_text() + "\n" + enemy.debug_text() + "\n" + ("state: %s | cycles: %d\nmotion: %s | heading: %.0f deg | pursuit: %.1f/%.1fs\n"
+	return director.debug_text() + "\n" + enemy.debug_text() + "\ncombat: %s #%d (%.2fs)\n" % [combat.Stage.keys()[combat.stage], combat.attack_id, combat.remaining] + ("state: %s | cycles: %d\nmotion: %s | heading: %.0f deg | pursuit: %.1f/%.1fs\n"
 		+ "enemy: %s | threat: %.2f\nattack distance: %.1f / %.1f | nest distance: %.1f\n%s") % [
 		State.keys()[state], completed_cycles, mother.Motion.keys()[mother.motion_state],
 		rad_to_deg(mother.rotation.y), _pursuit_elapsed, pursuit_seconds,
 		enemy.Behavior.keys()[enemy.behavior], enemy.threat_level,
-		mother.position.distance_to(enemy.position), attack_radius,
+		mother.position.distance_to(enemy.position), combat.attack_radius,
 		mother.distance_to_offspring(offspring), status + "\n" + feedback.debug_text(),
 	]
 

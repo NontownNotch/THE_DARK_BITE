@@ -197,7 +197,7 @@ func _cycles() -> void:
 		await _step(2)
 		_check(game.state == game.State.ALERT, "out-of-range attack rejected")
 		for frame in range(1200):
-			if game.mother.position.distance_to(game.enemy.position) < game.attack_radius - 0.15:
+			if game.mother.position.distance_to(game.enemy.position) < game.combat.attack_radius - 0.15:
 				break
 			_pilot()
 			await _step(1)
@@ -205,7 +205,7 @@ func _cycles() -> void:
 		_check(game.state == game.State.APPROACH, "held Space never automatically attacks in range")
 		await _step(60)
 		Input.action_press("intent_attack")
-		await _step(2)
+		await _step(14)
 		_release()
 		_check(game.state == game.State.DISENGAGE, "new Space triggers enemy flee")
 		var position: Vector3 = game.mother.position

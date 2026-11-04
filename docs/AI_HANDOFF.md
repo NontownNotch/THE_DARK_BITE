@@ -1,12 +1,12 @@
 ﻿# AI_HANDOFF
-- 2026-11-04：用户已验收E01/F02；本轮仅E02，WAITING_TEST，不实施E03/F03。
-- 同一EnemyPlaceholder运行时从E水边四点巡游，沿S04实地形路线接近巢穴；场景文件不改。
-- enemy.gd接共用Perception：WANDER/APPROACH/SUSPICIOUS/FLEE/EXITED；声音检查快照，视觉确认或原命中驱离。
-- 逻辑NestDangerZone=幼体中点XZ半径16m；入圈单次警报，无幼体扣血；逃离逐步扫第1层实体。
-- 仅圈外连续3s发weak_threat_resolved一次；到出口才EXITED，保留节点且不自动重刷，不重复结束遭遇。
-- loop接NoiseEmitter/敌人事件；U/按钮提前撤离，R重置；3s事件不延迟原淡出返航，圈内不得返航。
-- import/主场景12帧、tegu28/perception47/input61/director125/core_loop最终均退出0，最终日志无ERROR。
-- 中间返航6失败由本轮连接错误耦合3s事件引起，已修复并复跑通过；母体导航未改。
-- project/全部场景/母体/输入/反馈/外设源码无diff；无依赖、commit或push；Python未改。
-- 三项手测WAITING_FOR_USER_TEST；视觉/手操/真实外设UNVERIFIED；命令/5步F5见14_TASK_TRACKER的E02节。
-- 关键enemy.gd/game_loop.gd及tests/{tegu,core_loop,director}_test.gd；下一步仅用户验收E02并自行提交。
+- 2026-11-04：用户已验收E02；本轮仅E03，WAITING_TEST，不实施F03/E04。
+- game_loop运行时挂CombatResolver，消费原attack_pressed；准备.15/命中.18/恢复.45，总冷却至少.8s。
+- 命中时采样当前朝向/距离/遮挡mask5；2.8m/90°；attack_id、结果事件、单敌受击去重，R保持ID单调。
+- enemy.receive_attack(Dictionary)->bool：HIT_REACT .18s→原FLEE；同一敌人/路网，无击杀或母体受伤系统。
+- MISS显示原因，经原FeedbackManager发水花；仅真实impact接NoiseEmitter，拒绝输入不造攻击噪声。
+- 范围/角度/时段/冷却/强度在Remote/Main/CombatResolver Inspector；RETURN/禁用phase不攻击。
+- import/主场景12帧、combat25/tegu29/perception47/input61/director125/core_loop最终均退出0，最终日志无ERROR/WARNING。
+- 首次测试类型错误已修；沙箱证书/设置权限噪声正常环境已解除；自动命令合计不足5分钟。
+- project/全部场景/母体/输入/反馈/外设源码无diff；无依赖、commit/push；Python未改。
+- 三项手测WAITING_FOR_USER_TEST，视觉/真实外设UNVERIFIED；准确命令及5步F5见14_TASK_TRACKER的E03节。
+- 下一步仅用户验收E03并自行提交；关键combat_resolver.gd/game_loop.gd/enemy.gd、tests/combat_test.gd。

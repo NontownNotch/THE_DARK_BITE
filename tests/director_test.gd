@@ -167,7 +167,7 @@ func _routes() -> void:
 		await _step(3)
 		_check(director.objective_id == "observe_threat" and objectives == count_objectives, "route switch does not regress target")
 		_check(warnings == count, "route updates and snapshot do not replay warning")
-		game.enemy.receive_attack(game.mother.position)
+		game.enemy.debug_flee() # Isolate phase behavior; actual hits use CombatResolver.
 		await _step(240)
 		_check(director.phase == director.Phase.APPROACH, "F02 stops before F03 resolution")
 

@@ -17,7 +17,7 @@
 | F03 | 流程 | 驱离/绕行都可推进、阶段抗卡死 | F02,E02 | F04–F05 | TODO |
 | E01 | 敌人 | 共用视觉/水声/记忆感知 | S03 | P01–P06 | PASS |
 | E02 | 敌人 | 泰加蜥巡游→接近幼体→逃离 | E01,F02 | E01–E02 | PASS |
-| E03 | 敌人 | 短距离攻击/威慑与受击判定 | E02 | E03–E04 | TODO |
+| E03 | 敌人 | 短距离攻击/威慑与受击判定 | E02 | E03–E04 | WAITING_TEST |
 | E04 | 敌人 | 美洲豹调查→搜索→追击→脱离 | E01,S04,F03 | E05–E07 | TODO |
 | G01 | 守护 | 幼体安全与直接威胁/压力 | F03,E04 | G01–G02 | TODO |
 | G02 | 守护 | 过度追杀识别与有限威胁升级 | G01 | G03–G04 | TODO |
@@ -29,6 +29,48 @@
 | Q02 | 验收 | 无讲解试玩、Bug 归档与冻结 | I02,Q01 | 无 P0 阻断/能从头玩到结算 | TODO |
 
 ## 分块里程碑
+
+### E03 短距离攻击、威慑和受击去重（2026-11-04；PASS）
+
+用户已验收E02；开始工作区干净。本轮仅E03，不实施F03/E04或母体受伤系统。project、全部场景/地形/相机/灯光/材质/Transform、母体运动、InputGateway、MediaPipe、DualSense与FeedbackManager源码无diff；无依赖、commit/push。
+
+主要修改文件（列5项）：`scripts/level01/combat_resolver.gd`、`scripts/core/game_loop.gd`、`scripts/behavior/enemy.gd`、`tests/combat_test.gd`、`tests/core_loop_test.gd`。另适配原`tests/tegu_test.gd`的延迟命中及`tests/director_test.gd`的驱离注入，同步两份交接及本看板；两新脚本附Godot常规`.uid`，无缓存/虚拟环境入库。
+
+实现与范围：
+- 原距离即时结算移入运行时`Main/CombatResolver`，复用attack_pressed。READY→WINDUP(.15s)→ACTIVE(.18s)→RECOVERY(.45s)，总间隔=max(.8s,时段之和)。ACTIVE入口仅结算一次，在命中时读取实际位置与母体朝向，不追踪/传送目标。
+- 2.8m/90°前方扇形：3D距离加水平朝向，ray检查mask5（实体1及遮挡4），排除双方子碰撞。单次attack_id对每个实例至多结算一次，结果信号也去重。弱敌receive_attack(Dictionary)->bool再按attacker_id+attack_id拒绝重放；ID跨R单调。合同`{attack_id,attacker_id,world_position,hit_position,strength,grade}`供后续强敌复用。
+- 弱敌HIT_REACT(.18s)后接既有FLEE/真实路网，无击杀；原视觉威慑与非攻击驱离保持。没有新增母体伤害/受击cooldown，攻击计时独立。
+- 命中/未命中在真实impact发原攻击NoiseEvent，半径12m乘区域倍率；被拒绝的输入不发攻击声。该实例NoiseEmitter.attack_interval=0，由resolver节流；原组件默认值与移动声节流不改。MISS经原FeedbackManager.water_ripple发水花，F1显示MISS与outside_arc/out_of_range/occluded；命中沿原attack_weak/strong链。
+- 范围/角度/三段时间/冷却/弱强强度在Remote/Main/CombatResolver Inspector；HIT_REACT时长在原敌人Inspector。RETURN及不可操作phase取消待命中但保留剩余冷却；R为明确重启。教学占位攻击、后续phase、外设协议不变。
+
+准确命令（工程根目录PowerShell，正常用户环境；最终每条退出码均 **0**，最终日志无ERROR/WARNING）：
+
+```powershell
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --editor --import --log-file C:/KAIXIN/the-dark-bite/.godot/e03/import_final.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --quit-after 12 --log-file C:/KAIXIN/the-dark-bite/.godot/e03/main_final.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/combat_test.gd --log-file C:/KAIXIN/the-dark-bite/.godot/e03/combat_final.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/tegu_test.gd --log-file C:/KAIXIN/the-dark-bite/.godot/e03/tegu_final.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/core_loop_test.gd --log-file C:/KAIXIN/the-dark-bite/.godot/e03/core.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/director_test.gd --log-file C:/KAIXIN/the-dark-bite/.godot/e03/director_final.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/perception_test.gd --log-file C:/KAIXIN/the-dark-bite/.godot/e03/perception_final.log
+& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --script tests/input_gateway_test.gd --log-file C:/KAIXIN/the-dark-bite/.godot/e03/input_final.log
+git -c safe.directory=C:/KAIXIN/the-dark-bite diff --check
+git -c safe.directory=C:/KAIXIN/the-dark-bite diff --exit-code -- project.godot scenes scripts/behavior/mother.gd scripts/core/input_gateway.gd scripts/input scripts/feedback
+```
+
+COMBAT **25**、TEGU **29**、PERCEPTION **47**、INPUT **61**、DIRECTOR **125**，合计 **287项/零失败**；另CORE_LOOP **PASS/0 failures**。适用13_REGRESSION的R0及R3已实现项：原输入/停止/转向/F1/重启、真实沉木遮挡、声音快照而非确认、攻击冷却/去重、原非攻击驱离/逐步逃离/自主返航均定向检查。不跑全地图回归；强敌搜索和母体受伤未实施，不标PASS。Python未改，无语法检查项。
+
+首次专项脚本动态get_node类型推断解析错误已修，同时使用实际D_WestFallenTrunk路径；最终25项通过。首次沙箱import/主场景退出0但有根证书/编辑器设置目录权限噪声，正常用户环境复核全部解除；不以退出0单独当无报错证明。最后增加同ID结果信号防重后再次专项25项通过。自动命令合计不足5分钟。
+
+F5人工验收（5步；三项均 **PASS**）：
+
+1. 停旧实例释放5055，F5→Enter两次；检查错误面板、W/S/A/D移动/停止/转向、F1与R。为隔离E02默认“看见就逃”，只在 **Remote** 临时设Main.guard_seconds=1000，EnemyPlaceholder.wander_speed=0、approach_speed=0，子节点PerceptionComponent.sight_gain=0、near_gain=0；保留flee_speed=4。不要保存这些修改。
+2. R→Enter两次，Remote设母体Position=(0,.35,2.3)、Rotation Degrees=(0,0,0)，弱敌Position=(0,.35,.3)。聚焦游戏按Space：先WINDUP，约.15s后HIT，短暂HIT_REACT后FLEE，不死亡。验收①正面范围内单次命中并逃离：**PASS**。Remote/Main/CombatResolver可看attack_id/阶段/remaining。
+3. R→Enter两次，重复步骤2定位，但母体Rotation Degrees=(0,180,0)，Space应MISS outside_arc，不进入HIT_REACT/FLEE；有水花反馈及F1原因，原反馈优先级可能暂时抑制声音。再把敌人放(0,.35,-2)，母体转回0°，等冷却后Space应MISS out_of_range。
+4. R→Enter两次，Remote设母体Position=(-10.2,.65,-28)、Rotation Degrees=(0,-90,0)，弱敌Position=(-7.8,.65,-28)，两者隔既有D_WestFallenTrunk、距离2.4m。必要时仅Remote/MainCamera暂设Position=(-9,20,-28)、Rotation Degrees=(-90,0,0)、Projection=Orthogonal、Size=12。Space应MISS occluded，不命中；F1可见噪声的最后听闻位置，不能视觉确认。验收②背向/隔根木不命中且有未命中反馈：**PASS**。
+5. R→Enter两次并按步骤2重新定位，长按Space至少1.5秒，attack_id只增加1，不会冷却结束自动再打；松开再按才增加下一ID。验收③长按不连续伤害：**PASS**。停止重开F5恢复Remote修改，检查默认威慑/原构图。视觉手感、真实音效/摄像头/手柄/高级触觉均 **UNVERIFIED**。
+
+风险：单次扇形/中心射线原型，无正式咬击动画或体积扫掠；动态堵路沿E02安全停止，专项不替代全图手操。下一步仅用户人工验收E03并自行提交Git，再指定任务；F03/E04仍TODO。
 
 ### E02 泰加蜥巡游、警报与非攻击驱离（2026-11-04；PASS）
 

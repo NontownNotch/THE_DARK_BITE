@@ -142,9 +142,11 @@ func run() -> void:
 	enemy.start_approach(true)
 	enemy.flee_speed = 0.0
 	game._try_attack()
-	var cooldown: float = game._cooldown
+	var cooldown: float = game.combat.remaining
 	game._try_attack()
-	check(enemy.behavior == enemy.Behavior.FLEE and game._cooldown == cooldown and cooldown > 0.0, "existing hit causes flee; repeated hit respects cooldown")
+	check(game.enemy.last_hit.is_empty() and game.combat.remaining == cooldown and cooldown > 0.0, "windup delays hit; repeated request respects cooldown")
+	ticks(24)
+	check(enemy.behavior == enemy.Behavior.FLEE, "single impact recoils then flees")
 	ticks(240)
 	check(not enemy.resolved and enemy.threat_level > game.safe_threat and resolved_events == 2, "cannot resolve or return merely because flee timer elapsed inside danger")
 	# A new physical obstruction stops the actor; no fake exit or teleport.

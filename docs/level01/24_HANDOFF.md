@@ -1,15 +1,15 @@
 ﻿# LEVEL01 HANDOFF — 每个任务完成后更新，最多15行
-- 2026-11-04用户已验收E01/F02，依赖PASS；本轮仅E02，WAITING_TEST，不实施E03/F03。
-- 开始工作区干净；原project/全部场景/地形/相机/灯光/材质/Transform与外设接口无diff，无commit/push/依赖变更。
-- 同一EnemyPlaceholder运行时出生E水边；复用terrain.route_e末端四点及S04路网，不重建灰盒或改保存的场景节点。
-- enemy.gd实现WANDER/APPROACH/SUSPICIOUS/FLEE/EXITED；复用E01感知，声音只检查最后证据，视觉确认或原攻击入口驱离。
-- loop实测母体速度/归一化攻击喂NoiseEmitter，乘S03倍率后局部连接receive_noise；原输入和反馈链保留。
-- 逻辑NestDangerZone=幼体中点XZ半径16m（enemy export）；入圈发enemy_started_threatening_nest及原警报，无幼体扣血。
-- FLEE选择E/F/G有效出口，S04规划+逐步第1层实体扫掠；不可达停止并显示原因，不穿墙/瞬移/伪造解除。
-- 仅圈外连续3s发一次weak_threat_resolved；到出口且已解除才EXITED，节点保留可见但active_in_level=false，不自动重刷。
-- loop.weak_threat_cleared保留结果；原局部返航沿用淡出时机，圈内禁止返航；3s事件不延迟返航或重复结束遭遇。
-- 调试U/右上“弱敌提前撤离”按钮；R恢复INTRO和同一E敌人；F1/F3沿用；后续phase推进仍留F03。
-- import/主场景12帧、tegu28/perception47/input61/director125/core_loop最终均退出0且无ERROR；中间返航6失败已修复复验。
-- 原测试只适配E出生/新危险半径/不自动重刷；默认无攻击驱离由tegu_test实地形检查；Python未改。
-- 三项手测WAITING_FOR_USER_TEST，视觉/路线手操/真实摄像头/手柄/高级触觉UNVERIFIED；命令与5步F5见14_TASK_TRACKER的E02节。
-- 关键enemy.gd/game_loop.gd、tests/{tegu,core_loop,director}_test.gd；下一步仅用户人验E02、自行提交，再指定下一任务。
+- 2026-11-04用户已验收E02，依赖PASS；本轮仅E03，WAITING_TEST，不实施F03/E04。
+- 起点工作区干净；project/全部场景/手调视觉/母体运动/输入/反馈/外设源码无diff，无依赖/commit/push。
+- 原F5入口运行时挂Main/CombatResolver；键盘/手柄仍经InputGateway的attack_pressed/attack_strength。
+- READY→WINDUP(.15)→ACTIVE(.18)→RECOVERY(.45)，总间隔max(.8,时段和)，ACTIVE入口单次结算。
+- 命中时当前姿态：2.8m/90°扇形、3D距离/水平朝向、实体及遮挡mask5，排除攻击者/目标子碰撞。
+- attack_id单调跨R；resolver去重结果/目标，enemy按attacker_id+attack_id拒绝重放；receive_attack(Dictionary)->bool。
+- hit_data={attack_id,attacker_id,world_position,hit_position,strength,grade}，弱强数值export；无强敌/母体受伤系统。
+- 弱敌HIT_REACT(.18)→原FLEE；原视觉威慑、声音快照、3s出圈解除/出口/自主返航保持。
+- 真实impact发12m攻击噪声乘S03倍率；MISS显示背向/超距/遮挡原因并发原水花反馈，拒绝输入不造攻击声。
+- Inspector参数在Remote/Main/CombatResolver；RETURN/不可操作phase取消待命中且保留剩余冷却，R明确重启。
+- import/主场景12帧、combat25/tegu29/perception47/input61/director125/core_loop最终均退出0，最终无ERROR/WARNING。
+- 自动命令合计不足5分钟；首次测试类型错误已修，沙箱权限噪声正常环境已解除；Python未改。
+- 三项手测WAITING_FOR_USER_TEST；视觉/真实摄像头/手柄/高级触觉UNVERIFIED；准确命令/5步F5见14_TASK_TRACKER的E03节。
+- 下一步仅用户验收E03、自行提交并指定任务；关键combat_resolver.gd/game_loop.gd/enemy.gd、tests/combat_test.gd。

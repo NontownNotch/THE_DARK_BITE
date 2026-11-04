@@ -4,7 +4,7 @@ extends MeshInstance3D
 signal enemy_started_threatening_nest
 signal weak_threat_resolved
 signal enemy_fled
-enum Behavior { WANDER, APPROACH, SUSPICIOUS, FLEE, EXITED, PATROL = 0 }
+enum Behavior { WANDER, APPROACH, SUSPICIOUS, FLEE, EXITED, HIT_REACT, PATROL = 0 }
 
 @export var wander_speed := 1.6
 @export var approach_speed := 3.0
@@ -16,6 +16,7 @@ enum Behavior { WANDER, APPROACH, SUSPICIOUS, FLEE, EXITED, PATROL = 0 }
 @export var suspicious_seconds := 1.2
 @export var fade_seconds := 1.5
 @export var waypoint_tolerance := 0.04
+@export var hit_react_seconds := 0.18
 @export_flags_3d_physics var obstacle_mask: int = 1
 
 var enemy_id := "tegu_01"
@@ -46,6 +47,8 @@ var _body := CylinderShape3D.new()
 var _mother: Node3D
 var _routes: Node3D
 var _zones: Node3D
+var last_hit: Dictionary = {}
+var _last_attack_ids: Dictionary = {}
 
 
 func _ready() -> void:
@@ -87,6 +90,7 @@ func reset_actor() -> void:
 	_plan_failed = false
 	route_reason = "idle"
 	perception.reset()
+	last_hit = {}
 
 
 func start_approach(skip_patrol: bool = false) -> void:
@@ -97,13 +101,21 @@ func start_approach(skip_patrol: bool = false) -> void:
 
 
 func receive_noise(event: Dictionary) -> void:
-	if behavior not in [Behavior.FLEE, Behavior.EXITED]:
+	if behavior not in [Behavior.HIT_REACT, Behavior.FLEE, Behavior.EXITED]:
 		perception.hear_noise(event, global_position, get_instance_id())
 
 
-func receive_attack(_mother_position: Vector3) -> void:
-	# Preserve the normalized hit entry; hardware remains outside actor logic.
-	debug_flee()
+func receive_attack(hit_data: Dictionary) -> bool:
+	var source_id := int(hit_data.get("attacker_id", 0))
+	var id := int(hit_data.get("attack_id", 0))
+	if id <= int(_last_attack_ids.get(source_id, 0)) or not active_in_level or behavior in [Behavior.HIT_REACT, Behavior.FLEE, Behavior.EXITED]:
+		return false
+	_last_attack_ids[source_id] = id
+	last_hit = hit_data.duplicate()
+	behavior = Behavior.HIT_REACT
+	_pause = maxf(0.0, hit_react_seconds)
+	_path.clear()
+	return true
 
 
 func debug_flee() -> void:
@@ -127,7 +139,7 @@ func advance(offspring: Vector3, delta: float) -> void:
 		return
 	var context: Dictionary = _zones.get_exposure_at(_mother.global_position)
 	perception.observe(self, _mother, delta, context)
-	if behavior != Behavior.FLEE:
+	if behavior not in [Behavior.HIT_REACT, Behavior.FLEE]:
 		if perception.target_confirmed:
 			debug_flee()
 		elif perception.suspicion >= perception.suspicious_enter and not _investigated:
@@ -138,6 +150,10 @@ func advance(offspring: Vector3, delta: float) -> void:
 		if perception.suspicion < perception.suspicious_exit:
 			_investigated = false
 	match behavior:
+		Behavior.HIT_REACT:
+			_pause -= delta
+			if _pause <= 0.0:
+				debug_flee()
 		Behavior.WANDER:
 			_pause = maxf(0.0, _pause - delta)
 			if _pause > 0.0:
