@@ -81,6 +81,27 @@ func update_attack_controls(ready: bool, released: bool = true) -> void:
 		adapter.update_attack_feedback(ready and _focused, released)
 
 
+func play_haptic(composer: Resource) -> bool:
+	if not _focused or composer == null or not is_instance_valid(adapter):
+		return false
+	# Do not call stop(): retain the outgoing PCM voice for the worker's crossfade.
+	if _player != null:
+		_player.stop()
+	_remaining = 0.0
+	active_event = ""
+	_priority = -1
+	return adapter.request_haptic(composer.command())
+
+
+func compare_haptic_rumble() -> bool:
+	stop()
+	if not _focused or not is_instance_valid(adapter):
+		return false
+	active_event = "haptic_lab_rumble"
+	_remaining = 0.3
+	return adapter.request_rumble(0.2, 0.2, _remaining)
+
+
 func attack_triggered(strength: String) -> bool:
 	# Trigger recoil starts on accepted windup, including misses, never on held input.
 	if not _focused or not is_instance_valid(adapter):

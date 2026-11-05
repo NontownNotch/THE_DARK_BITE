@@ -1,0 +1,57 @@
+{
+  "retrieved": "2026-11-05",
+  "notice": "See source authors and licenses. Derived tactile WAVs retain applicable source attribution; these are not measured DualSense or root acceleration recordings.",
+  "sources": [
+    {
+      "file": "assets/haptics/sources/stream1.ogg",
+      "bytes": 624142,
+      "sha256": "c0b5256f20db94654493e4c32fdb3c25cffa6a8d41f6871969d0922147d28e65",
+      "page": "https://opengameart.org/content/stream-sounds",
+      "download": "https://opengameart.org/sites/default/files/stream-waterfall.zip",
+      "entry": "stream-waterfall/stream1.ogg",
+      "title": "Stream Sounds",
+      "author": "kurt",
+      "license": "CC-BY-3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0/",
+      "description": "Camping-trip stream/waterfall recording; excerpted and converted to haptic PCM."
+    },
+    {
+      "file": "assets/haptics/sources/waterfall1.ogg",
+      "bytes": 782682,
+      "sha256": "f6c83c65380f3778d068329f7027b7970555d6441c505b9a111f945518030ded",
+      "page": "https://opengameart.org/content/stream-sounds",
+      "download": "https://opengameart.org/sites/default/files/stream-waterfall.zip",
+      "entry": "stream-waterfall/waterfall1.ogg",
+      "title": "Stream Sounds",
+      "author": "kurt",
+      "license": "CC-BY-3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0/",
+      "description": "Camping-trip stream/waterfall recording; excerpted and converted to haptic PCM."
+    },
+    {
+      "file": "assets/haptics/sources/splash_07.ogg",
+      "bytes": 62804,
+      "sha256": "307e6ea8d4ed122d1f54377437194daf4c2d6103d3a04dd9128c3d7a342d46b8",
+      "page": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx",
+      "download": "https://opengameart.org/sites/default/files/water-splash-slime-sfx.zip",
+      "entry": "splash_07.ogg",
+      "title": "40 CC0 water / splash / slime SFX",
+      "author": "rubberduck",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "description": "Water/splash SFX; collection does not establish every file as a field recording."
+    },
+    {
+      "file": "assets/haptics/sources/wood_rubbing_preview.mp3",
+      "bytes": 81504,
+      "sha256": "1fb0c1de021d33d5e67d2bb48927b88079bda90cac3b882fff4f532a7ec42c91",
+      "page": "https://freesound.org/people/Joao_Janz/sounds/485320/",
+      "download": "https://cdn.freesound.org/previews/485/485320_9961300-hq.mp3",
+      "author": "Joao_Janz",
+      "title": "Wood Surface Rubbing 1_2",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "description": "Wood Surface Rubbing 1_2, public high-quality MP3 preview of the recorded sound; not the original PCM24 WAV. Proxy for root contact."
+    }
+  ]
+}

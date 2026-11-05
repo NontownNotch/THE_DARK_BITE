@@ -24,6 +24,7 @@ extends Node
 @export var stick_deadzone := 0.18
 @export var flick_detector: Resource = preload("res://scripts/input/pitch_flick.gd").new()
 @export var adaptive_triggers: Resource = preload("res://scripts/input/dualsense_triggers.gd").new()
+@export var haptic_output: Resource = preload("res://scripts/input/dualsense_pcm.gd").new()
 
 var device := -1
 var neutral_pitch := 0.0
@@ -51,6 +52,7 @@ func motion_available() -> bool:
 
 func select(id: int) -> void:
 	stop_feedback()
+	haptic_output.close()
 	adaptive_triggers.close()
 	if motion_available():
 		if _calibration_start >= 0:
@@ -70,11 +72,13 @@ func select(id: int) -> void:
 func request_rumble(weak: float, strong: float, seconds: float) -> bool:
 	if not connected() or _calibration_start >= 0 or not is_finite(weak) or not is_finite(strong) or not is_finite(seconds) or seconds <= 0.0:
 		return false
+	haptic_output.stop() # Explicit A/B comparison; rumble and PCM never compete.
 	Input.start_joy_vibration(device, clampf(weak, 0.0, 1.0), clampf(strong, 0.0, 1.0), minf(seconds, 0.5))
 	return true # Request accepted, not a physical measurement.
 
 
 func stop_feedback(keep_triggers: bool = false) -> void:
+	haptic_output.stop()
 	if connected():
 		Input.stop_joy_vibration(device)
 	if not keep_triggers:
@@ -96,6 +100,16 @@ func request_attack_trigger(strong: bool, gain: float) -> bool:
 
 func _process(delta: float) -> void:
 	adaptive_triggers.advance(delta)
+	haptic_output.advance(delta)
+
+
+func request_haptic(command: Dictionary) -> bool:
+	if not haptic_output.endpoint_ready:
+		return false
+	if connected():
+		Input.stop_joy_vibration(device)
+	adaptive_triggers.close() # The PCM worker owns trigger-off while the lab is connected.
+	return haptic_output.play(command)
 
 
 func feedback_capabilities() -> String:

@@ -1,0 +1,112 @@
+{
+  "water_flow": {
+    "recipe": {
+      "source": "stream1.ogg",
+      "offset": 2,
+      "seconds": 5.5,
+      "low": 22,
+      "high": 280,
+      "center": 1000,
+      "detail": 0.25,
+      "attack": 0.03,
+      "release": 0.14,
+      "rms": 0.22,
+      "stretch": 1
+    },
+    "decoded_rate": 44100,
+    "seconds": 5.5,
+    "gain": 64,
+    "rms": 0.19018732904722663,
+    "peak": 0.6763455103658746,
+    "dc": 4.7888335153512344e-05,
+    "sha256": "81ec601a69ba6a3f148b37c86104f790e117315598c73b6eeca6a09bc496cdab"
+  },
+  "root_friction": {
+    "recipe": {
+      "source": "wood_rubbing_preview.mp3",
+      "offset": 0,
+      "seconds": 5.5,
+      "low": 28,
+      "high": 420,
+      "center": 1600,
+      "detail": 0.5,
+      "attack": 0.004,
+      "release": 0.055,
+      "rms": 0.22,
+      "stretch": 1
+    },
+    "decoded_rate": 44100,
+    "seconds": 3.34975,
+    "gain": 43.5927480278805,
+    "rms": 0.11934671191289996,
+    "peak": 0.7199999130785524,
+    "dc": 0.00025523271672444616,
+    "sha256": "abf1765b5ebabd854f4f76a7ea12adf2981b65b641f06e010243b9f0efd5bb90"
+  },
+  "water_turbulence": {
+    "recipe": {
+      "source": "waterfall1.ogg",
+      "offset": 0.5,
+      "seconds": 5.5,
+      "low": 25,
+      "high": 400,
+      "center": 1200,
+      "detail": 0.4,
+      "attack": 0.012,
+      "release": 0.085,
+      "rms": 0.24,
+      "stretch": 1
+    },
+    "decoded_rate": 44100,
+    "seconds": 5.5,
+    "gain": 57.16197758700488,
+    "rms": 0.2093426633907183,
+    "peak": 0.6781517667067991,
+    "dc": 0.0001180556763058749,
+    "sha256": "943d968443cecef0f707d4a0b104dc8189582b01426cf4c54999f9698e2d77d6"
+  },
+  "predator_disturbance": {
+    "recipe": {
+      "source": "splash_07.ogg",
+      "offset": 0,
+      "seconds": 3.6,
+      "low": 18,
+      "high": 160,
+      "center": 700,
+      "detail": 0.18,
+      "attack": 0.045,
+      "release": 0.32,
+      "rms": 0.24,
+      "stretch": 1.6
+    },
+    "decoded_rate": 44100,
+    "seconds": 2.0155,
+    "gain": 64,
+    "rms": 0.14118193928710313,
+    "peak": 0.7165455601977777,
+    "dc": 2.8806065827635082e-05,
+    "sha256": "a74eb5286f303335a76ca6f58895fb1cc4196ce748b6b0f92681aa258b7512aa"
+  },
+  "water_splash": {
+    "recipe": {
+      "source": "splash_07.ogg",
+      "offset": 0,
+      "seconds": 5.5,
+      "low": 25,
+      "high": 380,
+      "center": 1100,
+      "detail": 0.35,
+      "attack": 0.005,
+      "release": 0.09,
+      "rms": 0.24,
+      "stretch": 1
+    },
+    "decoded_rate": 44100,
+    "seconds": 1.2596875,
+    "gain": 60.44800785911304,
+    "rms": 0.15055811071026218,
+    "peak": 0.7192937115689141,
+    "dc": 0.0014878479179006024,
+    "sha256": "19b534dd1040920ad7926edfe5f7b2dcc6957582a3f9cff68f03939db6a3c965"
+  }
+}

@@ -103,11 +103,14 @@ class TriggerSession:
         self.current = OFF
 
 
-def read_commands(commands):
+def read_commands(commands, maximum=1024):
     try:
+        # A daemon blocked on BufferedReader holds its lock during interpreter exit.
+        # Read the raw pipe so watchdog shutdown cannot deadlock flushing stdin.
+        stream = getattr(sys.stdin.buffer, "raw", sys.stdin.buffer)
         while True:
-            line = sys.stdin.buffer.readline(1025)
-            if not line or len(line) > 1024 or not line.endswith(b"\n"):
+            line = stream.readline(maximum + 1)
+            if not line or len(line) > maximum or not line.endswith(b"\n"):
                 break
             commands.put(json.loads(line), timeout=0.1)
     except (ValueError, OSError, queue.Full):

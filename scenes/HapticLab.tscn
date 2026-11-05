@@ -1,0 +1,53 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/haptic_lab.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/feedback/haptic_texture.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/feedback/haptic_composer.gd" id="3"]
+
+[sub_resource type="Resource" id="Flow"]
+script = ExtResource("2")
+kind = "Water Flow"
+wav_path = "res://assets/haptics/water_flow.wav"
+frequency = 90.0
+gain = 0.45
+roughness = 0.15
+
+[sub_resource type="Resource" id="Friction"]
+script = ExtResource("2")
+kind = "Root Friction"
+wav_path = "res://assets/haptics/root_friction.wav"
+frequency = 170.0
+gain = 0.65
+roughness = 0.85
+
+[sub_resource type="Resource" id="Turbulence"]
+script = ExtResource("2")
+kind = "Water Turbulence"
+wav_path = "res://assets/haptics/water_turbulence.wav"
+frequency = 130.0
+gain = 0.65
+roughness = 0.7
+
+[sub_resource type="Resource" id="Predator"]
+script = ExtResource("2")
+kind = "Predator Disturbance"
+wav_path = "res://assets/haptics/predator_disturbance.wav"
+frequency = 55.0
+gain = 0.7
+roughness = 0.3
+
+[sub_resource type="Resource" id="Composer"]
+script = ExtResource("3")
+primary = SubResource("Flow")
+secondary = SubResource("Friction")
+
+[node name="HapticLab" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1")
+textures = Array[ExtResource("2")]([SubResource("Flow"), SubResource("Friction"), SubResource("Turbulence"), SubResource("Predator")])
+composer = SubResource("Composer")

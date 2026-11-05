@@ -1,11 +1,12 @@
 ﻿# AI_HANDOFF
-- 2026-11-05 触发后振动增强完成/WAITING_USER_TEST：adaptive_triggers.weak_force 2→5、strong_force 3→8；乘现有0.7增益后，输出由1/2升至4/6（满档8），实际振感UNVERIFIED。
-- 本次4文件：scripts/input/dualsense_triggers.gd、tests/feedback_test.gd、docs/CONTROL_SPEC.md、本文件；保留全部已有未提交修改，未改场景/依赖/Git分支，无提交/清除。
-- 保持第1区8/8阻力墙、20%触发/10%释放、0.8s冷却；触发立即off→40ms后24Hz/0.50s增强振动，按住不回墙，双释放才重建，警报/安全关闭优先。
-- 工作目录C:/KAIXIN/the-dark-bite；`$G='C:/Godot/Godot_v4.7.2-stable_win64_console.exe'`；以下Godot检查沙箱外执行。
-- `& $G --headless --path . --editor --import` →0；`& $G --headless --path . --quit-after 12` →0，均无ERROR。
-- `& $G --headless --path . --script tests/feedback_test.gd --quit-after 600` →0，51项0失败，含4/6输出档位、先卸力/延迟振动/安全取消/按住不回墙；退出有28 ObjectDB instances leaked警告，本次未扩展调试。
-- `git -c safe.directory=C:/KAIXIN/the-dark-bite diff --check` →0；无Python改动，不重跑输入/报文/战斗及全关卡回归。
-- 上轮输入98项、Python10项通过；更早战斗25项0失败但game.free有headless空材质ERROR。USB桥启动/关闭输出/退出曾通过，实际反馈及HD Haptics仍UNVERIFIED。
-- 下一步人工：重启F5→Enter两次→USB单手柄→F2→完成中立→双释放后按下，比较更强振动与先卸力的落差；保持按压确认0.5s后不回墙、不连发，验证T/Alt-Tab/F2/退出清除。Space回退保留。
-- Inspector：DualSenseAdapter.adaptive_triggers.weak_force/strong_force=5/8；已有自定义资源需同步。架构/接口见ARCHITECTURE、CONTROL_SPEC与DECISIONS。原I02及USB手感/甩动识别率仍待人工复验。
+- 2026-11-05 H01输出增强：用户反馈strength=1仍轻，定位为纹理/速度/滤波后末端0.35*tanh(v)再次衰减小信号；改独立总增益+0.85软限幅。
+- 新映射0.85*tanh(output_gain*signal/0.85)；output_gain默认3、可调0–4（composer Inspector与实验台），strength仍0–1；总增益在声部混合/交叉淡化前生效，不突然切断旧声部。
+- 五个WAV同参数数字RMS均>旧版5倍，峰值≤0.85；有限时长、声道1/2静音、左右独立、淡入淡出、Space/失焦清理保留。实际增强震感/舒适度UNVERIFIED，本轮未自动播放实体输出。
+- 关键5文件：bridge/haptic_pcm.py、scripts/feedback/haptic_composer.gd、scripts/ui/haptic_lab.gd、tests/haptic_samples_test.py、本文件；docs/HAPTIC_LAB.md同步参数/命令/对照方法。
+- `& ./.venv/Scripts/python.exe -m py_compile bridge/haptic_pcm.py tests/haptic_samples_test.py`→0；`& ./.venv/Scripts/python.exe tests/haptic_samples_test.py`→0(8项)；`tests/haptic_pcm_test.py`→0(10项)。
+- `$G='C:/Godot/Godot_v4.7.2-stable_win64_console.exe'`；沙箱外`& $G --headless --path . --editor --import`→0；`& $G --headless --path . res://scenes/HapticLab.tscn --quit-after 12`→0，无ERROR。
+- `& $G --headless --path . --script tests/haptic_lab_test.gd --quit-after 120`→0(13项)；本轮共31项通过；git diff --check→0；未做全关卡回归。
+- 人工：停止旧实例，F6→C，output_gain=3先strength=.25测试1–4/6，再比较.5/1；仍需更强可调gain=4；检查Space/失焦/左右/切换。旧日志中的运行时0.35上限已失效，现为0.85。
+- 默认1–4录音素材，B程序版对照，6独立水花；素材仍为PCM16 stereo48k，烘焙0.72限幅/原件与SHA未改；kurt溪流/瀑布CC BY3，Joao_Janz木面预览/rubberduck水花CC0，许可见SOURCES.json。
+- Root为木面录音代理，Predator为减速水花代理，不能声称实测根系/动物振动；短素材自然结束，不循环补满seconds。BAKE.json保留原始配方/电平，未重烘焙。
+- 保留所有既有未提交修改；主场景/AI/MediaPipe/硬件后端/Windows音量/依赖/Git分支未改，无提交。WASAPI共享4ch48k输出及旧quit/EOF/watchdog验证保留；拔线时延/独占后备/打包/上轮扳机I02仍UNVERIFIED。
