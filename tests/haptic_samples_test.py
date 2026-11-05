@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "bridge"))
 sys.path.insert(0, str(ROOT / "tools"))
 from haptic_pcm import KINDS, LIMIT, TextureMixer, Voice, read_wav
-from bake_haptic_samples import RECIPES, tactile
+from bake_haptic_samples import RECIPES, band, tactile
 
 ASSETS = ROOT / "assets/haptics"
 
@@ -71,6 +71,46 @@ class SampleTests(unittest.TestCase):
     def test_converter_rejects_silent_sources(self):
         with self.assertRaises(ValueError):
             tactile(np.zeros((4800, 2)), 48000, RECIPES["water_flow"])
+
+    def test_faithful_water_preserves_waveform_timing_and_stereo_balance(self):
+        rate = 48000
+        t = np.arange(rate) / rate
+        shape = .35 + .65 * np.exp(-((t - .35) / .06) ** 2)
+        mono = shape * sum(amplitude * np.sin(2 * np.pi * hz * t)
+                           for hz, amplitude in ((70, .09), (240, .06), (480, .05), (1100, .04)))
+        signal = np.column_stack((mono, mono * .45))
+        for name in ("water_flow", "water_turbulence", "water_splash"):
+            recipe = RECIPES[name]
+            pcm, info = tactile(signal, rate, recipe)
+            reference = band(signal, rate, recipe["low"], recipe["high"])
+            crop = slice(1440, -1440)
+            with self.subTest(name=name):
+                self.assertEqual(len(pcm), len(signal))
+                self.assertGreater(np.corrcoef(reference[crop].ravel(), pcm[crop].ravel())[0, 1], .999)
+                self.assertGreater(info["source_band_correlation"], .999)
+                self.assertLessEqual(np.max(np.abs(pcm[:, 1].astype(float) - .45 * pcm[:, 0])), 1)
+
+    def test_water_no_longer_uses_frequency_translation_or_envelope_repainting(self):
+        rng = np.random.default_rng(42)
+        signal = rng.normal(0, .05, (48000, 2))
+        recipe = RECIPES["water_flow"]
+        with patch("bake_haptic_samples.envelope", side_effect=AssertionError("extra envelope")):
+            faithful, _ = tactile(signal, 48000, recipe)
+        legacy = dict(source="stream1.ogg", low=22, high=280, center=1000, detail=.25,
+                      attack=.03, release=.14, rms=.22, stretch=1)
+        previous, _ = tactile(signal, 48000, legacy)
+        reference = band(signal, 48000, recipe["low"], recipe["high"])[1440:-1440].ravel()
+        new_corr = np.corrcoef(reference, faithful[1440:-1440].ravel())[0, 1]
+        old_corr = np.corrcoef(reference, previous[1440:-1440].ravel())[0, 1]
+        self.assertGreater(new_corr, old_corr + .05)
+
+    def test_water_only_rebuild_preserves_nonwater_assets(self):
+        old = json.loads((ASSETS / "water_before_fidelity/BAKE.json").read_text())
+        current = json.loads((ASSETS / "BAKE.json").read_text())
+        for name in ("root_friction", "predator_disturbance"):
+            self.assertEqual(current[name], old[name])
+        for name in ("water_flow", "water_turbulence", "water_splash"):
+            self.assertGreater(current[name]["source_band_correlation"], .999)
 
     def test_real_recordings_have_stronger_output_without_changing_assets(self):
         for name in RECIPES:

@@ -33,7 +33,35 @@ Godot **4.7.2 Standard**、项目 Python **3.11.5** 已核实。实验台现默�
 
 **当前可直接测试：**重新F6启动HapticLab，C连接后状态应含 `ready`、`WASAPI`、`shared`、`channels:4`。无需调整Windows音频设置。若环境变化导致探测失败，记录完整状态，禁止通过Rumble增强冒充HD。
 
-## 输出增强调校（2026-11-05，当前）
+## 水类贴近原声调校（2026-11-05，当前）
+
+针对水流、瀑布湍流和独立水花，取消原高频下移与二次RMS包络，改用原声 **14–600Hz（溪流）/18–600Hz（湍流、水花）** 的直接波形。保持原速、原事件时长与左右比例；仅用共享固定增益归一化，以0.72峰值约束增益，避免在素材烘焙阶段用tanh压平峰值。首尾渐变缩短为5ms，保留水花瞬态。溪流/湍流运行时取消重复低通，只保留去DC、边界包络及统一输出限幅；普通WAV水花仍通过原有约480Hz运行时低通。
+
+output_gain=3、strength范围、0.85输出软上限及停止机制不变。木面摩擦和捕食者扰动的WAV/元数据逐项保持不变。旧三段水类WAV及旧BAKE记录已保存在 `assets/haptics/water_before_fidelity/`，可用现有Import按钮做素材级对比；它不代表完整旧运行时。
+
+数字对照参考为“原声经过上述目标频带滤波、48kHz重采样的波形”，排除首尾30ms后计算相关系数：
+
+| 素材 | 旧版相关系数 | 新版 | 新版RMS / 峰值 |
+|---|---|---|---|
+| Water Flow | 0.5114 | >0.999 | 0.1226 / 0.72 |
+| Water Turbulence | 0.7871 | >0.999 | 0.1435 / 0.72 |
+| Water Splash | 0.7861 | >0.999 | 0.0636 / 0.72 |
+
+这不是原声全频相似度或真人触觉评分。超过600–700Hz的原声音色不可能由这份受限频带文件完整保留；保留原始峰谷后平均电平会低于旧的压缩/包络版，尤其水花能量更集中，不能只按持续强度评价。真实手感仍 **UNVERIFIED**，本轮未自动播放硬件。
+
+人工：重新F6→C，勾选Use recordings，分别按1/3/6；output_gain保持3、blend=0，可先strength=.25→.5。为比较原声瞬态，fade_in设.02、fade_out设.05；seconds=5.5，避免混合其他纹理。原声可分别对照 `sources/stream1.ogg` 从2秒、`waterfall1.ogg` 从0.5秒及`splash_07.ogg`从头；比较起伏和水花时间结构，再测左右、Space/失焦停止。未自动覆盖Inspector中的包络/强度设置。
+
+精确重建命令（只重建三段水类，保留其他WAV及BAKE条目）：
+
+```powershell
+& ./.venv/Scripts/python.exe tools/bake_haptic_samples.py --godot C:/Godot/Godot_v4.7.2-stable_win64_console.exe --replace --only water_flow water_turbulence water_splash
+```
+
+执行退出0。Python素材11项、PCM10项、Godot接线13项共34项通过，导入/12帧启动与语法检查均退出0；未扩大到全关卡回归。
+
+关键5文件：`tools/bake_haptic_samples.py`、`bridge/haptic_pcm.py`、`tests/haptic_samples_test.py`、`assets/haptics/BAKE.json`、`docs/AI_HANDOFF.md`。三段WAV/旧版备份及本报告同步；主场景、素材原件、摩擦/捕食者、输出增益/硬件后端、依赖及Git分支未改，无提交。
+
+## 上一轮输出增强（仍生效）
 
 用户反馈strength=1仍很轻。反馈合成层原末端为 `0.35*tanh(signal)`，在纹理gain、速度增益及滤波之后，对小信号又施加约0.35倍衰减。现改为独立总增益加软限幅：`0.85*tanh(output_gain*signal/0.85)`，output_gain默认3，范围0–4；strength仍为0–1，保留原纹理增益和原始WAV。未改Windows音量、硬件后端或扳机。
 
@@ -53,21 +81,21 @@ Godot **4.7.2 Standard**、项目 Python **3.11.5** 已核实。实验台现默�
 
 | 文件/用途 | 声音来源与许可 | 处理频带 / 时长 / 实际RMS |
 |---|---|---|
-| water_flow.wav / 1 | [Stream Sounds — kurt](https://opengameart.org/content/stream-sounds)，CC BY 3.0；露营时录制的溪流，stream1.ogg从2秒截取 | 22–280Hz / 5.5s / 0.1902 |
+| water_flow.wav / 1 | [Stream Sounds — kurt](https://opengameart.org/content/stream-sounds)，CC BY 3.0；露营时录制的溪流，stream1.ogg从2秒截取 | 当前14–600Hz / 5.5s / 0.1226 |
 | root_friction.wav / 2 | [Wood Surface Rubbing 1_2 — Joao_Janz](https://freesound.org/people/Joao_Janz/sounds/485320/)，CC0；使用公开HQ MP3预览，不冒充原PCM24文件 | 28–420Hz / 3.350s / 0.1193 |
-| water_turbulence.wav / 3 | 同一[kurt实录合集](https://opengameart.org/content/stream-sounds)的waterfall1.ogg，CC BY 3.0，从0.5秒截取 | 25–400Hz / 5.5s / 0.2093 |
+| water_turbulence.wav / 3 | 同一[kurt实录合集](https://opengameart.org/content/stream-sounds)的waterfall1.ogg，CC BY 3.0，从0.5秒截取 | 当前18–600Hz / 5.5s / 0.1435 |
 | predator_disturbance.wav / 4 | [40 CC0 water / splash / slime SFX — rubberduck](https://opengameart.org/content/40-cc0-water-splash-slime-sfx)的splash_07.ogg，CC0；做1.6倍时间拉长的厚重水体冲击代理 | 18–160Hz / 2.016s / 0.1412 |
-| water_splash.wav / 6 | 同一[rubberduck水花音效](https://opengameart.org/content/40-cc0-water-splash-slime-sfx)，保持源事件时长 | 25–380Hz / 1.260s / 0.1506 |
+| water_splash.wav / 6 | 同一[rubberduck水花音效](https://opengameart.org/content/40-cc0-water-splash-slime-sfx)，保持源事件时长 | 当前18–600Hz / 1.260s / 0.0636 |
 
 木面摩擦是根系接触的声音代理，不是树根加速度测量；捕食者扰动是水花创作衍生，不是动物实测信号；水花合集没有逐条证明每个文件均为实录，不做该承诺。声学录音中的空间/频谱与握柄接触振动不同，真实感依然需要人工调音与对比。
 
 处理流程（全部离线）：
 
 1. 用现有Godot `AudioStreamPlayback.mix_audio` 解码OGG/MP3并截取；没有AudioStreamPlayer或声音/触觉播放。实际解码44100Hz，临时PCM文件不留在仓库。
-2. 去DC，分材质带通；保留低频本体，同时把源声音约700–1600Hz附近的细节频移到触觉频带。载波只乘源信号，不单独输出固定正弦，因此无素材输入不会产生嗡鸣。
-3. 从原声提取1ms粒度RMS，以不同attack/release跟随实际水流/摩擦起伏；用共享左右包络，避免两声道各自归一化破坏平衡。
-4. FFT带限后重采样为48000Hz，必要时创作性减速；再次带通，共享增益RMS归一化（最多64倍/约36dB，不做实时AGC）。目标RMS受限幅影响，不承诺每条达到相同数值。
-5. 0.72峰值软限幅、首尾30ms渐变、量化为PCM16 stereo。检测结果：峰值0.676–0.720、DC绝对均值<0.002，1kHz以上能量比例<1%；运行时当前有独立0.85软限幅，输出声道1/2恒静音。
+2. 去DC、分材质带通。当前水类直接保留目标频带波形；摩擦/捕食者仍保留原频移方案，将源声音高频细节映入触觉频带。
+3. 当前水类不加二次包络；摩擦/捕食者仍从原声提取1ms粒度RMS并使用共享左右包络。
+4. FFT带限后重采样为48000Hz；水类保持原速与单次带通，使用兼顾目标RMS与峰值的共享固定增益；捕食者仍创作性减速，非水素材保持原二次带通/RMS处理。均最多64倍增益，不做实时AGC。
+5. 水类以线性增益保持峰值≤0.72、首尾5ms渐变；摩擦/捕食者仍为0.72软限幅与30ms渐变；量化PCM16 stereo。当前DC绝对均值<0.002，1kHz以上能量比例<1%；运行时有独立0.85软限幅，输出声道1/2恒静音。
 
 离线工具只复用项目已安装的NumPy与可信Godot；无新库/解码器/扩展/驱动。运行时仍为标准库Python，素材文件在启动播放请求时读取，游戏主线程不做素材转换。
 
@@ -79,7 +107,7 @@ Godot **4.7.2 Standard**、项目 Python **3.11.5** 已核实。实验台现默�
 
 本次执行退出0。未添加可执行下载；只保存了四个明确媒体文件，来源ZIP在内存选择媒体而未解包程序。
 
-**Inspector/实验台：**现有四个HapticTexture的wav_path绑定衍生文件；保留frequency/gain/roughness及场景其他手调值。录音模式下frequency由离线频带配方决定，speed改变播放强度（Root=0时静止、Turbulence随速度加强），roughness微调运行时低通细节；不实时变速录音。若要让刮擦节奏本身随移动速度缩放，可另做速度分档素材，当前不宣称已实现。程序版仍按上一节的随机接触模型随speed改变事件密度。
+**Inspector/实验台：**现有四个HapticTexture的wav_path绑定衍生文件；保留场景手调值。录音模式下frequency由离线配方决定，speed改变播放强度（Root=0时静止、Turbulence随速度加强）；当前录音溪流/湍流不再以roughness重复低通，以保留源细节，其他素材仍有低通调整；不实时变速录音。若要让刮擦节奏随移动速度缩放，可另做速度分档素材，当前未实现。程序版仍按随机接触模型随speed改变事件密度。
 
 **人工比较：**F6→C，先strength=0.30、seconds=5、blend=0，依次1/2/3/4/6；B切换后重新选择同一编号进行对比。素材不会为了凑5秒而无限循环：木摩擦约3.35秒、水花约1.26秒、厚重冲击约2.02秒后自然静音。再做左右单独测试、Flow/Root混合0.25/0.5、Space/失焦停止。实际手感/舒适度/视觉布局仍 **UNVERIFIED**，本轮没有自动给手柄播放新素材。
 
@@ -177,7 +205,8 @@ Godot **4.7.2 Standard**、项目 Python **3.11.5** 已核实。实验台现默�
 | `& ./.venv/Scripts/python.exe -m py_compile bridge/haptic_materials.py bridge/haptic_pcm.py tests/haptic_pcm_test.py` | 本轮0 |
 | `& ./.venv/Scripts/python.exe -m py_compile bridge/haptic_pcm.py tools/bake_haptic_samples.py tests/haptic_samples_test.py` | 素材版0 |
 | `& ./.venv/Scripts/python.exe -m py_compile bridge/haptic_pcm.py tests/haptic_samples_test.py` | 增强版0 |
-| `& ./.venv/Scripts/python.exe tests/haptic_samples_test.py` | 增强版0，8项；含原素材校验、5个素材RMS增强>5倍、0.85输出上限、总增益静音/非法值拒绝/交叉淡化 |
+| `& ./.venv/Scripts/python.exe -m py_compile tools/bake_haptic_samples.py bridge/haptic_pcm.py tests/haptic_samples_test.py` | 本轮水类0 |
+| `& ./.venv/Scripts/python.exe tests/haptic_samples_test.py` | 本轮0，11项；新增水类相位/节奏/左右比例、取消二次包络、非水素材不变，含既有增益/安全回归 |
 | `& ./.venv/Scripts/python.exe tests/haptic_audio_test.py` | 0，3项；PCM16/float32映射、先提交后启动、停止/重播、失败释放 |
 | `& ./.venv/Scripts/python.exe tests/haptic_pcm_test.py` | 本轮0，10项通过；新增非固定周期材质、运动相关黏滑、跨块插值连续性；含原有PCM安全/转换/混合/清理回归 |
 | `& ./.venv/Scripts/python.exe tests/trigger_bridge_test.py` | 0，10项通过 |

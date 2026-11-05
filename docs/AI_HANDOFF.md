@@ -1,12 +1,12 @@
 ﻿# AI_HANDOFF
-- 2026-11-05 H01输出增强：用户反馈strength=1仍轻，定位为纹理/速度/滤波后末端0.35*tanh(v)再次衰减小信号；改独立总增益+0.85软限幅。
-- 新映射0.85*tanh(output_gain*signal/0.85)；output_gain默认3、可调0–4（composer Inspector与实验台），strength仍0–1；总增益在声部混合/交叉淡化前生效，不突然切断旧声部。
-- 五个WAV同参数数字RMS均>旧版5倍，峰值≤0.85；有限时长、声道1/2静音、左右独立、淡入淡出、Space/失焦清理保留。实际增强震感/舒适度UNVERIFIED，本轮未自动播放实体输出。
-- 关键5文件：bridge/haptic_pcm.py、scripts/feedback/haptic_composer.gd、scripts/ui/haptic_lab.gd、tests/haptic_samples_test.py、本文件；docs/HAPTIC_LAB.md同步参数/命令/对照方法。
-- `& ./.venv/Scripts/python.exe -m py_compile bridge/haptic_pcm.py tests/haptic_samples_test.py`→0；`& ./.venv/Scripts/python.exe tests/haptic_samples_test.py`→0(8项)；`tests/haptic_pcm_test.py`→0(10项)。
+- 2026-11-05 水类贴近原声：只重建water_flow/water_turbulence/water_splash；取消频移、二次RMS包络及素材tanh压缩，直接保留原声目标频带/时长/左右比例，固定共享线性增益≤0.72峰值，首尾5ms。
+- 频带Flow14–600Hz，Turbulence/Splash18–600Hz；对应源低频波形相关系数从.5114/.7871/.7861提升至> .999（排除首尾30ms），不是全频声音相似度或真人触觉评分，实际手感UNVERIFIED。
+- 新素材RMS为.1226/.1435/.0636；保留峰谷后平均电平降低，尤其水花冲击更集中。总output_gain=3(0–4)、strength0–1、运行时0.85软上限未改，不自动覆盖Inspector。
+- bridge/haptic_pcm.py取消录音Flow/Turbulence的重复低通，仍保留去DC/边界包络；普通WAV水花仍经原约480Hz低通。Root/Predator WAV与BAKE条目保持原样，原件/许可哈希未改。
+- 关键5文件：tools/bake_haptic_samples.py、bridge/haptic_pcm.py、tests/haptic_samples_test.py、assets/haptics/BAKE.json、本文件；3段WAV及docs/HAPTIC_LAB.md同步，旧水类WAV/BAKE备份在assets/haptics/water_before_fidelity/。
+- 重建`& ./.venv/Scripts/python.exe tools/bake_haptic_samples.py --godot C:/Godot/Godot_v4.7.2-stable_win64_console.exe --replace --only water_flow water_turbulence water_splash`→0；新--only保留其他素材与元数据，无新依赖。
+- `& ./.venv/Scripts/python.exe -m py_compile tools/bake_haptic_samples.py bridge/haptic_pcm.py tests/haptic_samples_test.py`→0；`& ./.venv/Scripts/python.exe tests/haptic_samples_test.py`→0(11项)；`tests/haptic_pcm_test.py`→0(10项)。
 - `$G='C:/Godot/Godot_v4.7.2-stable_win64_console.exe'`；沙箱外`& $G --headless --path . --editor --import`→0；`& $G --headless --path . res://scenes/HapticLab.tscn --quit-after 12`→0，无ERROR。
-- `& $G --headless --path . --script tests/haptic_lab_test.gd --quit-after 120`→0(13项)；本轮共31项通过；git diff --check→0；未做全关卡回归。
-- 人工：停止旧实例，F6→C，output_gain=3先strength=.25测试1–4/6，再比较.5/1；仍需更强可调gain=4；检查Space/失焦/左右/切换。旧日志中的运行时0.35上限已失效，现为0.85。
-- 默认1–4录音素材，B程序版对照，6独立水花；素材仍为PCM16 stereo48k，烘焙0.72限幅/原件与SHA未改；kurt溪流/瀑布CC BY3，Joao_Janz木面预览/rubberduck水花CC0，许可见SOURCES.json。
-- Root为木面录音代理，Predator为减速水花代理，不能声称实测根系/动物振动；短素材自然结束，不循环补满seconds。BAKE.json保留原始配方/电平，未重烘焙。
-- 保留所有既有未提交修改；主场景/AI/MediaPipe/硬件后端/Windows音量/依赖/Git分支未改，无提交。WASAPI共享4ch48k输出及旧quit/EOF/watchdog验证保留；拔线时延/独占后备/打包/上轮扳机I02仍UNVERIFIED。
+- `& $G --headless --path . --script tests/haptic_lab_test.gd --quit-after 120`→0(13项)；本轮34项通过；git diff --check→0；未跑全关卡/实体输出。
+- 人工F6→C，勾选Use recordings，1/3/6单独比对，gain=3、blend=0、strength=.25→.5、fade_in=.02/fade_out=.05、seconds=5.5；源stream1从2s、waterfall1从.5s、splash_07从头对照，再左右/Space/失焦。
+- 主场景/AI/MediaPipe/硬件后端/Windows设置/依赖/Git分支未改，无提交，保留既有未提交修改。kurt溪流/瀑布CC BY3，木面/水花CC0署名信息在SOURCES.json；拔线时延/独占后备/打包/上轮扳机I02仍UNVERIFIED。

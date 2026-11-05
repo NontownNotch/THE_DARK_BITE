@@ -93,6 +93,8 @@ class Voice:
             cutoff = {"Water Flow": 230, "Root Friction": 260,
                       "Water Turbulence": 280, "Predator Disturbance": 120}[self.kind]
             self.low_alpha = 1 - math.exp(-math.tau * (cutoff + 160 * self.rough) / RATE)
+            if self.kind in ("Water Flow", "Water Turbulence"):
+                self.low_alpha = 1.0 # Baked water is already band-limited; preserve its original detail.
 
     def sample(self):
         self.position += 1
