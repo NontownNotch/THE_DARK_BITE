@@ -73,6 +73,7 @@ func _ready() -> void:
 		$DebugOverlay.add_child(button)
 	gateway.reset_requested.connect(reset_loop)
 	gateway.recalibration_requested.connect(mother.clear_motion)
+	gateway.motion_interrupted.connect(mother.clear_motion)
 	reset_loop()
 
 
@@ -114,6 +115,7 @@ func _physics_process(delta: float) -> void:
 		combat.advance(delta, mother, [], false)
 		var before: Vector3 = mother.position
 		mother.advance(intent, delta)
+		mother.take_chained_attack() # Learning cannot retain an attack for the next phase.
 		director.observe_motion(mother.position.distance_to(before), mother.distance_to_offspring(offspring), intent)
 		return
 	_pulse_time += delta
@@ -136,8 +138,12 @@ func _physics_process(delta: float) -> void:
 	jaguar.advance(delta)
 	var can_attack: bool = state != State.RETURN and director.phase in [director.Phase.GUARD, director.Phase.WARNING, director.Phase.APPROACH, director.Phase.FIRST_RESOLVED, director.Phase.SEARCH_ENCOUNTER]
 	combat.advance(delta, mother, [enemy, jaguar] if _has_enemy() else [jaguar], can_attack)
-	if intent.attack_pressed and can_attack:
-		_try_attack(intent.get("attack_strength", "weak"))
+	var chained_attack: String = mother.take_chained_attack()
+	if can_attack:
+		if not chained_attack.is_empty():
+			_try_attack(chained_attack)
+		elif intent.attack_pressed and not mother.is_dashing():
+			_try_attack(intent.get("attack_strength", "weak"))
 	if state == State.RETURN:
 		if arrived:
 			_finish_cycle()
@@ -173,9 +179,10 @@ func _update_feedback(delta: float, previous_position: Vector3) -> void:
 		_fading = false
 	if state == State.RETURN and _feedback_state != State.RETURN:
 		feedback.emit_event("return_home")
-	if mother.position.distance_to(previous_position) / maxf(delta, 0.001) > feedback.minimum_motion_speed:
+	var actual_speed: float = mother.position.distance_to(previous_position) / maxf(delta, 0.001)
+	if actual_speed > feedback.minimum_motion_speed:
 		if _ripple_elapsed >= feedback.ripple_interval:
-			feedback.emit_event("water_ripple")
+			feedback.emit_event("water_ripple", clampf(actual_speed / maxf(mother.move_speed, 0.001), 0.0, 1.0))
 			_ripple_elapsed = 0.0
 	_feedback_state = state
 

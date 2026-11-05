@@ -3,10 +3,12 @@ extends Node
 
 signal reset_requested
 signal recalibration_requested
+signal motion_interrupted
 
 const KEY_BINDINGS := {
 	"intent_forward": KEY_W, "intent_back": KEY_S,
 	"intent_left": KEY_A, "intent_right": KEY_D, "intent_attack": KEY_SPACE,
+	"intent_dash": KEY_SHIFT, "intent_quick_turn": KEY_Q,
 }
 const PoseReceiver = preload("res://scripts/input/pose_receiver.gd")
 const Controller = preload("res://scripts/input/dualsense_adapter.gd")
@@ -29,6 +31,7 @@ var _sample: Dictionary = {}
 var _recalibration_started_ms := -1
 var _wait_pose_calibration := false
 var _await_neutral := false
+var _motion_was_ready := false
 
 
 func _ready() -> void:
@@ -46,6 +49,8 @@ func _ready() -> void:
 
 
 func set_live(enabled: bool) -> void:
+	motion_interrupted.emit()
+	_motion_was_ready = false
 	_armed = false
 	_recalibration_started_ms = -1
 	_await_neutral = false
@@ -76,12 +81,18 @@ func read_intent() -> Dictionary:
 		"turn": Input.get_axis("intent_left", "intent_right"),
 		"forward": Input.get_axis("intent_back", "intent_forward"),
 		"attack_pressed": Input.is_action_just_pressed("intent_attack"),
+		"dash_pressed": Input.is_action_just_pressed("intent_dash"),
+		"quick_turn_pressed": Input.is_action_just_pressed("intent_quick_turn"),
 		"source": "keyboard_demo",
 	}
 	if not _focused:
 		return {"side": 0, "forward": 0.0, "attack_pressed": false, "source": "unfocused", "motion_paused": _await_neutral}
 	if mode == "live_hardware":
 		_sample = controller.sample(get_physics_process_delta_time())
+		var ready: bool = _sample.connected and not _sample.calibrating and _sample.get("gesture_valid", _sample.valid)
+		if _motion_was_ready and not ready:
+			motion_interrupted.emit()
+		_motion_was_ready = ready
 		if not _sample.connected and controller.device >= 0:
 			set_live(false)
 			note = "Controller disconnected; keyboard fallback. Reconnect then F2."
@@ -89,6 +100,7 @@ func read_intent() -> Dictionary:
 			# Check freshness at consumption, including slow frames/process ordering.
 			pose._check_timeout(Time.get_ticks_msec())
 	if _await_neutral and _calibration_blocks(keyboard):
+		controller.clear_drive_intent()
 		source = "recalibrating / motion stopped"
 		return {"side": 0, "turn": 0.0, "forward": 0.0, "attack_pressed": false, "source": source, "motion_paused": true}
 	if mode == "live_hardware":
@@ -122,9 +134,9 @@ func _calibration_blocks(keyboard: Dictionary) -> bool:
 		note += " Timed out: invalid channels use keyboard." if timed_out else " Capture finished."
 		note += " Release movement/attack controls to resume (F2: keyboard)."
 		return true
-	if keyboard.side != 0 or not is_zero_approx(float(keyboard.forward)) or Input.is_action_pressed("intent_attack"):
+	if keyboard.side != 0 or not is_zero_approx(float(keyboard.forward)) or Input.is_action_pressed("intent_attack") or Input.is_action_pressed("intent_dash") or Input.is_action_pressed("intent_quick_turn"):
 		return true
-	if absf(float(_sample.get("forward", 0.0))) > 0.01 or maxf(float(_sample.get("left", 0.0)), float(_sample.get("right", 0.0))) > trigger_release:
+	if not _sample.get("motion_neutral", absf(float(_sample.get("forward", 0.0))) <= 0.01) or maxf(float(_sample.get("left", 0.0)), float(_sample.get("right", 0.0))) > trigger_release:
 		return true
 	if not pose.tracking_lost and not is_zero_approx(pose.turn):
 		return true
@@ -148,12 +160,18 @@ func _live_intent(keyboard: Dictionary, sample: Dictionary, lost: bool, side: in
 		intent.turn = float(side) if is_nan(turn) else turn
 	if is_zero_approx(float(keyboard.forward)) and forward_ready:
 		intent.forward = sample.forward
+	elif not is_zero_approx(float(keyboard.forward)):
+		controller.clear_drive_intent()
+	var gestures_ready: bool = sample.connected and not sample.calibrating and sample.get("gesture_valid", sample.valid)
+	if gestures_ready and is_zero_approx(float(keyboard.forward)):
+		intent.dash_pressed = intent.get("dash_pressed", false) or sample.get("dash_pressed", false)
+		intent.quick_turn_pressed = intent.get("quick_turn_pressed", false) or sample.get("quick_turn_pressed", false)
 	intent.source = "live_hardware / side: %s / forward: %s / triggers" % [
 		"Pose lost (A/D)" if lost else "Pose",
 		sample.source if forward_ready else "calibrating/invalid (W/S)"]
 	intent.attack_pressed = keyboard.attack_pressed or hardware_attack
 	intent.attack_strength = "strong" if minf(sample.left, sample.right) > strong_threshold else "weak"
-	if keyboard.side != 0 or not is_zero_approx(float(keyboard.forward)) or keyboard.attack_pressed:
+	if keyboard.side != 0 or not is_zero_approx(float(keyboard.forward)) or keyboard.attack_pressed or keyboard.get("dash_pressed", false) or keyboard.get("quick_turn_pressed", false):
 		intent.source += " + keyboard override"
 	return intent
 
@@ -186,6 +204,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			recalibrate_inputs()
 		KEY_R:
 			_armed = false
+			controller.clear_drive_intent()
 			_recalibration_started_ms = -1
 			_await_neutral = false
 			if mode == "live_hardware":
@@ -195,7 +214,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 
 func debug_text() -> String:
-	return ("F2: mode | T: recalibrate only | R: reset + neutral | mode: %s | source: %s\n"
+	return ("Shift: dash | Q: quick turn | F2: mode | T: recalibrate only | R: reset + neutral | mode: %s | source: %s\n"
 		+ "Pose: %s side=%d turn=%.2f quality=%.2f | controller: %s\n%s\nbridge: %s\n"
 		+ controller.feedback_capabilities()) % [
 		mode, source, "LOST" if pose.tracking_lost else "OK", pose.side, pose.turn, pose.quality,
@@ -205,6 +224,8 @@ func debug_text() -> String:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		_focused = false
+		controller.clear_drive_intent()
+		motion_interrupted.emit()
 		_armed = false
 		note = "Focus paused: preview continues; return to game for fresh input."
 	elif what == NOTIFICATION_APPLICATION_FOCUS_IN:

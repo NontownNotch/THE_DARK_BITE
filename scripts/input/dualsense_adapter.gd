@@ -3,10 +3,17 @@ extends Node
 
 @export var calibration_seconds := 2.0
 @export var pitch_deadzone_degrees := 8.0
-@export var pitch_full_degrees := 30.0
+@export var pitch_fast_degrees := 45.0
+@export var gait_hysteresis_degrees := 3.0
+@export_range(0.01, 0.5) var walk_speed_ratio := 0.25
+@export var drive_acceleration := 0.35 # Normalized speed per second.
+@export var drive_deceleration := 0.55
+@export var coast_deceleration := 0.35
+@export var rein_braking := 1.4
+@export_range(0.01, 0.2) var reverse_speed_ratio := 0.10
+@export var reverse_delay_seconds := 0.35
 # Godot joy sensor axes: nose-down gives negative relative gravity pitch.
 @export_enum("Down tilt forward:-1", "Up tilt forward:1") var pitch_sign: int = -1
-@export var pitch_smoothing_seconds := 0.12
 @export_range(0.0, 1.0, 0.01) var motion_recovery_seconds := 0.12
 @export var maximum_still_gyro := 0.35
 @export var calibration_dropout_seconds := 0.35
@@ -15,6 +22,7 @@ extends Node
 @export var gravity_minimum := 7.0
 @export var gravity_maximum := 12.5
 @export var stick_deadzone := 0.18
+@export var flick_detector: Resource = preload("res://scripts/input/pitch_flick.gd").new()
 
 var device := -1
 var neutral_pitch := 0.0
@@ -23,11 +31,13 @@ var status := "No controller; keyboard available"
 var _calibration_start := -1
 var _neutral_sum := Vector3.ZERO
 var _neutral_count := 0
-var _filtered_pitch := 0.0
 var _valid_motion_seconds := 0.0
 var _calibration_good_seconds := 0.0
 var _calibration_bad_seconds := 0.0
 var _neutral_reference := Vector3.ZERO
+var _drive_forward := 0.0
+var _reverse_hold := 0.0
+var _fast_gait := false
 
 
 func connected() -> bool:
@@ -48,7 +58,7 @@ func select(id: int) -> void:
 	neutral_valid = false
 	_calibration_start = -1
 	_clear_calibration_samples()
-	_filtered_pitch = 0.0
+	clear_drive_intent()
 	_valid_motion_seconds = 0.0
 	status = "No controller; keyboard available"
 	if motion_available():
@@ -74,7 +84,7 @@ func feedback_capabilities() -> String:
 
 func calibrate() -> void:
 	neutral_valid = false
-	_filtered_pitch = 0.0
+	clear_drive_intent()
 	_valid_motion_seconds = 0.0
 	_clear_calibration_samples()
 	if not motion_available():
@@ -92,16 +102,17 @@ func sample(delta: float) -> Dictionary:
 		"forward": 0.0, "left": 0.0, "right": 0.0, "source": "invalid motion"}
 	if not result.connected:
 		neutral_valid = false
-		_filtered_pitch = 0.0
+		clear_drive_intent()
 		_valid_motion_seconds = 0.0
 		return result
 	result.left = clampf(Input.get_joy_axis(device, JOY_AXIS_TRIGGER_LEFT), 0.0, 1.0)
 	result.right = clampf(Input.get_joy_axis(device, JOY_AXIS_TRIGGER_RIGHT), 0.0, 1.0)
 	if not motion_available():
-		_filtered_pitch = 0.0
+		clear_drive_intent()
 		_valid_motion_seconds = 0.0
 		result.source = "LEFT STICK Y fallback (not pitch; motion UNVERIFIED/unavailable)"
 		result.forward = _deadzone(-Input.get_joy_axis(device, JOY_AXIS_LEFT_Y), stick_deadzone, 1.0)
+		result.motion_neutral = is_zero_approx(float(result.forward))
 		result.valid = true
 		status = result.source
 		return result
@@ -118,18 +129,31 @@ func _sample_motion(result: Dictionary, motion: Dictionary, delta: float) -> Dic
 	var acceleration: Vector3 = motion.acceleration
 	var valid: bool = (motion.ready
 		and _gravity_valid(gravity) and _gravity_valid(acceleration) and gyro.is_finite())
+	var gesture_ready: bool = motion.ready and neutral_valid and _calibration_start < 0 and _gravity_valid(gravity) and gyro.is_finite() and acceleration.is_finite()
+	result.gesture_valid = gesture_ready
+	result.dash_pressed = false
+	result.quick_turn_pressed = false
+	if gesture_ready:
+		var pitch := rad_to_deg(wrapf(atan2(gravity.z, -gravity.y) - neutral_pitch, -PI, PI)) * pitch_sign
+		var flick: int = flick_detector.sample(pitch, gyro, delta, acceleration - gravity)
+		result.dash_pressed = flick > 0
+		result.quick_turn_pressed = flick < 0
+	else:
+		flick_detector.reset()
 	if _calibration_start >= 0:
+		clear_drive_intent()
 		_valid_motion_seconds = 0.0
 		result.calibrating = true
 		_update_calibration(gravity, valid and gyro.length() <= maximum_still_gyro, delta)
 		return result
 	if not valid:
-		_filtered_pitch = 0.0
+		clear_drive_intent(not gesture_ready)
 		_valid_motion_seconds = 0.0
 		# A transient acceleration spike is not a device change or a new neutral.
 		status = "Motion paused: waiting for valid samples; neutral retained"
 		return result
 	if not neutral_valid:
+		clear_drive_intent()
 		status = "Neutral required: hold still then T (R also resets game)"
 		return result
 	_valid_motion_seconds = minf(motion_recovery_seconds, _valid_motion_seconds + maxf(0.0, delta))
@@ -139,6 +163,7 @@ func _sample_motion(result: Dictionary, motion: Dictionary, delta: float) -> Dic
 	result.source = "relative gravity pitch"
 	var degrees := rad_to_deg(wrapf(atan2(gravity.z, -gravity.y) - neutral_pitch, -PI, PI)) * pitch_sign
 	result.forward = _pitch_forward(degrees, delta)
+	result.motion_neutral = absf(degrees) <= pitch_deadzone_degrees
 	result.valid = true
 	status = "%s: %.1f deg | forward %.2f | integration UNVERIFIED" % [result.source, degrees, result.forward]
 	return result
@@ -187,15 +212,49 @@ func _stop_native_calibration() -> bool:
 	return Input.is_joy_motion_sensors_calibrated(device)
 
 
+func clear_drive_intent(reset_flick: bool = true) -> void:
+	_drive_forward = 0.0
+	_reverse_hold = 0.0
+	_fast_gait = false
+	if reset_flick:
+		flick_detector.reset()
+
+
 func _pitch_forward(degrees: float, delta: float) -> float:
-	# Neutral/reversal cuts output immediately; smoothing cannot retain old acceleration.
-	if absf(degrees) <= pitch_deadzone_degrees:
-		_filtered_pitch = 0.0
+	var dt := clampf(delta, 0.0, 0.1)
+	if not is_finite(degrees):
+		clear_drive_intent()
 		return 0.0
-	if signf(degrees) != signf(_filtered_pitch):
-		_filtered_pitch = 0.0
-	_filtered_pitch = lerpf(_filtered_pitch, degrees, 1.0 - exp(-delta / maxf(0.001, pitch_smoothing_seconds)))
-	return _deadzone(_filtered_pitch, pitch_deadzone_degrees, pitch_full_degrees)
+	if absf(degrees) <= pitch_deadzone_degrees:
+		_fast_gait = false
+		_reverse_hold = 0.0
+		_drive_forward = move_toward(_drive_forward, 0.0, coast_deceleration * dt)
+		return _drive_forward
+	if degrees < 0.0:
+		_fast_gait = false
+		if _drive_forward > 0.0:
+			var pull := absf(_deadzone(degrees, pitch_deadzone_degrees, pitch_fast_degrees))
+			_drive_forward = move_toward(_drive_forward, 0.0, rein_braking * lerpf(0.4, 1.0, pull) * dt)
+			_reverse_hold = 0.0 # A brake frame can never also reverse.
+		elif _reverse_hold < reverse_delay_seconds:
+			_reverse_hold += dt
+		else:
+			_drive_forward = move_toward(_drive_forward, -reverse_speed_ratio, drive_acceleration * dt)
+	else:
+		_reverse_hold = 0.0
+		var target := _forward_target(degrees)
+		var braking := _drive_forward < 0.0 or target < _drive_forward
+		_drive_forward = move_toward(_drive_forward, 0.0 if _drive_forward < 0.0 else target, (drive_deceleration if braking else drive_acceleration) * dt)
+	return _drive_forward
+
+
+func _forward_target(degrees: float) -> float:
+	# Two fixed gaits; hysteresis prevents chatter around the gear boundary.
+	if degrees >= pitch_fast_degrees:
+		_fast_gait = true
+	elif degrees < maxf(pitch_deadzone_degrees, pitch_fast_degrees - gait_hysteresis_degrees):
+		_fast_gait = false
+	return 1.0 if _fast_gait else walk_speed_ratio
 
 
 func _deadzone(value: float, deadzone: float, full: float) -> float:

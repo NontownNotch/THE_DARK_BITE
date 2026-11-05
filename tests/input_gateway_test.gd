@@ -71,8 +71,10 @@ func _run() -> void:
 	_check(intent.side == 0 and intent.forward == 0.75 and not intent.attack_pressed, "stale Pose clears only side, fresh controller remains usable")
 	Input.action_press("intent_back")
 	Input.action_press("intent_right")
+	gateway.controller._drive_forward = 0.6
 	intent = gateway.read_intent()
 	_check(intent.side == 1 and intent.forward == -1.0 and "keyboard" in intent.source, "lost Pose keyboard takeover")
+	_check(gateway.controller._drive_forward == 0.0, "keyboard takeover clears retained hardware speed")
 	Input.action_release("intent_back")
 	Input.action_release("intent_right")
 	_pose(0)
@@ -103,8 +105,10 @@ func _run() -> void:
 	gateway.controller.device = 42
 	gateway.controller.frame.connected = false
 	_check(gateway.read_intent().forward == 0.0 and gateway.mode == "keyboard_demo", "poll disconnect also demotes")
+	gateway.controller._drive_forward = 0.6
 	gateway._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
 	_check(gateway.read_intent().source == "unfocused", "focus loss neutralizes input")
+	_check(gateway.controller._drive_forward == 0.0, "focus loss clears retained hardware speed")
 	gateway._notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
 	print("INPUT_GATEWAY_TEST: %s (%d checks, %d failures)" % ["PASS" if failures == 0 else "FAIL", checks, failures])
 	quit(0 if failures == 0 else 1)
@@ -269,17 +273,63 @@ func _pitch() -> void:
 	_check(adapter.sample(0.016).forward == 0.0, "native adapter without device returns neutral")
 	_check(adapter._gravity_valid(Vector3(0, -9.81, 0)) and not adapter._gravity_valid(Vector3.ZERO), "gravity validity")
 	_check(not adapter._gravity_valid(Vector3(NAN, 0, 0)), "nonfinite gravity rejected")
-	var forward := 0.0
-	for index in range(120):
-		forward = adapter._pitch_forward(30.0, 1.0 / 60.0)
-	_check(forward > 0.99 and forward <= 1.0, "relative pitch bounded forward")
-	_check(adapter._pitch_forward(0.0, 0.016) == 0.0, "neutral immediately removes old forward")
-	_check(adapter._pitch_forward(-30.0, 0.016) <= 0.0, "reversal cannot retain forward")
-	for index in range(120):
-		forward = adapter._pitch_forward(-30.0, 1.0 / 60.0)
-	_check(forward < -0.99, "relative pitch reverse")
+	var fixed_walk := true
+	for angle in [9.0, 20.0, 30.0, 44.0]:
+		fixed_walk = fixed_walk and adapter._forward_target(angle) == adapter.walk_speed_ratio
+	_check(fixed_walk, "all downward angles below fast threshold select the same walk gear")
+	_check(adapter._forward_target(45.0) == 1.0 and adapter._forward_target(80.0) == 1.0, "45 degrees selects a fixed full-speed gear")
+	_check(adapter._forward_target(44.0) == 1.0 and adapter._forward_target(41.0) == adapter.walk_speed_ratio, "gear hysteresis rejects boundary tremor then downshifts")
+	adapter.clear_drive_intent()
+	var first: float = adapter._pitch_forward(20.0, 1.0 / 60.0)
+	var forward := _hold_pitch(adapter, 20.0, 0.5)
+	_check(forward > first and forward < 0.25, "walk is still building speed after half a second")
+	forward = _hold_pitch(adapter, 20.0, 0.5)
+	_check(first > 0.0 and first < forward and is_equal_approx(forward, 0.25), "walk starts gradually and settles at 25 percent")
+	first = adapter._pitch_forward(45.0, 1.0 / 60.0)
+	forward = _hold_pitch(adapter, 45.0, 1.0)
+	_check(forward > 0.25 and forward < 0.7, "upshift is still building speed after one second")
+	forward = _hold_pitch(adapter, 45.0, 2.0)
+	_check(first > 0.25 and first < 1.0 and is_equal_approx(forward, 1.0), "fast gear accelerates gradually to 100 percent")
+	first = adapter._pitch_forward(20.0, 1.0 / 60.0)
+	_check(first < 1.0 and first > 0.25 and is_equal_approx(_hold_pitch(adapter, 20.0, 2.0), 0.25), "downshift gradually settles back to fixed walk speed")
+	forward = _hold_pitch(adapter, 45.0, 4.0)
+	first = adapter._pitch_forward(0.0, 1.0 / 60.0)
+	_check(first > 0.0 and first < forward and _hold_pitch(adapter, 0.0, 4.0) == 0.0, "neutral coasts down and stops without reversing")
+	_hold_pitch(adapter, 45.0, 5.0)
+	first = adapter._pitch_forward(-20.0, 1.0 / 60.0)
+	_check(first > 0.0 and first < 1.0, "up tilt brakes forward travel before reversing")
+	var stopped := false
+	var no_reverse := true
+	for index in range(180):
+		forward = adapter._pitch_forward(-20.0, 1.0 / 60.0)
+		no_reverse = no_reverse and forward >= 0.0
+		if forward == 0.0:
+			stopped = true
+			break
+	_check(stopped and no_reverse, "braking reaches an explicit zero-speed frame")
+	_check(_hold_pitch(adapter, -20.0, 0.2) == 0.0, "continued pull waits at rest before backing")
+	_check(is_equal_approx(_hold_pitch(adapter, -20.0, 1.0), -0.1), "continued up tilt backs at only 10 percent")
+	_check(adapter._pitch_forward(20.0, 0.1) < 0.0 and adapter._pitch_forward(20.0, 0.1) == 0.0, "backing must stop before forward acceleration")
+	_hold_pitch(adapter, 45.0, 3.0)
+	adapter.clear_drive_intent()
+	_check(adapter._pitch_forward(0.0, 0.016) == 0.0, "clearing the drive cannot retain coasting speed")
+	_hold_pitch(adapter, 45.0, 3.0)
+	_check(adapter._pitch_forward(NAN, 0.016) == 0.0, "corrupt pitch clears retained speed")
 	_check(adapter._deadzone(0.1, 0.18, 1.0) == 0.0, "stick fallback deadzone")
 	adapter.free()
+	for fps in [30, 60, 120]:
+		adapter = Adapter.new()
+		forward = _hold_pitch(adapter, 45.0, 1.0, fps)
+		_check(is_equal_approx(forward, 0.35), "acceleration is time-based at %d Hz" % fps)
+		_check(is_equal_approx(_hold_pitch(adapter, -45.0, 2.0, fps), -0.1), "brake then reverse works at %d Hz" % fps)
+		adapter.free()
+
+
+func _hold_pitch(adapter, degrees: float, seconds: float, fps: int = 60) -> float:
+	var value := 0.0
+	for index in range(int(seconds * fps)):
+		value = adapter._pitch_forward(degrees, 1.0 / fps)
+	return value
 
 
 func _motion_recovery() -> void:
@@ -330,7 +380,13 @@ func _motion_recovery() -> void:
 	motion.gravity = Vector3(0, -9.81, 0)
 	motion.acceleration = motion.gravity
 	sample = _motion_tick(adapter, motion)
-	_check(sample.forward == 0.0, "neutral stops immediately after recovery")
+	_check(sample.forward < 0.0 and _hold_pitch(adapter, 0.0, 1.0) == 0.0, "neutral coasts to a stop after recovery")
+	motion.ready = false
+	_motion_tick(adapter, motion)
+	motion.ready = true
+	for index in range(120):
+		sample = _motion_tick(adapter, motion)
+	_check(sample.forward == 0.0, "sensor recovery at neutral cannot resume old coasting speed")
 	adapter.calibrate()
 	_check(not adapter.neutral_valid, "explicit recalibration deliberately clears old neutral")
 	adapter.neutral_valid = true

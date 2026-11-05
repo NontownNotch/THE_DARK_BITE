@@ -1,7 +1,7 @@
 extends MeshInstance3D
 ## Open water uses heading-based steering. Local safety overrides movement intent.
 
-enum Motion { MANUAL, BRANCH, AVOID, BLOCKED, RETURN }
+enum Motion { MANUAL, BRANCH, AVOID, BLOCKED, RETURN, DASH, QUICK_TURN }
 
 @export var move_speed: float = 3.0
 @export var return_speed: float = 3.6
@@ -23,6 +23,11 @@ enum Motion { MANUAL, BRANCH, AVOID, BLOCKED, RETURN }
 @export_flags_3d_physics var obstacle_mask: int = 1
 @export var waypoint_tolerance: float = 0.3
 @export var path_stall_seconds: float = 5.0
+@export var dash_distance: float = 5.0
+@export var dash_seconds: float = 0.35
+@export var quick_turn_seconds: float = 0.45
+@export var burst_cooldown: float = 1.0
+@export_range(0.01, 0.05) var burst_turn_step: float = 0.05
 
 var motion_state: Motion = Motion.MANUAL
 var returning: bool = false
@@ -46,6 +51,7 @@ var _return_index: int = 0
 var _path_stall: float = 0.0
 var _path_best: float = INF
 var _path_retried: bool = false
+var _burst = preload("res://scripts/behavior/mother_burst.gd").new()
 
 
 func _ready() -> void:
@@ -60,6 +66,7 @@ func _ready() -> void:
 
 
 func reset_actor() -> void:
+	_burst.clear(true)
 	position = home
 	rotation = _home_rotation
 	_yaw_rate = 0.0
@@ -77,6 +84,15 @@ func reset_actor() -> void:
 func clear_motion() -> void:
 	# Linear travel is computed per advance, never stored in the speed settings.
 	_yaw_rate = 0.0
+	_burst.clear()
+
+
+func is_dashing() -> bool:
+	return _burst.active == "dash"
+
+
+func take_chained_attack() -> String:
+	return _burst.take_attack()
 
 
 func distance_to_offspring(offspring: Vector3) -> float:
@@ -91,6 +107,7 @@ func set_branch_context(narrow_junction: bool, left_yaw: float = 0.0, right_yaw:
 
 
 func begin_return(center: Vector3, radius: float) -> void:
+	clear_motion()
 	returning = true
 	_return_center = center
 	_return_radius = radius
@@ -119,6 +136,7 @@ func advance(intent: Dictionary, delta: float) -> bool:
 		return false
 	motion_state = Motion.MANUAL
 	if returning:
+		_burst.clear()
 		motion_state = Motion.RETURN
 		var distance := distance_to_offspring(_return_center)
 		if distance <= _return_radius:
@@ -160,6 +178,8 @@ func advance(intent: Dictionary, delta: float) -> bool:
 		if is_instance_valid(routes) and absf(angle_difference(rotation.y, yaw)) > 0.2:
 			speed = 0.0
 		_navigate(yaw, speed, delta)
+		return false
+	if _burst.advance(self, intent, delta):
 		return false
 	var turn := clampf(float(intent.get("turn", intent.side)), -1.0, 1.0)
 	var forward := clampf(float(intent.forward), -1.0, 1.0)

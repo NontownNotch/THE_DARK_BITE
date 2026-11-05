@@ -1,12 +1,12 @@
 # AI_HANDOFF
-- 2026-11-05 手柄校准容错完成/WAITING_USER_TEST：maximum_still_gyro 0.15→0.35；自然轻抖与<0.35s异常帧不再清空已有采集进度，坏帧不计有效时长。
-- 仍需累计2s有效重力且≥20帧；相对首个样本姿态偏移>6°或持续失效≥0.35s重收。单位重力均值减少幅度波动影响，采集输出仍零。
-- 游戏gravity neutral不再依赖原生陀螺完成标志（现有进退无角速度积分）；原生状态仅诊断，未宣称原生陀螺或实体硬件通过。全部阈值可在DualSenseAdapter Inspector调整。
-- 本次修改5文件：scripts/input/dualsense_adapter.gd、tests/input_gateway_test.gd、docs/CONTROL_SPEC.md、docs/DECISIONS.md、本文件；保留此前所有未提交功能/场景/输入/母体逻辑。
-- 命令变量：`$G = 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe'`；工作目录C:/KAIXIN/the-dark-bite，以下检查沙箱外执行。
+- 2026-11-05 普通提速调快完成/WAITING_USER_TEST：drive_acceleration 0.20→0.35/s；静止→慢档约0.71s（原1.25s）、慢→快约2.14s（原3.75s）、静止→快档约2.86s（原5s），仍渐进提速。
+- DualSenseAdapter将accelerometer - gravity传入pitch_flick.sample第四参数，扣除静态重力；加速度证据仅保留0.10s，允许峰值短暂先于角速度达标，旧晃动不能确认后续旋转。非有限加速度清候选，默认零加速度本身不能提供确认。
+- flick_detector参数：俯仰≥140°/s、gyro幅度≥1.8原生单位、同向≥18°、minimum_acceleration=2.5；武装需线加速度≤maximum_settle_acceleration=1.0并低角速度稳定0.18s；冷却1s。真实向量方向/阈值/识别率UNVERIFIED。
+- 保留两档25%/100%、滑行/勒停/极慢后退、5m/0.35s突进、0.45s转身与攻击缓存/RETURN优先；甩动仍0.10s内角速度+位移+线加速度联合判定，单次直接触发。键盘Shift/Q保留。
+- 本次4文件：scripts/input/dualsense_adapter.gd、tests/input_gateway_test.gd、docs/CONTROL_SPEC.md、本文件；保留此前所有未提交修改；未改场景/依赖/Git分支，无提交或清除文件。
+- 命令变量：`$G = 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe'`；工作目录C:/KAIXIN/the-dark-bite；以下Godot检查沙箱外执行。
 - `& $G --headless --path . --editor --import` →0，无ERROR；`& $G --headless --path . --quit-after 12` →0，无ERROR。
-- `& $G --headless --path . --script tests/input_gateway_test.gd` →0，72项0失败；新增轻抖/孤立尖峰/漂移/持续转动/长失效/最少帧数及30/60/120Hz校准覆盖。
-- `& $G --headless --path . --script tests/recalibration_test.gd` →0，19项0失败；真实Python --simulate+虚拟手柄，T不重置关卡/路径、松手门控/超时/无设备/F2/R回归。
-- `git -c safe.directory=C:/KAIXIN/the-dark-bite diff --check` →0；无Python改动/依赖/Git提交/分支操作，无全关卡回归；原I02仍待复验。
-- T仍独立校准并清母体运动，校准/回中暂阻RETURN，其他关卡继续；R仍整关重置，F2键盘回退，Pose恢复与V预览/坐骑转向保留。
-- 下一步人工：F5→F2→T正常握持中立约2–3s，轻微手抖观察进度不清空；明显转动应重收，完成后俯仰/回中检查漂移。真实校准成功率/传感器/手感/原生陀螺全部UNVERIFIED。
+- `& $G --headless --path . --script tests/input_gateway_test.gd` →0，93项0失败；覆盖30/60/120Hz提速0.35/s、渐进起步/升档/降档滑行、勒停倒退与校准/输入安全。
+- 上轮`& $G --headless --path . --script tests/flick_burst_test.gd` →0，86项0失败；`& $G --headless --path . --script tests/recalibration_test.gd` →0，22项0失败；本次仅调普通加速未重跑这两套，无真实摄像头/USB测试。
+- `git -c safe.directory=C:/KAIXIN/the-dark-bite diff --check` →0；无Python改动，无全关卡回归；原I02仍待复验。
+- 下一步人工：F5→F2→T中立校准→平缓下倾20°体验约0.71s慢档起步→45°体验约2.14s升满速→20°确认滑降慢档；Remote Inspector可调DualSenseAdapter.drive_acceleration。实体手感/甩动识别率UNVERIFIED；原I02仍待复验。

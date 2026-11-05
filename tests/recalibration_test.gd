@@ -7,7 +7,7 @@ class ControllerProbe extends "res://scripts/input/dualsense_adapter.gd":
 		"forward": 0.0, "left": 0.0, "right": 0.0, "source": "synthetic neutral"}
 	func calibrate() -> void:
 		calls += 1
-		_filtered_pitch = 0.0
+		clear_drive_intent()
 		frame.calibrating = frame.connected
 	func sample(_delta: float) -> Dictionary:
 		return frame.duplicate()
@@ -28,6 +28,7 @@ func _run() -> void:
 	game.director.start_level()
 	game.director.finish_learning(true)
 	game.guard_seconds = 1000.0
+	_movement_feedback()
 	var gateway = game.gateway
 	gateway.controller.free()
 	gateway.controller = ControllerProbe.new()
@@ -46,11 +47,11 @@ func _run() -> void:
 	game.completed_cycles = 2
 	game._guard_elapsed = 0.7
 	game.mother._yaw_rate = 0.5
-	gateway.controller._filtered_pitch = 0.6
+	gateway.controller._drive_forward = 0.6
 	gateway._next_attack_ms = 123456
 	var snapshot := _snapshot()
 	_key(KEY_T)
-	_check(gateway.controller.calls == 1 and gateway.controller._filtered_pitch == 0.0, "T calibrates controller and clears filtered motion")
+	_check(gateway.controller.calls == 1 and gateway.controller._drive_forward == 0.0, "T calibrates controller and clears drive motion")
 	_check(game.mother._yaw_rate == 0.0 and _snapshot() == snapshot, "T stops angular motion without resetting level or transforms")
 	_check(gateway._next_attack_ms == 123456, "T preserves attack cooldown")
 	_key(KEY_T, true)
@@ -87,6 +88,9 @@ func _run() -> void:
 	_check(gateway.read_intent().motion_paused, "held triggers remain blocked after releasing keyboard")
 	gateway.controller.frame.left = 0.0
 	gateway.controller.frame.right = 0.0
+	gateway.controller.frame.motion_neutral = false
+	_check(gateway.read_intent().motion_paused, "zero speed at tilted posture cannot release calibration latch")
+	gateway.controller.frame.motion_neutral = true
 	intent = gateway.read_intent()
 	_check(not intent.get("motion_paused", false) and not intent.attack_pressed, "neutral controls resume with no surprise attack")
 	_check(game.mother.returning, "resume retains autonomous return")
@@ -113,6 +117,23 @@ func _run() -> void:
 	_check(gateway.mode == "keyboard_demo" and intent.forward == 1.0 and not intent.get("motion_paused", false), "F2 exits calibration into usable keyboard control")
 	Input.action_release("intent_forward")
 	_finish()
+
+
+func _movement_feedback() -> void:
+	var strengths: Array[float] = []
+	var capture := func(event: String, strength: float, _played: bool):
+		if event == "water_ripple":
+			strengths.append(strength)
+	game.feedback.event_reported.connect(capture)
+	for ratio in [0.25, 1.0]:
+		game._ripple_elapsed = game.feedback.ripple_interval
+		game._update_feedback(0.02, game.mother.position + Vector3(game.mother.move_speed * ratio * 0.02, 0, 0))
+	_check(strengths.size() == 2 and is_equal_approx(strengths[0], 0.25) and is_equal_approx(strengths[1], 1.0), "actual walk speed produces quieter ripple than fast travel")
+	game._ripple_elapsed = game.feedback.ripple_interval
+	game._update_feedback(0.02, game.mother.position)
+	_check(strengths.size() == 2, "blocked or stopped travel produces no movement ripple")
+	game.feedback.event_reported.disconnect(capture)
+	game.feedback.reset()
 
 
 func _snapshot() -> Dictionary:
