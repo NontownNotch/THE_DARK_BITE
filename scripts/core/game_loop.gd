@@ -73,7 +73,9 @@ func _ready() -> void:
 		$DebugOverlay.add_child(button)
 	gateway.reset_requested.connect(reset_loop)
 	gateway.recalibration_requested.connect(mother.clear_motion)
+	gateway.recalibration_requested.connect(feedback.stop)
 	gateway.motion_interrupted.connect(mother.clear_motion)
+	gateway.motion_interrupted.connect(feedback.stop)
 	reset_loop()
 
 
@@ -108,6 +110,10 @@ func reset_loop() -> void:
 
 func _physics_process(delta: float) -> void:
 	var intent: Dictionary = gateway.read_intent()
+	var can_attack: bool = state != State.RETURN and director.phase in [director.Phase.GUARD, director.Phase.WARNING, director.Phase.APPROACH, director.Phase.FIRST_RESOLVED, director.Phase.SEARCH_ENCOUNTER]
+	feedback.update_attack_controls(can_attack and gateway.mode == "live_hardware"
+		and intent.source != "unfocused" and not intent.get("motion_paused", false),
+		intent.get("attack_released", false))
 	if director.phase == director.Phase.INTRO:
 		combat.advance(delta, mother, [], false)
 		return
@@ -136,7 +142,6 @@ func _physics_process(delta: float) -> void:
 	noise.sample(mother.global_position, mother.position.distance_to(previous_position) / maxf(delta, 0.001),
 		false, delta, context.noise_multiplier, mother.get_instance_id())
 	jaguar.advance(delta)
-	var can_attack: bool = state != State.RETURN and director.phase in [director.Phase.GUARD, director.Phase.WARNING, director.Phase.APPROACH, director.Phase.FIRST_RESOLVED, director.Phase.SEARCH_ENCOUNTER]
 	combat.advance(delta, mother, [enemy, jaguar] if _has_enemy() else [jaguar], can_attack)
 	var chained_attack: String = mother.take_chained_attack()
 	if can_attack:
@@ -217,7 +222,11 @@ func _update_pursuit(intent: Dictionary, previous_position: Vector3, delta: floa
 func _try_attack(strength: String = "weak") -> void:
 	if state == State.RETURN or director.phase not in [director.Phase.GUARD, director.Phase.WARNING, director.Phase.APPROACH, director.Phase.FIRST_RESOLVED, director.Phase.SEARCH_ENCOUNTER]:
 		return
-	attack_message = "WINDUP: short frontal attack" if combat.request_attack(strength) else "Recovering (%.1fs)" % combat.remaining
+	if combat.request_attack(strength):
+		attack_message = "WINDUP: short frontal attack"
+		feedback.attack_triggered(strength)
+	else:
+		attack_message = "Recovering (%.1fs)" % combat.remaining
 
 
 func _on_attack_resolved(result: Dictionary) -> void:

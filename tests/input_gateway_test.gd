@@ -226,27 +226,32 @@ func _triggers() -> void:
 	_check(not gateway._trigger(1.0, 1.0, 1000), "held on entry cannot attack")
 	gateway._trigger(0.0, 0.0, 1000)
 	_check(not gateway._trigger(1.0, 0.0, 1000), "one trigger cannot attack")
-	_check(gateway._trigger(0.8, 0.8, 1000), "joint press fires once")
+	_check(not gateway._trigger(0.19, 0.19, 1000), "shallow press below early threshold does not fire")
+	_check(not gateway._trigger(0.21, 0.20, 1000), "both triggers must cross early threshold")
+	_check(gateway._trigger(0.21, 0.21, 1000), "early joint press fires once below old threshold")
 	_check(not gateway._trigger(1.0, 1.0, 5000), "held cannot repeat after cooldown")
 	gateway._trigger(0.2, 0.5, 5000)
 	_check(not gateway._trigger(0.9, 0.9, 5000), "both triggers must release")
-	gateway._trigger(0.35, 0.35, 5000)
+	gateway._trigger(0.11, 0.11, 5000)
+	_check(not gateway._trigger(0.21, 0.21, 5000), "partial release above 10 percent cannot rearm")
+	gateway._trigger(0.10, 0.10, 5000)
 	_check(gateway._trigger(0.9, 0.9, 5000), "release then press fires again")
 	gateway._trigger(0.0, 0.0, 5100)
 	_check(not gateway._trigger(0.9, 0.9, 5100), "cooldown rejects rapid re-press")
 	_check(not gateway._trigger(0.9, 0.9, 9000), "cooldown does not defer held press")
 	gateway._trigger(0.0, 0.0, 9000)
-	_check(not gateway._trigger(0.65, 0.65, 9000), "press threshold requires greater than 0.65")
+	_check(not gateway._trigger(0.20, 0.20, 9000), "press threshold requires greater than 0.20")
 	gateway._next_attack_ms = 0
 	var keyboard := {"side": 0, "forward": 0.0, "attack_pressed": false, "source": "keyboard_demo"}
 	var frame: Dictionary = gateway.controller.frame.duplicate()
 	frame.connected = true
 	frame.left = 0.0
 	frame.right = 0.0
-	gateway._live_intent(keyboard, frame, false, 0)
+	_check(gateway._live_intent(keyboard, frame, false, 0).attack_released, "released triggers expose normalized rearm state")
 	frame.left = 0.9
 	frame.right = 0.9
 	var intent: Dictionary = gateway._live_intent(keyboard, frame, false, 0)
+	_check(not intent.attack_released, "held triggers cannot rebuild feedback wall")
 	_check(intent.attack_pressed and intent.attack_strength == "strong", "combined sample exposes strong single edge")
 	_check(not gateway._live_intent(keyboard, frame, true, 1).attack_pressed, "Pose loss cannot repeat a held trigger attack")
 	_check(not gateway._live_intent(keyboard, frame, false, 0).attack_pressed, "Pose recovery cannot repeat a held trigger attack")

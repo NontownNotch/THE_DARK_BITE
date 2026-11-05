@@ -13,8 +13,8 @@ const KEY_BINDINGS := {
 const PoseReceiver = preload("res://scripts/input/pose_receiver.gd")
 const Controller = preload("res://scripts/input/dualsense_adapter.gd")
 
-@export_range(0.0, 1.0) var trigger_press := 0.65
-@export_range(0.0, 1.0) var trigger_release := 0.35
+@export_range(0.0, 1.0) var trigger_press := 0.20
+@export_range(0.0, 1.0) var trigger_release := 0.10
 @export_range(0.0, 1.0) var strong_threshold := 0.85
 @export var attack_cooldown := 0.8
 @export var recalibration_timeout_seconds := 8.0
@@ -170,6 +170,7 @@ func _live_intent(keyboard: Dictionary, sample: Dictionary, lost: bool, side: in
 		"Pose lost (A/D)" if lost else "Pose",
 		sample.source if forward_ready else "calibrating/invalid (W/S)"]
 	intent.attack_pressed = keyboard.attack_pressed or hardware_attack
+	intent.attack_released = sample.connected and maxf(sample.left, sample.right) <= trigger_release
 	intent.attack_strength = "strong" if minf(sample.left, sample.right) > strong_threshold else "weak"
 	if keyboard.side != 0 or not is_zero_approx(float(keyboard.forward)) or keyboard.attack_pressed or keyboard.get("dash_pressed", false) or keyboard.get("quick_turn_pressed", false):
 		intent.source += " + keyboard override"

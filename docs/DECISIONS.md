@@ -1,5 +1,9 @@
 # DECISIONS — 只记重要架构决定
 
+2026-11-05：攻击阻力墙改为feedback模式首区满强度（8/8已为协议上限），InputGateway只补充规范化attack_released布尔值，GameLoop→FeedbackManager→DualSenseAdapter传递；触发后资源先发off、40ms后轻振动，Python振动到期保持off，双扳机松开后才重建墙，避免持续按压中恢复硬墙。警报仅抑制振动，不能阻止触发卸力；无新增依赖/场景修改。
+
+2026-11-05：本机Godot 4.7.2反射确认无自适应扳机输出API；FeedbackManager经DualSenseAdapter持有的独立资源，启动标准库Python USB HID输出桥（Windows自带SetupAPI/hid/kernel32，无新增库/驱动）。仅唯一Sony 054c:0ce6、USB 48字节游戏手柄接口；拒绝蓝牙/多设备歧义。就绪发weapon段落阻力，CombatResolver接受攻击后发短时低频vibration，命中反馈保持原语义；心跳过期/EOF/失焦/校准/模式切换清除。硬件能力始终UNVERIFIED，键盘/普通rumble回退保留。
+
 2026-11-05：甩动由独立短窗检测器结合相邻重力俯仰变化与陀螺速度确认，不长期积分；DualSenseAdapter→InputGateway只发一次dash_pressed/quick_turn_pressed。Mother用独立短动作状态执行有限距离扫掠突进/分段碰撞检查转身，RETURN/校准/失焦/失联优先取消；突进攻击缓存在该动作内，GameLoop仍经现有CombatResolver请求攻击。短动作模块只封装新增动作，不迁移普通导航/硬件API；键盘Shift/Q完整回退，不改主场景。
 
 2026-11-05：手柄游戏中立以累计稳定重力样本确认，原生陀螺校准标志只诊断，不再阻断重力俯仰输入（无角速度积分）。放宽轻抖容差，短暂坏帧只跳过，长失效或明显姿态变化重收；仍要求2秒有效样本与最少帧数，不把原生陀螺/实体硬件标记为已验证。

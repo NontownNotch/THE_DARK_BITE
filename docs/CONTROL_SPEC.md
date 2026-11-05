@@ -44,9 +44,14 @@
 - 突进期间L2+R2/Space缓存一次攻击档位，突进结束或撞停后立即经现有CombatResolver请求攻击；不自动攻击，不绕过攻击前摇/冷却/范围，突进后正常按攻击也可衔接。RETURN优先，T/R/F2/失焦/手柄断线或运动通道失效取消短动作及缓存；T回中也必须释放Shift/Q。键盘、硬件识别与母体行为分层，主场景不修改。
 
 ## L2 + R2 攻击
-- 两扳机都超过 0.65 视为一次 `attack_pressed` 的上升沿，必须释放到约 0.35 以下才能再次触发；建议 0.8 秒冷却。
-- 两者的较小值 0.65–0.85 为弱攻击，>0.85 为强攻击。视觉/触觉强度对应区分；档位可调。
-- 如自适应扳机可用，分别提供轻/重阻力档位；不可用时照常攻击，但 UI/测试注明 `adaptive_trigger=unverified/unavailable`。
+- 两扳机都超过 0.20 视为一次 `attack_pressed` 的上升沿（由0.30前移），必须都释放到0.10或以下才能再次触发（由0.20同步下调，保留10%回差）；建议 0.8 秒冷却。网关另发`attack_released`布尔值让反馈层判断何时重建墙。
+- 两者的较小值 >0.20且≤0.85 为弱攻击，>0.85 为强攻击。视觉/触觉强度对应区分；档位可调。
+- 自适应扳机代码接入（USB实体手感 **UNVERIFIED**）：可攻击阶段且F2真实输入/校准完成、双扳机已释放时，以feedback模式在第1区建立8/8满强度阻力墙（10分区，8已为协议上限）；替代旧weapon的2→3区段落效果，实际墙位/峰值须实测。CombatResolver接受攻击进入前摇时（包括最终挥空），先立即发off卸力，`release_gap_seconds=0.04s`后才发24Hz、0.50s增强振动，弱/强振幅默认5/8、8/8并乘`FeedbackManager.rumble_gain`（默认0.7，输出量化为4/8、6/8，由1/8、2/8增强）；保留先卸力再振动的落差，实际振感须实测。
+- 振动到期保持off，不会在持续按住时重建硬墙/重播；只有双扳机释放≤10%后才重建墙。提前释放会取消待发振动；警报优先可抑制振动，但不能阻止已接受触发的卸力。冷却/阶段/松开重武装规则保留。
+- Inspector：运行时`InputGateway/DualSenseAdapter.adaptive_triggers`资源可调`enabled/resistance_start/resistance_force/release_gap_seconds/pulse_hz/pulse_start/weak_force/strong_force/pulse_seconds/python_executable`；不再使用weapon的`resistance_end`。频率1–40Hz、振动最长0.5s、卸力间隔20–100ms；F2切回/失焦/T/R/断线/退出清除并取消待发振动，Python心跳失联0.7s或stdin EOF独立清除并退出。普通水纹/命中反馈到期不会误取消正在进行的扳机振动。
+- 本机Godot 4.7.2无原生扳机输出API，使用现有`.venv/Scripts/python.exe`执行`bridge/trigger_bridge.py`，经Windows自带SetupAPI/hid/kernel32输出，不增加依赖/驱动。只接受唯一可写的Sony 054c:0ce6 USB游戏手柄接口（48字节输出）；蓝牙、Edge、其他手柄、多设备歧义或Python故障均降级，F1显示原因，F2重选可重试。不把桥接成功当实机通过，始终显示`adaptive_trigger=UNVERIFIED`，与HD Haptics分开。
+- 协议资料：[SDL USB布局](https://github.com/libsdl-org/SDL/blob/main/src/joystick/hidapi/SDL_hidapi_ps5.c)、[Nielk1效果字段](https://gist.github.com/Nielk1/6d54cc2c00d2201ccb8c2720ad7538db)。仅参考协议字段独立实现，无下载/导入第三方代码或二进制。
+- 人工验收：USB接入单只标准DualSense→F5→Enter两次跳过教学→F2→完成中立校准→松开L2/R2→缓慢双按，体验第1区硬墙与20%触发后的快速卸力/增强振动，并比较弱/强档；持续按住超过0.5s确认不恢复硬墙、不连发，双释放≤10%才重新出现墙。分别测试挥空、命中、警报期间卸力、触发后40ms内T/Alt-Tab/F2取消迟到振动、拔线及退出清除；键盘Space演示保留。实体墙感/响应时间/设备兼容性均UNVERIFIED。
 
 ## 反馈优先级
 - 优先级：硬件安全/关闭 > 幼体警报 > 攻击冲击 > 移动波纹 > 平静底噪；不要无限叠加震动。

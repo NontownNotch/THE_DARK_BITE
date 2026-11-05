@@ -1,5 +1,5 @@
 extends Node
-## Native input and bounded basic rumble; advanced feedback remains UNVERIFIED.
+## Native input/rumble + owned USB trigger output; physical effects remain UNVERIFIED.
 
 @export var calibration_seconds := 2.0
 @export var pitch_deadzone_degrees := 8.0
@@ -23,6 +23,7 @@ extends Node
 @export var gravity_maximum := 12.5
 @export var stick_deadzone := 0.18
 @export var flick_detector: Resource = preload("res://scripts/input/pitch_flick.gd").new()
+@export var adaptive_triggers: Resource = preload("res://scripts/input/dualsense_triggers.gd").new()
 
 var device := -1
 var neutral_pitch := 0.0
@@ -50,6 +51,7 @@ func motion_available() -> bool:
 
 func select(id: int) -> void:
 	stop_feedback()
+	adaptive_triggers.close()
 	if motion_available():
 		if _calibration_start >= 0:
 			Input.stop_joy_motion_sensors_calibration(device)
@@ -72,17 +74,38 @@ func request_rumble(weak: float, strong: float, seconds: float) -> bool:
 	return true # Request accepted, not a physical measurement.
 
 
-func stop_feedback() -> void:
+func stop_feedback(keep_triggers: bool = false) -> void:
 	if connected():
 		Input.stop_joy_vibration(device)
+	if not keep_triggers:
+		adaptive_triggers.stop()
+
+
+func update_attack_feedback(ready: bool, released: bool = true) -> void:
+	# Selection belongs to InputGateway; non-DualSense devices keep basic rumble.
+	var name_lower := Input.get_joy_name(device).to_lower() if connected() else ""
+	adaptive_triggers.set_ready(ready and connected() and _calibration_start < 0
+		and ("dualsense" in name_lower or "ps5" in name_lower), released)
+
+
+func request_attack_trigger(strong: bool, gain: float) -> bool:
+	if not connected() or _calibration_start >= 0:
+		return false
+	return adaptive_triggers.attack(strong, gain)
+
+
+func _process(delta: float) -> void:
+	adaptive_triggers.advance(delta)
 
 
 func feedback_capabilities() -> String:
-	return "basic rumble: %s\nadaptive_trigger=UNVERIFIED; HD Haptics=UNVERIFIED" % [
-		"native request available; this run UNVERIFIED" if connected() else "unavailable / keyboard"]
+	return "basic rumble: %s\nadaptive_trigger=UNVERIFIED (%s); HD Haptics=UNVERIFIED" % [
+		"native request available; this run UNVERIFIED" if connected() else "unavailable / keyboard",
+		adaptive_triggers.status]
 
 
 func calibrate() -> void:
+	stop_feedback()
 	neutral_valid = false
 	clear_drive_intent()
 	_valid_motion_seconds = 0.0

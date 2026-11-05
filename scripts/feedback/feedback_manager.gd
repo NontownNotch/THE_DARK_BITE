@@ -43,7 +43,9 @@ func emit_event(event: String, strength: float = 1.0) -> bool:
 	var played: bool = _focused and (int(profile[4]) >= _priority or _remaining <= 0.0)
 	var output := "audio/UI (no rumble request)"
 	if played:
-		stop()
+		stop(true)
+		if event == "offspring_warning" and is_instance_valid(adapter):
+			adapter.update_attack_feedback(false)
 		active_event = event
 		_remaining = profile[2]
 		_priority = profile[4]
@@ -71,12 +73,26 @@ func emit_event(event: String, strength: float = 1.0) -> bool:
 func _process(delta: float) -> void:
 	_remaining = maxf(0.0, _remaining - delta)
 	if _remaining <= 0.0 and not active_event.is_empty():
-		stop()
+		stop(true)
 
 
-func stop() -> void:
+func update_attack_controls(ready: bool, released: bool = true) -> void:
 	if is_instance_valid(adapter):
-		adapter.stop_feedback()
+		adapter.update_attack_feedback(ready and _focused, released)
+
+
+func attack_triggered(strength: String) -> bool:
+	# Trigger recoil starts on accepted windup, including misses, never on held input.
+	if not _focused or not is_instance_valid(adapter):
+		return false
+	# Alarm priority can suppress recoil, but never prevent the wall dropping.
+	var gain := 0.0 if _remaining > 0.0 and _priority > 3 else rumble_gain
+	return adapter.request_attack_trigger(strength == "strong", gain)
+
+
+func stop(keep_triggers: bool = false) -> void:
+	if is_instance_valid(adapter):
+		adapter.stop_feedback(keep_triggers)
 	if _player != null:
 		_player.stop()
 	_remaining = 0.0

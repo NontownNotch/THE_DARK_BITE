@@ -1,12 +1,11 @@
-# AI_HANDOFF
-- 2026-11-05 普通提速调快完成/WAITING_USER_TEST：drive_acceleration 0.20→0.35/s；静止→慢档约0.71s（原1.25s）、慢→快约2.14s（原3.75s）、静止→快档约2.86s（原5s），仍渐进提速。
-- DualSenseAdapter将accelerometer - gravity传入pitch_flick.sample第四参数，扣除静态重力；加速度证据仅保留0.10s，允许峰值短暂先于角速度达标，旧晃动不能确认后续旋转。非有限加速度清候选，默认零加速度本身不能提供确认。
-- flick_detector参数：俯仰≥140°/s、gyro幅度≥1.8原生单位、同向≥18°、minimum_acceleration=2.5；武装需线加速度≤maximum_settle_acceleration=1.0并低角速度稳定0.18s；冷却1s。真实向量方向/阈值/识别率UNVERIFIED。
-- 保留两档25%/100%、滑行/勒停/极慢后退、5m/0.35s突进、0.45s转身与攻击缓存/RETURN优先；甩动仍0.10s内角速度+位移+线加速度联合判定，单次直接触发。键盘Shift/Q保留。
-- 本次4文件：scripts/input/dualsense_adapter.gd、tests/input_gateway_test.gd、docs/CONTROL_SPEC.md、本文件；保留此前所有未提交修改；未改场景/依赖/Git分支，无提交或清除文件。
-- 命令变量：`$G = 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe'`；工作目录C:/KAIXIN/the-dark-bite；以下Godot检查沙箱外执行。
-- `& $G --headless --path . --editor --import` →0，无ERROR；`& $G --headless --path . --quit-after 12` →0，无ERROR。
-- `& $G --headless --path . --script tests/input_gateway_test.gd` →0，93项0失败；覆盖30/60/120Hz提速0.35/s、渐进起步/升档/降档滑行、勒停倒退与校准/输入安全。
-- 上轮`& $G --headless --path . --script tests/flick_burst_test.gd` →0，86项0失败；`& $G --headless --path . --script tests/recalibration_test.gd` →0，22项0失败；本次仅调普通加速未重跑这两套，无真实摄像头/USB测试。
-- `git -c safe.directory=C:/KAIXIN/the-dark-bite diff --check` →0；无Python改动，无全关卡回归；原I02仍待复验。
-- 下一步人工：F5→F2→T中立校准→平缓下倾20°体验约0.71s慢档起步→45°体验约2.14s升满速→20°确认滑降慢档；Remote Inspector可调DualSenseAdapter.drive_acceleration。实体手感/甩动识别率UNVERIFIED；原I02仍待复验。
+﻿# AI_HANDOFF
+- 2026-11-05 触发后振动增强完成/WAITING_USER_TEST：adaptive_triggers.weak_force 2→5、strong_force 3→8；乘现有0.7增益后，输出由1/2升至4/6（满档8），实际振感UNVERIFIED。
+- 本次4文件：scripts/input/dualsense_triggers.gd、tests/feedback_test.gd、docs/CONTROL_SPEC.md、本文件；保留全部已有未提交修改，未改场景/依赖/Git分支，无提交/清除。
+- 保持第1区8/8阻力墙、20%触发/10%释放、0.8s冷却；触发立即off→40ms后24Hz/0.50s增强振动，按住不回墙，双释放才重建，警报/安全关闭优先。
+- 工作目录C:/KAIXIN/the-dark-bite；`$G='C:/Godot/Godot_v4.7.2-stable_win64_console.exe'`；以下Godot检查沙箱外执行。
+- `& $G --headless --path . --editor --import` →0；`& $G --headless --path . --quit-after 12` →0，均无ERROR。
+- `& $G --headless --path . --script tests/feedback_test.gd --quit-after 600` →0，51项0失败，含4/6输出档位、先卸力/延迟振动/安全取消/按住不回墙；退出有28 ObjectDB instances leaked警告，本次未扩展调试。
+- `git -c safe.directory=C:/KAIXIN/the-dark-bite diff --check` →0；无Python改动，不重跑输入/报文/战斗及全关卡回归。
+- 上轮输入98项、Python10项通过；更早战斗25项0失败但game.free有headless空材质ERROR。USB桥启动/关闭输出/退出曾通过，实际反馈及HD Haptics仍UNVERIFIED。
+- 下一步人工：重启F5→Enter两次→USB单手柄→F2→完成中立→双释放后按下，比较更强振动与先卸力的落差；保持按压确认0.5s后不回墙、不连发，验证T/Alt-Tab/F2/退出清除。Space回退保留。
+- Inspector：DualSenseAdapter.adaptive_triggers.weak_force/strong_force=5/8；已有自定义资源需同步。架构/接口见ARCHITECTURE、CONTROL_SPEC与DECISIONS。原I02及USB手感/甩动识别率仍待人工复验。
