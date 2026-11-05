@@ -110,6 +110,7 @@ func get_exposure_at(world_position: Vector3) -> Dictionary:
 			best = zone
 	return {
 		"zone_id": best.zone_id if best != null else "NONE",
+		"haptic_environment": best.haptic_environment if best != null else "OpenWater",
 		"cover_multiplier": clampf(best.cover_multiplier, 0.05, 2.0) if best != null else 1.0,
 		"noise_multiplier": clampf(best.noise_multiplier, 0.05, 2.0) if best != null else 1.0,
 		"occluder_mask": occluder_mask,

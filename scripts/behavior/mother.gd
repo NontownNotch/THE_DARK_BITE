@@ -4,6 +4,7 @@ extends MeshInstance3D
 enum Motion { MANUAL, BRANCH, AVOID, BLOCKED, RETURN, DASH, QUICK_TURN }
 
 @export var move_speed: float = 3.0
+@export var forward_speed_multiplier: float = 1.5
 @export var return_speed: float = 3.6
 @export var turn_speed: float = 1.0
 @export var steering_response: float = 1.2
@@ -204,6 +205,8 @@ func advance(intent: Dictionary, delta: float) -> bool:
 			_yaw_rate = 0.0
 	# Bend with the body's actual turn, including its short release tail.
 	var speed_scale := 1.0 - turn_slowdown * clampf(absf(_yaw_rate) / maxf(turn_speed, 0.001), 0.0, 1.0)
+	if forward > 0.0:
+		speed_scale *= forward_speed_multiplier
 	_navigate(desired_yaw, forward * move_speed * speed_scale, delta, turn_side)
 	return false
 

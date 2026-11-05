@@ -71,7 +71,7 @@ def convert(source, target, rate=RATE):
 
 
 class Voice:
-    def __init__(self, spec, speed, roughness):
+    def __init__(self, spec, speed, roughness, looping=False):
         self.kind = spec.get("kind")
         if self.kind not in KINDS:
             raise ValueError("Unknown texture")
@@ -83,6 +83,10 @@ class Voice:
         self.dc = [0.0, 0.0]
         path = spec.get("path", "")
         self.wav = read_wav(path, converted=True)[1] if self.kind == "WAV" or path else None
+        self.looping = looping
+        self.seam = min(round(RATE * .12), len(self.wav) // 4) if self.wav is not None else 0
+        if looping and (self.wav is None or self.seam < 1):
+            raise ValueError("Environment requires a loopable PCM recording")
         self.material = None if self.wav is not None else Material(
             self.kind, self.hz, speed, self.rough, seed=random.getrandbits(64))
         self.motion_gain, self.low_alpha = 1.0, .061
@@ -97,13 +101,21 @@ class Voice:
                 self.low_alpha = 1.0 # Baked water is already band-limited; preserve its original detail.
 
     def sample(self):
+        if self.looping and self.position >= len(self.wav):
+            self.position = self.seam # Head already heard in the tail/head overlap.
         self.position += 1
         pair = [0.0, 0.0]
         source = self.material.sample() if self.material is not None else (0, 0)
         for ch in range(2):
             if self.wav is not None:
                 value = self.wav[self.position - 1][ch] if self.position <= len(self.wav) else 0.0
-                value *= max(0, min(1, (self.position - 1) / 480, (len(self.wav) - self.position) / 480))
+                if self.looping:
+                    head = self.position - 1 - (len(self.wav) - self.seam)
+                    if head >= 0:
+                        phase = head / self.seam * math.pi / 2
+                        value = value * math.cos(phase) + self.wav[head][ch] * math.sin(phase)
+                else:
+                    value *= max(0, min(1, (self.position - 1) / 480, (len(self.wav) - self.position) / 480))
             else:
                 value = source[ch]
             self.dc[ch] += 0.0013 * (value - self.dc[ch])  # ~10Hz highpass

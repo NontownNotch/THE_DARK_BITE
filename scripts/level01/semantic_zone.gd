@@ -5,6 +5,7 @@ extends Area3D
 @export_enum("A", "B", "C", "D", "E", "F", "G") var zone_id: String = "A"
 @export var zone_priority: int = 10
 @export_enum("Neutral", "CoverZone", "ExposureZone") var environment_kind: String = "Neutral"
+@export_enum("OpenWater", "RootWater") var haptic_environment: String = "OpenWater"
 @export_range(0.05, 2.0, 0.05) var cover_multiplier: float = 1.0
 @export_range(0.05, 2.0, 0.05) var noise_multiplier: float = 1.0
 @export var debug_visible: bool = false:

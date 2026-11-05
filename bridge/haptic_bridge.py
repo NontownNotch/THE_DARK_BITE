@@ -10,6 +10,7 @@ from dualsense_usb import USBTriggers
 from trigger_bridge import OFF, LEASE_SECONDS, read_commands
 from haptic_audio import BLOCK, QuadAudio
 from haptic_pcm import TextureMixer, convert
+from haptic_environment import EnvironmentMixer
 
 
 def report(state, **fields):
@@ -19,12 +20,14 @@ def report(state, **fields):
         pass  # Closing the parent pipe must never interrupt hardware cleanup.
 
 
-def run(probe=False):
+def run(probe=False, keep_triggers=False):
     usb = audio = None
     mixer = TextureMixer()
+    environment = EnvironmentMixer()
     try:
         usb = USBTriggers()  # Existing strict unique Sony USB gamepad check, no input reads.
-        usb.write(OFF)
+        if not keep_triggers:
+            usb.write(OFF)
         audio = QuadAudio()
         report("ready", usb=True, pcm_endpoint=True, name=audio.name,
                format="PCM16 / 48000Hz / quad: silence,silence,left,right",
@@ -51,23 +54,35 @@ def run(probe=False):
                     return 0
                 if mode == "stop":
                     mixer.stop()
+                    environment.stop()
                     audio.stop()
-                    usb.write(OFF)
+                    if not keep_triggers:
+                        usb.write(OFF)
                     report("stopped")
                 elif mode == "play":
+                    environment.stop()
                     if mixer.start(command):
                         report("playing", seconds=command.get("seconds", 3))
                     else:
                         report("busy", reason="crossfade in progress; retry after <=1s")
+                elif mode == "environment":
+                    mixer.stop()
+                    environment.update(command, now)
                 elif mode != "heartbeat":
                     raise ValueError("Unknown mode")
                 lease = now + LEASE_SECONDS
             if now >= next_usb_check:
-                usb.write(OFF)  # Detect cable removal and keep trigger effects off.
+                if keep_triggers:
+                    if not usb.connected():
+                        raise OSError("USB controller disconnected")
+                else:
+                    usb.write(OFF) # Isolated lab owns trigger-off; gameplay never fights trigger bridge.
                 next_usb_check = now + .2
+            environment.tick(now)
             audio.reap()
-            if mixer.current is not None and len(audio.pending) < 2:
-                audio.submit(mixer.render(BLOCK))
+            active = environment if environment.current is not None else mixer
+            if active.current is not None and len(audio.pending) < 2:
+                audio.submit(active.render(BLOCK))
             time.sleep(.002)
         report("expired", reason="parent heartbeat lost")
         return 0
@@ -76,6 +91,7 @@ def run(probe=False):
         return 1
     finally:
         mixer.stop()
+        environment.stop()
         if audio is not None:
             try:
                 audio.close()
@@ -83,7 +99,8 @@ def run(probe=False):
                 report("cleanup_failed", reason=str(error))
         if usb is not None:
             try:
-                usb.write(OFF)
+                if not keep_triggers:
+                    usb.write(OFF)
             except OSError:
                 pass  # Unplugged hardware cannot acknowledge an off report.
             usb.close()
@@ -94,9 +111,10 @@ if __name__ == "__main__":
     parser.add_argument("--convert", nargs=2, metavar=("SOURCE", "TARGET"))
     parser.add_argument("--rate", type=int, choices=(3000, 48000), default=48000)
     parser.add_argument("--probe", action="store_true", help="Silent USB/quad format probe; no PCM playback")
+    parser.add_argument("--keep-triggers", action="store_true", help="Gameplay: trigger effects owned by existing trigger bridge")
     args = parser.parse_args()
     if args.convert:
         convert(*args.convert, rate=args.rate)
         report("converted", rate=args.rate, target=args.convert[1])
     else:
-        sys.exit(run(args.probe))
+        sys.exit(run(args.probe, args.keep_triggers))

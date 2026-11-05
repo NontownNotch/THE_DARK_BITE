@@ -38,6 +38,8 @@ config/interaction.json          调试参数/阶段阈值（如确需）
 - `GameLoop` 仅在低威胁逃敌、超出幼体距离阈值、玩家持续前进且实际运动朝敌人并继续远离幼体时累计追逐；中断即清零。超过追逐时长才 RETURN，进入幼体合理半径即停止，不强制回出生坐标。远处停留/侧行/主动回家不触发自主转向。
 - `Enemy` 有 `patrol/approach/flee` 行为及距离、威胁等级；可替换成更复杂 AI，不更改 InputGateway。
 - `FeedbackManager` 只接受语义事件（`offspring_warning`, `water_ripple`, `attack_weak`, `attack_strong`, `threat_fade`, `return_home`），不感知 HID 命令细节。
+- 环境触觉同样经GameLoop→FeedbackManager→DualSenseAdapter：传母体实际水平位移速度、当前SemanticZone.haptic_environment(OpenWater/RootWater)，按区域性质而非水道宽度/遮蔽状态判根系；区域优先级沿用get_exposure_at。GameLoop.water_haptics资源配置强度/阈值，不修改母体行为。
+- 环境PCM独立350ms控制租约、150ms平滑、缓存录音交叠循环；水流与根系为加法叠加，不以根系权重替换水流。高优先反馈打断，停下淡出，失焦/暂停/校准/重置立即清空。游戏PCM桥keep-triggers不写扳机命令，仅由既有扳机桥输出；实验台隔离模式不变。基础Rumble是失败回退，不称HD。
 - 扳机墙就绪/卸力同样经FeedbackManager→DualSenseAdapter；InputGateway意向可选`attack_released: bool`表示双扳机均回释放阈值，不携带原始轴值或硬件命令。输出资源触发先off、短间隔后轻振；Python保持off基线，不在按住期间恢复阻力，直到新鲜release意向重新建立墙。安全关闭取消待发振动。
 - `DualSenseAdapter` 导出功能状态：`buttons_ok`, `motion_ok`, `rumble_ok`, `adaptive_trigger_ok`, `hd_haptics_ok`。这些值只由**实际功能测试**确认，不能仅凭设备连接判真。
 

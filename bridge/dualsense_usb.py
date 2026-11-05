@@ -117,6 +117,12 @@ class USBTriggers:
         finally:
             self.hid.HidD_FreePreparsedData(preparsed)
 
+    def connected(self):
+        """Read-only cable check; shared PCM output must not clear another trigger owner."""
+        attributes = Attributes()
+        attributes.size = c.sizeof(attributes)
+        return bool(self.handle is not None and self.hid.HidD_GetAttributes(self.handle, c.byref(attributes)))
+
     def write(self, effect):
         if len(effect) != 11 or effect[0] not in (0x05, 0x21, 0x25, 0x26):
             raise ValueError("Only off/feedback/weapon/vibration effects allowed")

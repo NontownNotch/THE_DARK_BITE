@@ -59,6 +59,7 @@ script = ExtResource("2_zone")
 zone_id = "B"
 zone_priority = 10
 environment_kind = "CoverZone"
+haptic_environment = "RootWater"
 cover_multiplier = 0.55
 noise_multiplier = 0.65
 

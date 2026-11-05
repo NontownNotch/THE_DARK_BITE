@@ -4,14 +4,16 @@ extends Resource
 @export_file var python_executable := "res://.venv/Scripts/python.exe"
 var status := "HD PCM: disconnected; physical UNVERIFIED"
 var endpoint_ready := false
+var owns_triggers := true
 var _pipes: Dictionary = {}
 var _pid := -1
 var _heartbeat := 0.0
 var _text := ""
 
 
-func connect_usb() -> void:
+func connect_usb(isolate_triggers: bool = true) -> void:
 	close()
+	owns_triggers = isolate_triggers
 	if OS.get_name() != "Windows":
 		status = "HD PCM unavailable: Windows USB only"
 		return
@@ -19,8 +21,10 @@ func connect_usb() -> void:
 	if not FileAccess.file_exists(executable):
 		status = "HD PCM: set haptic_output.python_executable"
 		return
-	_pipes = OS.execute_with_pipe(executable, PackedStringArray([
-		"-u", ProjectSettings.globalize_path("res://bridge/haptic_bridge.py")]), false)
+	var arguments := PackedStringArray(["-u", ProjectSettings.globalize_path("res://bridge/haptic_bridge.py")])
+	if not owns_triggers:
+		arguments.append("--keep-triggers")
+	_pipes = OS.execute_with_pipe(executable, arguments, false)
 	_pid = int(_pipes.get("pid", -1))
 	status = "HD PCM: probing USB + quad endpoint; physical UNVERIFIED"
 	_heartbeat = 0.0

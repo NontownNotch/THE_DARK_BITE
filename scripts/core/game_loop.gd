@@ -10,6 +10,7 @@ enum State { GUARD, ALERT, APPROACH, DISENGAGE, RETURN }
 @export var pursuit_seconds: float = 1.2
 @export_range(0.0, 1.0) var pursuit_alignment: float = 0.75
 @export_range(0.0, 1.0) var safe_threat: float = 0.15
+@export var water_haptics: Resource = preload("res://scripts/feedback/water_feedback.gd").new()
 
 @onready var gateway = $InputGateway
 @onready var mother = $MotherPlaceholder
@@ -47,6 +48,7 @@ func _ready() -> void:
 	add_child(objective_ui)
 	feedback.name = "FeedbackManager"
 	feedback.adapter = gateway.controller
+	feedback.water_feedback = water_haptics
 	add_child(feedback)
 	director.semantic_event.connect(feedback.emit_event)
 	noise.name = "NoiseEmitter"
@@ -123,6 +125,7 @@ func _physics_process(delta: float) -> void:
 		mother.advance(intent, delta)
 		mother.take_chained_attack() # Learning cannot retain an attack for the next phase.
 		director.observe_motion(mother.position.distance_to(before), mother.distance_to_offspring(offspring), intent)
+		_update_environment(delta, before, not intent.get("motion_paused", false) and intent.source != "unfocused")
 		return
 	_pulse_time += delta
 	if _has_enemy() and state == State.GUARD and enemy.behavior == enemy.Behavior.WANDER:
@@ -167,10 +170,10 @@ func _physics_process(delta: float) -> void:
 	director.observe_zone($GameplayZones.get_exposure_at(mother.global_position).zone_id)
 	director.advance(delta)
 	warning.modulate.a = 0.7 + 0.3 * sin(_pulse_time * 8.0)
-	_update_feedback(delta, previous_position)
+	_update_feedback(delta, previous_position, not intent.get("motion_paused", false) and intent.source != "unfocused")
 
 
-func _update_feedback(delta: float, previous_position: Vector3) -> void:
+func _update_feedback(delta: float, previous_position: Vector3, environment_allowed: bool = true) -> void:
 	_ripple_elapsed += delta
 	_fade_elapsed += delta
 	var weak_threat: float = enemy.threat_level if _has_enemy() else 0.0
@@ -185,11 +188,19 @@ func _update_feedback(delta: float, previous_position: Vector3) -> void:
 	if state == State.RETURN and _feedback_state != State.RETURN:
 		feedback.emit_event("return_home")
 	var actual_speed: float = mother.position.distance_to(previous_position) / maxf(delta, 0.001)
-	if actual_speed > feedback.minimum_motion_speed:
+	var pcm_active := _update_environment(delta, previous_position, environment_allowed)
+	if not pcm_active and actual_speed > feedback.minimum_motion_speed:
 		if _ripple_elapsed >= feedback.ripple_interval:
 			feedback.emit_event("water_ripple", clampf(actual_speed / maxf(mother.move_speed, 0.001), 0.0, 1.0))
 			_ripple_elapsed = 0.0
 	_feedback_state = state
+
+
+func _update_environment(delta: float, before: Vector3, allowed: bool) -> bool:
+	var distance := Vector2(mother.position.x-before.x, mother.position.z-before.z).length()
+	var reference: float = maxf(mother.move_speed * mother.forward_speed_multiplier, 0.001)
+	return feedback.update_environment(delta, distance / maxf(delta, 0.001), reference,
+		$GameplayZones.get_exposure_at(mother.global_position), allowed)
 
 
 func _update_pursuit(intent: Dictionary, previous_position: Vector3, delta: float) -> void:

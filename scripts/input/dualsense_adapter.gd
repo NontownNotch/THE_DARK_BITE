@@ -40,6 +40,8 @@ var _neutral_reference := Vector3.ZERO
 var _drive_forward := 0.0
 var _reverse_hold := 0.0
 var _fast_gait := false
+var _environment_device := ""
+var _environment_active := false
 
 
 func connected() -> bool:
@@ -53,6 +55,7 @@ func motion_available() -> bool:
 func select(id: int) -> void:
 	stop_feedback()
 	haptic_output.close()
+	_environment_device = ""
 	adaptive_triggers.close()
 	if motion_available():
 		if _calibration_start >= 0:
@@ -73,11 +76,13 @@ func request_rumble(weak: float, strong: float, seconds: float) -> bool:
 	if not connected() or _calibration_start >= 0 or not is_finite(weak) or not is_finite(strong) or not is_finite(seconds) or seconds <= 0.0:
 		return false
 	haptic_output.stop() # Explicit A/B comparison; rumble and PCM never compete.
+	_environment_active = false
 	Input.start_joy_vibration(device, clampf(weak, 0.0, 1.0), clampf(strong, 0.0, 1.0), minf(seconds, 0.5))
 	return true # Request accepted, not a physical measurement.
 
 
 func stop_feedback(keep_triggers: bool = false) -> void:
+	_environment_active = false
 	haptic_output.stop()
 	if connected():
 		Input.stop_joy_vibration(device)
@@ -108,8 +113,37 @@ func request_haptic(command: Dictionary) -> bool:
 		return false
 	if connected():
 		Input.stop_joy_vibration(device)
-	adaptive_triggers.close() # The PCM worker owns trigger-off while the lab is connected.
+	if haptic_output.owns_triggers:
+		adaptive_triggers.close() # Only the isolated lab takes trigger ownership.
 	return haptic_output.play(command)
+
+
+func request_environment(command: Dictionary) -> bool:
+	# Output selection is independent from keyboard/body/controller input selection.
+	if DisplayServer.get_name() == "headless":
+		return false # Automated scene tests never start real hardware.
+	var candidate := -1
+	for id in Input.get_connected_joypads():
+		var label := Input.get_joy_name(id).to_lower()
+		if "dualsense" in label or "ps5" in label or "wireless controller" in label:
+			candidate = id
+			break
+	if candidate < 0:
+		if not _environment_device.is_empty():
+			haptic_output.close()
+		_environment_device = ""
+		_environment_active = false
+		return false
+	var key := "%d:%s" % [candidate, Input.get_joy_name(candidate)]
+	if key != _environment_device:
+		_environment_device = key # One probe per connection/selection; never respawn on every frame.
+		haptic_output.connect_usb(false)
+	if not haptic_output.endpoint_ready:
+		return false
+	if not _environment_active:
+		Input.stop_joy_vibration(candidate)
+	_environment_active = haptic_output.play(command)
+	return _environment_active
 
 
 func feedback_capabilities() -> String:

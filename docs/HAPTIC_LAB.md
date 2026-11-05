@@ -23,7 +23,43 @@ Godot **4.7.2 Standard**、项目 Python **3.11.5** 已核实。实验台现默�
 
 两项目代码均标示 MIT；Designer 附带模型另为 CC-BY-4.0，本项目没有导入模型、源码或二进制。若后续换用原生扩展，须另行核定版本/来源/第三方许可，并按 AGENTS 获许可后才添加；当前无新依赖/驱动。
 
-## 在 Godot 运行
+## 主体验水流/根系集成（2026-11-05）
+
+已接入main体验，无需先运行HapticLab。母体移动时经 `GameLoop → FeedbackManager → DualSenseAdapter → Python/WASAPI` 请求连续PCM，素材沿用已制作的water_flow.wav和root_friction.wav。未修改main.tscn或母体脚本，保留用户未提交的forward_speed_multiplier=1.5改动。
+
+**判定只按区域性质：**SemanticZone新增Inspector枚举 `haptic_environment`：`OpenWater`只输出水流，`RootWater`在同一水流上叠加根系摩擦。现有RootChannelZone(B)设RootWater，其余区域默认OpenWater；用get_exposure_at的点查询与原区域优先级，避免Area重叠列表延迟。CoverZone本身不会推断为根系水域；水道宽度、导航与障碍距离完全不参与判定。可在 `scenes/level01/gameplay_zones.tscn` 选中区域直接改此属性，不需要改变体积/transform。重叠时优先级较高区域的性质生效。
+
+GameLoop Inspector的 `water_haptics` 资源可调：enabled、water/root纹理、water_strength=0.65、root_strength=0.45、output_gain=3、minimum_speed=0.08、context_interval=0.1s。参考速度自动用Mother.move_speed×forward_speed_multiplier（目前4.5），由真实水平位移/时间归一化到0–1；倒退、返回、转弯减速与碰撞停步都按实际运动响应，突进超过参考值时强度封顶。开阔水域water=0.65×速度比例、roots=0；根系区域water保持同值、roots额外=0.45×速度比例。无实际位移不会凭输入意向继续震动；将两层强度都设0可静音。
+
+Python缓存两份PCM，只更新权重，不每100ms重读或重启WAV。文件接缝用120ms等功率交叠循环，参数最大150ms平滑；最终维持0.85软限幅及声道1/2静音。连续环境控制必须在350ms内更新，普通进程心跳不会续环境租约；失去新控制后淡出，不会靠心跳无限延长。停下发零权重并淡出；失焦、校准、暂停、重置走现有stop立即清缓存输出，恢复时必须获得新运动上下文。
+
+有USB DualSense且开始移动后才尝试连接，触觉输出与键盘/体感输入选择独立；不要求先F2启动摄像头。一次连接失败不会每帧重启进程，重插或F2重新选择后可再探测。headless自动禁用真实硬件启动。无设备/PCM失败保留原基础反馈及完整键盘体验；F1可见water状态，但“PCM requested”不代表实体触觉已经验收。
+
+警报/攻击/其他高优先语义反馈继续优先，可打断环境PCM；结束后只依当前新速度恢复。游戏PCM以 `--keep-triggers` 运行：只做只读USB连接检测，不发送扳机off；旧扳机桥继续独占扳机写入，统一失焦/退出清理由Adapter负责。HapticLab默认隔离模式仍清除扳机，不改变实验台行为。PCM与现有扳机同时运行的实际兼容性仍 **UNVERIFIED**。
+
+人工验收：USB连接，F5/主场景启动并Enter进入LEARN/体验；先键盘W/S试游，再按原方式F2使用体感。C开阔水域应只有水流，B根系区域应平滑叠加摩擦；保持相近速度比较，随后慢游/快游、松手、碰墙、区域往返、警报/攻击、T、F2、Alt-Tab、R、拔线和退出。检查F1的区域类别/速度/flow+roots状态。可把B区域的haptic_environment改OpenWater再试，确认几何体积相同也不再叠加；需要其他区域产生根系时明确改RootWater。实际强度、循环接缝、空间过渡、扳机共存和停止时延均需人确认，**UNVERIFIED**。
+
+关键交付（最多5项）：`scripts/feedback/water_feedback.gd`（区域/速度配置）、`scripts/core/game_loop.gd`（接主体验）、`scripts/feedback/feedback_manager.gd`（优先级）、`bridge/haptic_environment.py`（持续混合/租约）、`scenes/level01/gameplay_zones.tscn`（RootWater区域）。相关区域查询、适配器/PCM桥、USB只读检测、循环采样与定向测试、DECISIONS/ARCHITECTURE/AI_HANDOFF同步；素材/依赖/主场景未改，无提交。
+
+本轮检查（现有Godot4.7.2/Python3.11，沙箱外；自动测试均使用假输出）：
+
+| 准确命令 | 退出码/结果 |
+|---|---|
+| `& ./.venv/Scripts/python.exe -m py_compile bridge/haptic_environment.py bridge/haptic_pcm.py bridge/haptic_bridge.py bridge/dualsense_usb.py tests/haptic_environment_test.py` | 0 |
+| `& ./.venv/Scripts/python.exe tests/haptic_environment_test.py` | 0，6项，缓存不重置/独立租约/循环连续/限幅/共享模式不写扳机/非法控制 |
+| `& ./.venv/Scripts/python.exe tests/haptic_pcm_test.py` | 0，10项 |
+| `& ./.venv/Scripts/python.exe tests/trigger_bridge_test.py` | 0，10项 |
+| `& ./.venv/Scripts/python.exe tests/haptic_samples_test.py` | 0，11项 |
+| `& $G --headless --path . --editor --import` | 0，无脚本ERROR |
+| `& $G --headless --path . --script tests/environment_feedback_test.gd --quit-after 180` | 0，15项，区域性质/速度/叠加/暂停/优先级/主场景接线 |
+| `& $G --headless --path . --script tests/feedback_test.gd --quit-after 600` | 0，51项；退出有既有28个ObjectDB泄漏警告，未扩大调试 |
+| `& $G --headless --path . --script tests/haptic_lab_test.gd --quit-after 120` | 0，13项 |
+| `& $G --headless --path . res://scenes/main.tscn --quit-after 12` | 0，无脚本ERROR |
+| `git -c safe.directory=C:/KAIXIN/the-dark-bite diff --check` | 0 |
+
+`$G='C:/Godot/Godot_v4.7.2-stable_win64_console.exe'`。共116项定向检查通过；未做完整关卡或新实体输出验收。
+
+## 在 Godot 运行独立实验台
 
 1. USB 接入单只 DualSense，关闭会争用输出的 Steam Input/其他手柄工具。打开 `scenes/HapticLab.tscn`，用 **F6** 只运行此场景，勿改主场景。
 2. **C / Connect USB** 发起探测。只有状态包含 `ready` 才能发送 PCM；`physical=UNVERIFIED` 始终保留。Rumble 状态只表示原生请求接口，不能据此确认实体震动。
@@ -219,4 +255,4 @@ output_gain=3、strength范围、0.85输出软上限及停止机制不变。木�
 
 本轮关键文件（最多列5个）：`bridge/haptic_audio.py`（换WASAPI）、`bridge/haptic_wasapi.py`（系统COM封装）、`bridge/trigger_bridge.py`（修stdin退出锁）、`tests/haptic_audio_test.py`（假COM回归）、`tests/haptic_usb_smoke.py`（显式实机检查）。工作进程报告新增transport详情，DECISIONS/AI_HANDOFF及本报告同步。保留全部上轮未提交交付，不覆盖主场景、project.godot、关卡/AI/MediaPipe、依赖或Git分支，无提交。
 
-下一阶段先由人完成上面的材质/左右/混合/WAV/拔线手感验收。再让既有语义事件选择HapticComposer（例如water_ripple→Flow/Turbulence、threat_fade→Predator强度衰减），继续通过现有 `FeedbackManager.play_haptic()` → Adapter 输出，统一优先级、取消与有限续播策略；保持显式可切换的Rumble/键盘回退。当前未把游戏事件自动映射到HD，也未连接敌人、完整关卡或MediaPipe。
+下一阶段由人完成主体验的区域/速度/循环接缝、左右与拔线停止验收。目前仅水流和根系环境材质接入，既有警报/攻击反馈优先级保留；其余语义事件的HD纹理映射未扩展。未改敌人AI或MediaPipe逻辑，键盘与基础反馈回退保留。

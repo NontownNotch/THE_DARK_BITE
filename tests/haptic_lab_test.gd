@@ -3,6 +3,7 @@ extends SceneTree
 
 class FakePCM extends Resource:
 	var endpoint_ready := true
+	var owns_triggers := true
 	var status := "fake PCM"
 	var sent: Array[Dictionary] = []
 	var stops := 0

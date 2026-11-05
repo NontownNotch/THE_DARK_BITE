@@ -1,12 +1,12 @@
 ﻿# AI_HANDOFF
-- 2026-11-05 水类贴近原声：只重建water_flow/water_turbulence/water_splash；取消频移、二次RMS包络及素材tanh压缩，直接保留原声目标频带/时长/左右比例，固定共享线性增益≤0.72峰值，首尾5ms。
-- 频带Flow14–600Hz，Turbulence/Splash18–600Hz；对应源低频波形相关系数从.5114/.7871/.7861提升至> .999（排除首尾30ms），不是全频声音相似度或真人触觉评分，实际手感UNVERIFIED。
-- 新素材RMS为.1226/.1435/.0636；保留峰谷后平均电平降低，尤其水花冲击更集中。总output_gain=3(0–4)、strength0–1、运行时0.85软上限未改，不自动覆盖Inspector。
-- bridge/haptic_pcm.py取消录音Flow/Turbulence的重复低通，仍保留去DC/边界包络；普通WAV水花仍经原约480Hz低通。Root/Predator WAV与BAKE条目保持原样，原件/许可哈希未改。
-- 关键5文件：tools/bake_haptic_samples.py、bridge/haptic_pcm.py、tests/haptic_samples_test.py、assets/haptics/BAKE.json、本文件；3段WAV及docs/HAPTIC_LAB.md同步，旧水类WAV/BAKE备份在assets/haptics/water_before_fidelity/。
-- 重建`& ./.venv/Scripts/python.exe tools/bake_haptic_samples.py --godot C:/Godot/Godot_v4.7.2-stable_win64_console.exe --replace --only water_flow water_turbulence water_splash`→0；新--only保留其他素材与元数据，无新依赖。
-- `& ./.venv/Scripts/python.exe -m py_compile tools/bake_haptic_samples.py bridge/haptic_pcm.py tests/haptic_samples_test.py`→0；`& ./.venv/Scripts/python.exe tests/haptic_samples_test.py`→0(11项)；`tests/haptic_pcm_test.py`→0(10项)。
-- `$G='C:/Godot/Godot_v4.7.2-stable_win64_console.exe'`；沙箱外`& $G --headless --path . --editor --import`→0；`& $G --headless --path . res://scenes/HapticLab.tscn --quit-after 12`→0，无ERROR。
-- `& $G --headless --path . --script tests/haptic_lab_test.gd --quit-after 120`→0(13项)；本轮34项通过；git diff --check→0；未跑全关卡/实体输出。
-- 人工F6→C，勾选Use recordings，1/3/6单独比对，gain=3、blend=0、strength=.25→.5、fade_in=.02/fade_out=.05、seconds=5.5；源stream1从2s、waterfall1从.5s、splash_07从头对照，再左右/Space/失焦。
-- 主场景/AI/MediaPipe/硬件后端/Windows设置/依赖/Git分支未改，无提交，保留既有未提交修改。kurt溪流/瀑布CC BY3，木面/水花CC0署名信息在SOURCES.json；拔线时延/独占后备/打包/上轮扳机I02仍UNVERIFIED。
+- 2026-11-05 环境触觉已接main体验：OpenWater只水流，RootWater保持水流并叠加根系；按母体实际水平位移速度/4.5归一化，停下淡出，警报/攻击优先，暂停/失焦/校准/重置停止。
+- 按用户更正只读SemanticZone.haptic_environment属性，不看水道宽度/遮蔽；RootChannelZone(B)已设RootWater，其余默认OpenWater；可在区域Inspector改属性，沿用区域优先级。
+- GameLoop.water_haptics可调enabled/water_strength=.65/root_strength=.45/output_gain=3/minimum_speed=.08/context_interval=.1；进退/返回/受阻按实际速度，保留Mother未提交的forward_speed_multiplier=1.5提速改动。
+- Python新EnvironmentMixer缓存两份PCM，120ms交叠循环，加法权重150ms平滑，独立350ms控制租约(心跳不续租)，0.85限幅，声道1/2静音。无新控制自动淡出；不循环触发WAV开头。
+- USB存在且开始移动后自动尝试PCM，输出独立于键盘/体感选择；失败不每帧重启，保留基础反馈/键盘；headless禁止自动启动实体硬件。实际手感/空间切换/扳机共存UNVERIFIED。
+- 主体验PCM桥--keep-triggers只读检查USB，不写扳机off；原扳机桥仍持有输出；Lab默认隔离清理不变。主场景/母体/AI/MediaPipe/素材/依赖/Git分支未改，无提交，保留全部用户未提交修改。
+- 关键5文件：scripts/feedback/water_feedback.gd、scripts/core/game_loop.gd、scripts/feedback/feedback_manager.gd、bridge/haptic_environment.py、scenes/level01/gameplay_zones.tscn；适配器/区域查询/循环采样/测试及ARCHITECTURE/DECISIONS/HAPTIC_LAB同步。
+- `& ./.venv/Scripts/python.exe -m py_compile bridge/haptic_environment.py bridge/haptic_pcm.py bridge/haptic_bridge.py bridge/dualsense_usb.py tests/haptic_environment_test.py`→0；同Python运行tests/haptic_environment_test.py→0(6)、haptic_pcm_test.py→0(10)、trigger_bridge_test.py→0(10)、haptic_samples_test.py→0(11)。
+- `$G='C:/Godot/Godot_v4.7.2-stable_win64_console.exe'`；沙箱外`& $G --headless --path . --editor --import`→0；`& $G --headless --path . res://scenes/main.tscn --quit-after 12`→0，无脚本ERROR。
+- `& $G --headless --path . --script tests/environment_feedback_test.gd --quit-after 180`→0(15)；`--script tests/feedback_test.gd --quit-after 600`→0(51，既有28个ObjectDB泄漏警告)；`--script tests/haptic_lab_test.gd --quit-after 120`→0(13)，共116项通过；git diff --check→0。
+- 下一步人工F5/Enter进体验，USB+W/S或原F2体感，在C/B区域相同速度比较水流/摩擦叠加，验证慢快/松键/碰墙/警报/攻击/T/F2/Alt-Tab/R/拔线退出；F1显示环境状态。新实体输出未自动播放，步骤/许可/参数见HAPTIC_LAB；旧硬件/打包等UNVERIFIED仍保留。

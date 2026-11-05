@@ -18,6 +18,7 @@ const PROFILES := {
 @export var warning_interval := 1.8
 @export var fade_interval := 0.35
 @export var minimum_motion_speed := 0.15
+@export var water_feedback: Resource = preload("res://scripts/feedback/water_feedback.gd").new()
 
 var adapter: Node
 var history: Array[String] = []
@@ -93,6 +94,19 @@ func play_haptic(composer: Resource) -> bool:
 	return adapter.request_haptic(composer.command())
 
 
+func update_environment(delta: float, speed: float, full_speed: float, context: Dictionary,
+		allowed: bool = true) -> bool:
+	if not allowed or not _focused:
+		if water_feedback.is_active():
+			stop()
+		return false
+	if _remaining > 0.0 and _priority > 1:
+		return false
+	if not is_instance_valid(adapter):
+		return false
+	return water_feedback.update(delta, speed, full_speed, context, adapter)
+
+
 func compare_haptic_rumble() -> bool:
 	stop()
 	if not _focused or not is_instance_valid(adapter):
@@ -112,6 +126,7 @@ func attack_triggered(strength: String) -> bool:
 
 
 func stop(keep_triggers: bool = false) -> void:
+	water_feedback.reset()
 	if is_instance_valid(adapter):
 		adapter.stop_feedback(keep_triggers)
 	if _player != null:
@@ -129,9 +144,9 @@ func reset() -> void:
 
 
 func debug_text() -> String:
-	return "feedback: %s | enemy %.2f / offspring %.2f\n%s" % [
+	return "feedback: %s | enemy %.2f / offspring %.2f\n%s\n%s" % [
 		active_event if not active_event.is_empty() else "idle (short pulses)",
-		enemy_weight, offspring_weight, "\n".join(history)]
+		enemy_weight, offspring_weight, "\n".join(history), water_feedback.status]
 
 
 func _tone(event: String, hz: float, seconds: float, strength: float) -> AudioStreamWAV:

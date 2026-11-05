@@ -1,5 +1,7 @@
 # DECISIONS — 只记重要架构决定
 
+2026-11-05 环境触觉集成：按用户要求以区域haptic_environment性质(OpenWater/RootWater)判定水流/根系叠加，不读取水道宽度或更改导航；RootChannelZone标RootWater，其余默认OpenWater，沿用现有区域优先级。GameLoop传实际位移速度/区域语义，经FeedbackManager→DualSenseAdapter控制。Python缓存PCM交叠循环、独立权重叠加；350ms环境控制租约到期淡出，心跳不续租。主体验PCM桥keep-triggers仅监测USB、不写扳机off，扳机仍由既有桥持有；实验台隔离行为保留。优先事件打断环境，无设备/失败保留键盘及基础反馈，不改main.tscn。
+
 2026-11-05 H01续：WinMM四声道查询BADFORMAT不视为硬件不支持；PCM后端改为标准库ctypes调用系统WASAPI，先核对真实共享混音格式，再显式查询四声道48k PCM硬件格式；仅接受精确四声道格式，不向立体声端点降混。共享格式不匹配时只对选定控制器尝试独占四声道，不修改系统默认/格式设置。保持原Adapter/FeedbackManager与IPC接口，启动/停止/释放均在Python同一COM线程，无新外部依赖。
 
 2026-11-05 H01：独立HapticLab仍经FeedbackManager→DualSenseAdapter输出；新增标准库Python/winmm USB四声道PCM后端（1/2静音、3/4左右执行器），不安装第三方扩展/驱动。只接受唯一USB 054c:0ce6及唯一匹配的四声道控制器音频端点，拒绝默认扬声器和格式转换回退；物理容器关联及手感仍须实机验证。48kHz素材显式校验；其他采样率经离线带限重采样转48kHz，绝不送入原生扩展3kHz接口。波形/滤波/混合在Python，租约失效、失焦、退出及写入故障清空音频并复用现有USB扳机off。主场景及游戏事件映射不变。
