@@ -1,12 +1,12 @@
 ﻿# AI_HANDOFF
-- 2026-11-05 环境触觉已接main体验：OpenWater只水流，RootWater保持水流并叠加根系；按母体实际水平位移速度/4.5归一化，停下淡出，警报/攻击优先，暂停/失焦/校准/重置停止。
-- 按用户更正只读SemanticZone.haptic_environment属性，不看水道宽度/遮蔽；RootChannelZone(B)已设RootWater，其余默认OpenWater；可在区域Inspector改属性，沿用区域优先级。
-- GameLoop.water_haptics可调enabled/water_strength=.65/root_strength=.45/output_gain=3/minimum_speed=.08/context_interval=.1；进退/返回/受阻按实际速度，保留Mother未提交的forward_speed_multiplier=1.5提速改动。
-- Python新EnvironmentMixer缓存两份PCM，120ms交叠循环，加法权重150ms平滑，独立350ms控制租约(心跳不续租)，0.85限幅，声道1/2静音。无新控制自动淡出；不循环触发WAV开头。
-- USB存在且开始移动后自动尝试PCM，输出独立于键盘/体感选择；失败不每帧重启，保留基础反馈/键盘；headless禁止自动启动实体硬件。实际手感/空间切换/扳机共存UNVERIFIED。
-- 主体验PCM桥--keep-triggers只读检查USB，不写扳机off；原扳机桥仍持有输出；Lab默认隔离清理不变。主场景/母体/AI/MediaPipe/素材/依赖/Git分支未改，无提交，保留全部用户未提交修改。
-- 关键5文件：scripts/feedback/water_feedback.gd、scripts/core/game_loop.gd、scripts/feedback/feedback_manager.gd、bridge/haptic_environment.py、scenes/level01/gameplay_zones.tscn；适配器/区域查询/循环采样/测试及ARCHITECTURE/DECISIONS/HAPTIC_LAB同步。
-- `& ./.venv/Scripts/python.exe -m py_compile bridge/haptic_environment.py bridge/haptic_pcm.py bridge/haptic_bridge.py bridge/dualsense_usb.py tests/haptic_environment_test.py`→0；同Python运行tests/haptic_environment_test.py→0(6)、haptic_pcm_test.py→0(10)、trigger_bridge_test.py→0(10)、haptic_samples_test.py→0(11)。
-- `$G='C:/Godot/Godot_v4.7.2-stable_win64_console.exe'`；沙箱外`& $G --headless --path . --editor --import`→0；`& $G --headless --path . res://scenes/main.tscn --quit-after 12`→0，无脚本ERROR。
-- `& $G --headless --path . --script tests/environment_feedback_test.gd --quit-after 180`→0(15)；`--script tests/feedback_test.gd --quit-after 600`→0(51，既有28个ObjectDB泄漏警告)；`--script tests/haptic_lab_test.gd --quit-after 120`→0(13)，共116项通过；git diff --check→0。
-- 下一步人工F5/Enter进体验，USB+W/S或原F2体感，在C/B区域相同速度比较水流/摩擦叠加，验证慢快/松键/碰墙/警报/攻击/T/F2/Alt-Tab/R/拔线退出；F1显示环境状态。新实体输出未自动播放，步骤/许可/参数见HAPTIC_LAB；旧硬件/打包等UNVERIFIED仍保留。
+- 2026-11-05 修复敌人高速倒滑：EVADE的_walk朝路径移动后被_watch_evidence转回母体覆盖朝向；属于行为层，已用定向测试复现旧版2项失败。
+- 移动中不执行回头警戒；普通行走/规避/逃离均先按movement_turn_degrees_per_second=180转向，误差≤movement_alignment_degrees=15才前进；抵达/受阻后仍可观察记忆位置和扫描。
+- 修改文件：scripts/behavior/enemy.gd、tests/enemy_heading_test.gd（及Godot生成.uid）、本文件；主场景、模型摆放、母体速度和环境触觉未改，无提交。
+- `$G='C:/Godot/Godot_v4.7.2-stable_win64_console.exe'`；`& $G --headless --path . --editor --import`→0；`& $G --headless --path . res://scenes/main.tscn --quit-after 12`→0。
+- `& $G --headless --path . --script tests/enemy_heading_test.gd --quit-after 180`→0（5项）；`& $G --headless --path . --script tests/tegu_test.gd --quit-after 600`→0（55项），覆盖规避/警戒/离场，未见断言失败。
+- 环境ERROR：证书库不可读、user://日志不可写、用户目录编辑器设置不可保存；tegu_test另有dummy渲染material=null（271行），断言仍全通过；不宣称无ERROR。
+- `git -c safe.directory=C:/KAIXIN/the-dark-bite diff --check`→0；无Python改动，无依赖变化；测试在5分钟预算内完成。
+- 复现2步：①进入体验并让敌人确认近处母体；②观察EVADE沿远离母体路径移动（旧版朝母体高速倒滑）。
+- 回归2步：①确认先转身再沿路径前进、抵达后回头警戒；②按U确认逃离转向并正常离场。视觉/关卡/实体设备UNVERIFIED，无需GitHub Desktop回退。
+- 下一任务：人类F5/Enter验证上述动作观感，可在敌人Inspector调整转向速度/对齐角度；不扩大生态或动画范围。
+- 前序：母体前进倍率1.5；区域水流/根系环境触觉已接入主体验，真实手感、区域切换、扳机共存仍UNVERIFIED，参数见docs/HAPTIC_LAB.md。

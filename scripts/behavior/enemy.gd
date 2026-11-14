@@ -17,6 +17,8 @@ enum Risk { LOW, MEDIUM, HIGH }
 @export var wander_speed := 1.6
 @export var approach_speed := 3.0
 @export var flee_speed := 4.0
+@export_range(1.0, 360.0) var movement_turn_degrees_per_second := 180.0
+@export_range(1.0, 45.0) var movement_alignment_degrees := 15.0
 @export var offspring_stop_radius := 3.2
 @export var nest_danger_radius := 16.0
 @export var resolved_seconds := 3.0
@@ -462,6 +464,10 @@ func _can_prepare_attack(offspring: Vector3) -> bool:
 
 func _watch_evidence(delta: float = 0.0) -> void:
 	var settled := behavior == Behavior.REPOSITION or _evade_arrived or _plan_failed
+	# Moving evasion owns its heading; vigilance must not turn it backwards.
+	if not settled:
+		_vigilance_angle = 0.0
+		return
 	if settled and not perception.target_confirmed:
 		_vigilance_angle = fposmod(_vigilance_angle + deg_to_rad(vigilance_degrees_per_second) * delta, TAU)
 	else:
@@ -555,6 +561,11 @@ func _walk(speed: float, delta: float) -> bool:
 	if _index == _path.size():
 		_path.clear()
 		return true
+	var direction := _path[_index] - global_position
+	var target_yaw := atan2(-direction.x, -direction.z)
+	global_rotation.y = rotate_toward(global_rotation.y, target_yaw, deg_to_rad(movement_turn_degrees_per_second) * delta)
+	if absf(angle_difference(global_rotation.y, target_yaw)) > deg_to_rad(movement_alignment_degrees):
+		return false
 	var next := global_position.move_toward(_path[_index], speed * delta)
 	var query := PhysicsShapeQueryParameters3D.new()
 	query.shape = _body
@@ -568,7 +579,6 @@ func _walk(speed: float, delta: float) -> bool:
 		if behavior in [Behavior.EVADE, Behavior.APPROACH]:
 			_plan_failed = true
 		return false
-	look_at(Vector3(next.x, global_position.y, next.z))
 	global_position = next
 	return false
 
