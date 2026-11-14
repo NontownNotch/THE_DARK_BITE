@@ -1,5 +1,6 @@
 extends Node3D
 ## Read-only presentation: never queries enemies or changes gameplay/visibility layers.
+const MAX_PITCH_FRAME_SECONDS := 0.05
 
 @export_group("References")
 @export_node_path("Node3D") var mother_path := NodePath("../MotherPlaceholder")
@@ -29,6 +30,21 @@ extends Node3D
 @export_range(0.1, 20.0, 0.1) var rotation_response := 1.2
 @export_range(0.1, 20.0, 0.1) var profile_response := 1.4
 @export_range(1.0, 50.0, 0.5) var teleport_distance := 8.0
+@export_group("Limited camera look")
+## Gameplay viewing envelope, not a biological field-of-view measurement.
+@export_range(100.0, 179.0, 1.0) var mother_view_degrees := 160.0
+@export_range(90.0, 170.0, 1.0) var mother_vertical_view_degrees := 140.0
+@export_range(0.0, 40.0, 0.5) var look_max_degrees := 24.0
+@export_range(0.0, 35.0, 0.5) var look_pitch_max_degrees := 18.0
+@export_range(1.0, 120.0, 1.0) var look_speed_degrees := 70.0
+@export_range(1.0, 120.0, 1.0) var look_pitch_speed_degrees := 12.0
+@export_range(0.1, 12.0, 0.1) var look_pitch_response := 4.0
+@export_range(1.0, 60.0, 1.0) var look_pitch_display_speed := 12.0
+@export_range(1.0, 60.0, 1.0) var look_center_speed_degrees := 20.0
+@export_range(0.1, 20.0, 0.5) var look_pitch_center_speed_degrees := 3.0
+@export_range(0.1, 30.0, 0.5) var forward_center_speed_degrees := 6.0
+@export_range(0.0, 5.0, 0.1) var look_idle_seconds := 1.8
+@export_range(0.01, 1.0, 0.01) var forward_center_threshold := 0.1
 @export_group("Obstruction")
 ## Layers 1/3: existing solids/sight blockers; layer 5: camera-only crown proxies.
 @export_flags_3d_physics var collision_mask: int = 21
@@ -53,6 +69,14 @@ var _arm_sampled := false
 var _sphere := SphereShape3D.new()
 var _overview: Camera3D
 var _body_crop := 0.0
+var _look := 0.0
+var _look_offset := 0.0
+var _look_pitch := 0.0
+var _look_pitch_offset := 0.0
+var _framing_pitch := 0.0
+var _display_pitch := 0.0
+var _look_idle := Vector2.ZERO
+var _look_received_ms := -1000
 @onready var mother: Node3D = get_node(mother_path)
 @onready var camera: Camera3D = get_node(camera_path)
 @onready var zones: Node3D = get_node(zones_path)
@@ -65,6 +89,9 @@ func _ready() -> void:
 	process_physics_priority = 20
 	arm.process_physics_priority = 30
 	arm.shape = _sphere
+	var gateway := get_node_or_null("../InputGateway")
+	if gateway != null:
+		gateway.camera_look_requested.connect(_receive_look)
 	_create_canopy_proxies()
 	_snap()
 
@@ -73,6 +100,7 @@ func _attach_camera() -> void:
 	# Main must finish adding its children before an existing sibling can move.
 	camera.reparent(arm, false)
 	camera.transform = Transform3D.IDENTITY
+	_display_pitch = arm.rotation.x
 	if OS.is_debug_build():
 		_overview = camera.duplicate() as Camera3D
 		_overview.name = "DebugOverview"
@@ -103,13 +131,79 @@ func _process(delta: float) -> void:
 	var bounds := (mother as MeshInstance3D).get_aabb()
 	var anchor := mother.to_global(Vector3(bounds.get_center().x, bounds.position.y, bounds.end.z - bounds.size.z * _body_crop))
 	var local := arm.global_basis.inverse() * (anchor - camera.global_position)
-	if local.z >= -camera.near:
-		return
-	# Keep the chosen body cut at the lower edge without moving the collision arm.
-	var vertical_scale := camera.get_camera_projection().y.y
-	var screen_angle := atan((1.0 - 2.0 * body_screen_bottom) / vertical_scale)
-	var pitch := atan2(local.y, -local.z) - screen_angle
-	camera.rotation.x = lerp_angle(camera.rotation.x, pitch, 1.0 - exp(-framing_response * delta))
+	if local.z < -camera.near:
+		# Keep the chosen body cut at the lower edge without moving the collision arm.
+		var vertical_scale := camera.get_camera_projection().y.y
+		var screen_angle := atan((1.0 - 2.0 * body_screen_bottom) / vertical_scale)
+		var pitch := atan2(local.y, -local.z) - screen_angle
+		_framing_pitch = lerp_angle(_framing_pitch, pitch, 1.0 - exp(-framing_response * delta))
+	_limit_view_pitch(delta)
+	_limit_view_yaw()
+
+
+func _receive_look(value: float, enabled: bool, pitch_value: float = 0.0) -> void:
+	_look = clampf(value, -1.0, 1.0) if enabled and is_finite(value) else 0.0
+	_look_pitch = clampf(pitch_value, -1.0, 1.0) if enabled and is_finite(pitch_value) else 0.0
+	_look_received_ms = Time.get_ticks_msec()
+	if not enabled:
+		_look_offset = 0.0
+		_look_pitch_offset = 0.0
+
+
+func _advance_look(delta: float, velocity: Vector3) -> void:
+	var fresh := Time.get_ticks_msec() - _look_received_ms <= 100
+	var moving_forward := velocity.dot(-mother.global_basis.z.normalized()) > forward_center_threshold
+	var values := Vector2(-_look, _look_pitch) # Right = negative yaw; up = positive pitch.
+	var offsets := Vector2(_look_offset, _look_pitch_offset)
+	var rates := Vector2(look_speed_degrees, look_pitch_speed_degrees)
+	for axis in 2:
+		var looking := fresh and not is_zero_approx(values[axis])
+		_look_idle[axis] = 0.0 if looking else _look_idle[axis] + delta
+		if looking:
+			offsets[axis] += values[axis] * deg_to_rad(rates[axis]) * delta
+		elif not fresh or _look_idle[axis] > look_idle_seconds:
+			var speed := forward_center_speed_degrees if fresh and moving_forward else look_center_speed_degrees
+			if axis == 1:
+				speed = minf(speed, look_pitch_center_speed_degrees)
+			offsets[axis] = move_toward(offsets[axis], 0.0, deg_to_rad(speed) * delta)
+	var limit := minf(deg_to_rad(look_max_degrees), _view_yaw_limit())
+	_look_offset = clampf(offsets.x, -limit, limit)
+	_look_pitch_offset = clampf(offsets.y, -deg_to_rad(look_pitch_max_degrees), deg_to_rad(look_pitch_max_degrees))
+
+
+func _view_pitch_limit() -> float:
+	var half_span := atan(1.0 / camera.get_camera_projection().y.y)
+	return maxf(0.0, deg_to_rad(mother_vertical_view_degrees * 0.5) - half_span)
+
+
+func _limit_view_pitch(delta: float) -> void:
+	var base := arm.rotation.x + _framing_pitch
+	var limit := _view_pitch_limit()
+	_look_pitch_offset = clampf(_look_pitch_offset, minf(0.0, -limit - base), maxf(0.0, limit - base))
+	# Clear invalid input targets immediately, but ease the displayed view home.
+	# Only this render-frame path writes camera pitch; never snap to a new target.
+	var target := clampf(base + _look_pitch_offset, -limit, limit)
+	var dt := clampf(delta, 0.0, MAX_PITCH_FRAME_SECONDS)
+	var eased := lerp_angle(_display_pitch, target, 1.0 - exp(-look_pitch_response * dt))
+	_display_pitch = move_toward(_display_pitch, eased, deg_to_rad(look_pitch_display_speed) * dt)
+	_display_pitch = clampf(_display_pitch, -limit, limit)
+	camera.rotation.x = _display_pitch - arm.rotation.x
+
+
+func _view_yaw_limit() -> float:
+	# Include upper/lower screen corners: pitch can widen the azimuth span.
+	var projection := camera.get_camera_projection()
+	var pitch_basis := Basis(Vector3.RIGHT, arm.rotation.x + camera.rotation.x)
+	var half_span := 0.0
+	for side in [-1.0, 1.0]:
+		var ray := pitch_basis * Vector3(1.0 / projection.x.x, side / projection.y.y, -1.0)
+		half_span = maxf(half_span, atan2(absf(ray.x), -ray.z))
+	return maxf(0.0, deg_to_rad(mother_view_degrees * 0.5) - half_span)
+
+
+func _limit_view_yaw() -> void:
+	var offset := angle_difference(mother.global_rotation.y, global_rotation.y)
+	global_rotation.y = mother.global_rotation.y + clampf(offset, -_view_yaw_limit(), _view_yaw_limit())
 
 
 func _create_canopy_proxies() -> void:
@@ -149,11 +243,18 @@ func _select_profile() -> Vector3:
 
 
 func _snap() -> void:
+	_look_offset = 0.0
+	_look = 0.0
+	_look_pitch_offset = 0.0
+	_look_pitch = 0.0
+	_look_idle = Vector2.ZERO
+	_framing_pitch = 0.0
 	_profile = _select_profile()
 	_last_mother = mother.global_position
 	global_position = mother.global_position + Vector3.UP * focus_height
 	global_rotation = Vector3(0.0, mother.global_rotation.y, 0.0)
 	arm.rotation.x = -deg_to_rad(clampf(pitch_degrees + _profile.y, 10.0, 80.0))
+	_display_pitch = arm.rotation.x + camera.rotation.x
 	arm.spring_length = maxf(0.0, _profile.x)
 	_blocked_for = 0.0
 	_arm_sampled = false
@@ -170,8 +271,10 @@ func _physics_process(delta: float) -> void:
 	_last_mother = mother.global_position
 	_profile = _profile.lerp(_select_profile(), 1.0 - exp(-profile_response * delta))
 	var previous_yaw := global_rotation.y
-	global_rotation.y = lerp_angle(global_rotation.y, mother.global_rotation.y, 1.0 - exp(-rotation_response * delta))
+	_advance_look(delta, velocity)
+	global_rotation.y = lerp_angle(global_rotation.y, mother.global_rotation.y + _look_offset, 1.0 - exp(-rotation_response * delta))
 	arm.rotation.x = lerp_angle(arm.rotation.x, -deg_to_rad(clampf(pitch_degrees + _profile.y, 10.0, 80.0)), 1.0 - exp(-profile_response * delta))
+	_limit_view_yaw()
 	_sphere.radius = maxf(collision_radius, camera.near * 1.5)
 	arm.collision_mask = collision_mask
 	arm.margin = collision_margin

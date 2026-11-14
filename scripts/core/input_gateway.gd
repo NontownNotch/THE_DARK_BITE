@@ -4,11 +4,14 @@ extends Node
 signal reset_requested
 signal recalibration_requested
 signal motion_interrupted
+signal camera_look_requested(value: float, enabled: bool, pitch_value: float)
 
 const KEY_BINDINGS := {
 	"intent_forward": KEY_W, "intent_back": KEY_S,
 	"intent_left": KEY_A, "intent_right": KEY_D, "intent_attack": KEY_SPACE,
 	"intent_dash": KEY_SHIFT, "intent_quick_turn": KEY_Q,
+	"camera_look_left": KEY_LEFT, "camera_look_right": KEY_RIGHT,
+	"camera_look_down": KEY_DOWN, "camera_look_up": KEY_UP,
 }
 const PoseReceiver = preload("res://scripts/input/pose_receiver.gd")
 const Controller = preload("res://scripts/input/dualsense_adapter.gd")
@@ -18,6 +21,7 @@ const Controller = preload("res://scripts/input/dualsense_adapter.gd")
 @export_range(0.0, 1.0) var strong_threshold := 0.85
 @export var attack_cooldown := 0.8
 @export var recalibration_timeout_seconds := 8.0
+@export var start_live := true
 
 var mode := "keyboard_demo"
 var note := "F2: live input; T: recalibrate only; R: reset + calibration"
@@ -25,6 +29,7 @@ var source := "keyboard_demo"
 var pose = PoseReceiver.new()
 var controller = Controller.new()
 var _armed := false
+var _quick_turn_armed := false
 var _next_attack_ms := 0
 var _focused := true
 var _sample: Dictionary = {}
@@ -46,9 +51,12 @@ func _ready() -> void:
 	add_child(pose)
 	add_child(controller)
 	Input.joy_connection_changed.connect(_connection_changed)
+	set_live(start_live)
 
 
 func set_live(enabled: bool) -> void:
+	_quick_turn_armed = false
+	camera_look_requested.emit(0.0, false, 0.0)
 	motion_interrupted.emit()
 	_motion_was_ready = false
 	_armed = false
@@ -73,6 +81,7 @@ func set_live(enabled: bool) -> void:
 	else:
 		pose.stop_bridge()
 		note = "Keyboard demo"
+	source = mode
 
 
 func read_intent() -> Dictionary:
@@ -86,6 +95,7 @@ func read_intent() -> Dictionary:
 		"source": "keyboard_demo",
 	}
 	if not _focused:
+		camera_look_requested.emit(0.0, false, 0.0)
 		return {"side": 0, "forward": 0.0, "attack_pressed": false, "source": "unfocused", "motion_paused": _await_neutral}
 	if mode == "live_hardware":
 		_sample = controller.sample(get_physics_process_delta_time())
@@ -95,16 +105,35 @@ func read_intent() -> Dictionary:
 		_motion_was_ready = ready
 		pose._check_timeout(Time.get_ticks_msec())
 	if _await_neutral and _calibration_blocks(keyboard):
+		_quick_turn_armed = false
+		camera_look_requested.emit(0.0, false, 0.0)
 		controller.clear_drive_intent()
 		source = "recalibrating / motion stopped"
 		return {"side": 0, "turn": 0.0, "forward": 0.0, "attack_pressed": false, "source": source, "motion_paused": true}
 	if mode == "live_hardware":
 		keyboard = _live_intent(keyboard, _sample, pose.tracking_lost, pose.side, pose.turn, pose.forward)
 	source = keyboard.source
+	_publish_camera_look()
 	return keyboard
 
 
+func _publish_camera_look() -> void:
+	var look := Input.get_axis("camera_look_left", "camera_look_right")
+	var pitch := Input.get_axis("camera_look_down", "camera_look_up")
+	if mode == "keyboard_demo" or not is_zero_approx(look) or not is_zero_approx(pitch):
+		# Released keyboard look is neutral input, so the rig can recenter gradually.
+		camera_look_requested.emit(look, true, pitch)
+		return
+	var enabled: bool = mode == "live_hardware" and _sample.get("connected", false) and _sample.get("valid", false) and not _sample.get("calibrating", false)
+	var value := float(_sample.get("camera_look", 0.0)) if enabled else 0.0
+	pitch = float(_sample.get("camera_look_pitch", 0.0)) if enabled else 0.0
+	camera_look_requested.emit(clampf(value, -1.0, 1.0) if is_finite(value) else 0.0,
+		enabled, clampf(pitch, -1.0, 1.0) if is_finite(pitch) else 0.0)
+
+
 func recalibrate_inputs() -> void:
+	_quick_turn_armed = false
+	camera_look_requested.emit(0.0, false, 0.0)
 	_armed = false
 	_sample.clear()
 	controller.calibrate()
@@ -133,6 +162,8 @@ func _calibration_blocks(keyboard: Dictionary) -> bool:
 		return true
 	if maxf(float(_sample.get("left", 0.0)), float(_sample.get("right", 0.0))) > trigger_release:
 		return true
+	if _sample.get("l1", false) or _sample.get("r1", false):
+		return true
 	if not pose.tracking_lost and (not is_zero_approx(pose.turn) or not is_zero_approx(pose.forward)):
 		return true
 	_await_neutral = false
@@ -158,7 +189,7 @@ func _live_intent(keyboard: Dictionary, sample: Dictionary, lost: bool, side: in
 	elif not is_zero_approx(float(keyboard.forward)):
 		controller.clear_drive_intent()
 	intent.dash_pressed = false
-	intent.quick_turn_pressed = false
+	intent.quick_turn_pressed = _quick_turn(sample)
 	intent.source = "live_hardware / head+shoulders: %s / triggers" % ("lost (WASD)" if lost else "Pose")
 	intent.attack_pressed = keyboard.attack_pressed or hardware_attack
 	intent.attack_released = sample.connected and maxf(sample.left, sample.right) <= trigger_release
@@ -166,6 +197,20 @@ func _live_intent(keyboard: Dictionary, sample: Dictionary, lost: bool, side: in
 	if keyboard.side != 0 or not is_zero_approx(float(keyboard.forward)) or keyboard.attack_pressed or keyboard.get("dash_pressed", false) or keyboard.get("quick_turn_pressed", false):
 		intent.source += " + keyboard override"
 	return intent
+
+
+func _quick_turn(sample: Dictionary) -> bool:
+	if not sample.get("connected", false) or sample.get("calibrating", false):
+		_quick_turn_armed = false
+		return false
+	var l1: bool = sample.get("l1", false)
+	var r1: bool = sample.get("r1", false)
+	if not l1 and not r1:
+		_quick_turn_armed = true
+	if not _quick_turn_armed or not l1 or not r1:
+		return false
+	_quick_turn_armed = false
+	return true
 
 
 func _trigger(left: float, right: float, now: int) -> bool:
@@ -182,6 +227,8 @@ func _trigger(left: float, right: float, now: int) -> bool:
 
 func _connection_changed(id: int, connected: bool) -> void:
 	if not connected and id == controller.device:
+		_quick_turn_armed = false
+		motion_interrupted.emit()
 		controller.select(-1)
 		_armed = false
 		note = "Controller disconnected; camera movement + Space remain available."
@@ -197,6 +244,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		KEY_T:
 			recalibrate_inputs()
 		KEY_R:
+			_quick_turn_armed = false
+			camera_look_requested.emit(0.0, false, 0.0)
 			_armed = false
 			controller.clear_drive_intent()
 			_recalibration_started_ms = -1
@@ -208,7 +257,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 
 func debug_text() -> String:
-	return ("Burst actions disabled | F2: mode | T: recalibrate only | R: reset + neutral | mode: %s | source: %s\n"
+	return ("L1+R1: quick turn | Dash disabled | F2: mode | T: recalibrate | R: reset | mode: %s | source: %s\n"
 		+ "Pose: %s side=%d turn=%.2f quality=%.2f | controller: %s\n%s\nbridge: %s\n"
 		+ controller.feedback_capabilities()) % [
 		mode, source, "LOST" if pose.tracking_lost else "OK", pose.side, pose.turn, pose.quality,
@@ -217,6 +266,8 @@ func debug_text() -> String:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		_quick_turn_armed = false
+		camera_look_requested.emit(0.0, false, 0.0)
 		_focused = false
 		controller.clear_drive_intent()
 		motion_interrupted.emit()

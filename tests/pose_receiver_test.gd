@@ -2,6 +2,8 @@ extends SceneTree
 ## Default: protocol + real localhost UDP tests. --listen: terminal monitor.
 
 const Receiver = preload("res://scripts/input/pose_receiver.gd")
+class ReturnProbe extends Node3D:
+	var returning := false
 var receiver
 var failures: int = 0
 var sender := PacketPeerUDP.new()
@@ -18,6 +20,14 @@ func _initialize() -> void:
 func _run() -> void:
 	receiver = Receiver.new()
 	root.add_child(receiver)
+	var probe := ReturnProbe.new()
+	root.add_child(probe)
+	receiver.mother_context_path = probe.get_path()
+	_check(receiver._neutral_update_allowed(), "known manual mother permits neutral adaptation")
+	probe.returning = true
+	_check(not receiver._neutral_update_allowed(), "autonomous RETURN freezes neutral adaptation")
+	probe.free()
+	_check(not receiver._neutral_update_allowed(), "missing mother context freezes adaptation")
 	if receiver.bind_error != OK:
 		quit(1)
 		return

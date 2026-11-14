@@ -11,7 +11,9 @@ from urllib.request import urlopen
 from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'bridge'))
-from pose_bridge import IntentFilter, CameraSource, PreviewServer, arguments, control_reader
+from pose_bridge import IntentFilter, CameraSource, PreviewServer, arguments, control_reader, neutral_context_allowed
+from tracking_geometry import face_visible, shoulder_observation
+from face_recovery import FaceRecovery
 
 
 class PoseBridgeTest(unittest.TestCase):
@@ -20,12 +22,138 @@ class PoseBridgeTest(unittest.TestCase):
         self.filter = IntentFilter(self.c)
         self.now = 0.0
 
-    def feed(self, angles=(0., 0.), seconds=1.2, quality=1., width=(.5, .4, 1.)):
+    def feed(self, angles=(0., 0.), seconds=2.2, quality=1., width=(.5, .4, 1.), auto=False):
         result = None
         for _ in range(round(seconds/.05)):
             self.now += .05
-            result = self.filter.update(angles, quality, self.now, width)
+            result = self.filter.update(angles, quality, self.now, width, auto_neutral=auto)
         return result
+
+    def test_shoulder_initial_two_seconds_and_reference_width(self):
+        self.feed(seconds=1.2)
+        self.assertIsNone(self.filter.shoulders.neutral)
+        self.feed(seconds=1.1)
+        self.assertEqual((self.filter.shoulders.neutral,self.filter.shoulders.width),(.5,.4))
+
+    def test_dynamic_neutral_waits_then_moves_slowly(self):
+        self.feed()
+        f = self.filter.shoulders
+        self.feed(seconds=.9,width=(.508,.4,1.),auto=True)
+        self.assertEqual(f.neutral_state,'NEUTRAL_CANDIDATE')
+        self.assertGreater(f.neutral_progress,.8)
+        self.assertLess(f.neutral_progress,1.)
+        self.assertEqual(f.neutral_reason,'HOLD STILL')
+        self.assertEqual(f.neutral,.5)
+        self.feed(seconds=.4,width=(.508,.4,1.),auto=True)
+        self.assertEqual(f.neutral_state,'NEUTRAL_STABLE')
+        self.assertEqual(f.neutral_progress,1.)
+        self.assertEqual(f.neutral_reason,'ADJUSTING')
+        self.assertGreater(f.neutral,.5)
+        self.assertLessEqual(f.neutral-.5,self.c.neutral_drift_speed*.4*.4+1e-8)
+        self.assertEqual(f.width,.4)
+
+    def test_turn_hold_freezes_and_hysteresis_retains_candidate(self):
+        self.feed()
+        f = self.filter.shoulders
+        for center in [.6,.4]:
+            self.feed(seconds=8.,width=(center,.4,1.),auto=True)
+            self.assertEqual((f.neutral_state,f.neutral),('ACTIVE_TURN',.5))
+            self.assertGreater(abs(f.smooth),.99)
+        self.feed(seconds=.2,width=(.544,.4,1.),auto=True)
+        self.assertEqual(f.neutral_state,'ACTIVE_TURN')
+        self.feed(seconds=.2,width=(.536,.4,1.),auto=True)
+        self.assertEqual(f.neutral_state,'NEUTRAL_CANDIDATE')
+        self.feed(seconds=.2,width=(.544,.4,1.),auto=True)
+        self.assertEqual(f.neutral_state,'NEUTRAL_CANDIDATE')
+        self.feed(seconds=.2,width=(.552,.4,1.),auto=True)
+        self.assertEqual(f.neutral_state,'ACTIVE_TURN')
+
+    def test_wider_candidate_stays_inside_actual_deadzone(self):
+        self.feed()
+        f = self.filter.shoulders
+        self.feed(seconds=1.3,width=(.538,.4,1.),auto=True) # 9.5% shoulder width.
+        self.assertEqual(f.neutral_state,'NEUTRAL_STABLE')
+        self.assertGreater(f.neutral,.5)
+        self.assertEqual(f.smooth,0.)
+        before = f.neutral
+        self.feed(seconds=2.,width=(before+.052,.4,1.),auto=True) # 13%, outside deadzone.
+        self.assertEqual(f.neutral_state,'ACTIVE_TURN')
+        self.assertEqual(f.neutral,before)
+        self.assertNotEqual(f.smooth,0.)
+
+    def test_edge_shortened_deadzone_keeps_smaller_candidate_band(self):
+        self.feed(width=(.24,.4,1.))
+        f = self.filter.shoulders
+        self.feed(seconds=.2,width=(.24,.4,1.),auto=True)
+        before = f.neutral
+        self.feed(seconds=1.3,width=(.224,.4,1.),auto=True) # 4% left exceeds shortened deadzone.
+        self.assertEqual(f.neutral_state,'ACTIVE_TURN')
+        self.assertEqual(f.neutral,before)
+
+    def test_dynamic_neutral_freezes_for_return_loss_width_and_quality(self):
+        self.feed()
+        f = self.filter.shoulders
+        for observation, allowed in [((.508,.4,1.),False), ((.508,.5,1.),True), ((.508,.4,.6),True)]:
+            self.feed(seconds=2.,width=observation,auto=allowed)
+            self.assertEqual((f.neutral,f.neutral_state),(.5,'ACTIVE_TURN'))
+        self.feed(seconds=.8,width=(.508,.4,1.),auto=True)
+        self.feed(seconds=.05,width=None,auto=True)
+        self.assertEqual(f.neutral_state,'ACTIVE_TURN')
+        self.feed(seconds=.8,width=(.508,.4,1.),auto=True)
+        self.assertEqual(f.neutral,.5) # New full stable window required after reacquisition.
+        before = len(f.neutral_window)
+        self.filter.update((0.,0.),1.,self.now,width=(.508,.4,1.),captured=self.now,auto_neutral=True)
+        self.assertEqual(len(f.neutral_window),before)
+
+    def test_neutral_context_requires_fresh_explicit_non_return(self):
+        for context in [{}, {'allowed':False,'sent_unix_ms':1000},
+                        {'allowed':True,'sent_unix_ms':500}, {'allowed':True,'sent_unix_ms':1001},
+                        {'allowed':True,'sent_unix_ms':float('nan')}]:
+            self.assertFalse(neutral_context_allowed(context,1000,.35))
+        self.assertTrue(neutral_context_allowed({'allowed':True,'sent_unix_ms':950},1000,.35))
+
+    def test_return_duplicate_breaks_stability(self):
+        self.feed()
+        f = self.filter.shoulders
+        self.feed(seconds=.8,width=(.508,.4,1.),auto=True)
+        self.filter.update((0.,0.),1.,self.now,width=(.508,.4,1.),captured=self.now,auto_neutral=False)
+        self.assertEqual((f.neutral_state,len(f.neutral_window)),('ACTIVE_TURN',0))
+        self.feed(seconds=.8,width=(.508,.4,1.),auto=True)
+        self.assertEqual(f.neutral,.5)
+
+    def test_small_recognition_jitter_can_finish_stability(self):
+        self.feed()
+        f = self.filter.shoulders
+        for center in [.503,.513]*14:
+            self.feed(seconds=.05,width=(center,.4,1.),auto=True)
+        self.assertEqual(f.neutral_state,'NEUTRAL_STABLE')
+        self.assertEqual(f.neutral_progress,1.)
+        self.assertGreater(f.neutral,.5)
+
+    def test_occasional_bad_point_does_not_restart_stable_timer(self):
+        self.feed()
+        f = self.filter.shoulders
+        for i in range(30):
+            self.feed(seconds=.05,width=(.523 if i in (8,18,28) else .508,.4,1.),auto=True)
+        self.assertEqual(f.neutral_state,'NEUTRAL_STABLE')
+        self.assertGreater(f.neutral,.5)
+
+    def test_real_continuous_sideways_movement_is_not_stable(self):
+        self.feed()
+        f = self.filter.shoulders
+        for i in range(50):
+            self.feed(seconds=.05,width=(.5+i*.0005,.4,1.),auto=True)
+        self.assertEqual(f.neutral,.5)
+        self.assertNotEqual(f.neutral_state,'NEUTRAL_STABLE')
+
+    def test_control_reader_accepts_bounded_context_without_replacing_calibrate(self):
+        commands, stop = queue.Queue(maxsize=16), threading.Event()
+        chunks = [b'{"command":"neutral_context","allowed":false,"sent_unix_ms":1000}\n',
+                  b'{"command":"calibrate"}\n', b'']
+        with patch('pose_bridge.os.read',side_effect=chunks), patch('pose_bridge.sys.stdin'):
+            control_reader(commands,stop)
+        self.assertFalse(commands.get_nowait()['allowed'])
+        self.assertEqual(commands.get_nowait(),'r')
 
     def test_calibration_time_stability_and_unique_captures(self):
         self.assertEqual(self.feed(seconds=.5), (0, False))
@@ -125,6 +253,47 @@ class PoseBridgeTest(unittest.TestCase):
         self.assertAlmostEqual(roll,15.)
         with self.assertRaises(ValueError): head_angles([[0]*4]*4)
 
+    def test_face_partial_edge_gate(self):
+        inside = [SimpleNamespace(x=.3, y=.4)]*80
+        edge = [SimpleNamespace(x=-.03, y=.4)]*20
+        self.assertTrue(face_visible(inside+edge))
+        self.assertFalse(face_visible(inside[:30]+edge)) # Most face must remain visible.
+        self.assertFalse(face_visible(inside+[SimpleNamespace(x=-.3,y=.4)]))
+        self.assertFalse(face_visible([SimpleNamespace(x=float('nan'),y=.4)]))
+        self.assertFalse(face_visible([]))
+
+    def test_partial_shoulder_requires_calibration_and_fresh_anchor(self):
+        def point(x, y=.5, confidence=1.):
+            return SimpleNamespace(x=x, y=y, visibility=confidence, presence=confidence)
+        points = [point(.37),point(-.03,confidence=.1)]
+        self.assertIsNone(shoulder_observation(points,None)[0])
+        observation, preview, inferred = shoulder_observation(points,.4)
+        self.assertAlmostEqual(observation[0],.17)
+        self.assertEqual(observation[1:],(.4,.6))
+        self.assertEqual(inferred,1)
+        self.assertAlmostEqual(preview[1][0],-.03)
+        self.assertEqual(shoulder_observation(points[::-1],.4)[2],0)
+        for rejected in [[point(.37,confidence=.4),point(-.03)],
+                         [point(.6),point(.2,confidence=.1)], # Interior occlusion is not an edge.
+                         [point(1.03),point(1.43)], [point(.2),point(-.2)],
+                         [point(.7),point(-.03)]]:
+            self.assertIsNone(shoulder_observation(rejected,.4)[0])
+        self.assertIsNotNone(shoulder_observation([point(.4),point(0.,confidence=.1)],.4)[0])
+
+    def test_deep_pitch_and_partial_shoulder_keep_independent_loss_stop(self):
+        self.feed()
+        for pitch in [20.,40.,60.,85.]:
+            self.feed((pitch,0.),.1)
+        self.assertTrue(self.filter.head_valid)
+        self.assertGreater(self.filter.forward,0.)
+        partial = [SimpleNamespace(x=.37,y=.5,visibility=1.,presence=1.),
+                   SimpleNamespace(x=-.03,y=.5,visibility=.1,presence=.1)]
+        observation, _, _ = shoulder_observation(partial,self.filter.shoulders.width)
+        self.feed((85.,0.),.2,width=observation)
+        self.assertTrue(self.filter.shoulders.valid)
+        self.feed(None,.05,quality=0.,width=None)
+        self.assertEqual((self.filter.forward,self.filter.smooth),(0.,0.))
+
     def test_capture_slot_keeps_only_latest_and_releases_device(self):
         source = CameraSource.__new__(CameraSource)
         source.stop, source.lock, source.latest = threading.Event(), threading.Lock(), None
@@ -136,6 +305,59 @@ class PoseBridgeTest(unittest.TestCase):
         self.assertEqual(source.overwritten, 2)
         self.assertIn('read failed', source.error)
         source.cap.release.assert_called_once()
+
+    def test_crop_retry_reprojects_current_frame_and_expires(self):
+        recovery = FaceRecovery.__new__(FaceRecovery)
+        recovery.c, recovery.box, recovery.last_seen = self.c, None, None
+        recovery.cv, recovery.mp, recovery.landmarker = Mock(), Mock(), Mock()
+        frame = Mock(shape=(480,640,3))
+        frame.__getitem__ = Mock(return_value=SimpleNamespace(shape=(246,246,3)))
+        points = [SimpleNamespace(x=.4,y=.35),SimpleNamespace(x=.6,y=.65)]
+        self.assertIsNone(recovery.detect(frame,1.,1.01))
+        recovery.remember(points,1.)
+        result = SimpleNamespace(face_landmarks=[[SimpleNamespace(x=.5,y=.5)]],
+            facial_transformation_matrixes=['new matrix'])
+        recovery.landmarker.detect.return_value = result
+        bounds = recovery.bounds(frame.shape,1.1)
+        actual = recovery.detect(frame,1.1,1.12)
+        self.assertAlmostEqual(actual.face_landmarks[0][0].x,(bounds[0]+bounds[2])/2/640)
+        self.assertAlmostEqual(actual.face_landmarks[0][0].y,(bounds[1]+bounds[3])/2/480)
+        self.assertEqual(actual.facial_transformation_matrixes,['new matrix'])
+        self.assertEqual(recovery.last_seen,1.) # Detection alone cannot refresh an unvalidated ROI.
+        recovery.landmarker.detect.reset_mock()
+        self.assertIsNone(recovery.detect(frame,1.1,1.5)) # Stale captured frame.
+        self.assertIsNone(recovery.detect(frame,2.,2.01)) # Expired last location.
+        recovery.landmarker.detect.assert_not_called()
+
+    def test_no_face_retry_uses_new_result_and_failure_clears_drive(self):
+        source = CameraSource.__new__(CameraSource)
+        source.c, source.error, source.lock = self.c, '', threading.Lock()
+        source.latest = (1_000_000_000,SimpleNamespace(shape=(480,640,3),std=lambda:10))
+        source.cv, source.mp, source.landmarker, source.face_landmarker = Mock(), Mock(), Mock(), Mock()
+        source.last_ms, source.inference_ms, source.discarded = -1, 0., 0
+        empty = SimpleNamespace(face_landmarks=[],facial_transformation_matrixes=[])
+        source.face_landmarker.detect_for_video.return_value = empty
+        source.landmarker.detect_for_video.return_value = SimpleNamespace(pose_landmarks=[])
+        source.face_recovery = Mock()
+        source.face_recovery.last_attempted = True
+        source.face_recovery.detect.return_value = SimpleNamespace(
+            face_landmarks=[[SimpleNamespace(x=.5,y=.5)]],
+            facial_transformation_matrixes=[[[1,0,0,0],[0,1,0,0],[0,0,1,0],[0,0,0,1]]])
+        with patch('pose_bridge.time.monotonic',return_value=1.01):
+            angles, _, quality, captured = source.sample()
+        self.assertEqual((angles,quality,captured),((0.,0.),1.,1.))
+        self.assertEqual(source.face_status,'RETRY OK')
+        source.face_recovery.remember.assert_called_once()
+        self.feed()
+        self.feed((20.,0.))
+        source.latest = (1_050_000_000,source.frame)
+        source.face_recovery.detect.return_value = None
+        with patch('pose_bridge.time.monotonic',return_value=1.06):
+            angles, _, quality, _ = source.sample()
+        self.assertIsNone(angles)
+        self.assertEqual(source.face_status,'NO FACE / RETRY FAIL')
+        self.feed(angles,.05,quality=quality,width=None)
+        self.assertEqual(self.filter.forward,0.)
 
     def test_old_capture_is_discarded_before_inference(self):
         source = CameraSource.__new__(CameraSource)
@@ -167,6 +389,10 @@ class PoseBridgeTest(unittest.TestCase):
         labels = [call.args[1] for call in cv.putText.call_args_list]
         self.assertTrue(any('1 FACE OK' in label for label in labels))
         self.assertTrue(any('5 INTENT STOP / CENTER' in label for label in labels))
+        self.assertTrue(any('Stable ' in label for label in labels))
+        self.assertTrue(any('shift ' in label for label in labels))
+        self.assertTrue(any('BLUE range' in label for label in labels))
+        self.assertTrue(any('CONTEXT LOCK' in label for label in labels))
 
     def test_bounded_control_commands_and_parent_eof(self):
         commands, stop = queue.Queue(maxsize=16), threading.Event()

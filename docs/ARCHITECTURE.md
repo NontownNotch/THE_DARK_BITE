@@ -29,7 +29,7 @@ config/interaction.json          调试参数/阶段阈值（如确需）
 
 ## 定义边界
 - `InputGateway` 每物理帧生成 `intent`: `{side: -1|0|1, turn: -1.0..1.0, forward: -1.0..1.0, attack_pressed: bool, source: str}`。`side`保留分支选择/旧输入兼容，`turn`为连续转向强度；键盘为±1。`side=0/turn=0` 是**没有新意向**，不能强制母体朝向归零。母体在`turn_speed`导航上限内按进退强度缩放玩家转速，以`steering_response/steering_brake`分别起转/卸力，反向先刹至零；转弯按实际角速度适度收速，不按身体偏移直接改位置。参数见`CONTROL_SPEC.md`。
-- 可选`dash_pressed/quick_turn_pressed`为一次性动作意向，键盘Shift/Q同样可发；`pitch_flick.gd`只做短窗重力俯仰变化+陀螺速度确认，参数作为DualSenseAdapter导出的Resource调整。`gesture_valid`独立于普通移动有效性：甩动时线加速度瞬态异常可停普通移动，但仍要求有效重力/陀螺/中立校准才识别甩动；真实运动通道失效/失焦/模式切换由网关`motion_interrupted`取消母体动作。
+- 当前`quick_turn_pressed`由DualSenseAdapter读取l1/r1数字肩键、InputGateway识别双按单次边沿，双释放才重武装；不依赖相机/IMU，但校准/回中/失焦/模式切换/断线清武装，断线motion_interrupted取消动作。历史pitch_flick仍保留但网关不转发；Shift/Q及dash_pressed保持关闭，母体不读取硬件键值。
 - `mother_burst.gd`只持有限距离突进/180°快速转身与攻击缓存；Mother提供现有形状扫掠，转身额外分段查中间姿态，不改普通导航。RETURN优先清除短动作。突进期间缓存攻击档位，完成后由`take_chained_attack()`一次性取走，GameLoop仍调用既有CombatResolver，不绕过阶段/前摇/距离/冷却；校准、失焦、失联、重置清掉缓存。
 - `GameLoop` 状态：`GUARD`, `ALERT`, `APPROACH`, `DISENGAGE`, `RETURN`, 可加 `ATTACK_RECOVERY` 短暂子状态。状态变更只在一个控制器里判断。
 - `Mother` 开阔地 A/D 为渐进转向，W/S 沿实际朝向进退；中立停止追加转向，松开进退不自主移动、不追踪敌人。移动子状态为 `MANUAL/BRANCH/AVOID/BLOCKED/RETURN`，碰撞安全优先于所有移动，RETURN 优先于玩家意向。
@@ -42,11 +42,13 @@ config/interaction.json          调试参数/阶段阈值（如确需）
 - 环境PCM独立350ms控制租约、150ms平滑、缓存录音交叠循环；水流与根系为加法叠加，不以根系权重替换水流。高优先反馈打断，停下淡出，失焦/暂停/校准/重置立即清空。游戏PCM桥keep-triggers不写扳机命令，仅由既有扳机桥输出；实验台隔离模式不变。基础Rumble是失败回退，不称HD。
 - 扳机墙就绪/卸力同样经FeedbackManager→DualSenseAdapter；InputGateway意向可选`attack_released: bool`表示双扳机均回释放阈值，不携带原始轴值或硬件命令。输出资源触发先off、短间隔后轻振；Python保持off基线，不在按住期间恢复阻力，直到新鲜release意向重新建立墙。安全关闭取消待发振动。
 - `DualSenseAdapter` 导出功能状态：`buttons_ok`, `motion_ok`, `rumble_ok`, `adaptive_trigger_ok`, `hd_haptics_ok`。这些值只由**实际功能测试**确认，不能仅凭设备连接判真。
+- 镜头观察独立于母体转向：Adapter将有效gyro沿重力轴投影为`camera_look∈[-1,1]`，沿去除重力分量的手柄右轴投影为`camera_look_pitch∈[-1,1]`；Gateway发`camera_look_requested(value, enabled, pitch_value)`，CameraRig订阅并做有限左右/上下观察，两轴独立回中、不滚转画面。俯仰叠加在原自动构图上；镜头不读取硬件、不修改母体。失效清两轴、100ms未获新意向自动回中；画面角宽及跟随滞后共同受可调水平160°/垂直140°游戏视域约束，非生物学参数。
 
 ## Pose UDP v3（兼容 v1/v2）合约
+- 动态肩部中立的只读上下文例外：PoseReceiver按配置NodePath读取母体returning，经自有stdin发neutral_context(allowed,sent_unix_ms)心跳；不改行为/关卡状态。Python租约<350ms且明确非RETURN才允许修正，未知/失效冻结；外部桥接缺上下文也冻结。UDP仅额外附neutral_state/shoulder_neutral诊断，原运动合约不变。
 - Python 每 50–100ms 向本地 `127.0.0.1:5055` 发送单行 UTF-8 JSON。**不能广播、不能发送摄像头原始画面**。
 - 示例：`{"v":1,"seq":17,"side":-1,"quality":0.90,"valid":true}`。
-- 当前桥接发v3：Face矩阵Pitch控制forward，Pose 11/12双肩中点相对中立横向位移/固定校准肩宽控制x；Roll不控制转向，不读髋部。头/肩通道独立校准，丢脸清forward、丢肩清x；valid/calibrated为至少一通道可用，失效通道必须为0；整帧过期/相机失联两轴归零。v3必填forward，旧包forward=0；网关不使用手柄俯仰进退并屏蔽所有dash/quick_turn请求。其余v2字段：`x∈[-1,1]`、`session`、`revision`、`calibrated`、`paused`、`capture_id`、`capture_age_ms`和`sent_unix_ms`；完整规则见CONTROL_SPEC，接收器不二次肩宽归一化。
+- 当前桥接发v3：Face矩阵Pitch控制forward，Pose 11/12双肩中点相对中立横向位移/固定校准肩宽控制x；Roll不控制转向，不读髋部。头/肩通道独立校准，丢脸清forward、丢肩清x；valid/calibrated为至少一通道可用，失效通道必须为0；整帧过期/相机失联两轴归零。v3必填forward，旧包forward=0；网关不使用手柄俯仰进退并屏蔽突进与甩动/Q请求，仅L1+R1可发quick_turn_pressed。其余v2字段：`x∈[-1,1]`、`session`、`revision`、`calibrated`、`paused`、`capture_id`、`capture_age_ms`和`sent_unix_ms`；完整规则见CONTROL_SPEC，接收器不二次肩宽归一化。
 - 仅最新帧进入推理；接收器同时检查采集年龄、同机UTC发送到接收的年龄、接收后本地等待，总预算300ms。Python/Godot单调时钟零点不比较；UTC回跳/未来包保守失效，重复capture_id不刷新有效期，预览不参与就绪判断。
 - Python采集/识别并在内存标注缩小预览；自动启动通过127.0.0.1:5056 HTTP向Godot调试UI提供JPEG，V开关显示，独立CLI保留OpenCV窗口。不经UDP传图、不落盘；Godot不接触原始摄像头帧。失焦时网关输出零意向但保持识别/预览；回游戏仅使用新鲜输入，扳机必须先释放。F2关闭及正常退出只清理自有进程。
 - 侧向：左=-1、中立=0、右=+1（实际镜像以现场校准为准）。

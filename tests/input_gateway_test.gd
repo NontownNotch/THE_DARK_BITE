@@ -34,6 +34,10 @@ func _run() -> void:
 	gateway = Gateway.new()
 	gateway.controller.free()
 	gateway.controller = FakeController.new()
+	# Configure the child before _ready auto-starts the default live mode.
+	var camera := "--camera-smoke" in OS.get_cmdline_user_args() or "--preview-smoke" in OS.get_cmdline_user_args()
+	gateway.pose.preview_enabled = "--preview-smoke" in OS.get_cmdline_user_args()
+	gateway.pose.bridge_arguments = PackedStringArray(["--duration", "15"] if camera else ["--simulate"])
 	root.add_child(gateway)
 	if "--bridge-process" in OS.get_cmdline_user_args() or "--camera-smoke" in OS.get_cmdline_user_args() or "--preview-smoke" in OS.get_cmdline_user_args():
 		await _bridge_process()
@@ -41,7 +45,11 @@ func _run() -> void:
 	# The default regression must never open a real camera.
 	gateway.pose.bridge_arguments = PackedStringArray(["--simulate"])
 	gateway.reset_requested.connect(func(): resets += 1)
-	_check(gateway.read_intent().source == "keyboard_demo", "keyboard default")
+	_check(gateway.mode == "live_hardware" and gateway.pose.bridge_pid > 0, "startup defaults to camera/controller and starts owned bridge")
+	_key(KEY_F2)
+	_check(gateway.mode == "keyboard_demo" and gateway.pose.bridge_pid == -1, "first F2 selects pure keyboard and stops owned camera")
+	_check(gateway.read_intent().source == "keyboard_demo", "keyboard mode remains available")
+	_camera_keys()
 	Input.action_press("intent_forward")
 	Input.action_press("intent_left")
 	var intent: Dictionary = gateway.read_intent()
@@ -105,6 +113,7 @@ func _run() -> void:
 	Input.action_release("intent_quick_turn")
 	gateway.pose._publish(0, true, 0.0)
 	_triggers()
+	_shoulder_buttons()
 	_pitch()
 	_motion_recovery()
 	_calibration_tolerance()
@@ -127,13 +136,35 @@ func _run() -> void:
 	quit(0 if failures == 0 else 1)
 
 
+func _camera_keys() -> void:
+	var observed := {"look": Vector2.ZERO}
+	var receive := func(yaw: float, enabled: bool, pitch: float):
+		observed.look = Vector2(yaw, pitch) if enabled else Vector2.ZERO
+	gateway.camera_look_requested.connect(receive)
+	for key in [KEY_LEFT, KEY_RIGHT, KEY_UP, KEY_DOWN, KEY_J, KEY_K, KEY_I, KEY_L]:
+		var event := InputEventKey.new()
+		event.keycode = key
+		event.physical_keycode = key
+		event.pressed = true
+		Input.parse_input_event(event)
+		Input.flush_buffered_events()
+		gateway.read_intent()
+		var expected: Vector2 = {KEY_LEFT: Vector2.LEFT, KEY_RIGHT: Vector2.RIGHT,
+			KEY_UP: Vector2(0, 1), KEY_DOWN: Vector2(0, -1)}.get(key, Vector2.ZERO)
+		_check(observed.look == expected, "physical %s emits expected camera intent without debug-key overlap" % OS.get_keycode_string(key))
+		var release := event.duplicate() as InputEventKey
+		release.pressed = false
+		Input.parse_input_event(release)
+		Input.flush_buffered_events()
+	gateway.camera_look_requested.disconnect(receive)
+
+
 func _bridge_process() -> void:
 	var camera := "--camera-smoke" in OS.get_cmdline_user_args() or "--preview-smoke" in OS.get_cmdline_user_args()
 	gateway.pose.preview_enabled = "--preview-smoke" in OS.get_cmdline_user_args()
 	gateway.pose.bridge_arguments = PackedStringArray(["--duration", "15"] if camera else ["--simulate"])
-	_key(KEY_F2)
 	var pid: int = gateway.pose.bridge_pid
-	_check(pid > 0, "F2 creates owned Python process")
+	_check(gateway.mode == "live_hardware" and pid > 0, "startup creates owned Python process in default live mode")
 	gateway.pose.start_bridge()
 	_check(gateway.pose.bridge_pid == pid, "repeated start cannot duplicate child")
 	var deadline := Time.get_ticks_msec() + 12000
@@ -284,6 +315,74 @@ func _triggers() -> void:
 	keyboard.forward = -1.0
 	intent = gateway._live_intent(keyboard, frame, false, 1)
 	_check(intent.side == -1 and intent.forward == -1.0, "keyboard overrides conflicting hardware")
+
+
+func _shoulder_buttons() -> void:
+	var frame: Dictionary = gateway.controller.frame
+	frame.connected = true
+	frame.calibrating = false
+	frame.valid = false # Digital buttons do not require an IMU sample.
+	frame.l1 = true
+	frame.r1 = true
+	gateway._quick_turn_armed = false
+	_check(not gateway.read_intent().quick_turn_pressed, "held on entry cannot quick turn")
+	frame.l1 = false
+	frame.r1 = false
+	_check(not gateway.read_intent().quick_turn_pressed, "released bumpers arm without firing")
+	frame.l1 = true
+	_check(not gateway.read_intent().quick_turn_pressed, "L1 alone cannot quick turn")
+	frame.r1 = true
+	var intent: Dictionary = gateway.read_intent()
+	_check(intent.quick_turn_pressed, "L1+R1 works with missing Pose and invalid IMU")
+	var body = load("res://scripts/behavior/mother.gd").new()
+	body.obstacle_mask = 0
+	root.add_child(body)
+	body.advance(intent, 1.0 / 60.0)
+	_check(body.motion_state == body.Motion.QUICK_TURN, "bumper intent starts existing quick-turn action")
+	for index in range(35):
+		body.advance({"side": 0, "turn": 0.0, "forward": 0.0, "attack_pressed": false}, 1.0 / 60.0)
+	_check(absf(angle_difference(PI, body.rotation.y)) < 0.001 and body.position.is_zero_approx(), "bumper action completes 180 degrees without travel")
+	body.free()
+	_check(not gateway.read_intent().quick_turn_pressed, "held bumpers cannot repeat")
+	frame.r1 = false
+	gateway.read_intent()
+	frame.r1 = true
+	_check(not gateway.read_intent().quick_turn_pressed, "both bumpers must release to rearm")
+	frame.l1 = false
+	frame.r1 = false
+	gateway.read_intent()
+	frame.l1 = true
+	frame.r1 = true
+	_check(gateway.read_intent().quick_turn_pressed, "full release permits next quick turn")
+	gateway._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	_check(not gateway.read_intent().get("quick_turn_pressed", false), "focus loss blocks quick turn")
+	gateway._notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
+	_check(not gateway.read_intent().quick_turn_pressed, "focus return while held cannot fire")
+	frame.l1 = false
+	frame.r1 = false
+	gateway.read_intent()
+	_key(KEY_R)
+	frame.calibrating = false
+	frame.l1 = true
+	frame.r1 = true
+	_check(not gateway.read_intent().quick_turn_pressed, "R clears bumper arming")
+	frame.l1 = false
+	frame.r1 = false
+	gateway.read_intent()
+	frame.calibrating = true
+	frame.l1 = true
+	frame.r1 = true
+	_check(not gateway.read_intent().quick_turn_pressed, "calibration suppresses combo")
+	frame.calibrating = false
+	_check(not gateway.read_intent().quick_turn_pressed, "held through calibration cannot fire")
+	frame.connected = false
+	_check(not gateway.read_intent().quick_turn_pressed, "disconnect suppresses combo")
+	frame.connected = true
+	_check(not gateway.read_intent().quick_turn_pressed, "held through reconnect cannot fire")
+	frame.l1 = false
+	frame.r1 = false
+	frame.valid = true
+	gateway.read_intent()
 
 
 func _pitch() -> void:

@@ -73,6 +73,7 @@ func traverse(tag: String) -> void:
 
 func run() -> void:
 	game = load("res://scenes/main.tscn").instantiate()
+	game.get_node("InputGateway").start_live = false # Camera geometry tests never open hardware.
 	var original: Camera3D = game.get_node("MainCamera")
 	game.get_node("InputGateway").pose.port = 0
 	root.add_child(game)
@@ -84,6 +85,15 @@ func run() -> void:
 	await frames(120)
 	check(camera == original and camera.get_parent() == rig.arm and camera.current, "reuse sole authored current Camera3D under SpringArm")
 	check(is_equal_approx(rig.pitch_degrees, 20.0), "default 20 degree forward-looking pitch")
+	if "--look-only" in OS.get_cmdline_user_args() or "--pitch-jump-only" in OS.get_cmdline_user_args():
+		if "--pitch-jump-only" in OS.get_cmdline_user_args():
+			await pitch_continuity()
+		else:
+			await limited_look()
+		game.free()
+		print("CAMERA_LOOK_TEST: %d checks / %d failures" % [checks, failures])
+		quit(0 if failures == 0 else 1)
+		return
 	var toggle := InputEventKey.new()
 	toggle.keycode = rig.overview_key
 	toggle.pressed = true
@@ -106,9 +116,9 @@ func run() -> void:
 	await frames(180)
 	var pivot_before: Vector3 = rig.global_position
 	mother.position += Vector3(1,0,0)
-	mother.rotation.y = PI / 2.0
+	mother.rotation.y = 0.1
 	await frames(1)
-	check(rig.global_position.distance_to(pivot_before) < 0.25 and absf(rig.global_rotation.y) < 0.1, "one frame of movement and 90-degree heading change preserves camera inertia")
+	check(rig.global_position.distance_to(pivot_before) < 0.25 and absf(rig.global_rotation.y) < 0.05, "one frame of movement and small heading change preserves camera inertia inside view envelope")
 	await frames(240)
 	check(absf(angle_difference(rig.global_rotation.y, mother.global_rotation.y)) < 0.05, "inertial rotation eventually converges")
 	var profiles := []
@@ -202,3 +212,295 @@ func run() -> void:
 	game.free()
 	print("CAMERA_TEST: %d checks / %d failures / %d route+return frames" % [checks, failures, route_frames])
 	quit(0 if failures == 0 else 1)
+
+
+func limited_look() -> void:
+	var gateway = game.get_node("InputGateway")
+	var adapter = load("res://scripts/input/dualsense_adapter.gd").new()
+	adapter.neutral_valid = true
+	var motion := {"gravity": Vector3.DOWN * 9.81, "acceleration": Vector3.DOWN * 9.81,
+		"gyro": Vector3.DOWN * PI / 2.0, "ready": true}
+	var sample: Dictionary
+	for i in 12:
+		sample = adapter._sample_motion({"valid": false}, motion, 1.0 / 60.0)
+	check(sample.valid and is_equal_approx(sample.camera_look, 1.0), "horizontal gyro becomes normalized right look")
+	motion.gyro = Vector3(1, 0, 1)
+	sample = adapter._sample_motion({"valid": false}, motion, 1.0 / 60.0)
+	check(is_zero_approx(sample.camera_look), "pitch and roll cannot pan view")
+	motion.gyro = Vector3.RIGHT * PI / 2.0
+	sample = adapter._sample_motion({"valid": false}, motion, 1.0 / 60.0)
+	check(is_zero_approx(sample.camera_look_pitch), "one pitch sample cannot activate vertical observation")
+	for i in 12:
+		sample = adapter._sample_motion({"valid": false}, motion, 1.0 / 60.0)
+	check(is_equal_approx(sample.camera_look_pitch, 1.0) and is_zero_approx(sample.camera_look), "pitch gyro produces up look without horizontal pan")
+	adapter.look_pitch_sign = -1
+	sample = adapter._sample_motion({"valid": false}, motion, 1.0 / 60.0)
+	check(is_zero_approx(sample.camera_look_pitch), "reversing pitch requires a fresh deliberate stroke")
+	for i in 12:
+		sample = adapter._sample_motion({"valid": false}, motion, 1.0 / 60.0)
+	check(is_equal_approx(sample.camera_look_pitch, -1.0), "vertical gyro direction can be inverted")
+	adapter.look_pitch_sign = 1
+	motion.gyro = Vector3.BACK * PI / 2.0
+	sample = adapter._sample_motion({"valid": false}, motion, 1.0 / 60.0)
+	check(is_zero_approx(sample.camera_look_pitch) and is_zero_approx(sample.camera_look), "roll alone cannot tilt or rotate the view")
+	motion.gyro = Vector3(PI / 2.0, -PI / 2.0, 0.0)
+	for i in 12:
+		sample = adapter._sample_motion({"valid": false}, motion, 1.0 / 60.0)
+	check(sample.camera_look == 1.0 and sample.camera_look_pitch == 1.0, "diagonal gyro preserves both observation axes")
+	pitch_activation(adapter, motion)
+	motion.gyro = Vector3.DOWN * 0.01
+	sample = adapter._sample_motion({"valid": false}, motion, 1.0 / 60.0)
+	check(is_zero_approx(sample.camera_look) and is_zero_approx(sample.camera_look_pitch), "gyro deadzone suppresses stationary drift on both axes")
+	motion.ready = false
+	sample = adapter._sample_motion({"valid": false, "camera_look": 1.0, "camera_look_pitch": 1.0}, motion, 1.0 / 60.0)
+	check(not sample.valid and sample.camera_look == 0.0 and sample.camera_look_pitch == 0.0, "invalid sensors cannot retain either look axis")
+	adapter.free()
+	mother.position = Vector3(21, 0.35, -17)
+	mother.rotation.y = 0.0
+	rig._snap()
+	await frames(120)
+	var origin: Transform3D = mother.transform
+	Input.action_press("camera_look_right")
+	for i in 90:
+		gateway.read_intent()
+		await frames(1)
+	Input.action_release("camera_look_right")
+	check(rig._look_offset < -deg_to_rad(12.0) and absf(rig._look_offset) <= deg_to_rad(rig.look_max_degrees) + 0.001, "arrow-key fallback exceeds old 12-degree range while obeying new cap")
+	check(mother.transform == origin, "look never changes mother transform")
+	check(absf(angle_difference(mother.rotation.y, rig.rotation.y)) <= rig._view_yaw_limit() + 0.001, "entire screen azimuth fits configured mother view")
+	var offset_before: float = absf(rig._look_offset)
+	Input.action_press("intent_forward")
+	Input.action_press("camera_look_right")
+	for i in 45:
+		gateway.read_intent()
+		mother.position += -mother.basis.z * 0.025
+		await frames(1)
+	check(rig._look_offset < -offset_before * 0.9, "forward movement still accepts right look instead of locking ahead")
+	Input.action_release("camera_look_right")
+	Input.action_press("camera_look_left")
+	for i in 90:
+		gateway.read_intent()
+		mother.position += -mother.basis.z * 0.025
+		await frames(1)
+	check(rig._look_offset > 0.05 and rig.rotation.y > 0.03, "forward movement can reverse observation to the left on screen")
+	Input.action_release("camera_look_left")
+	offset_before = absf(rig._look_offset)
+	for i in ceili((rig.look_idle_seconds + 0.5) * 60.0):
+		gateway.read_intent()
+		mother.position += -mother.basis.z * 0.025
+		await frames(1)
+	check(absf(rig._look_offset) < offset_before and absf(rig._look_offset) > offset_before * 0.5, "released look gently recenters while advancing, without snapping ahead")
+	for i in 300:
+		gateway.read_intent()
+		mother.position += -mother.basis.z * 0.025
+		await frames(1)
+	check(is_zero_approx(rig._look_offset) and absf(rig.rotation.y) < 0.05, "sustained forward movement eventually recenters the visible camera")
+	Input.action_release("intent_forward")
+	rig._receive_look(1.0, true)
+	rig._advance_look(0.1, Vector3.ZERO)
+	check(absf(rig._look_offset) > deg_to_rad(6.0), "manual observation responds faster than the previous 35 deg/s setting")
+	check(rig.look_max_degrees > 12.0 and absf(rig._look_offset) <= rig._view_yaw_limit(), "larger look range still obeys mother viewing envelope")
+	rig._receive_look(1.0, true)
+	rig._advance_look(0.1, Vector3.ZERO)
+	gateway._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	check(rig._look_offset == 0.0 and rig._look == 0.0, "focus loss immediately clears retained look")
+	gateway._notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
+	gateway.mode = "live_hardware"
+	gateway._sample = {"connected": true, "valid": true, "camera_look": -0.5}
+	gateway._publish_camera_look()
+	check(rig._look == -0.5, "gateway forwards normalized hardware look independently of Pose")
+	gateway._sample.calibrating = true
+	gateway._publish_camera_look()
+	check(rig._look == 0.0, "calibration blocks hardware look")
+	gateway._sample = {"connected": false, "valid": false, "camera_look": 1.0}
+	gateway._publish_camera_look()
+	check(rig._look == 0.0, "disconnect cannot reuse previous look")
+	rig._receive_look(-1.0, true)
+	rig._advance_look(0.1, Vector3.ZERO)
+	rig._look_received_ms = -1000
+	rig._advance_look(1.0, Vector3.ZERO)
+	check(rig._look_offset == 0.0, "missing fresh input decays bounded offset to center")
+	mother.rotation.y = PI
+	await frames(1)
+	check(absf(angle_difference(mother.rotation.y, rig.rotation.y)) <= rig._view_yaw_limit() + 0.001, "sudden heading change cannot leave follow lag outside view")
+	await vertical_look()
+	await pitch_continuity()
+	recenter_timing()
+
+
+func pitch_continuity() -> void:
+	mother.position = Vector3(21, 0.35, -17)
+	mother.rotation.y = 0.0
+	rig._snap()
+	await frames(180)
+	for i in 90:
+		rig._receive_look(0.0, true, 1.0)
+		await frames(1)
+	var previous: float = camera.global_rotation.x
+	rig._receive_look(0.0, false)
+	await frames(1)
+	var step := absf(angle_difference(previous, camera.global_rotation.x))
+	check(step <= deg_to_rad(0.5), "disabling pitch after large observation must not snap the visible camera (%.2f deg)" % rad_to_deg(step))
+	var largest := step
+	for i in 120:
+		previous = camera.global_rotation.x
+		rig._receive_look(0.0, i % 2 == 0, 1.0 if i % 2 == 0 else 0.0)
+		await frames(1)
+		largest = maxf(largest, absf(angle_difference(previous, camera.global_rotation.x)))
+	check(largest <= deg_to_rad(0.5), "validity flapping cannot cause pitch jumps (%.2f deg maximum)" % rad_to_deg(largest))
+	print("CAMERA_PITCH_CONTINUITY: disable=%.3f deg max_frame=%.3f deg" % [rad_to_deg(step), rad_to_deg(largest)])
+	previous = camera.global_rotation.x
+	rig._look_pitch_offset = deg_to_rad(rig.look_pitch_max_degrees)
+	rig._limit_view_pitch(0.5) # A stalled render frame must not catch up in one jump.
+	check(absf(angle_difference(previous, camera.global_rotation.x)) <= deg_to_rad(0.61), "long render frame cannot produce a large pitch catch-up jump")
+	rig._receive_look(0.0, false)
+	for i in 300:
+		rig._receive_look(0.0, true)
+		await frames(1)
+	check(absf(camera.rotation.x - rig._framing_pitch) < 0.01, "visible pitch eventually settles back to automatic framing after interruption")
+
+
+func vertical_look() -> void:
+	var gateway = game.get_node("InputGateway")
+	gateway.mode = "keyboard_demo"
+	mother.position = Vector3(21, 0.35, -17)
+	mother.rotation.y = 0.0
+	rig._snap()
+	await frames(120)
+	var origin: Transform3D = mother.transform
+	var neutral_pitch: float = camera.global_rotation.x
+	Input.action_press("camera_look_up")
+	Input.action_press("camera_look_right")
+	for i in 90:
+		gateway.read_intent()
+		await frames(1)
+	check(rig._look_pitch_offset > deg_to_rad(10.0) and camera.global_rotation.x > neutral_pitch + 0.1, "up arrow visibly raises the camera above automatic framing")
+	check(rig._look_offset < -0.05, "diagonal keyboard look moves horizontally and vertically together")
+	check(absf(rig._look_pitch_offset) <= deg_to_rad(rig.look_pitch_max_degrees) + 0.001 and absf(camera.global_rotation.x) <= rig._view_pitch_limit() + 0.001, "up look obeys manual cap and full vertical viewing envelope")
+	check(absf(angle_difference(mother.rotation.y, rig.rotation.y)) <= rig._view_yaw_limit() + 0.001 and is_zero_approx(camera.rotation.z), "combined look obeys horizontal envelope and keeps horizon level")
+	check(mother.transform == origin, "diagonal look cannot move or steer the mother")
+	Input.action_release("camera_look_up")
+	Input.action_release("camera_look_right")
+	Input.action_press("intent_forward")
+	Input.action_press("camera_look_down")
+	var yaw_before: float = absf(rig._look_offset)
+	for i in 210:
+		gateway.read_intent()
+		mother.position += -mother.basis.z * 0.025
+		await frames(1)
+	check(rig._look_pitch_offset < -0.05 and camera.global_rotation.x < neutral_pitch - 0.05, "down arrow can look down while advancing")
+	check(absf(rig._look_offset) < yaw_before - 0.05, "unused yaw axis gently recenters independently during active pitch look")
+	check(absf(camera.global_rotation.x) <= rig._view_pitch_limit() + 0.001, "down look remains inside vertical viewing envelope")
+	Input.action_release("camera_look_down")
+	var before: float = absf(rig._look_pitch_offset)
+	var previous_pitch: float = camera.global_rotation.x
+	var maximum_step := 0.0
+	for i in ceili((rig.look_idle_seconds + 0.5) * 60.0):
+		gateway.read_intent()
+		mother.position += -mother.basis.z * 0.025
+		await frames(1)
+		maximum_step = maxf(maximum_step, absf(angle_difference(previous_pitch, camera.global_rotation.x)))
+		previous_pitch = camera.global_rotation.x
+	# Traversal changes automatic framing and can tighten the safety clamp on the
+	# relative offset; observe visible continuity here, exact timing in recenter_timing.
+	check(absf(rig._look_pitch_offset) < before and maximum_step <= deg_to_rad(0.5), "vertical view recenters continuously during traversal without snapping")
+	for i in ceili((rig.look_pitch_max_degrees / rig.look_pitch_center_speed_degrees + 1.0) * 60.0):
+		gateway.read_intent()
+		mother.position += -mother.basis.z * 0.025
+		await frames(1)
+	check(is_zero_approx(rig._look_pitch_offset), "forward motion eventually recenters vertical observation")
+	Input.action_release("intent_forward")
+	gateway.mode = "live_hardware"
+	gateway._sample = {"connected": true, "valid": true, "camera_look": -0.5, "camera_look_pitch": 0.7}
+	gateway._publish_camera_look()
+	check(rig._look == -0.5 and rig._look_pitch == 0.7, "gateway forwards both hardware axes through the same semantic signal")
+	rig._advance_look(0.1, Vector3.ZERO)
+	gateway._sample.calibrating = true
+	gateway._publish_camera_look()
+	check(rig._look_pitch == 0.0 and rig._look_pitch_offset == 0.0, "calibration clears vertical input and accumulated offset")
+	gateway._sample = {"connected": false, "valid": false, "camera_look_pitch": 1.0}
+	gateway._publish_camera_look()
+	check(rig._look_pitch == 0.0, "disconnected controller cannot retain vertical look")
+	rig._receive_look(0.0, true, 1.0)
+	rig._advance_look(0.1, Vector3.ZERO)
+	gateway._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	check(rig._look_pitch == 0.0 and rig._look_pitch_offset == 0.0, "focus loss clears vertical observation")
+	gateway._notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
+	rig._receive_look(0.0, true, 1.0)
+	rig._advance_look(0.1, Vector3.ZERO)
+	rig._look_received_ms = -1000
+	rig._advance_look(1.0, Vector3.ZERO)
+	check(rig._look_pitch_offset == 0.0, "missing fresh input recenters vertical observation")
+	rig._receive_look(0.0, true, 1.0)
+	rig._advance_look(0.1, Vector3.ZERO)
+	var idle_pitch: float = rig._look_pitch_offset
+	for i in 20:
+		rig._receive_look(0.0, true)
+		rig._advance_look(1.0 / 60.0, Vector3.ZERO)
+	check(is_equal_approx(rig._look_pitch_offset, idle_pitch) and idle_pitch > 0.0, "stationary vertical observation preserves the idle grace period")
+	for i in ceili((rig.look_idle_seconds + idle_pitch / deg_to_rad(rig.look_pitch_center_speed_degrees) + 0.5) * 60.0):
+		rig._receive_look(0.0, true)
+		rig._advance_look(1.0 / 60.0, Vector3.ZERO)
+	check(rig._look_pitch_offset == 0.0, "stationary vertical observation recenters after idle grace period")
+
+
+func recenter_timing() -> void:
+	var offset := deg_to_rad(10.0)
+	for moving in [false, true]:
+		rig._look_offset = -offset
+		rig._look_pitch_offset = offset
+		rig._look_idle = Vector2.ZERO
+		var velocity: Vector3 = -mother.basis.z if moving else Vector3.ZERO
+		for i in 90: # 1.5 seconds, longer than the former 0.6-second grace period.
+			rig._receive_look(0.0, true)
+			rig._advance_look(1.0 / 60.0, velocity)
+		check(is_equal_approx(rig._look_offset, -offset) and is_equal_approx(rig._look_pitch_offset, offset), "both observation axes hold longer before recentering (moving=%s)" % moving)
+		for i in 60:
+			rig._receive_look(0.0, true)
+			rig._advance_look(1.0 / 60.0, velocity)
+		var pitch_change: float = offset - rig._look_pitch_offset
+		check(pitch_change > 0.0 and pitch_change <= deg_to_rad(rig.look_pitch_center_speed_degrees) and pitch_change < offset - absf(rig._look_offset), "vertical recenter is slower than horizontal after delayed start (moving=%s)" % moving)
+
+
+func pitch_activation(adapter, motion: Dictionary) -> void:
+	var sample: Dictionary
+	var quiet := true
+	for rate in [8.0, 18.0]:
+		for i in 120:
+			motion.gyro = Vector3.RIGHT * deg_to_rad(rate)
+			sample = adapter._sample_motion({"valid": false}, motion, 1.0 / 60.0)
+			quiet = quiet and is_zero_approx(sample.camera_look_pitch)
+	check(quiet, "gentle sustained pitch below start threshold never moves the camera")
+	quiet = true
+	for i in 180:
+		motion.gyro = Vector3.RIGHT * deg_to_rad(120.0 if i % 2 == 0 else -120.0)
+		sample = adapter._sample_motion({"valid": false}, motion, 1.0 / 60.0)
+		quiet = quiet and is_zero_approx(sample.camera_look_pitch)
+	check(quiet, "alternating vibration cannot accumulate a deliberate pitch stroke")
+	adapter._clear_camera_pitch()
+	quiet = true
+	for i in 3:
+		motion.gyro = Vector3.RIGHT * deg_to_rad(300.0)
+		sample = adapter._sample_motion({"valid": false}, motion, 1.0 / 60.0)
+		quiet = quiet and is_zero_approx(sample.camera_look_pitch)
+	check(quiet, "brief strong shake exceeding angular distance still needs minimum duration")
+	motion.gyro = Vector3.ZERO
+	adapter._sample_motion({"valid": false}, motion, 1.0 / 60.0)
+	quiet = true
+	for i in 12:
+		motion.gyro = Vector3.RIGHT * deg_to_rad(30.0)
+		sample = adapter._sample_motion({"valid": false}, motion, 1.0 / 60.0)
+		quiet = quiet and is_zero_approx(sample.camera_look_pitch)
+	check(quiet, "sufficient duration but only six degrees of travel cannot activate pitch")
+	for i in 18:
+		sample = adapter._sample_motion({"valid": false}, motion, 1.0 / 60.0)
+	check(sample.camera_look_pitch > 0.0, "large continuous same-direction stroke activates pitch")
+	motion.gyro = Vector3.RIGHT * deg_to_rad(9.0)
+	sample = adapter._sample_motion({"valid": false}, motion, 1.0 / 60.0)
+	check(sample.camera_look_pitch == 0.0, "returning below stop threshold immediately ends manual pitch")
+	motion.gyro = Vector3.RIGHT * deg_to_rad(30.0)
+	sample = adapter._sample_motion({"valid": false}, motion, 1.0 / 60.0)
+	check(sample.camera_look_pitch == 0.0, "a stopped stroke cannot resume on a single small sample")
+	adapter._camera_pitch_last_ms = -1000
+	sample = adapter._sample_motion({"valid": false}, motion, 1.0 / 60.0)
+	check(sample.camera_look_pitch == 0.0, "stale motion cannot reuse pitch activation")

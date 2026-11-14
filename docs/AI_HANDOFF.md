@@ -1,12 +1,12 @@
 ﻿# AI_HANDOFF
-- 2026-11-15 按用户要求恢复原肩部转向：双肩中点相对中立横移/固定校准肩宽；Face Pitch仍控制进退，Roll不转向，不读髋部；既有提速与禁短动作保持。
-- 原肩算法保留1秒/12帧稳定校准、0.12肩宽死区/0.25范围、边缘余量、80ms平滑、镜像与跳变确认；回死区立即清转向意向，母体仍按原惯性卸力。
-- 头/肩独立：丢脸只清forward、丢肩只清x；整帧过期清两轴；UDP v3不变，valid/calibrated为至少一通道可用，quality取有效通道门控最大值，失效通道输出0。
-- 关键文件（5）：bridge/head_pose.py、bridge/pose_bridge.py、tests/pose_bridge_test.py、docs/CONTROL_SPEC.md、本文件；README/ARCHITECTURE/DECISIONS同步当前合同。保留所有前序未提交修改，无commit。
-- $P='./.venv/Scripts/python.exe'; $G='C:/Godot/Godot_v4.7.2-stable_win64_console.exe'；现有解释器在沙箱外运行，无依赖修改。
-- & $P -m py_compile bridge/head_pose.py bridge/pose_bridge.py tests/pose_bridge_test.py →0；& $P tests/pose_bridge_test.py →0（14项，含仅歪头不转、肩横移/镜像/死区、两轴独立丢失）。
-- & $G --headless --path . --editor --import →0；& $G --headless --path . res://scenes/main.tscn --quit-after 12 →0；& $P tests/pose_bridge_test.py --udp-godot $G →0（Python/Godot均0，退出失效305ms）。
-- & $G --headless --path . --script tests/input_gateway_test.gd --quit-after 300 →0（100项）；git -c safe.directory=C:/KAIXIN/the-dark-bite diff --check →0；合成预览渲染→0并目视检查；测试在5分钟预算内。
-- 本任务未改母体/导演/敌人/自主RETURN/手柄攻击触觉/主场景；预览恢复中立线/死区框，显示头与肩各自状态。
-- UNVERIFIED：真实相机识别/肩部方向/游戏内观感与手感、实体手柄；已完成无设备代码/UDP/启动验收。
-- 人类验收/下一任务：F5进入→F2→T保持头肩中立；只歪头应不转，双肩中点左右平移应转且回中停追加；低头+横移同时前进转弯；遮肩只停转、遮脸只停进退；拔相机两轴清零、WASD接管。V检查肩线/中立框；反向则--no-mirror重启并校准。
+- 2026-11-15 修复键位冲突：镜头备用键由J/L/I/K改为方向键←/→/↑/↓，解除与GameLoop调试J重置启动、K跳过学习、L幼体危险的重叠；I不再控制镜头。
+- 原调试快捷键、WASD/Space、默认摄像头+手柄启动、F2纯键盘回退、陀螺观察及回中参数保持；未改主场景/母体/导演/敌人/手柄/反馈/Python/依赖。
+- 本轮5文件：scripts/core/input_gateway.gd、tests/input_gateway_test.gd、tests/camera_test.gd、docs/CONTROL_SPEC.md、本文件；保留全部前序未提交修改，无commit/push。
+- $G='C:/Godot/Godot_v4.7.2-stable_win64_console.exe'；以下在项目根执行，Python未改，语法检查不适用。
+- & $G --headless --path . --editor --import →0；& $G --headless --path . res://scenes/main.tscn --quit-after 12 →0。
+- & $G --headless --path . --script tests/input_gateway_test.gd --quit-after 300 →0，126项/0失败，含注入真实按键事件验证四方向观察与J/K/I/L不再发观察意向。
+- & $G --headless --path . --fixed-fps 60 --script tests/camera_test.gd --quit-after 4800 -- --look-only →0，60项/0失败，最大俯仰帧差0.200°。
+- 首轮输入检查→1：测试未刷新输入事件队列、同帧复用事件；补flush_buffered_events及独立release事件后126/0，生产绑定无需返修。
+- git -c safe.directory=C:/KAIXIN/the-dark-bite diff --check →0；自动检查少于5分钟，未跑全关卡遍历。
+- 环境有用户日志/编辑器设置写权限及证书库警告，无脚本错误。UNVERIFIED：编辑器窗口内实际按键/焦点、实体手柄与视觉手感。
+- 下一任务/人工验收：停止旧运行并F5重启（运行时InputMap重建）→F2纯键盘→方向键单轴/斜向观察，WASD/Space演示；J/K/L应仅执行原调试功能。再次F2恢复摄像头+手柄。

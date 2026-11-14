@@ -2,9 +2,12 @@
 
 当前取景：完整头部+双肩；不依赖胸部/髋部。Face Pitch控制进退，转向恢复原双肩中点横移/固定校准肩宽算法；头部Roll不转向。丢脸仅停进退，丢肩仅停转向。双扳机攻击与反馈保留，手柄俯仰移动、Shift/Q及所有甩动短动作暂时禁用。完整当前合同见[CONTROL_SPEC](../docs/CONTROL_SPEC.md)。
 
-- F5→Enter进入体验→F2；头肩中立保持≥1秒/12帧，手柄静止校准仍保留。T重新中立不重置关卡；R重置。低头渐进前行、抬头先刹再慢退、双肩中点左右平移转向，可同时进行；回中减速停止。WASD/Space随时接管，F2切回键盘。
+- F5启动即默认摄像头＋手柄模式，自动启动桥接并校准，无需先按F2；Enter进入体验。肩部自然坐姿约2秒、头部≥1秒/12帧、手柄静止校准保留。T重校准、R重置。低头进退、肩中点横移转向可同时进行；回中渐停，WASD/Space可接管。首次F2切纯键盘并关闭自有摄像头，再按F2恢复真实输入；InputGateway.start_live可配置启动选择。
+- 动态肩部中立：ACTIVE_TURN冻结→靠近中立且高质量稳定1秒后NEUTRAL_STABLE，途中显示NEUTRAL_CANDIDATE；进入/退出阈值0.10/0.12参考肩宽（扩大至更接近死区边缘，边缘取景按比例缩小），每秒最多慢修正0.003参考肩宽；稳定判定使用MAD与限幅趋势检测，容忍少量识别抖动而不忽略真实持续侧移。失踪/异常宽/单肩推算/RETURN或状态心跳过期均冻结。自有F2桥接接收RETURN门控，独立CLI因无状态默认冻结自动修正；正常移动及C/R/T校准仍可用，完整参数见CONTROL_SPEC。明显转向不自动抵消，大幅换坐姿请T。
 - V预览显示x/f和P/R；镜像错误在Remote PoseReceiver.bridge_arguments填`["--no-mirror"]`，俯仰错误填`["--pitch-sign","-1"]`；F2重启并T重校准。CLI：`.\.venv\Scripts\python.exe bridge/pose_bridge.py --preview`，M切换左右并重校准，C/R中立，Q退出；不要和F2同时抢摄像头。
 - 肩部默认死区0.12校准肩宽、单侧满幅0.25肩宽、80ms平滑；预览显示中立线/死区框。丢脸清进退、丢肩清转向；整帧超时300ms清两轴；重新入镜从零恢复。单人跟踪无身份锁定，换人/移动相机须重新校准。
+- 边缘容错：面部允许少量裁切（至少70%关键点在画内、越界≤12%），头角上限88°；模型检测/存在/跟踪阈值为0.40/0.35/0.35。双肩完整校准后，可用当前清晰单肩+固定校准肩宽推算略出界另一肩，显示SHOULDER EST；不补画内遮挡、不靠旧帧续行。FACE EDGE表示边缘面部仍通过。配置和安全约束见CONTROL_SPEC，实际识别率UNVERIFIED。
+- 深低头NO FACE时新增一次当前帧局部放大重检，采用同一模型的独立IMAGE实例；只借最近0.75s脸框定位，不借旧角度/旧速度。成功显示RETRY OK，失败显示NO FACE / RETRY FAIL并停止进退，肩部仍独立可用。CLI `--face-retry-seconds 0`关闭，padding/size调参见CONTROL_SPEC；无新模型/依赖下载。
 - 模型需本机`models/face_landmarker.task`和已有`models/pose_landmarker.task`。未改软件依赖/驱动。Face模型来自[Google官方](https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/latest/face_landmarker.task)，[模型卡](https://storage.googleapis.com/mediapipe-assets/Model%20Card%20MediaPipe%20Face%20Mesh%20V2.pdf)标明Apache-2.0；本次经用户授权下载。SHA256：`64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff`。模型目录沿用gitignore，本机保留，不自动提交。
 
 手动验收（实体设备、方向、观感均UNVERIFIED）：
@@ -12,6 +15,8 @@
 2. 回中确认渐停；抬头确认先停、持续后极慢退；遮肩时转向归零但头部进退可用，遮脸时进退归零但肩部转向可用。
 3. 全部离镜/拔摄像头确认玩家两轴停止；WASD接管，重新入镜恢复；Alt-Tab不继续玩家移动。
 4. T校准不重置关卡；Shift/Q/手柄甩动均无短动作；双扳机攻击/触觉及威胁解除后自主返回按原流程验证。
+5. 完整头肩T校准后，缓慢向左右/下缘移动并逐渐低头，对比EDGE/SHOULDER EST和LOST；轻微裁切应较少中断。进一步离镜必须LOST并停止相应轴，重新入镜可恢复。完全脸朝下或图像中没有可用特征仍可能无法识别。
+6. 本轮针对NO FACE：先正视取得脸框，再逐渐低头，观察是否出现RETRY OK及进退连续；完全遮脸/离镜确认RETRY FAIL、进退立即为0，0.75s后旧框不再用于重检。抬头重新检测恢复，比较`--face-retry-seconds 0`前后效果与延迟。满速只需相对中立低头25°，不用追求低头极限；实机恢复率UNVERIFIED。
 
 ## 以下为 Task04 历史记录（旧 v1 参数/手动启动，不覆盖上述当前规则）
 

@@ -22,6 +22,15 @@ extends Node
 @export var gravity_minimum := 7.0
 @export var gravity_maximum := 12.5
 @export var stick_deadzone := 0.18
+@export_group("Camera look (yaw / pitch)")
+@export_range(1.0, 30.0, 0.5) var look_deadzone_degrees := 3.0
+@export_range(30.0, 180.0, 1.0) var look_full_rate_degrees := 90.0
+@export_enum("Normal:1", "Invert:-1") var look_sign: int = 1
+@export_enum("Normal:1", "Invert:-1") var look_pitch_sign: int = 1
+@export_range(5.0, 60.0, 1.0) var look_pitch_start_rate := 30.0
+@export_range(1.0, 30.0, 1.0) var look_pitch_stop_rate := 15.0
+@export_range(2.0, 25.0, 0.5) var look_pitch_activation_degrees := 12.0
+@export_range(0.05, 0.4, 0.01) var look_pitch_confirm_seconds := 0.18
 @export var flick_detector: Resource = preload("res://scripts/input/pitch_flick.gd").new()
 @export var adaptive_triggers: Resource = preload("res://scripts/input/dualsense_triggers.gd").new()
 @export var haptic_output: Resource = preload("res://scripts/input/dualsense_pcm.gd").new()
@@ -42,6 +51,11 @@ var _reverse_hold := 0.0
 var _fast_gait := false
 var _environment_device := ""
 var _environment_active := false
+var _camera_pitch_direction := 0.0
+var _camera_pitch_travel := 0.0
+var _camera_pitch_seconds := 0.0
+var _camera_pitch_active := false
+var _camera_pitch_last_ms := -1000
 
 
 func connected() -> bool:
@@ -53,6 +67,7 @@ func motion_available() -> bool:
 
 
 func select(id: int) -> void:
+	_clear_camera_pitch()
 	stop_feedback()
 	haptic_output.close()
 	_environment_device = ""
@@ -153,6 +168,7 @@ func feedback_capabilities() -> String:
 
 
 func calibrate() -> void:
+	_clear_camera_pitch()
 	stop_feedback()
 	neutral_valid = false
 	clear_drive_intent()
@@ -170,16 +186,21 @@ func calibrate() -> void:
 
 func sample(delta: float) -> Dictionary:
 	var result := {"connected": connected(), "calibrating": false, "valid": false,
-		"forward": 0.0, "left": 0.0, "right": 0.0, "source": "invalid motion"}
+		"forward": 0.0, "left": 0.0, "right": 0.0, "l1": false, "r1": false,
+		"camera_look": 0.0, "camera_look_pitch": 0.0, "source": "invalid motion"}
 	if not result.connected:
+		_clear_camera_pitch()
 		neutral_valid = false
 		clear_drive_intent()
 		_valid_motion_seconds = 0.0
 		return result
 	result.left = clampf(Input.get_joy_axis(device, JOY_AXIS_TRIGGER_LEFT), 0.0, 1.0)
 	result.right = clampf(Input.get_joy_axis(device, JOY_AXIS_TRIGGER_RIGHT), 0.0, 1.0)
+	result.l1 = Input.is_joy_button_pressed(device, JOY_BUTTON_LEFT_SHOULDER)
+	result.r1 = Input.is_joy_button_pressed(device, JOY_BUTTON_RIGHT_SHOULDER)
 	if not motion_available():
 		clear_drive_intent()
+		_clear_camera_pitch()
 		_valid_motion_seconds = 0.0
 		result.source = "LEFT STICK Y fallback (not pitch; motion UNVERIFIED/unavailable)"
 		result.forward = _deadzone(-Input.get_joy_axis(device, JOY_AXIS_LEFT_Y), stick_deadzone, 1.0)
@@ -195,6 +216,8 @@ func sample(delta: float) -> Dictionary:
 
 
 func _sample_motion(result: Dictionary, motion: Dictionary, delta: float) -> Dictionary:
+	result.camera_look = 0.0
+	result.camera_look_pitch = 0.0
 	var gravity: Vector3 = motion.gravity
 	var gyro: Vector3 = motion.gyro
 	var acceleration: Vector3 = motion.acceleration
@@ -213,22 +236,26 @@ func _sample_motion(result: Dictionary, motion: Dictionary, delta: float) -> Dic
 		flick_detector.reset()
 	if _calibration_start >= 0:
 		clear_drive_intent()
+		_clear_camera_pitch()
 		_valid_motion_seconds = 0.0
 		result.calibrating = true
 		_update_calibration(gravity, valid and gyro.length() <= maximum_still_gyro, delta)
 		return result
 	if not valid:
+		_clear_camera_pitch()
 		clear_drive_intent(not gesture_ready)
 		_valid_motion_seconds = 0.0
 		# A transient acceleration spike is not a device change or a new neutral.
 		status = "Motion paused: waiting for valid samples; neutral retained"
 		return result
 	if not neutral_valid:
+		_clear_camera_pitch()
 		clear_drive_intent()
 		status = "Neutral required: hold still then T (R also resets game)"
 		return result
 	_valid_motion_seconds = minf(motion_recovery_seconds, _valid_motion_seconds + maxf(0.0, delta))
 	if _valid_motion_seconds < motion_recovery_seconds:
+		_clear_camera_pitch()
 		status = "Motion recovering: fresh stable samples required; neutral retained"
 		return result
 	result.source = "relative gravity pitch"
@@ -237,7 +264,42 @@ func _sample_motion(result: Dictionary, motion: Dictionary, delta: float) -> Dic
 	result.motion_neutral = absf(degrees) <= pitch_deadzone_degrees
 	result.valid = true
 	status = "%s: %.1f deg | forward %.2f | integration UNVERIFIED" % [result.source, degrees, result.forward]
+	# Godot gyro is rad/s. Separate gravity-axis yaw from horizontal right-axis pitch.
+	result.camera_look = _deadzone(rad_to_deg(gyro.dot(gravity.normalized())) * look_sign,
+		look_deadzone_degrees, look_full_rate_degrees)
+	var pitch_axis := Vector3.RIGHT.slide(gravity.normalized()).normalized()
+	result.camera_look_pitch = _camera_pitch(rad_to_deg(gyro.dot(pitch_axis)) * look_pitch_sign, delta)
 	return result
+
+
+func _clear_camera_pitch() -> void:
+	_camera_pitch_direction = 0.0
+	_camera_pitch_travel = 0.0
+	_camera_pitch_seconds = 0.0
+	_camera_pitch_active = false
+	_camera_pitch_last_ms = -1000
+
+
+func _camera_pitch(rate: float, delta: float) -> float:
+	var now := Time.get_ticks_msec()
+	var stop_rate := minf(look_pitch_stop_rate, look_pitch_start_rate)
+	if not is_finite(rate) or not is_finite(delta) or delta <= 0.0 or delta > 0.1:
+		_clear_camera_pitch()
+		return 0.0
+	if now - _camera_pitch_last_ms > 100 or signf(rate) != _camera_pitch_direction or absf(rate) <= stop_rate:
+		_clear_camera_pitch()
+	_camera_pitch_last_ms = now
+	_camera_pitch_direction = signf(rate)
+	if not _camera_pitch_active:
+		if absf(rate) < look_pitch_start_rate:
+			_clear_camera_pitch()
+			return 0.0
+		_camera_pitch_travel += absf(rate) * delta
+		_camera_pitch_seconds += delta
+		if _camera_pitch_travel < look_pitch_activation_degrees or _camera_pitch_seconds < look_pitch_confirm_seconds:
+			return 0.0
+		_camera_pitch_active = true
+	return _deadzone(rate, stop_rate, look_full_rate_degrees)
 
 
 func _gravity_valid(vector: Vector3) -> bool:

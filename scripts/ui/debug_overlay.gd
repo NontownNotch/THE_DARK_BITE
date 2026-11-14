@@ -62,7 +62,7 @@ func _create_preview() -> void:
 	_preview_status.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_child(_preview_status)
 	_preview_image = TextureRect.new()
-	_preview_image.custom_minimum_size = Vector2(384, 384)
+	_preview_image.custom_minimum_size = Vector2(384, 460)
 	_preview_image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_preview_image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_preview_image.mouse_filter = Control.MOUSE_FILTER_IGNORE

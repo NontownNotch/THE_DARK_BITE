@@ -13,6 +13,8 @@ signal pose_changed(side: int, tracking_lost: bool, quality: float)
 @export var preview_enabled := true
 @export_range(1024, 65535) var preview_port: int = 5056
 @export var source_max_age_seconds := 0.3
+@export_node_path("Node3D") var mother_context_path := NodePath("../../MotherPlaceholder")
+@export var neutral_context_interval_seconds := 0.1
 
 var side: int = 0
 var turn: float = 0.0
@@ -34,6 +36,8 @@ var _session := ""
 var _capture_id := -1.0
 var _revision := -1
 var _await_revision := -1
+var _context_sent_ms := -1
+var _context_allowed := false
 
 
 func _ready() -> void:
@@ -45,6 +49,7 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	_poll_bridge()
+	_send_neutral_context()
 	# Bound per-frame work, including malformed local datagrams.
 	for _index in range(mini(_udp.get_available_packet_count(), 64)):
 		var bytes := _udp.get_packet()
@@ -77,9 +82,29 @@ func start_bridge() -> void:
 		"--preview-port", str(preview_port)])
 	arguments.append_array(bridge_arguments)
 	_bridge_output = ""
+	_context_sent_ms = -1
 	_bridge_pipes = OS.execute_with_pipe(executable, arguments, false)
 	bridge_pid = int(_bridge_pipes.get("pid", -1))
 	bridge_status = "STARTING camera bridge (PID %d)" % bridge_pid if bridge_pid > 0 else "FAILED: could not start Python; A/D fallback"
+
+
+func _neutral_update_allowed() -> bool:
+	var mother := get_node_or_null(mother_context_path)
+	return mother != null and mother.get("returning") is bool and mother.get("returning") == false
+
+
+func _send_neutral_context() -> void:
+	var pipe: FileAccess = _bridge_pipes.get("stdio")
+	if pipe == null or bridge_pid <= 0:
+		return
+	var now := Time.get_ticks_msec()
+	var allowed := _neutral_update_allowed()
+	if _context_sent_ms >= 0 and allowed == _context_allowed and now-_context_sent_ms < neutral_context_interval_seconds*1000:
+		return
+	pipe.store_line(JSON.stringify({"command": "neutral_context", "allowed": allowed,
+		"sent_unix_ms": Time.get_unix_time_from_system()*1000.0}))
+	_context_sent_ms = now
+	_context_allowed = allowed
 
 
 func _poll_bridge() -> void:

@@ -49,12 +49,12 @@ class IntentFilter:
     def calibrated(self):
         return self.neutral is not None or self.shoulders.neutral is not None
 
-    def update(self, angles, quality, now, width=None, captured=None):
+    def update(self, angles, quality, now, width=None, captured=None, auto_neutral=False):
         # Independent channels share frame freshness, never each other's direction.
         self.valid = self.head_valid
         _, self.head_valid = self._update_head(angles, quality, now, captured)
         center, span, shoulder_quality = width if width is not None else (None, 0., 0.)
-        self.shoulders.update(center, shoulder_quality, now, span, captured)
+        self.shoulders.update(center, shoulder_quality, now, span, captured, auto_neutral)
         self.smooth, self.side = self.shoulders.smooth, self.shoulders.side
         self.valid = self.head_valid or self.shoulders.valid
         self.paused = not self.valid and self.calibrated
@@ -71,7 +71,7 @@ class IntentFilter:
             self._invalid(now)
         self.last_capture = captured
         threshold = self.c.quality if self.neutral is None else (self.c.reacquire_quality if self.paused else self.c.tracking_quality)
-        if (angles is None or len(angles) != 2 or not all(math.isfinite(v) and abs(v) <= 80 for v in angles)
+        if (angles is None or len(angles) != 2 or not all(math.isfinite(v) and abs(v) <= self.c.head_angle_limit for v in angles)
                 or not math.isfinite(quality) or not threshold <= quality <= 1):
             return self._invalid(now)
         if self.neutral is None:
@@ -124,8 +124,79 @@ class ShoulderFilter:
         self.jump = None
         self.rejected_jumps = 0
         self.limits = (0.0, 0.0)
+        self.neutral_state = 'ACTIVE_TURN'
+        self.neutral_window = deque(maxlen=180)
+        self.initial_neutral = None
+        self.neutral_reason = 'INITIALIZING'
+        self.quality = 0.0
+
+    @property
+    def neutral_progress(self):
+        if self.neutral is None:
+            elapsed = self.samples[-1][0]-self.samples[0][0] if self.samples else 0.
+            return min(1., elapsed/self.c.shoulder_calibration_seconds, len(self.samples)/self.c.calibration_samples)
+        if not self.neutral_window:
+            return 0.
+        return min(1., (self.neutral_window[-1][0]-self.neutral_window[0][0])/self.c.neutral_stable_seconds)
+
+    def _freeze_neutral(self, reason='FROZEN'):
+        self.neutral_state = 'ACTIVE_TURN'
+        self.neutral_window.clear()
+        self.neutral_reason = reason
+
+    def _refresh_limits(self):
+        low = min(self.c.range_units, .75 * max(1e-6, (self.neutral-self.width/2-.005)/self.width))
+        high = min(self.c.range_units, .75 * max(1e-6, (.995-self.neutral-self.width/2)/self.width))
+        self.limits = (high, low) if self.c.mirror else (low, high)
+
+    def _adapt_neutral(self, center, width, quality, captured, enabled):
+        units = (center-self.neutral)/self.width * (-1 if self.c.mirror else 1)
+        limit = self.limits[1] if units > 0 else self.limits[0]
+        leave = min(self.c.neutral_exit, self.deadzone_for(limit))
+        enter = leave*self.c.neutral_enter/self.c.neutral_exit
+        if (not enabled or quality < self.c.neutral_quality or
+                abs(width/self.width-1) > self.c.neutral_width_tolerance or
+                abs(units) > leave or (self.neutral_state == 'ACTIVE_TURN' and abs(units) > enter)):
+            reason = ('CONTEXT LOCK' if not enabled else 'LOW QUALITY' if quality < self.c.neutral_quality else
+                      'WIDTH CHANGED' if abs(width/self.width-1) > self.c.neutral_width_tolerance else
+                      'TURN / OUTSIDE NEUTRAL')
+            self._freeze_neutral(reason)
+            return
+        if self.neutral_state == 'ACTIVE_TURN':
+            self.neutral_state = 'NEUTRAL_CANDIDATE'
+        self.neutral_reason = 'HOLD STILL'
+        self.neutral_window.append((captured, center))
+        while len(self.neutral_window) > 2 and captured-self.neutral_window[1][0] >= self.c.neutral_stable_seconds:
+            self.neutral_window.popleft()
+        centers = [s[1] for s in self.neutral_window]
+        middle = statistics.median(centers)
+        noise = statistics.median(abs(value-middle) for value in centers)/self.width
+        # Alternating detector noise is not motion. A sustained shift between
+        # the beginning/end of the window still prevents adapting while moving.
+        chunk = max(1, len(centers)//3)
+        radius = self.c.neutral_jitter*self.width
+        clipped = [max(middle-radius, min(middle+radius, value)) for value in centers]
+        trend = (abs(statistics.mean(clipped[-chunk:])-statistics.mean(clipped[:chunk]))/self.width
+                 if len(centers) >= 6 else 0.)
+        if noise > self.c.neutral_jitter or trend > self.c.neutral_jitter:
+            self.neutral_state = 'NEUTRAL_CANDIDATE'
+            self.neutral_window.clear()
+            self.neutral_window.append((captured, center))
+            self.neutral_reason = 'JITTER / TIMER RESTART' if noise > self.c.neutral_jitter else 'MOTION / TIMER RESTART'
+            return
+        if captured-self.neutral_window[0][0] < self.c.neutral_stable_seconds:
+            return
+        self.neutral_state = 'NEUTRAL_STABLE'
+        dt = min(.1, max(0., captured-self.last_valid)) if self.last_valid is not None else 0.
+        step = self.c.neutral_drift_speed*self.width*dt
+        shift = max(-step, min(step, middle-self.neutral))
+        self.neutral += shift
+        self.neutral_reason = 'ADJUSTING' if abs(shift) > 1e-10 else ('DRIFT SPEED ZERO' if step == 0 else 'CENTERED')
+        self._refresh_limits()
 
     def _invalid(self, now, stale=False):
+        self._freeze_neutral('FRAME STALE' if stale else 'TRACKING LOST')
+        self.quality = 0.0
         self.valid = False
         self.side, self.smooth = 0, 0.0
         if self.neutral is not None and (stale or self.last_valid is None or now - self.last_valid > self.c.lost_seconds):
@@ -136,12 +207,16 @@ class ShoulderFilter:
         # Preserve travel near frame edges while allowing a useful central band.
         return min(self.c.deadzone, limit * .6)
 
-    def update(self, center, quality, now, width=.4, captured=None):
+    def update(self, center, quality, now, width=.4, captured=None, auto_neutral=False):
         captured = now if captured is None else captured
+        if not auto_neutral:
+            self._freeze_neutral('CONTEXT LOCK') # RETURN/expired context also breaks a duplicate-frame stable window.
         if not math.isfinite(captured) or not 0 <= now - captured <= self.c.max_age:
             return self._invalid(now, stale=True)
         if self.last_capture is not None and captured <= self.last_capture:
             return self.side, self.valid
+        if self.last_capture is not None and captured-self.last_capture > .35:
+            self._freeze_neutral()
         self.last_capture = captured
         if self.neutral is not None and self.last_valid is not None and now - self.last_valid > self.c.lost_seconds:
             self.paused = True
@@ -152,23 +227,25 @@ class ShoulderFilter:
                   and math.isfinite(quality) and threshold <= quality <= 1)
         if not usable:
             return self._invalid(now)
+        self.quality = quality
         self.paused = False  # A fresh, reacquired observation releases loss pause.
         if self.neutral is None:
+            self.neutral_reason = 'INITIAL CALIBRATION'
             if self.samples and captured - self.samples[-1][0] > .35:
                 self.samples.clear()
             self.samples.append((captured, center, width))
-            if len(self.samples) < self.c.calibration_samples or captured - self.samples[0][0] < self.c.calibration_seconds:
+            if len(self.samples) < self.c.calibration_samples or captured - self.samples[0][0] < self.c.shoulder_calibration_seconds:
                 return 0, False
             centers, widths = [s[1] for s in self.samples], [s[2] for s in self.samples]
             w0 = statistics.median(widths)
             if statistics.pstdev(centers) / w0 > .08 or statistics.pstdev(widths) / w0 > .12:
                 self.samples.clear()
                 self.samples.append((captured, center, width))
+                self.neutral_reason = 'INITIAL: HOLD STILL'
                 return 0, False
             self.neutral, self.width = statistics.median(centers), w0
-            low = min(self.c.range_units, .75 * max(1e-6, (self.neutral - w0 / 2 - .005) / w0))
-            high = min(self.c.range_units, .75 * max(1e-6, (.995 - self.neutral - w0 / 2) / w0))
-            self.limits = (high, low) if self.c.mirror else (low, high)
+            self.initial_neutral = self.neutral
+            self._refresh_limits()
             self.samples.clear()
         if self.last_center is not None and abs(center - self.last_center) > max(.10, self.width * .65):
             if not (self.jump and 0 < captured - self.jump[0] < .3 and abs(center - self.jump[1]) < self.width * .18):
@@ -176,6 +253,7 @@ class ShoulderFilter:
                 self.rejected_jumps += 1
                 return self._invalid(now)
         self.jump = None
+        self._adapt_neutral(center, width, quality, captured, auto_neutral)
         units = (center - self.neutral) / self.width * (-1 if self.c.mirror else 1)
         limit = self.limits[1] if units > 0 else self.limits[0]
         dead = self.deadzone_for(limit)
