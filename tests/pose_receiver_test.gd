@@ -206,8 +206,20 @@ func _continuous_protocol(now: int) -> void:
 	packet.revision = 1
 	receiver._accept(packet, now + 803)
 	_check(receiver.turn == 0.5, "new calibrated revision accepted")
+	packet = _v2(111, -0.5, 11)
+	packet.v = 3
+	packet.revision = 1
+	packet.forward = 0.7
+	receiver._accept(packet, now + 804)
+	_check(receiver.forward == 0.7 and receiver.turn == -0.5, "v3 simultaneous axes")
+	for invalid in [NAN, 1.1, "0.5", true]:
+		packet.seq = 112
+		packet.capture_id = 12
+		packet.forward = invalid
+		receiver._accept(packet, now + 805)
+	_check(receiver.seq == 111, "invalid v3 forward rejected")
 	receiver._check_timeout(now + 1103)
-	_check(receiver.tracking_lost and receiver.turn == 0, "v2 total age budget 300ms")
+	_check(receiver.tracking_lost and receiver.turn == 0 and receiver.forward == 0, "both axes expire within 300ms")
 
 
 func _external() -> void:

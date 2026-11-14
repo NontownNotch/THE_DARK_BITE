@@ -9,8 +9,8 @@ enum Motion { MANUAL, BRANCH, AVOID, BLOCKED, RETURN, DASH, QUICK_TURN }
 @export var turn_speed: float = 1.0
 @export var steering_response: float = 1.2
 @export var steering_brake: float = 1.8
-@export_range(0.1, 1.0, 0.05) var stationary_turn_scale: float = 0.55
-@export_range(0.1, 1.0, 0.05) var moving_turn_scale: float = 0.75
+@export_range(0.1, 1.0, 0.05) var stationary_turn_scale: float = 0.8
+@export_range(0.1, 1.0, 0.05) var moving_turn_scale: float = 1.0
 @export_range(0.0, 0.5, 0.05) var turn_slowdown: float = 0.2
 @export var look_ahead: float = 1.5
 @export var avoidance_angle: float = 0.8

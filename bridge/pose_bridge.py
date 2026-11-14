@@ -1,6 +1,5 @@
-"""Windows shoulder tracking -> localhost UDP; annotated preview stays local."""
+"""Windows face pitch + shoulder-center steering -> localhost UDP; annotated preview stays local."""
 import argparse
-from collections import deque
 from http.server import BaseHTTPRequestHandler, HTTPServer
 import json
 import math
@@ -8,90 +7,12 @@ import os
 from pathlib import Path
 import queue
 import socket
-import statistics
 import sys
 import threading
 import time
 
 
-class IntentFilter:
-    """Fixed neutral shoulder width; continuous turn, never integrate position."""
-    def __init__(self, config):
-        self.c = config
-        self.neutral = self.width = None
-        self.samples = deque(maxlen=180)
-        self.smooth = 0.0
-        self.side = 0
-        self.valid = self.paused = False
-        self.last_capture = self.last_valid = self.last_center = None
-        self.jump = None
-        self.rejected_jumps = 0
-        self.limits = (0.0, 0.0)
-
-    def _invalid(self, now, stale=False):
-        self.valid = False
-        self.side, self.smooth = 0, 0.0
-        if self.neutral is not None and (stale or self.last_valid is None or now - self.last_valid > self.c.lost_seconds):
-            self.paused = True
-        return 0, False
-
-    def deadzone_for(self, limit):
-        # Preserve travel near frame edges while allowing a useful central band.
-        return min(self.c.deadzone, limit * .6)
-
-    def update(self, center, quality, now, width=.4, captured=None):
-        captured = now if captured is None else captured
-        if not math.isfinite(captured) or not 0 <= now - captured <= self.c.max_age:
-            return self._invalid(now, stale=True)
-        if self.last_capture is not None and captured <= self.last_capture:
-            return self.side, self.valid
-        self.last_capture = captured
-        if self.neutral is not None and self.last_valid is not None and now - self.last_valid > self.c.lost_seconds:
-            self.paused = True
-        threshold = self.c.quality if self.neutral is None else (
-            self.c.tracking_quality if not self.paused and self.last_valid is not None and now - self.last_valid <= self.c.lost_seconds else self.c.reacquire_quality)
-        usable = (center is not None and math.isfinite(center) and .005 < center < .995
-                  and math.isfinite(width) and .06 < width < .8
-                  and math.isfinite(quality) and threshold <= quality <= 1)
-        if not usable:
-            return self._invalid(now)
-        self.paused = False  # A fresh, reacquired observation releases loss pause.
-        if self.neutral is None:
-            if self.samples and captured - self.samples[-1][0] > .35:
-                self.samples.clear()
-            self.samples.append((captured, center, width))
-            if len(self.samples) < self.c.calibration_samples or captured - self.samples[0][0] < self.c.calibration_seconds:
-                return 0, False
-            centers, widths = [s[1] for s in self.samples], [s[2] for s in self.samples]
-            w0 = statistics.median(widths)
-            if statistics.pstdev(centers) / w0 > .08 or statistics.pstdev(widths) / w0 > .12:
-                self.samples.clear()
-                self.samples.append((captured, center, width))
-                return 0, False
-            self.neutral, self.width = statistics.median(centers), w0
-            low = min(self.c.range_units, .75 * max(1e-6, (self.neutral - w0 / 2 - .005) / w0))
-            high = min(self.c.range_units, .75 * max(1e-6, (.995 - self.neutral - w0 / 2) / w0))
-            self.limits = (high, low) if self.c.mirror else (low, high)
-            self.samples.clear()
-        if self.last_center is not None and abs(center - self.last_center) > max(.10, self.width * .65):
-            if not (self.jump and 0 < captured - self.jump[0] < .3 and abs(center - self.jump[1]) < self.width * .18):
-                self.jump = (captured, center)
-                self.rejected_jumps += 1
-                return self._invalid(now)
-        self.jump = None
-        units = (center - self.neutral) / self.width * (-1 if self.c.mirror else 1)
-        limit = self.limits[1] if units > 0 else self.limits[0]
-        dead = self.deadzone_for(limit)
-        target = 0.0 if abs(units) <= dead else math.copysign(min(1.0, (abs(units) - dead) / max(1e-7, limit - dead)), units)
-        if target == 0.0:
-            self.smooth = 0.0  # No residual input from pre-deadzone smoothing; mother retains braking inertia.
-        dt = .1 if self.last_valid is None else min(.1, max(0.0, captured - self.last_valid))
-        self.smooth += (target - self.smooth) * (1 - math.exp(-dt / self.c.smoothing))
-        if abs(self.smooth) < .01:
-            self.smooth = 0.0
-        self.side = (1 if self.smooth > 0 else -1) if self.smooth else 0
-        self.last_valid, self.last_center, self.valid = captured, center, True
-        return self.side, True
+from head_pose import IntentFilter, head_angles
 
 
 def arguments(argv=None):
@@ -103,16 +24,22 @@ def arguments(argv=None):
     p.add_argument('--camera', type=int, default=0)
     p.add_argument('--preview-port', type=int, default=0, help='loopback in-memory JPEG preview; 0 uses OpenCV window')
     p.add_argument('--model', type=Path, default=Path(__file__).parent / 'models/pose_landmarker.task')
+    p.add_argument('--face-model', type=Path, default=Path(__file__).parent / 'models/face_landmarker.task')
+    p.add_argument('--pitch-sign', type=int, choices=(-1, 1), default=1)
     p.add_argument('--mirror', action=argparse.BooleanOptionalAction, default=True)
     p.add_argument('--calibration-samples', type=int, default=12)
-    for name, default in [('hz', 15), ('deadzone', .12), ('range-units', .25), ('smoothing', .08),
+    for name, default in [('pitch-deadzone', 5), ('pitch-range', 25), ('roll-deadzone', 4), ('roll-range', 22),
+                          ('shoulder-weight', .2), ('reverse-ratio', .15), ('reverse-delay', .35),
+                          ('acceleration', .8), ('braking', 1.5), ('hz', 15), ('deadzone', .12), ('range-units', .25), ('smoothing', .08),
                           ('quality', .6), ('tracking-quality', .4), ('reacquire-quality', .55),
                           ('max-age', .3), ('lost-seconds', .75), ('calibration-seconds', 1.0),
                           ('preview-hz', 5), ('detection-quality', .45)]:
         p.add_argument('--' + name, type=float, default=default)
     c = p.parse_args(argv)
     if (not all(math.isfinite(v) for v in vars(c).values() if type(v) is float) or
-            not 10 <= c.hz <= 20 or not 0 < c.range_units <= 1 or not 0 <= c.deadzone < c.range_units or
+            not 0 <= c.pitch_deadzone < c.pitch_range <= 70 or not 0 <= c.roll_deadzone < c.roll_range <= 70 or
+            not 0 <= c.shoulder_weight <= .5 or not 0 <= c.reverse_ratio <= .3 or c.reverse_delay < 0 or
+            min(c.acceleration, c.braking) <= 0 or not 10 <= c.hz <= 20 or not 0 < c.range_units <= 1 or not 0 <= c.deadzone < c.range_units or
             not 0 <= c.tracking_quality <= c.reacquire_quality <= c.quality <= 1 or
             not 0 < c.detection_quality <= 1 or not 0 < c.preview_hz <= 15 or c.calibration_samples < 2 or
             min(c.smoothing, c.max_age, c.lost_seconds, c.calibration_seconds) <= 0 or c.duration < 0 or
@@ -168,11 +95,11 @@ class PreviewServer:
 
 class CameraSource:
     """Capacity-one capture slot; inference consumes latest, not a frame queue."""
-    window = 'THE DARK BITE - MediaPipe shoulders'
+    window = 'THE DARK BITE - MediaPipe head + shoulders'
 
     def __init__(self, c):
-        if not c.model.is_file():
-            raise RuntimeError(f'Missing model: {c.model}. See bridge/README.md.')
+        if not c.model.is_file() or not c.face_model.is_file():
+            raise RuntimeError('Missing face/pose model. See bridge/README.md.')
         try:
             import cv2
             import mediapipe as mp
@@ -186,19 +113,33 @@ class CameraSource:
             min_pose_detection_confidence=c.detection_quality, min_pose_presence_confidence=c.detection_quality,
             min_tracking_confidence=c.detection_quality)
         self.landmarker = vision.PoseLandmarker.create_from_options(options)
+        face_options = vision.FaceLandmarkerOptions(
+            base_options=mp.tasks.BaseOptions(model_asset_path=str(c.face_model)),
+            running_mode=vision.RunningMode.VIDEO, num_faces=1,
+            min_face_detection_confidence=c.detection_quality,
+            min_face_presence_confidence=c.detection_quality, min_tracking_confidence=c.detection_quality,
+            output_facial_transformation_matrixes=True)
+        try:
+            self.face_landmarker = vision.FaceLandmarker.create_from_options(face_options)
+        except Exception:
+            self.landmarker.close()
+            raise
         print('STARTUP: model ready; opening Windows camera', file=sys.stderr, flush=True)
         self.cap = cv2.VideoCapture(c.camera)  # Keep the already-tested Windows CAP_ANY backend.
         if not self.cap.isOpened():
             self.cap.release()
             self.landmarker.close()
+            self.face_landmarker.close()
             raise RuntimeError('Camera unavailable. Check Windows camera privacy/other camera apps.')
         self.lock, self.stop = threading.Lock(), threading.Event()
         print('STARTUP: camera opened; starting latest-frame capture', file=sys.stderr, flush=True)
         self.latest = self.frame = self.points = None
+        self.face_points, self.face_axes = [], []
+        self.face_status = 'WAITING'
         self.error, self.overwritten, self.discarded = '', 0, 0
         self.last_ms, self.preview_time, self.preview_open = -1, 0.0, False
         self.inference_ms = 0.0
-        self.observation = (None, 0.0, 0.0, None)
+        self.observation = (None, None, 0.0, None)
         self.thread = threading.Thread(target=self._capture, daemon=True)
         self.thread.start()
 
@@ -226,26 +167,44 @@ class CameraSource:
         captured_ns, frame = latest
         captured = captured_ns / 1e9
         self.frame, self.points = frame, None
+        self.face_points, self.face_axes = [], []
+        self.face_status = 'NO FACE'
         if time.monotonic() - captured > self.c.max_age:
+            self.face_status = 'STALE'
             self.discarded += 1
-            self.observation = (None, 0.0, 0.0, captured)
+            self.observation = (None, None, 0.0, captured)
             return self.observation
         scale = min(1.0, 640 / frame.shape[1])
         image = self.cv.resize(frame, None, fx=scale, fy=scale) if scale < 1 else frame
-        center, width, quality = None, 0.0, 0.0
+        center, width, quality = None, None, 0.0
         if image.std() >= 5:
             self.last_ms = max(self.last_ms + 1, captured_ns // 1_000_000)
             inference_start = time.monotonic()
-            result = self.landmarker.detect_for_video(self.mp.Image(image_format=self.mp.ImageFormat.SRGB,
-                data=self.cv.cvtColor(image, self.cv.COLOR_BGR2RGB)), self.last_ms)
-            self.inference_ms = (time.monotonic() - inference_start) * 1000
+            mp_image = self.mp.Image(image_format=self.mp.ImageFormat.SRGB,
+                data=self.cv.cvtColor(image, self.cv.COLOR_BGR2RGB))
+            face = self.face_landmarker.detect_for_video(mp_image, self.last_ms)
+            if face.face_landmarks and face.facial_transformation_matrixes:
+                self.face_points = [(p.x, p.y) for p in face.face_landmarks[0]]
+                self.face_status = 'OUT OF FRAME'
+                if all(.005 < p.x < .995 and .005 < p.y < .995 for p in face.face_landmarks[0]):
+                    try:
+                        matrix = face.facial_transformation_matrixes[0]
+                        center = head_angles(matrix)
+                        self.face_axes = [(float(matrix[0][i]), -float(matrix[1][i])) for i in range(3)]
+                        self.face_status = 'OK'
+                        quality = 1.0 # Validity gate, NOT a face confidence probability (not exposed by API).
+                    except ValueError:
+                        self.face_status = 'POSE REJECTED'
+            result = self.landmarker.detect_for_video(mp_image, self.last_ms)
             if result.pose_landmarks:
                 shoulders = result.pose_landmarks[0][11:13]
                 if all(.005 < s.x < .995 and .005 < s.y < .995 for s in shoulders):
-                    center = sum(s.x for s in shoulders) / 2
-                    width = abs(shoulders[0].x - shoulders[1].x)
-                    quality = min(min(s.visibility or 0, s.presence or 0) for s in shoulders)
+                    width = (sum(s.x for s in shoulders)/2, abs(shoulders[0].x-shoulders[1].x),
+                             min(min(s.visibility or 0., s.presence or 0.) for s in shoulders))
                     self.points = [(s.x, s.y) for s in shoulders]
+            self.inference_ms = (time.monotonic()-inference_start)*1000
+        else:
+            self.face_status = 'DARK / BLANK'
         self.observation = (center, width, quality, captured)
         return self.observation
 
@@ -258,29 +217,55 @@ class CameraSource:
             self.preview_time = time.monotonic()
             frame = cv.resize(self.frame, (384, round(384 * self.frame.shape[0] / self.frame.shape[1])))
             h, w = frame.shape[:2]
+            if self.face_points:
+                face_color = (200, 220, 40) if self.face_status == 'OK' else (40, 100, 255)
+                pixels = [(round(x*w), round(y*h)) for x, y in self.face_points]
+                for x, y in pixels[::3]:
+                    if 0 <= x < w and 0 <= y < h:
+                        cv.circle(frame, (x, y), 1, face_color, -1)
+                origin = (round(sum(x for x, _ in pixels)/len(pixels)),
+                          round(sum(y for _, y in pixels)/len(pixels)))
+                for (dx, dy), color in zip(self.face_axes, [(60, 60, 255), (60, 255, 60), (255, 120, 60)]):
+                    cv.line(frame, origin, (round(origin[0]+dx*35), round(origin[1]+dy*35)), color, 2)
             if self.points:
                 pts = [(round(x * w), round(y * h)) for x, y in self.points]
                 cv.line(frame, pts[0], pts[1], (0, 200, 255), 2)
                 for point in pts:
                     cv.circle(frame, point, 5, (0, 200, 255), -1)
                 cv.circle(frame, ((pts[0][0] + pts[1][0]) // 2, (pts[0][1] + pts[1][1]) // 2), 5, (255, 200, 0), -1)
-            if tracker.neutral is not None:
-                cv.line(frame, (round(tracker.neutral * w), 0), (round(tracker.neutral * w), h), (255, 160, 0), 1)
-                left, right = tracker.limits[::-1] if self.c.mirror else tracker.limits
-                x1 = round((tracker.neutral - tracker.deadzone_for(left) * tracker.width) * w)
-                x2 = round((tracker.neutral + tracker.deadzone_for(right) * tracker.width) * w)
-                cv.rectangle(frame, (x1, 0), (x2, h - 1), (180, 140, 40), 1)
+            shoulder_filter = tracker.shoulders
+            if shoulder_filter.neutral is not None:
+                cx = round(shoulder_filter.neutral*w)
+                cv.line(frame, (cx, 20), (cx, h-1), (255, 180, 40), 1)
+                low, high = shoulder_filter.limits[::-1] if self.c.mirror else shoulder_filter.limits
+                x1 = round((shoulder_filter.neutral-shoulder_filter.deadzone_for(low)*shoulder_filter.width)*w)
+                x2 = round((shoulder_filter.neutral+shoulder_filter.deadzone_for(high)*shoulder_filter.width)*w)
+                cv.rectangle(frame, (x1, 20), (x2, h-1), (140, 110, 40), 1)
             if self.c.mirror:
                 frame = cv.flip(frame, 1)  # Display only; inference always uses the unmirrored image.
-            phase = 'LOST - waiting to reacquire' if tracker.paused else ('READY' if tracker.valid else 'CALIBRATING / LOST')
-            if tracker.valid and tracker.smooth == 0.0:
-                phase = 'READY: CENTER'
-            if tracker.neutral is None:
-                phase = f'NEUTRAL {len(tracker.samples)}/{self.c.calibration_samples} (1s)'
-            cv.rectangle(frame, (0, h - 56), (w, h), (10, 20, 25), -1)
-            controls = 'V: preview | R: recenter | F2: camera' if stream else 'C/R: recenter | M: mirror | Q: close bridge'
-            for i, text in enumerate([f'{phase} x={tracker.smooth:+.2f} q={self.observation[2]:.2f} age={age_ms:.0f}ms', controls]):
-                cv.putText(frame, text, (5, h - 34 + i * 20), cv.FONT_HERSHEY_SIMPLEX, .39, (200, 240, 240), 1)
+            # Keep diagnostics below the camera image so they cannot hide shoulders.
+            frame = cv.copyMakeBorder(frame, 0, 88, 0, 0, cv.BORDER_CONSTANT, value=(10, 20, 25))
+            h += 88
+            fresh = tracker.valid and age_ms <= self.c.max_age*1000
+            phase = 'READY' if fresh else ('CALIBRATING' if tracker.neutral is None else 'LOST / INPUT ZERO')
+            count = 'SET' if tracker.neutral is not None and shoulder_filter.neutral is not None else f'HEAD {len(tracker.samples)} SH {len(shoulder_filter.samples)}'
+            shoulder = 'SHOULDERS OK' if shoulder_filter.valid else 'SHOULDERS LOST'
+            turn = 'RIGHT' if tracker.smooth > .01 else ('LEFT' if tracker.smooth < -.01 else 'CENTER')
+            drive = 'FWD' if tracker.forward > .01 else ('BACK' if tracker.forward < -.01 else 'STOP')
+            if not fresh:
+                drive, turn = 'STOP', 'CENTER'
+            cv.rectangle(frame, (0, 0), (w, 19), (10, 20, 25), -1)
+            cv.putText(frame, f'1 FACE {self.face_status} | 2 AXES RGB=XYZ', (5, 13),
+                       cv.FONT_HERSHEY_SIMPLEX, .35, (200, 240, 240), 1)
+            cv.rectangle(frame, (0, h-88), (w, h), (10, 20, 25), -1)
+            controls = 'T: neutral | V: hide' if stream else 'C/R: neutral | M: mirror | Q: close'
+            lines = [f'3 NEUTRAL {count}: {phase} | {shoulder}',
+                     f'4 DEADZONE P {self.c.pitch_deadzone:g}deg | SH {self.c.deadzone:g} widths',
+                     f'P {tracker.pitch:+.1f} | head {"OK" if tracker.head_valid else "LOST"} | mirror {"ON" if self.c.mirror else "OFF"}',
+                     f'5 INTENT {drive} / {turn} | x {tracker.smooth:+.2f} f {tracker.forward:+.2f}',
+                     f'age {age_ms:.0f}ms infer {self.inference_ms:.0f}ms | {controls}']
+            for i, text in enumerate(lines):
+                cv.putText(frame, text, (5, h-73+i*17), cv.FONT_HERSHEY_SIMPLEX, .35, (200, 240, 240), 1)
             if stream:
                 ok, jpeg = cv.imencode('.jpg', frame, [cv.IMWRITE_JPEG_QUALITY, 75])
                 if ok:
@@ -301,6 +286,7 @@ class CameraSource:
         self.stop.set()
         self.thread.join(timeout=1.0)
         self.landmarker.close()
+        self.face_landmarker.close()
         if self.preview_open:
             try:
                 self.cv.destroyWindow(self.window)
@@ -378,15 +364,19 @@ def main():
                 else:
                     elapsed = max(0, tick - start - 1.25)
                     phase = int(elapsed) % 6
-                    center = .5 if tick - start < 1.25 else [.60, .5, .40, .5, None, .5][phase]
+                    center = (0., 0.) if tick-start < 1.25 else [(15., 15.), (0., 0.), (-15., -15.), (0., 0.), None, (0., 0.)][phase]
                     if phase == 4 and elapsed % 1 >= .25:
-                        center = .5  # Short loss then fresh neutral, so exit timeout is testable.
-                    width, quality, captured = .4, (0.0 if center is None else 1.0), tick
+                        center = (0., 0.)  # Short loss then fresh neutral, so exit timeout is testable.
+                    shoulder_x = .5 if tick-start < 1.25 else [.60, .5, .40, .5, None, .5][phase]
+                    if phase == 4 and center is not None:
+                        shoulder_x = .5
+                    width = (shoulder_x, .4, 1.) if shoulder_x is not None else None
+                    quality, captured = (0.0 if center is None else 1.0), tick
                 now = time.monotonic()
                 age = (now - captured) * 1000 if captured is not None else 1e6
                 side, valid = tracker.update(center, quality, now, width, captured if captured is not None else now - c.max_age - 1)
-                packet = dict(v=2, seq=seq, session=session, revision=revision, side=side, x=round(tracker.smooth, 5),
-                    valid=valid, quality=round(quality, 3), calibrated=tracker.neutral is not None, paused=tracker.paused,
+                packet = dict(v=3, forward=round(tracker.forward, 5), seq=seq, session=session, revision=revision, side=side, x=round(tracker.smooth, 5),
+                    valid=valid, quality=round(tracker.quality, 3), calibrated=tracker.calibrated, paused=tracker.paused,
                     capture_id=round(captured * 1e9) if captured is not None else 0,
                     capture_age_ms=round(age, 2), sent_unix_ms=time.time() * 1000,
                     preview_shown=bool(source and (source.preview_open or (preview_stream and preview_stream.frame))), rejected_jumps=tracker.rejected_jumps,

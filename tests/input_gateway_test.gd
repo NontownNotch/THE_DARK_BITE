@@ -60,7 +60,7 @@ func _run() -> void:
 	for side in [-1, 0, 1, 0]:
 		_pose(side)
 		intent = gateway.read_intent()
-		_check(intent.side == side and intent.forward == 0.75, "fresh Pose side %d" % side)
+		_check(intent.side == side and intent.forward == 0.0, "fresh Pose side %d" % side)
 	_pose(1)
 	gateway.pose.turn = 0.25
 	intent = gateway.read_intent()
@@ -68,7 +68,7 @@ func _run() -> void:
 	# Receiver not processing: consumption itself must expire an old packet.
 	gateway.pose._last_valid_ms = Time.get_ticks_msec() - 400
 	intent = gateway.read_intent()
-	_check(intent.side == 0 and intent.forward == 0.75 and not intent.attack_pressed, "stale Pose clears only side, fresh controller remains usable")
+	_check(intent.side == 0 and intent.forward == 0.0 and not intent.attack_pressed, "stale Pose clears both movement axes")
 	Input.action_press("intent_back")
 	Input.action_press("intent_right")
 	gateway.controller._drive_forward = 0.6
@@ -91,6 +91,19 @@ func _run() -> void:
 	gateway.controller.frame.calibrating = false
 	_key(KEY_F2)
 	_check(gateway.mode == "keyboard_demo", "F2 leaves hardware")
+	gateway.mode = "live_hardware"
+	_pose(1)
+	gateway.pose.forward = 0.6
+	_check(gateway.read_intent().forward == 0.6, "head pitch drives alongside roll")
+	gateway.controller.frame.dash_pressed = true
+	gateway.controller.frame.quick_turn_pressed = true
+	Input.action_press("intent_dash")
+	Input.action_press("intent_quick_turn")
+	intent = gateway.read_intent()
+	_check(not intent.dash_pressed and not intent.quick_turn_pressed, "all burst sources disabled")
+	Input.action_release("intent_dash")
+	Input.action_release("intent_quick_turn")
+	gateway.pose._publish(0, true, 0.0)
 	_triggers()
 	_pitch()
 	_motion_recovery()
@@ -98,13 +111,13 @@ func _run() -> void:
 	gateway.mode = "live_hardware"
 	gateway.controller.device = 42
 	gateway._connection_changed(42, false)
-	_check(gateway.mode == "keyboard_demo", "disconnect event immediately demotes")
+	_check(gateway.mode == "live_hardware", "disconnect preserves camera mode")
 	gateway._connection_changed(42, true)
-	_check(gateway.mode == "keyboard_demo", "reconnect cannot auto resume")
+	_check(gateway.mode == "live_hardware", "reconnect preserves camera mode")
 	gateway.mode = "live_hardware"
 	gateway.controller.device = 42
 	gateway.controller.frame.connected = false
-	_check(gateway.read_intent().forward == 0.0 and gateway.mode == "keyboard_demo", "poll disconnect also demotes")
+	_check(gateway.read_intent().forward == 0.0 and gateway.mode == "live_hardware", "missing controller cannot disable camera")
 	gateway.controller._drive_forward = 0.6
 	gateway._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
 	_check(gateway.read_intent().source == "unfocused", "focus loss neutralizes input")
@@ -156,7 +169,7 @@ func _bridge_process() -> void:
 	_key(KEY_F2)
 	_check(gateway.pose.bridge_pid == -1 and "FAILED" in gateway.pose.bridge_status, "missing Python has visible failure")
 	gateway.controller.frame.calibrating = false
-	_check(gateway.read_intent().forward == 0.75, "bridge launch failure preserves controller input")
+	_check(gateway.read_intent().forward == 0.0, "bridge launch failure keeps movement stopped")
 	_key(KEY_F2)
 	gateway.pose.python_executable = ""
 	gateway.pose.bridge_arguments = PackedStringArray(["--model", "missing-model-for-test.task"])
@@ -164,7 +177,7 @@ func _bridge_process() -> void:
 	deadline = Time.get_ticks_msec() + 5000
 	while gateway.pose.bridge_pid > 0 and Time.get_ticks_msec() < deadline:
 		await create_timer(0.02).timeout
-	_check(gateway.pose.bridge_pid == -1 and "Missing model" in gateway.pose.bridge_status, "child startup failure reaches status panel")
+	_check(gateway.pose.bridge_pid == -1 and "Missing face/pose model" in gateway.pose.bridge_status, "child startup failure reaches status panel")
 	_key(KEY_F2)
 	var sender := PacketPeerUDP.new()
 	sender.set_dest_address("127.0.0.1", 5055)
@@ -191,10 +204,10 @@ func _bridge_process() -> void:
 func _no_camera() -> void:
 	# No Pose packet ever received: use the real gateway read path with fresh controller samples.
 	var intent: Dictionary = gateway.read_intent()
-	_check(gateway.pose.tracking_lost and intent.side == 0 and intent.forward == 0.75,
-		"no camera: live controller forward survives missing Pose")
+	_check(gateway.pose.tracking_lost and intent.side == 0 and intent.forward == 0.0,
+		"no camera: controller pitch cannot move mother")
 	gateway.controller.frame.forward = -0.5
-	_check(gateway.read_intent().forward == -0.5, "no camera: live controller reverse")
+	_check(gateway.read_intent().forward == 0.0, "no camera: live controller reverse")
 	gateway.controller.frame.forward = 0.0
 	_check(gateway.read_intent().forward == 0.0, "no camera: controller neutral stops movement")
 	gateway.controller.frame.left = 0.9

@@ -1,12 +1,12 @@
 ﻿# AI_HANDOFF
-- 2026-11-05 修复敌人高速倒滑：EVADE的_walk朝路径移动后被_watch_evidence转回母体覆盖朝向；属于行为层，已用定向测试复现旧版2项失败。
-- 移动中不执行回头警戒；普通行走/规避/逃离均先按movement_turn_degrees_per_second=180转向，误差≤movement_alignment_degrees=15才前进；抵达/受阻后仍可观察记忆位置和扫描。
-- 修改文件：scripts/behavior/enemy.gd、tests/enemy_heading_test.gd（及Godot生成.uid）、本文件；主场景、模型摆放、母体速度和环境触觉未改，无提交。
-- `$G='C:/Godot/Godot_v4.7.2-stable_win64_console.exe'`；`& $G --headless --path . --editor --import`→0；`& $G --headless --path . res://scenes/main.tscn --quit-after 12`→0。
-- `& $G --headless --path . --script tests/enemy_heading_test.gd --quit-after 180`→0（5项）；`& $G --headless --path . --script tests/tegu_test.gd --quit-after 600`→0（55项），覆盖规避/警戒/离场，未见断言失败。
-- 环境ERROR：证书库不可读、user://日志不可写、用户目录编辑器设置不可保存；tegu_test另有dummy渲染material=null（271行），断言仍全通过；不宣称无ERROR。
-- `git -c safe.directory=C:/KAIXIN/the-dark-bite diff --check`→0；无Python改动，无依赖变化；测试在5分钟预算内完成。
-- 复现2步：①进入体验并让敌人确认近处母体；②观察EVADE沿远离母体路径移动（旧版朝母体高速倒滑）。
-- 回归2步：①确认先转身再沿路径前进、抵达后回头警戒；②按U确认逃离转向并正常离场。视觉/关卡/实体设备UNVERIFIED，无需GitHub Desktop回退。
-- 下一任务：人类F5/Enter验证上述动作观感，可在敌人Inspector调整转向速度/对齐角度；不扩大生态或动画范围。
-- 前序：母体前进倍率1.5；区域水流/根系环境触觉已接入主体验，真实手感、区域切换、扳机共存仍UNVERIFIED，参数见docs/HAPTIC_LAB.md。
+- 2026-11-15 按用户要求恢复原肩部转向：双肩中点相对中立横移/固定校准肩宽；Face Pitch仍控制进退，Roll不转向，不读髋部；既有提速与禁短动作保持。
+- 原肩算法保留1秒/12帧稳定校准、0.12肩宽死区/0.25范围、边缘余量、80ms平滑、镜像与跳变确认；回死区立即清转向意向，母体仍按原惯性卸力。
+- 头/肩独立：丢脸只清forward、丢肩只清x；整帧过期清两轴；UDP v3不变，valid/calibrated为至少一通道可用，quality取有效通道门控最大值，失效通道输出0。
+- 关键文件（5）：bridge/head_pose.py、bridge/pose_bridge.py、tests/pose_bridge_test.py、docs/CONTROL_SPEC.md、本文件；README/ARCHITECTURE/DECISIONS同步当前合同。保留所有前序未提交修改，无commit。
+- $P='./.venv/Scripts/python.exe'; $G='C:/Godot/Godot_v4.7.2-stable_win64_console.exe'；现有解释器在沙箱外运行，无依赖修改。
+- & $P -m py_compile bridge/head_pose.py bridge/pose_bridge.py tests/pose_bridge_test.py →0；& $P tests/pose_bridge_test.py →0（14项，含仅歪头不转、肩横移/镜像/死区、两轴独立丢失）。
+- & $G --headless --path . --editor --import →0；& $G --headless --path . res://scenes/main.tscn --quit-after 12 →0；& $P tests/pose_bridge_test.py --udp-godot $G →0（Python/Godot均0，退出失效305ms）。
+- & $G --headless --path . --script tests/input_gateway_test.gd --quit-after 300 →0（100项）；git -c safe.directory=C:/KAIXIN/the-dark-bite diff --check →0；合成预览渲染→0并目视检查；测试在5分钟预算内。
+- 本任务未改母体/导演/敌人/自主RETURN/手柄攻击触觉/主场景；预览恢复中立线/死区框，显示头与肩各自状态。
+- UNVERIFIED：真实相机识别/肩部方向/游戏内观感与手感、实体手柄；已完成无设备代码/UDP/启动验收。
+- 人类验收/下一任务：F5进入→F2→T保持头肩中立；只歪头应不转，双肩中点左右平移应转且回中停追加；低头+横移同时前进转弯；遮肩只停转、遮脸只停进退；拔相机两轴清零、WASD接管。V检查肩线/中立框；反向则--no-mirror重启并校准。

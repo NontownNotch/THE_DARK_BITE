@@ -1,4 +1,4 @@
-﻿"""Shoulder port regressions. No camera, model or third-party imports required."""
+﻿"""Head/shoulder input regressions. No camera, model or third-party imports required."""
 import math
 import queue
 from pathlib import Path
@@ -20,124 +20,110 @@ class PoseBridgeTest(unittest.TestCase):
         self.filter = IntentFilter(self.c)
         self.now = 0.0
 
-    def feed(self, center=.5, seconds=1.2, quality=1.0, width=.4):
+    def feed(self, angles=(0., 0.), seconds=1.2, quality=1., width=(.5, .4, 1.)):
         result = None
-        for _ in range(round(seconds / .05)):
+        for _ in range(round(seconds/.05)):
             self.now += .05
-            result = self.filter.update(center, quality, self.now, width)
+            result = self.filter.update(angles, quality, self.now, width)
         return result
 
-    def test_quick_calibration_needs_time_count_and_stability(self):
+    def test_calibration_time_stability_and_unique_captures(self):
         self.assertEqual(self.feed(seconds=.5), (0, False))
-        for x in [.4, .6] * 15:
-            self.assertEqual(self.feed(x, .05), (0, False))
-        self.assertEqual(self.feed(), (0, True))
-        self.assertAlmostEqual(self.filter.width, .4)
-        f = IntentFilter(self.c)
-        for i in range(20):
-            f.update(.5, 1, .1, .4, captured=.1)
-        self.assertEqual(len(f.samples), 1)  # Repeated snapshots are not 20 captures.
-        self.assertIsNone(f.neutral)
-
-    def test_continuous_strength_neutral_mirror_and_saturation(self):
+        self.assertIsNone(self.filter.neutral)
         self.feed()
-        self.feed(.556)
-        small = self.filter.smooth
-        self.feed(.576)
-        medium = self.filter.smooth
-        self.feed(.60)
-        self.assertTrue(-1 <= self.filter.smooth < medium < small < 0)
-        self.assertGreater(abs(self.filter.smooth), .99)
-        self.assertEqual(self.feed(), (0, True))
-        self.assertEqual(self.feed(.51), (0, True))
-        self.feed(.40)
+        self.assertEqual(self.filter.neutral, (0., 0.))
+        f = IntentFilter(self.c)
+        for _ in range(30):
+            f.update((0.,0.), 1., .1, captured=.1)
+        self.assertIsNone(f.neutral)
+        self.filter = IntentFilter(self.c)
+        for i in range(40):
+            self.feed(((-1)**i*10, 0.), .05)
+        self.assertIsNone(self.filter.neutral)
+
+    def test_two_axes_and_neutral_stop(self):
+        self.feed()
+        self.feed((20., 20.), width=(.4, .4, 1.))
+        self.assertGreater(self.filter.forward, .5)
+        self.assertGreater(self.filter.smooth, .5)
+        self.feed(seconds=2.)
+        self.assertEqual((self.filter.forward, self.filter.smooth), (0.,0.))
+        self.feed((4., 3.))
+        self.assertEqual((self.filter.forward, self.filter.smooth), (0.,0.))
+
+    def test_brake_before_delayed_slow_reverse(self):
+        self.feed()
+        self.feed((25.,0.), 2.)
+        self.feed((-25.,0.), .05) # Jump safety stops both axes first.
+        self.assertEqual(self.filter.forward, 0.)
+        self.feed((-25.,0.), .25)
+        self.assertEqual(self.filter.forward, 0.)
+        self.feed((-25.,0.), 1.)
+        self.assertAlmostEqual(self.filter.forward, -.15)
+        self.feed(seconds=1.)
+        self.assertEqual(self.filter.forward, 0.)
+        self.feed((20.,0.), 2.)
+        self.feed((-10.,0.), .05) # Ordinary non-jump upward command brakes first.
+        self.assertGreater(self.filter.forward, 0.)
+        self.assertLess(self.filter.forward, .75)
+
+    def test_shoulder_center_only_and_mirror(self):
+        self.feed()
+        self.feed((0.,20.))
+        self.assertEqual(self.filter.smooth, 0.) # Roll no longer steers.
+        self.feed(width=(.4,.4,1.))
         self.assertGreater(self.filter.smooth, .99)
+        self.feed(width=(.6,.4,1.))
+        self.assertLess(self.filter.smooth, -.99)
+        self.feed(width=(.525,.4,1.))
+        self.assertEqual(self.filter.smooth, 0.)
         self.c.mirror = False
         self.filter = IntentFilter(self.c)
         self.feed()
-        self.feed(.60)
+        self.feed(width=(.6,.4,1.))
         self.assertGreater(self.filter.smooth, .99)
 
-    def test_fixed_shoulder_width_and_edge_reachability(self):
+    def test_independent_head_and_shoulder_loss(self):
         self.feed()
-        self.feed(.55, width=.25)
-        a = self.filter.smooth
-        self.feed(.55, width=.6)
-        self.assertAlmostEqual(a, self.filter.smooth, places=4)
-        self.assertAlmostEqual(self.filter.width, .4)
-        self.filter = IntentFilter(self.c)
-        self.feed(.205)
-        self.feed(.204)
-        self.assertGreater(self.filter.smooth, .99)  # Tiny edge range must not get a large denominator floor.
+        self.feed((20.,0.), width=(.4,.4,1.))
+        self.feed((20.,0.), .05, width=None)
+        self.assertEqual(self.filter.smooth,0.)
+        self.assertGreater(self.filter.forward,0.)
+        self.feed(None,.2,quality=0.,width=(.4,.4,1.))
+        self.assertEqual(self.filter.forward,0.)
+        self.assertGreater(self.filter.smooth,0.)
+        self.assertTrue(self.filter.valid)
+        self.feed(None,.05,quality=0.,width=None)
+        self.assertFalse(self.filter.valid)
 
-    def test_center_deadzone_ignores_small_motion_at_different_distances(self):
-        for width in [.2, .4, .6]:
-            self.filter = IntentFilter(self.c)
-            self.feed(width=width)
-            for fraction in [.02, -.04, .07, -.07, .11, -.11, 0]:
-                self.assertEqual(self.feed(.5 + fraction * width, .15, width=width), (0, True))
-                self.assertEqual(self.filter.smooth, 0.0)
-
-    def test_entering_deadzone_clears_old_turn_without_a_smoothing_tail(self):
+    def test_loss_stale_nan_and_duplicate(self):
         self.feed()
-        self.feed(.6)
-        self.assertLess(self.filter.smooth, -.99)
-        self.assertEqual(self.feed(.525, .05), (0, True))
-        self.assertEqual(self.filter.smooth, 0.0)
-        self.assertEqual(self.feed(.475, .05), (0, True))
+        self.feed((20.,20.))
+        old = (self.filter.forward,self.filter.smooth)
+        self.filter.update((0.,0.),1.,self.now,width=(.4,.4,1.),captured=self.now)
+        self.assertEqual(old,(self.filter.forward,self.filter.smooth))
+        self.feed(None,.05,width=None)
+        self.assertEqual((self.filter.forward,self.filter.smooth),(0.,0.))
+        self.feed((0.,0.))
+        self.assertTrue(self.filter.valid)
+        self.filter.update((20.,20.),1.,self.now+1,captured=self.now)
+        self.assertFalse(self.filter.valid)
+        self.feed((float('nan'),0.),.05,width=None)
+        self.assertEqual(self.filter.forward,0.)
 
-    def test_confidence_hysteresis_and_geometry(self):
-        self.assertEqual(self.feed(quality=.55), (0, False))
-        self.feed()
-        self.assertTrue(self.feed(.55, quality=.45)[1])
-        self.assertFalse(self.feed(.55, .05, quality=.39)[1])
-        self.assertFalse(self.feed(.5, .05, width=.01)[1])
-        self.assertFalse(self.feed(float('nan'), .05)[1])
-        self.assertFalse(self.feed(.999, .05)[1])
-
-    def test_short_and_long_loss_recover_without_manual_recenter(self):
-        self.feed()
-        self.feed(.60)
-        self.assertEqual(self.feed(None, .1, 0), (0, False))
-        self.assertEqual(self.filter.smooth, 0)
-        self.assertFalse(self.filter.paused)
-        self.assertTrue(self.feed(.55, .2)[1])
-        self.feed(None, 1, 0)
-        self.assertTrue(self.filter.paused)
-        neutral, width = self.filter.neutral, self.filter.width
-        self.assertEqual(self.feed(.55, .2, quality=.54), (0, False))
-        self.assertEqual(self.filter.smooth, 0)
-        self.assertEqual(self.feed(.5, .05, quality=.55), (0, True))
-        self.assertFalse(self.filter.paused)
-        self.assertEqual((self.filter.neutral, self.filter.width), (neutral, width))
-        self.assertTrue(self.feed(.6)[1])
-        self.assertLess(self.filter.smooth, -.99)
-
-    def test_stale_capture_pauses_even_when_snapshots_continue(self):
-        self.feed()
-        captured = self.now
-        self.now += .31
-        self.assertEqual(self.filter.update(.5, 1, self.now, .4, captured), (0, False))
-        self.assertTrue(self.filter.paused)
-        self.assertEqual(self.feed(), (0, True))
-        self.assertFalse(self.filter.paused)
-
-    def test_single_jump_needs_a_second_new_capture(self):
-        self.feed()
-        self.assertFalse(self.feed(.8, .05)[1])
-        self.assertEqual(self.filter.rejected_jumps, 1)
-        self.assertTrue(self.feed(.8, .05)[1])
-        self.assertLess(self.filter.smooth, 0)
-
-    def test_time_based_smoothing_does_not_advance_on_duplicate_capture(self):
-        self.feed()
-        self.feed(.55, .05)
-        old = self.filter.smooth
-        for _ in range(5):
-            self.filter.update(.55, 1, self.now, .4, self.now)
-        self.assertEqual(self.filter.smooth, old)
-        self.feed(.55, .05)
-        self.assertLess(self.filter.smooth, old)
+    def test_matrix_pitch_roll_scale_translation(self):
+        from head_pose import head_angles
+        # Rx=+20 degrees = down; Rz=+15 degrees; scale/translation irrelevant.
+        x,z=math.radians(20),math.radians(15)
+        m=[[math.cos(z),-math.sin(z)*math.cos(x),math.sin(z)*math.sin(x),12],
+           [math.sin(z),math.cos(z)*math.cos(x),-math.cos(z)*math.sin(x),30],
+           [0,math.sin(x),math.cos(x),50],[0,0,0,1]]
+        for row in m[:3]:
+            for i in range(3): row[i]*=2
+        pitch,roll=head_angles(m)
+        self.assertAlmostEqual(pitch,20.)
+        self.assertAlmostEqual(roll,15.)
+        with self.assertRaises(ValueError): head_angles([[0]*4]*4)
 
     def test_capture_slot_keeps_only_latest_and_releases_device(self):
         source = CameraSource.__new__(CameraSource)
@@ -167,6 +153,8 @@ class PoseBridgeTest(unittest.TestCase):
         source.c, source.frame = self.c, SimpleNamespace(shape=(480, 640, 3))
         source.points, source.preview_time, source.preview_open = [(.4, .3), (.6, .3)], 0, False
         source.observation = (.5, .4, .9, 0)
+        source.face_points, source.face_axes = [(.4, .2), (.6, .2), (.5, .4)], [(1, 0), (0, -1), (0, 0)]
+        source.face_status, source.inference_ms = 'OK', 25.
         cv = source.cv = Mock()
         cv.resize.return_value = cv.flip.return_value = SimpleNamespace(shape=(288, 384, 3))
         cv.waitKey.return_value, cv.getWindowProperty.return_value = -1, 1
@@ -176,6 +164,9 @@ class PoseBridgeTest(unittest.TestCase):
         cv.flip.assert_called_once()
         self.assertEqual(source.points, [(.4, .3), (.6, .3)])
         self.assertTrue(source.preview_open)
+        labels = [call.args[1] for call in cv.putText.call_args_list]
+        self.assertTrue(any('1 FACE OK' in label for label in labels))
+        self.assertTrue(any('5 INTENT STOP / CENTER' in label for label in labels))
 
     def test_bounded_control_commands_and_parent_eof(self):
         commands, stop = queue.Queue(maxsize=16), threading.Event()
@@ -191,6 +182,8 @@ class PoseBridgeTest(unittest.TestCase):
         source.c, source.frame = self.c, SimpleNamespace(shape=(480, 640, 3))
         source.points, source.preview_time, source.preview_open = None, 0, False
         source.observation = (.5, .4, .9, 0)
+        source.face_points, source.face_axes = [], []
+        source.face_status, source.inference_ms = 'NO FACE', 25.
         cv = source.cv = Mock()
         cv.resize.return_value = cv.flip.return_value = SimpleNamespace(shape=(288, 384, 3))
         jpeg = Mock()

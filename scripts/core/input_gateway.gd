@@ -69,7 +69,7 @@ func set_live(enabled: bool) -> void:
 		pose.start_bridge()
 		note = "Hold body/controller neutral; camera starts automatically."
 		if device < 0:
-			note += " No controller: W/S + Space fallback."
+			note += " No controller: camera movement + Space fallback."
 	else:
 		pose.stop_bridge()
 		note = "Keyboard demo"
@@ -81,30 +81,25 @@ func read_intent() -> Dictionary:
 		"turn": Input.get_axis("intent_left", "intent_right"),
 		"forward": Input.get_axis("intent_back", "intent_forward"),
 		"attack_pressed": Input.is_action_just_pressed("intent_attack"),
-		"dash_pressed": Input.is_action_just_pressed("intent_dash"),
-		"quick_turn_pressed": Input.is_action_just_pressed("intent_quick_turn"),
+		"dash_pressed": false,
+		"quick_turn_pressed": false,
 		"source": "keyboard_demo",
 	}
 	if not _focused:
 		return {"side": 0, "forward": 0.0, "attack_pressed": false, "source": "unfocused", "motion_paused": _await_neutral}
 	if mode == "live_hardware":
 		_sample = controller.sample(get_physics_process_delta_time())
-		var ready: bool = _sample.connected and not _sample.calibrating and _sample.get("gesture_valid", _sample.valid)
+		var ready: bool = not pose.tracking_lost
 		if _motion_was_ready and not ready:
 			motion_interrupted.emit()
 		_motion_was_ready = ready
-		if not _sample.connected and controller.device >= 0:
-			set_live(false)
-			note = "Controller disconnected; keyboard fallback. Reconnect then F2."
-		else:
-			# Check freshness at consumption, including slow frames/process ordering.
-			pose._check_timeout(Time.get_ticks_msec())
+		pose._check_timeout(Time.get_ticks_msec())
 	if _await_neutral and _calibration_blocks(keyboard):
 		controller.clear_drive_intent()
 		source = "recalibrating / motion stopped"
 		return {"side": 0, "turn": 0.0, "forward": 0.0, "attack_pressed": false, "source": source, "motion_paused": true}
 	if mode == "live_hardware":
-		keyboard = _live_intent(keyboard, _sample, pose.tracking_lost, pose.side, pose.turn)
+		keyboard = _live_intent(keyboard, _sample, pose.tracking_lost, pose.side, pose.turn, pose.forward)
 	source = keyboard.source
 	return keyboard
 
@@ -136,20 +131,20 @@ func _calibration_blocks(keyboard: Dictionary) -> bool:
 		return true
 	if keyboard.side != 0 or not is_zero_approx(float(keyboard.forward)) or Input.is_action_pressed("intent_attack") or Input.is_action_pressed("intent_dash") or Input.is_action_pressed("intent_quick_turn"):
 		return true
-	if not _sample.get("motion_neutral", absf(float(_sample.get("forward", 0.0))) <= 0.01) or maxf(float(_sample.get("left", 0.0)), float(_sample.get("right", 0.0))) > trigger_release:
+	if maxf(float(_sample.get("left", 0.0)), float(_sample.get("right", 0.0))) > trigger_release:
 		return true
-	if not pose.tracking_lost and not is_zero_approx(pose.turn):
+	if not pose.tracking_lost and (not is_zero_approx(pose.turn) or not is_zero_approx(pose.forward)):
 		return true
 	_await_neutral = false
 	note += " Motion resumed."
 	return false
 
 
-func _live_intent(keyboard: Dictionary, sample: Dictionary, lost: bool, side: int, turn: float = NAN) -> Dictionary:
+func _live_intent(keyboard: Dictionary, sample: Dictionary, lost: bool, side: int, turn: float = NAN, forward: float = 0.0) -> Dictionary:
 	var intent := keyboard.duplicate()
 	intent.turn = float(keyboard.side)
-	# Independent channels: missing Pose must not suppress fresh controller input.
-	var forward_ready: bool = sample.connected and not sample.calibrating and sample.valid
+	# Camera owns movement; controller triggers remain independent.
+	var forward_ready: bool = not lost
 	var hardware_attack := false
 	if sample.connected:
 		hardware_attack = _trigger(sample.left, sample.right, Time.get_ticks_msec())
@@ -159,16 +154,12 @@ func _live_intent(keyboard: Dictionary, sample: Dictionary, lost: bool, side: in
 		intent.side = side
 		intent.turn = float(side) if is_nan(turn) else turn
 	if is_zero_approx(float(keyboard.forward)) and forward_ready:
-		intent.forward = sample.forward
+		intent.forward = forward
 	elif not is_zero_approx(float(keyboard.forward)):
 		controller.clear_drive_intent()
-	var gestures_ready: bool = sample.connected and not sample.calibrating and sample.get("gesture_valid", sample.valid)
-	if gestures_ready and is_zero_approx(float(keyboard.forward)):
-		intent.dash_pressed = intent.get("dash_pressed", false) or sample.get("dash_pressed", false)
-		intent.quick_turn_pressed = intent.get("quick_turn_pressed", false) or sample.get("quick_turn_pressed", false)
-	intent.source = "live_hardware / side: %s / forward: %s / triggers" % [
-		"Pose lost (A/D)" if lost else "Pose",
-		sample.source if forward_ready else "calibrating/invalid (W/S)"]
+	intent.dash_pressed = false
+	intent.quick_turn_pressed = false
+	intent.source = "live_hardware / head+shoulders: %s / triggers" % ("lost (WASD)" if lost else "Pose")
 	intent.attack_pressed = keyboard.attack_pressed or hardware_attack
 	intent.attack_released = sample.connected and maxf(sample.left, sample.right) <= trigger_release
 	intent.attack_strength = "strong" if minf(sample.left, sample.right) > strong_threshold else "weak"
@@ -191,8 +182,10 @@ func _trigger(left: float, right: float, now: int) -> bool:
 
 func _connection_changed(id: int, connected: bool) -> void:
 	if not connected and id == controller.device:
-		set_live(false)
-		note = "Controller disconnected; keyboard fallback. Reconnect then F2."
+		controller.select(-1)
+		_armed = false
+		note = "Controller disconnected; camera movement + Space remain available."
+
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -215,7 +208,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 
 func debug_text() -> String:
-	return ("Shift: dash | Q: quick turn | F2: mode | T: recalibrate only | R: reset + neutral | mode: %s | source: %s\n"
+	return ("Burst actions disabled | F2: mode | T: recalibrate only | R: reset + neutral | mode: %s | source: %s\n"
 		+ "Pose: %s side=%d turn=%.2f quality=%.2f | controller: %s\n%s\nbridge: %s\n"
 		+ controller.feedback_capabilities()) % [
 		mode, source, "LOST" if pose.tracking_lost else "OK", pose.side, pose.turn, pose.quality,

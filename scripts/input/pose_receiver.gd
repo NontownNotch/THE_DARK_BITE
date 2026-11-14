@@ -16,6 +16,7 @@ signal pose_changed(side: int, tracking_lost: bool, quality: float)
 
 var side: int = 0
 var turn: float = 0.0
+var forward: float = 0.0
 var preview_visible := false
 var tracking_lost: bool = true
 var quality: float = 0.0
@@ -139,14 +140,16 @@ func _accept(data: Variant, now: int) -> void:
 	for field in ["v", "seq", "side", "quality"]:
 		if not data.has(field) or not _number(data[field]):
 			return
-	if (data.v != 1 and data.v != 2) or not data.get("valid") is bool:
+	if (data.v != 1 and data.v != 2 and data.v != 3) or not data.get("valid") is bool:
 		return
 	if data.seq < 0 or data.seq > 9007199254740991 or floor(data.seq) != data.seq:
 		return
 	if abs(data.side) > 1 or floor(data.side) != data.side or data.quality < 0.0 or data.quality > 1.0:
 		return
+	if data.v == 3 and (not _number(data.get("forward")) or absf(float(data.forward)) > 1.0):
+		return
 	var extra := {}
-	if data.v == 2:
+	if data.v >= 2:
 		extra = _continuous(data)
 		if extra.is_empty():
 			return
@@ -163,22 +166,22 @@ func _accept(data: Variant, now: int) -> void:
 		return
 	seq = int(data.seq)
 	_last_packet_ms = now
-	_valid_budget_ms = minf(timeout_seconds, source_max_age_seconds) * 1000 if data.v == 2 else timeout_seconds * 1000
-	if data.v == 2:
+	_valid_budget_ms = minf(timeout_seconds, source_max_age_seconds) * 1000 if data.v >= 2 else timeout_seconds * 1000
+	if data.v >= 2:
 		if data.session != _session:
 			_await_revision = -1
 		_capture_id = float(data.capture_id)
 		_session = data.session
 		_revision = int(data.revision)
 		preview_visible = data.get("preview_shown", false) == true
-	var ready: bool = data.valid and data.quality >= (minimum_tracking_quality if data.v == 2 else minimum_quality)
-	if data.v == 2:
+	var ready: bool = data.valid and data.quality >= (minimum_tracking_quality if data.v >= 2 else minimum_quality)
+	if data.v >= 2:
 		ready = ready and data.calibrated and not data.paused and extra.age < _valid_budget_ms
 	if not ready:
 		_publish(0, true, 0.0)
 		return
 	_last_valid_ms = now - ceili(float(extra.get("age", 0.0)))
-	_publish(int(data.side), false, float(data.quality), float(data.get("x", data.side)))
+	_publish(int(data.side), false, float(data.quality), float(data.get("x", data.side)), float(data.forward) if data.v == 3 else 0.0)
 
 
 func _continuous(data: Dictionary) -> Dictionary:
@@ -210,11 +213,12 @@ func _check_timeout(now: int) -> void:
 		_publish(0, true, 0.0)
 
 
-func _publish(next_side: int, lost: bool, next_quality: float, next_turn: float = NAN) -> void:
+func _publish(next_side: int, lost: bool, next_quality: float, next_turn: float = NAN, next_forward: float = 0.0) -> void:
 	var value := 0.0 if lost else (float(next_side) if is_nan(next_turn) else next_turn)
-	var changed := side != next_side or tracking_lost != lost or quality != next_quality or turn != value
+	var changed := side != next_side or tracking_lost != lost or quality != next_quality or turn != value or forward != next_forward
 	side = next_side
 	turn = value
+	forward = 0.0 if lost else next_forward
 	tracking_lost = lost
 	quality = next_quality
 	if changed:

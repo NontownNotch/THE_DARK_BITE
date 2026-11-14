@@ -1,16 +1,17 @@
-﻿# MediaPipe 肩部桥接 — Windows / UDP v2
+# MediaPipe 头肩移动 — Windows / UDP v3
 
-当前功能在本项目已有Python 3.11、MediaPipe/OpenCV及模型上原位实现，未复制Umbrella目录、未升级依赖。F5→F2自动开启摄像头与游戏右下角预览，V独立开关；肩部连续偏移控制母体转向速度，俯仰/扳机保持独立。母体只读意向，不读取图像；目录和主场景不变。
+当前取景：完整头部+双肩；不依赖胸部/髋部。Face Pitch控制进退，转向恢复原双肩中点横移/固定校准肩宽算法；头部Roll不转向。丢脸仅停进退，丢肩仅停转向。双扳机攻击与反馈保留，手柄俯仰移动、Shift/Q及所有甩动短动作暂时禁用。完整当前合同见[CONTROL_SPEC](../docs/CONTROL_SPEC.md)。
 
-## 当前运行与调参
+- F5→Enter进入体验→F2；头肩中立保持≥1秒/12帧，手柄静止校准仍保留。T重新中立不重置关卡；R重置。低头渐进前行、抬头先刹再慢退、双肩中点左右平移转向，可同时进行；回中减速停止。WASD/Space随时接管，F2切回键盘。
+- V预览显示x/f和P/R；镜像错误在Remote PoseReceiver.bridge_arguments填`["--no-mirror"]`，俯仰错误填`["--pitch-sign","-1"]`；F2重启并T重校准。CLI：`.\.venv\Scripts\python.exe bridge/pose_bridge.py --preview`，M切换左右并重校准，C/R中立，Q退出；不要和F2同时抢摄像头。
+- 肩部默认死区0.12校准肩宽、单侧满幅0.25肩宽、80ms平滑；预览显示中立线/死区框。丢脸清进退、丢肩清转向；整帧超时300ms清两轴；重新入镜从零恢复。单人跟踪无身份锁定，换人/移动相机须重新校准。
+- 模型需本机`models/face_landmarker.task`和已有`models/pose_landmarker.task`。未改软件依赖/驱动。Face模型来自[Google官方](https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/latest/face_landmarker.task)，[模型卡](https://storage.googleapis.com/mediapipe-assets/Model%20Card%20MediaPipe%20Face%20Mesh%20V2.pdf)标明Apache-2.0；本次经用户授权下载。SHA256：`64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff`。模型目录沿用gitignore，本机保留，不自动提交。
 
-- 保持身体中立约1秒且至少12个新有效帧；手柄静止2秒。Python在内存生成已标注缩小JPEG，经127.0.0.1:5056 HTTP在游戏显示双肩、中点/中立线、x、质量与捕获年龄；图像不保存、不上传、不经UDP发送，Godot不接触原始摄像头帧。
-- 游戏内V独立开关预览，隐藏后Pose继续；F1调试、F3空间调试、F4相机总览保留。在游戏按R重置并重新校准手柄/自有肩部桥接。独立CLI预览中C/R只重新校准身体；M切换镜像并重校准；Q或关闭窗口结束桥接。F2切回键盘并关闭自有摄像头。
-- 游戏内预览不夺取焦点；应用失焦期间游戏意向为零，回到游戏仅采用新鲜输入。丢肩超过750ms或采集超过300ms先清零暂停，重新入镜且新鲜质量≥0.55自动恢复，沿用中立并按当前位置计算意向；摄像头移动后仍应R/C重校准。手柄进退/攻击和键盘接管始终独立。
-- 默认范围为单侧0.25校准肩宽；中立两侧各0.12肩宽内不新增转向，进入死区立即清输入残留，区外80ms平滑。预览框标出死区，区内显示READY: CENTER；可用`--deadzone 0.12`调节。偏侧取景死区最多占单侧可用范围60%，保持端点可达。超过死区后偏移越大转向越快；母体原有角加速度/惯性及自主RETURN保留。
-- CLI：`.\.venv\Scripts\python.exe bridge/pose_bridge.py --preview`；不要与F2重复开启。独立CLI无预览用`--no-preview`，`--preview-port 5056`可提供内存JPEG且不弹窗口；调范围`--range-units 0.25`、平滑`--smoothing 0.08`、相机`--camera 1`。Godot Remote中PoseReceiver的preview_enabled配置初始显示，preview_port配置本机端口，bridge_arguments配置识别参数。
-- 协议和全部默认值见`docs/CONTROL_SPEC.md`及`--help`。v2扩展连续x/捕获年龄/session/revision，接收器仍支持旧v1。重复帧、推理停滞、积压数据、预览诊断都不能刷新身体有效期。
-- 本次检查：Python语法/17项单元测试；Godot导入、12帧启动、UDP/自动恢复/HTTP预览及V/F1/F3/F4专项、输入网关61项。准确命令及退出码见`docs/AI_HANDOFF.md`；真实相机、布局与手感本次UNVERIFIED，须人工确认。
+手动验收（实体设备、方向、观感均UNVERIFIED）：
+1. 只露头肩校准；肩膀保持原位仅歪头应不转向；双肩中点左右移越远转向越强，维持低头横移可同时前进转弯。
+2. 回中确认渐停；抬头确认先停、持续后极慢退；遮肩时转向归零但头部进退可用，遮脸时进退归零但肩部转向可用。
+3. 全部离镜/拔摄像头确认玩家两轴停止；WASD接管，重新入镜恢复；Alt-Tab不继续玩家移动。
+4. T校准不重置关卡；Shift/Q/手柄甩动均无短动作；双扳机攻击/触觉及威胁解除后自主返回按原流程验证。
 
 ## 以下为 Task04 历史记录（旧 v1 参数/手动启动，不覆盖上述当前规则）
 
