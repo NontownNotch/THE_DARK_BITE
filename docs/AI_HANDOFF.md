@@ -1,11 +1,12 @@
 # AI_HANDOFF
-- 2026-11-16 数值考古完成：基线main@296df9b；游戏代码/场景/资源/运行参数未改，无commit/push。
-- 入口PROJECT_KNOWLEDGE/parameters/README.md；875稳定Parameter ID、26公式、八系统DESIGN生成附录及ID索引。
-- PARAMETERS.json是唯一文档注册表，FORMULAS.json存依赖；不是游戏运行配置，不据此集中化/重构数值。
-- 已查315文本/6758场景数值属性、48提交46049数字diff、692声明/225精确场景历史；二进制/导入摘要28项。
-- 隔离副本import及numeric_probe均退出0，417属性采样、INTRO phase=0；两次证书ERROR保留，不是全绿。
-- 准确命令/边界见parameters/COVERAGE_AND_VALIDATION.md；副本live=false/UDP=0不当生产最终值。
-- 绝大多数正式值UNKNOWN；Python/摄像头/USB/触觉/视觉/通行及其他动态状态UNVERIFIED；Python未改未重跑。
-- AGENTS已增加ID/影响/当前值/批准来源/公式/历史/设计实现分离及生成视图同步规则，Bug不自动批准新平衡。
-- 原J01仍WAITING_TEST、J02未开始；默认返航false、无幼体生命/完整结算保持；历史旧J01巡逻不恢复。
-- 下一步由人按ID核对Inspector/未确定设计；不擅自调参。调查完成与原游戏开发完成分开。
+- 2026-11-16 J03已实现，人工WAITING_TEST；用户tracker已将J02标PASS，J04未开始。
+- Routine：活动锚点/真实路径/距离与转弯收速/四动作停留/完成重选；受阻限时观察重试，STALK仅显式线索。
+- 复用TerritoryMap/Director/JaguarMotion；Main/灰盒/相机/母体/弱敌/硬件/共享导航未改。
+- 关键：scripts/level01/jaguar_routine.gd、jaguar_routine_test.gd；scenes/tests/jaguar_routine_test.tscn；tests/jaguar_routine_test.gd。
+- 运行：原游戏F5；新routine场景F6，1/2/3/4选F/E/D/C，I给C兴趣，0切C阻挡，F4看领地。
+- 自动：import/新场景12帧退出0；定向52项0失败（真实地形/动态阻挡/自主多轮）；Main12帧退出0。
+- 数值：14新ID/1公式，18旧ID只增消费关联；909ID/30公式；正式UNKNOWN、新值PROPOSED；只生成territory视图。
+- 工具静态提取不支持新导出声明，已查源码并隔离读取14默认；工具UNVERIFIED不当运行/平衡批准。
+- 证据/准确命令/退出码：logs/agent_workflow/j03-summary.json；完整交接与人工5步见docs/level01/jaguar_ai/13_HANDOFF_TEMPLATE.md。
+- UNVERIFIED：视觉/自然节奏/人工遍历/硬件；既有证书及用户日志/编辑器设置权限错误。Python未改，无全套回归。
+- 下一任务：用户J03人工PASS后J04；保留既有未提交工作；不commit/push/删除/添加依赖。

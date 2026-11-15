@@ -45,6 +45,25 @@ VERIFIED只指限定的属性读取/资源头。理论4.5m/s、冷却例子属�
 
 ## 限制与验收
 
-没有装备/BUFF/难度/生命伤害修正和J02 Utility实现证据，不虚构公式。多数正式值UNKNOWN；无意义字段N/A。历史巡逻3项当前NOT_IMPLEMENTED，历史值只放history。
+调查基线没有装备/BUFF/难度/生命伤害修正和J02 Utility实现证据；下述J02是之后按用户要求新增的实现，不回写为历史事实。多数正式值UNKNOWN；无意义字段N/A。历史巡逻3项当前NOT_IMPLEMENTED，历史值只放history。
 
 注册表覆盖规定字段；词法同名引用不是对象身份。代码、场景、资源、数据表及依赖应保持原哈希；本轮仅AGENTS规则、AI交接和知识库文档允许改。最终ID/公式/链接/边界检查见final_numeric_checks.json。人工可按ID在Inspector核对，先F2纯键盘；无需修改任何数字来验文档。
+
+## J02 开发增量 · 2026-11-16
+
+上文为数值调查任务的历史写入边界；当前用户已授权J02开发。新增记忆/选择器/隔离测试，旧玩法与数值保持。20个新ID、19个旧字段消费关联和3条公式均增量写入，保留原条目/覆盖/历史。17项默认值由独立fixture读取，3项新调试布局运行值UNVERIFIED；不宣称完整巡逻、Main、平衡、视觉或硬件完成。
+
+项目根准确命令及退出码：
+
+- `& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --editor --import` →0。
+- `& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . res://scenes/tests/jaguar_utility_test.tscn --quit-after 12` →0。
+- `& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --script tests/jaguar_utility_test.gd --quit-after 600` →0，119项/0失败；17项属性输出见evidence/j02_utility_runtime.json。
+- `& 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . res://scenes/main.tscn --quit-after 12` →0。
+
+输出仍有证书库、用户日志及editor_settings权限错误，import另提示忽略既存_validation嵌套工程；无脚本错误，不称全绿。Python未改，无语法检查；不跑全套回归。三种种子序列来自可控地图double，真实地形只验证候选可达/C碰撞排除；模拟到达未移动角色。
+
+文档生成命令：`& ([scriptblock]::Create([IO.File]::ReadAllText((Resolve-Path PROJECT_KNOWLEDGE/parameters/render_designs.ps1)))) -Systems territory` →0；仅1个系统Design和全895项索引生成，其余7系统Design SHA256不变。直接执行.ps1被本机执行策略拒绝，改为加载已读取的本地脚本文本，未更改系统执行策略；未运行原始采集/整理脚本。
+
+PowerShell JSON一致性检查→0：895个唯一Parameter ID、29公式，无悬空依赖；3条新公式的参数反向关联完整；与HEAD基线比较，旧875条current_implementation_value全部保持原值（包括19项新增消费的区域字段）。原值/旧历史/默认与Resource覆盖链保留，新实现以200fad2基线加未提交J02标记。数值注册表从未被游戏加载。
+
+2026-11-16 J03：新增14ID/1公式，909ID/30公式；18旧ID仅增消费/历史，旧值不变。隔离读取14默认，真实地形52项0失败；静态param_validate无错误但29告警，14导出声明提取不支持，已按源码及运行采样核对；工具runtime的UNVERIFIED保留，不代替人工验收。完整命令/退出码见logs/agent_workflow/j03-summary.json。

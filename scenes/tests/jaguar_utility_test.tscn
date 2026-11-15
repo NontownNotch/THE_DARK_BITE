@@ -1,0 +1,22 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/tests/jaguar_territory_test.tscn" id="1_fixture"]
+[ext_resource type="Script" path="res://scripts/level01/jaguar_utility_test.gd" id="2_test"]
+[ext_resource type="Script" path="res://scripts/level01/jaguar_territory_director.gd" id="3_director"]
+
+[node name="JaguarUtilityTest" type="Node3D"]
+script = ExtResource("2_test")
+
+[node name="Fixture" parent="." instance=ExtResource("1_fixture")]
+
+[node name="TerritoryDirector" type="Node" parent="."]
+script = ExtResource("3_director")
+
+[node name="UtilityUI" type="CanvasLayer" parent="."]
+layer = 20
+
+[node name="Panel" type="PanelContainer" parent="UtilityUI"]
+offset_left = 16.0
+offset_top = 16.0
+
+[node name="Status" type="Label" parent="UtilityUI/Panel"]

@@ -1,5 +1,6 @@
+param([string[]]$Systems = @())
 $ErrorActionPreference='Stop'
-$root='C:/KAIXIN/the-dark-bite';$out="$root/PROJECT_KNOWLEDGE/parameters";$utf8=[Text.UTF8Encoding]::new($false)
+$root=(Resolve-Path (Join-Path $PSScriptRoot '../..')).Path;$out="$root/PROJECT_KNOWLEDGE/parameters";$utf8=[Text.UTF8Encoding]::new($false)
 $data=ConvertFrom-Json -InputObject ([IO.File]::ReadAllText("$out/PARAMETERS.json"))
 $forms=ConvertFrom-Json -InputObject ([IO.File]::ReadAllText("$out/FORMULAS.json"))
 function Cell($value,$limit=200){
@@ -17,14 +18,29 @@ encounters='敌人感知、路线选择和战斗共同影响压力。当前攻�
 flow='等待、门槛和开关描述当前遭遇流程，不代表完整守护已经接通。默认自动返航关闭，幼体无血量/完整胜败；旧设计文档中的生命或升级建议没有被当作当前数值。'
 feedback='反馈数值必须经过事件优先级、幅度倍率、量化或PCM限幅。普通rumble、扳机协议、PCM采样率是不同东西；源录音时长不等于实体手柄振感。'
 presentation='镜头距离/响应、模型缩放、UI尺寸和导入编码各有用途。展示模型的缩放不改变Placeholder碰撞；相机可用观察角还受实际投影和基础俯角裁剪。'
-territory='这些数值现在主要是J01数据与路径许可。适宜度、观察价值和巢穴规避权重尚无J02效用选择器消费，不能据存储值推断美洲豹已经按它选目标。'
+territory='J01提供区域/路径许可；J02在隔离场景消费适宜度、观察价值、巢穴规避、访问记忆和真实路径成本进行加权目标选择。正式Main仍使用旧Jaguar；新增数值为PROPOSED测试默认，不代表正式平衡批准或J03运动完成。'
 }
 $index=@('# Parameter ID 索引','','本表只有定位，不独立维护数值；数值唯一注册表为PARAMETERS.json，系统DESIGN由它生成。','','| Parameter ID | 中文名称 | 系统/类别 | 正式设计状态 | 定位 |','|---|---|---|---|---|')
+$rendered=0
 foreach($system in $summaries.Keys|Sort-Object){
+ if($Systems.Count -gt 0 -and $system -notin $Systems){
+  foreach($p in @($data|Where-Object system -eq $system|Sort-Object category,parameter_id)){
+   $index+='| '+$p.parameter_id+' | '+(Cell $p.chinese_name)+' | '+$system+'/'+$p.category+' | '+$p.design_status+' | [Design](../systems/'+$system+'/DESIGN.md#'+$p.parameter_id.ToLowerInvariant()+') |'
+  }
+  continue
+ }
+ $rendered++
  $path="$root/PROJECT_KNOWLEDGE/systems/$system/DESIGN.md";$old=[IO.File]::ReadAllText($path)
  $marker='<!-- PARAMETER_REGISTRY_GENERATED_BEGIN -->'
- if($old.Contains($marker)){$old=$old.Substring(0,$old.IndexOf($marker)).TrimEnd()}
- $body="`n`n$marker`n## 数值档案（单一注册表生成）`n`n整理日期：2026-11-16；源码基线296df9b；采集/隔离启动采样日期2026-11-15。`n`n$($summaries[$system])`n`n本节仅由[PARAMETERS.json](../../parameters/PARAMETERS.json)生成，禁止在这里另改一份数值。完整27项以上字段（类型、最小/最大、步长、场景节点、行号、依赖、历史、来源、备注）均按Parameter ID查注册表。正式设计值UNKNOWN表示没有独立批准证据；实现值不能自行升级为正式值。`n`n实现状态VERIFIED仅覆盖明确的属性读取或资源头检查；运行时列仅是隔离键盘INTRO/独立J01数据采样，不代表完整动态流程、视觉或硬件。OVERRIDDEN表示某些实例有覆盖，须按上下文读，不能全局替换。`n`n### 怎样读表`n`n类别：A玩法，C战斗，E敌人与AI，G移动物理，H场景碰撞动画，I界面/视觉与感官表现，J技术配置，K调试。位置、索引、协议号与文件统计不是通用平衡旋钮。范围如来自export_range只约束Inspector编辑提示，代码另有clamp时才是运行限制。`n`n"
+ $suffix=''
+ if($old.Contains($marker)){
+  $endMarker='<!-- PARAMETER_REGISTRY_GENERATED_END -->'
+  $end=$old.IndexOf($endMarker,$old.IndexOf($marker))
+  if($end -lt 0){throw "Missing generated end marker: $path"}
+  $suffix=$old.Substring($end+$endMarker.Length).TrimStart("`r","`n")
+  $old=$old.Substring(0,$old.IndexOf($marker)).TrimEnd()
+ }
+ $body="`n`n$marker`n## 数值档案（单一注册表生成）`n`n整理日期：2026-11-16；历史调查基线296df9b（采样2026-11-15）。新增条目与J02增量的实际commit/验证日期以注册表及COVERAGE_AND_VALIDATION为准。`n`n$($summaries[$system])`n`n本节仅由[PARAMETERS.json](../../parameters/PARAMETERS.json)生成，禁止在这里另改一份数值。完整27项以上字段（类型、最小/最大、步长、场景节点、行号、依赖、历史、来源、备注）均按Parameter ID查注册表。正式设计值UNKNOWN表示没有独立批准证据；实现值不能自行升级为正式值。`n`n实现状态VERIFIED仅覆盖明确的属性读取或资源头检查；运行时列来自明确标注的隔离INTRO/J01或J02采样（不是正式Main实测），不代表完整动态流程、视觉或硬件。OVERRIDDEN表示某些实例有覆盖，须按上下文读，不能全局替换。`n`n### 怎样读表`n`n类别：A玩法，C战斗，E敌人与AI，G移动物理，H场景碰撞动画，I界面/视觉与感官表现，J技术配置，K调试。位置、索引、协议号与文件统计不是通用平衡旋钮。范围如来自export_range只约束Inspector编辑提示，代码另有clamp时才是运行限制。`n`n"
  $own=@($data|Where-Object system -eq $system|Sort-Object category,parameter_id)
  foreach($category in @('A','C','E','G','H','I','J','K')){
   $rows=@($own|Where-Object category -eq $category);if(!$rows.Count){continue}
@@ -43,7 +59,9 @@ foreach($system in $summaries.Keys|Sort-Object){
   $body+="#### $($f.formula_id) — $($f.title)`n`n$($f.explanation)`n`n计算顺序：$($f.expression)`n`n取整：$($f.rounding)。限制：$($f.limits)。条件：$($f.use_conditions)。`n`n例子：$($f.example)`n`n输入参数ID：$($f.parameter_ids -join '、')。输出是上述表达式的结果；不是另一个独立维护的配置值。`n`n代码来源：$($f.sources)。公式状态：$($f.design_status)；$($f.runtime_status)。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。`n`n"
  }
  $body+="### 改数值之前`n`n先从Parameter ID查询注册表的calculation_dependencies、formula_ids、scene_overrides、use_sites和runtime_assignments。后两项含词法候选，必须核对对象身份；确认覆盖链见注册表notes和[覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)。当前所属系统改变不重建Parameter ID；重命名要保留迁移别名。`n`n未确认：绝大多数正式设计值、未采样状态的动态最终值、真实摄像头/USB/音频体感。纯配置直接赋值的公式为N/A；未知上下限或历史为UNKNOWN，不能猜测。`n<!-- PARAMETER_REGISTRY_GENERATED_END -->`n"
- [IO.File]::WriteAllText($path,$old+$body,$utf8)
+ $updated=$old+$body+$suffix
+ if([IO.File]::ReadAllText($path) -cne $updated){[IO.File]::WriteAllText($path,$updated,$utf8)}
 }
-[IO.File]::WriteAllText("$out/INDEX.md",($index -join "`n"),$utf8)
-Write-Output "RENDERED_SYSTEM_DESIGNS=8 PARAMETER_LINKS=$($data.Count) FORMULAS=$($forms.Count)"
+$indexPath="$out/INDEX.md";$indexText=$index -join "`n"
+if(!(Test-Path -LiteralPath $indexPath) -or [IO.File]::ReadAllText($indexPath) -cne $indexText){[IO.File]::WriteAllText($indexPath,$indexText,$utf8)}
+Write-Output "RENDERED_SYSTEM_DESIGNS=$rendered PARAMETER_LINKS=$($data.Count) FORMULAS=$($forms.Count)"

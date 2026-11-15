@@ -2,20 +2,20 @@
 
 - Document ID: PK-M17-DESIGN
 - 标题：新美洲豹领地：现有基础与待实施方案
-- 文档版本：1.1
+- 文档版本：1.2
 - 设计状态：UNKNOWN
 - 实现状态：PARTIAL
 - 权威状态：当前用户明确原则/源码事实/历史提案分列；不以实现代批准
-- 证据来源：territory四脚本/两场景；Jaguar 00来源、01GDD、12tracker、13handoff
-- 最后验证的 Git commit：296df9b2b67526bdf9a038cf0c8d9099790445b5
-- 最后验证日期：2026-11-16（文档一致性；数值采样2026-11-15）
+- 证据来源：J01数据/导航；J02 memory/director/utility fixture及119项定向测试；用户J02指令与tracker
+- 最后验证的 Git commit：200fad29c7051a0fc38d646c7cb297789571fa7b + 未提交J02（旧J01证据基线296df9b）
+- 最后验证日期：2026-11-16（J02代码/默认属性；旧采样2026-11-15）
 - 相关模块：M17
 - 状态对象：本系统当前原型的功能代码范围；三类文档一致，不以未验收代替代码缺口
-- 验证状态：副本J01自验56项0失败；未接Main；人工WAITING_TEST
+- 验证状态：J01人工tracker已PASS；J02隔离119项0失败，默认值17项读取；未接Main，J02现用户tracker已PASS；J03人工WAITING_TEST
 
 这个新增系统打算让美洲豹像在自己的领地生活：根据休息、观察、嗅闻和水边检查等需要选择地方，再被声音或母体出现打断。它与主游戏里已经运行的旧美洲豹是两代东西。
 
-“领地记忆”是记住哪些区域刚去过；“效用选择”是给候选地点打分后决定下一处。它们目前都只是提案，不能说已经会自主生态巡逻。
+“领地记忆”记住区域访问时间、访问次数、陈旧度、近期惩罚与事件兴趣；“效用选择”给可达区域打分后决定下一处。J02已按用户指令实现这两部分，J03已在隔离地形制作生态动作，尚未驱动Main正式角色，不能说主场景已会自主巡逻。新增数值仍是PROPOSED测试默认，功能开发授权不代替正式平衡批准。
 
 ## 当前确实做了什么
 
@@ -25,29 +25,33 @@
 
 例如在测试场景选C，测试球会连续走向C；放一个实体障碍堵住C后，应报告失败并保持原位置，不会偷偷瞬移到目标。
 
+J02另有独立的选点面板：访问后陈旧度重置、近期惩罚升高，未访问越久陈旧度越高，显式事件兴趣逐渐衰减。候选先排除当前区域、刚离开的区域、没有日常锚点及实际不可达区域，再按适宜度、陈旧度、兴趣、观察价值、实际路径成本和两类惩罚评分。从高分候选中按分数加权抽选；当前有效目标有最短保持与分差滞回，失效目标不能借保持期留存。
+
+评分按时间或行为结束重算，未每帧抽签；没有合适目标时返回HOLD_OBSERVE与空路径，保留原地。J02只产生意向；J03已在独立routine场景接上真实到达、动作计时和完成重选。V键是明确标记的模拟到达，不改变测试球位置；测试生成的逻辑序列不冒充实机巡逻。
+
 ~~~mermaid
 flowchart LR
   D["已完成：七区/锚点数据"] --> P["已完成：路径许可与可视化"]
   P --> T["已验证：隔离测试球"]
-  P -.-> U["未做J02：记忆/效用"]
-  U -.-> R["未做J03+：日常/调查/战斗/水花/绕过"]
+  P --> U["已做J02：记忆/效用，隔离验证"]
+  U -.-> R["未做J04+：调查/战斗/水花/绕过"]
   R -.-> M["未做：接入主游戏"]
 ~~~
 
 ## 仍未确定/未实现
 
-新完整方案的负责人批准原文不可达；J02–J12未开始。水花Q映射冲突、两次潜行伏击、新遭遇完成事件、J11依赖守护系统尚未解决。J01自动验证56项0失败，但人工视觉/锚点适宜度仍WAITING_TEST；不能以此跳过闸门。
+J01已由用户在tracker标PASS；J02代码完成、人工WAITING_TEST，J03–J12未开始。完整方案/正式数值批准与本轮开发授权分开；水花Q映射冲突、两次伏击、遭遇完成事件和守护整合仍未解决。当前Main仍是旧Jaguar，视觉/真实动作/完整巡逻UNVERIFIED，不能以自动检查替代J02人工验收。
 
 <!-- PARAMETER_REGISTRY_GENERATED_BEGIN -->
 ## 数值档案（单一注册表生成）
 
-整理日期：2026-11-16；源码基线296df9b；采集/隔离启动采样日期2026-11-15。
+整理日期：2026-11-16；历史调查基线296df9b（采样2026-11-15）。新增条目与J02增量的实际commit/验证日期以注册表及COVERAGE_AND_VALIDATION为准。
 
-这些数值现在主要是J01数据与路径许可。适宜度、观察价值和巢穴规避权重尚无J02效用选择器消费，不能据存储值推断美洲豹已经按它选目标。
+J01提供区域/路径许可；J02在隔离场景消费适宜度、观察价值、巢穴规避、访问记忆和真实路径成本进行加权目标选择。正式Main仍使用旧Jaguar；新增数值为PROPOSED测试默认，不代表正式平衡批准或J03运动完成。
 
 本节仅由[PARAMETERS.json](../../parameters/PARAMETERS.json)生成，禁止在这里另改一份数值。完整27项以上字段（类型、最小/最大、步长、场景节点、行号、依赖、历史、来源、备注）均按Parameter ID查注册表。正式设计值UNKNOWN表示没有独立批准证据；实现值不能自行升级为正式值。
 
-实现状态VERIFIED仅覆盖明确的属性读取或资源头检查；运行时列仅是隔离键盘INTRO/独立J01数据采样，不代表完整动态流程、视觉或硬件。OVERRIDDEN表示某些实例有覆盖，须按上下文读，不能全局替换。
+实现状态VERIFIED仅覆盖明确的属性读取或资源头检查；运行时列来自明确标注的隔离INTRO/J01或J02采样（不是正式Main实测），不代表完整动态流程、视觉或硬件。OVERRIDDEN表示某些实例有覆盖，须按上下文读，不能全局替换。
 
 ### 怎样读表
 
@@ -57,8 +61,38 @@ flowchart LR
 
 | ID／名称／用途 | 默认 → 当前实现 | 运行时有效值 | 单位／范围 | 增大／减小 | 设计／实现状态 |
 |---|---|---|---|---|---|
+| <a id="par-territory-jaguar_routine-acceleration"></a>**PAR-TERRITORY-JAGUAR_ROUTINE-ACCELERATION**<br>移动加速度<br>J03隔离Routine执行参数；不改变Main旧Jaguar。 | 4.0 → 4.0 | J03_ISOLATED_REAL_TERRAIN_NOT_MAIN=4.0 | unit/s^2<br>N/A…N/A | ↑时长增加停留；速度/加速度/转速增加对应变化率；减速距离增大则提前减速；摆头周期增大则变慢；种子无单调效果<br>↓与增加效果相反，仍受执行端floor/clamp与扫掠碰撞约束 | PROPOSED / VERIFIED |
+| <a id="par-territory-jaguar_routine-blocked_seconds"></a>**PAR-TERRITORY-JAGUAR_ROUTINE-BLOCKED_SECONDS**<br>无进展超时<br>J03隔离Routine执行参数；不改变Main旧Jaguar。 | 3.0 → 3.0 | J03_ISOLATED_REAL_TERRAIN_NOT_MAIN=3.0 | s<br>N/A…N/A | ↑时长增加停留；速度/加速度/转速增加对应变化率；减速距离增大则提前减速；摆头周期增大则变慢；种子无单调效果<br>↓与增加效果相反，仍受执行端floor/clamp与扫掠碰撞约束 | PROPOSED / VERIFIED |
+| <a id="par-territory-jaguar_routine-glance_angle"></a>**PAR-TERRITORY-JAGUAR_ROUTINE-GLANCE_ANGLE**<br>观察偏角<br>J03隔离Routine执行参数；不改变Main旧Jaguar。 | 0.45 → 0.45 | J03_ISOLATED_REAL_TERRAIN_NOT_MAIN=0.45 | rad<br>N/A…N/A | ↑时长增加停留；速度/加速度/转速增加对应变化率；减速距离增大则提前减速；摆头周期增大则变慢；种子无单调效果<br>↓与增加效果相反，仍受执行端floor/clamp与扫掠碰撞约束 | PROPOSED / VERIFIED |
+| <a id="par-territory-jaguar_routine-glance_interval"></a>**PAR-TERRITORY-JAGUAR_ROUTINE-GLANCE_INTERVAL**<br>观察摆头节拍<br>J03隔离Routine执行参数；不改变Main旧Jaguar。 | 2.0 → 2.0 | J03_ISOLATED_REAL_TERRAIN_NOT_MAIN=2.0 | s<br>N/A…N/A | ↑时长增加停留；速度/加速度/转速增加对应变化率；减速距离增大则提前减速；摆头周期增大则变慢；种子无单调效果<br>↓与增加效果相反，仍受执行端floor/clamp与扫掠碰撞约束 | PROPOSED / VERIFIED |
+| <a id="par-territory-jaguar_routine-minimum_speed_ratio"></a>**PAR-TERRITORY-JAGUAR_ROUTINE-MINIMUM_SPEED_RATIO**<br>最低目标速度比例<br>J03隔离Routine执行参数；不改变Main旧Jaguar。 | 0.25 → 0.25 | J03_ISOLATED_REAL_TERRAIN_NOT_MAIN=0.25 | N/A<br>N/A…N/A | ↑时长增加停留；速度/加速度/转速增加对应变化率；减速距离增大则提前减速；摆头周期增大则变慢；种子无单调效果<br>↓与增加效果相反，仍受执行端floor/clamp与扫掠碰撞约束 | PROPOSED / VERIFIED |
+| <a id="par-territory-jaguar_routine-observe_seconds"></a>**PAR-TERRITORY-JAGUAR_ROUTINE-OBSERVE_SECONDS**<br>观察时长区间<br>J03隔离Routine执行参数；不改变Main旧Jaguar。 | [3.0,6.0] → [3.0,6.0] | J03_ISOLATED_REAL_TERRAIN_NOT_MAIN=3.0 6.0 | s<br>N/A…N/A | ↑时长增加停留；速度/加速度/转速增加对应变化率；减速距离增大则提前减速；摆头周期增大则变慢；种子无单调效果<br>↓与增加效果相反，仍受执行端floor/clamp与扫掠碰撞约束 | PROPOSED / VERIFIED |
+| <a id="par-territory-jaguar_routine-random_seed"></a>**PAR-TERRITORY-JAGUAR_ROUTINE-RANDOM_SEED**<br>动作抽样种子<br>J03隔离Routine执行参数；不改变Main旧Jaguar。 | 0 → 0 | J03_ISOLATED_REAL_TERRAIN_NOT_MAIN=0 | N/A<br>N/A…N/A | ↑时长增加停留；速度/加速度/转速增加对应变化率；减速距离增大则提前减速；摆头周期增大则变慢；种子无单调效果<br>↓与增加效果相反，仍受执行端floor/clamp与扫掠碰撞约束 | PROPOSED / VERIFIED |
+| <a id="par-territory-jaguar_routine-rest_seconds"></a>**PAR-TERRITORY-JAGUAR_ROUTINE-REST_SECONDS**<br>休息时长区间<br>J03隔离Routine执行参数；不改变Main旧Jaguar。 | [6.0,12.0] → [6.0,12.0] | J03_ISOLATED_REAL_TERRAIN_NOT_MAIN=6.0 12.0 | s<br>N/A…N/A | ↑时长增加停留；速度/加速度/转速增加对应变化率；减速距离增大则提前减速；摆头周期增大则变慢；种子无单调效果<br>↓与增加效果相反，仍受执行端floor/clamp与扫掠碰撞约束 | PROPOSED / VERIFIED |
+| <a id="par-territory-jaguar_routine-scent_seconds"></a>**PAR-TERRITORY-JAGUAR_ROUTINE-SCENT_SECONDS**<br>嗅闻时长区间<br>J03隔离Routine执行参数；不改变Main旧Jaguar。 | [2.0,4.0] → [2.0,4.0] | J03_ISOLATED_REAL_TERRAIN_NOT_MAIN=2.0 4.0 | s<br>N/A…N/A | ↑时长增加停留；速度/加速度/转速增加对应变化率；减速距离增大则提前减速；摆头周期增大则变慢；种子无单调效果<br>↓与增加效果相反，仍受执行端floor/clamp与扫掠碰撞约束 | PROPOSED / VERIFIED |
+| <a id="par-territory-jaguar_routine-slowdown_distance"></a>**PAR-TERRITORY-JAGUAR_ROUTINE-SLOWDOWN_DISTANCE**<br>到达减速距离<br>J03隔离Routine执行参数；不改变Main旧Jaguar。 | 2.0 → 2.0 | J03_ISOLATED_REAL_TERRAIN_NOT_MAIN=2.0 | unit<br>N/A…N/A | ↑时长增加停留；速度/加速度/转速增加对应变化率；减速距离增大则提前减速；摆头周期增大则变慢；种子无单调效果<br>↓与增加效果相反，仍受执行端floor/clamp与扫掠碰撞约束 | PROPOSED / VERIFIED |
+| <a id="par-territory-jaguar_routine-stalk_speed"></a>**PAR-TERRITORY-JAGUAR_ROUTINE-STALK_SPEED**<br>有线索潜伏速度<br>J03隔离Routine执行参数；不改变Main旧Jaguar。 | 1.2 → 1.2 | J03_ISOLATED_REAL_TERRAIN_NOT_MAIN=1.2 | unit/s<br>N/A…N/A | ↑时长增加停留；速度/加速度/转速增加对应变化率；减速距离增大则提前减速；摆头周期增大则变慢；种子无单调效果<br>↓与增加效果相反，仍受执行端floor/clamp与扫掠碰撞约束 | PROPOSED / VERIFIED |
+| <a id="par-territory-jaguar_routine-travel_speed"></a>**PAR-TERRITORY-JAGUAR_ROUTINE-TRAVEL_SPEED**<br>日常移动速度<br>J03隔离Routine执行参数；不改变Main旧Jaguar。 | 3.0 → 3.0 | J03_ISOLATED_REAL_TERRAIN_NOT_MAIN=3.0 | unit/s<br>N/A…N/A | ↑时长增加停留；速度/加速度/转速增加对应变化率；减速距离增大则提前减速；摆头周期增大则变慢；种子无单调效果<br>↓与增加效果相反，仍受执行端floor/clamp与扫掠碰撞约束 | PROPOSED / VERIFIED |
+| <a id="par-territory-jaguar_routine-turn_speed"></a>**PAR-TERRITORY-JAGUAR_ROUTINE-TURN_SPEED**<br>朝向转速<br>J03隔离Routine执行参数；不改变Main旧Jaguar。 | 2.0 → 2.0 | J03_ISOLATED_REAL_TERRAIN_NOT_MAIN=2.0 | rad/s<br>N/A…N/A | ↑时长增加停留；速度/加速度/转速增加对应变化率；减速距离增大则提前减速；摆头周期增大则变慢；种子无单调效果<br>↓与增加效果相反，仍受执行端floor/clamp与扫掠碰撞约束 | PROPOSED / VERIFIED |
+| <a id="par-territory-jaguar_routine-water_seconds"></a>**PAR-TERRITORY-JAGUAR_ROUTINE-WATER_SECONDS**<br>水面检查时长区间<br>J03隔离Routine执行参数；不改变Main旧Jaguar。 | [4.0,7.0] → [4.0,7.0] | J03_ISOLATED_REAL_TERRAIN_NOT_MAIN=4.0 7.0 | s<br>N/A…N/A | ↑时长增加停留；速度/加速度/转速增加对应变化率；减速距离增大则提前减速；摆头周期增大则变慢；种子无单调效果<br>↓与增加效果相反，仍受执行端floor/clamp与扫掠碰撞约束 | PROPOSED / VERIFIED |
+| <a id="par-territory-jaguar_territory_director-habitat_weight"></a>**PAR-TERRITORY-JAGUAR_TERRITORY_DIRECTOR-HABITAT_WEIGHT**<br>适宜度效用权重<br>适宜度效用权重；仅J02专属选择器/记忆，不改变旧Jaguar。 | 0.3 → 0.3 | J02_DECISION_FIXTURE_NOT_MAIN=0.3 | 无量纲<br>0…1 | ↑越大越偏好适宜区域<br>↓在其他输入固定时，反向改变上述倾向；random_seed大小无单调效果。 | PROPOSED / VERIFIED |
+| <a id="par-territory-jaguar_territory_director-hysteresis_margin"></a>**PAR-TERRITORY-JAGUAR_TERRITORY_DIRECTOR-HYSTERESIS_MARGIN**<br>更换有效目标所需分差<br>更换有效目标所需分差；仅J02专属选择器/记忆，不改变旧Jaguar。 | 0.08 → 0.08 | J02_DECISION_FIXTURE_NOT_MAIN=0.08 | 效用分<br>0…1 | ↑越大越倾向保持当前有效目标<br>↓在其他输入固定时，反向改变上述倾向；random_seed大小无单调效果。 | PROPOSED / VERIFIED |
+| <a id="par-territory-jaguar_territory_director-interest_weight"></a>**PAR-TERRITORY-JAGUAR_TERRITORY_DIRECTOR-INTEREST_WEIGHT**<br>事件兴趣效用权重<br>事件兴趣效用权重；仅J02专属选择器/记忆，不改变旧Jaguar。 | 0.2 → 0.2 | J02_DECISION_FIXTURE_NOT_MAIN=0.2 | 无量纲<br>0…1 | ↑越大越受显式区域兴趣影响<br>↓在其他输入固定时，反向改变上述倾向；random_seed大小无单调效果。 | PROPOSED / VERIFIED |
+| <a id="par-territory-jaguar_territory_director-minimum_goal_seconds"></a>**PAR-TERRITORY-JAGUAR_TERRITORY_DIRECTOR-MINIMUM_GOAL_SECONDS**<br>有效目标最短保持时间<br>有效目标最短保持时间；仅J02专属选择器/记忆，不改变旧Jaguar。 | 3 → 3 | J02_DECISION_FIXTURE_NOT_MAIN=3.0 | s<br>0…30 | ↑越大保持有效目标更久；不可达不受保持限制<br>↓在其他输入固定时，反向改变上述倾向；random_seed大小无单调效果。 | PROPOSED / VERIFIED |
+| <a id="par-territory-jaguar_territory_director-minimum_score"></a>**PAR-TERRITORY-JAGUAR_TERRITORY_DIRECTOR-MINIMUM_SCORE**<br>合适候选最低分门槛<br>合适候选最低分门槛；仅J02专属选择器/记忆，不改变旧Jaguar。 | 0 → 0 | J02_DECISION_FIXTURE_NOT_MAIN=0.0 | 效用分<br>0…1 | ↑候选分须严格大于门槛；越大候选越少，更可能原地观察<br>↓在其他输入固定时，反向改变上述倾向；random_seed大小无单调效果。 | PROPOSED / VERIFIED |
+| <a id="par-territory-jaguar_territory_director-nest_avoidance_weight"></a>**PAR-TERRITORY-JAGUAR_TERRITORY_DIRECTOR-NEST_AVOIDANCE_WEIGHT**<br>巢穴规避扣分权重<br>巢穴规避扣分权重；仅J02专属选择器/记忆，不改变旧Jaguar。 | 1 → 1 | J02_DECISION_FIXTURE_NOT_MAIN=1.0 | 无量纲<br>0…1 | ↑越大越不偏好巢穴规避值高的区域<br>↓在其他输入固定时，反向改变上述倾向；random_seed大小无单调效果。 | PROPOSED / VERIFIED |
+| <a id="par-territory-jaguar_territory_director-observation_weight"></a>**PAR-TERRITORY-JAGUAR_TERRITORY_DIRECTOR-OBSERVATION_WEIGHT**<br>观察价值效用权重<br>观察价值效用权重；仅J02专属选择器/记忆，不改变旧Jaguar。 | 0.15 → 0.15 | J02_DECISION_FIXTURE_NOT_MAIN=0.15 | 无量纲<br>0…1 | ↑越大越偏好观察价值高的区域<br>↓在其他输入固定时，反向改变上述倾向；random_seed大小无单调效果。 | PROPOSED / VERIFIED |
+| <a id="par-territory-jaguar_territory_director-path_cost_distance"></a>**PAR-TERRITORY-JAGUAR_TERRITORY_DIRECTOR-PATH_COST_DISTANCE**<br>路径成本归一化距离<br>路径成本归一化距离；仅J02专属选择器/记忆，不改变旧Jaguar。 | 100 → 100 | J02_DECISION_FIXTURE_NOT_MAIN=100.0 | Godot世界单位<br>0.001…500 | ↑越大同一路径的归一化成本越小；长度为路径各3D段之和<br>↓在其他输入固定时，反向改变上述倾向；random_seed大小无单调效果。 | PROPOSED / VERIFIED |
+| <a id="par-territory-jaguar_territory_director-path_cost_weight"></a>**PAR-TERRITORY-JAGUAR_TERRITORY_DIRECTOR-PATH_COST_WEIGHT**<br>实际路径成本扣分权重<br>实际路径成本扣分权重；仅J02专属选择器/记忆，不改变旧Jaguar。 | 0.1 → 0.1 | J02_DECISION_FIXTURE_NOT_MAIN=0.1 | 无量纲<br>0…1 | ↑越大越不偏好路径长的区域<br>↓在其他输入固定时，反向改变上述倾向；random_seed大小无单调效果。 | PROPOSED / VERIFIED |
+| <a id="par-territory-jaguar_territory_director-recent_visit_weight"></a>**PAR-TERRITORY-JAGUAR_TERRITORY_DIRECTOR-RECENT_VISIT_WEIGHT**<br>近期访问扣分权重<br>近期访问扣分权重；仅J02专属选择器/记忆，不改变旧Jaguar。 | 0.25 → 0.25 | J02_DECISION_FIXTURE_NOT_MAIN=0.25 | 无量纲<br>0…1 | ↑越大越降低近期区域优先级<br>↓在其他输入固定时，反向改变上述倾向；random_seed大小无单调效果。 | PROPOSED / VERIFIED |
+| <a id="par-territory-jaguar_territory_director-reevaluation_seconds"></a>**PAR-TERRITORY-JAGUAR_TERRITORY_DIRECTOR-REEVALUATION_SECONDS**<br>目标重算周期<br>目标重算周期；仅J02专属选择器/记忆，不改变旧Jaguar。 | 1.5 → 1.5 | J02_DECISION_FIXTURE_NOT_MAIN=1.5 | s<br>1…2 | ↑越大重算越少；完成行为可立即重算<br>↓在其他输入固定时，反向改变上述倾向；random_seed大小无单调效果。 | PROPOSED / VERIFIED |
+| <a id="par-territory-jaguar_territory_director-staleness_weight"></a>**PAR-TERRITORY-JAGUAR_TERRITORY_DIRECTOR-STALENESS_WEIGHT**<br>陈旧度效用权重<br>陈旧度效用权重；仅J02专属选择器/记忆，不改变旧Jaguar。 | 0.25 → 0.25 | J02_DECISION_FIXTURE_NOT_MAIN=0.25 | 无量纲<br>0…1 | ↑越大越偏好久未访问区域<br>↓在其他输入固定时，反向改变上述倾向；random_seed大小无单调效果。 | PROPOSED / VERIFIED |
+| <a id="par-territory-jaguar_territory_director-top_candidate_count"></a>**PAR-TERRITORY-JAGUAR_TERRITORY_DIRECTOR-TOP_CANDIDATE_COUNT**<br>加权抽选的高分候选数量<br>加权抽选的高分候选数量；仅J02专属选择器/记忆，不改变旧Jaguar。 | 3 → 3 | J02_DECISION_FIXTURE_NOT_MAIN=3 | 个<br>2…3 | ↑从2增至3增加第三名候选机会，不是全区域随机<br>↓在其他输入固定时，反向改变上述倾向；random_seed大小无单调效果。 | PROPOSED / VERIFIED |
 | <a id="par-territory-jaguar_territory_map-connector_half_width"></a>**PAR-TERRITORY-JAGUAR_TERRITORY_MAP-CONNECTOR_HALF_WIDTH**<br>未标宽连接走廊半宽<br>配置未标宽连接走廊半宽；适用对象与分支见来源、使用条件和关联公式。 | 1.0 → 1.0 | J01:JaguarTerritory=1.0 | UNKNOWN<br>UNKNOWN | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / VERIFIED |
 | <a id="par-territory-jaguar_territory_map-nest_exclusion_radius"></a>**PAR-TERRITORY-JAGUAR_TERRITORY_MAP-NEST_EXCLUSION_RADIUS**<br>禁入幼体区半径<br>配置禁入幼体区半径；适用对象与分支见来源、使用条件和关联公式。 | 18.0 → 18.0 | J01:JaguarTerritory=18.0 | m（按当前世界坐标约定）<br>UNKNOWN | ↑扩大对应查询/到达/影响范围；不同用途对难度可能相反，按公式判断。<br>↓缩小对应范围；可能改变识别、退出证明或可达性。 | UNKNOWN / VERIFIED |
+| <a id="par-territory-jaguar_territory_memory-interest_decay_seconds"></a>**PAR-TERRITORY-JAGUAR_TERRITORY_MEMORY-INTEREST_DECAY_SECONDS**<br>兴趣从1线性衰减到0的时间<br>兴趣从1线性衰减到0的时间；仅J02专属选择器/记忆，不改变旧Jaguar。 | 12 → 12 | J02_DECISION_FIXTURE_NOT_MAIN=12.0 | s<br>0.001…120 | ↑时长越大，线索兴趣衰减越慢<br>↓在其他输入固定时，反向改变上述倾向；random_seed大小无单调效果。 | PROPOSED / VERIFIED |
+| <a id="par-territory-jaguar_territory_memory-recent_visit_seconds"></a>**PAR-TERRITORY-JAGUAR_TERRITORY_MEMORY-RECENT_VISIT_SECONDS**<br>近期访问惩罚消退时间<br>近期访问惩罚消退时间；仅J02专属选择器/记忆，不改变旧Jaguar。 | 20 → 20 | J02_DECISION_FIXTURE_NOT_MAIN=20.0 | s<br>0.001…120 | ↑时长越大，近期访问惩罚保留越久<br>↓在其他输入固定时，反向改变上述倾向；random_seed大小无单调效果。 | PROPOSED / VERIFIED |
+| <a id="par-territory-jaguar_territory_memory-staleness_seconds"></a>**PAR-TERRITORY-JAGUAR_TERRITORY_MEMORY-STALENESS_SECONDS**<br>访问陈旧度达到1的时间<br>访问陈旧度达到1的时间；仅J02专属选择器/记忆，不改变旧Jaguar。 | 60 → 60 | J02_DECISION_FIXTURE_NOT_MAIN=60.0 | s<br>0.001…300 | ↑时长越大，陈旧度增长越慢<br>↓在其他输入固定时，反向改变上述倾向；random_seed大小无单调效果。 | PROPOSED / VERIFIED |
 | <a id="par-territory-jaguar_territory_zone-habitat_suitability"></a>**PAR-TERRITORY-JAGUAR_TERRITORY_ZONE-HABITAT_SUITABILITY**<br>领地适宜度数据权重<br>配置领地适宜度数据权重；适用对象与分支见来源、使用条件和关联公式。 | 0.5 → 0.5 | J01:JaguarTerritory/@zones/0=0.0; J01:JaguarTerritory/@zones/1=0.25; J01:JaguarTerritory/@zones/2=0.7; J01:JaguarTerritory/@zones/3=0.65; J01:JaguarTerritory/@zones/4=0.8; J01:JaguarTerritory/@zones/5=1.0; J01:JaguarTerritory/@zones/6=0.05 | 无量纲（含比例/权重/门槛，非全部0–1）<br>0.0…1.0 | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / PARTIAL |
 | <a id="par-territory-jaguar_territory_zone-has_travel_anchor"></a>**PAR-TERRITORY-JAGUAR_TERRITORY_ZONE-HAS_TRAVEL_ANCHOR**<br>是否配置日常旅行锚点<br>配置是否配置日常旅行锚点；适用对象与分支见来源、使用条件和关联公式。 | true → true | J01:JaguarTerritory/@zones/0=False; J01:JaguarTerritory/@zones/1=True; J01:JaguarTerritory/@zones/2=True; J01:JaguarTerritory/@zones/3=True; J01:JaguarTerritory/@zones/4=True; J01:JaguarTerritory/@zones/5=True; J01:JaguarTerritory/@zones/6=True | N/A（开关）<br>N/A…N/A | ↑true启用该分支；是否有生产调用见条件。<br>↓false关闭该分支，不等同删除实现。 | UNKNOWN / OVERRIDDEN |
 | <a id="par-territory-jaguar_territory_zone-nest_avoidance"></a>**PAR-TERRITORY-JAGUAR_TERRITORY_ZONE-NEST_AVOIDANCE**<br>领地巢穴规避数据权重<br>配置领地巢穴规避数据权重；适用对象与分支见来源、使用条件和关联公式。 | 0.0 → 0.0 | J01:JaguarTerritory/@zones/0=1.0; J01:JaguarTerritory/@zones/1=0.0; J01:JaguarTerritory/@zones/2=0.0; J01:JaguarTerritory/@zones/3=0.0; J01:JaguarTerritory/@zones/4=0.0; J01:JaguarTerritory/@zones/5=0.0; J01:JaguarTerritory/@zones/6=0.9 | 无量纲（含比例/权重/门槛，非全部0–1）<br>0.0…1.0 | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / PARTIAL |
@@ -124,6 +158,7 @@ flowchart LR
 |---|---|---|---|---|---|
 | <a id="par-territory-jaguar_territory_debug-debug_visible"></a>**PAR-TERRITORY-JAGUAR_TERRITORY_DEBUG-DEBUG_VISIBLE**<br>调试可视化开关<br>配置调试可视化开关；适用对象与分支见来源、使用条件和关联公式。 | true → true | J01:JaguarTerritory/TerritoryDebug=True | N/A（开关）<br>N/A…N/A | ↑true启用该分支；是否有生产调用见条件。<br>↓false关闭该分支，不等同删除实现。 | UNKNOWN / VERIFIED |
 | <a id="par-territory-jaguar_territory_debug-label_height"></a>**PAR-TERRITORY-JAGUAR_TERRITORY_DEBUG-LABEL_HEIGHT**<br>领地调试文字高度<br>配置领地调试文字高度；适用对象与分支见来源、使用条件和关联公式。 | 3.0 → 3.0 | J01:JaguarTerritory/TerritoryDebug=3.0 | m（按当前世界坐标约定）<br>UNKNOWN | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / VERIFIED |
+| <a id="par-territory-jaguar_territory_director-random_seed"></a>**PAR-TERRITORY-JAGUAR_TERRITORY_DIRECTOR-RANDOM_SEED**<br>选择器随机种子<br>选择器随机种子；仅J02专属选择器/记忆，不改变旧Jaguar。 | 0 → 0 | J02_DECISION_FIXTURE_NOT_MAIN=0 | N/A<br>UNKNOWN | ↑0为每次setup随机化，非0可复现实验；大小不代表难度<br>↓在其他输入固定时，反向改变上述倾向；random_seed大小无单调效果。 | PROPOSED / VERIFIED |
 | <a id="par-territory-jaguar_territory_test-current-7217def707"></a>**PAR-TERRITORY-JAGUAR_TERRITORY_TEST-CURRENT-7217DEF707**<br>场景属性：current<br>配置Overview的current；位置/形状/光色等归场景，不自动等同玩法平衡。 | UNKNOWN（场景显式值不是引擎默认；若绑定脚本可追源ID） → true | UNVERIFIED | N/A（开关）<br>N/A…N/A | ↑按该属性分量改变摆放/形状/显示；方向取决于轴和对象，不能一概当作更强。<br>↓反向改变对应分量；会间接影响通行、视线或构图，需人工核对。 | UNKNOWN / IMPLEMENTED |
 | <a id="par-territory-jaguar_territory_test-offset_left-dac344fbad"></a>**PAR-TERRITORY-JAGUAR_TERRITORY_TEST-OFFSET_LEFT-DAC344FBAD**<br>场景属性：offset_left<br>配置UI/Status的offset_left；位置/形状/光色等归场景，不自动等同玩法平衡。 | UNKNOWN（场景显式值不是引擎默认；若绑定脚本可追源ID） → 16.0 | UNVERIFIED | UNKNOWN<br>UNKNOWN | ↑按该属性分量改变摆放/形状/显示；方向取决于轴和对象，不能一概当作更强。<br>↓反向改变对应分量；会间接影响通行、视线或构图，需人工核对。 | UNKNOWN / IMPLEMENTED |
 | <a id="par-territory-jaguar_territory_test-offset_top-5405e2e53d"></a>**PAR-TERRITORY-JAGUAR_TERRITORY_TEST-OFFSET_TOP-5405E2E53D**<br>场景属性：offset_top<br>配置UI/Status的offset_top；位置/形状/光色等归场景，不自动等同玩法平衡。 | UNKNOWN（场景显式值不是引擎默认；若绑定脚本可追源ID） → 16.0 | UNVERIFIED | UNKNOWN<br>UNKNOWN | ↑按该属性分量改变摆放/形状/显示；方向取决于轴和对象，不能一概当作更强。<br>↓反向改变对应分量；会间接影响通行、视线或构图，需人工核对。 | UNKNOWN / IMPLEMENTED |
@@ -135,6 +170,9 @@ flowchart LR
 | <a id="par-territory-jaguar_territory_test-theme_override_constants_shadow_offset_x-3fb4e24a66"></a>**PAR-TERRITORY-JAGUAR_TERRITORY_TEST-THEME_OVERRIDE_CONSTANTS_SHADOW_OFFSET_X-3FB4E24A66**<br>场景属性：theme_override_constants/shadow_offset_x<br>配置UI/Status的theme_override_constants/shadow_offset_x；位置/形状/光色等归场景，不自动等同玩法平衡。 | UNKNOWN（场景显式值不是引擎默认；若绑定脚本可追源ID） → 2 | UNVERIFIED | UNKNOWN<br>UNKNOWN | ↑按该属性分量改变摆放/形状/显示；方向取决于轴和对象，不能一概当作更强。<br>↓反向改变对应分量；会间接影响通行、视线或构图，需人工核对。 | UNKNOWN / IMPLEMENTED |
 | <a id="par-territory-jaguar_territory_test-theme_override_constants_shadow_offset_y-2394abd12b"></a>**PAR-TERRITORY-JAGUAR_TERRITORY_TEST-THEME_OVERRIDE_CONSTANTS_SHADOW_OFFSET_Y-2394ABD12B**<br>场景属性：theme_override_constants/shadow_offset_y<br>配置UI/Status的theme_override_constants/shadow_offset_y；位置/形状/光色等归场景，不自动等同玩法平衡。 | UNKNOWN（场景显式值不是引擎默认；若绑定脚本可追源ID） → 2 | UNVERIFIED | UNKNOWN<br>UNKNOWN | ↑按该属性分量改变摆放/形状/显示；方向取决于轴和对象，不能一概当作更强。<br>↓反向改变对应分量；会间接影响通行、视线或构图，需人工核对。 | UNKNOWN / IMPLEMENTED |
 | <a id="par-territory-jaguar_territory_test-theme_override_font_sizes_font_size-d6c05f6ba6"></a>**PAR-TERRITORY-JAGUAR_TERRITORY_TEST-THEME_OVERRIDE_FONT_SIZES_FONT_SIZE-D6C05F6BA6**<br>场景属性：theme_override_font_sizes/font_size<br>配置UI/Status的theme_override_font_sizes/font_size；位置/形状/光色等归场景，不自动等同玩法平衡。 | UNKNOWN（场景显式值不是引擎默认；若绑定脚本可追源ID） → 17 | UNVERIFIED | UNKNOWN<br>UNKNOWN | ↑按该属性分量改变摆放/形状/显示；方向取决于轴和对象，不能一概当作更强。<br>↓反向改变对应分量；会间接影响通行、视线或构图，需人工核对。 | UNKNOWN / IMPLEMENTED |
+| <a id="par-territory-jaguar_utility_test-utility_panel_left"></a>**PAR-TERRITORY-JAGUAR_UTILITY_TEST-UTILITY_PANEL_LEFT**<br>调试面板左偏移<br>J02隔离调试界面布局；不是AI平衡参数 | UNKNOWN（引擎默认未采样；场景有显式值） → 16 | UNVERIFIED（未采样该布局属性） | px<br>UNKNOWN | ↑改变相应调试界面布局/层序<br>↓反向改变布局/层序，不改变AI | PROPOSED / IMPLEMENTED |
+| <a id="par-territory-jaguar_utility_test-utility_panel_top"></a>**PAR-TERRITORY-JAGUAR_UTILITY_TEST-UTILITY_PANEL_TOP**<br>调试面板上偏移<br>J02隔离调试界面布局；不是AI平衡参数 | UNKNOWN（引擎默认未采样；场景有显式值） → 16 | UNVERIFIED（未采样该布局属性） | px<br>UNKNOWN | ↑改变相应调试界面布局/层序<br>↓反向改变布局/层序，不改变AI | PROPOSED / IMPLEMENTED |
+| <a id="par-territory-jaguar_utility_test-utility_ui_layer"></a>**PAR-TERRITORY-JAGUAR_UTILITY_TEST-UTILITY_UI_LAYER**<br>绘制层顺序<br>J02隔离调试界面布局；不是AI平衡参数 | UNKNOWN（引擎默认未采样；场景有显式值） → 20 | UNVERIFIED（未采样该布局属性） | 绘制顺序<br>UNKNOWN | ↑改变相应调试界面布局/层序<br>↓反向改变布局/层序，不改变AI | PROPOSED / IMPLEMENTED |
 
 ### 本系统公式与计算案例
 
@@ -153,6 +191,62 @@ flowchart LR
 输入参数ID：PAR-TERRITORY-JAGUAR_TERRITORY_MAP-CONNECTOR_HALF_WIDTH、PAR-TERRITORY-JAGUAR_TERRITORY_MAP-LAND_SURFACE_HEIGHT、PAR-TERRITORY-JAGUAR_TERRITORY_MAP-NEST_EXCLUSION_RADIUS、PAR-TERRITORY-JAGUAR_TERRITORY_MAP-LAND、PAR-TERRITORY-JAGUAR_TERRITORY_MAP-SHALLOW_WATER、PAR-TERRITORY-JAGUAR_TERRITORY_MAP-SWIM、PAR-TERRITORY-JAGUAR_TERRITORY_ZONE-ALLOWED_MOVEMENT_MODES、PAR-WORLD-WAYPOINT_ROUTES-JAGUAR_RADIUS。输出是上述表达式的结果；不是另一个独立维护的配置值。
 
 代码来源：scripts/level01/jaguar_territory_map.gd:setup/allowed。公式状态：UNKNOWN；UNVERIFIED（除另列启动采样值外）。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
+
+#### F-TERRITORY-MEMORY — 访问记忆与兴趣线性衰减
+
+只接受显式到达/区域事件，不读母体位置；初始未访问区staleness=1，当前区记一次访问。
+
+计算顺序：dt有限且>=0才累计clock；age=max(0,clock-last_visited_time); visited: staleness=clamp(age/max(.001,staleness_seconds),0,1); recent=clamp(1-age/max(.001,recent_visit_seconds),0,1); interest=clamp(interest-dt/max(.001,interest_decay_seconds),0,1); visit: timestamp=clock,staleness=0,recent=1,count+=1; current改变时previous=current; add_interest=clamp(interest+positive_strength,0,1)
+
+取整：浮点，无整数取整；visit_count按到达事件+1。限制：分母至少.001s；三项归一化到[0,1]；Inspector上限不等于运行时上限。条件：J02隔离或后续调用者显式record_visit；没有角色移动/感知挂接。
+
+例子：访问后10s，60s陈旧度窗得到1/6，20s近期窗得到.5；兴趣1在12s衰减窗经过6s得到.5。这是测试默认算例，非批准平衡。
+
+输入参数ID：PAR-TERRITORY-JAGUAR_TERRITORY_MEMORY-STALENESS_SECONDS、PAR-TERRITORY-JAGUAR_TERRITORY_MEMORY-RECENT_VISIT_SECONDS、PAR-TERRITORY-JAGUAR_TERRITORY_MEMORY-INTEREST_DECAY_SECONDS。输出是上述表达式的结果；不是另一个独立维护的配置值。
+
+代码来源：scripts/level01/jaguar_territory_memory.gd:reset/advance/visit/add_interest。公式状态：PROPOSED；119项定向测试覆盖，含该算例；Main/完整行为UNVERIFIED。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
+
+#### F-TERRITORY-UTILITY — 归一化区域效用与实际路径成本
+
+先排除当前区/刚离开区/无日常锚点/不可达，使用实际返回路径长度，不使用直线距离替代路径成本。
+
+计算顺序：L=sum(distance(path[i-1],path[i])); P=clamp(L/max(.001,path_cost_distance),0,1); H/O/N=clamp(Resource字段,0,1); S/I/R来自归一化memory; 各权重clamp(w,0,1); score=wH*H+wS*S+wI*I+wO*O-wP*P-wR*R-wN*N
+
+取整：float，无取整；逐段累计长度。限制：输入与权重[0,1]，总分可负；分数必须严格大于clamp(minimum_score,0,1)才可抽选。条件：区域资源来自绑定的Map；禁止使用母体隐藏实时坐标。
+
+例子：H=.5,S=1,I=.5,O=.5,L=50,归一化距离100,R=0,N=.2；默认权重得到.15+.25+.10+.075-.05-.20=.325。已用独立算例断言。
+
+输入参数ID：PAR-TERRITORY-JAGUAR_TERRITORY_DIRECTOR-HABITAT_WEIGHT、PAR-TERRITORY-JAGUAR_TERRITORY_DIRECTOR-STALENESS_WEIGHT、PAR-TERRITORY-JAGUAR_TERRITORY_DIRECTOR-INTEREST_WEIGHT、PAR-TERRITORY-JAGUAR_TERRITORY_DIRECTOR-OBSERVATION_WEIGHT、PAR-TERRITORY-JAGUAR_TERRITORY_DIRECTOR-PATH_COST_WEIGHT、PAR-TERRITORY-JAGUAR_TERRITORY_DIRECTOR-RECENT_VISIT_WEIGHT、PAR-TERRITORY-JAGUAR_TERRITORY_DIRECTOR-NEST_AVOIDANCE_WEIGHT、PAR-TERRITORY-JAGUAR_TERRITORY_DIRECTOR-PATH_COST_DISTANCE、PAR-TERRITORY-JAGUAR_TERRITORY-HABITAT_SUITABILITY-D79E59B5C2、PAR-TERRITORY-JAGUAR_TERRITORY-OBSERVATION_VALUE-61FC162166、PAR-TERRITORY-JAGUAR_TERRITORY-NEST_AVOIDANCE-3AE02D3B8C、PAR-TERRITORY-JAGUAR_TERRITORY-HABITAT_SUITABILITY-B05442836F、PAR-TERRITORY-JAGUAR_TERRITORY-OBSERVATION_VALUE-69B4092303、PAR-TERRITORY-JAGUAR_TERRITORY-HABITAT_SUITABILITY-AE19827FEF、PAR-TERRITORY-JAGUAR_TERRITORY-OBSERVATION_VALUE-802E963BFB、PAR-TERRITORY-JAGUAR_TERRITORY-HABITAT_SUITABILITY-216E380867、PAR-TERRITORY-JAGUAR_TERRITORY-OBSERVATION_VALUE-89E42DDF80、PAR-TERRITORY-JAGUAR_TERRITORY-HABITAT_SUITABILITY-BF0714B1EB、PAR-TERRITORY-JAGUAR_TERRITORY-OBSERVATION_VALUE-1CE9250123、PAR-TERRITORY-JAGUAR_TERRITORY-HABITAT_SUITABILITY-792CDFF916、PAR-TERRITORY-JAGUAR_TERRITORY-OBSERVATION_VALUE-D3CD07B94F、PAR-TERRITORY-JAGUAR_TERRITORY-HABITAT_SUITABILITY-F331A5D109、PAR-TERRITORY-JAGUAR_TERRITORY-OBSERVATION_VALUE-4C47E533D8、PAR-TERRITORY-JAGUAR_TERRITORY-NEST_AVOIDANCE-2D7C162296、PAR-TERRITORY-JAGUAR_TERRITORY_ZONE-HABITAT_SUITABILITY、PAR-TERRITORY-JAGUAR_TERRITORY_ZONE-OBSERVATION_VALUE、PAR-TERRITORY-JAGUAR_TERRITORY_ZONE-NEST_AVOIDANCE、PAR-TERRITORY-JAGUAR_TERRITORY_MEMORY-STALENESS_SECONDS、PAR-TERRITORY-JAGUAR_TERRITORY_MEMORY-RECENT_VISIT_SECONDS、PAR-TERRITORY-JAGUAR_TERRITORY_MEMORY-INTEREST_DECAY_SECONDS、PAR-TERRITORY-JAGUAR_TERRITORY_DIRECTOR-MINIMUM_SCORE。输出是上述表达式的结果；不是另一个独立维护的配置值。
+
+代码来源：scripts/level01/jaguar_territory_director.gd:_candidate；jaguar_territory_map.gd:path_to_zone。公式状态：PROPOSED；119项定向测试含.325算例/真实地形不可达；整体平衡与Main UNVERIFIED。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
+
+#### F-TERRITORY-SELECTION — 高分加权抽选、目标保持与重算门控
+
+不会每帧抽签；目标有效时优先保持，目标失效立即在本次评估排除；无候选返回原地观察意向。
+
+计算顺序：每clamp(reevaluation_seconds,1,2)s或behavior_finished评估；排除current/previous/anchorless/unreachable/score<=clamp(minimum_score,0,1)；score降序、ID稳定打破同分；若当前目标仍合格且age<max(0,minimum_goal_seconds)或best<=current+clamp(hysteresis_margin,0,1)，保持；否则top clampi(K,2,3)中p_i=score_i/sum(score)；无候选HOLD_OBSERVE，空路径；seed0随机化，非0复现；record_visit清除旧目标以便完成行为后重新选择
+
+取整：候选数为整数且clampi到2..3；时间/概率为float；超大delta只做一次评估，不补发多次随机目标。限制：只有严格正分候选参加roulette；无随机均匀兜底；不可达不能被hold保留。条件：当前区域由显式到达事件持有；J03需在真实到达后上报；当前fixture只模拟到达，不瞬移角色。
+
+例子：前三分数.6/.3/.1时抽选概率60%/30%/10%；同分微变小于.08时保持有效目标，3s最短保持到期后才允许按分差更换；三组种子逻辑序列不同、同种子可复现。
+
+输入参数ID：PAR-TERRITORY-JAGUAR_TERRITORY_DIRECTOR-TOP_CANDIDATE_COUNT、PAR-TERRITORY-JAGUAR_TERRITORY_DIRECTOR-REEVALUATION_SECONDS、PAR-TERRITORY-JAGUAR_TERRITORY_DIRECTOR-HYSTERESIS_MARGIN、PAR-TERRITORY-JAGUAR_TERRITORY_DIRECTOR-MINIMUM_GOAL_SECONDS、PAR-TERRITORY-JAGUAR_TERRITORY_DIRECTOR-MINIMUM_SCORE、PAR-TERRITORY-JAGUAR_TERRITORY_DIRECTOR-RANDOM_SEED。输出是上述表达式的结果；不是另一个独立维护的配置值。
+
+代码来源：scripts/level01/jaguar_territory_director.gd:setup/advance/record_visit/evaluate/selection。公式状态：PROPOSED；119项含周期/即时评估/保持到期/硬排除/三组种子/无目标；完整巡逻与视觉UNVERIFIED。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
+
+#### F-TERRITORY-ROUTINE — J03日常执行、移动减速和动作完成门控
+
+选区后随机遍历该区可达功能锚点；沿现有扫掠路径移动，完成活动后重选；只有显式有效线索可STALK。
+
+计算顺序：d为当前位置到路径末端的剩余3D折线长；r=clamp(d/max(.01,slowdown_distance),clamp(minimum_speed_ratio,.01,1),1)；转弯再乘clamp((cos(yaw_difference)+1)/2,min_ratio,1)；v=move_toward(v,max(.01,travel_or_stalk_speed)*r,max(.01,acceleration)*dt)；移动<=v*dt且逐步球体扫掠；yaw按max(.01,turn_speed)*dt旋向路径；无进展>=max(.1,blocked_seconds)或扫掠失败进入限时观察；动作T=uniform(max(.1,min(bounds)),max(.1,max(bounds)))；remaining=max(0,remaining-dt)，归零evaluate；活动期间memory.advance但不evaluate
+
+取整：float；无秒数取整；每次advance最多一次完成/选择，不补发超大delta的多次活动。限制：时长最小0.1s；速度/加速度/转速/减速距离floor；速度比例clamp；负数/非有限delta忽略；扫描周期floor .01；REST每三节拍短抬头，其余停留；朝向偏角为sin(phase*PI)*glance_angle。条件：隔离真实地形夹具；不读母体位置；STALK只通过request_stalk(有效可达clue_position)，未接感知。
+
+例子：剩余1u、减速距离2u、朝向一致、速度3u/s时目标1.5u/s；静止dt=1/60、加速度4时速度先升至0.0667u/s；REST区间6..12s，动作进行3s不会提前选择区域
+
+输入参数ID：PAR-TERRITORY-JAGUAR_ROUTINE-ACCELERATION、PAR-TERRITORY-JAGUAR_ROUTINE-BLOCKED_SECONDS、PAR-TERRITORY-JAGUAR_ROUTINE-GLANCE_ANGLE、PAR-TERRITORY-JAGUAR_ROUTINE-GLANCE_INTERVAL、PAR-TERRITORY-JAGUAR_ROUTINE-MINIMUM_SPEED_RATIO、PAR-TERRITORY-JAGUAR_ROUTINE-OBSERVE_SECONDS、PAR-TERRITORY-JAGUAR_ROUTINE-RANDOM_SEED、PAR-TERRITORY-JAGUAR_ROUTINE-REST_SECONDS、PAR-TERRITORY-JAGUAR_ROUTINE-SCENT_SECONDS、PAR-TERRITORY-JAGUAR_ROUTINE-SLOWDOWN_DISTANCE、PAR-TERRITORY-JAGUAR_ROUTINE-STALK_SPEED、PAR-TERRITORY-JAGUAR_ROUTINE-TRAVEL_SPEED、PAR-TERRITORY-JAGUAR_ROUTINE-TURN_SPEED、PAR-TERRITORY-JAGUAR_ROUTINE-WATER_SECONDS。输出是上述表达式的结果；不是另一个独立维护的配置值。
+
+代码来源：scripts/level01/jaguar_routine.gd。公式状态：PROPOSED；隔离默认读取；52项真实地形/动作/受阻/无目标检查；自然观感/Main/硬件UNVERIFIED。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
 
 ### 改数值之前
 

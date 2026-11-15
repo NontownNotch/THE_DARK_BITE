@@ -13,7 +13,9 @@
 - 状态对象：本页调查/记录产物，不代表游戏功能已完成
 - 验证状态：事实来源和运行/人工限制分别见正文与VALIDATION
 
-2026-11-16数值任务增量：见parameters/README；875 ID/26公式与八系统Design数值附录。维护入口PARAMETERS.json，AGENTS已补同步规则；游戏参数不改，原J01人工闸门保持。下列十阶段条目是上轮历史交接。
+2026-11-16当前开发增量：用户已将J01标PASS并授权J02；记忆/效用及独立调试已实现，119项0失败，J02人工WAITING_TEST，J03未开始。新增20 ID/3公式，合计895 ID/29公式；既有运行值未调，Main仍旧Jaguar。见systems/territory与docs/AI_HANDOFF。下列数值调查及十阶段条目为历史交接，不作为当前J02闸门。
+
+2026-11-16数值任务原增量：见parameters/README；当时875 ID/26公式与八系统Design数值附录。维护入口PARAMETERS.json，AGENTS已补同步规则；该调查本身未改游戏参数。
 
 - 已完成：main@296df9b基线、335文件/120文档/82代码/9场景盘点、48提交历史、八系统三类文档、设计/实现/历史差异、隔离验证。
 - 写入仅PROJECT_KNOWLEDGE；原docs/AI_HANDOFF.md因本次写入边界保持原样；没有commit/push/改场景/改依赖。

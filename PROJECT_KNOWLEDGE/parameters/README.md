@@ -11,18 +11,62 @@
 
 ## 阅读顺序
 
-1. [历史与覆盖关系](HISTORY_AND_OVERRIDES.md)：先理解默认值为何不等于生效值。
-2. 按系统阅读现有Design数值附录：[输入](../systems/input/DESIGN.md#数值档案单一注册表生成)、[母体](../systems/mother/DESIGN.md#数值档案单一注册表生成)、[世界](../systems/world/DESIGN.md#数值档案单一注册表生成)、[敌人/战斗](../systems/encounters/DESIGN.md#数值档案单一注册表生成)、[关卡](../systems/flow/DESIGN.md#数值档案单一注册表生成)、[反馈](../systems/feedback/DESIGN.md#数值档案单一注册表生成)、[表现](../systems/presentation/DESIGN.md#数值档案单一注册表生成)、[领地](../systems/territory/DESIGN.md#数值档案单一注册表生成)。
-3. 用[ID索引](INDEX.md)定位；技术人员查[PARAMETERS.json](PARAMETERS.json)完整字段和[FORMULAS.json](FORMULAS.json)运算步骤/取整/限制/依赖。
-4. [覆盖与验证报告](COVERAGE_AND_VALIDATION.md)说明扫描范围、命令、退出码与未验证条件。
+1. 日常先用下列查询定位ID和模块，不把895行INDEX或整份注册表装入上下文。
+2. 只读目标来源及覆盖链；需要语义时查目标系统DESIGN/IMPLEMENTATION/HANDOFF对应段落。
+3. 覆盖歧义才查[覆盖关系](HISTORY_AND_OVERRIDES.md)；证据边界查[COVERAGE_AND_VALIDATION](COVERAGE_AND_VALIDATION.md)，历史追溯才打开history/evidence。
+
+## 日常低 Token 入口
+
+唯一数值索引仍是PARAMETERS.json，查询实时投影，**不另存第二套默认/覆盖/设计值**。FORMULAS.json维护关联公式。下表仅路由，不批准数值：
+
+| 系统 | 模块/详细资料（按需） |
+|---|---|
+| input | InputGateway/Pose/Adapter；systems/input |
+| mother | Mother/Burst/自主返回；systems/mother |
+| world | 地形/导航/碰撞；systems/world |
+| encounters | 感知/敌人/战斗；systems/encounters |
+| territory | J01数据导航、J02记忆Utility（Main未接入）；systems/territory |
+| flow | GameLoop/LevelDirector；systems/flow |
+| feedback | FeedbackManager/水纹/触觉；systems/feedback |
+| presentation | Camera/UI/Visual；systems/presentation |
+
+所有命令从仓库根目录运行，Windows PowerShell 5.1+，无第三方依赖。当前Python不可用，沿用既有PowerShell生成器生态；仅进程级ExecutionPolicy，不改变全局策略。以下先定义便捷调用：
+
+```powershell
+function aw { & powershell -NoProfile -ExecutionPolicy Bypass -File tools/agent_workflow.ps1 @args }
+aw -Action param_lookup -Query move_speed -Limit 2
+aw -Action param_lookup -Id PAR-MOTHER-MOTHER-MOVE_SPEED
+aw -Action repo_changed -Id PAR-MOTHER-MOTHER-MOVE_SPEED -Record
+# 将上一步输出snapshot路径用于后续 -Snapshot；包括未提交/未跟踪来源哈希
+aw -Action repo_changed -Id PAR-MOTHER-MOTHER-MOVE_SPEED -Snapshot logs/agent_workflow/snapshot-实际ID.json
+aw -Action impact_check -Id PAR-MOTHER-MOTHER-MOVE_SPEED -Scope config
+aw -Action param_diff -Baseline HEAD -System mother
+aw -Action param_validate -Id PAR-MOTHER-MOTHER-MOVE_SPEED
+aw -Action docs_sync -Id PAR-MOTHER-MOTHER-MOVE_SPEED
+# 预览后应用，只生成关系闭包内系统的数值区域及ID链接索引
+aw -Action docs_sync -Id PAR-MOTHER-MOTHER-MOVE_SPEED -Apply
+```
+
+六个Action共用一个脚本，默认只读（仅写ignored日志）；docs_sync必须显式-Apply。退出0表示工具执行成功，**不等于设计批准/运行通过**；错误退出2；警告、未知与完整证据在输出log路径。默认最多8条结果，-Limit控制；不需要把日志全文贴入对话。
+
+- param_lookup返回ID、系统、文件/节点/属性、默认、覆盖、实现、正式值、依赖、验证范围/日期和Git基线；未知照录UNKNOWN。空覆盖列表只表示未登记，不宣称运行时无覆盖。
+- param_diff比较注册表所有字段（含新增/删除），可用Git提交或`-Snapshot`工作区快照；不把源码改动自动推测为参数值，源码失效由repo_changed提示。
+- param_validate检查ID/引用/必要字段、公式结构；只静态核对可无歧义提取的GDScript标量默认值。表达式、场景/Resource覆盖、动态赋值、单位/公式语义保留UNVERIFIED；范围仅作为文档告警，不把Inspector范围当运行clamp。不能替代Godot/行为/硬件测试。
+- impact_check遍历注册依赖和公式共输入的保守闭包，分别列直接/间接、公式、系统、来源/词法候选路径；不假装有调用图或确定因果。新依赖需增量登记。按AGENTS规则自动建议FAST/STANDARD/FULL；未确认设计或跨系统升FULL。测试失败/意外影响用-TestFailed/-UnexpectedImpact升级。
+- repo_changed默认比较HEAD到工作区（含暂存、未暂存、未跟踪）；-Baseline可选提交，-Snapshot比较文件SHA256。只看目标登记文件，新增未登记调用链仍UNKNOWN；不能因“无变化”省略新状态验证。快照不是测试缓存，复用证据还需同一验证范围/配置/工具版本。
+- docs_sync预览影响系统；应用复用render_designs.ps1，不重跑采集/历史脚本，不改批准状态、不改注册表。生成标记区外人工文字保留，未变化视图不写入。
+
+回归入口：`powershell -NoProfile -ExecutionPolicy Bypass -File tools/test_agent_workflow.ps1`。详细结果在logs/agent_workflow；游戏项目、存档与运行配置不参与工具回归。
 
 ## 当前交付与事实边界
 
-875个注册条目，含脚本参数、复合反馈表叶项、场景/领地覆盖、技术/音频元数据及3个仅历史tree存在的巡逻参数；26个经调用语义核对的重要公式。条目数不是“875个平衡旋钮”。6758条场景数值属性完整保存在证据中，大量地形坐标/重复形状只归场景族；不复制成无意义的平衡表。
+当前895个注册条目（调查基线875个，J02增量20个），含脚本参数、复合反馈表叶项、场景/领地覆盖、技术/音频元数据及3个仅历史tree存在的巡逻参数；29个公式（原26个及J02记忆/效用/选择3个）。条目数不是“895个平衡旋钮”。6758条旧场景数值属性完整保存在证据中，大量地形坐标/重复形状只归场景族；不复制成无意义的平衡表。
 
 绝大多数正式设计值为UNKNOWN：没有负责人原始数值批准记录，旧文档/旧Agent报告/当前实现都不代替批准。仅用户明确重申的Godot4.7.2平台和UDP5055合同在相应ID标CONFIRMED。未知范围、单位或历史不猜测。
 
 运行时采样417条属性，来自关闭硬件的隔离副本、INTRO阶段及另加载的J01数据；同一ID可能有多个对象上下文。复制项目已在上轮关闭start_live、把UDP改临时端口，这两个值**不**写成生产运行时最终值。其他行为状态、实际位移、Python识别、USB/PCM体感仍UNVERIFIED。VERIFIED必须同时读其范围说明。
+
+2026-11-16 J02另有17项默认属性隔离读取及119项定向检查，见evidence/j02_utility_runtime.json；不并入旧417条声称重采样。新增20 ID含3项仅静态调试布局；19项旧区域数值只新增消费/公式/历史关联，未调值。新正式值UNKNOWN、设计状态PROPOSED；只生成territory视图及全ID索引，未重跑原始采集。
 
 ## 单一维护规则
 
@@ -37,3 +81,5 @@ ID从语义模块、源文件和属性建立；场景/资源加稳定的路径�
 ## 调查工具
 
 collect_parameters/collect_history/collect_binary_metadata为原始采集；decorate/finalize为本次语义整理工具，不是一键重建器，重跑可能覆盖人工补注。日常先读注册表和来源，只更新受影响ID，再运行render_designs生成视图。调查脚本不属于游戏依赖；不要在游戏中加载这些JSON，也不要清理既存未提交成果或_validation。
+
+2026-11-16 J03增量：当前909ID/30公式（上文895/29为J02历史）；14新Routine参数为PROPOSED，18旧ID只增加消费关联，原值不变。真实地形52项0失败与14默认读取见evidence/j03_routine_runtime.json；静态提取器对新导出声明仍UNVERIFIED。只生成territory视图，人工自然节奏/Main/硬件未验证。
