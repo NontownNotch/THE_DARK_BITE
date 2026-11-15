@@ -1,0 +1,27 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/level01/jaguar_territory_test.gd" id="1_test"]
+[ext_resource type="PackedScene" path="res://scenes/level01/jaguar_territory.tscn" id="2_territory"]
+
+[node name="JaguarTerritoryTest" type="Node3D"]
+script = ExtResource("1_test")
+
+[node name="JaguarTerritory" parent="." instance=ExtResource("2_territory")]
+
+[node name="Overview" type="Camera3D" parent="."]
+position = Vector3(0, 85, -22)
+rotation_degrees = Vector3(-90, 0, 0)
+projection = 1
+size = 108.0
+current = true
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="Status" type="Label" parent="UI"]
+offset_left = 16.0
+offset_top = 16.0
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
+theme_override_font_sizes/font_size = 17
+text = "J01: validating authored terrain..."

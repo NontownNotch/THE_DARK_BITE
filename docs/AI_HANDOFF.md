@@ -1,12 +1,12 @@
 ﻿# AI_HANDOFF
-- 2026-11-15 修复键位冲突：镜头备用键由J/L/I/K改为方向键←/→/↑/↓，解除与GameLoop调试J重置启动、K跳过学习、L幼体危险的重叠；I不再控制镜头。
-- 原调试快捷键、WASD/Space、默认摄像头+手柄启动、F2纯键盘回退、陀螺观察及回中参数保持；未改主场景/母体/导演/敌人/手柄/反馈/Python/依赖。
-- 本轮5文件：scripts/core/input_gateway.gd、tests/input_gateway_test.gd、tests/camera_test.gd、docs/CONTROL_SPEC.md、本文件；保留全部前序未提交修改，无commit/push。
-- $G='C:/Godot/Godot_v4.7.2-stable_win64_console.exe'；以下在项目根执行，Python未改，语法检查不适用。
-- & $G --headless --path . --editor --import →0；& $G --headless --path . res://scenes/main.tscn --quit-after 12 →0。
-- & $G --headless --path . --script tests/input_gateway_test.gd --quit-after 300 →0，126项/0失败，含注入真实按键事件验证四方向观察与J/K/I/L不再发观察意向。
-- & $G --headless --path . --fixed-fps 60 --script tests/camera_test.gd --quit-after 4800 -- --look-only →0，60项/0失败，最大俯仰帧差0.200°。
-- 首轮输入检查→1：测试未刷新输入事件队列、同帧复用事件；补flush_buffered_events及独立release事件后126/0，生产绑定无需返修。
-- git -c safe.directory=C:/KAIXIN/the-dark-bite diff --check →0；自动检查少于5分钟，未跑全关卡遍历。
-- 环境有用户日志/编辑器设置写权限及证书库警告，无脚本错误。UNVERIFIED：编辑器窗口内实际按键/焦点、实体手柄与视觉手感。
-- 下一任务/人工验收：停止旧运行并F5重启（运行时InputMap重建）→F2纯键盘→方向键单轴/斜向观察，WASD/Space演示；J/K/L应仅执行原调试功能。再次F2恢复摄像头+手柄。
+- 2026-11-15 J01完成代码，WAITING_TEST；执行时用户tracker已将J00标PASS；J02未开始。
+- 新增4个jaguar_territory专属脚本及UID、2场景；更新tracker/映射/两份handoff；无删除、commit/push或依赖变化。
+- 数据入口scenes/level01/jaguar_territory.tscn：7个Resource、17个语义锚点；脚本scripts/level01/jaguar_territory_zone.gd及jaguar_territory_map.gd。
+- 地图接口setup/get_zone/ground/allowed/request_path/path_to_zone/validate；复用原waypoint，配置LAND/SHALLOW_WATER/SWIM许可；B/G可达，A无日常锚点但保留低兴趣区域。
+- 独立F6：scenes/tests/jaguar_territory_test.tscn；冻结原Main测试实例并关闭live输入，仅测试球连续扫掠，无AI决策；原F5完全不挂接新节点。
+- $G='C:/Godot/Godot_v4.7.2-stable_win64_console.exe'；根目录 & $G --headless --path . --editor --import →0；原main.tscn与新测试场景分别--quit-after 12 →0。
+- & $G --headless --path . res://scenes/tests/jaguar_territory_test.tscn --quit-after 600 -- --verify-territory →0，56项/0失败；完整命令见Jaguar handoff。
+- 核心F→E→D→C连通及连续回放、17锚点、模式/封路/实体阻挡/不瞬移/F4均验证；未跑全套测试，Python未改；环境有证书/日志/编辑器设置权限错误。
+- 原Main/灰盒/母体/相机/弱敌/输入/硬件/导演守护未改；旧Jaguar、Q急转冲突、return默认关闭等保持，详见映射。
+- 人工：F5→F2核对原操作；新场景F6，F4切叠层，2→3→4→1等球到达，5/6看B/G；0放C障碍后4应失败，再0/4恢复。视觉/水深/锚点适宜度/硬件UNVERIFIED。
+- 下一步：人工PASS后才J02；关键交接docs/level01/jaguar_ai/13_HANDOFF_TEMPLATE.md，数据/调试参数及完整验收见该文件与16映射；不自行推进。

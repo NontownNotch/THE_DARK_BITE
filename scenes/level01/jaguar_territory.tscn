@@ -1,0 +1,91 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/level01/jaguar_territory_map.gd" id="1_map"]
+[ext_resource type="Script" path="res://scripts/level01/jaguar_territory_zone.gd" id="2_zone"]
+[ext_resource type="Script" path="res://scripts/level01/jaguar_territory_debug.gd" id="3_debug"]
+
+[sub_resource type="Resource" id="Zone_A"]
+script = ExtResource("2_zone")
+zone_id = "A"
+zone_role = "LOW_INTEREST"
+habitat_suitability = 0.0
+observation_value = 0.0
+nest_avoidance = 1.0
+allowed_movement_modes = 2
+semantic_zone_path = NodePath("NestZone")
+has_travel_anchor = false
+
+[sub_resource type="Resource" id="Zone_B"]
+script = ExtResource("2_zone")
+zone_id = "B"
+zone_role = "CORRIDOR"
+habitat_suitability = 0.25
+observation_value = 0.25
+semantic_zone_path = NodePath("RootChannelZone")
+travel_anchor = Vector3(-25.075, 0, -17)
+search_anchors = PackedVector3Array(-25.075, 0, -17)
+
+[sub_resource type="Resource" id="Zone_C"]
+script = ExtResource("2_zone")
+zone_id = "C"
+zone_role = "WATER_EDGE"
+habitat_suitability = 0.7
+observation_value = 0.9
+allowed_movement_modes = 4
+semantic_zone_path = NodePath("OpenWaterZone")
+travel_anchor = Vector3(24, 0, -26)
+observation_anchors = PackedVector3Array(24, 0, -26)
+water_check_anchors = PackedVector3Array(25, 0, -21)
+
+[sub_resource type="Resource" id="Zone_D"]
+script = ExtResource("2_zone")
+zone_id = "D"
+zone_role = "OBSERVATION"
+habitat_suitability = 0.65
+observation_value = 0.85
+semantic_zone_path = NodePath("AmbushZone")
+travel_anchor = Vector3(-2, 0, -32)
+observation_anchors = PackedVector3Array(-2, 0, -32)
+search_anchors = PackedVector3Array(1, 0, -32)
+
+[sub_resource type="Resource" id="Zone_E"]
+script = ExtResource("2_zone")
+zone_id = "E"
+zone_role = "CORRIDOR"
+habitat_suitability = 0.8
+observation_value = 0.6
+semantic_zone_path = NodePath("ThreatBankZone")
+travel_anchor = Vector3(-10, 0, -47)
+scent_anchors = PackedVector3Array(-10, 0, -47)
+
+[sub_resource type="Resource" id="Zone_F"]
+script = ExtResource("2_zone")
+zone_id = "F"
+zone_role = "CORE"
+habitat_suitability = 1.0
+observation_value = 0.95
+semantic_zone_path = NodePath("JaguarBankZone")
+travel_anchor = Vector3(28, 0, -48)
+rest_anchors = PackedVector3Array(28, 0, -48)
+observation_anchors = PackedVector3Array(27, 0, -44)
+scent_anchors = PackedVector3Array(27, 0, -45)
+water_check_anchors = PackedVector3Array(26, 0, -44)
+search_anchors = PackedVector3Array(24, 0, -44)
+
+[sub_resource type="Resource" id="Zone_G"]
+script = ExtResource("2_zone")
+zone_id = "G"
+zone_role = "LOW_INTEREST"
+habitat_suitability = 0.05
+observation_value = 0.2
+nest_avoidance = 0.9
+allowed_movement_modes = 2
+semantic_zone_path = NodePath("LeafRefugeZone")
+travel_anchor = Vector3(-27, 0, 0)
+
+[node name="JaguarTerritory" type="Node3D"]
+script = ExtResource("1_map")
+zones = Array[Resource]([SubResource("Zone_A"), SubResource("Zone_B"), SubResource("Zone_C"), SubResource("Zone_D"), SubResource("Zone_E"), SubResource("Zone_F"), SubResource("Zone_G")])
+
+[node name="TerritoryDebug" type="Node3D" parent="."]
+script = ExtResource("3_debug")
