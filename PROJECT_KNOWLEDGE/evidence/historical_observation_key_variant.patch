@@ -1,0 +1,143 @@
+diff --git a/docs/AI_HANDOFF.md b/docs/AI_HANDOFF.md
+index 3984ee4..662f11d 100644
+--- a/docs/AI_HANDOFF.md
++++ b/docs/AI_HANDOFF.md
+@@ -1,12 +1,12 @@
+ ﻿# AI_HANDOFF
+-- 2026-11-15 修复键位冲突：镜头备用键由J/L/I/K改为方向键←/→/↑/↓，解除与GameLoop调试J重置启动、K跳过学习、L幼体危险的重叠；I不再控制镜头。
+-- 原调试快捷键、WASD/Space、默认摄像头+手柄启动、F2纯键盘回退、陀螺观察及回中参数保持；未改主场景/母体/导演/敌人/手柄/反馈/Python/依赖。
+-- 本轮5文件：scripts/core/input_gateway.gd、tests/input_gateway_test.gd、tests/camera_test.gd、docs/CONTROL_SPEC.md、本文件；保留全部前序未提交修改，无commit/push。
+-- $G='C:/Godot/Godot_v4.7.2-stable_win64_console.exe'；以下在项目根执行，Python未改，语法检查不适用。
+-- & $G --headless --path . --editor --import →0；& $G --headless --path . res://scenes/main.tscn --quit-after 12 →0。
+-- & $G --headless --path . --script tests/input_gateway_test.gd --quit-after 300 →0，126项/0失败，含注入真实按键事件验证四方向观察与J/K/I/L不再发观察意向。
+-- & $G --headless --path . --fixed-fps 60 --script tests/camera_test.gd --quit-after 4800 -- --look-only →0，60项/0失败，最大俯仰帧差0.200°。
+-- 首轮输入检查→1：测试未刷新输入事件队列、同帧复用事件；补flush_buffered_events及独立release事件后126/0，生产绑定无需返修。
+-- git -c safe.directory=C:/KAIXIN/the-dark-bite diff --check →0；自动检查少于5分钟，未跑全关卡遍历。
+-- 环境有用户日志/编辑器设置写权限及证书库警告，无脚本错误。UNVERIFIED：编辑器窗口内实际按键/焦点、实体手柄与视觉手感。
+-- 下一任务/人工验收：停止旧运行并F5重启（运行时InputMap重建）→F2纯键盘→方向键单轴/斜向观察，WASD/Space演示；J/K/L应仅执行原调试功能。再次F2恢复摄像头+手柄。
++- 2026-11-15 启动默认改为摄像头＋手柄：InputGateway.start_live默认true，节点_ready调用既有set_live流程启动桥接/预览、选手柄并校准，source立即同步模式。
++- 第一次F2切纯键盘并关闭自有摄像头/清除手柄选择；再次F2恢复真实输入。硬件缺失仍可WASD/Space接管，T/R及失焦/重武装/反馈关闭流程沿用。
++- 关键文件（5）：scripts/core/input_gateway.gd、tests/input_gateway_test.gd、tests/camera_test.gd、docs/CONTROL_SPEC.md、本文件；bridge/README同步默认运行方式。测试在_ready前预设simulate，镜头测试显式start_live=false，避免自动测试读取真实摄像头。
++- 未改主场景/母体/导演/敌人/相机控制/反馈/Python/依赖；保留前序动态中立与镜头等所有未提交修改，无commit/push。
++- $G='C:/Godot/Godot_v4.7.2-stable_win64_console.exe'；以下在项目根执行，使用现有Godot。
++- & $G --headless --path . --script tests/input_gateway_test.gd --quit-after 300 →0（118项），含默认live启动、第一次F2纯键盘、后续恢复与既有输入保护。
++- & $G --headless --path . --script tests/input_gateway_test.gd --quit-after 1500 -- --bridge-process →0（15项，自有Python启动/单实例/关闭/校准/重启）。
++- & $G --headless --path . --editor --import →0；& $G --headless --path . res://scenes/main.tscn --quit-after 12 →0；导入日志无SCRIPT ERROR/ERROR。
++- & $G --headless --path . --fixed-fps 60 --script tests/camera_test.gd --quit-after 4800 -- --look-only →0（60项，max_frame=0.200°）；git -c safe.directory=C:/KAIXIN/the-dark-bite diff --check →0；自动检查少于5分钟。
++- Python未改，语法检查不适用；UNVERIFIED：真实摄像头自动启动/USB手柄选取与校准手感，头部/肩部输入和实体反馈仍需人工验收。
++- 下一任务/人工验收：F5无需按F2即看live_hardware/摄像头预览并保持头肩手柄中立2秒；进入体验测试姿态/双扳机。按F2应关闭预览/自有相机，WASD/Space/JLIK演示；再F2应重新启动并校准。缺设备不阻断键盘接管；必要时T重新中立。
+diff --git a/docs/CONTROL_SPEC.md b/docs/CONTROL_SPEC.md
+index 1d9c575..8b4d0ed 100644
+--- a/docs/CONTROL_SPEC.md
++++ b/docs/CONTROL_SPEC.md
+@@ -3,7 +3,7 @@
+ 以下阈值是**初始可调值**，并非实测结果；Agent 应暴露至 Inspector。
+ 
+ ## 输入优先级与校准
+-1. `keyboard_demo`：启动后的首次F2切入纯键盘，停止自有摄像头进程并清除手柄选择；W/S进退、A/D转向、Space攻击、方向键←/→/↑/↓观察始终可演示。Shift/Q仍禁用，R重置，F1调试、V预览开关、F3/F4保留。再次F2恢复摄像头＋手柄模式。
++1. `keyboard_demo`：启动后的首次F2切入纯键盘，停止自有摄像头进程并清除手柄选择；W/S进退、A/D转向、Space攻击、J/L/I/K观察始终可演示。Shift/Q仍禁用，R重置，F1调试、V预览开关、F3/F4保留。再次F2恢复摄像头＋手柄模式。
+ 2. `live_hardware`：现在是启动默认模式；InputGateway就绪后调用原有set_live流程，自动启动Python桥接/预览、选择手柄并校准，Inspector的start_live可配置启动选择。Face Pitch进退＋Pose肩中点转向＋DualSense双扳机攻击。头部中立≥1秒/12帧、肩部自然坐姿约2秒、手柄中立2秒。硬件缺失仍允许WASD/Space接管，不假报能力；T独立重校准、R重置并重校准，外部桥接仍用C/R。
+ 3. 某个硬件断开时单独标记故障，允许键盘接管；禁止自动使用过期传感器数据继续加速。
+ 4. **T=独立重校准**：同时请求手柄与自有MediaPipe桥接重新采集中立；立即清零母体角速度，校准/回中期间意向`motion_paused=true`阻止全部转向和位移（包括自主RETURN）。保留母体位置/朝向/返回路径、关卡阶段、敌人、进度和攻击冷却，关卡计时与敌人继续运行。采集完成后须松开W/S/A/D/Space、摇杆和扳机并让身体回中，避免旧输入立刻恢复运动；扳机重新武装。采集等待默认最多8秒（`InputGateway.recalibration_timeout_seconds`），超时/设备缺失明确提示，无效通道仍可键盘接管；F2可退出校准切回键盘。T不启动关闭的摄像头、不切模式；外部桥接无法通过父管道校准时明确提示其终端C/R。R仍为整关重置并校准。
+@@ -66,11 +66,10 @@
+ - 手动验收：USB接入→F5进入→等待默认模式校准→双肩键释放→L1+R1，应原地转180°；持续按住不连转、单放一键再按无效、双放后等待冷却再按可重触发；测试T/Alt-Tab/拔线取消与重新释放，RETURN/墙边保持优先；实体USB映射和手感UNVERIFIED。
+ 
+ ## 跟随镜头全向观察（左右 / 上下，保持水平）
+-- 键盘观察使用方向键←/→/↑/↓；J/K/L保留原调试功能（重置启动/跳过学习/幼体危险），I不再绑定镜头，避免与调试快捷键重叠。
+-- F2完成手柄中立后，水平左右旋转和抬头/低头式俯仰分别调整观察方向，可同时输入形成斜向观察；不控制母体，不滚转画面。按Godot原生gyro（rad/s）沿当前重力轴投影左右，沿去除重力分量的手柄右轴投影上下；左右仍3°/s死区、90°/s满幅。上下需同方向速度≥30°/s连续≥0.18秒且累计转过≥12°才激活，确认前不补发位移；激活后以15°/s为停止死区、90°/s满幅，速度≤15°/s立即停手动观察，反向须重新确认。短促震动、反复抖动和低于启动速度的轻移不积累；校准/无效/断线或采样间隔>100ms清确认。阈值导出为Adapter.look_pitch_start_rate/stop_rate/activation_degrees/confirm_seconds，可实机调整。右轴与重力平行时上下轴安全为0。`look_sign/look_pitch_sign`分别反向。无运动传感器不冒充姿态输入；键盘←/→左右、↑/↓上下可组合备用演示，键盘不要求陀螺确认。
++- F2完成手柄中立后，水平左右旋转和抬头/低头式俯仰分别调整观察方向，可同时输入形成斜向观察；不控制母体，不滚转画面。按Godot原生gyro（rad/s）沿当前重力轴投影左右，沿去除重力分量的手柄右轴投影上下；左右仍3°/s死区、90°/s满幅。上下需同方向速度≥30°/s连续≥0.18秒且累计转过≥12°才激活，确认前不补发位移；激活后以15°/s为停止死区、90°/s满幅，速度≤15°/s立即停手动观察，反向须重新确认。短促震动、反复抖动和低于启动速度的轻移不积累；校准/无效/断线或采样间隔>100ms清确认。阈值导出为Adapter.look_pitch_start_rate/stop_rate/activation_degrees/confirm_seconds，可实机调整。右轴与重力平行时上下轴安全为0。`look_sign/look_pitch_sign`分别反向。无运动传感器不冒充姿态输入；键盘J/L左右、I/K上下可组合备用演示，键盘不要求陀螺确认。
+ - `CameraRig`默认左右24°、70°/s，上下18°、12°/s（由25°/s再次降低）；上下偏移叠加在原自动构图上。最终俯仰仅在显示帧写入，以look_pitch_response=4平滑、look_pitch_display_speed=12°/s限速；每帧最多计算50ms，卡顿后不追补跳变。输入失效立即清手动目标，但保留显示角度平滑回中；视域安全边界仍为硬限制。水平160°/垂直140°为可调游戏镜头视域，非动物学实测；扣除实际镜头角宽后限幅，实际可用偏角可能小于导出上限。视域须大于镜头自身画面角宽；不改变镜头FOV、距离配置、母体方向或敌人感知。
+ - 两轴各自优先响应主动观察，前进中同样可上下左右观察；每轴停止观察后统一等待`look_idle_seconds=1.8s`（原静止0.6s、前进立即），再回中。上下以`look_pitch_center_speed_degrees=3°/s`慢回中；左右保持静止20°/s、实际向前速度>0.1m/s时6°/s。某轴重新观察仅重置该轴等待，不锁定向前。100ms无新意向按失效路径处理，不延长故障等待；T/R/F2/失焦/断线/无效采样仍立即清输入目标、显示平滑回中。参数均在现有Adapter/CameraRig Inspector。
+-- 人工验收：F5跳过教学，方向键←/→/↑/↓及斜向组合观察；W前进同时上下左右观察，松开观察继续W应慢回中。默认模式完成校准后先轻移/短抖/触发震动，应不新增上下观察；再同向明显俯仰超过12°并保持足够速度，应缓慢启动，停下及反向应重新确认。旧问题复现：抬视角到较大角度→短暂运动数据失效/断线；回归：应连续回中且无单帧跳回，再恢复有效输入检查缓慢启动。检查窄水道/RETURN及T/Alt-Tab；实体USB误触率、跳变改善和手感仍UNVERIFIED。
++- 人工验收：F5跳过教学，J/L、I/K及斜向组合观察；W前进同时上下左右观察，松开观察继续W应慢回中。默认模式完成校准后先轻移/短抖/触发震动，应不新增上下观察；再同向明显俯仰超过12°并保持足够速度，应缓慢启动，停下及反向应重新确认。旧问题复现：抬视角到较大角度→短暂运动数据失效/断线；回归：应连续回中且无单帧跳回，再恢复有效输入检查缓慢启动。检查窄水道/RETURN及T/Alt-Tab；实体USB误触率、跳变改善和手感仍UNVERIFIED。
+ - 原生传感器单位依据[Godot Input文档](https://docs.godotengine.org/en/latest/classes/class_input.html#class-input-method-get-joy-gyroscope)；本次无新增依赖、驱动或硬件完成声明。
+ 
+ ## L2 + R2 攻击
+diff --git a/scripts/core/input_gateway.gd b/scripts/core/input_gateway.gd
+index 27b3eec..94435a0 100644
+--- a/scripts/core/input_gateway.gd
++++ b/scripts/core/input_gateway.gd
+@@ -10,8 +10,8 @@ const KEY_BINDINGS := {
+ 	"intent_forward": KEY_W, "intent_back": KEY_S,
+ 	"intent_left": KEY_A, "intent_right": KEY_D, "intent_attack": KEY_SPACE,
+ 	"intent_dash": KEY_SHIFT, "intent_quick_turn": KEY_Q,
+-	"camera_look_left": KEY_LEFT, "camera_look_right": KEY_RIGHT,
+-	"camera_look_down": KEY_DOWN, "camera_look_up": KEY_UP,
++	"camera_look_left": KEY_J, "camera_look_right": KEY_L,
++	"camera_look_down": KEY_K, "camera_look_up": KEY_I,
+ }
+ const PoseReceiver = preload("res://scripts/input/pose_receiver.gd")
+ const Controller = preload("res://scripts/input/dualsense_adapter.gd")
+diff --git a/tests/camera_test.gd b/tests/camera_test.gd
+index faa8519..798e746 100644
+--- a/tests/camera_test.gd
++++ b/tests/camera_test.gd
+@@ -265,7 +265,7 @@ func limited_look() -> void:
+ 		gateway.read_intent()
+ 		await frames(1)
+ 	Input.action_release("camera_look_right")
+-	check(rig._look_offset < -deg_to_rad(12.0) and absf(rig._look_offset) <= deg_to_rad(rig.look_max_degrees) + 0.001, "arrow-key fallback exceeds old 12-degree range while obeying new cap")
++	check(rig._look_offset < -deg_to_rad(12.0) and absf(rig._look_offset) <= deg_to_rad(rig.look_max_degrees) + 0.001, "J/L fallback exceeds old 12-degree range while obeying new cap")
+ 	check(mother.transform == origin, "look never changes mother transform")
+ 	check(absf(angle_difference(mother.rotation.y, rig.rotation.y)) <= rig._view_yaw_limit() + 0.001, "entire screen azimuth fits configured mother view")
+ 	var offset_before: float = absf(rig._look_offset)
+@@ -374,7 +374,7 @@ func vertical_look() -> void:
+ 	for i in 90:
+ 		gateway.read_intent()
+ 		await frames(1)
+-	check(rig._look_pitch_offset > deg_to_rad(10.0) and camera.global_rotation.x > neutral_pitch + 0.1, "up arrow visibly raises the camera above automatic framing")
++	check(rig._look_pitch_offset > deg_to_rad(10.0) and camera.global_rotation.x > neutral_pitch + 0.1, "I/up visibly raises the camera above automatic framing")
+ 	check(rig._look_offset < -0.05, "diagonal keyboard look moves horizontally and vertically together")
+ 	check(absf(rig._look_pitch_offset) <= deg_to_rad(rig.look_pitch_max_degrees) + 0.001 and absf(camera.global_rotation.x) <= rig._view_pitch_limit() + 0.001, "up look obeys manual cap and full vertical viewing envelope")
+ 	check(absf(angle_difference(mother.rotation.y, rig.rotation.y)) <= rig._view_yaw_limit() + 0.001 and is_zero_approx(camera.rotation.z), "combined look obeys horizontal envelope and keeps horizon level")
+@@ -388,7 +388,7 @@ func vertical_look() -> void:
+ 		gateway.read_intent()
+ 		mother.position += -mother.basis.z * 0.025
+ 		await frames(1)
+-	check(rig._look_pitch_offset < -0.05 and camera.global_rotation.x < neutral_pitch - 0.05, "down arrow can look down while advancing")
++	check(rig._look_pitch_offset < -0.05 and camera.global_rotation.x < neutral_pitch - 0.05, "K/down can look down while advancing")
+ 	check(absf(rig._look_offset) < yaw_before - 0.05, "unused yaw axis gently recenters independently during active pitch look")
+ 	check(absf(camera.global_rotation.x) <= rig._view_pitch_limit() + 0.001, "down look remains inside vertical viewing envelope")
+ 	Input.action_release("camera_look_down")
+diff --git a/tests/input_gateway_test.gd b/tests/input_gateway_test.gd
+index 5ba0fd5..40a2071 100644
+--- a/tests/input_gateway_test.gd
++++ b/tests/input_gateway_test.gd
+@@ -49,7 +49,6 @@ func _run() -> void:
+ 	_key(KEY_F2)
+ 	_check(gateway.mode == "keyboard_demo" and gateway.pose.bridge_pid == -1, "first F2 selects pure keyboard and stops owned camera")
+ 	_check(gateway.read_intent().source == "keyboard_demo", "keyboard mode remains available")
+-	_camera_keys()
+ 	Input.action_press("intent_forward")
+ 	Input.action_press("intent_left")
+ 	var intent: Dictionary = gateway.read_intent()
+@@ -136,29 +135,6 @@ func _run() -> void:
+ 	quit(0 if failures == 0 else 1)
+ 
+ 
+-func _camera_keys() -> void:
+-	var observed := {"look": Vector2.ZERO}
+-	var receive := func(yaw: float, enabled: bool, pitch: float):
+-		observed.look = Vector2(yaw, pitch) if enabled else Vector2.ZERO
+-	gateway.camera_look_requested.connect(receive)
+-	for key in [KEY_LEFT, KEY_RIGHT, KEY_UP, KEY_DOWN, KEY_J, KEY_K, KEY_I, KEY_L]:
+-		var event := InputEventKey.new()
+-		event.keycode = key
+-		event.physical_keycode = key
+-		event.pressed = true
+-		Input.parse_input_event(event)
+-		Input.flush_buffered_events()
+-		gateway.read_intent()
+-		var expected: Vector2 = {KEY_LEFT: Vector2.LEFT, KEY_RIGHT: Vector2.RIGHT,
+-			KEY_UP: Vector2(0, 1), KEY_DOWN: Vector2(0, -1)}.get(key, Vector2.ZERO)
+-		_check(observed.look == expected, "physical %s emits expected camera intent without debug-key overlap" % OS.get_keycode_string(key))
+-		var release := event.duplicate() as InputEventKey
+-		release.pressed = false
+-		Input.parse_input_event(release)
+-		Input.flush_buffered_events()
+-	gateway.camera_look_requested.disconnect(receive)
+-
+-
+ func _bridge_process() -> void:
+ 	var camera := "--camera-smoke" in OS.get_cmdline_user_args() or "--preview-smoke" in OS.get_cmdline_user_args()
+ 	gateway.pose.preview_enabled = "--preview-smoke" in OS.get_cmdline_user_args()

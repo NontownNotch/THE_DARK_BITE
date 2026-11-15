@@ -1,0 +1,29 @@
+# 输入的技术实现
+
+- Document ID: PK-M01-03-IMPLEMENTATION
+- 标题：输入的技术实现
+- 文档版本：1.0
+- 设计状态：UNKNOWN
+- 实现状态：IMPLEMENTED
+- 权威状态：当前用户明确原则/源码事实/历史提案分列；不以实现代批准
+- 证据来源：scripts/core/input_gateway.gd:9/24/42/57/87/174；scripts/input；bridge pose相关源码
+- 最后验证的 Git commit：296df9b2b67526bdf9a038cf0c8d9099790445b5
+- 最后验证日期：2026-11-15（Asia/Hong_Kong）
+- 相关模块：M01-03
+- 状态对象：本系统当前原型的功能代码范围；三类文档一致，不以未验收代替代码缺口
+- 验证状态：静态核对/隔离键盘启动；现行Python/身体识别/USB均UNVERIFIED
+
+- InputGateway是Main普通子节点，_ready按KEY_BINDINGS动态注册InputMap并创建PoseReceiver、DualSenseAdapter；project.godot没有input或autoload段。
+- read_intent输出side/turn/forward/attack_pressed/source等Dictionary；键盘逐轴覆盖Pose。dash始终false，quick_turn只由数字L1+R1边沿发出。失焦字典字段较少，消费方以get默认值读可选字段。
+- PoseReceiver绑定127.0.0.1:5055，兼容UDP v1/v2/v3。每帧最多64个≤1024B包；v2/v3总新鲜度300ms，v1接收后330ms。会话、seq、capture_id、revision共同防旧数据。
+- pose_bridge.py在独立Python进程使用OpenCV与MediaPipe，容量1槽只保留最新帧；head_pose.py做纯数学/滤波，tracking_geometry.py做当前帧边缘门控，face_recovery.py用最近脸框重检当前帧，不复用旧角度。
+- 父管道calibrate/neutral_context/quit；PoseReceiver只读Mother.returning，每100ms传上下文，租约350ms。自动肩中立在未知/RETURN/外部CLI无上下文时冻结。
+- 双扳机0.20/0.10门槛与0.85强档、0.8s冷却在网关；Adapter只提供原始标准采样。重武装在T/R/F2/失焦/断线被清。
+- Adapter保留历史重力俯仰forward、pitch_flick实现；当前网关不消费这些移动/甩动输出。
+- 镜头输出camera_look_requested(value,enabled,pitch_value)，接CameraRig；不把gyro直接写Mother。
+- Preview由Python内存HTTP5056提供JPEG，DebugOverlay取衍生图；不经UDP传图、不落视频文件。
+
+真实函数/行号目录在../../evidence/script_symbols.json；共享schema见../../INTERFACES.md。requirements.txt声明mediapipe/opencv，lock是历史导出；没有在本次安装验证。默认start_live=true意味着未经隔离的Main headless也可能尝试启动摄像头。
+
+没有实现ARCHITECTURE旧建议的buttons_ok/motion_ok等字段，不得在新代码依赖它们。
+

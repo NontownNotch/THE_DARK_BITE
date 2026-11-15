@@ -1,0 +1,517 @@
+[
+    {
+        "path":  "experiments/dualsense_test.gd",
+        "line":  127,
+        "expression":  "devices.item_selected.connect(func(index: int): _select(devices.get_item_id(index)))"
+    },
+    {
+        "path":  "experiments/dualsense_test.gd",
+        "line":  134,
+        "expression":  "Input.joy_connection_changed.connect(_connections_changed)"
+    },
+    {
+        "path":  "experiments/dualsense_test.gd",
+        "line":  141,
+        "expression":  "button.pressed.connect(action)"
+    },
+    {
+        "path":  "logs/pose_camera_probe.gd",
+        "line":  13,
+        "expression":  "receiver.pose_changed.connect(_changed)"
+    },
+    {
+        "path":  "scripts/behavior/enemy.gd",
+        "line":  243,
+        "expression":  "enemy_repelled.emit()"
+    },
+    {
+        "path":  "scripts/behavior/enemy.gd",
+        "line":  292,
+        "expression":  "weak_threat_resolved.emit()"
+    },
+    {
+        "path":  "scripts/behavior/enemy.gd",
+        "line":  314,
+        "expression":  "enemy_attack_preparing.emit()"
+    },
+    {
+        "path":  "scripts/behavior/enemy.gd",
+        "line":  361,
+        "expression":  "enemy_attacked_offspring.emit()"
+    },
+    {
+        "path":  "scripts/behavior/enemy.gd",
+        "line":  377,
+        "expression":  "enemy_exited_threat_zone.emit()"
+    },
+    {
+        "path":  "scripts/behavior/enemy.gd",
+        "line":  378,
+        "expression":  "weak_threat_resolved.emit()"
+    },
+    {
+        "path":  "scripts/behavior/enemy.gd",
+        "line":  379,
+        "expression":  "enemy_fled.emit()"
+    },
+    {
+        "path":  "scripts/behavior/enemy.gd",
+        "line":  384,
+        "expression":  "enemy_started_threatening_nest.emit()"
+    },
+    {
+        "path":  "scripts/behavior/enemy.gd",
+        "line":  418,
+        "expression":  "enemy_repositioned.emit()"
+    },
+    {
+        "path":  "scripts/behavior/enemy.gd",
+        "line":  424,
+        "expression":  "enemy_removed.emit(reason)"
+    },
+    {
+        "path":  "scripts/behavior/enemy.gd",
+        "line":  494,
+        "expression":  "enemy_evaded.emit()"
+    },
+    {
+        "path":  "scripts/behavior/jaguar.gd",
+        "line":  202,
+        "expression":  "strong_encounter_cleared.emit()"
+    },
+    {
+        "path":  "scripts/behavior/jaguar.gd",
+        "line":  237,
+        "expression":  "mother_struck.emit()"
+    },
+    {
+        "path":  "scripts/core/game_loop.gd",
+        "line":  53,
+        "expression":  "director.semantic_event.connect(feedback.emit_event)"
+    },
+    {
+        "path":  "scripts/core/game_loop.gd",
+        "line":  58,
+        "expression":  "noise.noise_emitted.connect(jaguar.receive_noise)"
+    },
+    {
+        "path":  "scripts/core/game_loop.gd",
+        "line":  59,
+        "expression":  "director.search_encounter_requested.connect(jaguar.begin_encounter)"
+    },
+    {
+        "path":  "scripts/core/game_loop.gd",
+        "line":  60,
+        "expression":  "jaguar.strong_encounter_cleared.connect(director.report_strong_encounter_cleared)"
+    },
+    {
+        "path":  "scripts/core/game_loop.gd",
+        "line":  61,
+        "expression":  "jaguar.mother_struck.connect(_on_mother_struck)"
+    },
+    {
+        "path":  "scripts/core/game_loop.gd",
+        "line":  66,
+        "expression":  "combat.attack_resolved.connect(_on_attack_resolved)"
+    },
+    {
+        "path":  "scripts/core/game_loop.gd",
+        "line":  74,
+        "expression":  "button.pressed.connect(_debug_flee)"
+    },
+    {
+        "path":  "scripts/core/game_loop.gd",
+        "line":  76,
+        "expression":  "gateway.reset_requested.connect(reset_loop)"
+    },
+    {
+        "path":  "scripts/core/game_loop.gd",
+        "line":  77,
+        "expression":  "gateway.recalibration_requested.connect(mother.clear_motion)"
+    },
+    {
+        "path":  "scripts/core/game_loop.gd",
+        "line":  78,
+        "expression":  "gateway.recalibration_requested.connect(feedback.stop)"
+    },
+    {
+        "path":  "scripts/core/game_loop.gd",
+        "line":  79,
+        "expression":  "gateway.motion_interrupted.connect(mother.clear_motion)"
+    },
+    {
+        "path":  "scripts/core/game_loop.gd",
+        "line":  80,
+        "expression":  "gateway.motion_interrupted.connect(feedback.stop)"
+    },
+    {
+        "path":  "scripts/core/game_loop.gd",
+        "line":  310,
+        "expression":  "noise.noise_emitted.connect(enemy.receive_noise)"
+    },
+    {
+        "path":  "scripts/core/game_loop.gd",
+        "line":  311,
+        "expression":  "enemy.enemy_started_threatening_nest.connect(_on_nest_threat)"
+    },
+    {
+        "path":  "scripts/core/game_loop.gd",
+        "line":  312,
+        "expression":  "enemy.enemy_attack_preparing.connect(func(): feedback.emit_event(\"offspring_warning\"))"
+    },
+    {
+        "path":  "scripts/core/game_loop.gd",
+        "line":  314,
+        "expression":  "enemy.connect(event, _record_weak_event.bind(event, enemy))"
+    },
+    {
+        "path":  "scripts/core/game_loop.gd",
+        "line":  315,
+        "expression":  "enemy.enemy_exited_threat_zone.connect(_on_weak_resolved.bind(enemy, \"repelled\"))"
+    },
+    {
+        "path":  "scripts/core/game_loop.gd",
+        "line":  316,
+        "expression":  "enemy.enemy_removed.connect(_on_enemy_removed.bind(enemy))"
+    },
+    {
+        "path":  "scripts/core/input_gateway.gd",
+        "line":  53,
+        "expression":  "Input.joy_connection_changed.connect(_connection_changed)"
+    },
+    {
+        "path":  "scripts/core/input_gateway.gd",
+        "line":  59,
+        "expression":  "camera_look_requested.emit(0.0, false, 0.0)"
+    },
+    {
+        "path":  "scripts/core/input_gateway.gd",
+        "line":  60,
+        "expression":  "motion_interrupted.emit()"
+    },
+    {
+        "path":  "scripts/core/input_gateway.gd",
+        "line":  98,
+        "expression":  "camera_look_requested.emit(0.0, false, 0.0)"
+    },
+    {
+        "path":  "scripts/core/input_gateway.gd",
+        "line":  104,
+        "expression":  "motion_interrupted.emit()"
+    },
+    {
+        "path":  "scripts/core/input_gateway.gd",
+        "line":  109,
+        "expression":  "camera_look_requested.emit(0.0, false, 0.0)"
+    },
+    {
+        "path":  "scripts/core/input_gateway.gd",
+        "line":  125,
+        "expression":  "camera_look_requested.emit(look, true, pitch)"
+    },
+    {
+        "path":  "scripts/core/input_gateway.gd",
+        "line":  130,
+        "expression":  "camera_look_requested.emit(clampf(value, -1.0, 1.0) if is_finite(value) else 0.0,"
+    },
+    {
+        "path":  "scripts/core/input_gateway.gd",
+        "line":  136,
+        "expression":  "camera_look_requested.emit(0.0, false, 0.0)"
+    },
+    {
+        "path":  "scripts/core/input_gateway.gd",
+        "line":  146,
+        "expression":  "recalibration_requested.emit()"
+    },
+    {
+        "path":  "scripts/core/input_gateway.gd",
+        "line":  231,
+        "expression":  "motion_interrupted.emit()"
+    },
+    {
+        "path":  "scripts/core/input_gateway.gd",
+        "line":  248,
+        "expression":  "camera_look_requested.emit(0.0, false, 0.0)"
+    },
+    {
+        "path":  "scripts/core/input_gateway.gd",
+        "line":  256,
+        "expression":  "reset_requested.emit()"
+    },
+    {
+        "path":  "scripts/core/input_gateway.gd",
+        "line":  270,
+        "expression":  "camera_look_requested.emit(0.0, false, 0.0)"
+    },
+    {
+        "path":  "scripts/core/input_gateway.gd",
+        "line":  273,
+        "expression":  "motion_interrupted.emit()"
+    },
+    {
+        "path":  "scripts/feedback/feedback_manager.gd",
+        "line":  70,
+        "expression":  "event_reported.emit(event, strength, played)"
+    },
+    {
+        "path":  "scripts/input/pose_receiver.gd",
+        "line":  250,
+        "expression":  "pose_changed.emit(side, tracking_lost, quality)"
+    },
+    {
+        "path":  "scripts/level01/camera_rig.gd",
+        "line":  94,
+        "expression":  "gateway.camera_look_requested.connect(_receive_look)"
+    },
+    {
+        "path":  "scripts/level01/combat_resolver.gd",
+        "line":  118,
+        "expression":  "attack_resolved.emit(last_result.duplicate())"
+    },
+    {
+        "path":  "scripts/level01/gameplay_zones.gd",
+        "line":  74,
+        "expression":  "zone_exited.emit(id, _mother)"
+    },
+    {
+        "path":  "scripts/level01/gameplay_zones.gd",
+        "line":  78,
+        "expression":  "zone_entered.emit(id, _mother)"
+    },
+    {
+        "path":  "scripts/level01/gameplay_zones.gd",
+        "line":  81,
+        "expression":  "current_zone_changed.emit(previous, current_zone)"
+    },
+    {
+        "path":  "scripts/level01/level_director.gd",
+        "line":  77,
+        "expression":  "semantic_event.emit(\"attack_strong\" if intent.get(\"attack_strength\") == \"strong\" else \"attack_weak\")"
+    },
+    {
+        "path":  "scripts/level01/level_director.gd",
+        "line":  87,
+        "expression":  "semantic_event.emit(\"offspring_warning\")"
+    },
+    {
+        "path":  "scripts/level01/level_director.gd",
+        "line":  127,
+        "expression":  "search_encounter_requested.emit()"
+    },
+    {
+        "path":  "scripts/level01/level_director.gd",
+        "line":  174,
+        "expression":  "phase_changed.emit(previous, phase, reason)"
+    },
+    {
+        "path":  "scripts/level01/level_director.gd",
+        "line":  175,
+        "expression":  "objective_changed.emit(objective_id, objective_text)"
+    },
+    {
+        "path":  "scripts/level01/level_director.gd",
+        "line":  191,
+        "expression":  "objective_changed.emit(objective_id, objective_text)"
+    },
+    {
+        "path":  "scripts/level01/noise_emitter.gd",
+        "line":  52,
+        "expression":  "noise_emitted.emit(last_event.duplicate())"
+    },
+    {
+        "path":  "scripts/level01/perception_test.gd",
+        "line":  24,
+        "expression":  "gateway.reset_requested.connect(func(): reset_case(test_case))"
+    },
+    {
+        "path":  "scripts/level01/perception_test.gd",
+        "line":  25,
+        "expression":  "noise.noise_emitted.connect(func(event: Dictionary):"
+    },
+    {
+        "path":  "scripts/level01/semantic_zone.gd",
+        "line":  37,
+        "expression":  "collision.shape.changed.connect(_update_debug_shape)"
+    },
+    {
+        "path":  "scripts/ui/debug_overlay.gd",
+        "line":  73,
+        "expression":  "_preview_http.request_completed.connect(_preview_received)"
+    },
+    {
+        "path":  "scripts/ui/haptic_lab.gd",
+        "line":  52,
+        "expression":  "_recordings.toggled.connect(_set_recordings)"
+    },
+    {
+        "path":  "scripts/ui/haptic_lab.gd",
+        "line":  69,
+        "expression":  "_secondary.item_selected.connect(func(index: int): composer.secondary = textures[index])"
+    },
+    {
+        "path":  "scripts/ui/haptic_lab.gd",
+        "line":  80,
+        "expression":  "_file.file_selected.connect(_import_wav)"
+    },
+    {
+        "path":  "scripts/ui/haptic_lab.gd",
+        "line":  82,
+        "expression":  "Input.joy_connection_changed.connect(_joy_changed)"
+    },
+    {
+        "path":  "scripts/ui/haptic_lab.gd",
+        "line":  97,
+        "expression":  "button.pressed.connect(callback)"
+    },
+    {
+        "path":  "scripts/ui/haptic_lab.gd",
+        "line":  113,
+        "expression":  "value.value_changed.connect(func(number: float): composer.set(key, number))"
+    },
+    {
+        "path":  "scripts/ui/objective_ui.gd",
+        "line":  26,
+        "expression":  "director.objective_changed.connect(_on_objective_changed)"
+    },
+    {
+        "path":  "tests/combat_test.gd",
+        "line":  19,
+        "expression":  "game.combat.attack_resolved.connect(func(_result): impacts += 1)"
+    },
+    {
+        "path":  "tests/director_test.gd",
+        "line":  25,
+        "expression":  "director.phase_changed.connect(_phase_changed)"
+    },
+    {
+        "path":  "tests/director_test.gd",
+        "line":  26,
+        "expression":  "director.objective_changed.connect(_objective_changed)"
+    },
+    {
+        "path":  "tests/director_test.gd",
+        "line":  27,
+        "expression":  "director.search_encounter_requested.connect(func(): searches += 1)"
+    },
+    {
+        "path":  "tests/director_test.gd",
+        "line":  28,
+        "expression":  "game.feedback.event_reported.connect(_feedback_event)"
+    },
+    {
+        "path":  "tests/environment_feedback_test.gd",
+        "line":  80,
+        "expression":  "game.gateway.motion_interrupted.emit()"
+    },
+    {
+        "path":  "tests/feedback_test.gd",
+        "line":  58,
+        "expression":  "manager.event_reported.connect(func(event, _strength, _played): events.append(event))"
+    },
+    {
+        "path":  "tests/feedback_test.gd",
+        "line":  181,
+        "expression":  "game.gateway.recalibration_requested.emit()"
+    },
+    {
+        "path":  "tests/feedback_test.gd",
+        "line":  184,
+        "expression":  "game.gateway.motion_interrupted.emit()"
+    },
+    {
+        "path":  "tests/input_gateway_test.gd",
+        "line":  47,
+        "expression":  "gateway.reset_requested.connect(func(): resets += 1)"
+    },
+    {
+        "path":  "tests/input_gateway_test.gd",
+        "line":  143,
+        "expression":  "gateway.camera_look_requested.connect(receive)"
+    },
+    {
+        "path":  "tests/input_gateway_test.gd",
+        "line":  159,
+        "expression":  "gateway.camera_look_requested.disconnect(receive)"
+    },
+    {
+        "path":  "tests/jaguar_test.gd",
+        "line":  41,
+        "expression":  "jaguar.strong_encounter_cleared.connect(func(): clears += 1)"
+    },
+    {
+        "path":  "tests/jaguar_test.gd",
+        "line":  42,
+        "expression":  "jaguar.mother_struck.connect(func(): contacts += 1)"
+    },
+    {
+        "path":  "tests/pose_receiver_test.gd",
+        "line":  38,
+        "expression":  "receiver.pose_changed.connect(func(side, lost, quality):"
+    },
+    {
+        "path":  "tests/pose_receiver_test.gd",
+        "line":  237,
+        "expression":  "receiver.pose_changed.connect(func(direction, lost, _quality):"
+    },
+    {
+        "path":  "tests/recalibration_test.gd",
+        "line":  127,
+        "expression":  "game.feedback.event_reported.connect(capture)"
+    },
+    {
+        "path":  "tests/recalibration_test.gd",
+        "line":  135,
+        "expression":  "game.feedback.event_reported.disconnect(capture)"
+    },
+    {
+        "path":  "tests/tegu_approach_test.gd",
+        "line":  22,
+        "expression":  "enemy.enemy_attack_preparing.connect(func(): prepares += 1)"
+    },
+    {
+        "path":  "tests/tegu_approach_test.gd",
+        "line":  23,
+        "expression":  "enemy.enemy_attacked_offspring.connect(func(): strikes += 1)"
+    },
+    {
+        "path":  "tests/tegu_encounter_test.gd",
+        "line":  27,
+        "expression":  "actor.weak_threat_resolved.emit() # Legacy event without exit proof is ignored."
+    },
+    {
+        "path":  "tests/tegu_test.gd",
+        "line":  162,
+        "expression":  "game.get_node(\"DebugOverlay/EarlyTeguFlee\").pressed.emit()"
+    },
+    {
+        "path":  "tests/tegu_test.gd",
+        "line":  283,
+        "expression":  "actor.weak_threat_resolved.connect(func():"
+    },
+    {
+        "path":  "tests/tegu_test.gd",
+        "line":  287,
+        "expression":  "actor.enemy_fled.connect(func(): fled_events += 1)"
+    },
+    {
+        "path":  "tests/tegu_test.gd",
+        "line":  288,
+        "expression":  "actor.enemy_started_threatening_nest.connect(func(): danger_events += 1)"
+    },
+    {
+        "path":  "tests/zones_test.gd",
+        "line":  45,
+        "expression":  "zones.zone_entered.connect(func(id: String, actor: Node3D): events.append([\"in\", id, actor]))"
+    },
+    {
+        "path":  "tests/zones_test.gd",
+        "line":  46,
+        "expression":  "zones.zone_exited.connect(func(id: String, actor: Node3D): events.append([\"out\", id, actor]))"
+    },
+    {
+        "path":  "tests/zones_test.gd",
+        "line":  47,
+        "expression":  "zones.current_zone_changed.connect(func(old: String, next: String): events.append([old, next]))"
+    }
+]

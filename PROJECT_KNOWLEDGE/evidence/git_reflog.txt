@@ -1,0 +1,235 @@
+296df9b2b67526bdf9a038cf0c8d9099790445b5 refs/heads/main@{2026-11-15T22:32:18+08:00} commit: feat: jaguar territory ai
+296df9b2b67526bdf9a038cf0c8d9099790445b5 HEAD@{2026-11-15T22:32:18+08:00} commit: feat: jaguar territory ai
+60079a66a58c1dbcacd8ce3898e9727eceb1a4f6 refs/remotes/origin/HEAD@{2026-11-15T22:17:49+08:00} remote set-head
+60079a66a58c1dbcacd8ce3898e9727eceb1a4f6 refs/remotes/origin/HEAD@{2026-11-15T21:46:08+08:00} remote set-head
+60079a66a58c1dbcacd8ce3898e9727eceb1a4f6 refs/remotes/origin/HEAD@{2026-11-15T21:14:29+08:00} remote set-head
+60079a66a58c1dbcacd8ce3898e9727eceb1a4f6 refs/remotes/origin/HEAD@{2026-11-15T20:42:49+08:00} remote set-head
+60079a66a58c1dbcacd8ce3898e9727eceb1a4f6 refs/remotes/origin/HEAD@{2026-11-15T20:11:09+08:00} remote set-head
+60079a66a58c1dbcacd8ce3898e9727eceb1a4f6 refs/remotes/origin/HEAD@{2026-11-15T19:39:29+08:00} remote set-head
+60079a66a58c1dbcacd8ce3898e9727eceb1a4f6 refs/remotes/origin/HEAD@{2026-11-15T19:07:49+08:00} remote set-head
+60079a66a58c1dbcacd8ce3898e9727eceb1a4f6 refs/remotes/origin/HEAD@{2026-11-15T18:36:09+08:00} remote set-head
+60079a66a58c1dbcacd8ce3898e9727eceb1a4f6 refs/remotes/origin/HEAD@{2026-11-15T18:04:29+08:00} remote set-head
+60079a66a58c1dbcacd8ce3898e9727eceb1a4f6 refs/remotes/origin/HEAD@{2026-11-15T17:32:46+08:00} remote set-head
+60079a66a58c1dbcacd8ce3898e9727eceb1a4f6 refs/remotes/origin/HEAD@{2026-11-15T17:01:05+08:00} remote set-head
+60079a66a58c1dbcacd8ce3898e9727eceb1a4f6 refs/remotes/origin/HEAD@{2026-11-15T08:03:03+08:00} remote set-head
+60079a66a58c1dbcacd8ce3898e9727eceb1a4f6 refs/remotes/origin/HEAD@{2026-11-15T07:31:11+08:00} remote set-head
+60079a66a58c1dbcacd8ce3898e9727eceb1a4f6 refs/remotes/origin/HEAD@{2026-11-15T06:59:19+08:00} remote set-head
+60079a66a58c1dbcacd8ce3898e9727eceb1a4f6 refs/remotes/origin/HEAD@{2026-11-15T06:25:05+08:00} remote set-head
+60079a66a58c1dbcacd8ce3898e9727eceb1a4f6 refs/remotes/origin/main@{2026-11-15T06:25:03+08:00} update by push
+60079a66a58c1dbcacd8ce3898e9727eceb1a4f6 refs/heads/main@{2026-11-15T06:24:46+08:00} commit: feat: vision control
+60079a66a58c1dbcacd8ce3898e9727eceb1a4f6 HEAD@{2026-11-15T06:24:46+08:00} commit: feat: vision control
+e44d684fc044d71716c0c0d2755e262b23f6767d refs/remotes/origin/HEAD@{2026-11-15T06:06:15+08:00} remote set-head
+e44d684fc044d71716c0c0d2755e262b23f6767d refs/remotes/origin/HEAD@{2026-11-15T05:34:23+08:00} remote set-head
+e44d684fc044d71716c0c0d2755e262b23f6767d refs/remotes/origin/HEAD@{2026-11-15T05:02:31+08:00} remote set-head
+e44d684fc044d71716c0c0d2755e262b23f6767d refs/remotes/origin/HEAD@{2026-11-15T04:30:39+08:00} remote set-head
+6e02663952d07539ab1996cc17b5520ebb6ff461 refs/heads/main@{2026-11-15T04:17:20+08:00} commit: feat: mediapipe movement
+6e02663952d07539ab1996cc17b5520ebb6ff461 HEAD@{2026-11-15T04:17:20+08:00} commit: feat: mediapipe movement
+e44d684fc044d71716c0c0d2755e262b23f6767d refs/remotes/origin/HEAD@{2026-11-15T03:58:46+08:00} remote set-head
+e44d684fc044d71716c0c0d2755e262b23f6767d refs/remotes/origin/HEAD@{2026-11-15T03:28:15+08:00} remote set-head
+e44d684fc044d71716c0c0d2755e262b23f6767d refs/remotes/origin/main@{2026-11-15T03:28:12+08:00} update by push
+e44d684fc044d71716c0c0d2755e262b23f6767d refs/heads/main@{2026-11-15T03:27:53+08:00} merge level01/others: Fast-forward
+e44d684fc044d71716c0c0d2755e262b23f6767d HEAD@{2026-11-15T03:27:53+08:00} merge level01/others: Fast-forward
+ae2039aab39bbcc6b13edb096af1aaa7dee4d3bf HEAD@{2026-11-15T03:27:26+08:00} checkout: moving from level01/others to main
+e44d684fc044d71716c0c0d2755e262b23f6767d refs/heads/level01/others@{2026-11-15T03:27:15+08:00} commit: fix: better enemy movement
+e44d684fc044d71716c0c0d2755e262b23f6767d HEAD@{2026-11-15T03:27:15+08:00} commit: fix: better enemy movement
+ae2039aab39bbcc6b13edb096af1aaa7dee4d3bf refs/remotes/origin/HEAD@{2026-11-15T03:26:54+08:00} remote set-head
+54541b5f7c119f867dc0c634ca3910bce2e64dcb refs/heads/level01/others@{2026-11-05T14:56:40+08:00} commit: feat: move based haptic touch
+54541b5f7c119f867dc0c634ca3910bce2e64dcb HEAD@{2026-11-05T14:56:40+08:00} commit: feat: move based haptic touch
+2a107dd318f30b644e60bdbb899b5c7729fda6af refs/heads/level01/others@{2026-11-05T14:21:46+08:00} commit: chore: haptic touch audio update
+2a107dd318f30b644e60bdbb899b5c7729fda6af HEAD@{2026-11-05T14:21:46+08:00} commit: chore: haptic touch audio update
+73390b1e80632196aa8edff8f9cb579e7a8b5dbc refs/heads/level01/others@{2026-11-05T13:41:33+08:00} commit: feat: haptic touch
+73390b1e80632196aa8edff8f9cb579e7a8b5dbc HEAD@{2026-11-05T13:41:33+08:00} commit: feat: haptic touch
+c7ced0f4266ffe518a5ab166a59a0f1131d874fb refs/heads/level01/others@{2026-11-05T12:03:55+08:00} commit: feat: adaptive triggers
+c7ced0f4266ffe518a5ab166a59a0f1131d874fb HEAD@{2026-11-05T12:03:55+08:00} commit: feat: adaptive triggers
+638226d5b69a9812711fa45c36b19dc086b4c999 refs/heads/level01/others@{2026-11-05T08:56:44+08:00} commit: feat: burst
+638226d5b69a9812711fa45c36b19dc086b4c999 HEAD@{2026-11-05T08:56:44+08:00} commit: feat: burst
+ae2039aab39bbcc6b13edb096af1aaa7dee4d3bf refs/remotes/origin/HEAD@{2026-11-05T02:45:52+08:00} remote set-head
+98f8d29ed1b4b2373914f25d4fce272d5098830a refs/heads/level01/others@{2026-11-05T02:27:44+08:00} commit: feat: inertial movement
+98f8d29ed1b4b2373914f25d4fce272d5098830a HEAD@{2026-11-05T02:27:44+08:00} commit: feat: inertial movement
+ae2039aab39bbcc6b13edb096af1aaa7dee4d3bf refs/remotes/origin/HEAD@{2026-11-05T02:14:22+08:00} remote set-head
+1ecd8feb047641f6e67574deb3e6f25ac22afd95 HEAD@{2026-11-05T01:50:25+08:00} checkout: moving from level01/basic to level01/others
+36416f9405b6935c8c5b8cbdc77769944042c2dc HEAD@{2026-11-05T01:50:21+08:00} checkout: moving from level01/others to level01/basic
+1ecd8feb047641f6e67574deb3e6f25ac22afd95 refs/heads/level01/others@{2026-11-05T01:50:05+08:00} commit: fix: camera adjustments
+1ecd8feb047641f6e67574deb3e6f25ac22afd95 HEAD@{2026-11-05T01:50:05+08:00} commit: fix: camera adjustments
+ae2039aab39bbcc6b13edb096af1aaa7dee4d3bf refs/remotes/origin/HEAD@{2026-11-05T01:42:54+08:00} remote set-head
+36416f9405b6935c8c5b8cbdc77769944042c2dc HEAD@{2026-11-05T01:31:52+08:00} checkout: moving from level01/basic to level01/others
+36416f9405b6935c8c5b8cbdc77769944042c2dc refs/heads/level01/others@{2026-11-05T01:31:51+08:00} branch: Created from level01/basic
+36416f9405b6935c8c5b8cbdc77769944042c2dc refs/heads/level01/basic@{2026-11-05T01:31:38+08:00} Branch: renamed refs/heads/level01 to refs/heads/level01/basic
+36416f9405b6935c8c5b8cbdc77769944042c2dc HEAD@{2026-11-05T01:31:38+08:00} Branch: renamed refs/heads/level01 to refs/heads/level01/basic
+36416f9405b6935c8c5b8cbdc77769944042c2dc refs/heads/level01/basic@{2026-11-05T01:29:51+08:00} commit: refactor: balance
+36416f9405b6935c8c5b8cbdc77769944042c2dc HEAD@{2026-11-05T01:29:51+08:00} commit: refactor: balance
+ae2039aab39bbcc6b13edb096af1aaa7dee4d3bf refs/remotes/origin/HEAD@{2026-11-05T01:11:25+08:00} remote set-head
+e3081a27db9ae45a916d035d5524c0ca5056a031 refs/heads/level01/basic@{2026-11-05T01:10:53+08:00} commit: feat: models
+e3081a27db9ae45a916d035d5524c0ca5056a031 HEAD@{2026-11-05T01:10:53+08:00} commit: feat: models
+96f65784e7728d43bfd824abfd967965740a1e7b refs/heads/level01/basic@{2026-11-05T00:42:04+08:00} commit: feat: tegu ai
+96f65784e7728d43bfd824abfd967965740a1e7b HEAD@{2026-11-05T00:42:04+08:00} commit: feat: tegu ai
+ae2039aab39bbcc6b13edb096af1aaa7dee4d3bf refs/remotes/origin/HEAD@{2026-11-05T00:39:56+08:00} remote set-head
+ae2039aab39bbcc6b13edb096af1aaa7dee4d3bf refs/remotes/origin/HEAD@{2026-11-05T00:08:28+08:00} remote set-head
+ae2039aab39bbcc6b13edb096af1aaa7dee4d3bf refs/remotes/origin/HEAD@{2026-11-04T23:36:56+08:00} remote set-head
+ae2039aab39bbcc6b13edb096af1aaa7dee4d3bf refs/remotes/origin/HEAD@{2026-11-04T23:05:27+08:00} remote set-head
+ae2039aab39bbcc6b13edb096af1aaa7dee4d3bf refs/remotes/origin/HEAD@{2026-11-04T22:33:56+08:00} remote set-head
+ae2039aab39bbcc6b13edb096af1aaa7dee4d3bf refs/remotes/origin/HEAD@{2026-11-04T22:02:26+08:00} remote set-head
+ae2039aab39bbcc6b13edb096af1aaa7dee4d3bf refs/remotes/origin/HEAD@{2026-11-04T21:30:57+08:00} remote set-head
+236d9b052d6bd5401a15639719d87d4cc442d234 refs/heads/level01/basic@{2026-11-04T21:02:11+08:00} commit: fix: camera adjustment
+236d9b052d6bd5401a15639719d87d4cc442d234 HEAD@{2026-11-04T21:02:11+08:00} commit: fix: camera adjustment
+4925fa5ffb69e662192fb33c79af04dee2ee8940 refs/heads/level01/basic@{2026-11-04T21:01:58+08:00} reset: moving to 4925fa5ffb69e662192fb33c79af04dee2ee8940
+4925fa5ffb69e662192fb33c79af04dee2ee8940 HEAD@{2026-11-04T21:01:58+08:00} reset: moving to 4925fa5ffb69e662192fb33c79af04dee2ee8940
+e61a867de6a6a764697a32ff1c7ade1aa6d43c70 refs/heads/level01/basic@{2026-11-04T21:01:43+08:00} commit: camera adjustment
+e61a867de6a6a764697a32ff1c7ade1aa6d43c70 HEAD@{2026-11-04T21:01:43+08:00} commit: camera adjustment
+ae2039aab39bbcc6b13edb096af1aaa7dee4d3bf refs/remotes/origin/HEAD@{2026-11-04T20:59:25+08:00} remote set-head
+4925fa5ffb69e662192fb33c79af04dee2ee8940 refs/heads/level01/basic@{2026-11-04T20:33:02+08:00} commit: fix: moving strategy
+4925fa5ffb69e662192fb33c79af04dee2ee8940 HEAD@{2026-11-04T20:33:02+08:00} commit: fix: moving strategy
+ae2039aab39bbcc6b13edb096af1aaa7dee4d3bf refs/remotes/origin/HEAD@{2026-11-04T20:27:55+08:00} remote set-head
+97cf206fafe0ea1e105feb2a6b6cdd712e2f8f2f refs/heads/level01/basic@{2026-11-04T20:07:34+08:00} commit: feat: camera
+97cf206fafe0ea1e105feb2a6b6cdd712e2f8f2f HEAD@{2026-11-04T20:07:34+08:00} commit: feat: camera
+ae2039aab39bbcc6b13edb096af1aaa7dee4d3bf refs/remotes/origin/HEAD@{2026-11-04T19:56:27+08:00} remote set-head
+10457274a456917e82631a64bc89ac8065eb9f3b refs/heads/level01/basic@{2026-11-04T19:38:36+08:00} commit: feat: jaguar
+10457274a456917e82631a64bc89ac8065eb9f3b HEAD@{2026-11-04T19:38:36+08:00} commit: feat: jaguar
+ae2039aab39bbcc6b13edb096af1aaa7dee4d3bf refs/remotes/origin/HEAD@{2026-11-04T19:24:58+08:00} remote set-head
+ae2039aab39bbcc6b13edb096af1aaa7dee4d3bf refs/remotes/origin/HEAD@{2026-11-04T18:53:30+08:00} remote set-head
+ae2039aab39bbcc6b13edb096af1aaa7dee4d3bf refs/remotes/origin/HEAD@{2026-11-04T18:22:01+08:00} remote set-head
+ae2039aab39bbcc6b13edb096af1aaa7dee4d3bf refs/remotes/origin/HEAD@{2026-11-04T17:50:33+08:00} remote set-head
+ae2039aab39bbcc6b13edb096af1aaa7dee4d3bf refs/remotes/origin/HEAD@{2026-11-04T17:19:03+08:00} remote set-head
+ecfcabcc7a47ebdaf355ea72714c9281c25125bc refs/heads/level01/basic@{2026-11-04T17:10:46+08:00} commit: feat: resolve
+ecfcabcc7a47ebdaf355ea72714c9281c25125bc HEAD@{2026-11-04T17:10:46+08:00} commit: feat: resolve
+9afa991cb4f4f7a02422dcb473598e98897ed6c3 refs/heads/level01/basic@{2026-11-04T16:56:20+08:00} commit: feat: attack
+9afa991cb4f4f7a02422dcb473598e98897ed6c3 HEAD@{2026-11-04T16:56:20+08:00} commit: feat: attack
+ae2039aab39bbcc6b13edb096af1aaa7dee4d3bf refs/remotes/origin/HEAD@{2026-11-04T16:47:33+08:00} remote set-head
+10c94b960f4977a20a2a3411f0984a55b216a2af refs/heads/level01/basic@{2026-11-04T16:27:59+08:00} commit: feat: tegu
+10c94b960f4977a20a2a3411f0984a55b216a2af HEAD@{2026-11-04T16:27:59+08:00} commit: feat: tegu
+ae2039aab39bbcc6b13edb096af1aaa7dee4d3bf refs/remotes/origin/HEAD@{2026-11-04T16:16:03+08:00} remote set-head
+875eccab235215268a6a404748c47129e5d4fa70 refs/heads/level01/basic@{2026-11-04T15:51:25+08:00} commit: feat: enemy perception
+875eccab235215268a6a404748c47129e5d4fa70 HEAD@{2026-11-04T15:51:25+08:00} commit: feat: enemy perception
+ae2039aab39bbcc6b13edb096af1aaa7dee4d3bf refs/remotes/origin/HEAD@{2026-11-04T15:44:31+08:00} remote set-head
+3a6b3cfe2e1fc5e903165984e0adb7a6c28be891 refs/heads/level01/basic@{2026-11-04T15:19:41+08:00} commit: feat: warning
+3a6b3cfe2e1fc5e903165984e0adb7a6c28be891 HEAD@{2026-11-04T15:19:41+08:00} commit: feat: warning
+ae2039aab39bbcc6b13edb096af1aaa7dee4d3bf refs/remotes/origin/HEAD@{2026-11-04T15:13:00+08:00} remote set-head
+3c926729f7d415bfcd1d1043337e2046fd68276d refs/heads/level01/basic@{2026-11-04T15:03:05+08:00} commit: feat: director
+3c926729f7d415bfcd1d1043337e2046fd68276d HEAD@{2026-11-04T15:03:05+08:00} commit: feat: director
+ae2039aab39bbcc6b13edb096af1aaa7dee4d3bf refs/remotes/origin/HEAD@{2026-11-04T14:41:28+08:00} remote set-head
+3a51057db0bce0b69913a01065fe8b7571f5a534 refs/heads/level01/basic@{2026-11-04T14:38:07+08:00} commit: feat: waypoints
+3a51057db0bce0b69913a01065fe8b7571f5a534 HEAD@{2026-11-04T14:38:07+08:00} commit: feat: waypoints
+ae2039aab39bbcc6b13edb096af1aaa7dee4d3bf refs/remotes/origin/HEAD@{2026-11-04T14:09:59+08:00} remote set-head
+ae2039aab39bbcc6b13edb096af1aaa7dee4d3bf refs/remotes/origin/HEAD@{2026-11-04T13:38:30+08:00} remote set-head
+ae2039aab39bbcc6b13edb096af1aaa7dee4d3bf refs/remotes/origin/HEAD@{2026-11-04T13:07:02+08:00} remote set-head
+ae2039aab39bbcc6b13edb096af1aaa7dee4d3bf refs/remotes/origin/HEAD@{2026-11-04T12:35:33+08:00} remote set-head
+ae2039aab39bbcc6b13edb096af1aaa7dee4d3bf refs/remotes/origin/HEAD@{2026-11-04T12:04:04+08:00} remote set-head
+36b532c02b5cebaca8ca5eb978c4e626dd014c13 refs/heads/level01/basic@{2026-11-04T12:02:50+08:00} commit: feat: cover
+36b532c02b5cebaca8ca5eb978c4e626dd014c13 HEAD@{2026-11-04T12:02:50+08:00} commit: feat: cover
+ae2039aab39bbcc6b13edb096af1aaa7dee4d3bf refs/remotes/origin/HEAD@{2026-11-04T11:32:35+08:00} remote set-head
+ae2039aab39bbcc6b13edb096af1aaa7dee4d3bf refs/remotes/origin/HEAD@{2026-11-04T11:01:06+08:00} remote set-head
+ae2039aab39bbcc6b13edb096af1aaa7dee4d3bf refs/remotes/origin/HEAD@{2026-11-04T10:29:38+08:00} remote set-head
+ae2039aab39bbcc6b13edb096af1aaa7dee4d3bf refs/remotes/origin/HEAD@{2026-11-04T09:58:05+08:00} remote set-head
+ae2039aab39bbcc6b13edb096af1aaa7dee4d3bf refs/remotes/origin/HEAD@{2026-11-04T09:26:37+08:00} remote set-head
+ae2039aab39bbcc6b13edb096af1aaa7dee4d3bf refs/remotes/origin/HEAD@{2026-11-04T08:55:04+08:00} remote set-head
+ae2039aab39bbcc6b13edb096af1aaa7dee4d3bf refs/remotes/origin/HEAD@{2026-11-04T08:23:35+08:00} remote set-head
+0816f299a8bb750884daf07070e12ad5af11ef2a refs/heads/level01/basic@{2026-11-04T07:54:32+08:00} commit: fix: traversal
+0816f299a8bb750884daf07070e12ad5af11ef2a HEAD@{2026-11-04T07:54:32+08:00} commit: fix: traversal
+ae2039aab39bbcc6b13edb096af1aaa7dee4d3bf refs/remotes/origin/HEAD@{2026-11-04T07:52:06+08:00} remote set-head
+ae2039aab39bbcc6b13edb096af1aaa7dee4d3bf refs/remotes/origin/HEAD@{2026-11-04T07:20:37+08:00} remote set-head
+965f45cb62d1dc8d2b84820b40ad5b05a54bb6fb refs/heads/level01/basic@{2026-11-04T06:56:56+08:00} commit: feat: zones
+965f45cb62d1dc8d2b84820b40ad5b05a54bb6fb HEAD@{2026-11-04T06:56:56+08:00} commit: feat: zones
+ae2039aab39bbcc6b13edb096af1aaa7dee4d3bf refs/remotes/origin/HEAD@{2026-11-04T06:49:09+08:00} remote set-head
+186982b753c3544e9f002e0e7c260683d8797e54 refs/heads/level01/basic@{2026-11-04T06:40:15+08:00} commit: feat: landmarks
+186982b753c3544e9f002e0e7c260683d8797e54 HEAD@{2026-11-04T06:40:15+08:00} commit: feat: landmarks
+4e945aa9741072496f0654dd2753d6734a87b86f refs/heads/level01/basic@{2026-11-04T06:20:55+08:00} commit: feat: terrain rebuild & channel
+4e945aa9741072496f0654dd2753d6734a87b86f HEAD@{2026-11-04T06:20:55+08:00} commit: feat: terrain rebuild & channel
+ae2039aab39bbcc6b13edb096af1aaa7dee4d3bf refs/remotes/origin/HEAD@{2026-11-04T06:17:39+08:00} remote set-head
+ae2039aab39bbcc6b13edb096af1aaa7dee4d3bf refs/remotes/origin/HEAD@{2026-11-04T05:46:09+08:00} remote set-head
+d5d1cea40120676900cb1ec50db4387cb8f7db68 refs/heads/level01/basic@{2026-11-04T05:36:24+08:00} commit: feat: terrain
+d5d1cea40120676900cb1ec50db4387cb8f7db68 HEAD@{2026-11-04T05:36:24+08:00} commit: feat: terrain
+e2815748c9d5b01c38418cd62c9016226e7c2dbb refs/heads/level01/basic@{2026-11-04T05:17:38+08:00} commit: chore: terrain docs
+e2815748c9d5b01c38418cd62c9016226e7c2dbb HEAD@{2026-11-04T05:17:38+08:00} commit: chore: terrain docs
+59c435fe1bc252f2afef1628acf42a14aa9200eb refs/heads/level01/basic@{2026-11-04T05:15:51+08:00} reset: moving to 59c435fe1bc252f2afef1628acf42a14aa9200eb
+59c435fe1bc252f2afef1628acf42a14aa9200eb HEAD@{2026-11-04T05:15:51+08:00} reset: moving to 59c435fe1bc252f2afef1628acf42a14aa9200eb
+ae2039aab39bbcc6b13edb096af1aaa7dee4d3bf refs/remotes/origin/HEAD@{2026-11-04T05:14:39+08:00} remote set-head
+ab927284b3dbff13469bb4df2b0d820294fba362 refs/heads/level01/basic@{2026-11-04T04:47:29+08:00} commit: chore: terrain build docs
+ab927284b3dbff13469bb4df2b0d820294fba362 HEAD@{2026-11-04T04:47:29+08:00} commit: chore: terrain build docs
+ae2039aab39bbcc6b13edb096af1aaa7dee4d3bf refs/remotes/origin/HEAD@{2026-11-04T04:43:09+08:00} remote set-head
+59c435fe1bc252f2afef1628acf42a14aa9200eb refs/heads/level01/basic@{2026-11-04T04:40:09+08:00} reset: moving to 59c435fe1bc252f2afef1628acf42a14aa9200eb
+59c435fe1bc252f2afef1628acf42a14aa9200eb HEAD@{2026-11-04T04:40:09+08:00} reset: moving to 59c435fe1bc252f2afef1628acf42a14aa9200eb
+159a614406e313d82780a98afb60ca3a19749bad refs/heads/level01/basic@{2026-11-04T04:33:03+08:00} commit: feat: zones
+159a614406e313d82780a98afb60ca3a19749bad HEAD@{2026-11-04T04:33:03+08:00} commit: feat: zones
+59c435fe1bc252f2afef1628acf42a14aa9200eb refs/heads/level01/basic@{2026-11-04T04:14:25+08:00} commit: chore: audit
+59c435fe1bc252f2afef1628acf42a14aa9200eb HEAD@{2026-11-04T04:14:25+08:00} commit: chore: audit
+ae2039aab39bbcc6b13edb096af1aaa7dee4d3bf refs/remotes/origin/HEAD@{2026-11-04T04:11:41+08:00} remote set-head
+dc03fd0fb7b0b4bcf6169ea386532bedf2ac1424 refs/heads/level01/basic@{2026-11-04T03:57:24+08:00} commit: chore: level01
+dc03fd0fb7b0b4bcf6169ea386532bedf2ac1424 HEAD@{2026-11-04T03:57:24+08:00} commit: chore: level01
+ae2039aab39bbcc6b13edb096af1aaa7dee4d3bf HEAD@{2026-11-04T03:56:37+08:00} checkout: moving from main to level01
+ae2039aab39bbcc6b13edb096af1aaa7dee4d3bf refs/heads/level01/basic@{2026-11-04T03:56:34+08:00} branch: Created from main
+ae2039aab39bbcc6b13edb096af1aaa7dee4d3bf refs/remotes/origin/HEAD@{2026-11-04T03:40:12+08:00} remote set-head
+ae2039aab39bbcc6b13edb096af1aaa7dee4d3bf refs/remotes/origin/HEAD@{2026-11-04T03:08:43+08:00} remote set-head
+ae2039aab39bbcc6b13edb096af1aaa7dee4d3bf refs/remotes/origin/HEAD@{2026-11-04T02:37:15+08:00} remote set-head
+ae2039aab39bbcc6b13edb096af1aaa7dee4d3bf refs/remotes/origin/HEAD@{2026-11-04T02:03:00+08:00} remote set-head
+ae2039aab39bbcc6b13edb096af1aaa7dee4d3bf refs/remotes/origin/main@{2026-11-04T02:02:57+08:00} update by push
+ae2039aab39bbcc6b13edb096af1aaa7dee4d3bf refs/heads/main@{2026-11-04T02:00:45+08:00} commit: feat: haptic touch
+ae2039aab39bbcc6b13edb096af1aaa7dee4d3bf HEAD@{2026-11-04T02:00:45+08:00} commit: feat: haptic touch
+c89f4f11f2a166836dc777ca0b82e805a505c3b0 refs/remotes/origin/HEAD@{2026-11-04T01:44:57+08:00} remote set-head
+c89f4f11f2a166836dc777ca0b82e805a505c3b0 refs/remotes/origin/main@{2026-11-04T01:44:54+08:00} update by push
+c89f4f11f2a166836dc777ca0b82e805a505c3b0 refs/heads/main@{2026-11-04T01:44:44+08:00} merge feat/input_unification: Fast-forward
+c89f4f11f2a166836dc777ca0b82e805a505c3b0 HEAD@{2026-11-04T01:44:44+08:00} merge feat/input_unification: Fast-forward
+a4cf55f439c74c0cbf4103f5e306591d4e59cac1 HEAD@{2026-11-04T01:44:29+08:00} checkout: moving from feat/input_unification to main
+c89f4f11f2a166836dc777ca0b82e805a505c3b0 refs/heads/feat/input_unification@{2026-11-04T01:43:26+08:00} commit: fix: deadzone of mediapipe
+c89f4f11f2a166836dc777ca0b82e805a505c3b0 HEAD@{2026-11-04T01:43:26+08:00} commit: fix: deadzone of mediapipe
+b94bb5e69eca7bcd6a49059fce7103dceb6eea18 refs/heads/feat/input_unification@{2026-11-04T01:35:30+08:00} commit: feat: changing rotation speed
+b94bb5e69eca7bcd6a49059fce7103dceb6eea18 HEAD@{2026-11-04T01:35:30+08:00} commit: feat: changing rotation speed
+a4cf55f439c74c0cbf4103f5e306591d4e59cac1 refs/remotes/origin/HEAD@{2026-11-04T01:29:06+08:00} remote set-head
+a4cf55f439c74c0cbf4103f5e306591d4e59cac1 refs/remotes/origin/HEAD@{2026-11-04T00:57:36+08:00} remote set-head
+3d1b263594df1797c9eceaa7bbef9e84a21c85aa refs/heads/feat/input_unification@{2026-11-03T06:05:49+08:00} commit: fix: console calibration fixed
+3d1b263594df1797c9eceaa7bbef9e84a21c85aa HEAD@{2026-11-03T06:05:49+08:00} commit: fix: console calibration fixed
+645ee4ac71438704eeabf2176efdadf2d07fe7b1 refs/heads/feat/input_unification@{2026-11-03T05:53:29+08:00} commit: fix: camera start
+645ee4ac71438704eeabf2176efdadf2d07fe7b1 HEAD@{2026-11-03T05:53:29+08:00} commit: fix: camera start
+a4cf55f439c74c0cbf4103f5e306591d4e59cac1 refs/remotes/origin/HEAD@{2026-11-03T05:44:21+08:00} remote set-head
+20459880da18720d2794631cce2876388c5650c8 refs/heads/feat/input_unification@{2026-11-03T05:41:24+08:00} commit: fix: console operation
+20459880da18720d2794631cce2876388c5650c8 HEAD@{2026-11-03T05:41:24+08:00} commit: fix: console operation
+882b649d04ade57bf48b335a59fe5c2014a2fbcb refs/heads/feat/input_unification@{2026-11-03T05:29:04+08:00} commit: feat: input unification
+882b649d04ade57bf48b335a59fe5c2014a2fbcb HEAD@{2026-11-03T05:29:04+08:00} commit: feat: input unification
+a4cf55f439c74c0cbf4103f5e306591d4e59cac1 HEAD@{2026-11-03T05:28:19+08:00} checkout: moving from main to feat/input_unification
+a4cf55f439c74c0cbf4103f5e306591d4e59cac1 refs/heads/feat/input_unification@{2026-11-03T05:28:14+08:00} branch: Created from main
+a4cf55f439c74c0cbf4103f5e306591d4e59cac1 refs/remotes/origin/HEAD@{2026-11-03T05:12:22+08:00} remote set-head
+a4cf55f439c74c0cbf4103f5e306591d4e59cac1 refs/remotes/origin/main@{2026-11-03T05:12:19+08:00} update by push
+a4cf55f439c74c0cbf4103f5e306591d4e59cac1 refs/heads/main@{2026-11-03T05:12:12+08:00} merge feat/pose_bridge: Fast-forward
+a4cf55f439c74c0cbf4103f5e306591d4e59cac1 HEAD@{2026-11-03T05:12:12+08:00} merge feat/pose_bridge: Fast-forward
+dc1ce186c2463103dcc5c1b7b249bd9c684832bf HEAD@{2026-11-03T05:11:57+08:00} checkout: moving from feat/pose_bridge to main
+a4cf55f439c74c0cbf4103f5e306591d4e59cac1 HEAD@{2026-11-03T05:07:31+08:00} checkout: moving from main to feat/pose_bridge
+dc1ce186c2463103dcc5c1b7b249bd9c684832bf HEAD@{2026-11-03T05:07:27+08:00} checkout: moving from feat/pose_bridge to main
+a4cf55f439c74c0cbf4103f5e306591d4e59cac1 HEAD@{2026-11-03T05:07:12+08:00} checkout: moving from feat/core_loop to feat/pose_bridge
+dc1ce186c2463103dcc5c1b7b249bd9c684832bf HEAD@{2026-11-03T05:07:06+08:00} checkout: moving from feat/pose_bridge to feat/core_loop
+a4cf55f439c74c0cbf4103f5e306591d4e59cac1 HEAD@{2026-11-03T05:07:02+08:00} checkout: moving from feat/core_loop to feat/pose_bridge
+dc1ce186c2463103dcc5c1b7b249bd9c684832bf HEAD@{2026-11-03T05:06:58+08:00} checkout: moving from feat/pose_bridge to feat/core_loop
+a4cf55f439c74c0cbf4103f5e306591d4e59cac1 refs/heads/feat/pose_bridge@{2026-11-03T05:06:37+08:00} commit: test: camera verification
+a4cf55f439c74c0cbf4103f5e306591d4e59cac1 HEAD@{2026-11-03T05:06:37+08:00} commit: test: camera verification
+dc1ce186c2463103dcc5c1b7b249bd9c684832bf refs/remotes/origin/HEAD@{2026-11-03T04:58:33+08:00} remote set-head
+df5159e05065bcff7597c3a3a4de5dca8e81e8a8 refs/heads/feat/pose_bridge@{2026-11-03T04:54:06+08:00} commit: feat: pose bridge
+df5159e05065bcff7597c3a3a4de5dca8e81e8a8 HEAD@{2026-11-03T04:54:06+08:00} commit: feat: pose bridge
+dc1ce186c2463103dcc5c1b7b249bd9c684832bf HEAD@{2026-11-03T04:53:07+08:00} checkout: moving from main to feat/pose_bridge
+dc1ce186c2463103dcc5c1b7b249bd9c684832bf refs/heads/feat/pose_bridge@{2026-11-03T04:52:58+08:00} branch: Created from main
+dc1ce186c2463103dcc5c1b7b249bd9c684832bf HEAD@{2026-11-03T04:27:52+08:00} checkout: moving from feat/core_loop to main
+dc1ce186c2463103dcc5c1b7b249bd9c684832bf HEAD@{2026-11-03T04:27:49+08:00} checkout: moving from main to feat/core_loop
+dc1ce186c2463103dcc5c1b7b249bd9c684832bf refs/remotes/origin/HEAD@{2026-11-03T04:27:32+08:00} remote set-head
+dc1ce186c2463103dcc5c1b7b249bd9c684832bf refs/remotes/origin/main@{2026-11-03T04:27:30+08:00} update by push
+dc1ce186c2463103dcc5c1b7b249bd9c684832bf refs/heads/main@{2026-11-03T04:26:42+08:00} merge feat/core_loop: Fast-forward
+dc1ce186c2463103dcc5c1b7b249bd9c684832bf HEAD@{2026-11-03T04:26:42+08:00} merge feat/core_loop: Fast-forward
+64ea0fc37e0bbe39677aef3ada20e4b2121b5d07 HEAD@{2026-11-03T04:26:30+08:00} checkout: moving from feat/core_loop to main
+dc1ce186c2463103dcc5c1b7b249bd9c684832bf refs/heads/feat/core_loop@{2026-11-03T04:26:10+08:00} commit: feat: mother action mode adjusted
+dc1ce186c2463103dcc5c1b7b249bd9c684832bf HEAD@{2026-11-03T04:26:10+08:00} commit: feat: mother action mode adjusted
+64ea0fc37e0bbe39677aef3ada20e4b2121b5d07 refs/remotes/origin/HEAD@{2026-11-03T04:17:52+08:00} remote set-head
+1da6446a7002f5917a0b94f3a53dc6071257acc8 HEAD@{2026-11-03T04:11:36+08:00} checkout: moving from main to feat/core_loop
+64ea0fc37e0bbe39677aef3ada20e4b2121b5d07 HEAD@{2026-11-03T03:51:51+08:00} checkout: moving from feat/core_loop to main
+1da6446a7002f5917a0b94f3a53dc6071257acc8 HEAD@{2026-11-03T03:51:46+08:00} checkout: moving from main to feat/core_loop
+64ea0fc37e0bbe39677aef3ada20e4b2121b5d07 HEAD@{2026-11-03T03:51:43+08:00} checkout: moving from feat/core_loop to main
+1da6446a7002f5917a0b94f3a53dc6071257acc8 HEAD@{2026-11-03T03:51:34+08:00} checkout: moving from main to feat/core_loop
+64ea0fc37e0bbe39677aef3ada20e4b2121b5d07 HEAD@{2026-11-03T03:51:29+08:00} checkout: moving from feat/core_loop to main
+1da6446a7002f5917a0b94f3a53dc6071257acc8 refs/heads/feat/core_loop@{2026-11-03T03:51:09+08:00} commit: feat: core loop
+1da6446a7002f5917a0b94f3a53dc6071257acc8 HEAD@{2026-11-03T03:51:09+08:00} commit: feat: core loop
+64ea0fc37e0bbe39677aef3ada20e4b2121b5d07 refs/heads/feat/core_loop@{2026-11-03T03:50:24+08:00} branch: Created from HEAD
+64ea0fc37e0bbe39677aef3ada20e4b2121b5d07 HEAD@{2026-11-03T03:50:24+08:00} checkout: moving from main to feat/core_loop
+64ea0fc37e0bbe39677aef3ada20e4b2121b5d07 refs/remotes/origin/HEAD@{2026-11-03T03:47:18+08:00} remote set-head
+64ea0fc37e0bbe39677aef3ada20e4b2121b5d07 refs/remotes/origin/HEAD@{2026-11-03T03:47:17+08:00} fetch
+64ea0fc37e0bbe39677aef3ada20e4b2121b5d07 refs/remotes/origin/main@{2026-11-03T03:47:15+08:00} update by push
+64ea0fc37e0bbe39677aef3ada20e4b2121b5d07 refs/heads/main@{2026-11-03T03:04:43+08:00} commit: feat: dualsense spike
+64ea0fc37e0bbe39677aef3ada20e4b2121b5d07 HEAD@{2026-11-03T03:04:43+08:00} commit: feat: dualsense spike
+a5b3dc8becddf26fd9317ef224814ef35cc7ce5d refs/heads/main@{2026-11-03T02:49:16+08:00} commit: chore: baseline
+a5b3dc8becddf26fd9317ef224814ef35cc7ce5d HEAD@{2026-11-03T02:49:16+08:00} commit: chore: baseline
+130878e5ae785343d90c91d925b302643b620492 refs/heads/main@{2026-11-03T00:47:06+08:00} commit (initial): chore: initial project
+130878e5ae785343d90c91d925b302643b620492 HEAD@{2026-11-03T00:47:06+08:00} commit (initial): chore: initial project

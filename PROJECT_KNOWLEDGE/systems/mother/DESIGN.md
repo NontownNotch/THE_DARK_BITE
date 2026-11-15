@@ -1,0 +1,159 @@
+# 母体运动与自主性
+
+- Document ID: PK-M05-DESIGN
+- 标题：母体运动与自主性
+- 文档版本：1.1
+- 设计状态：CONFLICT
+- 实现状态：PARTIAL
+- 权威状态：当前用户明确原则/源码事实/历史提案分列；不以实现代批准
+- 证据来源：当前用户AGENTS；mother.gd；mother_burst.gd；game_loop.gd:9及_update_pursuit；历史tracker:312–326
+- 最后验证的 Git commit：296df9b2b67526bdf9a038cf0c8d9099790445b5
+- 最后验证日期：2026-11-16（文档一致性；数值采样2026-11-15）
+- 相关模块：M05
+- 状态对象：本系统当前原型的功能代码范围；三类文档一致，不以未验收代替代码缺口
+- 验证状态：隔离启动；动作手感/完整返航与通行UNVERIFIED
+
+母体是一位会照料幼体、根据身体和通道判断如何行动的动物。已确认的体验目标是玩家提出意向，母体自行选择局部路线，并在威胁降低且离幼体过远时返回。
+
+## 现在的动作感受
+
+W/S或身体进退意向沿母体当前朝向行动；A/D或肩部转向不是横向滑动，而是渐进改变朝向。母体遇障会检查自己的宽度，尝试有限绕行，找不到安全局部办法时停下。松开进退不会自动继续追敌；松开方向后会有有限转向卸力。
+
+例如玩家要求穿过狭窄根缝：母体会尝试避开，仍过不去就停住。这里的自主性是碰撞安全与局部路线判断，不代表它已理解整个森林生态或拥有全地图智能。
+
+## 返回目标与当前差异
+
+设计目标：解除威胁后，母体能够停止服从过度追逐，回到幼体合理范围。当前有返航能力，但默认追逐触发开关关闭，主游戏不会自动完成这一段。历史交接称这曾被临时暂停；本轮不擅自恢复，也不把它说成永久废弃。
+
+~~~mermaid
+flowchart TD
+  I["玩家提出方向/进退"] --> S{"身体能安全通过？"}
+  S -->|能| M["按实际朝向行动"]
+  S -->|局部受阻| A["绕行尝试或停止"]
+  R["返回能力被明确请求"] --> H["沿可达路径回到幼体合理半径"]
+  U["默认追逐自动返回开关关闭"] -.-> H
+~~~
+
+## 边界与未确定
+
+L1+R1现可请求原地急转，RETURN/碰撞/冷却优先；突进能力保留但当前输入入口禁用。存在“岔口左右分支”接口，主游戏未接入自动道路感知，不应说所有分岔都由母体自主选支。
+
+返回的正式触发条件、临时停用何时结束仍是CONFLICT/UNKNOWN。视觉动作和狭窄处手感需人在Godot中验证；本轮没有更改任何运动参数。
+
+<!-- PARAMETER_REGISTRY_GENERATED_BEGIN -->
+## 数值档案（单一注册表生成）
+
+整理日期：2026-11-16；源码基线296df9b；采集/隔离启动采样日期2026-11-15。
+
+母体运动同时受速度、向前倍率、转弯折扣、碰撞与状态约束。基础速度不是最终速度；返回开关关闭不等于返回速度失效或实现被删除。
+
+本节仅由[PARAMETERS.json](../../parameters/PARAMETERS.json)生成，禁止在这里另改一份数值。完整27项以上字段（类型、最小/最大、步长、场景节点、行号、依赖、历史、来源、备注）均按Parameter ID查注册表。正式设计值UNKNOWN表示没有独立批准证据；实现值不能自行升级为正式值。
+
+实现状态VERIFIED仅覆盖明确的属性读取或资源头检查；运行时列仅是隔离键盘INTRO/独立J01数据采样，不代表完整动态流程、视觉或硬件。OVERRIDDEN表示某些实例有覆盖，须按上下文读，不能全局替换。
+
+### 怎样读表
+
+类别：A玩法，C战斗，E敌人与AI，G移动物理，H场景碰撞动画，I界面/视觉与感官表现，J技术配置，K调试。位置、索引、协议号与文件统计不是通用平衡旋钮。范围如来自export_range只约束Inspector编辑提示，代码另有clamp时才是运行限制。
+
+### 类别 G
+
+| ID／名称／用途 | 默认 → 当前实现 | 运行时有效值 | 单位／范围 | 增大／减小 | 设计／实现状态 |
+|---|---|---|---|---|---|
+| <a id="par-mother-mother-anticipation_seconds"></a>**PAR-MOTHER-MOTHER-ANTICIPATION_SECONDS**<br>运动前瞻时间<br>配置运动前瞻时间；适用对象与分支见来源、使用条件和关联公式。 | 0.9 → 0.9 | Main/MotherPlaceholder=0.9 | s<br>0.1…2.0 | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / VERIFIED |
+| <a id="par-mother-mother-avoidance_angle"></a>**PAR-MOTHER-MOTHER-AVOIDANCE_ANGLE**<br>局部绕障角度<br>配置局部绕障角度；适用对象与分支见来源、使用条件和关联公式。 | 0.8 → 0.8 | Main/MotherPlaceholder=0.8 | rad<br>UNKNOWN | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / VERIFIED |
+| <a id="par-mother-mother-avoidance_min_speed"></a>**PAR-MOTHER-MOTHER-AVOIDANCE_MIN_SPEED**<br>避障最低速度比例<br>配置避障最低速度比例；适用对象与分支见来源、使用条件和关联公式。 | 0.4 → 0.4 | Main/MotherPlaceholder=0.4 | UNKNOWN<br>0.1…1.0 | ↑相应速度/变化率/幅度更高；须区分控制输入、角色速度和反馈幅度。<br>↓相应变化更慢/更弱；实际结果还受限幅、状态、碰撞约束。 | UNKNOWN / VERIFIED |
+| <a id="par-mother-mother-avoidance_turn_limit"></a>**PAR-MOTHER-MOTHER-AVOIDANCE_TURN_LIMIT**<br>绕障转向限制<br>配置绕障转向限制；适用对象与分支见来源、使用条件和关联公式。 | 0.8 → 0.8 | Main/MotherPlaceholder=0.8 | rad<br>0.1…1.5 | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / VERIFIED |
+| <a id="par-mother-mother-burst_cooldown"></a>**PAR-MOTHER-MOTHER-BURST_COOLDOWN**<br>短动作冷却<br>配置短动作冷却；适用对象与分支见来源、使用条件和关联公式。 | 1.0 → 1.0 | Main/MotherPlaceholder=1.0 | UNKNOWN<br>UNKNOWN | ↑相应动作/更新更迟或更少；与其他阶段总时长同时约束。<br>↓更早/更频繁；不保证能绕过其他冷却或释放门槛。 | UNKNOWN / VERIFIED |
+| <a id="par-mother-mother-burst_turn_step"></a>**PAR-MOTHER-MOTHER-BURST_TURN_STEP**<br>急转碰撞检查角步长<br>配置急转碰撞检查角步长；适用对象与分支见来源、使用条件和关联公式。 | 0.05 → 0.05 | Main/MotherPlaceholder=0.05 | rad<br>0.01…0.05 | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / VERIFIED |
+| <a id="par-mother-mother-collision_margin"></a>**PAR-MOTHER-MOTHER-COLLISION_MARGIN**<br>碰撞查询安全边距<br>配置碰撞查询安全边距；适用对象与分支见来源、使用条件和关联公式。 | 0.01 → 0.01 | Main/MotherPlaceholder=0.01 | m（按当前世界坐标约定）<br>0.001…0.1 | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / VERIFIED |
+| <a id="par-mother-mother-corner_release_distance"></a>**PAR-MOTHER-MOTHER-CORNER_RELEASE_DISTANCE**<br>卡角让位最大距离<br>配置卡角让位最大距离；适用对象与分支见来源、使用条件和关联公式。 | 0.25 → 0.25 | Main/MotherPlaceholder=0.25 | m（按当前世界坐标约定）<br>0.05…0.5 | ↑扩大对应查询/到达/影响范围；不同用途对难度可能相反，按公式判断。<br>↓缩小对应范围；可能改变识别、退出证明或可达性。 | UNKNOWN / VERIFIED |
+| <a id="par-mother-mother-corner_release_speed"></a>**PAR-MOTHER-MOTHER-CORNER_RELEASE_SPEED**<br>卡角让位速度<br>配置卡角让位速度；适用对象与分支见来源、使用条件和关联公式。 | 0.8 → 0.8 | Main/MotherPlaceholder=0.8 | m/s<br>0.1…1.5 | ↑相应速度/变化率/幅度更高；须区分控制输入、角色速度和反馈幅度。<br>↓相应变化更慢/更弱；实际结果还受限幅、状态、碰撞约束。 | UNKNOWN / VERIFIED |
+| <a id="par-mother-mother-dash_distance"></a>**PAR-MOTHER-MOTHER-DASH_DISTANCE**<br>突进距离<br>配置突进距离；适用对象与分支见来源、使用条件和关联公式。 | 5.0 → 5.0 | Main/MotherPlaceholder=5.0 | m（按当前世界坐标约定）<br>UNKNOWN | ↑扩大对应查询/到达/影响范围；不同用途对难度可能相反，按公式判断。<br>↓缩小对应范围；可能改变识别、退出证明或可达性。 | UNKNOWN / VERIFIED |
+| <a id="par-mother-mother-dash_seconds"></a>**PAR-MOTHER-MOTHER-DASH_SECONDS**<br>突进持续时间<br>配置突进持续时间；适用对象与分支见来源、使用条件和关联公式。 | 0.35 → 0.35 | Main/MotherPlaceholder=0.35 | s<br>UNKNOWN | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / VERIFIED |
+| <a id="par-mother-mother-forward_speed_multiplier"></a>**PAR-MOTHER-MOTHER-FORWARD_SPEED_MULTIPLIER**<br>向前移动倍率<br>配置向前移动倍率；适用对象与分支见来源、使用条件和关联公式。 | 1.5 → 1.5 | Main/MotherPlaceholder=1.5 | 无量纲（含比例/权重/门槛，非全部0–1）<br>UNKNOWN | ↑相应速度/变化率/幅度更高；须区分控制输入、角色速度和反馈幅度。<br>↓相应变化更慢/更弱；实际结果还受限幅、状态、碰撞约束。 | UNKNOWN / VERIFIED |
+| <a id="par-mother-mother-look_ahead"></a>**PAR-MOTHER-MOTHER-LOOK_AHEAD**<br>避障最短前探距离<br>配置避障最短前探距离；适用对象与分支见来源、使用条件和关联公式。 | 1.5 → 1.5 | Main/MotherPlaceholder=1.5 | m（按当前世界坐标约定）<br>UNKNOWN | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / VERIFIED |
+| <a id="par-mother-mother-move_speed"></a>**PAR-MOTHER-MOTHER-MOVE_SPEED**<br>母体基础移动速度<br>配置母体基础移动速度；适用对象与分支见来源、使用条件和关联公式。 | 3.0 → 3.0 | Main/MotherPlaceholder=3.0 | m/s<br>UNKNOWN | ↑相应速度/变化率/幅度更高；须区分控制输入、角色速度和反馈幅度。<br>↓相应变化更慢/更弱；实际结果还受限幅、状态、碰撞约束。 | UNKNOWN / OVERRIDDEN |
+| <a id="par-mother-mother-moving_turn_scale"></a>**PAR-MOTHER-MOTHER-MOVING_TURN_SCALE**<br>移动中转向倍率<br>配置移动中转向倍率；适用对象与分支见来源、使用条件和关联公式。 | 1.0 → 1.0 | Main/MotherPlaceholder=1.0 | UNKNOWN<br>0.1…1.0 | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / VERIFIED |
+| <a id="par-mother-mother-path_stall_seconds"></a>**PAR-MOTHER-MOTHER-PATH_STALL_SECONDS**<br>路径停滞重规划等待<br>配置路径停滞重规划等待；适用对象与分支见来源、使用条件和关联公式。 | 5.0 → 5.0 | Main/MotherPlaceholder=5.0 | s<br>UNKNOWN | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / VERIFIED |
+| <a id="par-mother-mother-quick_turn_seconds"></a>**PAR-MOTHER-MOTHER-QUICK_TURN_SECONDS**<br>急转持续时间<br>配置急转持续时间；适用对象与分支见来源、使用条件和关联公式。 | 0.45 → 0.45 | Main/MotherPlaceholder=0.45 | s<br>UNKNOWN | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / VERIFIED |
+| <a id="par-mother-mother-return_speed"></a>**PAR-MOTHER-MOTHER-RETURN_SPEED**<br>自主返回速度<br>配置自主返回速度；适用对象与分支见来源、使用条件和关联公式。 | 3.6 → 3.6 | Main/MotherPlaceholder=3.6 | rad/s<br>UNKNOWN | ↑相应速度/变化率/幅度更高；须区分控制输入、角色速度和反馈幅度。<br>↓相应变化更慢/更弱；实际结果还受限幅、状态、碰撞约束。 | UNKNOWN / VERIFIED |
+| <a id="par-mother-mother-stationary_turn_scale"></a>**PAR-MOTHER-MOTHER-STATIONARY_TURN_SCALE**<br>原地转向倍率<br>配置原地转向倍率；适用对象与分支见来源、使用条件和关联公式。 | 0.8 → 0.8 | Main/MotherPlaceholder=0.8 | UNKNOWN<br>0.1…1.0 | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / VERIFIED |
+| <a id="par-mother-mother-steering_brake"></a>**PAR-MOTHER-MOTHER-STEERING_BRAKE**<br>转向卸力角加速度<br>配置转向卸力角加速度；适用对象与分支见来源、使用条件和关联公式。 | 1.8 → 1.8 | Main/MotherPlaceholder=1.8 | rad/s²<br>UNKNOWN | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / VERIFIED |
+| <a id="par-mother-mother-steering_response"></a>**PAR-MOTHER-MOTHER-STEERING_RESPONSE**<br>起转角加速度<br>配置起转角加速度；适用对象与分支见来源、使用条件和关联公式。 | 1.2 → 1.2 | Main/MotherPlaceholder=1.2 | rad/s²<br>UNKNOWN | ↑相应速度/变化率/幅度更高；须区分控制输入、角色速度和反馈幅度。<br>↓相应变化更慢/更弱；实际结果还受限幅、状态、碰撞约束。 | UNKNOWN / VERIFIED |
+| <a id="par-mother-mother-turn_intent_threshold"></a>**PAR-MOTHER-MOTHER-TURN_INTENT_THRESHOLD**<br>新转向意向门槛<br>配置新转向意向门槛；适用对象与分支见来源、使用条件和关联公式。 | 0.1 → 0.1 | Main/MotherPlaceholder=0.1 | UNKNOWN<br>0.01…0.5 | ↑抬高对应比较门槛；进入/退出和大于/小于判定不能混同。<br>↓降低比较门槛，可能更易触发或更难退出；详见源码条件。 | UNKNOWN / VERIFIED |
+| <a id="par-mother-mother-turn_slowdown"></a>**PAR-MOTHER-MOTHER-TURN_SLOWDOWN**<br>转弯减速比例<br>配置转弯减速比例；适用对象与分支见来源、使用条件和关联公式。 | 0.2 → 0.2 | Main/MotherPlaceholder=0.2 | UNKNOWN<br>0.0…0.5 | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / VERIFIED |
+| <a id="par-mother-mother-turn_speed"></a>**PAR-MOTHER-MOTHER-TURN_SPEED**<br>最大转向角速度<br>配置最大转向角速度；适用对象与分支见来源、使用条件和关联公式。 | 1.0 → 1.0 | Main/MotherPlaceholder=1.0 | rad/s<br>UNKNOWN | ↑相应速度/变化率/幅度更高；须区分控制输入、角色速度和反馈幅度。<br>↓相应变化更慢/更弱；实际结果还受限幅、状态、碰撞约束。 | UNKNOWN / VERIFIED |
+| <a id="par-mother-mother-waypoint_tolerance"></a>**PAR-MOTHER-MOTHER-WAYPOINT_TOLERANCE**<br>抵达路点容差<br>配置抵达路点容差；适用对象与分支见来源、使用条件和关联公式。 | 0.3 → 0.3 | Main/MotherPlaceholder=0.3 | m（按当前世界坐标约定）<br>UNKNOWN | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / VERIFIED |
+
+### 类别 J
+
+| ID／名称／用途 | 默认 → 当前实现 | 运行时有效值 | 单位／范围 | 增大／减小 | 设计／实现状态 |
+|---|---|---|---|---|---|
+| <a id="par-mother-mother-obstacle_mask"></a>**PAR-MOTHER-MOTHER-OBSTACLE_MASK**<br>实体障碍查询位标<br>配置实体障碍查询位标；适用对象与分支见来源、使用条件和关联公式。 | 1 → 1 | Main/MotherPlaceholder=1 | bitmask（位标）<br>N/A…N/A | ↑N/A（编码/选择值，不能按大或小调平衡）<br>↓N/A（编码/选择值，不能按大或小调平衡） | UNKNOWN / VERIFIED |
+
+### 本系统公式与计算案例
+
+下列例子是说明运算步骤，不是新批准的设计值。每个公式的参数依赖由FORMULAS.json中的Parameter ID关联；同一参数修改后必须复核所有引用它的公式。
+
+#### F-MOVE-TRAVEL — 实际朝向移动与转弯收速
+
+基础速度还会乘向前倍率和转弯折扣，所以基础速度不是玩家最终前进速度。
+
+计算顺序：f=clamp(forward,-1,1); r=clamp(abs(yaw_rate)/max(turn_speed,0.001),0,1); scale=1-turn_slowdown*r; if f>0: scale*=forward_speed_multiplier; requested_speed=f*move_speed*scale; 实际位移还受扫掠/障碍限制
+
+取整：浮点计算；未显式取整。限制：以表达式中的clamp/min/max及使用条件为准。条件：当前源码分支；动态场景结果不据此冒充实测。
+
+例子：默认满前进、直行理论4.5m/s；最大转向比率下请求3.6m/s；满后退直行请求-3m/s。碰撞后实际速度可更低。
+
+输入参数ID：PAR-MOTHER-MOTHER-MOVE_SPEED、PAR-MOTHER-MOTHER-FORWARD_SPEED_MULTIPLIER、PAR-MOTHER-MOTHER-TURN_SLOWDOWN、PAR-MOTHER-MOTHER-TURN_SPEED。输出是上述表达式的结果；不是另一个独立维护的配置值。
+
+代码来源：scripts/behavior/mother.gd:advance/_steer。公式状态：UNKNOWN；UNVERIFIED（除另列启动采样值外）。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
+
+#### F-MOVE-STEER — 角速度的建立与刹停
+
+转向不是立即跳到一个角度，而是用每秒变化上限逐步接近目标；反向先刹到零。
+
+计算顺序：rate_limit=turn_speed*lerp(stationary_turn_scale,moving_turn_scale,abs(forward)); target=-turn*rate_limit; reversing=yaw_rate*target<0; response=brake if reversing or abs(target)<abs(yaw_rate) else response; yaw_rate=move_toward(yaw_rate,0 if reversing else target,response*dt)
+
+取整：浮点计算；未显式取整。限制：以表达式中的clamp/min/max及使用条件为准。条件：当前源码分支；动态场景结果不据此冒充实测。
+
+例子：满移动时转速上限1rad/s；从静止按1.2rad/s²建立到上限理论约0.83s；刹1rad/s按1.8rad/s²约0.56s。
+
+输入参数ID：PAR-MOTHER-MOTHER-TURN_SPEED、PAR-MOTHER-MOTHER-STATIONARY_TURN_SCALE、PAR-MOTHER-MOTHER-MOVING_TURN_SCALE、PAR-MOTHER-MOTHER-STEERING_RESPONSE、PAR-MOTHER-MOTHER-STEERING_BRAKE。输出是上述表达式的结果；不是另一个独立维护的配置值。
+
+代码来源：scripts/behavior/mother.gd:_steer。公式状态：UNKNOWN；UNVERIFIED（除另列启动采样值外）。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
+
+#### F-MOVE-RETURN — 返航速度与安全门控
+
+返航会先对准路径并避免超越目标；当前自动触发关闭，不把返航速度当常规行进速度。
+
+计算顺序：alignment=max(0,heading·direction); speed=min(return_speed*alignment,distance/dt); 若有routes且偏航差>0.2rad: speed=0; 追逐触发另需enabled/解除/离巢距离/向敌且离巢/持续时间全成立
+
+取整：浮点计算；未显式取整。限制：以表达式中的clamp/min/max及使用条件为准。条件：当前源码分支；动态场景结果不据此冒充实测。
+
+例子：即使距离超过8m，默认开关false也不会触发返航。显式调用返航且朝向完全一致时，上限3.6m/s，不足一个步长时以距离/dt限速。
+
+输入参数ID：PAR-MOTHER-MOTHER-RETURN_SPEED、PAR-FLOW-GAME_LOOP-PURSUIT_RETURN_ENABLED、PAR-FLOW-GAME_LOOP-RETURN_DISTANCE、PAR-FLOW-GAME_LOOP-RETURN_HOME_RADIUS、PAR-FLOW-GAME_LOOP-PURSUIT_SECONDS、PAR-FLOW-GAME_LOOP-PURSUIT_ALIGNMENT。输出是上述表达式的结果；不是另一个独立维护的配置值。
+
+代码来源：scripts/behavior/mother.gd:advance；scripts/core/game_loop.gd:_update_pursuit。公式状态：UNKNOWN；UNVERIFIED（除另列启动采样值外）。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
+
+#### F-MOVE-BURST — 有限突进和180度急转
+
+动作按有限剩余距离/角度推进，每个小段检查碰撞；不是瞬移。
+
+计算顺序：dt=clamp(delta,0,0.1); dash_step=min(remaining,dash_distance/max(0.01,dash_seconds)*dt); turn_angle=min(remaining,PI/max(0.01,quick_turn_seconds)*dt); 每段角度<=max(0.001,burst_turn_step)
+
+取整：浮点计算；未显式取整。限制：以表达式中的clamp/min/max及使用条件为准。条件：当前源码分支；动态场景结果不据此冒充实测。
+
+例子：保留的突进理论约14.29m/s、持续0.35s，但当前入口禁用；急转180°/0.45s约400°/s，仍受墙和冷却限制。
+
+输入参数ID：PAR-MOTHER-MOTHER-DASH_DISTANCE、PAR-MOTHER-MOTHER-DASH_SECONDS、PAR-MOTHER-MOTHER-QUICK_TURN_SECONDS、PAR-MOTHER-MOTHER-BURST_TURN_STEP、PAR-MOTHER-MOTHER-BURST_COOLDOWN。输出是上述表达式的结果；不是另一个独立维护的配置值。
+
+代码来源：scripts/behavior/mother_burst.gd:advance。公式状态：UNKNOWN；UNVERIFIED（除另列启动采样值外）。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
+
+### 改数值之前
+
+先从Parameter ID查询注册表的calculation_dependencies、formula_ids、scene_overrides、use_sites和runtime_assignments。后两项含词法候选，必须核对对象身份；确认覆盖链见注册表notes和[覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)。当前所属系统改变不重建Parameter ID；重命名要保留迁移别名。
+
+未确认：绝大多数正式设计值、未采样状态的动态最终值、真实摄像头/USB/音频体感。纯配置直接赋值的公式为N/A；未知上下限或历史为UNKNOWN，不能猜测。
+<!-- PARAMETER_REGISTRY_GENERATED_END -->

@@ -1,0 +1,24 @@
+{
+    "date":  "2026-11-15",
+    "commit":  "296df9b2b67526bdf9a038cf0c8d9099790445b5",
+    "original_files":  335,
+    "original_hash_differences":  [
+
+                                  ],
+    "tracked_count":  319,
+    "ignored_count":  16,
+    "formal_markdown_checked":  43,
+    "system_directories":  8,
+    "system_pages":  24,
+    "metadata_link_and_consistency_issues":  [
+
+                                             ],
+    "diff_check_exit":  0,
+    "tracked_worktree_diff_exit":  0,
+    "staged_diff_exit":  0,
+    "new_files_outside_PROJECT_KNOWLEDGE":  [
+
+                                            ],
+    "new_deliverable_files":  69,
+    "notes":  "current snapshot counts exclude historical tree-only source; this check does not rerun gameplay or hardware"
+}

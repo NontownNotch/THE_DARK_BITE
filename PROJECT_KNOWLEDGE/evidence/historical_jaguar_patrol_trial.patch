@@ -1,0 +1,357 @@
+diff --git a/docs/AI_HANDOFF.md b/docs/AI_HANDOFF.md
+index 3984ee4..2ad0332 100644
+--- a/docs/AI_HANDOFF.md
++++ b/docs/AI_HANDOFF.md
+@@ -1,12 +1,12 @@
+ ﻿# AI_HANDOFF
+-- 2026-11-15 修复键位冲突：镜头备用键由J/L/I/K改为方向键←/→/↑/↓，解除与GameLoop调试J重置启动、K跳过学习、L幼体危险的重叠；I不再控制镜头。
+-- 原调试快捷键、WASD/Space、默认摄像头+手柄启动、F2纯键盘回退、陀螺观察及回中参数保持；未改主场景/母体/导演/敌人/手柄/反馈/Python/依赖。
+-- 本轮5文件：scripts/core/input_gateway.gd、tests/input_gateway_test.gd、tests/camera_test.gd、docs/CONTROL_SPEC.md、本文件；保留全部前序未提交修改，无commit/push。
+-- $G='C:/Godot/Godot_v4.7.2-stable_win64_console.exe'；以下在项目根执行，Python未改，语法检查不适用。
++- 2026-11-15 J01自动验收通过/人工WAITING_TEST：复用运行时Main/Jaguar、PerceptionComponent、waypoint_routes与逐步sphere扫掠；新增持续PATROL、停顿/坏点跳过/受阻重试，旧遭遇结束后仍巡逻。不实现J02–J04、不改地图/主场景/输入/外设/导演/守护。
++- 本轮源码：scripts/behavior/jaguar.gd、scripts/level01/jaguar_motion.gd、scripts/level01/waypoint_routes.gd、tests/jaguar_patrol_test.gd（附Godot生成的.gd.uid）、本交接；开始git status干净，无commit/push。
++- Inspector：Remote Main/Jaguar/JaguarMotion调patrol_speed/pause/retry/points、territory_radius、nest_exclusion_radius；Main/MotherPlaceholder/Waypoints调jaguar_shallow_polygon。航点Vector3取TerrainRoot局部X/Z、Y由既有地形采样；浅水Vector2取同一局部X/Z，无真实水深数据，浅水多边形外无地面水域视为深水。
++- 工程根PowerShell：$G='C:/Godot/Godot_v4.7.2-stable_win64_console.exe'；下述最终Godot命令获准正常访问用户日志/设置，均无ERROR；Python未改，语法检查不适用。
+ - & $G --headless --path . --editor --import →0；& $G --headless --path . res://scenes/main.tscn --quit-after 12 →0。
+-- & $G --headless --path . --script tests/input_gateway_test.gd --quit-after 300 →0，126项/0失败，含注入真实按键事件验证四方向观察与J/K/I/L不再发观察意向。
+-- & $G --headless --path . --fixed-fps 60 --script tests/camera_test.gd --quit-after 4800 -- --look-only →0，60项/0失败，最大俯仰帧差0.200°。
+-- 首轮输入检查→1：测试未刷新输入事件队列、同帧复用事件；补flush_buffered_events及独立release事件后126/0，生产绑定无需返修。
+-- git -c safe.directory=C:/KAIXIN/the-dark-bite diff --check →0；自动检查少于5分钟，未跑全关卡遍历。
+-- 环境有用户日志/编辑器设置写权限及证书库警告，无脚本错误。UNVERIFIED：编辑器窗口内实际按键/焦点、实体手柄与视觉手感。
+-- 下一任务/人工验收：停止旧运行并F5重启（运行时InputMap重建）→F2纯键盘→方向键单轴/斜向观察，WASD/Space演示；J/K/L应仅执行原调试功能。再次F2恢复摄像头+手柄。
++- & $G --headless --path . --fixed-fps 60 --script tests/jaguar_patrol_test.gd --quit-after 24000 →0，29项/0失败；300模拟秒到达全部6点、17圈，实际陆地/浅水移动，逐帧边界/限速、拒绝巢穴/深水/领地外、禁止跨深水断路、坏点跳过/全坏点安全等待、动态障碍扫掠/恢复、重置及旧clear后巡逻均通过。
++- git -c safe.directory=C:/KAIXIN/the-dark-bite diff --check →0；自动检查约4分钟内；未扩大到全关卡/旧E04回归（其REST及F-D-G跨水基线已不适用本轮领地策略，后续按J02另验）。
++- 初次沙箱import→0但日志含证书/设置权限错误，获准同命令重跑后干净；专项初次→1为测试动态类型推断，次次→1为坏点跳过测试误限定最后一帧，分别修正测试后29/0，无生产逻辑返修循环。
++- 人工①F5→F2纯键盘→Enter两次→F4俯视；Remote Main/CameraRig/DebugOverview临时Position=(24,35,-45)、Size=22聚焦F岸，母体留A。观察至少60秒：F1的state=PATROL、patrol_point=0..5反复、territory_status在LAND/SHALLOW切换，橙色球沿坡升降并往返浅水，不停在终点；F1可显隐。
++- 人工②Remote Jaguar/JaguarMotion的Patrol Points前三项临时改为(16,0,-44)深水、(-0.5,0,5)巢穴、(128,0,-48)领地外，等待一圈，F1应短暂显示activity_boundary对应拒绝原因并跳往余下合法点，不穿越边界/瞬移；调小territory_radius验证外界拒绝。停止重开F5恢复默认，勿保存Remote测试值或覆盖场景。
++- UNVERIFIED：Godot编辑器可见巡逻/坡面贴合/边界人工验收及实体设备；F1含全部请求字段，stealth_hits=N/A(J03)表示未实现伏击。下一任务仅用户验收J01后再授权J02；旧追击/搜索/Director信号原样保留，尚不宣称新强敌完整遭遇完成。
+diff --git a/scripts/behavior/jaguar.gd b/scripts/behavior/jaguar.gd
+index a147086..8038844 100644
+--- a/scripts/behavior/jaguar.gd
++++ b/scripts/behavior/jaguar.gd
+@@ -3,7 +3,7 @@ extends MeshInstance3D
+ 
+ signal strong_encounter_cleared
+ signal mother_struck
+-enum Behavior { REST, NOTICE, INVESTIGATE, CHASE, LOSE_TARGET, SEARCH, RETURN_TO_BANK }
++enum Behavior { REST, NOTICE, INVESTIGATE, CHASE, LOSE_TARGET, SEARCH, RETURN_TO_BANK, PATROL }
+ @export var investigate_speed := 2.4
+ @export var chase_speed := 3.1
+ @export var notice_seconds := 0.7
+@@ -68,7 +68,7 @@ func _ready() -> void:
+ func reset_actor() -> void:
+ 	global_position = motion.home
+ 	rotation = Vector3.ZERO
+-	behavior = Behavior.REST
++	behavior = Behavior.PATROL
+ 	active_in_level = true
+ 	cleared = false
+ 	_requested = false
+@@ -81,7 +81,7 @@ func reset_actor() -> void:
+ 	_replan = 0.0
+ 	_checks.clear()
+ 	_check_index = 0
+-	motion.points.clear()
++	motion.reset_patrol()
+ 	motion.reason = "idle"
+ 	perception.reset()
+ 
+@@ -96,7 +96,7 @@ func begin_encounter() -> void:
+ func receive_noise(event: Dictionary) -> void:
+ 	if cleared or behavior == Behavior.RETURN_TO_BANK or _escape > 0.0:
+ 		return
+-	if perception.hear_noise(event, global_position, get_instance_id()) and behavior == Behavior.REST:
++	if perception.hear_noise(event, global_position, get_instance_id()) and behavior in [Behavior.REST, Behavior.PATROL]:
+ 		_notice(perception.last_heard_position)
+ 
+ 
+@@ -125,15 +125,16 @@ func _notice(point: Vector3) -> void:
+ 
+ func advance(delta: float) -> void:
+ 	if cleared:
++		motion.patrol(delta)
+ 		return
+ 	if _requested and not _introduced:
+ 		var entrance: Vector3 = _mother.routes.anchor("D")
+ 		var bank: Vector3 = _mother.routes.anchor("F")
+ 		var at_entrance := Vector2(_mother.global_position.x-entrance.x, _mother.global_position.z-entrance.z).length() <= encounter_entry_radius
+ 		var at_bank := Vector2(_mother.global_position.x-bank.x, _mother.global_position.z-bank.z).length() <= encounter_entry_radius
+-		if at_entrance or at_bank or behavior != Behavior.REST:
++		if at_entrance or at_bank or behavior not in [Behavior.REST, Behavior.PATROL]:
+ 			_introduced = true
+-			if behavior == Behavior.REST:
++			if behavior in [Behavior.REST, Behavior.PATROL]:
+ 				_notice(entrance) # Authored introduction point, never hidden target coordinates.
+ 	_cooldown = maxf(0.0, _cooldown-delta)
+ 	_escape = maxf(0.0, _escape-delta)
+@@ -147,9 +148,11 @@ func advance(delta: float) -> void:
+ 		behavior = Behavior.CHASE
+ 		_replan = 0.0
+ 	match behavior:
+-		Behavior.REST:
++		Behavior.REST, Behavior.PATROL:
+ 			if perception.visible_now:
+ 				_notice(perception.last_seen_position)
++			else:
++				motion.patrol(delta)
+ 		Behavior.NOTICE:
+ 			_timer -= delta
+ 			_face(_goal)
+@@ -195,7 +198,8 @@ func advance(delta: float) -> void:
+ 		Behavior.RETURN_TO_BANK:
+ 			if motion.walk(investigate_speed, delta) or global_position.distance_to(motion.home) < 0.05:
+ 				if not perception.visible_now and perception.time_since_seen >= safe_seconds:
+-					behavior = Behavior.REST
++					behavior = Behavior.PATROL
++					motion.reset_patrol()
+ 					if _requested and _introduced:
+ 						cleared = true
+ 						active_in_level = false
+@@ -238,4 +242,4 @@ func _attack(delta: float) -> void:
+ 
+ 
+ func debug_text() -> String:
+-	return "jaguar: %s | suspicion %.0f visible=%s confirmed=%s noise=%s\nknown=%s valid=%s | search %.1fs | checks %d/%d\nwindup %.1f cooldown %.1f | %s" % ["WAITING_D/F" if _requested and not _introduced else Behavior.keys()[behavior], perception.suspicion, perception.visible_now, perception.target_confirmed, perception.heard_noise_kind, perception.last_known_position, perception.has_last_known, maxf(0.0, search_seconds-_budget), _check_index, _checks.size(), _windup, _cooldown, motion.reason]
++	return "jaguar state=%s | patrol_point=%d/%d | territory_status=%s\nsuspicion=%.0f visible=%s confirmed=%s noise=%s\nlast_known_position=%s valid=%s | search_timer=%.1f checks=%d/%d\nwindup=%.1f cooldown=%.1f | stealth_hits=N/A(J03) | %s" % [Behavior.keys()[behavior], motion.patrol_point, motion.patrol_points.size(), motion.territory_status(global_position), perception.suspicion, perception.visible_now, perception.target_confirmed, perception.heard_noise_kind, perception.last_known_position, perception.has_last_known, maxf(0.0, search_seconds-_budget) if behavior == Behavior.SEARCH else 0.0, _check_index, _checks.size(), _windup, _cooldown, motion.reason]
+diff --git a/scripts/level01/jaguar_motion.gd b/scripts/level01/jaguar_motion.gd
+index c60fd33..020e75b 100644
+--- a/scripts/level01/jaguar_motion.gd
++++ b/scripts/level01/jaguar_motion.gd
+@@ -5,6 +5,15 @@ extends Node
+ @export var nest_exclusion_radius := 18.0
+ @export var waypoint_tolerance := 0.015
+ @export var search_offset := 2.0
++@export var patrol_speed := 1.6
++@export var patrol_pause_seconds := 0.6
++@export var patrol_retry_seconds := 2.0
++## TerrainRoot-local positions following the existing F shore connection.
++@export var patrol_points := PackedVector3Array([
++	Vector3(27,0,-46), Vector3(24,0,-44), Vector3(20,0,-44),
++	Vector3(24,0,-44), Vector3(27,0,-46), Vector3(28,0,-48)])
++var patrol_point := -1
++var _patrol_wait := 0.0
+ var actor: Node3D
+ var routes: Node3D
+ var home := Vector3.ZERO
+@@ -30,7 +39,37 @@ func ground(point: Vector3) -> Vector3:
+ 
+ 
+ func in_bounds(point: Vector3) -> bool:
+-	return Vector2(point.x-home.x, point.z-home.z).length() <= territory_radius and Vector2(point.x-nest.x, point.z-nest.z).length() >= nest_exclusion_radius
++	return territory_status(point) in ["LAND", "SHALLOW"]
++
++
++func territory_status(point: Vector3) -> String:
++	if Vector2(point.x-home.x, point.z-home.z).length() > territory_radius:
++		return "OUTSIDE_TERRITORY"
++	if Vector2(point.x-nest.x, point.z-nest.z).length() < nest_exclusion_radius:
++		return "NEST_EXCLUDED"
++	return routes.jaguar_terrain_status(point)
++
++
++func reset_patrol() -> void:
++	points.clear()
++	patrol_point = -1
++	_patrol_wait = 0.0
++
++
++func patrol(delta: float) -> void:
++	if not points.is_empty():
++		if walk(patrol_speed, delta):
++			_patrol_wait = patrol_pause_seconds
++		elif points.is_empty():
++			_patrol_wait = patrol_retry_seconds
++		return
++	_patrol_wait = maxf(0.0, _patrol_wait - delta)
++	if _patrol_wait > 0.0 or patrol_points.is_empty():
++		return
++	# One candidate per retry; blocked/invalid points never stall a whole circuit.
++	patrol_point = (patrol_point + 1) % patrol_points.size()
++	if not plan(routes._terrain.to_global(patrol_points[patrol_point])):
++		_patrol_wait = patrol_retry_seconds
+ 
+ 
+ func plan(point: Vector3) -> bool:
+@@ -38,7 +77,7 @@ func plan(point: Vector3) -> bool:
+ 	_index = 0
+ 	destination = ground(point)
+ 	if not in_bounds(destination):
+-		reason = "activity_boundary"
++		reason = "activity_boundary: " + territory_status(destination)
+ 		return false
+ 	var result: Dictionary = routes.request_path(actor.global_position, destination, "jaguar", in_bounds)
+ 	reason = result.reason
+diff --git a/scripts/level01/waypoint_routes.gd b/scripts/level01/waypoint_routes.gd
+index c712e29..3606339 100644
+--- a/scripts/level01/waypoint_routes.gd
++++ b/scripts/level01/waypoint_routes.gd
+@@ -8,6 +8,10 @@ extends Node3D
+ @export var jaguar_height: float = 0.9
+ @export var jaguar_max_slope: float = 0.8
+ @export var jaguar_max_step: float = 0.4
++## Authored shallow strip at F (TerrainRoot-local X/Z). Water outside is deep.
++## This is a navigation permission, not a measured seabed or a new terrain mesh.
++@export var jaguar_shallow_polygon := PackedVector2Array([
++	Vector2(18,-46), Vector2(28,-46), Vector2(28,-42), Vector2(18,-42)])
+ 
+ var last_result: Dictionary = {"ok": false, "reason": "idle", "points": PackedVector3Array()}
+ var _points: Array[Vector3] = []
+@@ -130,10 +134,21 @@ func request_path(from: Vector3, to: Vector3, role: String = "mother", allowed:
+ 	return _result(false, "path_unreachable: disconnected or obstructed links")
+ 
+ func _surface(point: Vector3) -> Vector3:
+-	var space := get_world_3d().direct_space_state
+-	var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(point.x,8,point.z), Vector3(point.x,-0.1,point.z), obstacle_mask))
++	var hit := _surface_hit(point)
+ 	return Vector3(point.x, maxf(0.0, hit.position.y if not hit.is_empty() else 0.0) + jaguar_height, point.z)
+ 
++func _surface_hit(point: Vector3) -> Dictionary:
++	var space := get_world_3d().direct_space_state
++	return space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(point.x,8,point.z), Vector3(point.x,-0.1,point.z), obstacle_mask))
++
++func jaguar_terrain_status(point: Vector3) -> String:
++	if not _surface_hit(point).is_empty():
++		return "LAND"
++	var local := _terrain.to_local(point)
++	if jaguar_shallow_polygon.size() >= 3 and Geometry2D.is_point_in_polygon(Vector2(local.x, local.z), jaguar_shallow_polygon):
++		return "SHALLOW"
++	return "DEEP_WATER"
++
+ func _clear(from: Vector3, to: Vector3, role: String, allowed: Callable = Callable()) -> bool:
+ 	var count := maxi(1, ceili(from.distance_to(to)/0.25))
+ 	var previous := from
+diff --git a/tests/jaguar_patrol_test.gd b/tests/jaguar_patrol_test.gd
+new file mode 100644
+index 0000000..f7ef543
+--- /dev/null
++++ b/tests/jaguar_patrol_test.gd
+@@ -0,0 +1,129 @@
++extends SceneTree
++## J01: actual authored terrain, bounded routes and swept movement; no hardware.
++var game
++var jaguar
++var checks := 0
++var failures := 0
++var clears := 0
++var contacts := 0
++
++
++func _initialize() -> void:
++	call_deferred("run")
++
++
++func check(ok: bool, message: String) -> void:
++	checks += 1
++	if not ok:
++		failures += 1
++		push_error(message)
++
++
++func run() -> void:
++	game = load("res://scenes/main.tscn").instantiate()
++	game.get_node("InputGateway").pose.port = 0
++	root.add_child(game)
++	game.set_physics_process(false)
++	game.feedback.audio_gain = 0.0
++	jaguar = game.jaguar
++	jaguar.strong_encounter_cleared.connect(func(): clears += 1)
++	jaguar.mother_struck.connect(func(): contacts += 1)
++	for i in 4:
++		await physics_frame
++	var motion = jaguar.motion
++	check(jaguar.behavior == jaguar.Behavior.PATROL, "reset starts PATROL")
++	check(not jaguar.threat_to_offspring, "territorial actor has no nest objective")
++	check(motion.territory_status(motion.home) == "LAND", "F shoulder is physical land")
++	check(motion.territory_status(Vector3(20,0,-44)) == "SHALLOW", "authored F water edge is shallow")
++	check(motion.territory_status(game.offspring) == "NEST_EXCLUDED", "nest explicitly excluded")
++	check(not motion.plan(game.offspring), "nest destination rejected")
++	check(not motion.plan(motion.home + Vector3(100,0,0)), "territory destination rejected")
++	check(motion.territory_status(Vector3(16,0,-44)) == "DEEP_WATER", "open water outside strip is deep")
++	check(not motion.plan(Vector3(16,0,-44)), "deep water destination rejected")
++	var visited: Dictionary = {}
++	var wraps := 0
++	var previous_point := -1
++	var moved_land := false
++	var moved_shallow := false
++	var safe := true
++	var continuous := true
++	for i in 18000: # 300 simulated seconds: multiple complete circuits.
++		var before: Vector3 = jaguar.global_position
++		jaguar.advance(1.0/60.0)
++		var moved: float = jaguar.global_position.distance_to(before)
++		safe = safe and motion.in_bounds(jaguar.global_position)
++		continuous = continuous and moved <= motion.patrol_speed/60.0 + 0.0001
++		if moved > 0.0001:
++			moved_land = moved_land or motion.territory_status(jaguar.global_position) == "LAND"
++			moved_shallow = moved_shallow or motion.territory_status(jaguar.global_position) == "SHALLOW"
++		if motion.patrol_point != previous_point:
++			if motion.patrol_point == 0 and previous_point == motion.patrol_points.size()-1:
++				wraps += 1
++			previous_point = motion.patrol_point
++		if motion.patrol_point >= 0 and jaguar.global_position.distance_to(motion.destination) < 0.05:
++			visited[motion.patrol_point] = true
++	check(visited.size() == motion.patrol_points.size() and wraps >= 2, "repeatedly reaches EVERY patrol point: %s, wraps=%d" % [visited, wraps])
++	check(moved_land and moved_shallow, "actual patrol moves on land AND shallow water")
++	check(safe and continuous, "every step bounded and speed limited; no teleport")
++	check(jaguar.behavior == jaguar.Behavior.PATROL and not jaguar.cleared and clears == 0 and contacts == 0, "idle patrol cannot clear encounter or attack nest")
++	check(not jaguar.perception.has_last_known, "patrol does not manufacture target knowledge")
++	for field in ["state=", "patrol_point=", "last_known_position=", "suspicion=", "search_timer=", "stealth_hits=", "territory_status="]:
++		check(jaguar.debug_text().contains(field), "F1 field " + field)
++	# A legal start and end must not authorize crossing a forbidden water gap.
++	game.reset_loop()
++	var routes = game.mother.routes
++	var shallow: PackedVector2Array = routes.jaguar_shallow_polygon
++	routes.jaguar_shallow_polygon = PackedVector2Array([Vector2(19,-45), Vector2(21,-45), Vector2(21,-43), Vector2(19,-43)])
++	check(not motion.plan(Vector3(20,0,-44)), "no path from land across deep gap to legal shallow endpoint")
++	routes.jaguar_shallow_polygon = shallow
++	# Bad authored points are skipped; an entirely invalid list retries without moving.
++	var defaults: PackedVector3Array = motion.patrol_points
++	motion.patrol_points = PackedVector3Array([Vector3(100,0,100), Vector3(27,0,-46)])
++	motion.reset_patrol()
++	var reached_good_point := false
++	for i in 600:
++		jaguar.advance(1.0/60.0)
++		reached_good_point = reached_good_point or jaguar.global_position.distance_to(motion.ground(routes._terrain.to_global(Vector3(27,0,-46)))) < 0.05
++	check(reached_good_point, "unreachable point skipped and next point reached")
++	game.reset_loop()
++	motion.patrol_points = PackedVector3Array([Vector3(100,0,100)])
++	var before_invalid: Vector3 = jaguar.global_position
++	for i in 300:
++		jaguar.advance(1.0/60.0)
++	check(jaguar.global_position == before_invalid and motion.points.is_empty(), "all-invalid route stays safe with finite retry timer")
++	motion.patrol_points = defaults
++	# A new obstacle after planning is caught by the real movement sweep.
++	game.reset_loop()
++	jaguar.global_position = motion.ground(Vector3(20,0,-44))
++	check(motion.plan(Vector3(24,0,-44)), "plan clear shallow segment before late blocker")
++	var blocker := StaticBody3D.new()
++	blocker.collision_layer = routes.obstacle_mask
++	var collision := CollisionShape3D.new()
++	var box := BoxShape3D.new()
++	box.size = Vector3(0.4,3,4)
++	collision.shape = box
++	blocker.add_child(collision)
++	game.add_child(blocker)
++	blocker.position = Vector3(22,1,-44)
++	for i in 4:
++		await physics_frame
++	for i in 180:
++		motion.walk(2.0, 1.0/60.0)
++	check(jaguar.global_position.x < 21.5 and motion.reason.contains("actual step blocked"), "late solid stops swept actor without crossing")
++	blocker.queue_free()
++	for i in 4:
++		await physics_frame
++	check(motion.plan(Vector3(24,0,-44)), "route can recover after obstacle removed")
++	# Existing completion flag must not freeze territorial movement forever.
++	game.reset_loop()
++	jaguar.cleared = true
++	var before_clear: Vector3 = jaguar.global_position
++	for i in 120:
++		jaguar.advance(1.0/60.0)
++	check(jaguar.global_position.distance_to(before_clear) > 0.5 and clears == 0, "patrol persists after old encounter completion without duplicate events")
++	game.reset_loop()
++	check(motion.patrol_point == -1 and motion.points.is_empty() and jaguar.global_position == motion.home, "reset clears patrol cursor, timers and route")
++	print("J01 PATROL: %d checks / %d failures; visited=%s wraps=%d land=%s shallow=%s" % [checks, failures, visited, wraps, moved_land, moved_shallow])
++	game.queue_free()
++	await process_frame
++	quit(1 if failures else 0)

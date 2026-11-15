@@ -1,0 +1,1802 @@
+[
+    {
+        "parameter_id":  "PAR-WORLD-DUALSENSE_TEST-LAYOUT_MODE-F1580BD063",
+        "commit":  "64ea0fc37e0bbe39677aef3ada20e4b2121b5d07",
+        "date":  "2026-11-03T03:04:43+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "3",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-DUALSENSE_TEST-ANCHORS_PRESET-F48CE03D71",
+        "commit":  "64ea0fc37e0bbe39677aef3ada20e4b2121b5d07",
+        "date":  "2026-11-03T03:04:43+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "15",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-DUALSENSE_TEST-ANCHOR_RIGHT-8657E63A64",
+        "commit":  "64ea0fc37e0bbe39677aef3ada20e4b2121b5d07",
+        "date":  "2026-11-03T03:04:43+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "1.0",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-DUALSENSE_TEST-ANCHOR_BOTTOM-244274FEC5",
+        "commit":  "64ea0fc37e0bbe39677aef3ada20e4b2121b5d07",
+        "date":  "2026-11-03T03:04:43+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "1.0",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-DUALSENSE_TEST-GROW_HORIZONTAL-5240DBE6C7",
+        "commit":  "64ea0fc37e0bbe39677aef3ada20e4b2121b5d07",
+        "date":  "2026-11-03T03:04:43+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "2",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-DUALSENSE_TEST-GROW_VERTICAL-EE643687E8",
+        "commit":  "64ea0fc37e0bbe39677aef3ada20e4b2121b5d07",
+        "date":  "2026-11-03T03:04:43+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "2",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-FEEDBACK-HAPTICLAB-FREQUENCY-CCC948B11D",
+        "commit":  "73390b1e80632196aa8edff8f9cb579e7a8b5dbc",
+        "date":  "2026-11-05T13:41:33+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "90.0",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-FEEDBACK-HAPTICLAB-GAIN-6B726A00E4",
+        "commit":  "73390b1e80632196aa8edff8f9cb579e7a8b5dbc",
+        "date":  "2026-11-05T13:41:33+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "0.45",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-FEEDBACK-HAPTICLAB-ROUGHNESS-EEF3B7E42C",
+        "commit":  "73390b1e80632196aa8edff8f9cb579e7a8b5dbc",
+        "date":  "2026-11-05T13:41:33+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "0.15",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-FEEDBACK-HAPTICLAB-FREQUENCY-E1A63C8E1B",
+        "commit":  "73390b1e80632196aa8edff8f9cb579e7a8b5dbc",
+        "date":  "2026-11-05T13:41:33+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "170.0",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-FEEDBACK-HAPTICLAB-GAIN-85ADBFD2CC",
+        "commit":  "73390b1e80632196aa8edff8f9cb579e7a8b5dbc",
+        "date":  "2026-11-05T13:41:33+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "0.65",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-FEEDBACK-HAPTICLAB-ROUGHNESS-BBE0CF579F",
+        "commit":  "73390b1e80632196aa8edff8f9cb579e7a8b5dbc",
+        "date":  "2026-11-05T13:41:33+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "0.85",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-FEEDBACK-HAPTICLAB-FREQUENCY-6264236BBC",
+        "commit":  "73390b1e80632196aa8edff8f9cb579e7a8b5dbc",
+        "date":  "2026-11-05T13:41:33+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "130.0",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-FEEDBACK-HAPTICLAB-GAIN-7D40402B6D",
+        "commit":  "73390b1e80632196aa8edff8f9cb579e7a8b5dbc",
+        "date":  "2026-11-05T13:41:33+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "0.65",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-FEEDBACK-HAPTICLAB-ROUGHNESS-90302928F0",
+        "commit":  "73390b1e80632196aa8edff8f9cb579e7a8b5dbc",
+        "date":  "2026-11-05T13:41:33+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "0.7",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-FEEDBACK-HAPTICLAB-FREQUENCY-1AC51ECF4D",
+        "commit":  "73390b1e80632196aa8edff8f9cb579e7a8b5dbc",
+        "date":  "2026-11-05T13:41:33+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "55.0",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-FEEDBACK-HAPTICLAB-GAIN-23DB256600",
+        "commit":  "73390b1e80632196aa8edff8f9cb579e7a8b5dbc",
+        "date":  "2026-11-05T13:41:33+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "0.7",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-FEEDBACK-HAPTICLAB-ROUGHNESS-001319A7C7",
+        "commit":  "73390b1e80632196aa8edff8f9cb579e7a8b5dbc",
+        "date":  "2026-11-05T13:41:33+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "0.3",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-FEEDBACK-HAPTICLAB-LAYOUT_MODE-062CC5BC4B",
+        "commit":  "73390b1e80632196aa8edff8f9cb579e7a8b5dbc",
+        "date":  "2026-11-05T13:41:33+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "3",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-FEEDBACK-HAPTICLAB-ANCHORS_PRESET-114D0EB1AC",
+        "commit":  "73390b1e80632196aa8edff8f9cb579e7a8b5dbc",
+        "date":  "2026-11-05T13:41:33+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "15",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-FEEDBACK-HAPTICLAB-ANCHOR_RIGHT-0216E7ABFC",
+        "commit":  "73390b1e80632196aa8edff8f9cb579e7a8b5dbc",
+        "date":  "2026-11-05T13:41:33+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "1.0",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-FEEDBACK-HAPTICLAB-ANCHOR_BOTTOM-911E42BD4A",
+        "commit":  "73390b1e80632196aa8edff8f9cb579e7a8b5dbc",
+        "date":  "2026-11-05T13:41:33+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "1.0",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-FEEDBACK-HAPTICLAB-GROW_HORIZONTAL-A1AB2DB4D9",
+        "commit":  "73390b1e80632196aa8edff8f9cb579e7a8b5dbc",
+        "date":  "2026-11-05T13:41:33+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "2",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-FEEDBACK-HAPTICLAB-GROW_VERTICAL-DEDAF4FC8F",
+        "commit":  "73390b1e80632196aa8edff8f9cb579e7a8b5dbc",
+        "date":  "2026-11-05T13:41:33+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "2",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-GAMEPLAY_ZONES-SIZE-91A673C988",
+        "commit":  "965f45cb62d1dc8d2b84820b40ad5b05a54bb6fb",
+        "date":  "2026-11-04T06:56:56+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "Vector3(1.6, 0.55, 2.8)",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-GAMEPLAY_ZONES-SIZE-FEDE42E4DE",
+        "commit":  "965f45cb62d1dc8d2b84820b40ad5b05a54bb6fb",
+        "date":  "2026-11-04T06:56:56+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "Vector3(22, 5, 19)",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-GAMEPLAY_ZONES-SIZE-147DFDB370",
+        "commit":  "965f45cb62d1dc8d2b84820b40ad5b05a54bb6fb",
+        "date":  "2026-11-04T06:56:56+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "Vector3(28, 5, 36)",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-GAMEPLAY_ZONES-SIZE-1C1864FDE1",
+        "commit":  "965f45cb62d1dc8d2b84820b40ad5b05a54bb6fb",
+        "date":  "2026-11-04T06:56:56+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "Vector3(30, 5, 38)",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-GAMEPLAY_ZONES-SIZE-E33FAEAEE4",
+        "commit":  "965f45cb62d1dc8d2b84820b40ad5b05a54bb6fb",
+        "date":  "2026-11-04T06:56:56+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "Vector3(40, 5, 14)",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-GAMEPLAY_ZONES-SIZE-49430A957F",
+        "commit":  "965f45cb62d1dc8d2b84820b40ad5b05a54bb6fb",
+        "date":  "2026-11-04T06:56:56+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "Vector3(25, 8, 20)",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-GAMEPLAY_ZONES-SIZE-A417302A94",
+        "commit":  "965f45cb62d1dc8d2b84820b40ad5b05a54bb6fb",
+        "date":  "2026-11-04T06:56:56+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "Vector3(24, 10, 22)",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-GAMEPLAY_ZONES-SIZE-F67723DCEB",
+        "commit":  "965f45cb62d1dc8d2b84820b40ad5b05a54bb6fb",
+        "date":  "2026-11-04T06:56:56+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "Vector3(24, 5, 14)",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-GAMEPLAY_ZONES-COLLISION_LAYER-37B88774F0",
+        "commit":  "965f45cb62d1dc8d2b84820b40ad5b05a54bb6fb",
+        "date":  "2026-11-04T06:56:56+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "2",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-GAMEPLAY_ZONES-COLLISION_MASK-1B17993308",
+        "commit":  "965f45cb62d1dc8d2b84820b40ad5b05a54bb6fb",
+        "date":  "2026-11-04T06:56:56+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "0",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-GAMEPLAY_ZONES-MONITORING-20C13BAE6E",
+        "commit":  "965f45cb62d1dc8d2b84820b40ad5b05a54bb6fb",
+        "date":  "2026-11-04T06:56:56+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "false",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-GAMEPLAY_ZONES-POSITION-D79D66CE21",
+        "commit":  "965f45cb62d1dc8d2b84820b40ad5b05a54bb6fb",
+        "date":  "2026-11-04T06:56:56+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "Vector3(-0.5, 0, 5)",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-GAMEPLAY_ZONES-COLLISION_LAYER-2D545B4EEA",
+        "commit":  "965f45cb62d1dc8d2b84820b40ad5b05a54bb6fb",
+        "date":  "2026-11-04T06:56:56+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "0",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-GAMEPLAY_ZONES-COLLISION_MASK-DC546196E9",
+        "commit":  "965f45cb62d1dc8d2b84820b40ad5b05a54bb6fb",
+        "date":  "2026-11-04T06:56:56+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "2",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-GAMEPLAY_ZONES-MONITORABLE-22EDAD2746",
+        "commit":  "965f45cb62d1dc8d2b84820b40ad5b05a54bb6fb",
+        "date":  "2026-11-04T06:56:56+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "false",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-GAMEPLAY_ZONES-ZONE_PRIORITY-7ECE8DC8D8",
+        "commit":  "965f45cb62d1dc8d2b84820b40ad5b05a54bb6fb",
+        "date":  "2026-11-04T06:56:56+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "40",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-GAMEPLAY_ZONES-POSITION-A60B01973B",
+        "commit":  "965f45cb62d1dc8d2b84820b40ad5b05a54bb6fb",
+        "date":  "2026-11-04T06:56:56+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "Vector3(-25, 0, -17)",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-GAMEPLAY_ZONES-COLLISION_LAYER-2FD8AB4371",
+        "commit":  "965f45cb62d1dc8d2b84820b40ad5b05a54bb6fb",
+        "date":  "2026-11-04T06:56:56+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "0",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-GAMEPLAY_ZONES-COLLISION_MASK-DCE0BC56B2",
+        "commit":  "965f45cb62d1dc8d2b84820b40ad5b05a54bb6fb",
+        "date":  "2026-11-04T06:56:56+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "2",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-GAMEPLAY_ZONES-MONITORABLE-C1FD5260E9",
+        "commit":  "965f45cb62d1dc8d2b84820b40ad5b05a54bb6fb",
+        "date":  "2026-11-04T06:56:56+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "false",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-GAMEPLAY_ZONES-ZONE_PRIORITY-2DFF73197F",
+        "commit":  "965f45cb62d1dc8d2b84820b40ad5b05a54bb6fb",
+        "date":  "2026-11-04T06:56:56+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "10",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-GAMEPLAY_ZONES-POSITION-31A36D3A6D",
+        "commit":  "965f45cb62d1dc8d2b84820b40ad5b05a54bb6fb",
+        "date":  "2026-11-04T06:56:56+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "Vector3(21, 0, -17)",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-GAMEPLAY_ZONES-COLLISION_LAYER-911D2274D5",
+        "commit":  "965f45cb62d1dc8d2b84820b40ad5b05a54bb6fb",
+        "date":  "2026-11-04T06:56:56+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "0",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-GAMEPLAY_ZONES-COLLISION_MASK-512C6FD0BD",
+        "commit":  "965f45cb62d1dc8d2b84820b40ad5b05a54bb6fb",
+        "date":  "2026-11-04T06:56:56+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "2",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-GAMEPLAY_ZONES-MONITORABLE-DA3F95D572",
+        "commit":  "965f45cb62d1dc8d2b84820b40ad5b05a54bb6fb",
+        "date":  "2026-11-04T06:56:56+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "false",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-GAMEPLAY_ZONES-ZONE_PRIORITY-BE5C81EE27",
+        "commit":  "965f45cb62d1dc8d2b84820b40ad5b05a54bb6fb",
+        "date":  "2026-11-04T06:56:56+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "10",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-GAMEPLAY_ZONES-POSITION-DE315B079E",
+        "commit":  "965f45cb62d1dc8d2b84820b40ad5b05a54bb6fb",
+        "date":  "2026-11-04T06:56:56+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "Vector3(-1, 0, -32)",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-GAMEPLAY_ZONES-COLLISION_LAYER-22F616F749",
+        "commit":  "965f45cb62d1dc8d2b84820b40ad5b05a54bb6fb",
+        "date":  "2026-11-04T06:56:56+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "0",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-GAMEPLAY_ZONES-COLLISION_MASK-BB58DFD0F1",
+        "commit":  "965f45cb62d1dc8d2b84820b40ad5b05a54bb6fb",
+        "date":  "2026-11-04T06:56:56+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "2",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-GAMEPLAY_ZONES-MONITORABLE-89FBB2822C",
+        "commit":  "965f45cb62d1dc8d2b84820b40ad5b05a54bb6fb",
+        "date":  "2026-11-04T06:56:56+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "false",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-GAMEPLAY_ZONES-ZONE_PRIORITY-DC0F5E3946",
+        "commit":  "965f45cb62d1dc8d2b84820b40ad5b05a54bb6fb",
+        "date":  "2026-11-04T06:56:56+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "20",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-GAMEPLAY_ZONES-POSITION-43DB8464BD",
+        "commit":  "965f45cb62d1dc8d2b84820b40ad5b05a54bb6fb",
+        "date":  "2026-11-04T06:56:56+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "Vector3(-10, 1, -50)",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-GAMEPLAY_ZONES-COLLISION_LAYER-B32B14ABD2",
+        "commit":  "965f45cb62d1dc8d2b84820b40ad5b05a54bb6fb",
+        "date":  "2026-11-04T06:56:56+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "0",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-GAMEPLAY_ZONES-COLLISION_MASK-7A9F27E0F0",
+        "commit":  "965f45cb62d1dc8d2b84820b40ad5b05a54bb6fb",
+        "date":  "2026-11-04T06:56:56+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "2",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-GAMEPLAY_ZONES-MONITORABLE-F9992FF149",
+        "commit":  "965f45cb62d1dc8d2b84820b40ad5b05a54bb6fb",
+        "date":  "2026-11-04T06:56:56+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "false",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-GAMEPLAY_ZONES-ZONE_PRIORITY-428981DB3B",
+        "commit":  "965f45cb62d1dc8d2b84820b40ad5b05a54bb6fb",
+        "date":  "2026-11-04T06:56:56+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "30",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-GAMEPLAY_ZONES-POSITION-3202DDCF2D",
+        "commit":  "965f45cb62d1dc8d2b84820b40ad5b05a54bb6fb",
+        "date":  "2026-11-04T06:56:56+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "Vector3(24, 1.5, -46)",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-GAMEPLAY_ZONES-COLLISION_LAYER-8BD7D956E2",
+        "commit":  "965f45cb62d1dc8d2b84820b40ad5b05a54bb6fb",
+        "date":  "2026-11-04T06:56:56+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "0",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-GAMEPLAY_ZONES-COLLISION_MASK-4EEC76A6E0",
+        "commit":  "965f45cb62d1dc8d2b84820b40ad5b05a54bb6fb",
+        "date":  "2026-11-04T06:56:56+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "2",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-GAMEPLAY_ZONES-MONITORABLE-351960DB91",
+        "commit":  "965f45cb62d1dc8d2b84820b40ad5b05a54bb6fb",
+        "date":  "2026-11-04T06:56:56+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "false",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-GAMEPLAY_ZONES-ZONE_PRIORITY-11E0E243B4",
+        "commit":  "965f45cb62d1dc8d2b84820b40ad5b05a54bb6fb",
+        "date":  "2026-11-04T06:56:56+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "30",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-GAMEPLAY_ZONES-POSITION-658C5A1341",
+        "commit":  "965f45cb62d1dc8d2b84820b40ad5b05a54bb6fb",
+        "date":  "2026-11-04T06:56:56+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "Vector3(-27, 0, 0)",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-GAMEPLAY_ZONES-COLLISION_LAYER-56A897D03B",
+        "commit":  "965f45cb62d1dc8d2b84820b40ad5b05a54bb6fb",
+        "date":  "2026-11-04T06:56:56+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "0",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-GAMEPLAY_ZONES-COLLISION_MASK-89D242A656",
+        "commit":  "965f45cb62d1dc8d2b84820b40ad5b05a54bb6fb",
+        "date":  "2026-11-04T06:56:56+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "2",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-GAMEPLAY_ZONES-MONITORABLE-8C1B7CE2E5",
+        "commit":  "965f45cb62d1dc8d2b84820b40ad5b05a54bb6fb",
+        "date":  "2026-11-04T06:56:56+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "false",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-GAMEPLAY_ZONES-ZONE_PRIORITY-44D1C16A71",
+        "commit":  "965f45cb62d1dc8d2b84820b40ad5b05a54bb6fb",
+        "date":  "2026-11-04T06:56:56+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "30",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-GAMEPLAY_ZONES-LAYER-6B867ED42B",
+        "commit":  "965f45cb62d1dc8d2b84820b40ad5b05a54bb6fb",
+        "date":  "2026-11-04T06:56:56+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "10",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-GAMEPLAY_ZONES-ANCHORS_PRESET-6D5681B053",
+        "commit":  "965f45cb62d1dc8d2b84820b40ad5b05a54bb6fb",
+        "date":  "2026-11-04T06:56:56+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "2",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-GAMEPLAY_ZONES-ANCHOR_TOP-40EEF286E8",
+        "commit":  "965f45cb62d1dc8d2b84820b40ad5b05a54bb6fb",
+        "date":  "2026-11-04T06:56:56+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "1.0",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-GAMEPLAY_ZONES-ANCHOR_BOTTOM-FA60FBD245",
+        "commit":  "965f45cb62d1dc8d2b84820b40ad5b05a54bb6fb",
+        "date":  "2026-11-04T06:56:56+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "1.0",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-GAMEPLAY_ZONES-OFFSET_LEFT-C2146116DB",
+        "commit":  "965f45cb62d1dc8d2b84820b40ad5b05a54bb6fb",
+        "date":  "2026-11-04T06:56:56+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "16.0",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-GAMEPLAY_ZONES-OFFSET_TOP-11545F1311",
+        "commit":  "965f45cb62d1dc8d2b84820b40ad5b05a54bb6fb",
+        "date":  "2026-11-04T06:56:56+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "-64.0",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-GAMEPLAY_ZONES-OFFSET_RIGHT-C158968BD7",
+        "commit":  "965f45cb62d1dc8d2b84820b40ad5b05a54bb6fb",
+        "date":  "2026-11-04T06:56:56+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "620.0",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-GAMEPLAY_ZONES-OFFSET_BOTTOM-E1A373A222",
+        "commit":  "965f45cb62d1dc8d2b84820b40ad5b05a54bb6fb",
+        "date":  "2026-11-04T06:56:56+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "-16.0",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-GAMEPLAY_ZONES-GROW_VERTICAL-BF85D5B3B8",
+        "commit":  "965f45cb62d1dc8d2b84820b40ad5b05a54bb6fb",
+        "date":  "2026-11-04T06:56:56+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "0",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-GAMEPLAY_ZONES-MOUSE_FILTER-713CC12D73",
+        "commit":  "965f45cb62d1dc8d2b84820b40ad5b05a54bb6fb",
+        "date":  "2026-11-04T06:56:56+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "2",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-GAMEPLAY_ZONES-THEME_OVERRIDE_COLORS_FONT_SHADOW_COLOR-B3F61C41D3",
+        "commit":  "965f45cb62d1dc8d2b84820b40ad5b05a54bb6fb",
+        "date":  "2026-11-04T06:56:56+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "Color(0, 0, 0, 1)",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-GAMEPLAY_ZONES-THEME_OVERRIDE_CONSTANTS_SHADOW_OFFSET_X-2DDC52D5CD",
+        "commit":  "965f45cb62d1dc8d2b84820b40ad5b05a54bb6fb",
+        "date":  "2026-11-04T06:56:56+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "2",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-GAMEPLAY_ZONES-THEME_OVERRIDE_CONSTANTS_SHADOW_OFFSET_Y-42F5417F9C",
+        "commit":  "965f45cb62d1dc8d2b84820b40ad5b05a54bb6fb",
+        "date":  "2026-11-04T06:56:56+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "2",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-GAMEPLAY_ZONES-COVER_MULTIPLIER-18659D2A01",
+        "commit":  "36b532c02b5cebaca8ca5eb978c4e626dd014c13",
+        "date":  "2026-11-04T12:02:50+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "0.55",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-GAMEPLAY_ZONES-NOISE_MULTIPLIER-83BFBE188D",
+        "commit":  "36b532c02b5cebaca8ca5eb978c4e626dd014c13",
+        "date":  "2026-11-04T12:02:50+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "0.65",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-GAMEPLAY_ZONES-COVER_MULTIPLIER-5407B7D958",
+        "commit":  "36b532c02b5cebaca8ca5eb978c4e626dd014c13",
+        "date":  "2026-11-04T12:02:50+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "1.2",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-GAMEPLAY_ZONES-NOISE_MULTIPLIER-810CA508B9",
+        "commit":  "36b532c02b5cebaca8ca5eb978c4e626dd014c13",
+        "date":  "2026-11-04T12:02:50+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "1.35",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-GAMEPLAY_ZONES-COVER_MULTIPLIER-3DD6C5F235",
+        "commit":  "36b532c02b5cebaca8ca5eb978c4e626dd014c13",
+        "date":  "2026-11-04T12:02:50+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "0.75",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-GAMEPLAY_ZONES-NOISE_MULTIPLIER-4C20D1CFD4",
+        "commit":  "36b532c02b5cebaca8ca5eb978c4e626dd014c13",
+        "date":  "2026-11-04T12:02:50+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "0.85",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-GAMEPLAY_ZONES-COVER_MULTIPLIER-0177093923",
+        "commit":  "36b532c02b5cebaca8ca5eb978c4e626dd014c13",
+        "date":  "2026-11-04T12:02:50+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "0.6",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-GAMEPLAY_ZONES-NOISE_MULTIPLIER-BFD5A8DEC7",
+        "commit":  "36b532c02b5cebaca8ca5eb978c4e626dd014c13",
+        "date":  "2026-11-04T12:02:50+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "0.6",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-GAMEPLAY_ZONES-OFFSET_TOP-11545F1311",
+        "commit":  "36b532c02b5cebaca8ca5eb978c4e626dd014c13",
+        "date":  "2026-11-04T12:02:50+08:00",
+        "before":  "-64.0",
+        "after":  "-88.0",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-TERRITORY-JAGUAR_TERRITORY-HABITAT_SUITABILITY-D79E59B5C2",
+        "commit":  "296df9b2b67526bdf9a038cf0c8d9099790445b5",
+        "date":  "2026-11-15T22:32:18+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "0.0",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-TERRITORY-JAGUAR_TERRITORY-OBSERVATION_VALUE-61FC162166",
+        "commit":  "296df9b2b67526bdf9a038cf0c8d9099790445b5",
+        "date":  "2026-11-15T22:32:18+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "0.0",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-TERRITORY-JAGUAR_TERRITORY-NEST_AVOIDANCE-3AE02D3B8C",
+        "commit":  "296df9b2b67526bdf9a038cf0c8d9099790445b5",
+        "date":  "2026-11-15T22:32:18+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "1.0",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-TERRITORY-JAGUAR_TERRITORY-ALLOWED_MOVEMENT_MODES-B0685CFDC7",
+        "commit":  "296df9b2b67526bdf9a038cf0c8d9099790445b5",
+        "date":  "2026-11-15T22:32:18+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "2",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-TERRITORY-JAGUAR_TERRITORY-HAS_TRAVEL_ANCHOR-FD41BCB3DC",
+        "commit":  "296df9b2b67526bdf9a038cf0c8d9099790445b5",
+        "date":  "2026-11-15T22:32:18+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "false",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-TERRITORY-JAGUAR_TERRITORY-HABITAT_SUITABILITY-B05442836F",
+        "commit":  "296df9b2b67526bdf9a038cf0c8d9099790445b5",
+        "date":  "2026-11-15T22:32:18+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "0.25",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-TERRITORY-JAGUAR_TERRITORY-OBSERVATION_VALUE-69B4092303",
+        "commit":  "296df9b2b67526bdf9a038cf0c8d9099790445b5",
+        "date":  "2026-11-15T22:32:18+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "0.25",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-TERRITORY-JAGUAR_TERRITORY-TRAVEL_ANCHOR-DE7294360E",
+        "commit":  "296df9b2b67526bdf9a038cf0c8d9099790445b5",
+        "date":  "2026-11-15T22:32:18+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "Vector3(-25.075, 0, -17)",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-TERRITORY-JAGUAR_TERRITORY-SEARCH_ANCHORS-4A712C53B7",
+        "commit":  "296df9b2b67526bdf9a038cf0c8d9099790445b5",
+        "date":  "2026-11-15T22:32:18+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "PackedVector3Array(-25.075, 0, -17)",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-TERRITORY-JAGUAR_TERRITORY-HABITAT_SUITABILITY-AE19827FEF",
+        "commit":  "296df9b2b67526bdf9a038cf0c8d9099790445b5",
+        "date":  "2026-11-15T22:32:18+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "0.7",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-TERRITORY-JAGUAR_TERRITORY-OBSERVATION_VALUE-802E963BFB",
+        "commit":  "296df9b2b67526bdf9a038cf0c8d9099790445b5",
+        "date":  "2026-11-15T22:32:18+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "0.9",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-TERRITORY-JAGUAR_TERRITORY-ALLOWED_MOVEMENT_MODES-24490842C8",
+        "commit":  "296df9b2b67526bdf9a038cf0c8d9099790445b5",
+        "date":  "2026-11-15T22:32:18+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "4",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-TERRITORY-JAGUAR_TERRITORY-TRAVEL_ANCHOR-1F6B8721BA",
+        "commit":  "296df9b2b67526bdf9a038cf0c8d9099790445b5",
+        "date":  "2026-11-15T22:32:18+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "Vector3(24, 0, -26)",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-TERRITORY-JAGUAR_TERRITORY-OBSERVATION_ANCHORS-869A0B7BE0",
+        "commit":  "296df9b2b67526bdf9a038cf0c8d9099790445b5",
+        "date":  "2026-11-15T22:32:18+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "PackedVector3Array(24, 0, -26)",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-TERRITORY-JAGUAR_TERRITORY-WATER_CHECK_ANCHORS-B2A1662A58",
+        "commit":  "296df9b2b67526bdf9a038cf0c8d9099790445b5",
+        "date":  "2026-11-15T22:32:18+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "PackedVector3Array(25, 0, -21)",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-TERRITORY-JAGUAR_TERRITORY-HABITAT_SUITABILITY-216E380867",
+        "commit":  "296df9b2b67526bdf9a038cf0c8d9099790445b5",
+        "date":  "2026-11-15T22:32:18+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "0.65",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-TERRITORY-JAGUAR_TERRITORY-OBSERVATION_VALUE-89E42DDF80",
+        "commit":  "296df9b2b67526bdf9a038cf0c8d9099790445b5",
+        "date":  "2026-11-15T22:32:18+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "0.85",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-TERRITORY-JAGUAR_TERRITORY-TRAVEL_ANCHOR-353968DC5F",
+        "commit":  "296df9b2b67526bdf9a038cf0c8d9099790445b5",
+        "date":  "2026-11-15T22:32:18+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "Vector3(-2, 0, -32)",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-TERRITORY-JAGUAR_TERRITORY-OBSERVATION_ANCHORS-85EB4710FC",
+        "commit":  "296df9b2b67526bdf9a038cf0c8d9099790445b5",
+        "date":  "2026-11-15T22:32:18+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "PackedVector3Array(-2, 0, -32)",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-TERRITORY-JAGUAR_TERRITORY-SEARCH_ANCHORS-F5F0A42F30",
+        "commit":  "296df9b2b67526bdf9a038cf0c8d9099790445b5",
+        "date":  "2026-11-15T22:32:18+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "PackedVector3Array(1, 0, -32)",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-TERRITORY-JAGUAR_TERRITORY-HABITAT_SUITABILITY-BF0714B1EB",
+        "commit":  "296df9b2b67526bdf9a038cf0c8d9099790445b5",
+        "date":  "2026-11-15T22:32:18+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "0.8",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-TERRITORY-JAGUAR_TERRITORY-OBSERVATION_VALUE-1CE9250123",
+        "commit":  "296df9b2b67526bdf9a038cf0c8d9099790445b5",
+        "date":  "2026-11-15T22:32:18+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "0.6",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-TERRITORY-JAGUAR_TERRITORY-TRAVEL_ANCHOR-569F446240",
+        "commit":  "296df9b2b67526bdf9a038cf0c8d9099790445b5",
+        "date":  "2026-11-15T22:32:18+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "Vector3(-10, 0, -47)",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-TERRITORY-JAGUAR_TERRITORY-SCENT_ANCHORS-AFBF4835AF",
+        "commit":  "296df9b2b67526bdf9a038cf0c8d9099790445b5",
+        "date":  "2026-11-15T22:32:18+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "PackedVector3Array(-10, 0, -47)",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-TERRITORY-JAGUAR_TERRITORY-HABITAT_SUITABILITY-792CDFF916",
+        "commit":  "296df9b2b67526bdf9a038cf0c8d9099790445b5",
+        "date":  "2026-11-15T22:32:18+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "1.0",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-TERRITORY-JAGUAR_TERRITORY-OBSERVATION_VALUE-D3CD07B94F",
+        "commit":  "296df9b2b67526bdf9a038cf0c8d9099790445b5",
+        "date":  "2026-11-15T22:32:18+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "0.95",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-TERRITORY-JAGUAR_TERRITORY-TRAVEL_ANCHOR-464DE7261A",
+        "commit":  "296df9b2b67526bdf9a038cf0c8d9099790445b5",
+        "date":  "2026-11-15T22:32:18+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "Vector3(28, 0, -48)",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-TERRITORY-JAGUAR_TERRITORY-REST_ANCHORS-1E4559A694",
+        "commit":  "296df9b2b67526bdf9a038cf0c8d9099790445b5",
+        "date":  "2026-11-15T22:32:18+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "PackedVector3Array(28, 0, -48)",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-TERRITORY-JAGUAR_TERRITORY-OBSERVATION_ANCHORS-E7BF1EC9B0",
+        "commit":  "296df9b2b67526bdf9a038cf0c8d9099790445b5",
+        "date":  "2026-11-15T22:32:18+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "PackedVector3Array(27, 0, -44)",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-TERRITORY-JAGUAR_TERRITORY-SCENT_ANCHORS-D95C605A5D",
+        "commit":  "296df9b2b67526bdf9a038cf0c8d9099790445b5",
+        "date":  "2026-11-15T22:32:18+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "PackedVector3Array(27, 0, -45)",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-TERRITORY-JAGUAR_TERRITORY-WATER_CHECK_ANCHORS-CFCD034E0B",
+        "commit":  "296df9b2b67526bdf9a038cf0c8d9099790445b5",
+        "date":  "2026-11-15T22:32:18+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "PackedVector3Array(26, 0, -44)",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-TERRITORY-JAGUAR_TERRITORY-SEARCH_ANCHORS-8DEDDC02BB",
+        "commit":  "296df9b2b67526bdf9a038cf0c8d9099790445b5",
+        "date":  "2026-11-15T22:32:18+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "PackedVector3Array(24, 0, -44)",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-TERRITORY-JAGUAR_TERRITORY-HABITAT_SUITABILITY-F331A5D109",
+        "commit":  "296df9b2b67526bdf9a038cf0c8d9099790445b5",
+        "date":  "2026-11-15T22:32:18+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "0.05",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-TERRITORY-JAGUAR_TERRITORY-OBSERVATION_VALUE-4C47E533D8",
+        "commit":  "296df9b2b67526bdf9a038cf0c8d9099790445b5",
+        "date":  "2026-11-15T22:32:18+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "0.2",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-TERRITORY-JAGUAR_TERRITORY-NEST_AVOIDANCE-2D7C162296",
+        "commit":  "296df9b2b67526bdf9a038cf0c8d9099790445b5",
+        "date":  "2026-11-15T22:32:18+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "0.9",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-TERRITORY-JAGUAR_TERRITORY-ALLOWED_MOVEMENT_MODES-DDA56BE2AC",
+        "commit":  "296df9b2b67526bdf9a038cf0c8d9099790445b5",
+        "date":  "2026-11-15T22:32:18+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "2",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-TERRITORY-JAGUAR_TERRITORY-TRAVEL_ANCHOR-AA5EE9754A",
+        "commit":  "296df9b2b67526bdf9a038cf0c8d9099790445b5",
+        "date":  "2026-11-15T22:32:18+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "Vector3(-27, 0, 0)",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-TERRAIN-METADATA_DESIGN_EXTENT-CDF45CC1BE",
+        "commit":  "d5d1cea40120676900cb1ec50db4387cb8f7db68",
+        "date":  "2026-11-04T05:36:24+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "Vector2(190, 150)",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-TERRAIN-METADATA_MOTHER_QUERY_SIZE-5FD126DA3B",
+        "commit":  "d5d1cea40120676900cb1ec50db4387cb8f7db68",
+        "date":  "2026-11-04T05:36:24+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "Vector3(1.6, 0.55, 2.8)",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-TERRAIN-METADATA_DESIGN_EXTENT-CDF45CC1BE",
+        "commit":  "4e945aa9741072496f0654dd2753d6734a87b86f",
+        "date":  "2026-11-04T06:20:55+08:00",
+        "before":  "Vector2(190, 150)",
+        "after":  "Vector2(95, 75)",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-TERRAIN-METADATA_OUTLINE-CE5851ACBD",
+        "commit":  "4e945aa9741072496f0654dd2753d6734a87b86f",
+        "date":  "2026-11-04T06:20:55+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "PackedVector2Array(-45, 14, -29, 15, -17, 12, 3, 14, 20, 12, 43, 13, 47, 5, 44, -9, 47, -22, 45, -37, 46, -57, 36, -60, 19, -58, 2, -60, -15, -58, -32, -60, -46, -57, -45, -42, -48, -29, -45, -14, -47, 2)",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-TERRAIN-METADATA_ROUTE_B-89238E7D7F",
+        "commit":  "4e945aa9741072496f0654dd2753d6734a87b86f",
+        "date":  "2026-11-04T06:20:55+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "PackedVector2Array(-5, 0, -5.6083007, 0.030761719, -6.0167847, 0.06427002, -6.4820313, 0.10546875, -6.994446, 0.15106201, -7.5444336, 0.1977539, -8.1224, 0.24224854, -8.71875, 0.28125, -9.323889, 0.3114624, -9.928223, 0.32958984, -10.522156, 0.33233643, -11.096094, 0.31640625, -11.640442, 0.27850342, -12.145605, 0.21533203, -12.60199, 0.12359619, -13, 0, -13.369263, -0.16326904, -13.743945, -0.36865234, -14.121265, -0.61138916, -14.498438, -0.88671875, -14.872681, -1.1898804, -15.241211, -1.5161133, -15.601245, -1.8606567, -15.95, -2.21875, -16.284693, -2.5856323, -16.60254, -2.956543, -16.900757, -3.3267212, -17.176563, -3.6914063, -17.427174, -4.0458374, -17.649805, -4.385254, -17.841675, -4.704895, -18, -5, -18.172266, -5.5901365, -18.16875, -6.224219, -18.052734, -6.885254, -17.8875, -7.5562496, -17.736328, -8.220215, -17.6625, -8.860156, -17.729298, -9.459082, -18, -10, -18.240112, -10.250916, -18.55918, -10.49795, -18.945923, -10.741907, -19.389063, -10.983594, -19.87732, -11.223816, -20.399414, -11.463379, -20.944067, -11.703089, -21.5, -11.94375, -22.055933, -12.18617, -22.600586, -12.431152, -23.12268, -12.679504, -23.610939, -12.932032, -24.054077, -13.189539, -24.44082, -13.452832, -24.759888, -13.722717, -25, -14, -25.181274, -14.298096, -25.332226, -14.626953, -25.454174, -14.982178, -25.548437, -15.359375, -25.616333, -15.75415, -25.65918, -16.16211, -25.678295, -16.578857, -25.675, -17, -25.65061, -17.421143, -25.606445, -17.83789, -25.543823, -18.24585, -25.464062, -18.640625, -25.36848, -19.017822, -25.258398, -19.373047, -25, -20, -24.606739, -20.547169, -24.337194, -20.810461, -24.028906, -21.067968, -23.68927, -21.320496, -23.325684, -21.568848, -22.945545, -21.813831, -22.55625, -22.05625, -22.165197, -22.296911, -21.779785, -22.536621, -21.40741, -22.776184, -21.05547, -23.016407, -20.73136, -23.258093, -20.44248, -23.50205, -20, -24, -19.76631, -24.547071, -19.696093, -25.160936, -19.723145, -25.819336, -19.78125, -26.5, -19.8042, -27.180664, -19.72578, -27.839062, -19.479786, -28.45293, -19.273254, -28.736206, -19, -29, -18.643799, -29.262451, -18.201172, -29.541016, -17.682959, -29.831882, -17.1, -30.131248, -16.787628, -30.282928, -16.463135, -30.435303, -16.127876, -30.587896, -15.783203, -30.740234, -15.430475, -30.891842, -15.071045, -31.042236, -14.706268, -31.190948, -14.337501, -31.3375, -13.966095, -31.481415, -13.593409, -31.622215, -13.220795, -31.75943, -12.84961, -31.892576, -12.481208, -32.021187, -12.116943, -32.144775, -11.758173, -32.26287, -11.40625, -32.375, -11.0625305, -32.480682, -10.728369, -32.579445, -10.094141, -32.754295, -9.514404, -32.895752, -9, -33, -8.512695, -33.064575, -8.010156, -33.092384, -7.4970703, -33.087673, -6.978125, -33.054688, -6.458008, -32.99768, -5.9414063, -32.9209, -5.4330077, -32.82859, -4.9375, -32.725002, -4.4595704, -32.61438, -4.0039063, -32.500977, -3.5751953, -32.389038, -3.178125, -32.282814, -2.8173828, -32.186546, -2.4976563, -32.104492, -2, -32)",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-TERRAIN-METADATA_WIDTH_B-57F3CE3B28",
+        "commit":  "4e945aa9741072496f0654dd2753d6734a87b86f",
+        "date":  "2026-11-04T06:20:55+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "3.8",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-TERRAIN-METADATA_ROUTE_C-C377B92B7F",
+        "commit":  "4e945aa9741072496f0654dd2753d6734a87b86f",
+        "date":  "2026-11-04T06:20:55+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "PackedVector2Array(5, 0, 5.331482, -0.024414063, 5.7557616, -0.04296875, 6.26134, -0.058007807, 6.8367186, -0.07187499, 7.470398, -0.086914055, 8.150879, -0.105468735, 8.505076, -0.11679686, 8.866663, -0.12988278, 9.2342, -0.14501952, 9.60625, -0.16249998, 9.981377, -0.18261716, 10.358142, -0.20566404, 10.735109, -0.23193356, 11.11084, -0.26171872, 11.483897, -0.29531246, 11.852844, -0.33300778, 12.216243, -0.37509763, 12.572657, -0.42187497, 13.258777, -0.530664, 13.899707, -0.6617187, 14.483948, -0.8173828, 15, -1, 15.4938965, -1.2189941, 16.014452, -1.4792969, 16.554344, -1.7765138, 17.106249, -2.10625, 17.66284, -2.4641116, 18.216797, -2.8457031, 18.76079, -3.2466311, 19.287498, -3.6625001, 19.789598, -4.0889163, 20.259766, -4.5214844, 20.690674, -4.9558105, 21.075, -5.3875, 21.405418, -5.8121586, 21.67461, -6.2253904, 21.875244, -6.6228027, 22, -7, 22.024292, -7.376892, 21.938868, -7.7745113, 21.7594, -8.190148, 21.501562, -8.621094, 21.18103, -9.064636, 20.813477, -9.518066, 20.414576, -9.978674, 20, -10.443749, 19.585424, -10.9105835, 19.186523, -11.376464, 18.81897, -11.838684, 18.498438, -12.294531, 18.2406, -12.741296, 18.061132, -13.17627, 17.975708, -13.596741, 18, -14, 18.142883, -14.404907, 18.393066, -14.829884, 18.735975, -15.271558, 19.157032, -15.7265625, 19.641663, -16.191528, 19.903265, -16.426695, 20.175293, -16.663086, 20.455929, -16.900284, 20.743347, -17.137867, 21.035728, -17.375412, 21.331251, -17.612501, 21.62809, -17.84871, 21.924427, -18.083618, 22.218437, -18.316807, 22.5083, -18.547852, 22.792196, -18.776335, 23.068298, -19.001831, 23.589844, -19.442188, 24.058361, -19.865551, 24.459278, -20.268555, 24.778015, -20.647827, 25, -21, 25.150269, -21.334656, 25.264648, -21.663963, 25.392189, -22.308594, 25.395508, -22.937988, 25.2875, -23.55625, 25.081055, -24.16748, 24.789063, -24.775782, 24.615015, -25.080116, 24.424416, -25.385254, 24.218872, -25.691711, 24, -26, 23.761536, -26.329407, 23.496191, -26.694628, 23.20404, -27.089296, 22.885157, -27.507032, 22.539612, -27.941467, 22.16748, -28.38623, 21.768835, -28.834948, 21.34375, -29.28125, 20.892298, -29.718761, 20.41455, -30.141113, 19.910583, -30.541931, 19.380468, -30.914843, 18.82428, -31.253479, 18.24209, -31.551464, 17.633972, -31.80243, 17, -32, 16.657373, -32.079185, 16.278137, -32.148315, 15.864933, -32.20789, 15.42041, -32.2584, 14.947212, -32.30034, 14.447985, -32.334206, 13.925377, -32.36049, 13.3820305, -32.37969, 12.820595, -32.392296, 12.243713, -32.398804, 11.654033, -32.39971, 11.054199, -32.395508, 10.446857, -32.386692, 9.834656, -32.373756, 9.220238, -32.357193, 8.606251, -32.3375, 7.9953384, -32.31517, 7.390149, -32.2907, 6.7933273, -32.26458, 6.2075195, -32.237305, 5.6353717, -32.209373, 5.079529, -32.181274, 4.542638, -32.153507, 4.0273438, -32.126564, 3.536293, -32.100937, 3.0721316, -32.077126, 2.6375046, -32.05562, 2.2350585, -32.036915, 1.5372925, -32.009888, 1, -32)",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-TERRAIN-METADATA_WIDTH_C-52743528A6",
+        "commit":  "4e945aa9741072496f0654dd2753d6734a87b86f",
+        "date":  "2026-11-04T06:20:55+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "7.6",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-TERRAIN-METADATA_ROUTE_B_BRANCH-400BF8F104",
+        "commit":  "4e945aa9741072496f0654dd2753d6734a87b86f",
+        "date":  "2026-11-04T06:20:55+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "PackedVector2Array(-18, -5, -18.374023, -4.9917603, -18.866405, -4.9692383, -19.460741, -4.93573, -20.140625, -4.8945313, -20.507519, -4.872078, -20.889648, -4.848938, -21.28496, -4.8255234, -21.691406, -4.802246, -22.106934, -4.779518, -22.529491, -4.7577515, -22.957031, -4.737358, -23.387499, -4.71875, -23.818848, -4.702339, -24.249023, -4.6885376, -24.675976, -4.6777573, -25.097654, -4.67041, -25.51201, -4.6669083, -25.916992, -4.6676636, -26.310547, -4.673088, -26.690624, -4.6835938, -27.055176, -4.6995926, -27.402147, -4.7214966, -28.035156, -4.784668, -28.573242, -4.876404, -29, -5, -29.350403, -5.164917, -29.67041, -5.3748045, -29.960096, -5.6242433, -30.219532, -5.9078126, -30.448792, -6.220093, -30.64795, -6.555664, -30.817078, -6.9091063, -30.956251, -7.2749996, -31.06554, -7.6479244, -31.14502, -8.022461, -31.194763, -8.393188, -31.214844, -8.754687, -31.16631, -9.42832, -31, -10, -30.606836, -10.534863, -30.300611, -10.819031, -29.935938, -11.110156, -29.523804, -11.40509, -29.075195, -11.700684, -28.601097, -11.993787, -28.1125, -12.28125, -27.620384, -12.559924, -27.135742, -12.82666, -26.669556, -13.078308, -26.232811, -13.311719, -25.836498, -13.523743, -25.4916, -13.71123, -25, -14)",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-TERRAIN-METADATA_WIDTH_B_BRANCH-343B594BC1",
+        "commit":  "4e945aa9741072496f0654dd2753d6734a87b86f",
+        "date":  "2026-11-04T06:20:55+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "3.8",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-TERRAIN-METADATA_ROUTE_C_BRANCH-19ADC84111",
+        "commit":  "4e945aa9741072496f0654dd2753d6734a87b86f",
+        "date":  "2026-11-04T06:20:55+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "PackedVector2Array(22, -7, 22.303772, -7.1240234, 22.700489, -7.2703123, 23.177626, -7.4376955, 23.722656, -7.625, 24.32306, -7.8310547, 24.966309, -8.0546875, 25.300087, -8.1727295, 25.639881, -8.294726, 25.984123, -8.420532, 26.331251, -8.549999, 26.679695, -8.682983, 27.027893, -8.819336, 27.374279, -8.958911, 27.717287, -9.1015625, 28.05535, -9.247143, 28.386902, -9.395508, 28.71038, -9.546509, 29.02422, -9.7, 29.616713, -10.013866, 30.151855, -10.3359375, 30.617126, -10.665039, 31, -11, 31.33197, -11.361755, 31.651855, -11.768262, 31.958117, -12.213879, 32.249218, -12.692968, 32.52362, -13.19989, 32.779785, -13.729004, 33.016174, -14.274671, 33.23125, -14.83125, 33.423473, -15.393103, 33.59131, -15.95459, 33.733215, -16.51007, 33.847656, -17.053905, 33.933094, -17.580456, 33.987988, -18.084082, 34.010803, -18.559143, 34, -19, 33.94684, -19.437866, 33.84658, -19.903711, 33.703697, -20.39153, 33.522655, -20.895313, 33.307922, -21.409058, 33.063965, -21.926758, 32.79525, -22.442408, 32.50625, -22.95, 32.201427, -23.443531, 31.885254, -23.916992, 31.562195, -24.36438, 31.23672, -24.779688, 30.913294, -25.15691, 30.596386, -25.49004, 30.290466, -25.773071, 30, -26, 29.695313, -26.173035, 29.348438, -26.301464, 28.966406, -26.389904, 28.55625, -26.442968, 28.125, -26.465271, 27.679688, -26.461426, 27.227345, -26.436047, 26.775, -26.39375, 26.329687, -26.339148, 25.898438, -26.276855, 25.488281, -26.211487, 25.10625, -26.147655, 24.454687, -26.043066, 24, -26)",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-TERRAIN-METADATA_WIDTH_C_BRANCH-7481811F00",
+        "commit":  "4e945aa9741072496f0654dd2753d6734a87b86f",
+        "date":  "2026-11-04T06:20:55+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "4.8",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-TERRAIN-METADATA_ROUTE_G-B5CD3980FA",
+        "commit":  "4e945aa9741072496f0654dd2753d6734a87b86f",
+        "date":  "2026-11-04T06:20:55+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "PackedVector2Array(-25, -14, -25.632912, -13.883301, -26.068201, -13.8197155, -26.566406, -13.750782, -27.115295, -13.67511, -27.702637, -13.591309, -28.3162, -13.497986, -28.94375, -13.39375, -29.57306, -13.27721, -30.191895, -13.146973, -30.788025, -13.001648, -31.34922, -12.839844, -31.863243, -12.660169, -32.31787, -12.461231, -32.700867, -12.241638, -33, -12, -33.24359, -11.718689, -33.46748, -11.385448, -33.670715, -11.006946, -33.852345, -10.589844, -34.011414, -10.140808, -34.146973, -9.666504, -34.258068, -9.173595, -34.34375, -8.66875, -34.403065, -8.15863, -34.43506, -7.6499023, -34.43878, -7.149231, -34.413284, -6.6632814, -34.357605, -6.1987185, -34.2708, -5.762207, -34.151917, -5.3604126, -34, -5, -33.801086, -4.6604004, -33.54541, -4.317578, -33.238316, -3.972998, -32.885155, -3.628125, -32.491272, -3.2844238, -32.06201, -2.9433591, -31.60272, -2.6063962, -31.118748, -2.2749999, -30.61544, -1.9506347, -30.098143, -1.6347656, -29.572205, -1.3288574, -29.042969, -1.034375, -28.515783, -0.7527832, -27.995995, -0.4855469, -27.488953, -0.23413086, -27, 0, -26.502075, 0.22979736, -25.967384, 0.46728516, -25.400171, 0.70960695, -24.804688, 0.95390624, -24.18518, 1.1973267, -23.545898, 1.4370117, -22.89109, 1.670105, -22.559189, 1.783287, -22.225, 1.89375, -21.889053, 2.0011368, -21.55188, 2.1050901, -21.214012, 2.2052536, -20.875977, 2.3012695, -20.201538, 2.4794312, -19.532812, 2.6367188, -18.874046, 2.7702758, -18.229492, 2.8772461, -17.603394, 2.954773, -17, 3, -16.375488, 3.0055542, -15.690625, 2.9694338, -15.329041, 2.9373703, -14.956543, 2.8968384, -14.574524, 2.8484879, -14.184376, 2.7929688, -13.787488, 2.7309313, -13.385254, 2.663025, -12.979065, 2.5899003, -12.5703125, 2.512207, -12.160389, 2.4305954, -11.750684, 2.3457155, -11.34259, 2.2582169, -10.9375, 2.16875, -10.536804, 2.0779648, -10.141894, 1.9865112, -9.754164, 1.8950394, -9.375, 1.8041992, -9.005798, 1.7146409, -8.647949, 1.6270142, -7.971875, 1.4601562, -7.35791, 1.3088257, -6.8171873, 1.1782227, -6.36084, 1.0735474, -6, 1)",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-TERRAIN-METADATA_WIDTH_G-EB3E3FDBE3",
+        "commit":  "4e945aa9741072496f0654dd2753d6734a87b86f",
+        "date":  "2026-11-04T06:20:55+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "4.6",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-TERRAIN-METADATA_ROUTE_E-B7E023CB5C",
+        "commit":  "4e945aa9741072496f0654dd2753d6734a87b86f",
+        "date":  "2026-11-04T06:20:55+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "PackedVector2Array(-2, -32, -2.0368166, -32.374805, -2.0507813, -32.907814, -2.065918, -33.555664, -2.0814333, -33.909107, -2.10625, -34.275, -2.1433716, -34.647926, -2.1958008, -35.02246, -2.2665405, -35.39319, -2.3585937, -35.75469, -2.4749632, -36.10154, -2.6186523, -36.42832, -3, -37, -3.2648315, -37.250916, -3.6022458, -37.497948, -4.001623, -37.741905, -4.4523435, -37.983593, -4.9437866, -38.223816, -5.465332, -38.46338, -6.0063596, -38.703087, -6.5562496, -38.94375, -7.104382, -39.18617, -7.6401362, -39.431152, -8.152893, -39.679504, -8.6320305, -39.93203, -9.066931, -40.189537, -9.446972, -40.45283, -9.761536, -40.722717, -10, -41, -10.173035, -41.304688, -10.301465, -41.65156, -10.389905, -42.033592, -10.442968, -42.44375, -10.465271, -42.875, -10.461426, -43.320313, -10.436048, -43.772655, -10.39375, -44.225, -10.339148, -44.67031, -10.276855, -45.101563, -10.211487, -45.51172, -10.147656, -45.89375, -10.043066, -46.54531, -10, -47)",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-TERRAIN-METADATA_WIDTH_E-A76F204114",
+        "commit":  "4e945aa9741072496f0654dd2753d6734a87b86f",
+        "date":  "2026-11-04T06:20:55+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "7.0",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-TERRAIN-METADATA_ROUTE_F-D8B863CF43",
+        "commit":  "4e945aa9741072496f0654dd2753d6734a87b86f",
+        "date":  "2026-11-04T06:20:55+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "PackedVector2Array(3, -33, 3.2955322, -33.16162, 3.6697264, -33.3625, 4.1133547, -33.598534, 4.6171875, -33.865623, 5.171997, -34.159668, 5.7685547, -34.476563, 6.079605, -34.642296, 6.3976316, -34.812206, 6.7214813, -34.98578, 7.0499997, -35.1625, 7.3820343, -35.341858, 7.7164307, -35.52334, 8.052035, -35.706432, 8.387695, -35.890625, 8.722256, -36.0754, 9.054565, -36.260254, 9.383469, -36.444664, 9.707812, -36.628124, 10.0264435, -36.81012, 10.338207, -36.990135, 10.936523, -37.342186, 11.49353, -37.680176, 12, -38, 12.496887, -38.329407, 13.02666, -38.69463, 13.58236, -39.089294, 13.86776, -39.295677, 14.157031, -39.50703, 14.449306, -39.72256, 14.743713, -39.941467, 15.039385, -40.162956, 15.335449, -40.38623, 15.631039, -40.610493, 15.925281, -40.83495, 16.217308, -41.0588, 16.50625, -41.28125, 16.791237, -41.501503, 17.0714, -41.71876, 17.61377, -42.141113, 18.126404, -42.54193, 18.602345, -42.91484, 19.03463, -43.25348, 19.41631, -43.551464, 19.740417, -43.80243, 20, -44)",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-TERRAIN-METADATA_WIDTH_F-5B7C7A4EE8",
+        "commit":  "4e945aa9741072496f0654dd2753d6734a87b86f",
+        "date":  "2026-11-04T06:20:55+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "6.6",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-TERRAIN-METADATA_ROUTE_EF-9B4632035D",
+        "commit":  "4e945aa9741072496f0654dd2753d6734a87b86f",
+        "date":  "2026-11-04T06:20:55+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "PackedVector2Array(-10, -47, -9.578796, -47.040894, -9.053809, -47.104492, -8.436096, -47.18655, -8.095924, -47.23317, -7.736719, -47.282814, -7.359862, -47.334946, -6.966736, -47.389038, -6.5587234, -47.44456, -6.137207, -47.500977, -5.7035694, -47.557762, -5.259192, -47.61438, -4.805458, -47.670303, -4.3437505, -47.725002, -3.8754501, -47.77794, -3.401941, -47.82859, -2.9246051, -47.87642, -2.4448247, -47.9209, -1.9639819, -47.9615, -1.4834595, -47.99768, -1.0046403, -48.028923, -0.52890646, -48.054688, -0.057640195, -48.074448, 0.40777576, -48.08767, 0.86595905, -48.093826, 1.3155272, -48.092384, 1.7550979, -48.08281, 2.1832886, -48.064575, 2.5987167, -48.037148, 3, -48, 3.4061692, -47.950634, 3.8358765, -47.887512, 4.2871723, -47.811516, 4.7581053, -47.723534, 5.246727, -47.62446, 5.751086, -47.51517, 6.2692337, -47.39657, 6.799219, -47.26953, 7.3390913, -47.13495, 7.886902, -46.993713, 8.440701, -46.846706, 8.998535, -46.694824, 9.558458, -46.538948, 10.118518, -46.379967, 10.676765, -46.218773, 11.23125, -46.056248, 11.780022, -45.893288, 12.321131, -45.730774, 12.852626, -45.569595, 13.372559, -45.410645, 13.878978, -45.254803, 14.369934, -45.102966, 14.843477, -44.956017, 15.297656, -44.814842, 15.730522, -44.680336, 16.140125, -44.55338, 16.524513, -44.434868, 16.881739, -44.325684, 17.506897, -44.138855, 18, -44)",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-TERRAIN-METADATA_WIDTH_EF-C9A169B46D",
+        "commit":  "4e945aa9741072496f0654dd2753d6734a87b86f",
+        "date":  "2026-11-04T06:20:55+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "4.4",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-TERRAIN-METADATA_ROUTE_B_CROSS-CB595BC077",
+        "commit":  "4e945aa9741072496f0654dd2753d6734a87b86f",
+        "date":  "2026-11-04T06:20:55+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "PackedVector2Array(-19, -29, -18.643652, -28.514551, -18.414318, -28.176353, -18.155468, -27.78828, -17.870544, -27.360657, -17.562988, -26.903809, -17.236242, -26.428064, -16.89375, -25.94375, -16.538952, -25.461193, -16.175293, -24.990723, -15.806213, -24.542664, -15.435156, -24.127344, -15.065564, -23.75509, -14.700879, -23.43623, -14.344543, -23.181091, -14, -23, -13.644531, -22.872803, -13.256249, -22.772266, -12.839845, -22.698095, -12.400001, -22.65, -11.941406, -22.627686, -11.46875, -22.63086, -10.986719, -22.65923, -10.5, -22.7125, -10.013281, -22.79038, -9.53125, -22.892578, -9.058594, -23.018799, -8.6, -23.16875, -8.160156, -23.342138, -7.74375, -23.538671, -7.3554688, -23.758057, -7, -24, -6.6554565, -24.299133, -6.299121, -24.682129, -5.934436, -25.136753, -5.5648437, -25.65078, -5.1937866, -26.211975, -5.0087843, -26.506437, -4.824707, -26.808105, -4.6419845, -27.11545, -4.461047, -27.42694, -4.2823257, -27.74105, -4.10625, -28.05625, -3.9332504, -28.37101, -3.7637572, -28.6838, -3.4370117, -29.297361, -3.1294556, -29.884705, -2.8445313, -30.433594, -2.5856812, -30.931799, -2.3563476, -31.367088, -2.1599731, -31.727234, -2, -32)",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-TERRAIN-METADATA_WIDTH_B_CROSS-D7C002C972",
+        "commit":  "4e945aa9741072496f0654dd2753d6734a87b86f",
+        "date":  "2026-11-04T06:20:55+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "5.2",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-PRESENTATION-MAIN-SIZE-527F81E549",
+        "commit":  "130878e5ae785343d90c91d925b302643b620492",
+        "date":  "2026-11-03T00:47:06+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "Vector3(28, 0.2, 28)",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-PRESENTATION-MAIN-SIZE-2D12A37312",
+        "commit":  "130878e5ae785343d90c91d925b302643b620492",
+        "date":  "2026-11-03T00:47:06+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "Vector3(1.6, 0.55, 2.8)",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-PRESENTATION-MAIN-SIZE-9E1210B1FA",
+        "commit":  "130878e5ae785343d90c91d925b302643b620492",
+        "date":  "2026-11-03T00:47:06+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "Vector3(0.5, 0.35, 0.9)",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-PRESENTATION-MAIN-SIZE-85172D6707",
+        "commit":  "130878e5ae785343d90c91d925b302643b620492",
+        "date":  "2026-11-03T00:47:06+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "Vector3(1.0, 0.65, 1.2)",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-PRESENTATION-MAIN-ALBEDO_COLOR-D4C6A6C7C6",
+        "commit":  "130878e5ae785343d90c91d925b302643b620492",
+        "date":  "2026-11-03T00:47:06+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "Color(0.035, 0.12, 0.18, 1)",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-PRESENTATION-MAIN-ROUGHNESS-9CF6F2A950",
+        "commit":  "130878e5ae785343d90c91d925b302643b620492",
+        "date":  "2026-11-03T00:47:06+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "0.75",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-PRESENTATION-MAIN-ALBEDO_COLOR-BF591114F4",
+        "commit":  "130878e5ae785343d90c91d925b302643b620492",
+        "date":  "2026-11-03T00:47:06+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "Color(0.06, 0.25, 0.4, 1)",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-PRESENTATION-MAIN-ROUGHNESS-E2B2581158",
+        "commit":  "130878e5ae785343d90c91d925b302643b620492",
+        "date":  "2026-11-03T00:47:06+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "0.6",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-PRESENTATION-MAIN-ALBEDO_COLOR-E55F5C006E",
+        "commit":  "130878e5ae785343d90c91d925b302643b620492",
+        "date":  "2026-11-03T00:47:06+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "Color(0.92, 0.28, 0.055, 1)",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-PRESENTATION-MAIN-ROUGHNESS-E96BAD7C2C",
+        "commit":  "130878e5ae785343d90c91d925b302643b620492",
+        "date":  "2026-11-03T00:47:06+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "0.6",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-PRESENTATION-MAIN-CURRENT-5E4202A2E4",
+        "commit":  "130878e5ae785343d90c91d925b302643b620492",
+        "date":  "2026-11-03T00:47:06+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "true",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-PRESENTATION-MAIN-LIGHT_ENERGY-4B0B6AB885",
+        "commit":  "130878e5ae785343d90c91d925b302643b620492",
+        "date":  "2026-11-03T00:47:06+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "1.6",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-PRESENTATION-MAIN-BILLBOARD-50DE154802",
+        "commit":  "1da6446a7002f5917a0b94f3a53dc6071257acc8",
+        "date":  "2026-11-03T03:51:09+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "1",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-PRESENTATION-MAIN-MODULATE-1A48CAC927",
+        "commit":  "1da6446a7002f5917a0b94f3a53dc6071257acc8",
+        "date":  "2026-11-03T03:51:09+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "Color(1, 0.4, 0.1, 1)",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-PRESENTATION-MAIN-FONT_SIZE-BE316362B9",
+        "commit":  "1da6446a7002f5917a0b94f3a53dc6071257acc8",
+        "date":  "2026-11-03T03:51:09+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "48",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-PRESENTATION-MAIN-SIZE-85172D6707",
+        "commit":  "d5d1cea40120676900cb1ec50db4387cb8f7db68",
+        "date":  "2026-11-04T05:36:24+08:00",
+        "before":  "Vector3(1.0, 0.65, 1.2)",
+        "after":  "Vector3(1, 0.65, 1.2)",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-PRESENTATION-MAIN-TRANSFORM-56D815B05F",
+        "commit":  "d5d1cea40120676900cb1ec50db4387cb8f7db68",
+        "date":  "2026-11-04T05:36:24+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.24, 0)",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-PRESENTATION-MAIN-TRANSFORM-BC6C1D87E2",
+        "commit":  "d5d1cea40120676900cb1ec50db4387cb8f7db68",
+        "date":  "2026-11-04T05:36:24+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 2.3)",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-PRESENTATION-MAIN-TRANSFORM-6E16AFE188",
+        "commit":  "d5d1cea40120676900cb1ec50db4387cb8f7db68",
+        "date":  "2026-11-04T05:36:24+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0.22, 4.8)",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-PRESENTATION-MAIN-TRANSFORM-E5C3AE4A3B",
+        "commit":  "d5d1cea40120676900cb1ec50db4387cb8f7db68",
+        "date":  "2026-11-04T05:36:24+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22, 5.2)",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-PRESENTATION-MAIN-TRANSFORM-8C4E803EA4",
+        "commit":  "d5d1cea40120676900cb1ec50db4387cb8f7db68",
+        "date":  "2026-11-04T05:36:24+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0.42, -3)",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-PRESENTATION-MAIN-TRANSFORM-0045747551",
+        "commit":  "d5d1cea40120676900cb1ec50db4387cb8f7db68",
+        "date":  "2026-11-04T05:36:24+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 5)",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-PRESENTATION-MAIN-TRANSFORM-3EA305F63B",
+        "commit":  "d5d1cea40120676900cb1ec50db4387cb8f7db68",
+        "date":  "2026-11-04T05:36:24+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "Transform3D(1, 0, 0, 0, 0.8525245, 0.52268726, 0, -0.52268726, 0.8525245, 0, 73.35097, 48.260292)",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-PRESENTATION-MAIN-TRANSFORM-AC079DE7AE",
+        "commit":  "d5d1cea40120676900cb1ec50db4387cb8f7db68",
+        "date":  "2026-11-04T05:36:24+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "Transform3D(0.90044713, 0.31202516, -0.3030434, 0, 0.6967067, 0.7173561, 0.43496552, -0.64594126, 0.6273476, 0, 0, 0)",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-PRESENTATION-MAIN-TRANSFORM-3EA305F63B",
+        "commit":  "4e945aa9741072496f0654dd2753d6734a87b86f",
+        "date":  "2026-11-04T06:20:55+08:00",
+        "before":  "Transform3D(1, 0, 0, 0, 0.8525245, 0.52268726, 0, -0.52268726, 0.8525245, 0, 73.35097, 48.260292)",
+        "after":  "Transform3D(1, 0, 0, 0, 0.8525245, 0.52268726, 0, -0.52268726, 0.8525245, 0, 25.657455, 19.761581)",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-PRESENTATION-MAIN-COLLISION_MASK-3B6FAF94B4",
+        "commit":  "97cf206fafe0ea1e105feb2a6b6cdd712e2f8f2f",
+        "date":  "2026-11-04T20:07:34+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "21",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-PRESENTATION-MAIN-SPRING_LENGTH-65E8120F16",
+        "commit":  "97cf206fafe0ea1e105feb2a6b6cdd712e2f8f2f",
+        "date":  "2026-11-04T20:07:34+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "10.0",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-PRESENTATION-MAIN-MARGIN-D7B9DC5BA3",
+        "commit":  "97cf206fafe0ea1e105feb2a6b6cdd712e2f8f2f",
+        "date":  "2026-11-04T20:07:34+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "0.12",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-PRESENTATION-MAIN-LAYERS-74A7243107",
+        "commit":  "e3081a27db9ae45a916d035d5524c0ca5056a031",
+        "date":  "2026-11-05T01:10:53+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "0",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-PRESENTATION-MAIN-TRANSFORM-D952D2B8B3",
+        "commit":  "e3081a27db9ae45a916d035d5524c0ca5056a031",
+        "date":  "2026-11-05T01:10:53+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "Transform3D(-0.4, 0, -3.4969112e-08, 0, 0.4, 0, 3.4969112e-08, 0, -0.4, 0, -0.7, 0)",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-PRESENTATION-MAIN-MODEL_SCALE-78EEA70E5A",
+        "commit":  "e3081a27db9ae45a916d035d5524c0ca5056a031",
+        "date":  "2026-11-05T01:10:53+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "0.4",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-PRESENTATION-MAIN-HEIGHT_OFFSET-3D16895511",
+        "commit":  "e3081a27db9ae45a916d035d5524c0ca5056a031",
+        "date":  "2026-11-05T01:10:53+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "-0.7",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-PRESENTATION-MAIN-YAW_DEGREES-34101E1722",
+        "commit":  "e3081a27db9ae45a916d035d5524c0ca5056a031",
+        "date":  "2026-11-05T01:10:53+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "180.0",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-PRESENTATION-MAIN-MODEL_TINT-0895AF1079",
+        "commit":  "e3081a27db9ae45a916d035d5524c0ca5056a031",
+        "date":  "2026-11-05T01:10:53+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "Color(0.5, 0.85, 1, 1)",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-PRESENTATION-MAIN-LAYERS-9823174C37",
+        "commit":  "e3081a27db9ae45a916d035d5524c0ca5056a031",
+        "date":  "2026-11-05T01:10:53+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "0",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-PRESENTATION-MAIN-TRANSFORM-FA96DAC791",
+        "commit":  "e3081a27db9ae45a916d035d5524c0ca5056a031",
+        "date":  "2026-11-05T01:10:53+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "Transform3D(-0.002, 0, -1.7484555e-10, 0, 0.002, 0, 1.7484555e-10, 0, -0.002, 0.0069, -0.325, -0.1173)",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-PRESENTATION-MAIN-MODEL_SCALE-E534D7D139",
+        "commit":  "e3081a27db9ae45a916d035d5524c0ca5056a031",
+        "date":  "2026-11-05T01:10:53+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "0.002",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-PRESENTATION-MAIN-HEIGHT_OFFSET-945213FF1F",
+        "commit":  "e3081a27db9ae45a916d035d5524c0ca5056a031",
+        "date":  "2026-11-05T01:10:53+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "-0.325",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-PRESENTATION-MAIN-HORIZONTAL_OFFSET-5EF424B766",
+        "commit":  "e3081a27db9ae45a916d035d5524c0ca5056a031",
+        "date":  "2026-11-05T01:10:53+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "Vector2(0.0069, -0.1173)",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-PRESENTATION-MAIN-YAW_DEGREES-6C7FBF566F",
+        "commit":  "e3081a27db9ae45a916d035d5524c0ca5056a031",
+        "date":  "2026-11-05T01:10:53+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "180.0",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-PRESENTATION-MAIN-MODEL_TINT-A66C4B0B51",
+        "commit":  "e3081a27db9ae45a916d035d5524c0ca5056a031",
+        "date":  "2026-11-05T01:10:53+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "Color(1, 0.42, 0.18, 1)",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-PRESENTATION-MAIN-TRANSFORM-1E65E56A36",
+        "commit":  "e3081a27db9ae45a916d035d5524c0ca5056a031",
+        "date":  "2026-11-05T01:10:53+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "Transform3D(1, 0, 0, 0, 0.64278764, 0.76604444, 0, -0.76604444, 0.64278764, 0, 0, 0)",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-TERRITORY-JAGUAR_TERRITORY_TEST-POSITION-04631ADCF3",
+        "commit":  "296df9b2b67526bdf9a038cf0c8d9099790445b5",
+        "date":  "2026-11-15T22:32:18+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "Vector3(0, 85, -22)",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-TERRITORY-JAGUAR_TERRITORY_TEST-ROTATION_DEGREES-1E3DF4D989",
+        "commit":  "296df9b2b67526bdf9a038cf0c8d9099790445b5",
+        "date":  "2026-11-15T22:32:18+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "Vector3(-90, 0, 0)",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-TERRITORY-JAGUAR_TERRITORY_TEST-PROJECTION-CDE68A6F03",
+        "commit":  "296df9b2b67526bdf9a038cf0c8d9099790445b5",
+        "date":  "2026-11-15T22:32:18+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "1",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-TERRITORY-JAGUAR_TERRITORY_TEST-SIZE-A3A09953DA",
+        "commit":  "296df9b2b67526bdf9a038cf0c8d9099790445b5",
+        "date":  "2026-11-15T22:32:18+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "108.0",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-TERRITORY-JAGUAR_TERRITORY_TEST-CURRENT-7217DEF707",
+        "commit":  "296df9b2b67526bdf9a038cf0c8d9099790445b5",
+        "date":  "2026-11-15T22:32:18+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "true",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-TERRITORY-JAGUAR_TERRITORY_TEST-OFFSET_LEFT-DAC344FBAD",
+        "commit":  "296df9b2b67526bdf9a038cf0c8d9099790445b5",
+        "date":  "2026-11-15T22:32:18+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "16.0",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-TERRITORY-JAGUAR_TERRITORY_TEST-OFFSET_TOP-5405E2E53D",
+        "commit":  "296df9b2b67526bdf9a038cf0c8d9099790445b5",
+        "date":  "2026-11-15T22:32:18+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "16.0",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-TERRITORY-JAGUAR_TERRITORY_TEST-THEME_OVERRIDE_COLORS_FONT_SHADOW_COLOR-FA1C7502B9",
+        "commit":  "296df9b2b67526bdf9a038cf0c8d9099790445b5",
+        "date":  "2026-11-15T22:32:18+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "Color(0, 0, 0, 1)",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-TERRITORY-JAGUAR_TERRITORY_TEST-THEME_OVERRIDE_CONSTANTS_SHADOW_OFFSET_X-3FB4E24A66",
+        "commit":  "296df9b2b67526bdf9a038cf0c8d9099790445b5",
+        "date":  "2026-11-15T22:32:18+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "2",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-TERRITORY-JAGUAR_TERRITORY_TEST-THEME_OVERRIDE_CONSTANTS_SHADOW_OFFSET_Y-2394ABD12B",
+        "commit":  "296df9b2b67526bdf9a038cf0c8d9099790445b5",
+        "date":  "2026-11-15T22:32:18+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "2",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-TERRITORY-JAGUAR_TERRITORY_TEST-THEME_OVERRIDE_FONT_SIZES_FONT_SIZE-D6C05F6BA6",
+        "commit":  "296df9b2b67526bdf9a038cf0c8d9099790445b5",
+        "date":  "2026-11-15T22:32:18+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "17",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-ENCOUNTERS-PERCEPTION_TEST-ALBEDO_COLOR-AB296515E5",
+        "commit":  "875eccab235215268a6a404748c47129e5d4fa70",
+        "date":  "2026-11-04T15:51:25+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "Color(0.06, 0.25, 0.4, 1)",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-ENCOUNTERS-PERCEPTION_TEST-ALBEDO_COLOR-0F0721B6B5",
+        "commit":  "875eccab235215268a6a404748c47129e5d4fa70",
+        "date":  "2026-11-04T15:51:25+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "Color(0.92, 0.28, 0.055, 1)",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-ENCOUNTERS-PERCEPTION_TEST-SIZE-5F9C3D9D7E",
+        "commit":  "875eccab235215268a6a404748c47129e5d4fa70",
+        "date":  "2026-11-04T15:51:25+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "Vector3(1.6, 0.55, 2.8)",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-ENCOUNTERS-PERCEPTION_TEST-SIZE-D2AF613A33",
+        "commit":  "875eccab235215268a6a404748c47129e5d4fa70",
+        "date":  "2026-11-04T15:51:25+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "Vector3(1, 0.65, 1.2)",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-ENCOUNTERS-PERCEPTION_TEST-SIZE-425AFA61A1",
+        "commit":  "875eccab235215268a6a404748c47129e5d4fa70",
+        "date":  "2026-11-04T15:51:25+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "Vector3(1, 0.65, 1.2)",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-ENCOUNTERS-PERCEPTION_TEST-ALBEDO_COLOR-F36953F07F",
+        "commit":  "875eccab235215268a6a404748c47129e5d4fa70",
+        "date":  "2026-11-04T15:51:25+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "Color(0.035, 0.12, 0.18, 1)",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-ENCOUNTERS-PERCEPTION_TEST-SIZE-8B7EA321B6",
+        "commit":  "875eccab235215268a6a404748c47129e5d4fa70",
+        "date":  "2026-11-04T15:51:25+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "Vector3(95, 0.1, 75)",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-ENCOUNTERS-PERCEPTION_TEST-POSITION-1CA2BA99CF",
+        "commit":  "875eccab235215268a6a404748c47129e5d4fa70",
+        "date":  "2026-11-04T15:51:25+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "Vector3(-5, 0.35, -28)",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-ENCOUNTERS-PERCEPTION_TEST-POSITION-226EA870EE",
+        "commit":  "875eccab235215268a6a404748c47129e5d4fa70",
+        "date":  "2026-11-04T15:51:25+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "Vector3(-13, 0.35, -28)",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-ENCOUNTERS-PERCEPTION_TEST-COLLISION_LAYER-17852B2DE3",
+        "commit":  "875eccab235215268a6a404748c47129e5d4fa70",
+        "date":  "2026-11-04T15:51:25+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "4",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-ENCOUNTERS-PERCEPTION_TEST-COLLISION_MASK-01D5CBFB80",
+        "commit":  "875eccab235215268a6a404748c47129e5d4fa70",
+        "date":  "2026-11-04T15:51:25+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "0",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-ENCOUNTERS-PERCEPTION_TEST-LAYER-74E0E84087",
+        "commit":  "875eccab235215268a6a404748c47129e5d4fa70",
+        "date":  "2026-11-04T15:51:25+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "10",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-ENCOUNTERS-PERCEPTION_TEST-OFFSET_LEFT-F7DD8B1914",
+        "commit":  "875eccab235215268a6a404748c47129e5d4fa70",
+        "date":  "2026-11-04T15:51:25+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "16.0",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-ENCOUNTERS-PERCEPTION_TEST-OFFSET_TOP-E3FAAF221F",
+        "commit":  "875eccab235215268a6a404748c47129e5d4fa70",
+        "date":  "2026-11-04T15:51:25+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "16.0",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-ENCOUNTERS-PERCEPTION_TEST-THEME_OVERRIDE_FONT_SIZES_FONT_SIZE-5A7B8760EA",
+        "commit":  "875eccab235215268a6a404748c47129e5d4fa70",
+        "date":  "2026-11-04T15:51:25+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "18",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-ENCOUNTERS-PERCEPTION_TEST-PROJECTION-D561923055",
+        "commit":  "875eccab235215268a6a404748c47129e5d4fa70",
+        "date":  "2026-11-04T15:51:25+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "1",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-ENCOUNTERS-PERCEPTION_TEST-SIZE-97B2131C3A",
+        "commit":  "875eccab235215268a6a404748c47129e5d4fa70",
+        "date":  "2026-11-04T15:51:25+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "32.0",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-ENCOUNTERS-PERCEPTION_TEST-CURRENT-062FBA02AC",
+        "commit":  "875eccab235215268a6a404748c47129e5d4fa70",
+        "date":  "2026-11-04T15:51:25+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "true",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-ENCOUNTERS-PERCEPTION_TEST-ROTATION-FE813052FF",
+        "commit":  "875eccab235215268a6a404748c47129e5d4fa70",
+        "date":  "2026-11-04T15:51:25+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "Vector3(-0.9, -0.4, 0)",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-ENCOUNTERS-PERCEPTION_TEST-LIGHT_ENERGY-EB62CB6E6B",
+        "commit":  "875eccab235215268a6a404748c47129e5d4fa70",
+        "date":  "2026-11-04T15:51:25+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "1.6",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    },
+    {
+        "parameter_id":  "PAR-ENCOUNTERS-PERCEPTION_TEST-POSITION-284A27712E",
+        "commit":  "875eccab235215268a6a404748c47129e5d4fa70",
+        "date":  "2026-11-04T15:51:25+08:00",
+        "before":  "UNKNOWN（此前同节点同属性无显式记录）",
+        "after":  "Vector3(-0.5, -0.24, -22.5)",
+        "scope":  "exact scene/node/property; rename continuity not inferred"
+    }
+]

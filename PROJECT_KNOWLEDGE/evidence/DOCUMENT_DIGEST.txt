@@ -1,0 +1,599 @@
+AGENTS.md
+TITLE: THE DARK BITE — Agent 工作规则（优先读取）
+HEADINGS: THE DARK BITE — Agent 工作规则（优先读取）; 不可改变的产品意图; 项目固定条件; 硬性架构规则; 修改边界与节省 Token; 每个任务完成时必须; 修 Bug 时; Git Collaboration Rules; Testing Budget; Manual Validation; Completion
+CLAIMS: 7. 对无法亲自运行的命令或实体设备测试明确写 **UNVERIFIED**；不要编造测试通过。 - 用不超过约 **220 中文字**给出最终答复；不得粘贴全部代码/长日志，除非用户要求。 - **不自动 Git commit、push、覆盖用户场景或清除文件**。 - Report any unverified conditions.
+
+bridge/README.md
+TITLE: MediaPipe 头肩移动 — Windows / UDP v3
+HEADINGS: MediaPipe 头肩移动 — Windows / UDP v3; 以下为 Task04 历史记录（旧 v1 参数/手动启动，不覆盖上述当前规则）; 安装与官方模型; 校准、方向与失效; 无摄像头演示与自动检查; Windows 摄像头人工验收; 按 C/Q 操作，退出 0。; 临时本机可视诊断；子进程 CAMERA_PREVIEW_EXIT=0，宿主退出 0。; 临时接收监测，60 秒后退出 0；日志含真实失联 331ms。; freeze、语法、4 项测试均退出 0。
+CLAIMS: - F5启动即默认摄像头＋手柄模式，自动启动桥接并校准，无需先按F2；Enter进入体验。肩部自然坐姿约2秒、头部≥1秒/12帧、手柄静止校准保留。T重校准、R重置。低头进退、肩中点横移转向可同时进行；回中渐停，WASD/Space可接管。首次F2切纯键盘并关闭自有摄像头，再按F2恢复真实输入；InputGateway.start_live可配置启动选择。 - 边缘容错：面部允许少量裁切（至少70%关键点在画内、越界≤12%），头角上限88°；模型检测/存在/跟踪阈值为0.40/0.35/0.35。双肩完整校准后，可用当前清晰单肩+固定校准肩宽推算略出界另一肩，显示SHOULDER EST；不补画内遮挡、不靠旧帧续行。FACE EDGE表示边缘面部仍通过。配置和安全约束见CONTROL_SPEC，实际识别率UNVERIFIED。 - 深低头NO FACE时新增一次当前帧局部放大重检，采用同一模型的独立IMAGE实例；只借最近0.75s脸框定位，不借旧角度/旧速度。成功显示RETRY OK，失败显示NO FACE / RETRY FAIL并停止进退，肩部仍独立可用。CLI `--face-retry-seconds 0`关闭，padding/size调参见CONTROL_SPEC；无新模型/依赖下载。 - 模型需本机`models/face_landmarker.task`和已有`models/pose_landmarker.task`。未改软件依赖/驱动。Face模型来自[Google官方](https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/latest/face_landmarker.task)，[模型卡](https://storage.googleapis.com/mediapipe-assets/Model%20Card%20MediaPipe%20Face%20Mesh%20V2.pdf)标明Apache-2.0；本次经用户授权下载。SHA256：`64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff`。模型目录沿用gitignore，本机保留，不自动提交。 手动验收（实体设备、方向、观感均UNVERIFIED）： 2. 回中确认渐停；抬头确认先停、持续后极慢退；遮肩时转向归零但头部进退可用，遮脸时进退归零但肩部转向可用。 3. 全部离镜/拔摄像头确认玩家两轴停止；WASD接管，重新入镜恢复；Alt-Tab不继续玩家移动。 6. 本轮针对NO FACE：先正视取得脸框，再逐渐低头，观察是否出现RETRY OK及进退连续；完全遮脸/离镜确认RETRY FAIL、进退立即为0，0.75s后旧框不再用于重检。抬头重新检测恢复，比较`--face-retry-seconds 0`前后效果与延迟。满速只需相对中立低头25°，不用追求低头极限；实机恢复率UNVERIFIED。 2026-11-03 已完成默认摄像头实测：Python 3.11.5、MediaPipe 1.2.0、OpenCV 5.0.0（包版本见 `requirements.lock.txt`）。模型大小 5,777,746 字节，SHA256 为 `59929E1D1EE95287735DDD833B19CF4AC46D29BC7AFDDBBF6753C459690D574A`；文件本机写入时间 2026-11-03，下载操作由用户先前执行，未独立确认其下载时间。本轮未安装或升级任何依赖，已导出实际测试环境的锁定文件： - 只使用肩点 11/12 的中点 X，减中立 X；单位为**画幅宽度比例**，0.08 即画宽 8%，不加肩线旋转。默认镜像反转原始 X 方向（面向摄像头）；`--no-mirror` 关闭，现场必须确认身体左移得到 -1。
+
+docs/AI_HANDOFF.md
+TITLE: AI_HANDOFF
+HEADINGS: AI_HANDOFF
+CLAIMS: - 2026-11-15 J01完成代码，WAITING_TEST；执行时用户tracker已将J00标PASS；J02未开始。 - 独立F6：scenes/tests/jaguar_territory_test.tscn；冻结原Main测试实例并关闭live输入，仅测试球连续扫掠，无AI决策；原F5完全不挂接新节点。 - 原Main/灰盒/母体/相机/弱敌/输入/硬件/导演守护未改；旧Jaguar、Q急转冲突、return默认关闭等保持，详见映射。 - 人工：F5→F2核对原操作；新场景F6，F4切叠层，2→3→4→1等球到达，5/6看B/G；0放C障碍后4应失败，再0/4恢复。视觉/水深/锚点适宜度/硬件UNVERIFIED。
+
+docs/ARCHITECTURE.md
+TITLE: ARCHITECTURE — MVP 与长期扩展接口
+HEADINGS: ARCHITECTURE — MVP 与长期扩展接口; 目录建议（按任务逐步生成，不要预先创建空脚本）; 依赖方向（只能单向）; 定义边界; Pose UDP v3（兼容 v1/v2）合约; 测试与编辑策略
+CLAIMS: - 当前`quick_turn_pressed`由DualSenseAdapter读取l1/r1数字肩键、InputGateway识别双按单次边沿，双释放才重武装；不依赖相机/IMU，但校准/回中/失焦/模式切换/断线清武装，断线motion_interrupted取消动作。历史pitch_flick仍保留但网关不转发；Shift/Q及dash_pressed保持关闭，母体不读取硬件键值。 - 仅在外部感知确认狭窄岔口并调用 `set_branch_context(true, left_yaw, right_yaw)` 后，A/D 才选择分支；离开须清除上下文。当前灰盒无道路感知，不伪造岔口。形状扫掠只检测现有碰撞体；局部绕行失败则停下，不宣称全局寻路。 - 扳机墙就绪/卸力同样经FeedbackManager→DualSenseAdapter；InputGateway意向可选`attack_released: bool`表示双扳机均回释放阈值，不携带原始轴值或硬件命令。输出资源触发先off、短间隔后轻振；Python保持off基线，不在按住期间恢复阻力，直到新鲜release意向重新建立墙。安全关闭取消待发振动。 - `DualSenseAdapter` 导出功能状态：`buttons_ok`, `motion_ok`, `rumble_ok`, `adaptive_trigger_ok`, `hd_haptics_ok`。这些值只由**实际功能测试**确认，不能仅凭设备连接判真。 - Python采集/识别并在内存标注缩小预览；自动启动通过127.0.0.1:5056 HTTP向Godot调试UI提供JPEG，V开关显示，独立CLI保留OpenCV窗口。不经UDP传图、不落盘；Godot不接触原始摄像头帧。失焦时网关输出零意向但保持识别/预览；回游戏仅使用新鲜输入，扳机必须先释放。F2关闭及正常退出只清理自有进程。 - v1兼容路径若350ms未收到有效新包，标记`tracking_lost`；v2采用上述更严格300ms总年龄预算。不追加新方向、保持已确认路线，允许键盘接管；不能保留旧非零转向速度。忽略乱序消息；协议变更同步`docs/CONTROL_SPEC.md`。
+
+docs/BUG_REPORT.md
+TITLE: BUG_REPORT — 出现问题时复制下表填空
+HEADINGS: BUG_REPORT — 出现问题时复制下表填空; 严重度; 对 Agent 的要求
+CLAIMS: 
+
+docs/CONTROL_SPEC.md
+TITLE: CONTROL_SPEC — 输入 / 感官合同（头肩 UDP v3，兼容 v1/v2）
+HEADINGS: CONTROL_SPEC — 输入 / 感官合同（头肩 UDP v3，兼容 v1/v2）; 输入优先级与校准; 头肩移动（2026-11-15 当前方案）; UDP v3（兼容v1/v2）; DualSense 进退（历史实现，当前网关不采用）; 甩动短动作（历史实现，当前所有入口禁用）; 快速转身（当前L1＋R1入口）; 跟随镜头全向观察（左右 / 上下，保持水平）; L2 + R2 攻击; 反馈优先级
+CLAIMS: 4. **T=独立重校准**：同时请求手柄与自有MediaPipe桥接重新采集中立；立即清零母体角速度，校准/回中期间意向`motion_paused=true`阻止全部转向和位移（包括自主RETURN）。保留母体位置/朝向/返回路径、关卡阶段、敌人、进度和攻击冷却，关卡计时与敌人继续运行。采集完成后须松开W/S/A/D/Space、摇杆和扳机并让身体回中，避免旧输入立刻恢复运动；扳机重新武装。采集等待默认最多8秒（`InputGateway.recalibration_timeout_seconds`），超时/设备缺失明确提示，无效通道仍可键盘接管；F2可退出校准切回键盘。T不启动关闭的摄像头、不切模式；外部桥接无法通过父管道校准时明确提示其终端C/R。R仍为整关重置并校准。 - 取景以头部与双肩为主；Face Landmarker VIDEO单人、`output_facial_transformation_matrixes=True`，从canonical→camera矩阵提取Rz*Ry*Rx的Pitch/Roll，归一化旋转列消除缩放，不积分角速度。Yaw超过50°、面部缺失/几何不合格或非有限角度停止进退；头角上限80°放宽至88°，实际深低头效果须实机确认。 - 重检成功预览显示RETRY OK；已尝试但无结果显示NO FACE / RETRY FAIL。`--face-retry-seconds 0`可关闭；另可调`--face-retry-padding/--face-retry-size`。独立IMAGE实例退出时关闭，不污染VIDEO状态；控制/协议/肩部识别/手柄映射保持。 - 肩部初始中立≥2秒/12新帧，以自然坐姿的中点/肩宽中位数建立参考；中点标准差/肩宽≤0.08，肩宽标准差/中位数≤0.12。参考肩宽之后固定，中立中点可按下述保守状态机慢修正。默认单侧范围0.25肩宽、死区0.12肩宽；边缘缩短范围/死区，区外连续映射x至[-1,1]、80ms平滑，回死区清输入残留，母体按原惯性卸力。跳变确认保持。 - 绿色死区不等于自动修正候选区：自动进入默认≤0.10肩宽，退出0.12（默认死区边缘）；取景边缘死区缩小时，候选进入范围按退出范围的5/6同比缩小。验证时只需非常小幅偏坐；若进度反复清零，查看原因行，不以放宽安全门控制造“正在校准”。实机布局和触发频率仍需用户确认。 - 向上超过死区优先勒停，`rein_braking=1.4/s`按上倾强度使用40–100%刹车力度；到0的当帧禁止倒退。停稳持续上倾`reverse_delay_seconds=0.35s`后，逐渐进入固定`reverse_speed_ratio=0.10`的极慢后退；松回中立滑停，改下倾也先刹至0再前进。这里只模仿马匹的加减速感，不宣称复现原游戏参数。原暂缓转身现按用户要求以快速上甩实现；普通后倾仍是勒停/缓慢后退。 - 进退状态仅在DualSenseAdapter内归一化为`intent.forward`，Mother不读取硬件，既有避障/自主RETURN优先。无效采样/断线/校准/模式切换/失焦/R/键盘W/S接管立即清掉缓存速度；T回中门控检查原始姿态是否回死区，避免“速度为0但仍倾斜”误放行。实际位移速度决定`water_ripple`声音/基础震动强度，慢走约为全速25%，撞停无移动波纹；声音仍为原有占位音，听感和USB手柄均UNVERIFIED。上述参数均在DualSenseAdapter导出可调，键盘W/S及无姿态左摇杆保持原先直接映射。 - 按用户要求恢复**单向甩动直接触发**：下甩发一次`dash_pressed`，上甩发一次`quick_turn_pressed`，达到条件当帧触发，不要求回弹/回到起始姿态或额外稳定确认。Shift/Q键盘路径保留。 - 检测参数在DualSenseAdapter的`flick_detector`资源内：`minimum_rate=140°/s`、gyro幅度`minimum_gyro=1.8`原生单位、同向累计`minimum_travel=18°`，再要求线性加速度峰值≥`minimum_acceleration=2.5m/s²`。适配器将`accelerometer - gravity`传入检测器，减去静态重力；加速度证据有效期与`window_seconds=0.10s`相同，允许峰值稍早于角速度达标，但不能使用更早的晃动。角速度/位移/加速度必须共同满足；仅旋转无足够线加速度、仅平移无旋转都不触发。单位/重力向量方向与实机阈值仍UNVERIFIED。 - 必须在0.10s内达到18°，超时直接作废；例如160°/s持续倾斜即使线加速度够也超时，240°/s甩动加足够线加速度可直接触发。武装需低角速度且线加速度≤`maximum_settle_acceleration=1.0m/s²`稳定`settle_seconds=0.18s`，冷却仍1s且须重新稳定，回弹不连发。无效数据/校准清候选及加速度证据，无姿态降级不发硬件动作；瞬态线加速度超普通移动范围可暂停普通进退，但有效重力/gyro/线加速度仍可联合确认甩动。真实USB识别率/误触率UNVERIFIED。
+
+docs/DAY_PLAN.md
+TITLE: 三天执行日程（建议每日至少 5–7 小时）
+HEADINGS: 三天执行日程（建议每日至少 5–7 小时）; 规则; DAY 1 — 打通硬件风险 + 键盘可玩（约 6–7h）; DAY 2 — 姿态桥接 + 触觉（约 6–7h）; DAY 3 — 守护边界、冻结、导出（约 5–7h）; 止损规则 / 降级路径
+CLAIMS: 
+
+docs/DECISIONS.md
+TITLE: DECISIONS — 只记重要架构决定
+HEADINGS: DECISIONS — 只记重要架构决定
+CLAIMS: 2026-11-05 环境触觉集成：按用户要求以区域haptic_environment性质(OpenWater/RootWater)判定水流/根系叠加，不读取水道宽度或更改导航；RootChannelZone标RootWater，其余默认OpenWater，沿用现有区域优先级。GameLoop传实际位移速度/区域语义，经FeedbackManager→DualSenseAdapter控制。Python缓存PCM交叠循环、独立权重叠加；350ms环境控制租约到期淡出，心跳不续租。主体验PCM桥keep-triggers仅监测USB、不写扳机off，扳机仍由既有桥持有；实验台隔离行为保留。优先事件打断环境，无设备/失败保留键盘及基础反馈，不改main.tscn。 2026-11-05：本机Godot 4.7.2反射确认无自适应扳机输出API；FeedbackManager经DualSenseAdapter持有的独立资源，启动标准库Python USB HID输出桥（Windows自带SetupAPI/hid/kernel32，无新增库/驱动）。仅唯一Sony 054c:0ce6、USB 48字节游戏手柄接口；拒绝蓝牙/多设备歧义。就绪发weapon段落阻力，CombatResolver接受攻击后发短时低频vibration，命中反馈保持原语义；心跳过期/EOF/失焦/校准/模式切换清除。硬件能力始终UNVERIFIED，键盘/普通rumble回退保留。 2026-11-05：甩动由独立短窗检测器结合相邻重力俯仰变化与陀螺速度确认，不长期积分；DualSenseAdapter→InputGateway只发一次dash_pressed/quick_turn_pressed。Mother用独立短动作状态执行有限距离扫掠突进/分段碰撞检查转身，RETURN/校准/失焦/失联优先取消；突进攻击缓存在该动作内，GameLoop仍经现有CombatResolver请求攻击。短动作模块只封装新增动作，不迁移普通导航/硬件API；键盘Shift/Q完整回退，不改主场景。 2026-11-05：手柄游戏中立以累计稳定重力样本确认，原生陀螺校准标志只诊断，不再阻断重力俯仰输入（无角速度积分）。放宽轻抖容差，短暂坏帧只跳过，长失效或明显姿态变化重收；仍要求2秒有效样本与最少帧数，不把原生陀螺/实体硬件标记为已验证。 2026-11-15：手柄水平旋转由DualSenseAdapter投影gyro到重力轴，InputGateway以camera_look_requested归一化观察意向交给CameraRig；仅镜头做有限偏转、静置衰减和实际前进回中。母体前方160°为可调游戏镜头视域（非动物学结论），扣除镜头画面角宽后限制包括跟随滞后的总偏角；主场景、母体行为和敌人感知不变。J/L提供无硬件演示，实体轴向/手感UNVERIFIED。 2026-11-15：观察增加上下轴（不滚转画面），Adapter追加camera_look_pitch，Gateway信号追加pitch_value；CameraRig在原自动构图之上叠加有限俯仰，两轴独立判断主动观察/回中。垂直140°游戏视域扣除镜头角宽，默认上下18°，与水平视域联合约束；I/K提供上下键盘演示。保留头肩移动、L1+R1转身与反馈接口，实体手柄轴向/观感UNVERIFIED。 | 2026-11-04 | 任务C由敌人发出避让/重定位/放弃/确认退出/移除事件；game_loop消费确认退出或死亡，缓存结果并释放节点，R从运行时打包的原敌人恢复 | 真退出前不推进阶段；释放后的输入/战斗/F1不再解引用节点，保留人类场景配置；守护边界按用户要求不新增且继续关闭 | | 2026-11-04 | 任务B将泰加蜥接近路线评分放在独立纯GDScript规划器，仍由enemy持有状态并复用S04路径过滤；新增准备/攻击幼体语义信号 | 不继续堆叠已较长的敌人脚本，不修改共享导航或人类场景；仅基于感知记忆规避母体，攻击事件不接入尚未实施的生命/失败系统 | | 2026-11-15 | 仅头肩取景：Face矩阵Pitch控制进退；按用户后续要求恢复原Pose 11/12肩中点横移/校准肩宽转向，Roll仅诊断；UDP v3增加forward，旧包零进退 | 不读髋部；头/肩各自校准和失踪归零，至少一通道可用即可发有效包；网关屏蔽手柄移动/所有短动作；母体/导演/攻击反馈不改。官方face模型经用户许可下载，依赖版本不变 |
+
+docs/HAPTIC_LAB.md
+TITLE: H01 — 独立 PCM 触觉实验（2026-11-05）
+HEADINGS: H01 — 独立 PCM 触觉实验（2026-11-05）; 结果与待验收项; 输出路径与研究依据; 主体验水流/根系集成（2026-11-05）; 在 Godot 运行独立实验台; 水类贴近原声调校（2026-11-05，当前）; 上一轮输出增强（仍生效）; 录音素材版（2026-11-05，当前默认）; 上一轮程序材质升级（B可对比）; Inspector 与参数组; WAV 转换与导入; 停止与人工对比验收; 检查记录（自动测试预算5分钟内）; 文件与下一阶段
+CLAIMS: 上轮 WinMM 报双声道且四声道查询返回11；本轮直接查询系统 WASAPI，确认端点 `扬声器 (DualSense Wireless Controller)` 的真实混音格式为 **4声道 / 48kHz / float32**，共享流成功初始化，设备缓冲1920帧。无需调整Windows设置或安装驱动。静默探测退出0。 这些证据验证的是API提交、消费与清理；**物理握柄左右对应、实际触觉细节、舒适度、拔线后停止时延、Windows设备容器关联均UNVERIFIED**。独占模式后备路径未实机验证；本机使用共享模式。不得将API成功标为HD手感已验证。 已接入main体验，无需先运行HapticLab。母体移动时经 `GameLoop → FeedbackManager → DualSenseAdapter → Python/WASAPI` 请求连续PCM，素材沿用已制作的water_flow.wav和root_friction.wav。未修改main.tscn或母体脚本，保留用户未提交的forward_speed_multiplier=1.5改动。 警报/攻击/其他高优先语义反馈继续优先，可打断环境PCM；结束后只依当前新速度恢复。游戏PCM以 `--keep-triggers` 运行：只做只读USB连接检测，不发送扳机off；旧扳机桥继续独占扳机写入，统一失焦/退出清理由Adapter负责。HapticLab默认隔离模式仍清除扳机，不改变实验台行为。PCM与现有扳机同时运行的实际兼容性仍 **UNVERIFIED**。 人工验收：USB连接，F5/主场景启动并Enter进入LEARN/体验；先键盘W/S试游，再按原方式F2使用体感。C开阔水域应只有水流，B根系区域应平滑叠加摩擦；保持相近速度比较，随后慢游/快游、松手、碰墙、区域往返、警报/攻击、T、F2、Alt-Tab、R、拔线和退出。检查F1的区域类别/速度/flow+roots状态。可把B区域的haptic_environment改OpenWater再试，确认几何体积相同也不再叠加；需要其他区域产生根系时明确改RootWater。实际强度、循环接缝、空间过渡、扳机共存和停止时延均需人确认，**UNVERIFIED**。 1. USB 接入单只 DualSense，关闭会争用输出的 Steam Input/其他手柄工具。打开 `scenes/HapticLab.tscn`，用 **F6** 只运行此场景，勿改主场景。 2. **C / Connect USB** 发起探测。只有状态包含 `ready` 才能发送 PCM；`physical=UNVERIFIED` 始终保留。Rumble 状态只表示原生请求接口，不能据此确认实体震动。 这不是原声全频相似度或真人触觉评分。超过600–700Hz的原声音色不可能由这份受限频带文件完整保留；保留原始峰谷后平均电平会低于旧的压缩/包络版，尤其水花能量更集中，不能只按持续强度评价。真实手感仍 **UNVERIFIED**，本轮未自动播放硬件。 用户反馈strength=1仍很轻。反馈合成层原末端为 `0.35*tanh(signal)`，在纹理gain、速度增益及滤波之后，对小信号又施加约0.35倍衰减。现改为独立总增益加软限幅：`0.85*tanh(output_gain*signal/0.85)`，output_gain默认3，范围0–4；strength仍为0–1，保留原纹理增益和原始WAV。未改Windows音量、硬件后端或扳机。 五个WAV在同一测试条件（纹理gain=0.5、strength=1、前0.5秒、20ms淡入淡出）下，新输出RMS均超过旧公式5倍，并验证不越过0.85。此为数字电平对照，不承诺主观震感按倍数增长；增强后的实体舒适度/手感 **UNVERIFIED**，本轮未自动播放硬件。
+
+docs/HARDWARE_MATRIX.md
+TITLE: HARDWARE_MATRIX — 禁止凭推测填 PASS
+HEADINGS: HARDWARE_MATRIX — 禁止凭推测填 PASS; 实施边界; Task 02 独立 Demo（2026-11-03）; 逐动作检查表; 高级反馈候选（仅调研，未下载/安装/执行）; Task 06 — 语义触觉与音频（2026-11-04）; 软件验证（不代表硬件验收）; 人工验收（全部 UNVERIFIED）; 命令与软件检查
+CLAIMS: | 手柄被识别 | Godot Input | PASS | 2026-11-03 图形窗口识别 ID 0；用户完成扳机、倾斜与震动实测。仅针对本机当前组合。 | | L2/R2 模拟输入 | Godot Input | PASS | 用户确认「L2R2数值正常」；尚未记录松开/到底的具体数值。 | | 陀螺仪/加速度计 | Godot joy motion sensors | PASS | 用户确认倾斜正确；窗口显示 motion=true/enabled=true、250Hz、gyro/accel XYZ。单轴正负与完整量程尚未逐轴记录。 | | 中立校准后相对俯仰 | 原生陀螺校准 + 重力相对角（无无限积分） | PASS | 用户确认「倾斜和校准正确」；长时间漂移、动态加速度影响 UNVERIFIED。 | | 标准 rumble | Godot `start_joy_vibration` | PASS | 用户确认「有震动,esc能停止」；弱/强马达体感差异、自动到期、失焦停止另待验证。基础 rumble 不代表 HD Haptics。 | | Task 06 语义反馈接线 | FeedbackManager → DualSenseAdapter | 软件 PASS / 实机 UNVERIFIED | 2026-11-04：六类事件、优先级、声音生成、危险渐变、键盘 UI、模拟中途断线通过自动检查；新事件实际震感、音色与 USB 拔插未实测，不沿用 Task 02 的 PASS。 | | 触摸板物理按下 | Godot `JOY_BUTTON_TOUCHPAD` | UNVERIFIED | 仅按键状态；轻触/滑动坐标本 Demo 未实现，不以物理按下冒充触摸追踪。 | | 自适应扳机阻力 | 候选 GDExtension | UNVERIFIED | | | HD Haptics | 候选 GDExtension USB 音频/硬件接口 | UNVERIFIED | | | MediaPipe 关键点 | Python Tasks + `.task` 模型 | UNVERIFIED | |
+
+docs/level01/00_INDEX.md
+TITLE: Level01 文档索引与执行总则
+HEADINGS: Level01 文档索引与执行总则; 文档结构（细到开发）; 让 Agent 读文件的方式
+CLAIMS: **实现基线**：现有灰盒已经搭建；实际节点、脚本和完成程度**尚未知**，先由 T00 审计。   - **禁止默认阅读全部 25 份文档、全部场景、全部 PDF**；原始 PDF 已摘录在 `01_SOURCE_AND_SCOPE.md`，大方向有歧义时才回看原件。
+
+docs/level01/01_SOURCE_AND_SCOPE.md
+TITLE: 来源、设计意图与新增内容边界
+HEADINGS: 来源、设计意图与新增内容边界; 来自原《THE DARK BITE》PDF（10页）; 参考《阿卡姆骑士》的设计原则（只借鉴逻辑）; 本包为可玩性新增的假设，不是 PDF 明文规定; 范围决定
+CLAIMS: ## 来自原《THE DARK BITE》PDF（10页）
+
+docs/level01/02_LEVEL_GDD.md
+TITLE: Level 01 — 洪泛巢穴 / The Flooded Nest — 可玩关卡 GDD
+HEADINGS: Level 01 — 洪泛巢穴 / The Flooded Nest — 可玩关卡 GDD; 1. 一句话描述; 2. 设计支柱; 3. 体验概况; 4. 核心玩家动词; 5. 可玩性的底线; 6. 完整关卡的多路线结果; 7. 明确非目标
+CLAIMS: 
+
+docs/level01/03_SPACE_BLUEPRINT.md
+TITLE: Space Blueprint v3 — 大型封闭洪泛森林箱庭：七区结构、潜行路径与自然边界
+HEADINGS: Space Blueprint v3 — 大型封闭洪泛森林箱庭：七区结构、潜行路径与自然边界; 1. 设计目标和整图尺度; 2. 七区拓扑概念图（示意，不按比例）; 3. 区域锚点、实际形态与玩法; 地图“大且复杂”的具体构成; 4. 路线尺寸与 B 狭窄暗渠专项（必须严格遵守）; 5. 地形垂直结构与封闭边界; 6. Godot 中的区域、空间层与观察规则; 7. 空间验收矩阵（每个任务要保留证据）; 8. 与实现任务和长期扩展的接口
+CLAIMS: > **状态：设计规格，尚未在用户 Godot 项目中落地。** 本版在原 `03_SPACE_BLUEPRINT.md` 基础上扩展，**保留 A–G 七个区域的身份、方位及连接关系**，但将原 90 × 70 的粗略布局扩大、增加地形层次，并把 B 改为真正细窄的水下/根系暗渠。修改任何现有场景前必须先完成 `25_PROJECT_MAPPING.md` 的实测坐标映射与 Git 备份。
+
+docs/level01/03A_TERRAIN_BUILD.md
+TITLE: S00 地形建造设计 v3 — 扩大的复杂洪泛雨林、细窄暗渠、封闭箱庭
+HEADINGS: S00 地形建造设计 v3 — 扩大的复杂洪泛雨林、细窄暗渠、封闭箱庭; 0. 现状与禁止事项; 1. 新地形目标与尺度; 水平与高差的约定; 2. 需要建出的地形结构（不是摆放装饰）; 3. Godot 模块结构与编辑约束; 4. S00A — 扩大底形、塑造高差、闭合外围（第一轮）; Agent 应做; 你的人工验收（S00A 闸门）; 可复制给 Agent 的提示词; 5. S00B — 错综水系、真正的窄 B 暗渠、物理遮挡（第二轮）; Agent 应做; 你的人工验收（S00B 闸门）; 可复制给 Agent 的提示词; 6. S00C — 热带雨林地貌层次、潜行可读性、边界封闭验收（第三轮）; Agent 应做; 你的人工验收（S00C 闸门）; 可复制给 Agent 的提示词; 7. 统一质量测试与通过条件; 8. 长期扩展钩子
+CLAIMS: - 用户已有 Godot 灰盒；真实已有物体、脚本、地面尺寸和母体碰撞需要从 `25_PROJECT_MAPPING.md` 或项目现场核实。旧规格中“只有 Plane”的事实仅代表当时状态，不得据此假定现在仍然没有其他场景。 - 这次是**在现有灰盒上扩建**，不是全部删除再生成。保留已有摄像机、母体、输入、硬件接口、场景手工 Transform、材质与光照。涉及 `main.tscn` 改动前请用户保存，检查 diff，先单独备份/Git commit。 - 运行 F5 后，母体在起点仍可行动；岸坡碰撞正常；光照/相机和用户已改的视觉没有丢失。 - 使用手柄/键盘（已有哪个就用哪个）靠近四个边界检查至少 8 个关键点；不能穿透边界。若暂时只有编辑器自由相机，把**实机边界碰撞**标记 UNVERIFIED，待 S00C 补测，不能写 PASS。 7. 运行项目导入与启动检查；记录尚未完成的 S01 区域与 S03 视线/暴露测试，不得把单纯静态遮挡误当成 AI 感知已经完成。
+
+docs/level01/04_LEVEL_FLOW.md
+TITLE: Level Flow — 阶段、事件门控、分支、异常恢复
+HEADINGS: Level Flow — 阶段、事件门控、分支、异常恢复; 一、关卡阶段（推荐的 LevelDirector `phase`）; 二、关卡节奏与时间（初始目标，不是计时器硬锁）; 三、事件门控（核心：不能锁死玩家）; 四、至少三条玩家体验路径; Path A：低噪声非杀伤; Path B：快速攻击后脱离; Path C：过度追逐; 五、失败恢复; 六、关卡任务提示语建议
+CLAIMS: | INTRO | 标题/开始/镜头短演出 | 用户确认开始 | LEARN | | FAILED | 幼体安全耗尽/母体失败；可从检查点或重新开始 | 用户选择 | 可恢复状态 |
+
+docs/level01/05_PERCEPTION.md
+TITLE: Perception System — 敌人感知、记忆与潜行公正性
+HEADINGS: Perception System — 敌人感知、记忆与潜行公正性; 1. 目标：信息优势可以由玩家主动改变; 2. 数据结构与关键契约; 3. 视线：每个物理帧或按预算采样; 4. 声响与水花; 5. 敌人状态与滞回; 6. Debug/公平性; 7. 后续升级
+CLAIMS: - 发现应有 0.3–1.0s 的积累，而不是单帧瞬时锁定；极近距离可快速确认。 - 声音引发 `SUSPICIOUS/INVESTIGATE`，不能直接变成 `CONFIRMED_TARGET`；只有看见或极近接触才能确认目标。
+
+docs/level01/06_ENEMY_DESIGN.md
+TITLE: Enemy Design — 泰加蜥与美洲豹（游戏化原型）
+HEADINGS: Enemy Design — 泰加蜥与美洲豹（游戏化原型）; 1. 统一接口（避免后续每种敌人重写 Director）; 2. 弱敌：泰加蜥（Tegu）; 状态; 驱离方式（至少三选一成立）; 关键验收; 3. 强敌：美洲豹（Jaguar）; 状态; 关键验收; 4. 两只敌人之间的互动（MVP 有限）; 5. 扩展接口
+CLAIMS: > 原 PDF 仅指出弱敌倾向逃离、强敌可能搜寻/反击；以下巡逻、发现和攻击机制是**关卡化设计**，不是对物种真实行为的断言。
+
+docs/level01/07_ATTACK_AND_STEALTH.md
+TITLE: Combat & Stealth — 行为结果、伏击与重新隐藏
+HEADINGS: Combat & Stealth — 行为结果、伏击与重新隐藏; 1. 攻击是“阻止威胁”的工具; 2. 伏击条件; 3. 脱离追踪机制; 4. 视觉与音效可读性; 5. 抗 Bug 的行为要求; 6. 可扩展
+CLAIMS: - 原 PDF：L2/R2 同时触发沿母体当前方向的短距离攻击，有弱/强档。当前关卡开发**只调用 InputGateway 的 `attack_pressed` 语义事件**；实际手柄识别在原硬件模块，不在本包更改。 - 轻/重攻击初期可以由同一命中事件的强度等级表示；若手柄扳机档位尚未实现，可用键盘调试键切换，但不能标记为真实硬件完成。 - 接近范围内、未被敌人完全确认、低速/遮挡适当，给出更短反应窗口；攻击前保持玩家自由选择，不需要锁定特定动画。
+
+docs/level01/08_GUARDIANSHIP.md
+TITLE: Guardianship — 幼体安全、压力、过度追杀、选择性注意、自主回归
+HEADINGS: Guardianship — 幼体安全、压力、过度追杀、选择性注意、自主回归; 1. 三项主要指标（与 UI 显示分开）; 2. “直接威胁”绝不能只用一个浮点数替代; 3. 过度追杀判定（必须公平）; 4. 威胁降低后的感官关注变化; 5. 母体自主返回（重点）; 触发条件（初值，可导出）; 状态机; 防抖与可理解性; 6. 边界条件; 7. 长期扩展
+CLAIMS: 
+
+docs/level01/09_DIRECTOR_AND_OUTCOMES.md
+TITLE: LevelDirector / Outcome / Checkpoint 详细规则
+HEADINGS: LevelDirector / Outcome / Checkpoint 详细规则; 单一真相源; 主状态; 事件名称（推荐，不强制原有命名）; Phase Transition 表（防卡关）; 结局与分支; 检查点; Game Over/结算交互
+CLAIMS: 
+
+docs/level01/10_TECH_ARCHITECTURE.md
+TITLE: Godot Implementation Contract — 与现有灰盒/脚本适配
+HEADINGS: Godot Implementation Contract — 与现有灰盒/脚本适配; 原则：适配已有项目，先映射再改代码; 推荐职责依赖图; 推荐 Godot Node 组织（不要机械照抄改掉旧节点）; 建议脚本边界; 核心事件/数据结构（最小合同）; 碰撞与导航; 项目扩展设计要求
+CLAIMS: 
+
+docs/level01/11_BALANCE_PARAMETERS.md
+TITLE: 关卡初始参数表（全部为待测试的建议值）
+HEADINGS: 关卡初始参数表（全部为待测试的建议值）; Movement / Space; Perception / Enemy; Guard / Completion; 调参优先级（一次只动一组）; 测试记录模板
+CLAIMS: 
+
+docs/level01/12_ACCEPTANCE_TESTS.md
+TITLE: 关卡验收测试矩阵 — 实际人工测试是必须的
+HEADINGS: 关卡验收测试矩阵 — 实际人工测试是必须的; 规则; S：空间与导航; F：流程与分支; P：感知与潜行; E：敌人/攻击; G：守护与自主性; 高优先级极端案例; 提交时的证据
+CLAIMS: - 状态只能写：`PASS(实测)`, `FAIL`, `UNVERIFIED`, `SKIPPED(批准的降级)`。自动测试通过只能写 `AUTO_PASS`，不能替代手动 F5。 格式：`日期 | Git commit | 测试ID | PASS/FAIL/AUTO_PASS/UNVERIFIED | 操作 | 观察 | 相关日志/视频`。
+
+docs/level01/13_REGRESSION.md
+TITLE: 最小回归测试（每次 AI 任务后 5–8 分钟）
+HEADINGS: 最小回归测试（每次 AI 任务后 5–8 分钟）; R0：运行与原样保护（每一轮）; R1：空间（S任务后）; R2：流程（F任务后）; R3：敌人（E任务后）; R4：守护（G任务后）; 每个里程碑保留一个 Git 提交
+CLAIMS: - [ ] `main`/当前关卡场景仍能 F5；相机、现有水面和用户手动更改的材质/transform 没被重置。 `checkpoint: level01 space`, `checkpoint: flow`, `checkpoint: stealth`, `checkpoint: guardianship`, `checkpoint: playable`。让 Agent 只列 diff，由用户在 GitHub Desktop 提交。测试失败先不提交稳定标签。
+
+docs/level01/14_TASK_TRACKER.md
+TITLE: 任务看板（一次仅执行一个 ID）
+HEADINGS: 任务看板（一次仅执行一个 ID）; 分块里程碑; I02 参数平衡（2026-11-05；IN_PROGRESS/WAITING_TEST）; 泰加蜥任务C：确认撤离、重试限制与节点删除（2026-11-04；WAITING_TEST）; 任务B补充：静止守护下的路线学习（2026-11-04；WAITING_TEST）; 泰加蜥任务B：主动幼体目标与路径选择（2026-11-04；WAITING_TEST）; 任务A补充：EVADE持续警戒与再次躲藏（2026-11-04；WAITING_TEST）; 泰加蜥任务A：避让与彻底逃离分离（2026-11-04；WAITING_TEST）; C01 开阔区进一步拉近（2026-11-04；WAITING_TEST）; C01 上半身约占50%屏高、更向前（2026-11-04；WAITING_TEST）; C01 贴近身体构图（2026-11-04；WAITING_TEST）; 临时配置：暂停驱离后追逐触发自动回归（2026-11-04；WAITING_TEST）; S02 定向修复：连续弯道的累计转向（2026-11-04；WAITING_TEST）; C01 反馈调整：前向视野、较大惯性、全图调试（2026-11-04；WAITING_TEST）; C01 初次实现历史（2026-11-04；旧参数/旧结果，以上方调整节为准）; E04 修复：玩家赶路时遭遇过早结束（2026-11-04；WAITING_TEST）; E04 初次实现记录（2026-11-04；验收步骤以上方修复记录为准）; F03 弱敌解除与阶段防卡死（2026-11-04；PASS）; E03 短距离攻击、威慑和受击去重（2026-11-04；PASS）; E02 泰加蜥巡游、警报与非攻击驱离（2026-11-04；PASS）; E01 视线、水声与证据记忆（2026-11-04；PASS）; F02 教学、单次幼体警报与双路线目标（2026-11-04；PASS）; F01 阶段与目标骨架（2026-11-04；PASS）; exit 0; exit 0; exit 0; 55 checks / 0 failures; exit 0; CORE_LOOP_TEST PASS / 0 failures; exit 0; 52 checks / 0 failures; exit 0; F01 快捷键冲突修正（2026-11-04；PASS）; exit 0; exit 0; exit 0; 55 checks / 0 failures; exit 0; S04 返航与敌人可达路径（2026-11-04；PASS）; exit 0; exit 0; exit 0; 52 checks / 0 failures; exit 0; PASS / 0 failures; $terrainExit = 1; 2513 checks / 2 existing failures; exit 0; S03 实景植被补充（2026-11-04；历史交付，用户已验收）; S03 环境遮蔽与视线层（2026-11-04；WAITING_TEST）; S02 用户确认通过（2026-11-04；PASS，斜墙已知问题暂缓）; S02 避障强度/岔路选向修复（2026-11-04；历史记录，当前自动失败见上节）; S02 避障卡死修复（2026-11-04；历史记录，强度与选向修复见上节）; S02 初次交付（2026-11-04；历史记录，卡死修复见上节）; S01 历史交付（2026-11-04；用户已验收，保留原自动证据）; S00C 当前交付（2026-11-04；仅此任务，人工闸门 WAITING_TEST）; S00B 紧凑版返工（当前版本，2026-11-04）; 紧凑版 F5 人工验收（当前，UNVERIFIED）; S00B 初版交付与自动证据（历史大图，已被紧凑版替代）; S00B F5 人工验收（待测，不是PASS）; 关键依赖提示; 精确的 Agent 任务提示词文件
+CLAIMS: 状态：`TODO / IN_PROGRESS / WAITING_TEST / PASS / BLOCKED / DEFERRED`；**默认全部 TODO，不能因为灰盒已经搭好就认为空间测试全过**。 | T00 | 审计 | 把已有灰盒/脚本映射到新关卡，不改场景 | 无 | MAPPING 被人确认 | PASS | | I02 | 整合 | 三条路径+节奏+数值调整 | I01,G02（用户授权跳过G01–I01） | 现有遭遇三路线待人工；完整通关条件未具备 | IN_PROGRESS/WAITING_TEST | ### I02 参数平衡（2026-11-05；IN_PROGRESS/WAITING_TEST） 用户已验收上一任务，并明确跳过G01–I01。本轮只平衡现有F03/E04遭遇，不补做幼体安全、追杀升级、自主回归规则、结算/检查点；I02完整通关验收尚不具备。保留用户手改的E04/C01 PASS，未执行下一阶段。 三路均到THREAT_FADING、弱敌解除且无母体重叠，**不是COMPLETE或完整关卡通关**。CHASE包含失线重获，不是不同敌人数；边界为美洲豹活动/巢穴禁入边界，守护边界仍DISABLED。C以持续暴露代理过度追逐风险，G02追杀识别/升级未实现。A/B终点不同，接近段时间不作精确提速比例。东侧D/C、西侧E/B两条连续水路均可脱离，各单次1/1不代表真人成功率。紧凑遭遇模拟约3–4分钟，完整局8–15分钟未验。 **13_REGRESSION**：R0 import/main/真实意向移动自动覆盖，视觉/F1待人验；R1两条返回路线实际步进无重叠，未扩测未改地形；R2既有阶段/重试、R3遮挡/失线/攻击冷却由Director/Jaguar/Combat覆盖；R4仅无击杀驱离与可停止暴露可测，守护RETURN/升级上限/结算属跳过项，UNVERIFIED。未跑全项目回归。 3. R重来并完成步骤1。快速路线B：持续W经C→D→F水边(20,-44)，露面后沿F→D→C回A。观察CHASE/LOSE_TARGET/SEARCH与攻击前摇，试S退开，确认可脱离且风险高于慢行。 4. R重来并完成步骤1。路线C：到F后多停留/尝试继续接近12秒，观察更多前摇/接触提示，再沿F→E水边(-10,-47)→D→B（可经G）回A，确认仍可恢复。只验至THREAT_FADING；完整结算/守护边界/追杀升级/实体硬件UNVERIFIED，不进入下一阶段。 ### 泰加蜥任务C：确认撤离、重试限制与节点删除（2026-11-04；WAITING_TEST）
+
+docs/level01/15_BUG_REPORT.md
+TITLE: 关卡 Bug 报告模板（发现问题后填写）
+HEADINGS: 关卡 Bug 报告模板（发现问题后填写）; 给 AI 的修复要求
+CLAIMS: 
+
+docs/level01/16_AGENT_WORKFLOW.md
+TITLE: Agent 协作与节省 Token 工作流程
+HEADINGS: Agent 协作与节省 Token 工作流程; 1. 一次任务的一次回合; 2. 一般 Agent 启动句（低 Token）; 3. 禁止反复消耗上下文; 4. 读文件优先级（按大小）; 5. AI 交付格式（建议 200–350 字）; 6. 每个人必须知道的 Godot 修改方式
+CLAIMS: 5. **你**：GitHub Desktop 查看 diff，确认用户改过的镜头/材质/位置未被覆盖，提交稳定版本。 `按 prompts/level01/TXX_...md 执行。先读 docs/level01/24_HANDOFF.md，再只读任务指定文档和涉及文件。不要全仓库扫描，不要重复看原PDF。改完最小检查并给我手测步骤。` - 明确“保留用户手动灰盒摆放与颜色”；仅在确需更改具体节点时提出 diff。 `24_HANDOFF.md → 当前 prompt → 相关规格 1–3 份 → 当前实现文件 → 必要错误日志`。只在概念矛盾时查 `01_SOURCE_AND_SCOPE` / 原 PDF。 `已完成 [任务]；修改/创建 [最多 8 个文件]；自动检查 [命令+PASS/FAIL/UNVERIFIED]；请你 F5 测 [3–6 步]；已知限制 [最多3条]；下一任务 [ID]。` 不贴长日志。
+
+docs/level01/17_EXPANSION_BACKLOG.md
+TITLE: 不在当前实现、但需要保留扩展接口的设计
+HEADINGS: 不在当前实现、但需要保留扩展接口的设计; E1 完整生态; E2 动态洪水/多层水深; E3 母体行为深化; E4 长期守护边界; E5 高级感官; E6 正式输入与跨平台; E7 美术与叙事; E8 测试框架
+CLAIMS: 
+
+docs/level01/18_PLAYTEST.md
+TITLE: 无讲解体验测试（优先在 I02 / Q02 使用）
+HEADINGS: 无讲解体验测试（优先在 I02 / Q02 使用）; 体验者与条件; 操作前（不能提示结局主题）; 观察记录（不要替玩家回答）; 数据（可选，关卡本地计数，不涉及个人信息）; 修改决策
+CLAIMS: 
+
+docs/level01/19_DECISION_LOG.md
+TITLE: LEVEL01 决策记录
+HEADINGS: LEVEL01 决策记录
+CLAIMS: | 日期 | 决策 | 背景/风险 | 变更涉及文件 | 是否改变原 PDF 意图 | | 2026-11-04 | 保留现有灰盒，先做 T00 适配审计 | 用户已完成灰盒，避免重建覆盖 | 全局 | 否 |
+
+docs/level01/20_TECH_REFERENCES.md
+TITLE: Godot 技术实现参考与防错提示
+HEADINGS: Godot 技术实现参考与防错提示; Arkham 设计参照（借原则，不复制内容）; 测试注意
+CLAIMS: 
+
+docs/level01/21_GAMEPLAY_DEBUG_SPEC.md
+TITLE: F1 / F3 Gameplay Debug Spec（不依赖外部硬件）
+HEADINGS: F1 / F3 Gameplay Debug Spec（不依赖外部硬件）; F1 最小可读面板; F3 可选空间 Debug（仅开发版本）; 开发快捷方式（可配置/仅 debug）; 性能与日志
+CLAIMS: - Debug UI 完全不参与游戏通关条件；关闭 UI 仍应能完整游玩。
+
+docs/level01/22_SCENE_OWNERSHIP.md
+TITLE: 场景 ownership — 防止 Agent 覆盖已完成的灰盒
+HEADINGS: 场景 ownership — 防止 Agent 覆盖已完成的灰盒; 默认所有权; 人工编辑惯例; 现有灰盒迁移策略
+CLAIMS: 
+
+docs/level01/23_MILESTONE_GATES.md
+TITLE: 里程碑闸门（在关卡没有真的可玩之前，避免提前扩展）
+HEADINGS: 里程碑闸门（在关卡没有真的可玩之前，避免提前扩展）; M0 PROJECT_ADAPTED; M1 PLAYABLE_SPACE; M2 FIRST_ENCOUNTER; M3 PREDATOR_STEALTH; M4 GUARDIANSHIP; M5 LEVEL_COMPLETE; 时间不足时的降级（保持机制而非删除）
+CLAIMS: - T00 完成；用户亲自确认 MAPPING 指向现有 main/level scene、mother、InputGateway、FeedbackManager，已完成灰盒未被重建。
+
+docs/level01/24_HANDOFF.md
+TITLE: LEVEL01 HANDOFF — 每个任务完成后更新，最多15行
+HEADINGS: LEVEL01 HANDOFF — 每个任务完成后更新，最多15行
+CLAIMS: - 2026-11-05 I02 IN_PROGRESS/WAITING_TEST；用户验收上一任务，明确跳过G01–I01，未实施被跳过项。 - 保留用户手改E04/C01 PASS；场景/相机/模型/外设/输入/反馈/母体/弱敌/共享感知及导航无改动。 - 三路仅到THREAT_FADING并回A，不是完整通关；G02识别升级、守护边界/完整结算仍未实现。 - 三项人工验收均WAITING_FOR_USER_TEST；完整局时长/通关、视觉/手感/硬件UNVERIFIED。 - 下一步仅用户复验I02；不进入Q或补G/I。运行Godot 4.7.2打开工程F5→Enter两次。
+
+docs/level01/25_PROJECT_MAPPING.md
+TITLE: 当前 Godot 项目路径映射（T00 基线 + S00A 增量）
+HEADINGS: 当前 Godot 项目路径映射（T00 基线 + S00A 增量）; E01 增量（2026-11-04，WAITING_TEST）; F01 增量（2026-11-04，WAITING_TEST）; S00A 增量（2026-11-04，WAITING_TEST）; 自动检查（工作目录为工程根目录）; F5 人工验收（仍 UNVERIFIED，未标 PASS）; 1. 实际入口与范围; 2. 职责到真实路径; 3. 已有行为与数据合同; 4. 对照任务看板的复用矩阵; 5. 接入风险与 S01 的具体范围; 6. 本轮自动验证（2026-11-04）; 7. 人工验收与最短复核
+CLAIMS: ## E01 增量（2026-11-04，WAITING_TEST） - `Observer/PerceptionComponent`→`scripts/level01/perception_component.gd`：`observe(observer,target,delta,cover_context)`以mask=4做双采样ray，过滤observer/target子碰撞；输出可见/确认/滞回警觉、last_seen/heard/known及有效期。`hear_noise(event,listener_position,own_id)`只消费事件快照，`reset()`清证据，不控制运动或phase。 - `has_last_known=false`表示记忆过期，坐标保留历史值；新声音可更新last_known但不更新last_seen/独自确认。旧敌人尚未接入，留E02。独立F1/F3与1–3/Z/X/C/N不改变主场景快捷键或外设接口。 ## F01 增量（2026-11-04，WAITING_TEST） ## S00A 增量（2026-11-04，WAITING_TEST） 用户已确认 T00；本轮开始 HEAD `e281574`，工作区干净。以下旧 T00 正文保留为历史审计，不代表新增地形后的现状。 - 原图确认为单块 28×28 BoxMesh 平面；新增水面 190×150、32 块闭合不规则外岸、3 泥洲、2 泥脊、A/G 浅滩、E/F 两级高岸。水面 Y=-0.135，无碰撞；A 滩顶约 Y=0，E 顶约 2.5，F 顶约 4.2。可阻挡岸体为第 1 层 StaticBody3D + 原生凸形状，与母体 mask=1 对接。 以上最终退出码均为 **0**，最终日志无错误。import 无解析错误；terrain_test 为 **288 checks / 0 failures**：24 朝向出生旋转、前后扫掠、256 个外围方向（包括32接缝）、真实岸体阻挡、母体实际前进与重置；测试将实例的 UDP 端口设为 0 临时分配，生产端口仍是 5055。核心循环 **PASS / 0 failures**；原主场景12帧正常。首次主场景/核心循环有 **Pose UDP bind failed**：只读查询证实用户 Godot 进程 PID 5448 占用5055，未结束该进程或更改接口；随后占用自行解除，最终复跑原命令均无错。首次 authoring 沙箱运行有日志/证书权限错误，获准重跑后保存/import正常。Python未改，无语法检查项。 ### F5 人工验收（仍 UNVERIFIED，未标 PASS） 1. 自行停止旧的运行游戏实例以释放5055，重新打开主场景按 F5；按 F1 隐藏面板，检查 A 青蓝浅滩、母体/幼体/橙红敌人、左侧低岸和远处高岸；确认错误面板没有新增报错。
+
+docs/level01/26_EXECUTION_GUIDE.md
+TITLE: 从今天开始的实际操作流程（给 Godot 初学者）
+HEADINGS: 从今天开始的实际操作流程（给 Godot 初学者）; 准备：10–20 分钟; 每一个任务怎么做（重复执行，但每次范围很小）; 具体如何自己调参数; 阶段闸门怎样使用; 每个大阶段你应该观察到什么
+CLAIMS: 1. 在 Godot 打开**当前已有灰盒的工程**，按 `F5` 确认当前启动正常；如果不能启动，先把错误通过 `15_BUG_REPORT.md` 让 Agent 修好。
+
+docs/level01/jaguar_ai/00_SOURCE_AND_DESIGN_BOUNDARIES.md
+TITLE: 00 — 原始设计依据与扩展边界
+HEADINGS: 00 — 原始设计依据与扩展边界; PDF 明确支持的项目原则; 本包新增的实现设计; 设计冲突处理
+CLAIMS: 以下是把项目原则转化为可执行 AI 的方案，不应被误称为 PDF 原文： - 将 Investigate（调查未确认线索）与 Search（曾确认母体后丢失目标）分开。 1. 原 PDF 决定项目主题和交互原则。 5. 发现冲突先记录在 handoff / decision log，向用户说明，不自行默默改写项目方向。
+
+docs/level01/jaguar_ai/01_JAGUAR_AI_GDD.md
+TITLE: 01 — 美洲豹强敌 AI 完整设计
+HEADINGS: 01 — 美洲豹强敌 AI 完整设计; 1. 角色定位; 2. 体验目标; 3. 高层状态; Routine（日常活动）; Investigate（调查）; Combat（遭遇母体）; Search（搜索）; Disoriented（水花干扰）; Combat Health; 4. 巡逻与领地; 5. Utility AI 目标选择; 6. 日常生态动作; 7. 感知与事件; 8. 调查与搜索; 9. 追击与攻击; 10. Splash Escape; 11. 两次潜行伏击击杀; 12. 潜行绕过; 13. 与守护系统的关系; 14. 禁止事项
+CLAIMS: - 对母体：一旦确认母体，具有主动追击和攻击倾向。 处理尚未确认来源的水声、异常扰动或环境线索。调查位置是线索位置，不是母体实时位置。 - DETECT_CONFIRM：视觉确认过程。 - STALK_MOTHER：已察觉但尚未进入直接攻击距离时谨慎接近。 - CHASE：确认母体后主动追击。 - LOST_SIGHT：确认失去视觉锁定。 视觉：视野角度、距离、真实遮挡、目标确认时间、视觉信心。只有持续满足视线条件才确认母体。 - 仅在曾确认母体后失去视觉时进入。 - 新视觉确认进入 CHASE；新声音只更新 investigation/search 目标，不直接更新母体实时坐标。 确认母体后，美洲豹主动攻击母体，而非转向攻击幼体。
+
+docs/level01/jaguar_ai/02_TERRITORY_MAP_SPEC.md
+TITLE: 02 — 领地地图与活动区域规格
+HEADINGS: 02 — 领地地图与活动区域规格; 区域数据字段; 当前 A–G 语义映射（待 J00 核实）; 连通性; 锚点不是巡逻循环
+CLAIMS: 这是语义初稿，不代表每个区域都必须放置一个巡逻点。J00 必须检查真实地图；如果灰盒结构与此不符，更新映射并让用户确认。
+
+docs/level01/jaguar_ai/03_AI_ARCHITECTURE.md
+TITLE: 03 — AI 架构与模块边界
+HEADINGS: 03 — AI 架构与模块边界; 推荐模块; 高层优先级; 分层而非巨型状态机; 更新频率; 事件接口
+CLAIMS: - `JaguarPerception`：视觉、听觉、遮挡和目标确认。 3. 已确认母体的 CHASE / ATTACK 4. SEARCH（丢失已确认目标） 5. INVESTIGATE（未确认线索）
+
+docs/level01/jaguar_ai/04_STATE_MACHINE_SPEC.md
+TITLE: 04 — 状态机规格
+HEADINGS: 04 — 状态机规格; Routine; Investigate; Detect Confirm; Stalk Mother; Chase / Attack; Lost Sight / Search; Disoriented / Recovering; Dead
+CLAIMS: 退出：收到有效线索、确认母体或进入特殊控制状态。 进入：收到未确认的 NoiseEvent / 环境异常。 退出：确认母体→Combat；发现新线索→更新目标；计时结束→Routine。 退出：达到确认阈值→Stalk/Chase；超时未确认→Routine/Investigate。 进入：已确认母体，但距离或路径不适合立即攻击。 搜索期间新视觉确认→Chase；新声音→Investigate/Search 目标更新，但不直接确认玩家。 Recovering：重新观察，连续满足视觉条件才可确认母体；可先调查水花声源。
+
+docs/level01/jaguar_ai/05_PERCEPTION_AND_EVENTS.md
+TITLE: 05 — 感知与环境事件规格
+HEADINGS: 05 — 感知与环境事件规格; 视觉; 听觉; 事件类别; 水花的双通道; 记忆与置信度; 调试
+CLAIMS: 视觉确认前可以怀疑/调查，但不能进入完整追击。 - `last_seen_position`：最后真实视觉确认位置。
+
+docs/level01/jaguar_ai/06_STEALTH_AND_COMBAT_SPEC.md
+TITLE: 06 — 潜行、攻击与两次伏击规格
+HEADINGS: 06 — 潜行、攻击与两次伏击规格; 母体遭遇; 两次潜行命中; 重新获得潜行机会; 潜行绕过
+CLAIMS: 美洲豹对母体确认后具有主动攻击性。它不因普通看见母体就永久放弃；会接近、追击和攻击。 - Jaguar 未确认母体当前实时位置。 第一次伏击后，玩家必须重新打断视觉确认，再绕到侧后方接近。 玩家不必杀死 Jaguar。通过指定绕行路线/安全触发区域，并且离开其活动范围时没有处于确认追击状态，即可触发 `strong_encounter_bypassed`。
+
+docs/level01/jaguar_ai/07_INTEGRATION_CONTRACTS.md
+TITLE: 07 — 与现有项目系统的整合契约
+HEADINGS: 07 — 与现有项目系统的整合契约; Mother / InputGateway; Perception / Noise; Weak Enemy / Tegu; LevelDirector; Guardianship; Feedback
+CLAIMS: - Jaguar 确认母体、追击、搜索和失去目标都发送语义反馈事件。
+
+docs/level01/jaguar_ai/08_BALANCE_PARAMETERS.md
+TITLE: 08 — 初始平衡参数（均为待测试值）
+HEADINGS: 08 — 初始平衡参数（均为待测试值）
+CLAIMS: | 目标确认时间 | 0.7s | 连续有效视线 | | 恢复观察 | 1s | 重新确认需要连续视线 |
+
+docs/level01/jaguar_ai/09_DEBUG_SPEC.md
+TITLE: 09 — F1/F3 调试规格
+HEADINGS: 09 — F1/F3 调试规格; F1 只读状态面板; F3 世界可视化; Debug 规则
+CLAIMS: - F1/F3 关闭后不应继续执行昂贵的绘制逻辑。
+
+docs/level01/jaguar_ai/10_ACCEPTANCE_TESTS.md
+TITLE: 10 — 完整人工验收矩阵
+HEADINGS: 10 — 完整人工验收矩阵; J00 项目审计; J01 领地地图; J02 领地记忆与 Utility; J03 日常行为; J04 感知; J05 调查; J06 追击与攻击; J07 搜索; J08 Splash Escape; J09 两次伏击; J10 潜行绕过; J11 系统整合; J12 完整体验
+CLAIMS: - 确认母体后主动追击。
+
+docs/level01/jaguar_ai/11_REGRESSION_TESTS.md
+TITLE: 11 — 回归测试
+HEADINGS: 11 — 回归测试
+CLAIMS: 
+
+docs/level01/jaguar_ai/12_TASK_TRACKER.md
+TITLE: 12 — Jaguar AI 任务追踪
+HEADINGS: 12 — Jaguar AI 任务追踪
+CLAIMS: | J01 | 领地数据、功能区与导航锚点 | J00 | WAITING_TEST | | J06 | 母体确认、潜伏、追击与攻击 | J04,J05 | TODO | 2026-11-15 J00：真实路径、A–G边界/路线、旧Jaguar占位、接口及缺口已写入 `16_PROJECT_MAPPING_TEMPLATE.md`；仅文档变更。Godot import与主场景12帧启动均退出0，环境权限/证书错误已记录。原F5、地图通行人工验收仍WAITING_TEST；J01及后续保持TODO。 2026-11-15 J01：执行时J00已由用户将上表标为PASS，前段为J00历史记录。A–G Resource、五类行为锚点、配置水道许可、现有waypoint适配与F6调试/测试已完成；56项/0失败，import、测试场景与原主场景启动均退出0。人工视觉/遍历仍WAITING_TEST；未挂接Main、未做巡逻决策，J02保持TODO。
+
+docs/level01/jaguar_ai/13_HANDOFF_TEMPLATE.md
+TITLE: 13 — Jaguar AI Handoff
+HEADINGS: 13 — Jaguar AI Handoff; 2026-11-15 · J01（当前）; 2026-11-15 · J00; 保留的前序摘要
+CLAIMS: - 前置：用户已在tracker将J00标PASS；当前J01为WAITING_TEST，J02未开始。 - 自动：以下命令均在项目根执行，退出码均0；最终56项/0失败，测试含核心连续扫掠移动、所有17个锚点、零许可/禁游泳/关闭水道/实体阻挡/无瞬移及F4开关；B/G可达，A有意无日常锚点。 - 未通过/限制：无自动失败；有既有证书库/用户日志/编辑器设置权限错误。Python未改；未跑全套回归。视觉、人工遍历、真实水深/行为锚点适宜度、硬件均UNVERIFIED；当前测试球不代表新AI完成。 - 下一步：用户PASS后才J02；只读本交接/tracker、J02提示、01/02/03规格及上述领地数据/接口。Main、地形、母体、相机、弱敌、输入、硬件、导演/守护均未改；Q冲突与旧Search/Return差异仍留待对应任务。 - 状态：WAITING_TEST；审计与映射完成，人工未验收，J01未开始。 - 已有Jaguar：`scripts/behavior/jaguar.gd`、`scripts/level01/jaguar_motion.gd`，Main动态创建球体，无独立场景；旧调查/追击/搜索存在，本包完整AI未实现。 - 未完成：领地数据/Utility/Routine、水花、两次潜行命中、killed/bypassed、完整Guardianship；旧调查转Search、Q急转冲突、return默认关闭等仅记录。 - 人工验收WAITING_TEST；游玩、音效/视觉、摄像头/手柄UNVERIFIED；A–G锚点及体型通行NEED_USER_CONFIRMATION。5项J00验收中路径/无玩法变更/J01范围已静态核对，F5外观与真实地图通行待人工。 - 最短人工操作：F5→F2→Enter两次→WASD/Space/方向键；F1/F3核对区域；查Landmarks/沉木及B/D/E/F/G待确认点；Remote核对旧Jaguar；停止后查仅4份文档变化并反馈。详细5步见映射末尾。
+
+docs/level01/jaguar_ai/14_IMPLEMENTATION_GUIDE.md
+TITLE: 14 — 初学者执行指南
+HEADINGS: 14 — 初学者执行指南; 自己调 Inspector 参数; Agent 测试预算
+CLAIMS: 1. 在 Godot 打开现有工程，F5 确认灰盒可运行。 优先一次只改一个 `@export` 参数，记录旧值/新值，F5 用同一条路线测试。不要同时改视野距离、确认时间、搜索时间和速度，否则无法判断原因。 - 自动检查无法验证实际游玩时必须写 UNVERIFIED。
+
+docs/level01/jaguar_ai/15_BUGFIX_GUIDE.md
+TITLE: 15 — Jaguar AI Bug Fix 规则
+HEADINGS: 15 — Jaguar AI Bug Fix 规则
+CLAIMS: 7. 更新 handoff，等待用户 F5 验收。
+
+docs/level01/jaguar_ai/16_PROJECT_MAPPING_TEMPLATE.md
+TITLE: 16 — Jaguar AI 项目映射（J00）
+HEADINGS: 16 — Jaguar AI 项目映射（J00）; 模块与完成情况; A–G 实际地图映射; 差异与 NEED_USER_CONFIRMATION; 当前结论与 J01 最小改动; J00 检查与验收; 最短 Godot 人工验收（不保存场景）; J01 增量映射（当前 WAITING_TEST）
+CLAIMS: J00历史基线（2026-11-15）；执行J01时用户已在tracker将J00标PASS。当前J01增量见文末，状态WAITING_TEST；下表NEW/缺口为J00当时记录。 | 通用 Perception | REUSE | `scripts/level01/perception_component.gd`；运行时 `EnemyPlaceholder/PerceptionComponent`、`Jaguar/PerceptionComponent` | `observe(observer,target,delta,context)`、`hear_noise(event,position,own_id)`、`reset()`；距离/FOV、体点射线、怀疑阈值、确认宽限、记忆；visible_now/target_confirmed/last_seen_position/last_heard_position/last_known_position | 无语义信号，现为轮询；Jaguar sight_distance=18、mask=5，默认FOV=110；连续确认、水花恢复契约需Jaguar侧适配，避免影响弱敌 | | MediaPipe | REUSE | `scripts/input/pose_receiver.gd`；运行时 `InputGateway/PoseReceiver`；`bridge/pose_bridge.py`、`bridge/tracking_geometry.py`、`bridge/head_pose.py`、`bridge/face_recovery.py` | Python内cv2.VideoCapture + PoseLandmarker，本机UDP127.0.0.1:5055；pose_changed(side,tracking_lost,quality)；预览HTTP5056 | 摄像头实测/追踪质量UNVERIFIED；不修改Python、依赖 | | DualSense | REUSE | `scripts/input/dualsense_adapter.gd`；运行时 `InputGateway/DualSenseAdapter`；`scripts/input/dualsense_triggers.gd`、`scripts/input/dualsense_pcm.gd`；`bridge/dualsense_usb.py`、`bridge/trigger_bridge.py`、`bridge/haptic_bridge.py` | sample(delta)、request_rumble、update_attack_feedback、request_attack_trigger、request_haptic、request_environment | USB、陀螺、自适应扳机、HD Haptics实机均UNVERIFIED；有输出代码不等于硬件完成 | | Weak Enemy / Tegu / 敌人契约 | REUSE | `scripts/behavior/enemy.gd`、`scripts/behavior/tegu_approach.gd`；`EnemyPlaceholder` | 无EnemyBase继承，使用enemy_id/species_id/faction/active_in_level/receive_attack鸭子接口；弱敌有巡游、避让/重选、撤离、死亡、巢穴攻击 | 信号enemy_started_threatening_nest、enemy_attack_preparing、enemy_attacked_offspring、enemy_evaded、enemy_repositioned、enemy_repelled、enemy_exited_threat_zone、enemy_removed(reason)，另声明weak_threat_resolved/enemy_fled；Main仅killed或放弃且确认出圈后报告解决；弱敌系统不改 | **所有体型可达性与游玩路线：UNVERIFIED / WAITING_TEST。** | B 暗渠 | `GameplayZones/RootChannelZone`；(-25,0,-17)；(28,5,36) | X[-39,-11] Z[-35,1]；`B_Reserved`同中心 | CoverZone/RootWater，cover .55/noise .65；次要通道 | b从A西侧→D西侧；b_branch/b_cross/g分支；设计宽3.8，Jaguar已有b_detour，整段通行待确认 | | D 沉木交汇 | `GameplayZones/AmbushZone`；(-1,0,-32)；(40,5,14) | X[-21,19] Z[-39,-25]；`D_Reserved`同中心 | CoverZone，cover .75/noise .85；观察/搜索 | 地形 `TerrainRoot/Logs/D_WestFallenTrunk` (-9,.65,-28)、`TerrainRoot/Logs/D_NorthFallenTrunk` (4,.7,-37.5)支持沉木语义；d_join连接b/c两端，e/f往北岸；锚点待确认 | 源码路线图：A↔B↔D、A↔C↔D、B↔G↔A、D↔E、D↔F、E↔F，另有B/C支路。导航仍按实体碰撞、坡度、端点attachment与allowed回调排除边；不能凭图确认F/E/C/D可达。 1. 用户尚未制作本包AI，但项目已有旧Jaguar遭遇挂接；它不是完整领地AI，J02–J10不能标完成。无独立场景；若后续确需抽取，建议 `scenes/level01/jaguar.tscn`（**拟议、当前不存在**），替换Main程序创建须在单独任务明确授权，J00/J01不做。
+
+docs/level01/jaguar_ai/17_BUG_REPORT_TEMPLATE.md
+TITLE: 17 — Jaguar AI Bug Report
+HEADINGS: 17 — Jaguar AI Bug Report
+CLAIMS: 
+
+docs/level01/jaguar_ai/18_PLAYTEST_LOG_TEMPLATE.md
+TITLE: 18 — Jaguar AI Playtest Log
+HEADINGS: 18 — Jaguar AI Playtest Log; 观察记录; 结果
+CLAIMS: - 测试结果：PASS / FAIL / UNVERIFIED
+
+docs/MANUAL_EDITING.md
+TITLE: MANUAL_EDITING — 不会编程也能自己修改、添加与排错
+HEADINGS: MANUAL_EDITING — 不会编程也能自己修改、添加与排错; A. 修改视觉（你最适合亲自做）; B. 修改交互数值（不写 GDScript）; C. 添加新内容（等独立场景建立后）; D. 出错时怎么找资料; E. 安全回滚
+CLAIMS: - 复制已完成的敌人：将 `scenes/enemy.tscn` 从 FileSystem 拖入主场景成为实例；**先确认 AI 没有在代码里写死只有一个 enemy 节点**。第 3 天 MVP 不建议增加第二只独立 AI。 - 每次通过关键验收，在 GitHub Desktop 填写提交标题，例如 `feat: pose direction bridge` → Commit。要撤销最近一次失败改动，先在 GitHub Desktop 查看 **Changes** 中逐文件差异；确认该文件没有你想保留的手动修改后再 Discard Changes。
+
+docs/PROJECT_BRIEF.md
+TITLE: PROJECT_BRIEF — THE DARK BITE
+HEADINGS: PROJECT_BRIEF — THE DARK BITE; 来源与核心命题; 三天 MVP 范围（固定）; 验证的研究问题; 原设计的重要保留与暂缓; 风格与基本反馈; 非目标与验收边界
+CLAIMS: 依据用户提供的《THE DARK BITE》10 页设计文档整理。玩家通过身体与手柄，向守护幼体的黑凯门鳄母体发出行动意图。母体有自己的身体/环境判断与照料需要。关键不是击杀数量，而是学习何时出击、何时停止追逐、何时主动返回；母体可能不服从继续追杀的指令。 ## 原设计的重要保留与暂缓 - 暂缓：多物种生态、复杂巡游/狩猎 AI、过度击杀自动刷新更强敌人、正式动物骨骼/动画、全森林关卡、精密水面物理、跨 Mac 构建。
+
+docs/SETUP_WINDOWS.md
+TITLE: SETUP_WINDOWS — 零基础操作速查
+HEADINGS: SETUP_WINDOWS — 零基础操作速查; 下载; 首次打开项目; Python（PowerShell，在项目根目录）; 导出（Day 3）; 常见故障
+CLAIMS: 1. Godot Editor > Editor > Manage Export Templates（若尚未安装，按提示安装匹配版本）。 - F5 无反应：确认 `Project > Project Settings > Application > Run > Main Scene`，或在编辑器点击当前场景的播放按钮。 - USB 手柄不响应：换支持数据传输的线，关闭 Steam/DS4Windows，使用硬件测试独立场景排查。
+
+docs/TASKS.md
+TITLE: TASKS — 不要并行执行；按下列 ID 顺序推进
+HEADINGS: TASKS — 不要并行执行；按下列 ID 顺序推进; 优先级
+CLAIMS: 
+
+docs/TEST_PLAN.md
+TITLE: TEST_PLAN — 每项都写 PASS / FAIL / SIMULATED / UNVERIFIED
+HEADINGS: TEST_PLAN — 每项都写 PASS / FAIL / SIMULATED / UNVERIFIED; P0 — 无硬件也必须通过; P1 — 必须实机测试才可标 PASS; P2 — 高风险试验，不可假装通过; 每次回归最低集合; 测试记录格式; 体验者测试（Day 3）
+CLAIMS: # TEST_PLAN — 每项都写 PASS / FAIL / SIMULATED / UNVERIFIED - 用户手动检查 `scenes/main.tscn` 的相机、灯光、材质有无被 Agent 覆盖。 `日期 | Godot版本 | 设备/固件/连接 | 测试ID | PASS/FAIL/SIMULATED/UNVERIFIED | 复现路径 | 证据/备注`
+
+docs/TOKEN_PLAYBOOK.md
+TITLE: TOKEN_PLAYBOOK — 用最少上下文进行 AI 开发
+HEADINGS: TOKEN_PLAYBOOK — 用最少上下文进行 AI 开发; 一次任务的一次消息只包含; 推荐的日常轮次; 防止浪费的禁令; 示例：高效提问; 建议的 Agent 输出格式（约 100–220 汉字）
+CLAIMS: - Checks: `godot --headless ...` PASS/FAIL；USB 测试 UNVERIFIED。 - Next: Task XX。提交由用户手动完成。
+
+docs/Umbrella_MediaPipe肩部识别与移动_移植指南.md
+TITLE: MediaPipe 双肩识别与横向移动：移植指南
+HEADINGS: MediaPipe 双肩识别与横向移动：移植指南; 1. 最小结构与应复制的文件; 2. 环境与启动; 3. 从摄像头提取双肩; 4. 一次中立校准与自动移动范围; low/high 分别为图像向左/向右可用余量对应的肩宽单位; 5. 将识别值换算为平滑位置; 6. JSONL 子进程协议; 时间域与传输年龄; 7. 漏检、断流与暂停：必须一起移植; 8. 主程序如何真正移动对象; 接入位置片段：已通过消息校验、年龄检查和运行态门控之后调用。; 不经 JSONL 的最小复用示例; 9. 校准和恢复的宿主流程; 10. 参数调整与常见故障; 11. 隐私、诊断与验收; 12. 移植完成检查表
+CLAIMS: Mac 使用 `cv2.VideoCapture(index, cv2.CAP_AVFOUNDATION)`，需要授予实际运行宿主摄像头权限。Windows / Linux 需替换为对应可用后端，例如在确认设备行为后选用 `CAP_MSMF`、`CAP_V4L2` 或 `CAP_ANY`；索引、权限、打包依赖和性能都要在目标机验证。当前代码不负责摄像头热插拔自动恢复，打开或读取失败会报错并退出，宿主需提供重启入口。 实现入口：`PoseCalibration.command("quick")`、`_neutral()`。当前体验默认只做一次中立，**不需要用户左右探边**。 另有单帧跳点抑制（仅 ready 阶段）：中点相较上次有效值跳变超过 `max(0.10, w0 × 0.65)` 时，先拒绝。下一新样本若在候选之后不足 300 ms，且距候选小于 `w0 × 0.18`，才视为确认。被拒绝的跳点计入 `rejected_jumps`，可使用短漏检保持；这不是人体身份识别。 worker 约 30 Hz 发布快照，不代表摄像头或 MediaPipe 实际达到 30 FPS；重复快照不会刷新捕获时间。worker 输出最多 64 条待发送消息，尚未发送的旧 input 被最新替代，输入命令队列最多 128 条。父管道 EOF、父 PID 改变或 1.5 秒没有有效控制命令时退出。 1. 启动 worker，确认 capabilities 与真实 camera input 到达；排空 stdout / stderr 并定期 heartbeat。 2. 用户主动校准时发送 `calibrate {stage: quick}`，记录返回的请求 seq。 6. 持续失效暂停后，恢复入镜、重新中立、手动开始。关闭时先关闭输出，再 shutdown 子进程、排空管道，超时清理进程与句柄。 镜像可通过 `calibrate {stage: mirror}` 切换；会重置校准，需要重新中立。原项目预览跟随镜像，但图像只在显示时 flip。若目标宿主已镜像输入图像，必须重新确认符号，避免重复翻转。 | 中立抖动 | 死区与 80 ms 平滑；确认没有每帧积分位移 | 调参顺序建议：先确认方向，再调范围，再调死区和平滑；最后调整识别置信度。不要通过延长 300 ms 断流预算掩盖推理过慢；也不要不断延长 750 ms 保持掩盖持续丢肩。接近画面边缘时原实现可产生很小的范围，目标项目应验证灵敏度与安装位置，避免未经测试直接套用。
+
+prompts/01_baseline.md
+TITLE: Task 01 — 项目基线（只发这一条）
+HEADINGS: Task 01 — 项目基线（只发这一条）
+CLAIMS: **验收**：F5 无报错，F1 显示/隐藏状态栏；项目在无摄像头、无 DualSense 时也能启动。运行 headless import 与几帧冒烟检查。若不能运行 Godot，明确 UNVERIFIED，给我手动 F5 步骤。
+
+prompts/02_dualsense_spike.md
+TITLE: Task 02 — USB DualSense 独立硬件测试
+HEADINGS: Task 02 — USB DualSense 独立硬件测试
+CLAIMS: **验收**：我能看见实时数值，触摸/倾斜/按扳机确认；只有我实测确认的功能才写 PASS。更新 HARDWARE_MATRIX 和 AI_HANDOFF；未验证明确写 UNVERIFIED。给我逐个动作的检查表。
+
+prompts/03_core_loop.md
+TITLE: Task 03 — 先完成键盘可玩的垂直切片
+HEADINGS: Task 03 — 先完成键盘可玩的垂直切片
+CLAIMS: 
+
+prompts/04_pose_bridge.md
+TITLE: Task 04 — MediaPipe Pose Landmarker Python + UDP
+HEADINGS: Task 04 — MediaPipe Pose Landmarker Python + UDP
+CLAIMS: 
+
+prompts/05_input_unification.md
+TITLE: Task 05 — 输入统一与中立/失联安全
+HEADINGS: Task 05 — 输入统一与中立/失联安全
+CLAIMS: 实现 `InputGateway` 统一 `keyboard_demo` / `live_hardware`；Pose 负责左右意向，DualSense 相对俯仰控制前后，L2+R2 联合单次攻击。先调用任务 02 已被确认可用的传感器 API，不能仅凭猜测宣称俯仰完成。陀螺值不是绝对角度，要做相对中立校准与漂移控制。F2 切模式，断线自动安全降级。保留键盘全流程。
+
+prompts/06_haptic.md
+TITLE: Task 06 — 语义化触觉 + 音频反馈
+HEADINGS: Task 06 — 语义化触觉 + 音频反馈
+CLAIMS: 仅在任务 02 的实机 Demo 已确认高级接口可用的情况下，才接自适应扳机阻力两档和 HD Haptics。未验证时输出明确能力状态。避免将全场持续 rumble 当成 HD Haptics。
+
+prompts/07_autonomy.md
+TITLE: Task 07 — 自主回归与可理解的拒绝
+HEADINGS: Task 07 — 自主回归与可理解的拒绝
+CLAIMS: 
+
+prompts/08_export.md
+TITLE: Task 08 — 冻结、验收、Windows 导出
+HEADINGS: Task 08 — 冻结、验收、Windows 导出
+CLAIMS: 禁止增加功能、插件或重构。先按 P0/P1/P2 逐项列状态，修正阻断体验的 P0 错误。创建 Windows Desktop Export Preset（需 Editor 中安装对应模板），把导出位置设在 `builds/windows/`；说明如何启动 Godot exe + 独立 Python Pose Bridge，不要假装导出的 exe 已内置 MediaPipe。若有 GDExtension，确认 DLL 被打包；不成功就标记高风险功能不可用。
+
+prompts/BUG_FIX.md
+TITLE: BUG_FIX — 发生问题时，把这段和填写好的报告发给 Agent
+HEADINGS: BUG_FIX — 发生问题时，把这段和填写好的报告发给 Agent
+CLAIMS: 3. 运行最相关的脚本解析/冒烟检查；给我**两步复现 + 两步回归**。若必须实体设备验证，明确 UNVERIFIED。
+
+prompts/CHANGE_REQUEST.md
+TITLE: CHANGE_REQUEST — 以后增加功能时复用
+HEADINGS: CHANGE_REQUEST — 以后增加功能时复用
+CLAIMS: **用户触发方式**：[键盘/姿态/扳机/AI 自动]
+
+prompts/level01/BUGFIX.md
+TITLE: BUGFIX — 把下面这段与填写好的 15_BUG_REPORT.md 发给 Agent
+HEADINGS: BUGFIX — 把下面这段与填写好的 15_BUG_REPORT.md 发给 Agent
+CLAIMS: 1. 分类根因：空间/Area/输入/视觉射线/噪声/EnemyAI/LevelDirector/Guardianship/UI/检查点，并确认最短复现步骤。 6. 更新 `24_HANDOFF.md`，列出根因、改过的文件、检查结果（PASS/FAIL/UNVERIFIED）、我在 Godot 里需要做的 2–4 个操作；不要自动 Git commit。
+
+prompts/level01/CHANGE_REQUEST.md
+TITLE: SMALL_CHANGE — 后期对单项功能进行小幅改动
+HEADINGS: SMALL_CHANGE — 后期对单项功能进行小幅改动
+CLAIMS: 
+
+prompts/level01/E01_PERCEPTION.md
+TITLE: E01 — 视线、水声和最后已知位置
+HEADINGS: E01 — 视线、水声和最后已知位置; 直接交给 Agent 的开发要求; 开发完成后，你要怎样在 Godot 验收; 本任务完成条件与交付格式
+CLAIMS: 你是本项目 Coding Agent。先基于现有项目审计和路径映射复用已完成的功能，**不要重建用户已经完成的灰盒**。请实际修改 Godot 项目，而不是仅给伪代码。按以下顺序实现： - Godot 项目能打开，相关场景能 F5 启动。能运行 CLI 时执行 headless import 和相关最小场景/脚本检查，准确报告命令与结果；无法执行写 `UNVERIFIED`。 - 对每个上述手动验收项标 `WAITING_FOR_USER_TEST`，**不能在未亲自操作用户硬件时写 PASS**。 - 汇报变更文件、风险点、最短的 3–6 步手测；更新 `docs/level01/24_HANDOFF.md` 和 `14_TASK_TRACKER.md`。没有通过人工验收前，任务状态应是 `IN_PROGRESS/WAITING_TEST`，不擅自写 PASS。 **下一步**：本任务所有验收通过后由用户提交 Git，再按 `14_TASK_TRACKER.md` 进入下一条已满足依赖的任务。
+
+prompts/level01/E02_TEGU.md
+TITLE: E02 — 弱敌泰加蜥巡游、威胁幼体和逃离
+HEADINGS: E02 — 弱敌泰加蜥巡游、威胁幼体和逃离; 直接交给 Agent 的开发要求; 开发完成后，你要怎样在 Godot 验收; 本任务完成条件与交付格式
+CLAIMS: 你是本项目 Coding Agent。先基于现有项目审计和路径映射复用已完成的功能，**不要重建用户已经完成的灰盒**。请实际修改 Godot 项目，而不是仅给伪代码。按以下顺序实现： - Godot 项目能打开，相关场景能 F5 启动。能运行 CLI 时执行 headless import 和相关最小场景/脚本检查，准确报告命令与结果；无法执行写 `UNVERIFIED`。 - 对每个上述手动验收项标 `WAITING_FOR_USER_TEST`，**不能在未亲自操作用户硬件时写 PASS**。 - 汇报变更文件、风险点、最短的 3–6 步手测；更新 `docs/level01/24_HANDOFF.md` 和 `14_TASK_TRACKER.md`。没有通过人工验收前，任务状态应是 `IN_PROGRESS/WAITING_TEST`，不擅自写 PASS。 **下一步**：本任务所有验收通过后由用户提交 Git，再按 `14_TASK_TRACKER.md` 进入下一条已满足依赖的任务。
+
+prompts/level01/E03_ATTACK.md
+TITLE: E03 — 短距离攻击、威慑和受击去重
+HEADINGS: E03 — 短距离攻击、威慑和受击去重; 直接交给 Agent 的开发要求; 开发完成后，你要怎样在 Godot 验收; 本任务完成条件与交付格式
+CLAIMS: 你是本项目 Coding Agent。先基于现有项目审计和路径映射复用已完成的功能，**不要重建用户已经完成的灰盒**。请实际修改 Godot 项目，而不是仅给伪代码。按以下顺序实现： - Godot 项目能打开，相关场景能 F5 启动。能运行 CLI 时执行 headless import 和相关最小场景/脚本检查，准确报告命令与结果；无法执行写 `UNVERIFIED`。 - 对每个上述手动验收项标 `WAITING_FOR_USER_TEST`，**不能在未亲自操作用户硬件时写 PASS**。 - 汇报变更文件、风险点、最短的 3–6 步手测；更新 `docs/level01/24_HANDOFF.md` 和 `14_TASK_TRACKER.md`。没有通过人工验收前，任务状态应是 `IN_PROGRESS/WAITING_TEST`，不擅自写 PASS。 **下一步**：本任务所有验收通过后由用户提交 Git，再按 `14_TASK_TRACKER.md` 进入下一条已满足依赖的任务。
+
+prompts/level01/E04_JAGUAR.md
+TITLE: E04 — 强敌侦查、搜索、追击与脱离
+HEADINGS: E04 — 强敌侦查、搜索、追击与脱离; 直接交给 Agent 的开发要求; 开发完成后，你要怎样在 Godot 验收; 本任务完成条件与交付格式
+CLAIMS: 你是本项目 Coding Agent。先基于现有项目审计和路径映射复用已完成的功能，**不要重建用户已经完成的灰盒**。请实际修改 Godot 项目，而不是仅给伪代码。按以下顺序实现： 2. 用共享感知组件实现调查→确认母体→追击→失去视线→搜索最后已知点→检查 2–3 点→返回 F。 - Godot 项目能打开，相关场景能 F5 启动。能运行 CLI 时执行 headless import 和相关最小场景/脚本检查，准确报告命令与结果；无法执行写 `UNVERIFIED`。 - 对每个上述手动验收项标 `WAITING_FOR_USER_TEST`，**不能在未亲自操作用户硬件时写 PASS**。 - 汇报变更文件、风险点、最短的 3–6 步手测；更新 `docs/level01/24_HANDOFF.md` 和 `14_TASK_TRACKER.md`。没有通过人工验收前，任务状态应是 `IN_PROGRESS/WAITING_TEST`，不擅自写 PASS。 **下一步**：本任务所有验收通过后由用户提交 Git，再按 `14_TASK_TRACKER.md` 进入下一条已满足依赖的任务。
+
+prompts/level01/F01_DIRECTOR.md
+TITLE: F01 — LevelDirector、阶段和目标 UI 骨架
+HEADINGS: F01 — LevelDirector、阶段和目标 UI 骨架; 直接交给 Agent 的开发要求; 开发完成后，你要怎样在 Godot 验收; 本任务完成条件与交付格式
+CLAIMS: 你是本项目 Coding Agent。先基于现有项目审计和路径映射复用已完成的功能，**不要重建用户已经完成的灰盒**。请实际修改 Godot 项目，而不是仅给伪代码。按以下顺序实现： - Godot 项目能打开，相关场景能 F5 启动。能运行 CLI 时执行 headless import 和相关最小场景/脚本检查，准确报告命令与结果；无法执行写 `UNVERIFIED`。 - 对每个上述手动验收项标 `WAITING_FOR_USER_TEST`，**不能在未亲自操作用户硬件时写 PASS**。 - 汇报变更文件、风险点、最短的 3–6 步手测；更新 `docs/level01/24_HANDOFF.md` 和 `14_TASK_TRACKER.md`。没有通过人工验收前，任务状态应是 `IN_PROGRESS/WAITING_TEST`，不擅自写 PASS。 **下一步**：本任务所有验收通过后由用户提交 Git，再按 `14_TASK_TRACKER.md` 进入下一条已满足依赖的任务。
+
+prompts/level01/F02_WARNING.md
+TITLE: F02 — 教学、幼体警报和路线选择
+HEADINGS: F02 — 教学、幼体警报和路线选择; 直接交给 Agent 的开发要求; 开发完成后，你要怎样在 Godot 验收; 本任务完成条件与交付格式
+CLAIMS: 你是本项目 Coding Agent。先基于现有项目审计和路径映射复用已完成的功能，**不要重建用户已经完成的灰盒**。请实际修改 Godot 项目，而不是仅给伪代码。按以下顺序实现： 2. 建立弱敌接近 NestOuterZone 时触发一次 offspring_warning 和 WARNING 目标提示；如 E02 弱敌 AI 尚未实现，先通过开发测试事件模拟，E02 完成时再接真实敌人信号，不要提前重做弱敌。 - Godot 项目能打开，相关场景能 F5 启动。能运行 CLI 时执行 headless import 和相关最小场景/脚本检查，准确报告命令与结果；无法执行写 `UNVERIFIED`。 - 对每个上述手动验收项标 `WAITING_FOR_USER_TEST`，**不能在未亲自操作用户硬件时写 PASS**。 - 汇报变更文件、风险点、最短的 3–6 步手测；更新 `docs/level01/24_HANDOFF.md` 和 `14_TASK_TRACKER.md`。没有通过人工验收前，任务状态应是 `IN_PROGRESS/WAITING_TEST`，不擅自写 PASS。 **下一步**：本任务所有验收通过后由用户提交 Git，再按 `14_TASK_TRACKER.md` 进入下一条已满足依赖的任务。
+
+prompts/level01/F03_RESOLVE.md
+TITLE: F03 — 弱敌遭遇推进不靠击杀
+HEADINGS: F03 — 弱敌遭遇推进不靠击杀; 直接交给 Agent 的开发要求; 开发完成后，你要怎样在 Godot 验收; 本任务完成条件与交付格式
+CLAIMS: 你是本项目 Coding Agent。先基于现有项目审计和路径映射复用已完成的功能，**不要重建用户已经完成的灰盒**。请实际修改 Godot 项目，而不是仅给伪代码。按以下顺序实现： - Godot 项目能打开，相关场景能 F5 启动。能运行 CLI 时执行 headless import 和相关最小场景/脚本检查，准确报告命令与结果；无法执行写 `UNVERIFIED`。 - 对每个上述手动验收项标 `WAITING_FOR_USER_TEST`，**不能在未亲自操作用户硬件时写 PASS**。 - 汇报变更文件、风险点、最短的 3–6 步手测；更新 `docs/level01/24_HANDOFF.md` 和 `14_TASK_TRACKER.md`。没有通过人工验收前，任务状态应是 `IN_PROGRESS/WAITING_TEST`，不擅自写 PASS。 **下一步**：本任务所有验收通过后由用户提交 Git，再按 `14_TASK_TRACKER.md` 进入下一条已满足依赖的任务。
+
+prompts/level01/G01_SAFETY.md
+TITLE: G01 — 幼体安全与 ThreatManager 聚合
+HEADINGS: G01 — 幼体安全与 ThreatManager 聚合; 直接交给 Agent 的开发要求; 开发完成后，你要怎样在 Godot 验收; 本任务完成条件与交付格式
+CLAIMS: 你是本项目 Coding Agent。先基于现有项目审计和路径映射复用已完成的功能，**不要重建用户已经完成的灰盒**。请实际修改 Godot 项目，而不是仅给伪代码。按以下顺序实现： - Godot 项目能打开，相关场景能 F5 启动。能运行 CLI 时执行 headless import 和相关最小场景/脚本检查，准确报告命令与结果；无法执行写 `UNVERIFIED`。 - 对每个上述手动验收项标 `WAITING_FOR_USER_TEST`，**不能在未亲自操作用户硬件时写 PASS**。 - 汇报变更文件、风险点、最短的 3–6 步手测；更新 `docs/level01/24_HANDOFF.md` 和 `14_TASK_TRACKER.md`。没有通过人工验收前，任务状态应是 `IN_PROGRESS/WAITING_TEST`，不擅自写 PASS。 **下一步**：本任务所有验收通过后由用户提交 Git，再按 `14_TASK_TRACKER.md` 进入下一条已满足依赖的任务。
+
+prompts/level01/G02_PURSUIT.md
+TITLE: G02 — 过度追击与有限升级
+HEADINGS: G02 — 过度追击与有限升级; 直接交给 Agent 的开发要求; 开发完成后，你要怎样在 Godot 验收; 本任务完成条件与交付格式
+CLAIMS: 你是本项目 Coding Agent。先基于现有项目审计和路径映射复用已完成的功能，**不要重建用户已经完成的灰盒**。请实际修改 Godot 项目，而不是仅给伪代码。按以下顺序实现： - Godot 项目能打开，相关场景能 F5 启动。能运行 CLI 时执行 headless import 和相关最小场景/脚本检查，准确报告命令与结果；无法执行写 `UNVERIFIED`。 - 对每个上述手动验收项标 `WAITING_FOR_USER_TEST`，**不能在未亲自操作用户硬件时写 PASS**。 - 汇报变更文件、风险点、最短的 3–6 步手测；更新 `docs/level01/24_HANDOFF.md` 和 `14_TASK_TRACKER.md`。没有通过人工验收前，任务状态应是 `IN_PROGRESS/WAITING_TEST`，不擅自写 PASS。 **下一步**：本任务所有验收通过后由用户提交 Git，再按 `14_TASK_TRACKER.md` 进入下一条已满足依赖的任务。
+
+prompts/level01/G03_ATTENTION.md
+TITLE: G03 — 威胁降低时的感官关注转移
+HEADINGS: G03 — 威胁降低时的感官关注转移; 直接交给 Agent 的开发要求; 开发完成后，你要怎样在 Godot 验收; 本任务完成条件与交付格式
+CLAIMS: 你是本项目 Coding Agent。先基于现有项目审计和路径映射复用已完成的功能，**不要重建用户已经完成的灰盒**。请实际修改 Godot 项目，而不是仅给伪代码。按以下顺序实现： - Godot 项目能打开，相关场景能 F5 启动。能运行 CLI 时执行 headless import 和相关最小场景/脚本检查，准确报告命令与结果；无法执行写 `UNVERIFIED`。 - 对每个上述手动验收项标 `WAITING_FOR_USER_TEST`，**不能在未亲自操作用户硬件时写 PASS**。 - 汇报变更文件、风险点、最短的 3–6 步手测；更新 `docs/level01/24_HANDOFF.md` 和 `14_TASK_TRACKER.md`。没有通过人工验收前，任务状态应是 `IN_PROGRESS/WAITING_TEST`，不擅自写 PASS。 **下一步**：本任务所有验收通过后由用户提交 Git，再按 `14_TASK_TRACKER.md` 进入下一条已满足依赖的任务。
+
+prompts/level01/G04_RETURN.md
+TITLE: G04 — 母体自主回归、拒绝追击和可达性
+HEADINGS: G04 — 母体自主回归、拒绝追击和可达性; 直接交给 Agent 的开发要求; 开发完成后，你要怎样在 Godot 验收; 本任务完成条件与交付格式
+CLAIMS: 你是本项目 Coding Agent。先基于现有项目审计和路径映射复用已完成的功能，**不要重建用户已经完成的灰盒**。请实际修改 Godot 项目，而不是仅给伪代码。按以下顺序实现： - Godot 项目能打开，相关场景能 F5 启动。能运行 CLI 时执行 headless import 和相关最小场景/脚本检查，准确报告命令与结果；无法执行写 `UNVERIFIED`。 - 对每个上述手动验收项标 `WAITING_FOR_USER_TEST`，**不能在未亲自操作用户硬件时写 PASS**。 - 汇报变更文件、风险点、最短的 3–6 步手测；更新 `docs/level01/24_HANDOFF.md` 和 `14_TASK_TRACKER.md`。没有通过人工验收前，任务状态应是 `IN_PROGRESS/WAITING_TEST`，不擅自写 PASS。 **下一步**：本任务所有验收通过后由用户提交 Git，再按 `14_TASK_TRACKER.md` 进入下一条已满足依赖的任务。
+
+prompts/level01/I01_CHECKPOINT.md
+TITLE: I01 — 主流程贯通、检查点、胜败与重试
+HEADINGS: I01 — 主流程贯通、检查点、胜败与重试; 直接交给 Agent 的开发要求; 开发完成后，你要怎样在 Godot 验收; 本任务完成条件与交付格式
+CLAIMS: 你是本项目 Coding Agent。先基于现有项目审计和路径映射复用已完成的功能，**不要重建用户已经完成的灰盒**。请实际修改 Godot 项目，而不是仅给伪代码。按以下顺序实现： - Godot 项目能打开，相关场景能 F5 启动。能运行 CLI 时执行 headless import 和相关最小场景/脚本检查，准确报告命令与结果；无法执行写 `UNVERIFIED`。 - 对每个上述手动验收项标 `WAITING_FOR_USER_TEST`，**不能在未亲自操作用户硬件时写 PASS**。 - 汇报变更文件、风险点、最短的 3–6 步手测；更新 `docs/level01/24_HANDOFF.md` 和 `14_TASK_TRACKER.md`。没有通过人工验收前，任务状态应是 `IN_PROGRESS/WAITING_TEST`，不擅自写 PASS。 **下一步**：本任务所有验收通过后由用户提交 Git，再按 `14_TASK_TRACKER.md` 进入下一条已满足依赖的任务。
+
+prompts/level01/I02_BALANCE.md
+TITLE: I02 — 多分支可玩性与参数平衡
+HEADINGS: I02 — 多分支可玩性与参数平衡; 直接交给 Agent 的开发要求; 开发完成后，你要怎样在 Godot 验收; 本任务完成条件与交付格式
+CLAIMS: 你是本项目 Coding Agent。先基于现有项目审计和路径映射复用已完成的功能，**不要重建用户已经完成的灰盒**。请实际修改 Godot 项目，而不是仅给伪代码。按以下顺序实现： - Godot 项目能打开，相关场景能 F5 启动。能运行 CLI 时执行 headless import 和相关最小场景/脚本检查，准确报告命令与结果；无法执行写 `UNVERIFIED`。 - 对每个上述手动验收项标 `WAITING_FOR_USER_TEST`，**不能在未亲自操作用户硬件时写 PASS**。 - 汇报变更文件、风险点、最短的 3–6 步手测；更新 `docs/level01/24_HANDOFF.md` 和 `14_TASK_TRACKER.md`。没有通过人工验收前，任务状态应是 `IN_PROGRESS/WAITING_TEST`，不擅自写 PASS。 **下一步**：本任务所有验收通过后由用户提交 Git，再按 `14_TASK_TRACKER.md` 进入下一条已满足依赖的任务。
+
+prompts/level01/jaguar_ai/00_PROMPT_INDEX.md
+TITLE: Jaguar AI 提示词目录
+HEADINGS: Jaguar AI 提示词目录
+CLAIMS: 
+
+prompts/level01/jaguar_ai/BUGFIX.md
+TITLE: Jaguar AI 最小 Bug 修复提示词
+HEADINGS: Jaguar AI 最小 Bug 修复提示词
+CLAIMS: 5. 运行相关最小自动检查和回归项；不能实测的写 UNVERIFIED。 7. 更新 handoff 和 tracker，等待用户验收，不自动 commit。
+
+prompts/level01/jaguar_ai/CHANGE_REQUEST.md
+TITLE: Jaguar AI 单项改动提示词
+HEADINGS: Jaguar AI 单项改动提示词
+CLAIMS: 
+
+prompts/level01/jaguar_ai/J00_AUDIT.md
+TITLE: J00 — 现有项目审计与 Jaguar 接入映射
+HEADINGS: J00 — 现有项目审计与 Jaguar 接入映射; 本轮只读取; 变更边界; 目标与具体实施步骤; 验收条件; 完成后必须交付
+CLAIMS: 本任务只审计，不实现 AI。用户尚未开始美洲豹 AI，因此不得假设已有 JaguarBrain、JaguarPerception、TerritoryDirector、SearchController 或 Jaguar 场景。 3. 能执行的自动检查要给出准确命令和结果；不能执行写 `UNVERIFIED`。 4. 上述人工测试统一标为 `WAITING_TEST`，不能代替用户写 PASS。 6. 给用户 3–6 步最短 Godot F5 验收流程。 **下一任务：** J01 — Territory Map。只有用户人工验收 PASS 后才进入下一项。
+
+prompts/level01/jaguar_ai/J01_TERRITORY_MAP.md
+TITLE: J01 — 领地数据、活动区与导航锚点
+HEADINGS: J01 — 领地数据、活动区与导航锚点; 本轮只读取; 变更边界; 目标与具体实施步骤; 验收条件; 完成后必须交付
+CLAIMS: 6. 不可达区域应返回明确失败，不瞬移、不把障碍碰撞关闭来凑路径。 3. 能执行的自动检查要给出准确命令和结果；不能执行写 `UNVERIFIED`。 4. 上述人工测试统一标为 `WAITING_TEST`，不能代替用户写 PASS。 6. 给用户 3–6 步最短 Godot F5 验收流程。 **下一任务：** J02 — Territory Memory 与 Utility Goal Selector。只有用户人工验收 PASS 后才进入下一项。
+
+prompts/level01/jaguar_ai/J02_TERRITORY_MEMORY_UTILITY.md
+TITLE: J02 — Territory Memory 与 Utility Goal Selector
+HEADINGS: J02 — Territory Memory 与 Utility Goal Selector; 本轮只读取; 变更边界; 目标与具体实施步骤; 验收条件; 完成后必须交付
+CLAIMS: 3. 能执行的自动检查要给出准确命令和结果；不能执行写 `UNVERIFIED`。 4. 上述人工测试统一标为 `WAITING_TEST`，不能代替用户写 PASS。 6. 给用户 3–6 步最短 Godot F5 验收流程。 **下一任务：** J03 — 日常生态行为。只有用户人工验收 PASS 后才进入下一项。
+
+prompts/level01/jaguar_ai/J03_ECOLOGICAL_ROUTINE.md
+TITLE: J03 — 日常生态行为与自然移动节奏
+HEADINGS: J03 — 日常生态行为与自然移动节奏; 本轮只读取; 变更边界; 目标与具体实施步骤; 验收条件; 完成后必须交付
+CLAIMS: 3. 能执行的自动检查要给出准确命令和结果；不能执行写 `UNVERIFIED`。 4. 上述人工测试统一标为 `WAITING_TEST`，不能代替用户写 PASS。 6. 给用户 3–6 步最短 Godot F5 验收流程。 **下一任务：** J04 — 感知与事件。只有用户人工验收 PASS 后才进入下一项。
+
+prompts/level01/jaguar_ai/J04_PERCEPTION_EVENTS.md
+TITLE: J04 — 视觉、听觉、NoiseEvent 与空间记忆
+HEADINGS: J04 — 视觉、听觉、NoiseEvent 与空间记忆; 本轮只读取; 变更边界; 目标与具体实施步骤; 验收条件; 完成后必须交付
+CLAIMS: - 距离、120° 初始视角、真实射线遮挡、连续约 0.7 秒确认。 2. 同距离目标在遮挡后不可见，离开遮挡后可重新确认。 3. 能执行的自动检查要给出准确命令和结果；不能执行写 `UNVERIFIED`。 4. 上述人工测试统一标为 `WAITING_TEST`，不能代替用户写 PASS。 6. 给用户 3–6 步最短 Godot F5 验收流程。 **下一任务：** J05 — Investigate 调查系统。只有用户人工验收 PASS 后才进入下一项。
+
+prompts/level01/jaguar_ai/J05_INVESTIGATE.md
+TITLE: J05 — Investigate 异常调查系统
+HEADINGS: J05 — Investigate 异常调查系统; 本轮只读取; 变更边界; 目标与具体实施步骤; 验收条件; 完成后必须交付
+CLAIMS: 实现独立 INVESTIGATE 状态，处理尚未确认来源的线索。它与“已确认母体后丢失目标的 SEARCH”必须分开。 5. 新线索可以更新调查目标；视觉确认母体则中断调查进入 Detect/Combat。 7. 不允许从声音直接确认母体，不允许追踪实时玩家坐标。 5. 视觉确认母体时能中断调查并进入高优先级状态。 3. 能执行的自动检查要给出准确命令和结果；不能执行写 `UNVERIFIED`。 4. 上述人工测试统一标为 `WAITING_TEST`，不能代替用户写 PASS。 6. 给用户 3–6 步最短 Godot F5 验收流程。 **下一任务：** J06 — 母体确认、潜伏、追击与攻击。只有用户人工验收 PASS 后才进入下一项。
+
+prompts/level01/jaguar_ai/J06_DETECT_STALK_CHASE_ATTACK.md
+TITLE: J06 — 发现母体、潜伏、追击与攻击
+HEADINGS: J06 — 发现母体、潜伏、追击与攻击; 本轮只读取; 变更边界; 目标与具体实施步骤; 验收条件; 完成后必须交付
+CLAIMS: 实现 Jaguar 对母体的高优先级遭遇。美洲豹日常对幼体巢穴保持低兴趣，但确认母体后会主动追击与攻击。 1. DETECT_CONFIRM：满足视野、距离和无遮挡条件，连续约 0.7 秒才确认。 2. STALK_MOTHER：已确认母体但尚不适合扑击时，沿可达路线接近。 1. 母体进入视线后 Jaguar 先确认，再追击。 3. 能执行的自动检查要给出准确命令和结果；不能执行写 `UNVERIFIED`。 4. 上述人工测试统一标为 `WAITING_TEST`，不能代替用户写 PASS。 6. 给用户 3–6 步最短 Godot F5 验收流程。 **下一任务：** J07 — 丢失目标、搜索与恢复巡逻。只有用户人工验收 PASS 后才进入下一项。
+
+prompts/level01/jaguar_ai/J07_SEARCH_RECOVERY.md
+TITLE: J07 — Lost Sight、Search 与恢复领地活动
+HEADINGS: J07 — Lost Sight、Search 与恢复领地活动; 本轮只读取; 变更边界; 目标与具体实施步骤; 验收条件; 完成后必须交付
+CLAIMS: 2. 保存最后一次真实视觉确认位置与时间。 6. 搜索中重新视觉确认母体→CH​ASE；新声音→更新调查目标/搜索优先级，但不直接确认母体。 3. 能执行的自动检查要给出准确命令和结果；不能执行写 `UNVERIFIED`。 4. 上述人工测试统一标为 `WAITING_TEST`，不能代替用户写 PASS。 6. 给用户 3–6 步最短 Godot F5 验收流程。 **下一任务：** J08 — Splash Escape。只有用户人工验收 PASS 后才进入下一项。
+
+prompts/level01/jaguar_ai/J08_SPLASH_ESCAPE.md
+TITLE: J08 — Splash Escape 水花干扰与逃脱
+HEADINGS: J08 — Splash Escape 水花干扰与逃脱; 本轮只读取; 变更边界; 目标与具体实施步骤; 验收条件; 完成后必须交付
+CLAIMS: 5. Jaguar 恢复后进入 RECOVERING，先检查水花位置；重新确认母体需要连续有效视线。 3. 能执行的自动检查要给出准确命令和结果；不能执行写 `UNVERIFIED`。 4. 上述人工测试统一标为 `WAITING_TEST`，不能代替用户写 PASS。 6. 给用户 3–6 步最短 Godot F5 验收流程。 **下一任务：** J09 — 两次潜行伏击击杀。只有用户人工验收 PASS 后才进入下一项。
+
+prompts/level01/jaguar_ai/J09_STEALTH_AMBUSH.md
+TITLE: J09 — 两次有效潜行伏击击杀
+HEADINGS: J09 — 两次有效潜行伏击击杀; 本轮只读取; 变更边界; 目标与具体实施步骤; 验收条件; 完成后必须交付
+CLAIMS: - 有效伏击需同时满足：Jaguar 未确认母体当前实时位置；攻击距离有效；母体位于配置的侧后方/伏击角度；无真实障碍；攻击冷却结束；Jaguar 不处于不可攻击硬直/死亡状态。 - 第一次命中后不允许原地连续攻击完成第二次；必须重新打断视觉确认并重新接近。 3. 能执行的自动检查要给出准确命令和结果；不能执行写 `UNVERIFIED`。 4. 上述人工测试统一标为 `WAITING_TEST`，不能代替用户写 PASS。 6. 给用户 3–6 步最短 Godot F5 验收流程。 **下一任务：** J10 — 潜行绕过。只有用户人工验收 PASS 后才进入下一项。
+
+prompts/level01/jaguar_ai/J10_STEALTH_BYPASS.md
+TITLE: J10 — 不击杀美洲豹的潜行绕过路线
+HEADINGS: J10 — 不击杀美洲豹的潜行绕过路线; 本轮只读取; 变更边界; 目标与具体实施步骤; 验收条件; 完成后必须交付
+CLAIMS: 2. 离开 Jaguar 活动范围时，Jaguar 不处于已确认母体的持续 CHASE/ATTACK 状态。 3. 能执行的自动检查要给出准确命令和结果；不能执行写 `UNVERIFIED`。 4. 上述人工测试统一标为 `WAITING_TEST`，不能代替用户写 PASS。 6. 给用户 3–6 步最短 Godot F5 验收流程。 **下一任务：** J11 — 关卡导演、守护机制与反馈整合。只有用户人工验收 PASS 后才进入下一项。
+
+prompts/level01/jaguar_ai/J11_GAMEPLAY_INTEGRATION.md
+TITLE: J11 — LevelDirector、Guardianship、Feedback 与 Mother Return 整合
+HEADINGS: J11 — LevelDirector、Guardianship、Feedback 与 Mother Return 整合; 本轮只读取; 变更边界; 目标与具体实施步骤; 验收条件; 完成后必须交付
+CLAIMS: - Jaguar 确认、追击、搜索、丢失目标、水花干扰、恢复巡逻输出语义反馈。 3. 能执行的自动检查要给出准确命令和结果；不能执行写 `UNVERIFIED`。 4. 上述人工测试统一标为 `WAITING_TEST`，不能代替用户写 PASS。 6. 给用户 3–6 步最短 Godot F5 验收流程。 **下一任务：** J12 — 调试、平衡与完整验收。只有用户人工验收 PASS 后才进入下一项。
+
+prompts/level01/jaguar_ai/J12_DEBUG_QA_BALANCE.md
+TITLE: J12 — 调试可视化、平衡、回归与完整验收
+HEADINGS: J12 — 调试可视化、平衡、回归与完整验收; 本轮只读取; 变更边界; 目标与具体实施步骤; 验收条件; 完成后必须交付
+CLAIMS: 2. 自动检查准确报告 PASS/FAIL/UNVERIFIED。 3. 能执行的自动检查要给出准确命令和结果；不能执行写 `UNVERIFIED`。 4. 上述人工测试统一标为 `WAITING_TEST`，不能代替用户写 PASS。 6. 给用户 3–6 步最短 Godot F5 验收流程。 **下一任务：** 完成 Jaguar AI 第一版冻结，后续进入扩展 backlog。只有用户人工验收 PASS 后才进入下一项。
+
+prompts/level01/jaguar_ai/REGRESSION_RUN.md
+TITLE: Jaguar AI 回归测试提示词
+HEADINGS: Jaguar AI 回归测试提示词
+CLAIMS: 根据当前已完成任务选择最小回归组合，报告每项 PASS / FAIL / UNVERIFIED。特别检查： 最后给出用户需要亲自在 Godot 中完成的 3–8 个步骤，不自动修复，不自动 commit。
+
+prompts/level01/jaguar_ai/START.md
+TITLE: 第一次启动 Jaguar AI 开发
+HEADINGS: 第一次启动 Jaguar AI 开发
+CLAIMS: > 现在只做项目审计与映射，不要实现美洲豹 AI，不要重建地图，不要修改已有灰盒、母体控制、MediaPipe、DualSense 或弱敌系统。确认当前主场景、A–G 区域、导航、玩家、输入、感知、声音、反馈、LevelDirector、Guardianship 的真实文件路径与完成情况。完成后更新项目映射和 handoff，等待我验收。
+
+prompts/level01/Q01_TEST_AUTOMATION.md
+TITLE: Q01 — 自动冒烟、场景和状态测试
+HEADINGS: Q01 — 自动冒烟、场景和状态测试; 直接交给 Agent 的开发要求; 开发完成后，你要怎样在 Godot 验收; 本任务完成条件与交付格式
+CLAIMS: 你是本项目 Coding Agent。先基于现有项目审计和路径映射复用已完成的功能，**不要重建用户已经完成的灰盒**。请实际修改 Godot 项目，而不是仅给伪代码。按以下顺序实现： 1. 建立 headless import + 数帧启动脚本，在机器环境不能运行时清楚说明 UNVERIFIED。 4. 重复运行不会泄漏资源或修改用户场景；把测试命令写入 docs/level01/24_HANDOFF。 - Godot 项目能打开，相关场景能 F5 启动。能运行 CLI 时执行 headless import 和相关最小场景/脚本检查，准确报告命令与结果；无法执行写 `UNVERIFIED`。 - 对每个上述手动验收项标 `WAITING_FOR_USER_TEST`，**不能在未亲自操作用户硬件时写 PASS**。 - 汇报变更文件、风险点、最短的 3–6 步手测；更新 `docs/level01/24_HANDOFF.md` 和 `14_TASK_TRACKER.md`。没有通过人工验收前，任务状态应是 `IN_PROGRESS/WAITING_TEST`，不擅自写 PASS。 **下一步**：本任务所有验收通过后由用户提交 Git，再按 `14_TASK_TRACKER.md` 进入下一条已满足依赖的任务。
+
+prompts/level01/Q02_FINAL_PLAYTEST.md
+TITLE: Q02 — 人工通关、冻结和后续扩展交接
+HEADINGS: Q02 — 人工通关、冻结和后续扩展交接; 直接交给 Agent 的开发要求; 开发完成后，你要怎样在 Godot 验收; 本任务完成条件与交付格式
+CLAIMS: 你是本项目 Coding Agent。先基于现有项目审计和路径映射复用已完成的功能，**不要重建用户已经完成的灰盒**。请实际修改 Godot 项目，而不是仅给伪代码。按以下顺序实现： 4. 形成 Level01 验收摘要：PASS/FAIL/UNVERIFIED、剩余问题、正式 MediaPipe/DualSense 对接需新增的语义事件，不提前实现硬件。 1. 用户可从头玩到 COMPLETE，并从 FAILED 重新开始。 - Godot 项目能打开，相关场景能 F5 启动。能运行 CLI 时执行 headless import 和相关最小场景/脚本检查，准确报告命令与结果；无法执行写 `UNVERIFIED`。 - 对每个上述手动验收项标 `WAITING_FOR_USER_TEST`，**不能在未亲自操作用户硬件时写 PASS**。 - 汇报变更文件、风险点、最短的 3–6 步手测；更新 `docs/level01/24_HANDOFF.md` 和 `14_TASK_TRACKER.md`。没有通过人工验收前，任务状态应是 `IN_PROGRESS/WAITING_TEST`，不擅自写 PASS。 **下一步**：本任务所有验收通过后由用户提交 Git，再按 `14_TASK_TRACKER.md` 进入下一条已满足依赖的任务。
+
+prompts/level01/REGRESSION_RUN.md
+TITLE: REGRESSION_RUN — 每个里程碑统一复测
+HEADINGS: REGRESSION_RUN — 每个里程碑统一复测
+CLAIMS: 请读取 `docs/level01/24_HANDOFF.md`、`12_ACCEPTANCE_TESTS.md`、`13_REGRESSION.md`；**不做功能开发或架构重构**。根据当前已完成模块，选择最小自动化测试组合并运行，给出 PASS/FAIL/UNVERIFIED 的准确列表；只把 P0 失败转成清晰 Bug Report，等待我决定是否修复。
+
+prompts/level01/S00A_TERRAIN.md
+TITLE: S00A — 真正建立地形：洪泛水域、泥岸与高地
+HEADINGS: S00A — 真正建立地形：洪泛水域、泥岸与高地
+CLAIMS: **前置**：T00 审计通过。你必须先确认用户当前只有一个 Plane，不能假设已经有可玩地形。 **直接修改 Godot 项目**：在现有平面与镜头基础上添加可编辑的 `TerrainRoot`，创建水面、A 巢穴浅滩、E 泥岸、F 岩岸、两条水道大致边界。用原生简单网格/低面数岸坡产生真实高低起伏、岸线轮廓，不要仅改变 Plane 的颜色。需要阻挡的泥岸/陆地建立静态碰撞，水面不要成为错误的整面阻挡。保留母体、相机、现有输入系统和用户之前的视觉变更。 **验收**：F5 可运行；从镜头能看出不在同一高度的陆地、浅滩与可通行水路；已有母体在 A 附近移动不受意外阻挡；相机和原灰盒对象没被覆盖。运行 CLI 解析检查，列出哪些项还要用户手动检查，更新 HANDOFF/TASK_TRACKER；不要自动 Git 提交。
+
+prompts/level01/S00B_CHANNELS.md
+TITLE: S00B — 完成两条可玩的路线和实体障碍
+HEADINGS: S00B — 完成两条可玩的路线和实体障碍
+CLAIMS: 
+
+prompts/level01/S00C_LANDMARKS.md
+TITLE: S00C — 地形层次与潜行空间视觉可读性
+HEADINGS: S00C — 地形层次与潜行空间视觉可读性
+CLAIMS: 保留路线、障碍碰撞和所有用户修改的相机灯光/主体位置。给关键地形高度、宽度、材质和根系摆放提供 Inspector 可直接调整的节点。不要正式生态建模、复杂 Shader、粒子堆叠或外部资产下载。
+
+prompts/level01/S01_ZONES.md
+TITLE: S01 — 为已有灰盒添加 A–G 语义区域
+HEADINGS: S01 — 为已有灰盒添加 A–G 语义区域; 直接交给 Agent 的开发要求; 开发完成后，你要怎样在 Godot 验收; 本任务完成条件与交付格式
+CLAIMS: 你是本项目 Coding Agent。先基于现有项目审计和路径映射复用已完成的功能，**不要重建用户已经完成的灰盒**。请实际修改 Godot 项目，而不是仅给伪代码。按以下顺序实现： - Godot 项目能打开，相关场景能 F5 启动。能运行 CLI 时执行 headless import 和相关最小场景/脚本检查，准确报告命令与结果；无法执行写 `UNVERIFIED`。 - 对每个上述手动验收项标 `WAITING_FOR_USER_TEST`，**不能在未亲自操作用户硬件时写 PASS**。 - 汇报变更文件、风险点、最短的 3–6 步手测；更新 `docs/level01/24_HANDOFF.md` 和 `14_TASK_TRACKER.md`。没有通过人工验收前，任务状态应是 `IN_PROGRESS/WAITING_TEST`，不擅自写 PASS。 **下一步**：本任务所有验收通过后由用户提交 Git，再按 `14_TASK_TRACKER.md` 进入下一条已满足依赖的任务。
+
+prompts/level01/S02_TRAVERSAL.md
+TITLE: S02 — 确认两条路线和真实碰撞
+HEADINGS: S02 — 确认两条路线和真实碰撞; 直接交给 Agent 的开发要求; 开发完成后，你要怎样在 Godot 验收; 本任务完成条件与交付格式
+CLAIMS: # S02 — 确认两条路线和真实碰撞 你是本项目 Coding Agent。先基于现有项目审计和路径映射复用已完成的功能，**不要重建用户已经完成的灰盒**。请实际修改 Godot 项目，而不是仅给伪代码。按以下顺序实现： - Godot 项目能打开，相关场景能 F5 启动。能运行 CLI 时执行 headless import 和相关最小场景/脚本检查，准确报告命令与结果；无法执行写 `UNVERIFIED`。 - 对每个上述手动验收项标 `WAITING_FOR_USER_TEST`，**不能在未亲自操作用户硬件时写 PASS**。 - 汇报变更文件、风险点、最短的 3–6 步手测；更新 `docs/level01/24_HANDOFF.md` 和 `14_TASK_TRACKER.md`。没有通过人工验收前，任务状态应是 `IN_PROGRESS/WAITING_TEST`，不擅自写 PASS。 **下一步**：本任务所有验收通过后由用户提交 Git，再按 `14_TASK_TRACKER.md` 进入下一条已满足依赖的任务。
+
+prompts/level01/S03_COVER.md
+TITLE: S03 — 隐蔽区域、开放区风险与遮挡
+HEADINGS: S03 — 隐蔽区域、开放区风险与遮挡; 直接交给 Agent 的开发要求; 开发完成后，你要怎样在 Godot 验收; 本任务完成条件与交付格式
+CLAIMS: 你是本项目 Coding Agent。先基于现有项目审计和路径映射复用已完成的功能，**不要重建用户已经完成的灰盒**。请实际修改 Godot 项目，而不是仅给伪代码。按以下顺序实现： 3. 用户手工编辑的场景 Transform 没丢。 - Godot 项目能打开，相关场景能 F5 启动。能运行 CLI 时执行 headless import 和相关最小场景/脚本检查，准确报告命令与结果；无法执行写 `UNVERIFIED`。 - 对每个上述手动验收项标 `WAITING_FOR_USER_TEST`，**不能在未亲自操作用户硬件时写 PASS**。 - 汇报变更文件、风险点、最短的 3–6 步手测；更新 `docs/level01/24_HANDOFF.md` 和 `14_TASK_TRACKER.md`。没有通过人工验收前，任务状态应是 `IN_PROGRESS/WAITING_TEST`，不擅自写 PASS。 **下一步**：本任务所有验收通过后由用户提交 Git，再按 `14_TASK_TRACKER.md` 进入下一条已满足依赖的任务。
+
+prompts/level01/S04_WAYPOINTS.md
+TITLE: S04 — 返航与敌人可达路径
+HEADINGS: S04 — 返航与敌人可达路径; 直接交给 Agent 的开发要求; 开发完成后，你要怎样在 Godot 验收; 本任务完成条件与交付格式
+CLAIMS: 你是本项目 Coding Agent。先基于现有项目审计和路径映射复用已完成的功能，**不要重建用户已经完成的灰盒**。请实际修改 Godot 项目，而不是仅给伪代码。按以下顺序实现： - Godot 项目能打开，相关场景能 F5 启动。能运行 CLI 时执行 headless import 和相关最小场景/脚本检查，准确报告命令与结果；无法执行写 `UNVERIFIED`。 - 对每个上述手动验收项标 `WAITING_FOR_USER_TEST`，**不能在未亲自操作用户硬件时写 PASS**。 - 汇报变更文件、风险点、最短的 3–6 步手测；更新 `docs/level01/24_HANDOFF.md` 和 `14_TASK_TRACKER.md`。没有通过人工验收前，任务状态应是 `IN_PROGRESS/WAITING_TEST`，不擅自写 PASS。 **下一步**：本任务所有验收通过后由用户提交 Git，再按 `14_TASK_TRACKER.md` 进入下一条已满足依赖的任务。
+
+prompts/level01/START.md
+TITLE: 每次只发送当前一条任务（低 Token 起手式）
+HEADINGS: 每次只发送当前一条任务（低 Token 起手式）
+CLAIMS: 
+
+prompts/level01/T00_AUDIT.md
+TITLE: T00 — 现有灰盒与代码审计
+HEADINGS: T00 — 现有灰盒与代码审计; 直接交给 Agent 的开发要求; 开发完成后，你要怎样在 Godot 验收; 本任务完成条件与交付格式
+CLAIMS: 你是本项目 Coding Agent。先基于现有项目审计和路径映射复用已完成的功能，**不要重建用户已经完成的灰盒**。本任务仅审计并填写真实路径映射，不得修改或重建 Godot 场景/脚本。按以下顺序执行： 2. 确认现有 InputGateway、母体控制、反馈脚本是否存在；对照任务矩阵逐项标记 REUSE/MODIFY/NEW。 2. 打开 PROJECT_MAPPING，确认玩家/相机/地形/输入文件准确对应现有工程。 3. 确认 Agent 没有删除、重命名或重建你的灰盒场景。 - 确认现有 Godot 项目可按原状打开，现有主场景 F5 不回退。能运行 CLI 时执行 headless import 和相关最小场景/脚本检查，准确报告命令与结果；无法执行写 `UNVERIFIED`。 - 对每个上述手动验收项标 `WAITING_FOR_USER_TEST`，**不能在未亲自操作用户硬件时写 PASS**。 - 汇报变更文件、风险点、最短的 3–6 步手测；更新 `docs/level01/24_HANDOFF.md` 和 `14_TASK_TRACKER.md`。没有通过人工验收前，任务状态应是 `IN_PROGRESS/WAITING_TEST`，不擅自写 PASS。 **下一步**：本任务所有验收通过后由用户提交 Git，再按 `14_TASK_TRACKER.md` 进入下一条已满足依赖的任务。
+
+README.md
+TITLE: THE DARK BITE — 3 天 MVP 起步包
+HEADINGS: THE DARK BITE — 3 天 MVP 起步包; 第一次使用：按顺序操作（Windows）; 验收目标; 关键文件; 快速检查; 参考（已核对）
+CLAIMS: 6. 手柄先以支持数据的 **USB-C 线**连接 Windows，关闭 Steam Input/DS4Windows 等可能抢占输入的软件。

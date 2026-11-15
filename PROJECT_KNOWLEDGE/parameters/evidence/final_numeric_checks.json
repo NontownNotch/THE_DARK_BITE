@@ -1,0 +1,40 @@
+{
+    "date":  "2026-11-16",
+    "baseline_commit":  "296df9b2b67526bdf9a038cf0c8d9099790445b5",
+    "parameters":  875,
+    "formulas":  26,
+    "system_design_rows":  875,
+    "schema_id_dependency_issues":  [
+
+                                    ],
+    "file_or_parameter_anchor_link_issues":  [
+
+                                             ],
+    "original_source_files_checked":  335,
+    "allowed_modified_original_files":  [
+                                            "AGENTS.md",
+                                            "docs/AI_HANDOFF.md"
+                                        ],
+    "unexpected_original_changes":  [
+
+                                    ],
+    "copy_normalization_issues":  [
+
+                                  ],
+    "untracked_files_outside_knowledge":  [
+
+                                          ],
+    "tracked_changed_paths":  [
+                                  "AGENTS.md",
+                                  "docs/AI_HANDOFF.md"
+                              ],
+    "git_diff_check_exit":  0,
+    "godot_import_exit":  0,
+    "godot_probe_exit":  0,
+    "runtime_property_samples":  417,
+    "script_parameter_ids_with_samples":  281,
+    "runtime_scope":  "isolated keyboard INTRO; J01 data separately loaded; no movement/controller/hardware validation",
+    "environment_error":  "root certificate store read failure in import and probe",
+    "python":  "UNVERIFIED; no Python file changed",
+    "human_validation":  "visual/traversal/stealth/input and physical feedback UNVERIFIED"
+}

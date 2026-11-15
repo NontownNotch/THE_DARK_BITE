@@ -1,0 +1,2933 @@
+{
+	"extra": {
+		"camera_fov": 75.0,
+		"enemy_body_height": 0.649999976158142,
+		"enemy_body_radius": 0.781024992465973,
+		"live_disabled_for_probe": true,
+		"mother_body_size": "Vector3(1.6, 0.55, 2.8)",
+		"phase": 0,
+		"physics_ticks_per_second": 60,
+		"udp_ephemeral_for_probe": true
+	},
+	"rows": [
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main",
+			"kind": "export_after_ready",
+			"property": "guard_seconds",
+			"script": "scripts/core/game_loop.gd",
+			"value": 2.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main",
+			"kind": "export_after_ready",
+			"property": "return_distance",
+			"script": "scripts/core/game_loop.gd",
+			"value": 8.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main",
+			"kind": "export_after_ready",
+			"property": "return_home_radius",
+			"script": "scripts/core/game_loop.gd",
+			"value": 3.2
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main",
+			"kind": "export_after_ready",
+			"property": "pursuit_return_enabled",
+			"script": "scripts/core/game_loop.gd",
+			"value": false
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main",
+			"kind": "export_after_ready",
+			"property": "pursuit_seconds",
+			"script": "scripts/core/game_loop.gd",
+			"value": 1.2
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main",
+			"kind": "export_after_ready",
+			"property": "pursuit_alignment",
+			"script": "scripts/core/game_loop.gd",
+			"value": 0.75
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main",
+			"kind": "export_after_ready",
+			"property": "safe_threat",
+			"script": "scripts/core/game_loop.gd",
+			"value": 0.15
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/@water_haptics",
+			"kind": "export_after_ready",
+			"property": "enabled",
+			"script": "scripts/feedback/water_feedback.gd",
+			"value": true
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/@water_haptics/@water",
+			"kind": "export_after_ready",
+			"property": "frequency",
+			"script": "scripts/feedback/haptic_texture.gd",
+			"value": 90.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/@water_haptics/@water",
+			"kind": "export_after_ready",
+			"property": "gain",
+			"script": "scripts/feedback/haptic_texture.gd",
+			"value": 0.45
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/@water_haptics/@water",
+			"kind": "export_after_ready",
+			"property": "roughness",
+			"script": "scripts/feedback/haptic_texture.gd",
+			"value": 0.3
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/@water_haptics/@roots",
+			"kind": "export_after_ready",
+			"property": "frequency",
+			"script": "scripts/feedback/haptic_texture.gd",
+			"value": 90.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/@water_haptics/@roots",
+			"kind": "export_after_ready",
+			"property": "gain",
+			"script": "scripts/feedback/haptic_texture.gd",
+			"value": 0.65
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/@water_haptics/@roots",
+			"kind": "export_after_ready",
+			"property": "roughness",
+			"script": "scripts/feedback/haptic_texture.gd",
+			"value": 0.3
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/@water_haptics",
+			"kind": "export_after_ready",
+			"property": "water_strength",
+			"script": "scripts/feedback/water_feedback.gd",
+			"value": 0.65
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/@water_haptics",
+			"kind": "export_after_ready",
+			"property": "root_strength",
+			"script": "scripts/feedback/water_feedback.gd",
+			"value": 0.45
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/@water_haptics",
+			"kind": "export_after_ready",
+			"property": "output_gain",
+			"script": "scripts/feedback/water_feedback.gd",
+			"value": 3.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/@water_haptics",
+			"kind": "export_after_ready",
+			"property": "minimum_speed",
+			"script": "scripts/feedback/water_feedback.gd",
+			"value": 0.08
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/@water_haptics",
+			"kind": "export_after_ready",
+			"property": "context_interval",
+			"script": "scripts/feedback/water_feedback.gd",
+			"value": 0.1
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main",
+			"kind": "constant",
+			"property": "State",
+			"script": "scripts/core/game_loop.gd",
+			"value": "{\n\"ALERT\": 1,\n\"APPROACH\": 2,\n\"DISENGAGE\": 3,\n\"GUARD\": 0,\n\"RETURN\": 4\n}"
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/InputGateway",
+			"kind": "export_after_ready",
+			"property": "trigger_press",
+			"script": "scripts/core/input_gateway.gd",
+			"value": 0.2
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/InputGateway",
+			"kind": "export_after_ready",
+			"property": "trigger_release",
+			"script": "scripts/core/input_gateway.gd",
+			"value": 0.1
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/InputGateway",
+			"kind": "export_after_ready",
+			"property": "strong_threshold",
+			"script": "scripts/core/input_gateway.gd",
+			"value": 0.85
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/InputGateway",
+			"kind": "export_after_ready",
+			"property": "attack_cooldown",
+			"script": "scripts/core/input_gateway.gd",
+			"value": 0.8
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/InputGateway",
+			"kind": "export_after_ready",
+			"property": "recalibration_timeout_seconds",
+			"script": "scripts/core/input_gateway.gd",
+			"value": 8.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/InputGateway",
+			"kind": "export_after_ready",
+			"property": "start_live",
+			"script": "scripts/core/input_gateway.gd",
+			"value": false
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/InputGateway",
+			"kind": "constant",
+			"property": "KEY_BINDINGS",
+			"script": "scripts/core/input_gateway.gd",
+			"value": "{\n\"camera_look_down\": 4194322,\n\"camera_look_left\": 4194319,\n\"camera_look_right\": 4194321,\n\"camera_look_up\": 4194320,\n\"intent_attack\": 32,\n\"intent_back\": 83,\n\"intent_dash\": 4194325,\n\"intent_forward\": 87,\n\"intent_left\": 65,\n\"intent_quick_turn\": 81,\n\"intent_right\": 68\n}"
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/InputGateway/PoseReceiver",
+			"kind": "export_after_ready",
+			"property": "port",
+			"script": "scripts/input/pose_receiver.gd",
+			"value": 0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/InputGateway/PoseReceiver",
+			"kind": "export_after_ready",
+			"property": "timeout_seconds",
+			"script": "scripts/input/pose_receiver.gd",
+			"value": 0.33
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/InputGateway/PoseReceiver",
+			"kind": "export_after_ready",
+			"property": "minimum_quality",
+			"script": "scripts/input/pose_receiver.gd",
+			"value": 0.6
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/InputGateway/PoseReceiver",
+			"kind": "export_after_ready",
+			"property": "minimum_tracking_quality",
+			"script": "scripts/input/pose_receiver.gd",
+			"value": 0.4
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/InputGateway/PoseReceiver",
+			"kind": "export_after_ready",
+			"property": "preview_enabled",
+			"script": "scripts/input/pose_receiver.gd",
+			"value": true
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/InputGateway/PoseReceiver",
+			"kind": "export_after_ready",
+			"property": "preview_port",
+			"script": "scripts/input/pose_receiver.gd",
+			"value": 5056
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/InputGateway/PoseReceiver",
+			"kind": "export_after_ready",
+			"property": "source_max_age_seconds",
+			"script": "scripts/input/pose_receiver.gd",
+			"value": 0.3
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/InputGateway/PoseReceiver",
+			"kind": "export_after_ready",
+			"property": "neutral_context_interval_seconds",
+			"script": "scripts/input/pose_receiver.gd",
+			"value": 0.1
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/InputGateway/DualSenseAdapter",
+			"kind": "export_after_ready",
+			"property": "calibration_seconds",
+			"script": "scripts/input/dualsense_adapter.gd",
+			"value": 2.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/InputGateway/DualSenseAdapter",
+			"kind": "export_after_ready",
+			"property": "pitch_deadzone_degrees",
+			"script": "scripts/input/dualsense_adapter.gd",
+			"value": 8.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/InputGateway/DualSenseAdapter",
+			"kind": "export_after_ready",
+			"property": "pitch_fast_degrees",
+			"script": "scripts/input/dualsense_adapter.gd",
+			"value": 45.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/InputGateway/DualSenseAdapter",
+			"kind": "export_after_ready",
+			"property": "gait_hysteresis_degrees",
+			"script": "scripts/input/dualsense_adapter.gd",
+			"value": 3.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/InputGateway/DualSenseAdapter",
+			"kind": "export_after_ready",
+			"property": "walk_speed_ratio",
+			"script": "scripts/input/dualsense_adapter.gd",
+			"value": 0.25
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/InputGateway/DualSenseAdapter",
+			"kind": "export_after_ready",
+			"property": "drive_acceleration",
+			"script": "scripts/input/dualsense_adapter.gd",
+			"value": 0.35
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/InputGateway/DualSenseAdapter",
+			"kind": "export_after_ready",
+			"property": "drive_deceleration",
+			"script": "scripts/input/dualsense_adapter.gd",
+			"value": 0.55
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/InputGateway/DualSenseAdapter",
+			"kind": "export_after_ready",
+			"property": "coast_deceleration",
+			"script": "scripts/input/dualsense_adapter.gd",
+			"value": 0.35
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/InputGateway/DualSenseAdapter",
+			"kind": "export_after_ready",
+			"property": "rein_braking",
+			"script": "scripts/input/dualsense_adapter.gd",
+			"value": 1.4
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/InputGateway/DualSenseAdapter",
+			"kind": "export_after_ready",
+			"property": "reverse_speed_ratio",
+			"script": "scripts/input/dualsense_adapter.gd",
+			"value": 0.1
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/InputGateway/DualSenseAdapter",
+			"kind": "export_after_ready",
+			"property": "reverse_delay_seconds",
+			"script": "scripts/input/dualsense_adapter.gd",
+			"value": 0.35
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/InputGateway/DualSenseAdapter",
+			"kind": "export_after_ready",
+			"property": "pitch_sign",
+			"script": "scripts/input/dualsense_adapter.gd",
+			"value": -1
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/InputGateway/DualSenseAdapter",
+			"kind": "export_after_ready",
+			"property": "motion_recovery_seconds",
+			"script": "scripts/input/dualsense_adapter.gd",
+			"value": 0.12
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/InputGateway/DualSenseAdapter",
+			"kind": "export_after_ready",
+			"property": "maximum_still_gyro",
+			"script": "scripts/input/dualsense_adapter.gd",
+			"value": 0.35
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/InputGateway/DualSenseAdapter",
+			"kind": "export_after_ready",
+			"property": "calibration_dropout_seconds",
+			"script": "scripts/input/dualsense_adapter.gd",
+			"value": 0.35
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/InputGateway/DualSenseAdapter",
+			"kind": "export_after_ready",
+			"property": "calibration_pose_tolerance_degrees",
+			"script": "scripts/input/dualsense_adapter.gd",
+			"value": 6.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/InputGateway/DualSenseAdapter",
+			"kind": "export_after_ready",
+			"property": "minimum_calibration_samples",
+			"script": "scripts/input/dualsense_adapter.gd",
+			"value": 20
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/InputGateway/DualSenseAdapter",
+			"kind": "export_after_ready",
+			"property": "gravity_minimum",
+			"script": "scripts/input/dualsense_adapter.gd",
+			"value": 7.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/InputGateway/DualSenseAdapter",
+			"kind": "export_after_ready",
+			"property": "gravity_maximum",
+			"script": "scripts/input/dualsense_adapter.gd",
+			"value": 12.5
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/InputGateway/DualSenseAdapter",
+			"kind": "export_after_ready",
+			"property": "stick_deadzone",
+			"script": "scripts/input/dualsense_adapter.gd",
+			"value": 0.18
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/InputGateway/DualSenseAdapter",
+			"kind": "export_after_ready",
+			"property": "look_deadzone_degrees",
+			"script": "scripts/input/dualsense_adapter.gd",
+			"value": 3.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/InputGateway/DualSenseAdapter",
+			"kind": "export_after_ready",
+			"property": "look_full_rate_degrees",
+			"script": "scripts/input/dualsense_adapter.gd",
+			"value": 90.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/InputGateway/DualSenseAdapter",
+			"kind": "export_after_ready",
+			"property": "look_sign",
+			"script": "scripts/input/dualsense_adapter.gd",
+			"value": 1
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/InputGateway/DualSenseAdapter",
+			"kind": "export_after_ready",
+			"property": "look_pitch_sign",
+			"script": "scripts/input/dualsense_adapter.gd",
+			"value": 1
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/InputGateway/DualSenseAdapter",
+			"kind": "export_after_ready",
+			"property": "look_pitch_start_rate",
+			"script": "scripts/input/dualsense_adapter.gd",
+			"value": 30.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/InputGateway/DualSenseAdapter",
+			"kind": "export_after_ready",
+			"property": "look_pitch_stop_rate",
+			"script": "scripts/input/dualsense_adapter.gd",
+			"value": 15.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/InputGateway/DualSenseAdapter",
+			"kind": "export_after_ready",
+			"property": "look_pitch_activation_degrees",
+			"script": "scripts/input/dualsense_adapter.gd",
+			"value": 12.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/InputGateway/DualSenseAdapter",
+			"kind": "export_after_ready",
+			"property": "look_pitch_confirm_seconds",
+			"script": "scripts/input/dualsense_adapter.gd",
+			"value": 0.18
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/InputGateway/DualSenseAdapter/@flick_detector",
+			"kind": "export_after_ready",
+			"property": "minimum_rate",
+			"script": "scripts/input/pitch_flick.gd",
+			"value": 140.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/InputGateway/DualSenseAdapter/@flick_detector",
+			"kind": "export_after_ready",
+			"property": "minimum_gyro",
+			"script": "scripts/input/pitch_flick.gd",
+			"value": 1.8
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/InputGateway/DualSenseAdapter/@flick_detector",
+			"kind": "export_after_ready",
+			"property": "minimum_acceleration",
+			"script": "scripts/input/pitch_flick.gd",
+			"value": 2.5
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/InputGateway/DualSenseAdapter/@flick_detector",
+			"kind": "export_after_ready",
+			"property": "maximum_settle_acceleration",
+			"script": "scripts/input/pitch_flick.gd",
+			"value": 1.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/InputGateway/DualSenseAdapter/@flick_detector",
+			"kind": "export_after_ready",
+			"property": "minimum_travel",
+			"script": "scripts/input/pitch_flick.gd",
+			"value": 18.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/InputGateway/DualSenseAdapter/@flick_detector",
+			"kind": "export_after_ready",
+			"property": "window_seconds",
+			"script": "scripts/input/pitch_flick.gd",
+			"value": 0.1
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/InputGateway/DualSenseAdapter/@flick_detector",
+			"kind": "export_after_ready",
+			"property": "settle_seconds",
+			"script": "scripts/input/pitch_flick.gd",
+			"value": 0.18
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/InputGateway/DualSenseAdapter/@flick_detector",
+			"kind": "export_after_ready",
+			"property": "release_rate",
+			"script": "scripts/input/pitch_flick.gd",
+			"value": 35.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/InputGateway/DualSenseAdapter/@flick_detector",
+			"kind": "export_after_ready",
+			"property": "cooldown_seconds",
+			"script": "scripts/input/pitch_flick.gd",
+			"value": 1.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/InputGateway/DualSenseAdapter/@adaptive_triggers",
+			"kind": "export_after_ready",
+			"property": "enabled",
+			"script": "scripts/input/dualsense_triggers.gd",
+			"value": true
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/InputGateway/DualSenseAdapter/@adaptive_triggers",
+			"kind": "export_after_ready",
+			"property": "resistance_start",
+			"script": "scripts/input/dualsense_triggers.gd",
+			"value": 1
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/InputGateway/DualSenseAdapter/@adaptive_triggers",
+			"kind": "export_after_ready",
+			"property": "resistance_force",
+			"script": "scripts/input/dualsense_triggers.gd",
+			"value": 8
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/InputGateway/DualSenseAdapter/@adaptive_triggers",
+			"kind": "export_after_ready",
+			"property": "pulse_hz",
+			"script": "scripts/input/dualsense_triggers.gd",
+			"value": 24
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/InputGateway/DualSenseAdapter/@adaptive_triggers",
+			"kind": "export_after_ready",
+			"property": "pulse_start",
+			"script": "scripts/input/dualsense_triggers.gd",
+			"value": 1
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/InputGateway/DualSenseAdapter/@adaptive_triggers",
+			"kind": "export_after_ready",
+			"property": "weak_force",
+			"script": "scripts/input/dualsense_triggers.gd",
+			"value": 5
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/InputGateway/DualSenseAdapter/@adaptive_triggers",
+			"kind": "export_after_ready",
+			"property": "strong_force",
+			"script": "scripts/input/dualsense_triggers.gd",
+			"value": 8
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/InputGateway/DualSenseAdapter/@adaptive_triggers",
+			"kind": "export_after_ready",
+			"property": "pulse_seconds",
+			"script": "scripts/input/dualsense_triggers.gd",
+			"value": 0.5
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/InputGateway/DualSenseAdapter/@adaptive_triggers",
+			"kind": "export_after_ready",
+			"property": "release_gap_seconds",
+			"script": "scripts/input/dualsense_triggers.gd",
+			"value": 0.04
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/MotherPlaceholder",
+			"kind": "export_after_ready",
+			"property": "move_speed",
+			"script": "scripts/behavior/mother.gd",
+			"value": 3.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/MotherPlaceholder",
+			"kind": "export_after_ready",
+			"property": "forward_speed_multiplier",
+			"script": "scripts/behavior/mother.gd",
+			"value": 1.5
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/MotherPlaceholder",
+			"kind": "export_after_ready",
+			"property": "return_speed",
+			"script": "scripts/behavior/mother.gd",
+			"value": 3.6
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/MotherPlaceholder",
+			"kind": "export_after_ready",
+			"property": "turn_speed",
+			"script": "scripts/behavior/mother.gd",
+			"value": 1.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/MotherPlaceholder",
+			"kind": "export_after_ready",
+			"property": "steering_response",
+			"script": "scripts/behavior/mother.gd",
+			"value": 1.2
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/MotherPlaceholder",
+			"kind": "export_after_ready",
+			"property": "steering_brake",
+			"script": "scripts/behavior/mother.gd",
+			"value": 1.8
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/MotherPlaceholder",
+			"kind": "export_after_ready",
+			"property": "stationary_turn_scale",
+			"script": "scripts/behavior/mother.gd",
+			"value": 0.8
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/MotherPlaceholder",
+			"kind": "export_after_ready",
+			"property": "moving_turn_scale",
+			"script": "scripts/behavior/mother.gd",
+			"value": 1.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/MotherPlaceholder",
+			"kind": "export_after_ready",
+			"property": "turn_slowdown",
+			"script": "scripts/behavior/mother.gd",
+			"value": 0.2
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/MotherPlaceholder",
+			"kind": "export_after_ready",
+			"property": "look_ahead",
+			"script": "scripts/behavior/mother.gd",
+			"value": 1.5
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/MotherPlaceholder",
+			"kind": "export_after_ready",
+			"property": "avoidance_angle",
+			"script": "scripts/behavior/mother.gd",
+			"value": 0.8
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/MotherPlaceholder",
+			"kind": "export_after_ready",
+			"property": "anticipation_seconds",
+			"script": "scripts/behavior/mother.gd",
+			"value": 0.9
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/MotherPlaceholder",
+			"kind": "export_after_ready",
+			"property": "avoidance_min_speed",
+			"script": "scripts/behavior/mother.gd",
+			"value": 0.4
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/MotherPlaceholder",
+			"kind": "export_after_ready",
+			"property": "avoidance_turn_limit",
+			"script": "scripts/behavior/mother.gd",
+			"value": 0.8
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/MotherPlaceholder",
+			"kind": "export_after_ready",
+			"property": "turn_intent_threshold",
+			"script": "scripts/behavior/mother.gd",
+			"value": 0.1
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/MotherPlaceholder",
+			"kind": "export_after_ready",
+			"property": "corner_release_distance",
+			"script": "scripts/behavior/mother.gd",
+			"value": 0.25
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/MotherPlaceholder",
+			"kind": "export_after_ready",
+			"property": "corner_release_speed",
+			"script": "scripts/behavior/mother.gd",
+			"value": 0.8
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/MotherPlaceholder",
+			"kind": "export_after_ready",
+			"property": "collision_margin",
+			"script": "scripts/behavior/mother.gd",
+			"value": 0.01
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/MotherPlaceholder",
+			"kind": "export_after_ready",
+			"property": "obstacle_mask",
+			"script": "scripts/behavior/mother.gd",
+			"value": 1
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/MotherPlaceholder",
+			"kind": "export_after_ready",
+			"property": "waypoint_tolerance",
+			"script": "scripts/behavior/mother.gd",
+			"value": 0.3
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/MotherPlaceholder",
+			"kind": "export_after_ready",
+			"property": "path_stall_seconds",
+			"script": "scripts/behavior/mother.gd",
+			"value": 5.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/MotherPlaceholder",
+			"kind": "export_after_ready",
+			"property": "dash_distance",
+			"script": "scripts/behavior/mother.gd",
+			"value": 5.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/MotherPlaceholder",
+			"kind": "export_after_ready",
+			"property": "dash_seconds",
+			"script": "scripts/behavior/mother.gd",
+			"value": 0.35
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/MotherPlaceholder",
+			"kind": "export_after_ready",
+			"property": "quick_turn_seconds",
+			"script": "scripts/behavior/mother.gd",
+			"value": 0.45
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/MotherPlaceholder",
+			"kind": "export_after_ready",
+			"property": "burst_cooldown",
+			"script": "scripts/behavior/mother.gd",
+			"value": 1.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/MotherPlaceholder",
+			"kind": "export_after_ready",
+			"property": "burst_turn_step",
+			"script": "scripts/behavior/mother.gd",
+			"value": 0.05
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/MotherPlaceholder",
+			"kind": "constant",
+			"property": "Motion",
+			"script": "scripts/behavior/mother.gd",
+			"value": "{\n\"AVOID\": 2,\n\"BLOCKED\": 3,\n\"BRANCH\": 1,\n\"DASH\": 5,\n\"MANUAL\": 0,\n\"QUICK_TURN\": 6,\n\"RETURN\": 4\n}"
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/MotherPlaceholder/VisualRoot",
+			"kind": "export_after_ready",
+			"property": "model_scale",
+			"script": "scripts/behavior/animal_visual.gd",
+			"value": 0.4
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/MotherPlaceholder/VisualRoot",
+			"kind": "export_after_ready",
+			"property": "height_offset",
+			"script": "scripts/behavior/animal_visual.gd",
+			"value": -0.7
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/MotherPlaceholder/VisualRoot",
+			"kind": "export_after_ready",
+			"property": "horizontal_offset",
+			"script": "scripts/behavior/animal_visual.gd",
+			"value": "Vector2(0, 0)"
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/MotherPlaceholder/VisualRoot",
+			"kind": "export_after_ready",
+			"property": "yaw_degrees",
+			"script": "scripts/behavior/animal_visual.gd",
+			"value": 180.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/MotherPlaceholder/VisualRoot",
+			"kind": "export_after_ready",
+			"property": "model_tint",
+			"script": "scripts/behavior/animal_visual.gd",
+			"value": "Color(0.5, 0.85, 1, 1)"
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/MotherPlaceholder/Waypoints",
+			"kind": "export_after_ready",
+			"property": "attachment_distance",
+			"script": "scripts/level01/waypoint_routes.gd",
+			"value": 4.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/MotherPlaceholder/Waypoints",
+			"kind": "export_after_ready",
+			"property": "obstacle_mask",
+			"script": "scripts/level01/waypoint_routes.gd",
+			"value": 1
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/MotherPlaceholder/Waypoints",
+			"kind": "export_after_ready",
+			"property": "jaguar_radius",
+			"script": "scripts/level01/waypoint_routes.gd",
+			"value": 0.4
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/MotherPlaceholder/Waypoints",
+			"kind": "export_after_ready",
+			"property": "jaguar_height",
+			"script": "scripts/level01/waypoint_routes.gd",
+			"value": 0.9
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/MotherPlaceholder/Waypoints",
+			"kind": "export_after_ready",
+			"property": "jaguar_max_slope",
+			"script": "scripts/level01/waypoint_routes.gd",
+			"value": 0.8
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/MotherPlaceholder/Waypoints",
+			"kind": "export_after_ready",
+			"property": "jaguar_max_step",
+			"script": "scripts/level01/waypoint_routes.gd",
+			"value": 0.4
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/EnemyPlaceholder",
+			"kind": "export_after_ready",
+			"property": "wander_speed",
+			"script": "scripts/behavior/enemy.gd",
+			"value": 1.6
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/EnemyPlaceholder",
+			"kind": "export_after_ready",
+			"property": "approach_speed",
+			"script": "scripts/behavior/enemy.gd",
+			"value": 3.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/EnemyPlaceholder",
+			"kind": "export_after_ready",
+			"property": "flee_speed",
+			"script": "scripts/behavior/enemy.gd",
+			"value": 4.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/EnemyPlaceholder",
+			"kind": "export_after_ready",
+			"property": "movement_turn_degrees_per_second",
+			"script": "scripts/behavior/enemy.gd",
+			"value": 180.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/EnemyPlaceholder",
+			"kind": "export_after_ready",
+			"property": "movement_alignment_degrees",
+			"script": "scripts/behavior/enemy.gd",
+			"value": 15.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/EnemyPlaceholder",
+			"kind": "export_after_ready",
+			"property": "offspring_stop_radius",
+			"script": "scripts/behavior/enemy.gd",
+			"value": 3.2
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/EnemyPlaceholder",
+			"kind": "export_after_ready",
+			"property": "nest_danger_radius",
+			"script": "scripts/behavior/enemy.gd",
+			"value": 16.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/EnemyPlaceholder",
+			"kind": "export_after_ready",
+			"property": "resolved_seconds",
+			"script": "scripts/behavior/enemy.gd",
+			"value": 3.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/EnemyPlaceholder",
+			"kind": "export_after_ready",
+			"property": "pause_seconds",
+			"script": "scripts/behavior/enemy.gd",
+			"value": 0.5
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/EnemyPlaceholder",
+			"kind": "export_after_ready",
+			"property": "suspicious_seconds",
+			"script": "scripts/behavior/enemy.gd",
+			"value": 1.2
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/EnemyPlaceholder",
+			"kind": "export_after_ready",
+			"property": "fade_seconds",
+			"script": "scripts/behavior/enemy.gd",
+			"value": 1.5
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/EnemyPlaceholder",
+			"kind": "export_after_ready",
+			"property": "waypoint_tolerance",
+			"script": "scripts/behavior/enemy.gd",
+			"value": 0.04
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/EnemyPlaceholder",
+			"kind": "export_after_ready",
+			"property": "hit_react_seconds",
+			"script": "scripts/behavior/enemy.gd",
+			"value": 0.18
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/EnemyPlaceholder",
+			"kind": "export_after_ready",
+			"property": "evade_distance",
+			"script": "scripts/behavior/enemy.gd",
+			"value": 8.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/EnemyPlaceholder",
+			"kind": "export_after_ready",
+			"property": "evade_sample_distance",
+			"script": "scripts/behavior/enemy.gd",
+			"value": 1.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/EnemyPlaceholder",
+			"kind": "export_after_ready",
+			"property": "evade_replan_seconds",
+			"script": "scripts/behavior/enemy.gd",
+			"value": 1.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/EnemyPlaceholder",
+			"kind": "export_after_ready",
+			"property": "evade_threat_move_distance",
+			"script": "scripts/behavior/enemy.gd",
+			"value": 1.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/EnemyPlaceholder",
+			"kind": "export_after_ready",
+			"property": "vigilance_degrees_per_second",
+			"script": "scripts/behavior/enemy.gd",
+			"value": 90.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/EnemyPlaceholder",
+			"kind": "export_after_ready",
+			"property": "reposition_seconds",
+			"script": "scripts/behavior/enemy.gd",
+			"value": 1.5
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/EnemyPlaceholder",
+			"kind": "export_after_ready",
+			"property": "risk_memory_seconds",
+			"script": "scripts/behavior/enemy.gd",
+			"value": 2.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/EnemyPlaceholder",
+			"kind": "export_after_ready",
+			"property": "effective_block_distance",
+			"script": "scripts/behavior/enemy.gd",
+			"value": 5.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/EnemyPlaceholder",
+			"kind": "export_after_ready",
+			"property": "pressure_motion_distance",
+			"script": "scripts/behavior/enemy.gd",
+			"value": 0.15
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/EnemyPlaceholder",
+			"kind": "export_after_ready",
+			"property": "pressure_memory_seconds",
+			"script": "scripts/behavior/enemy.gd",
+			"value": 1.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/EnemyPlaceholder",
+			"kind": "export_after_ready",
+			"property": "abandon_pressure_seconds",
+			"script": "scripts/behavior/enemy.gd",
+			"value": 3.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/EnemyPlaceholder",
+			"kind": "export_after_ready",
+			"property": "max_blocked_attempts",
+			"script": "scripts/behavior/enemy.gd",
+			"value": 3
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/EnemyPlaceholder",
+			"kind": "export_after_ready",
+			"property": "approach_replan_seconds",
+			"script": "scripts/behavior/enemy.gd",
+			"value": 1.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/EnemyPlaceholder",
+			"kind": "export_after_ready",
+			"property": "approach_block_radius",
+			"script": "scripts/behavior/enemy.gd",
+			"value": 3.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/EnemyPlaceholder",
+			"kind": "export_after_ready",
+			"property": "approach_caution_distance",
+			"script": "scripts/behavior/enemy.gd",
+			"value": 12.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/EnemyPlaceholder",
+			"kind": "export_after_ready",
+			"property": "approach_sample_distance",
+			"script": "scripts/behavior/enemy.gd",
+			"value": 1.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/EnemyPlaceholder",
+			"kind": "export_after_ready",
+			"property": "approach_risk_weight",
+			"script": "scripts/behavior/enemy.gd",
+			"value": 2.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/EnemyPlaceholder",
+			"kind": "export_after_ready",
+			"property": "approach_exposure_weight",
+			"script": "scripts/behavior/enemy.gd",
+			"value": 0.4
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/EnemyPlaceholder",
+			"kind": "export_after_ready",
+			"property": "approach_switch_cost",
+			"script": "scripts/behavior/enemy.gd",
+			"value": 2.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/EnemyPlaceholder",
+			"kind": "export_after_ready",
+			"property": "approach_safety_margin",
+			"script": "scripts/behavior/enemy.gd",
+			"value": 0.5
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/EnemyPlaceholder",
+			"kind": "export_after_ready",
+			"property": "approach_failure_memory_seconds",
+			"script": "scripts/behavior/enemy.gd",
+			"value": 90.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/EnemyPlaceholder",
+			"kind": "export_after_ready",
+			"property": "approach_failure_reset_distance",
+			"script": "scripts/behavior/enemy.gd",
+			"value": 3.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/EnemyPlaceholder",
+			"kind": "export_after_ready",
+			"property": "approach_failure_penalty",
+			"script": "scripts/behavior/enemy.gd",
+			"value": 20.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/EnemyPlaceholder",
+			"kind": "export_after_ready",
+			"property": "attack_prepare_seconds",
+			"script": "scripts/behavior/enemy.gd",
+			"value": 2.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/EnemyPlaceholder",
+			"kind": "export_after_ready",
+			"property": "max_approach_attempts",
+			"script": "scripts/behavior/enemy.gd",
+			"value": 3
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/EnemyPlaceholder",
+			"kind": "export_after_ready",
+			"property": "obstacle_mask",
+			"script": "scripts/behavior/enemy.gd",
+			"value": 1
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/EnemyPlaceholder",
+			"kind": "constant",
+			"property": "Behavior",
+			"script": "scripts/behavior/enemy.gd",
+			"value": "{\n\"APPROACH\": 1,\n\"ATTACK_NEST\": 10,\n\"ATTACK_PREPARE\": 9,\n\"DEAD\": 8,\n\"EVADE\": 6,\n\"EXITED\": 4,\n\"FLEE\": 3,\n\"HIT_REACT\": 5,\n\"PATROL\": 0,\n\"REPOSITION\": 7,\n\"SUSPICIOUS\": 2,\n\"WANDER\": 0\n}"
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/EnemyPlaceholder",
+			"kind": "constant",
+			"property": "Risk",
+			"script": "scripts/behavior/enemy.gd",
+			"value": "{\n\"HIGH\": 2,\n\"LOW\": 0,\n\"MEDIUM\": 1\n}"
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/EnemyPlaceholder/VisualRoot",
+			"kind": "export_after_ready",
+			"property": "model_scale",
+			"script": "scripts/behavior/animal_visual.gd",
+			"value": 0.002
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/EnemyPlaceholder/VisualRoot",
+			"kind": "export_after_ready",
+			"property": "height_offset",
+			"script": "scripts/behavior/animal_visual.gd",
+			"value": -0.325
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/EnemyPlaceholder/VisualRoot",
+			"kind": "export_after_ready",
+			"property": "horizontal_offset",
+			"script": "scripts/behavior/animal_visual.gd",
+			"value": "Vector2(0.0069, -0.1173)"
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/EnemyPlaceholder/VisualRoot",
+			"kind": "export_after_ready",
+			"property": "yaw_degrees",
+			"script": "scripts/behavior/animal_visual.gd",
+			"value": 180.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/EnemyPlaceholder/VisualRoot",
+			"kind": "export_after_ready",
+			"property": "model_tint",
+			"script": "scripts/behavior/animal_visual.gd",
+			"value": "Color(1, 0.42, 0.18, 1)"
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/EnemyPlaceholder/PerceptionComponent",
+			"kind": "export_after_ready",
+			"property": "sight_distance",
+			"script": "scripts/level01/perception_component.gd",
+			"value": 12.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/EnemyPlaceholder/PerceptionComponent",
+			"kind": "export_after_ready",
+			"property": "fov_degrees",
+			"script": "scripts/level01/perception_component.gd",
+			"value": 110.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/EnemyPlaceholder/PerceptionComponent",
+			"kind": "export_after_ready",
+			"property": "occluder_mask",
+			"script": "scripts/level01/perception_component.gd",
+			"value": 4
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/EnemyPlaceholder/PerceptionComponent",
+			"kind": "export_after_ready",
+			"property": "eye_offset",
+			"script": "scripts/level01/perception_component.gd",
+			"value": "Vector3(0, 0.3, 0)"
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/EnemyPlaceholder/PerceptionComponent",
+			"kind": "export_after_ready",
+			"property": "body_samples",
+			"script": "scripts/level01/perception_component.gd",
+			"value": "PackedVector3Array(0, 0.15, 0, 0, 0.15, -1.1)"
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/EnemyPlaceholder/PerceptionComponent",
+			"kind": "export_after_ready",
+			"property": "sight_gain",
+			"script": "scripts/level01/perception_component.gd",
+			"value": 120.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/EnemyPlaceholder/PerceptionComponent",
+			"kind": "export_after_ready",
+			"property": "near_distance",
+			"script": "scripts/level01/perception_component.gd",
+			"value": 2.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/EnemyPlaceholder/PerceptionComponent",
+			"kind": "export_after_ready",
+			"property": "near_gain",
+			"script": "scripts/level01/perception_component.gd",
+			"value": 400.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/EnemyPlaceholder/PerceptionComponent",
+			"kind": "export_after_ready",
+			"property": "decay_delay",
+			"script": "scripts/level01/perception_component.gd",
+			"value": 0.8
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/EnemyPlaceholder/PerceptionComponent",
+			"kind": "export_after_ready",
+			"property": "decay_rate",
+			"script": "scripts/level01/perception_component.gd",
+			"value": 18.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/EnemyPlaceholder/PerceptionComponent",
+			"kind": "export_after_ready",
+			"property": "memory_seconds",
+			"script": "scripts/level01/perception_component.gd",
+			"value": 6.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/EnemyPlaceholder/PerceptionComponent",
+			"kind": "export_after_ready",
+			"property": "confirmation_grace",
+			"script": "scripts/level01/perception_component.gd",
+			"value": 0.4
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/EnemyPlaceholder/PerceptionComponent",
+			"kind": "export_after_ready",
+			"property": "suspicious_enter",
+			"script": "scripts/level01/perception_component.gd",
+			"value": 20.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/EnemyPlaceholder/PerceptionComponent",
+			"kind": "export_after_ready",
+			"property": "suspicious_exit",
+			"script": "scripts/level01/perception_component.gd",
+			"value": 12.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/EnemyPlaceholder/PerceptionComponent",
+			"kind": "export_after_ready",
+			"property": "investigate_enter",
+			"script": "scripts/level01/perception_component.gd",
+			"value": 50.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/EnemyPlaceholder/PerceptionComponent",
+			"kind": "export_after_ready",
+			"property": "investigate_exit",
+			"script": "scripts/level01/perception_component.gd",
+			"value": 38.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/EnemyPlaceholder/PerceptionComponent",
+			"kind": "export_after_ready",
+			"property": "confirm_enter",
+			"script": "scripts/level01/perception_component.gd",
+			"value": 80.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/EnemyPlaceholder/PerceptionComponent",
+			"kind": "export_after_ready",
+			"property": "confirm_exit",
+			"script": "scripts/level01/perception_component.gd",
+			"value": 60.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/EnemyPlaceholder/PerceptionComponent",
+			"kind": "export_after_ready",
+			"property": "hearing_gain",
+			"script": "scripts/level01/perception_component.gd",
+			"value": 28.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/EnemyPlaceholder/PerceptionComponent",
+			"kind": "constant",
+			"property": "Awareness",
+			"script": "scripts/level01/perception_component.gd",
+			"value": "{\n\"CALM\": 0,\n\"DETECTED\": 3,\n\"INVESTIGATE\": 2,\n\"SUSPICIOUS\": 1\n}"
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/DebugOverlay",
+			"kind": "export_after_ready",
+			"property": "panel_offset",
+			"script": "scripts/ui/debug_overlay.gd",
+			"value": "Vector2(16, 16)"
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/GameplayZones",
+			"kind": "export_after_ready",
+			"property": "occluder_mask",
+			"script": "scripts/level01/gameplay_zones.gd",
+			"value": 4
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/GameplayZones",
+			"kind": "export_after_ready",
+			"property": "probe_layer",
+			"script": "scripts/level01/gameplay_zones.gd",
+			"value": 2
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/GameplayZones",
+			"kind": "export_after_ready",
+			"property": "debug_volumes",
+			"script": "scripts/level01/gameplay_zones.gd",
+			"value": false
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/GameplayZones/NestZone",
+			"kind": "export_after_ready",
+			"property": "zone_priority",
+			"script": "scripts/level01/semantic_zone.gd",
+			"value": 40
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/GameplayZones/NestZone",
+			"kind": "export_after_ready",
+			"property": "cover_multiplier",
+			"script": "scripts/level01/semantic_zone.gd",
+			"value": 1.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/GameplayZones/NestZone",
+			"kind": "export_after_ready",
+			"property": "noise_multiplier",
+			"script": "scripts/level01/semantic_zone.gd",
+			"value": 1.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/GameplayZones/NestZone",
+			"kind": "export_after_ready",
+			"property": "debug_visible",
+			"script": "scripts/level01/semantic_zone.gd",
+			"value": false
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/GameplayZones/RootChannelZone",
+			"kind": "export_after_ready",
+			"property": "zone_priority",
+			"script": "scripts/level01/semantic_zone.gd",
+			"value": 10
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/GameplayZones/RootChannelZone",
+			"kind": "export_after_ready",
+			"property": "cover_multiplier",
+			"script": "scripts/level01/semantic_zone.gd",
+			"value": 0.55
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/GameplayZones/RootChannelZone",
+			"kind": "export_after_ready",
+			"property": "noise_multiplier",
+			"script": "scripts/level01/semantic_zone.gd",
+			"value": 0.65
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/GameplayZones/RootChannelZone",
+			"kind": "export_after_ready",
+			"property": "debug_visible",
+			"script": "scripts/level01/semantic_zone.gd",
+			"value": false
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/GameplayZones/OpenWaterZone",
+			"kind": "export_after_ready",
+			"property": "zone_priority",
+			"script": "scripts/level01/semantic_zone.gd",
+			"value": 10
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/GameplayZones/OpenWaterZone",
+			"kind": "export_after_ready",
+			"property": "cover_multiplier",
+			"script": "scripts/level01/semantic_zone.gd",
+			"value": 1.2
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/GameplayZones/OpenWaterZone",
+			"kind": "export_after_ready",
+			"property": "noise_multiplier",
+			"script": "scripts/level01/semantic_zone.gd",
+			"value": 1.35
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/GameplayZones/OpenWaterZone",
+			"kind": "export_after_ready",
+			"property": "debug_visible",
+			"script": "scripts/level01/semantic_zone.gd",
+			"value": false
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/GameplayZones/AmbushZone",
+			"kind": "export_after_ready",
+			"property": "zone_priority",
+			"script": "scripts/level01/semantic_zone.gd",
+			"value": 20
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/GameplayZones/AmbushZone",
+			"kind": "export_after_ready",
+			"property": "cover_multiplier",
+			"script": "scripts/level01/semantic_zone.gd",
+			"value": 0.75
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/GameplayZones/AmbushZone",
+			"kind": "export_after_ready",
+			"property": "noise_multiplier",
+			"script": "scripts/level01/semantic_zone.gd",
+			"value": 0.85
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/GameplayZones/AmbushZone",
+			"kind": "export_after_ready",
+			"property": "debug_visible",
+			"script": "scripts/level01/semantic_zone.gd",
+			"value": false
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/GameplayZones/ThreatBankZone",
+			"kind": "export_after_ready",
+			"property": "zone_priority",
+			"script": "scripts/level01/semantic_zone.gd",
+			"value": 30
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/GameplayZones/ThreatBankZone",
+			"kind": "export_after_ready",
+			"property": "cover_multiplier",
+			"script": "scripts/level01/semantic_zone.gd",
+			"value": 1.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/GameplayZones/ThreatBankZone",
+			"kind": "export_after_ready",
+			"property": "noise_multiplier",
+			"script": "scripts/level01/semantic_zone.gd",
+			"value": 1.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/GameplayZones/ThreatBankZone",
+			"kind": "export_after_ready",
+			"property": "debug_visible",
+			"script": "scripts/level01/semantic_zone.gd",
+			"value": false
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/GameplayZones/JaguarBankZone",
+			"kind": "export_after_ready",
+			"property": "zone_priority",
+			"script": "scripts/level01/semantic_zone.gd",
+			"value": 30
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/GameplayZones/JaguarBankZone",
+			"kind": "export_after_ready",
+			"property": "cover_multiplier",
+			"script": "scripts/level01/semantic_zone.gd",
+			"value": 1.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/GameplayZones/JaguarBankZone",
+			"kind": "export_after_ready",
+			"property": "noise_multiplier",
+			"script": "scripts/level01/semantic_zone.gd",
+			"value": 1.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/GameplayZones/JaguarBankZone",
+			"kind": "export_after_ready",
+			"property": "debug_visible",
+			"script": "scripts/level01/semantic_zone.gd",
+			"value": false
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/GameplayZones/LeafRefugeZone",
+			"kind": "export_after_ready",
+			"property": "zone_priority",
+			"script": "scripts/level01/semantic_zone.gd",
+			"value": 30
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/GameplayZones/LeafRefugeZone",
+			"kind": "export_after_ready",
+			"property": "cover_multiplier",
+			"script": "scripts/level01/semantic_zone.gd",
+			"value": 0.6
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/GameplayZones/LeafRefugeZone",
+			"kind": "export_after_ready",
+			"property": "noise_multiplier",
+			"script": "scripts/level01/semantic_zone.gd",
+			"value": 0.6
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/GameplayZones/LeafRefugeZone",
+			"kind": "export_after_ready",
+			"property": "debug_visible",
+			"script": "scripts/level01/semantic_zone.gd",
+			"value": false
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/CameraRig",
+			"kind": "export_after_ready",
+			"property": "pitch_degrees",
+			"script": "scripts/level01/camera_rig.gd",
+			"value": 20.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/CameraRig",
+			"kind": "export_after_ready",
+			"property": "focus_height",
+			"script": "scripts/level01/camera_rig.gd",
+			"value": 0.1
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/CameraRig",
+			"kind": "export_after_ready",
+			"property": "lead_distance_ratio",
+			"script": "scripts/level01/camera_rig.gd",
+			"value": 0.18
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/CameraRig",
+			"kind": "export_after_ready",
+			"property": "lag_distance_ratio",
+			"script": "scripts/level01/camera_rig.gd",
+			"value": 0.28
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/CameraRig",
+			"kind": "export_after_ready",
+			"property": "default_profile",
+			"script": "scripts/level01/camera_rig.gd",
+			"value": "Vector3(4.2, 0, 1.2)"
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/CameraRig",
+			"kind": "export_after_ready",
+			"property": "nest_profile",
+			"script": "scripts/level01/camera_rig.gd",
+			"value": "Vector3(4, 0, 1)"
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/CameraRig",
+			"kind": "export_after_ready",
+			"property": "root_profile",
+			"script": "scripts/level01/camera_rig.gd",
+			"value": "Vector3(1.1, 0, 0.2)"
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/CameraRig",
+			"kind": "export_after_ready",
+			"property": "water_profile",
+			"script": "scripts/level01/camera_rig.gd",
+			"value": "Vector3(4.5, 0, 1.4)"
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/CameraRig",
+			"kind": "export_after_ready",
+			"property": "junction_profile",
+			"script": "scripts/level01/camera_rig.gd",
+			"value": "Vector3(4, 2, 1)"
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/CameraRig",
+			"kind": "export_after_ready",
+			"property": "search_profile",
+			"script": "scripts/level01/camera_rig.gd",
+			"value": "Vector3(4.3, 0, 1.2)"
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/CameraRig",
+			"kind": "export_after_ready",
+			"property": "return_profile",
+			"script": "scripts/level01/camera_rig.gd",
+			"value": "Vector3(4.2, 0, 1.2)"
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/CameraRig",
+			"kind": "export_after_ready",
+			"property": "body_screen_bottom",
+			"script": "scripts/level01/camera_rig.gd",
+			"value": 0.96
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/CameraRig",
+			"kind": "export_after_ready",
+			"property": "narrow_body_crop",
+			"script": "scripts/level01/camera_rig.gd",
+			"value": 0.5
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/CameraRig",
+			"kind": "export_after_ready",
+			"property": "framing_response",
+			"script": "scripts/level01/camera_rig.gd",
+			"value": 2.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/CameraRig",
+			"kind": "export_after_ready",
+			"property": "follow_response",
+			"script": "scripts/level01/camera_rig.gd",
+			"value": 2.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/CameraRig",
+			"kind": "export_after_ready",
+			"property": "rotation_response",
+			"script": "scripts/level01/camera_rig.gd",
+			"value": 1.2
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/CameraRig",
+			"kind": "export_after_ready",
+			"property": "profile_response",
+			"script": "scripts/level01/camera_rig.gd",
+			"value": 1.4
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/CameraRig",
+			"kind": "export_after_ready",
+			"property": "teleport_distance",
+			"script": "scripts/level01/camera_rig.gd",
+			"value": 8.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/CameraRig",
+			"kind": "export_after_ready",
+			"property": "mother_view_degrees",
+			"script": "scripts/level01/camera_rig.gd",
+			"value": 160.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/CameraRig",
+			"kind": "export_after_ready",
+			"property": "mother_vertical_view_degrees",
+			"script": "scripts/level01/camera_rig.gd",
+			"value": 140.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/CameraRig",
+			"kind": "export_after_ready",
+			"property": "look_max_degrees",
+			"script": "scripts/level01/camera_rig.gd",
+			"value": 24.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/CameraRig",
+			"kind": "export_after_ready",
+			"property": "look_pitch_max_degrees",
+			"script": "scripts/level01/camera_rig.gd",
+			"value": 18.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/CameraRig",
+			"kind": "export_after_ready",
+			"property": "look_speed_degrees",
+			"script": "scripts/level01/camera_rig.gd",
+			"value": 70.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/CameraRig",
+			"kind": "export_after_ready",
+			"property": "look_pitch_speed_degrees",
+			"script": "scripts/level01/camera_rig.gd",
+			"value": 12.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/CameraRig",
+			"kind": "export_after_ready",
+			"property": "look_pitch_response",
+			"script": "scripts/level01/camera_rig.gd",
+			"value": 4.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/CameraRig",
+			"kind": "export_after_ready",
+			"property": "look_pitch_display_speed",
+			"script": "scripts/level01/camera_rig.gd",
+			"value": 12.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/CameraRig",
+			"kind": "export_after_ready",
+			"property": "look_center_speed_degrees",
+			"script": "scripts/level01/camera_rig.gd",
+			"value": 20.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/CameraRig",
+			"kind": "export_after_ready",
+			"property": "look_pitch_center_speed_degrees",
+			"script": "scripts/level01/camera_rig.gd",
+			"value": 3.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/CameraRig",
+			"kind": "export_after_ready",
+			"property": "forward_center_speed_degrees",
+			"script": "scripts/level01/camera_rig.gd",
+			"value": 6.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/CameraRig",
+			"kind": "export_after_ready",
+			"property": "look_idle_seconds",
+			"script": "scripts/level01/camera_rig.gd",
+			"value": 1.8
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/CameraRig",
+			"kind": "export_after_ready",
+			"property": "forward_center_threshold",
+			"script": "scripts/level01/camera_rig.gd",
+			"value": 0.1
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/CameraRig",
+			"kind": "export_after_ready",
+			"property": "collision_mask",
+			"script": "scripts/level01/camera_rig.gd",
+			"value": 21
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/CameraRig",
+			"kind": "export_after_ready",
+			"property": "canopy_layer",
+			"script": "scripts/level01/camera_rig.gd",
+			"value": 16
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/CameraRig",
+			"kind": "export_after_ready",
+			"property": "collision_radius",
+			"script": "scripts/level01/camera_rig.gd",
+			"value": 0.35
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/CameraRig",
+			"kind": "export_after_ready",
+			"property": "collision_margin",
+			"script": "scripts/level01/camera_rig.gd",
+			"value": 0.12
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/CameraRig",
+			"kind": "export_after_ready",
+			"property": "obstruction_reserve",
+			"script": "scripts/level01/camera_rig.gd",
+			"value": 0.7
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/CameraRig",
+			"kind": "export_after_ready",
+			"property": "anticipation_seconds",
+			"script": "scripts/level01/camera_rig.gd",
+			"value": 0.6
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/CameraRig",
+			"kind": "export_after_ready",
+			"property": "retract_response",
+			"script": "scripts/level01/camera_rig.gd",
+			"value": 4.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/CameraRig",
+			"kind": "export_after_ready",
+			"property": "extend_response",
+			"script": "scripts/level01/camera_rig.gd",
+			"value": 1.1
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/CameraRig",
+			"kind": "export_after_ready",
+			"property": "release_delay",
+			"script": "scripts/level01/camera_rig.gd",
+			"value": 0.3
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/CameraRig",
+			"kind": "export_after_ready",
+			"property": "overview_key",
+			"script": "scripts/level01/camera_rig.gd",
+			"value": 4194335
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/CameraRig",
+			"kind": "export_after_ready",
+			"property": "overview_position",
+			"script": "scripts/level01/camera_rig.gd",
+			"value": "Vector3(-0.5, 100, -22.5)"
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/CameraRig",
+			"kind": "export_after_ready",
+			"property": "overview_size",
+			"script": "scripts/level01/camera_rig.gd",
+			"value": 125.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/CameraRig",
+			"kind": "constant",
+			"property": "MAX_PITCH_FRAME_SECONDS",
+			"script": "scripts/level01/camera_rig.gd",
+			"value": 0.05
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/LevelDirector",
+			"kind": "export_after_ready",
+			"property": "learn_distance",
+			"script": "scripts/level01/level_director.gd",
+			"value": 1.5
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/LevelDirector",
+			"kind": "export_after_ready",
+			"property": "learn_nest_radius",
+			"script": "scripts/level01/level_director.gd",
+			"value": 3.2
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/LevelDirector",
+			"kind": "export_after_ready",
+			"property": "first_resolved_seconds",
+			"script": "scripts/level01/level_director.gd",
+			"value": 2.5
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/LevelDirector",
+			"kind": "constant",
+			"property": "Phase",
+			"script": "scripts/level01/level_director.gd",
+			"value": "{\n\"APPROACH\": 4,\n\"COMPLETE\": 9,\n\"FAILED\": 10,\n\"FIRST_RESOLVED\": 5,\n\"GUARD\": 2,\n\"INTRO\": 0,\n\"LEARN\": 1,\n\"RETURN\": 8,\n\"SEARCH_ENCOUNTER\": 6,\n\"THREAT_FADING\": 7,\n\"WARNING\": 3\n}"
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/LevelDirector",
+			"kind": "constant",
+			"property": "OBJECTIVES",
+			"script": "scripts/level01/level_director.gd",
+			"value": "{\n0: [\"intro\", \"THE DARK BITE — 传递意向，守护幼体。\nEnter：开始\"],\n1: [\"learn\", \"母体会拒绝不安全的方向；离巢试游。Enter：跳过教学\"],\n2: [\"guard\", \"保护幼体。留意水面的异常。\"],\n3: [\"warning\", \"幼体警报：巢穴外圈有威胁！向北从 B 暗渠或 C 开阔水道接近 D/E。\"],\n4: [\"approach\", \"接近 D 沉木交汇 / E 泥岸，观察威胁。可随时改走 B 暗渠或 C 开阔水道。\"],\n5: [\"first_resolved\", \"弱敌已撤离，幼体外圈暂时安全。北岸传来新的动静。\"],\n6: [\"search_encounter\", \"沿 B/C 接近 D/F。水声会引来调查；露面会被追击。停止追逐，可经 D→C 或 B→G 断线；F1 查看搜索/攻击前摇。\"],\n7: [\"threat_fading\", \"美洲豹已放弃搜索并返回北岸。沿 C 或 B→G 返回幼体；本阶段演示已结束，R 重试。\"]\n}"
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/LevelDirector",
+			"kind": "constant",
+			"property": "ALL_ACTIONS",
+			"script": "scripts/level01/level_director.gd",
+			"value": 31
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/ObjectiveUI",
+			"kind": "export_after_ready",
+			"property": "panel_bottom_margin",
+			"script": "scripts/ui/objective_ui.gd",
+			"value": 104.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/ObjectiveUI",
+			"kind": "export_after_ready",
+			"property": "panel_height",
+			"script": "scripts/ui/objective_ui.gd",
+			"value": 80.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/FeedbackManager",
+			"kind": "export_after_ready",
+			"property": "rumble_gain",
+			"script": "scripts/feedback/feedback_manager.gd",
+			"value": 0.7
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/FeedbackManager",
+			"kind": "export_after_ready",
+			"property": "audio_gain",
+			"script": "scripts/feedback/feedback_manager.gd",
+			"value": 0.18
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/FeedbackManager",
+			"kind": "export_after_ready",
+			"property": "ripple_interval",
+			"script": "scripts/feedback/feedback_manager.gd",
+			"value": 0.85
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/FeedbackManager",
+			"kind": "export_after_ready",
+			"property": "warning_interval",
+			"script": "scripts/feedback/feedback_manager.gd",
+			"value": 1.8
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/FeedbackManager",
+			"kind": "export_after_ready",
+			"property": "fade_interval",
+			"script": "scripts/feedback/feedback_manager.gd",
+			"value": 0.35
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/FeedbackManager",
+			"kind": "export_after_ready",
+			"property": "minimum_motion_speed",
+			"script": "scripts/feedback/feedback_manager.gd",
+			"value": 0.15
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/FeedbackManager",
+			"kind": "constant",
+			"property": "PROFILES",
+			"script": "scripts/feedback/feedback_manager.gd",
+			"value": "{\n\"attack_strong\": [0.5, 0.65, 0.23, 75.0, 3],\n\"attack_weak\": [0.32, 0.24, 0.14, 120.0, 3],\n\"offspring_warning\": [0.22, 0.1, 0.22, 920.0, 4],\n\"return_home\": [0.12, 0.04, 0.25, 620.0, 2],\n\"threat_fade\": [0.16, 0.08, 0.18, 260.0, 2],\n\"water_ripple\": [0.08, 0.0, 0.09, 180.0, 1]\n}"
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/NoiseEmitter",
+			"kind": "export_after_ready",
+			"property": "slow_radius",
+			"script": "scripts/level01/noise_emitter.gd",
+			"value": 3.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/NoiseEmitter",
+			"kind": "export_after_ready",
+			"property": "normal_radius",
+			"script": "scripts/level01/noise_emitter.gd",
+			"value": 8.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/NoiseEmitter",
+			"kind": "export_after_ready",
+			"property": "fast_radius",
+			"script": "scripts/level01/noise_emitter.gd",
+			"value": 15.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/NoiseEmitter",
+			"kind": "export_after_ready",
+			"property": "attack_radius",
+			"script": "scripts/level01/noise_emitter.gd",
+			"value": 12.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/NoiseEmitter",
+			"kind": "export_after_ready",
+			"property": "minimum_speed",
+			"script": "scripts/level01/noise_emitter.gd",
+			"value": 0.1
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/NoiseEmitter",
+			"kind": "export_after_ready",
+			"property": "slow_speed",
+			"script": "scripts/level01/noise_emitter.gd",
+			"value": 1.5
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/NoiseEmitter",
+			"kind": "export_after_ready",
+			"property": "fast_speed",
+			"script": "scripts/level01/noise_emitter.gd",
+			"value": 4.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/NoiseEmitter",
+			"kind": "export_after_ready",
+			"property": "swim_interval",
+			"script": "scripts/level01/noise_emitter.gd",
+			"value": 0.4
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/NoiseEmitter",
+			"kind": "export_after_ready",
+			"property": "attack_interval",
+			"script": "scripts/level01/noise_emitter.gd",
+			"value": 0.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/Jaguar",
+			"kind": "export_after_ready",
+			"property": "investigate_speed",
+			"script": "scripts/behavior/jaguar.gd",
+			"value": 2.4
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/Jaguar",
+			"kind": "export_after_ready",
+			"property": "chase_speed",
+			"script": "scripts/behavior/jaguar.gd",
+			"value": 3.1
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/Jaguar",
+			"kind": "export_after_ready",
+			"property": "notice_seconds",
+			"script": "scripts/behavior/jaguar.gd",
+			"value": 0.7
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/Jaguar",
+			"kind": "export_after_ready",
+			"property": "investigation_seconds",
+			"script": "scripts/behavior/jaguar.gd",
+			"value": 25.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/Jaguar",
+			"kind": "export_after_ready",
+			"property": "search_seconds",
+			"script": "scripts/behavior/jaguar.gd",
+			"value": 14.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/Jaguar",
+			"kind": "export_after_ready",
+			"property": "safe_seconds",
+			"script": "scripts/behavior/jaguar.gd",
+			"value": 2.5
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/Jaguar",
+			"kind": "export_after_ready",
+			"property": "replan_seconds",
+			"script": "scripts/behavior/jaguar.gd",
+			"value": 0.65
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/Jaguar",
+			"kind": "export_after_ready",
+			"property": "attack_range",
+			"script": "scripts/behavior/jaguar.gd",
+			"value": 2.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/Jaguar",
+			"kind": "export_after_ready",
+			"property": "attack_windup",
+			"script": "scripts/behavior/jaguar.gd",
+			"value": 0.7
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/Jaguar",
+			"kind": "export_after_ready",
+			"property": "attack_cooldown",
+			"script": "scripts/behavior/jaguar.gd",
+			"value": 2.5
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/Jaguar",
+			"kind": "export_after_ready",
+			"property": "escape_seconds",
+			"script": "scripts/behavior/jaguar.gd",
+			"value": 1.8
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/Jaguar",
+			"kind": "export_after_ready",
+			"property": "encounter_entry_radius",
+			"script": "scripts/behavior/jaguar.gd",
+			"value": 22.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/Jaguar",
+			"kind": "constant",
+			"property": "Behavior",
+			"script": "scripts/behavior/jaguar.gd",
+			"value": "{\n\"CHASE\": 3,\n\"INVESTIGATE\": 2,\n\"LOSE_TARGET\": 4,\n\"NOTICE\": 1,\n\"REST\": 0,\n\"RETURN_TO_BANK\": 6,\n\"SEARCH\": 5\n}"
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/Jaguar/PerceptionComponent",
+			"kind": "export_after_ready",
+			"property": "sight_distance",
+			"script": "scripts/level01/perception_component.gd",
+			"value": 18.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/Jaguar/PerceptionComponent",
+			"kind": "export_after_ready",
+			"property": "fov_degrees",
+			"script": "scripts/level01/perception_component.gd",
+			"value": 110.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/Jaguar/PerceptionComponent",
+			"kind": "export_after_ready",
+			"property": "occluder_mask",
+			"script": "scripts/level01/perception_component.gd",
+			"value": 5
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/Jaguar/PerceptionComponent",
+			"kind": "export_after_ready",
+			"property": "eye_offset",
+			"script": "scripts/level01/perception_component.gd",
+			"value": "Vector3(0, 0.3, 0)"
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/Jaguar/PerceptionComponent",
+			"kind": "export_after_ready",
+			"property": "body_samples",
+			"script": "scripts/level01/perception_component.gd",
+			"value": "PackedVector3Array(0, 0.15, 0, 0, 0.15, -1.1)"
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/Jaguar/PerceptionComponent",
+			"kind": "export_after_ready",
+			"property": "sight_gain",
+			"script": "scripts/level01/perception_component.gd",
+			"value": 120.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/Jaguar/PerceptionComponent",
+			"kind": "export_after_ready",
+			"property": "near_distance",
+			"script": "scripts/level01/perception_component.gd",
+			"value": 2.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/Jaguar/PerceptionComponent",
+			"kind": "export_after_ready",
+			"property": "near_gain",
+			"script": "scripts/level01/perception_component.gd",
+			"value": 400.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/Jaguar/PerceptionComponent",
+			"kind": "export_after_ready",
+			"property": "decay_delay",
+			"script": "scripts/level01/perception_component.gd",
+			"value": 0.8
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/Jaguar/PerceptionComponent",
+			"kind": "export_after_ready",
+			"property": "decay_rate",
+			"script": "scripts/level01/perception_component.gd",
+			"value": 18.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/Jaguar/PerceptionComponent",
+			"kind": "export_after_ready",
+			"property": "memory_seconds",
+			"script": "scripts/level01/perception_component.gd",
+			"value": 6.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/Jaguar/PerceptionComponent",
+			"kind": "export_after_ready",
+			"property": "confirmation_grace",
+			"script": "scripts/level01/perception_component.gd",
+			"value": 0.4
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/Jaguar/PerceptionComponent",
+			"kind": "export_after_ready",
+			"property": "suspicious_enter",
+			"script": "scripts/level01/perception_component.gd",
+			"value": 20.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/Jaguar/PerceptionComponent",
+			"kind": "export_after_ready",
+			"property": "suspicious_exit",
+			"script": "scripts/level01/perception_component.gd",
+			"value": 12.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/Jaguar/PerceptionComponent",
+			"kind": "export_after_ready",
+			"property": "investigate_enter",
+			"script": "scripts/level01/perception_component.gd",
+			"value": 50.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/Jaguar/PerceptionComponent",
+			"kind": "export_after_ready",
+			"property": "investigate_exit",
+			"script": "scripts/level01/perception_component.gd",
+			"value": 38.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/Jaguar/PerceptionComponent",
+			"kind": "export_after_ready",
+			"property": "confirm_enter",
+			"script": "scripts/level01/perception_component.gd",
+			"value": 80.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/Jaguar/PerceptionComponent",
+			"kind": "export_after_ready",
+			"property": "confirm_exit",
+			"script": "scripts/level01/perception_component.gd",
+			"value": 60.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/Jaguar/PerceptionComponent",
+			"kind": "export_after_ready",
+			"property": "hearing_gain",
+			"script": "scripts/level01/perception_component.gd",
+			"value": 28.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/Jaguar/PerceptionComponent",
+			"kind": "constant",
+			"property": "Awareness",
+			"script": "scripts/level01/perception_component.gd",
+			"value": "{\n\"CALM\": 0,\n\"DETECTED\": 3,\n\"INVESTIGATE\": 2,\n\"SUSPICIOUS\": 1\n}"
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/Jaguar/JaguarMotion",
+			"kind": "export_after_ready",
+			"property": "territory_radius",
+			"script": "scripts/level01/jaguar_motion.gd",
+			"value": 80.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/Jaguar/JaguarMotion",
+			"kind": "export_after_ready",
+			"property": "nest_exclusion_radius",
+			"script": "scripts/level01/jaguar_motion.gd",
+			"value": 18.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/Jaguar/JaguarMotion",
+			"kind": "export_after_ready",
+			"property": "waypoint_tolerance",
+			"script": "scripts/level01/jaguar_motion.gd",
+			"value": 0.015
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/Jaguar/JaguarMotion",
+			"kind": "export_after_ready",
+			"property": "search_offset",
+			"script": "scripts/level01/jaguar_motion.gd",
+			"value": 2.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/CombatResolver",
+			"kind": "export_after_ready",
+			"property": "attack_radius",
+			"script": "scripts/level01/combat_resolver.gd",
+			"value": 2.8
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/CombatResolver",
+			"kind": "export_after_ready",
+			"property": "arc_degrees",
+			"script": "scripts/level01/combat_resolver.gd",
+			"value": 90.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/CombatResolver",
+			"kind": "export_after_ready",
+			"property": "windup_seconds",
+			"script": "scripts/level01/combat_resolver.gd",
+			"value": 0.15
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/CombatResolver",
+			"kind": "export_after_ready",
+			"property": "active_seconds",
+			"script": "scripts/level01/combat_resolver.gd",
+			"value": 0.18
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/CombatResolver",
+			"kind": "export_after_ready",
+			"property": "recovery_seconds",
+			"script": "scripts/level01/combat_resolver.gd",
+			"value": 0.45
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/CombatResolver",
+			"kind": "export_after_ready",
+			"property": "attack_cooldown",
+			"script": "scripts/level01/combat_resolver.gd",
+			"value": 0.8
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/CombatResolver",
+			"kind": "export_after_ready",
+			"property": "weak_strength",
+			"script": "scripts/level01/combat_resolver.gd",
+			"value": 0.5
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/CombatResolver",
+			"kind": "export_after_ready",
+			"property": "strong_strength",
+			"script": "scripts/level01/combat_resolver.gd",
+			"value": 1.0
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/CombatResolver",
+			"kind": "export_after_ready",
+			"property": "obstacle_mask",
+			"script": "scripts/level01/combat_resolver.gd",
+			"value": 5
+		},
+		{
+			"context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/CombatResolver",
+			"kind": "constant",
+			"property": "Stage",
+			"script": "scripts/level01/combat_resolver.gd",
+			"value": "{\n\"ACTIVE\": 2,\n\"READY\": 0,\n\"RECOVERY\": 3,\n\"WINDUP\": 1\n}"
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory/@zones/0",
+			"kind": "export_after_ready",
+			"property": "habitat_suitability",
+			"script": "scripts/level01/jaguar_territory_zone.gd",
+			"value": 0.0
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory/@zones/0",
+			"kind": "export_after_ready",
+			"property": "observation_value",
+			"script": "scripts/level01/jaguar_territory_zone.gd",
+			"value": 0.0
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory/@zones/0",
+			"kind": "export_after_ready",
+			"property": "nest_avoidance",
+			"script": "scripts/level01/jaguar_territory_zone.gd",
+			"value": 1.0
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory/@zones/0",
+			"kind": "export_after_ready",
+			"property": "allowed_movement_modes",
+			"script": "scripts/level01/jaguar_territory_zone.gd",
+			"value": 2
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory/@zones/0",
+			"kind": "export_after_ready",
+			"property": "has_travel_anchor",
+			"script": "scripts/level01/jaguar_territory_zone.gd",
+			"value": false
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory/@zones/0",
+			"kind": "export_after_ready",
+			"property": "travel_anchor",
+			"script": "scripts/level01/jaguar_territory_zone.gd",
+			"value": "Vector3(0, 0, 0)"
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory/@zones/0",
+			"kind": "export_after_ready",
+			"property": "rest_anchors",
+			"script": "scripts/level01/jaguar_territory_zone.gd",
+			"value": "PackedVector3Array()"
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory/@zones/0",
+			"kind": "export_after_ready",
+			"property": "observation_anchors",
+			"script": "scripts/level01/jaguar_territory_zone.gd",
+			"value": "PackedVector3Array()"
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory/@zones/0",
+			"kind": "export_after_ready",
+			"property": "scent_anchors",
+			"script": "scripts/level01/jaguar_territory_zone.gd",
+			"value": "PackedVector3Array()"
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory/@zones/0",
+			"kind": "export_after_ready",
+			"property": "water_check_anchors",
+			"script": "scripts/level01/jaguar_territory_zone.gd",
+			"value": "PackedVector3Array()"
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory/@zones/0",
+			"kind": "export_after_ready",
+			"property": "search_anchors",
+			"script": "scripts/level01/jaguar_territory_zone.gd",
+			"value": "PackedVector3Array()"
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory/@zones/1",
+			"kind": "export_after_ready",
+			"property": "habitat_suitability",
+			"script": "scripts/level01/jaguar_territory_zone.gd",
+			"value": 0.25
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory/@zones/1",
+			"kind": "export_after_ready",
+			"property": "observation_value",
+			"script": "scripts/level01/jaguar_territory_zone.gd",
+			"value": 0.25
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory/@zones/1",
+			"kind": "export_after_ready",
+			"property": "nest_avoidance",
+			"script": "scripts/level01/jaguar_territory_zone.gd",
+			"value": 0.0
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory/@zones/1",
+			"kind": "export_after_ready",
+			"property": "allowed_movement_modes",
+			"script": "scripts/level01/jaguar_territory_zone.gd",
+			"value": 7
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory/@zones/1",
+			"kind": "export_after_ready",
+			"property": "has_travel_anchor",
+			"script": "scripts/level01/jaguar_territory_zone.gd",
+			"value": true
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory/@zones/1",
+			"kind": "export_after_ready",
+			"property": "travel_anchor",
+			"script": "scripts/level01/jaguar_territory_zone.gd",
+			"value": "Vector3(-25.075, 0, -17)"
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory/@zones/1",
+			"kind": "export_after_ready",
+			"property": "rest_anchors",
+			"script": "scripts/level01/jaguar_territory_zone.gd",
+			"value": "PackedVector3Array()"
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory/@zones/1",
+			"kind": "export_after_ready",
+			"property": "observation_anchors",
+			"script": "scripts/level01/jaguar_territory_zone.gd",
+			"value": "PackedVector3Array()"
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory/@zones/1",
+			"kind": "export_after_ready",
+			"property": "scent_anchors",
+			"script": "scripts/level01/jaguar_territory_zone.gd",
+			"value": "PackedVector3Array()"
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory/@zones/1",
+			"kind": "export_after_ready",
+			"property": "water_check_anchors",
+			"script": "scripts/level01/jaguar_territory_zone.gd",
+			"value": "PackedVector3Array()"
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory/@zones/1",
+			"kind": "export_after_ready",
+			"property": "search_anchors",
+			"script": "scripts/level01/jaguar_territory_zone.gd",
+			"value": "PackedVector3Array(-25.075, 0, -17)"
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory/@zones/2",
+			"kind": "export_after_ready",
+			"property": "habitat_suitability",
+			"script": "scripts/level01/jaguar_territory_zone.gd",
+			"value": 0.7
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory/@zones/2",
+			"kind": "export_after_ready",
+			"property": "observation_value",
+			"script": "scripts/level01/jaguar_territory_zone.gd",
+			"value": 0.9
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory/@zones/2",
+			"kind": "export_after_ready",
+			"property": "nest_avoidance",
+			"script": "scripts/level01/jaguar_territory_zone.gd",
+			"value": 0.0
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory/@zones/2",
+			"kind": "export_after_ready",
+			"property": "allowed_movement_modes",
+			"script": "scripts/level01/jaguar_territory_zone.gd",
+			"value": 4
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory/@zones/2",
+			"kind": "export_after_ready",
+			"property": "has_travel_anchor",
+			"script": "scripts/level01/jaguar_territory_zone.gd",
+			"value": true
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory/@zones/2",
+			"kind": "export_after_ready",
+			"property": "travel_anchor",
+			"script": "scripts/level01/jaguar_territory_zone.gd",
+			"value": "Vector3(24, 0, -26)"
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory/@zones/2",
+			"kind": "export_after_ready",
+			"property": "rest_anchors",
+			"script": "scripts/level01/jaguar_territory_zone.gd",
+			"value": "PackedVector3Array()"
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory/@zones/2",
+			"kind": "export_after_ready",
+			"property": "observation_anchors",
+			"script": "scripts/level01/jaguar_territory_zone.gd",
+			"value": "PackedVector3Array(24, 0, -26)"
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory/@zones/2",
+			"kind": "export_after_ready",
+			"property": "scent_anchors",
+			"script": "scripts/level01/jaguar_territory_zone.gd",
+			"value": "PackedVector3Array()"
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory/@zones/2",
+			"kind": "export_after_ready",
+			"property": "water_check_anchors",
+			"script": "scripts/level01/jaguar_territory_zone.gd",
+			"value": "PackedVector3Array(25, 0, -21)"
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory/@zones/2",
+			"kind": "export_after_ready",
+			"property": "search_anchors",
+			"script": "scripts/level01/jaguar_territory_zone.gd",
+			"value": "PackedVector3Array()"
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory/@zones/3",
+			"kind": "export_after_ready",
+			"property": "habitat_suitability",
+			"script": "scripts/level01/jaguar_territory_zone.gd",
+			"value": 0.65
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory/@zones/3",
+			"kind": "export_after_ready",
+			"property": "observation_value",
+			"script": "scripts/level01/jaguar_territory_zone.gd",
+			"value": 0.85
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory/@zones/3",
+			"kind": "export_after_ready",
+			"property": "nest_avoidance",
+			"script": "scripts/level01/jaguar_territory_zone.gd",
+			"value": 0.0
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory/@zones/3",
+			"kind": "export_after_ready",
+			"property": "allowed_movement_modes",
+			"script": "scripts/level01/jaguar_territory_zone.gd",
+			"value": 7
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory/@zones/3",
+			"kind": "export_after_ready",
+			"property": "has_travel_anchor",
+			"script": "scripts/level01/jaguar_territory_zone.gd",
+			"value": true
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory/@zones/3",
+			"kind": "export_after_ready",
+			"property": "travel_anchor",
+			"script": "scripts/level01/jaguar_territory_zone.gd",
+			"value": "Vector3(-2, 0, -32)"
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory/@zones/3",
+			"kind": "export_after_ready",
+			"property": "rest_anchors",
+			"script": "scripts/level01/jaguar_territory_zone.gd",
+			"value": "PackedVector3Array()"
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory/@zones/3",
+			"kind": "export_after_ready",
+			"property": "observation_anchors",
+			"script": "scripts/level01/jaguar_territory_zone.gd",
+			"value": "PackedVector3Array(-2, 0, -32)"
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory/@zones/3",
+			"kind": "export_after_ready",
+			"property": "scent_anchors",
+			"script": "scripts/level01/jaguar_territory_zone.gd",
+			"value": "PackedVector3Array()"
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory/@zones/3",
+			"kind": "export_after_ready",
+			"property": "water_check_anchors",
+			"script": "scripts/level01/jaguar_territory_zone.gd",
+			"value": "PackedVector3Array()"
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory/@zones/3",
+			"kind": "export_after_ready",
+			"property": "search_anchors",
+			"script": "scripts/level01/jaguar_territory_zone.gd",
+			"value": "PackedVector3Array(1, 0, -32)"
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory/@zones/4",
+			"kind": "export_after_ready",
+			"property": "habitat_suitability",
+			"script": "scripts/level01/jaguar_territory_zone.gd",
+			"value": 0.8
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory/@zones/4",
+			"kind": "export_after_ready",
+			"property": "observation_value",
+			"script": "scripts/level01/jaguar_territory_zone.gd",
+			"value": 0.6
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory/@zones/4",
+			"kind": "export_after_ready",
+			"property": "nest_avoidance",
+			"script": "scripts/level01/jaguar_territory_zone.gd",
+			"value": 0.0
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory/@zones/4",
+			"kind": "export_after_ready",
+			"property": "allowed_movement_modes",
+			"script": "scripts/level01/jaguar_territory_zone.gd",
+			"value": 7
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory/@zones/4",
+			"kind": "export_after_ready",
+			"property": "has_travel_anchor",
+			"script": "scripts/level01/jaguar_territory_zone.gd",
+			"value": true
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory/@zones/4",
+			"kind": "export_after_ready",
+			"property": "travel_anchor",
+			"script": "scripts/level01/jaguar_territory_zone.gd",
+			"value": "Vector3(-10, 0, -47)"
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory/@zones/4",
+			"kind": "export_after_ready",
+			"property": "rest_anchors",
+			"script": "scripts/level01/jaguar_territory_zone.gd",
+			"value": "PackedVector3Array()"
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory/@zones/4",
+			"kind": "export_after_ready",
+			"property": "observation_anchors",
+			"script": "scripts/level01/jaguar_territory_zone.gd",
+			"value": "PackedVector3Array()"
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory/@zones/4",
+			"kind": "export_after_ready",
+			"property": "scent_anchors",
+			"script": "scripts/level01/jaguar_territory_zone.gd",
+			"value": "PackedVector3Array(-10, 0, -47)"
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory/@zones/4",
+			"kind": "export_after_ready",
+			"property": "water_check_anchors",
+			"script": "scripts/level01/jaguar_territory_zone.gd",
+			"value": "PackedVector3Array()"
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory/@zones/4",
+			"kind": "export_after_ready",
+			"property": "search_anchors",
+			"script": "scripts/level01/jaguar_territory_zone.gd",
+			"value": "PackedVector3Array()"
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory/@zones/5",
+			"kind": "export_after_ready",
+			"property": "habitat_suitability",
+			"script": "scripts/level01/jaguar_territory_zone.gd",
+			"value": 1.0
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory/@zones/5",
+			"kind": "export_after_ready",
+			"property": "observation_value",
+			"script": "scripts/level01/jaguar_territory_zone.gd",
+			"value": 0.95
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory/@zones/5",
+			"kind": "export_after_ready",
+			"property": "nest_avoidance",
+			"script": "scripts/level01/jaguar_territory_zone.gd",
+			"value": 0.0
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory/@zones/5",
+			"kind": "export_after_ready",
+			"property": "allowed_movement_modes",
+			"script": "scripts/level01/jaguar_territory_zone.gd",
+			"value": 7
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory/@zones/5",
+			"kind": "export_after_ready",
+			"property": "has_travel_anchor",
+			"script": "scripts/level01/jaguar_territory_zone.gd",
+			"value": true
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory/@zones/5",
+			"kind": "export_after_ready",
+			"property": "travel_anchor",
+			"script": "scripts/level01/jaguar_territory_zone.gd",
+			"value": "Vector3(28, 0, -48)"
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory/@zones/5",
+			"kind": "export_after_ready",
+			"property": "rest_anchors",
+			"script": "scripts/level01/jaguar_territory_zone.gd",
+			"value": "PackedVector3Array(28, 0, -48)"
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory/@zones/5",
+			"kind": "export_after_ready",
+			"property": "observation_anchors",
+			"script": "scripts/level01/jaguar_territory_zone.gd",
+			"value": "PackedVector3Array(27, 0, -44)"
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory/@zones/5",
+			"kind": "export_after_ready",
+			"property": "scent_anchors",
+			"script": "scripts/level01/jaguar_territory_zone.gd",
+			"value": "PackedVector3Array(27, 0, -45)"
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory/@zones/5",
+			"kind": "export_after_ready",
+			"property": "water_check_anchors",
+			"script": "scripts/level01/jaguar_territory_zone.gd",
+			"value": "PackedVector3Array(26, 0, -44)"
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory/@zones/5",
+			"kind": "export_after_ready",
+			"property": "search_anchors",
+			"script": "scripts/level01/jaguar_territory_zone.gd",
+			"value": "PackedVector3Array(24, 0, -44)"
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory/@zones/6",
+			"kind": "export_after_ready",
+			"property": "habitat_suitability",
+			"script": "scripts/level01/jaguar_territory_zone.gd",
+			"value": 0.05
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory/@zones/6",
+			"kind": "export_after_ready",
+			"property": "observation_value",
+			"script": "scripts/level01/jaguar_territory_zone.gd",
+			"value": 0.2
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory/@zones/6",
+			"kind": "export_after_ready",
+			"property": "nest_avoidance",
+			"script": "scripts/level01/jaguar_territory_zone.gd",
+			"value": 0.9
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory/@zones/6",
+			"kind": "export_after_ready",
+			"property": "allowed_movement_modes",
+			"script": "scripts/level01/jaguar_territory_zone.gd",
+			"value": 2
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory/@zones/6",
+			"kind": "export_after_ready",
+			"property": "has_travel_anchor",
+			"script": "scripts/level01/jaguar_territory_zone.gd",
+			"value": true
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory/@zones/6",
+			"kind": "export_after_ready",
+			"property": "travel_anchor",
+			"script": "scripts/level01/jaguar_territory_zone.gd",
+			"value": "Vector3(-27, 0, 0)"
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory/@zones/6",
+			"kind": "export_after_ready",
+			"property": "rest_anchors",
+			"script": "scripts/level01/jaguar_territory_zone.gd",
+			"value": "PackedVector3Array()"
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory/@zones/6",
+			"kind": "export_after_ready",
+			"property": "observation_anchors",
+			"script": "scripts/level01/jaguar_territory_zone.gd",
+			"value": "PackedVector3Array()"
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory/@zones/6",
+			"kind": "export_after_ready",
+			"property": "scent_anchors",
+			"script": "scripts/level01/jaguar_territory_zone.gd",
+			"value": "PackedVector3Array()"
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory/@zones/6",
+			"kind": "export_after_ready",
+			"property": "water_check_anchors",
+			"script": "scripts/level01/jaguar_territory_zone.gd",
+			"value": "PackedVector3Array()"
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory/@zones/6",
+			"kind": "export_after_ready",
+			"property": "search_anchors",
+			"script": "scripts/level01/jaguar_territory_zone.gd",
+			"value": "PackedVector3Array()"
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory",
+			"kind": "export_after_ready",
+			"property": "connector_half_width",
+			"script": "scripts/level01/jaguar_territory_map.gd",
+			"value": 1.0
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory",
+			"kind": "export_after_ready",
+			"property": "land_surface_height",
+			"script": "scripts/level01/jaguar_territory_map.gd",
+			"value": 0.05
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory",
+			"kind": "export_after_ready",
+			"property": "nest_exclusion_radius",
+			"script": "scripts/level01/jaguar_territory_map.gd",
+			"value": 18.0
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory",
+			"kind": "constant",
+			"property": "LAND",
+			"script": "scripts/level01/jaguar_territory_map.gd",
+			"value": 1
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory",
+			"kind": "constant",
+			"property": "SHALLOW_WATER",
+			"script": "scripts/level01/jaguar_territory_map.gd",
+			"value": 2
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory",
+			"kind": "constant",
+			"property": "SWIM",
+			"script": "scripts/level01/jaguar_territory_map.gd",
+			"value": 4
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory/TerritoryDebug",
+			"kind": "export_after_ready",
+			"property": "debug_visible",
+			"script": "scripts/level01/jaguar_territory_debug.gd",
+			"value": true
+		},
+		{
+			"context": "J01_DATA_ONLY_NOT_MAIN:/root/JaguarTerritory/TerritoryDebug",
+			"kind": "export_after_ready",
+			"property": "label_height",
+			"script": "scripts/level01/jaguar_territory_debug.gd",
+			"value": 3.0
+		}
+	]
+}

@@ -1,0 +1,63 @@
+[
+    {
+        "label":  "import",
+        "executable":  "C:/Godot/Godot_v4.7.2-stable_win64_console.exe",
+        "arguments":  [
+                          "--headless",
+                          "--path",
+                          "C:/KAIXIN/the-dark-bite/PROJECT_KNOWLEDGE/_validation/project",
+                          "--log-file",
+                          "C:/KAIXIN/the-dark-bite/PROJECT_KNOWLEDGE/_validation/import.log",
+                          "--editor",
+                          "--import"
+                      ],
+        "exit_code":  0,
+        "exit_code_source":  "observed tool return in active investigation",
+        "isolation":  "copied gateway start_live=false; UDP port=0; no bridge/.venv; redirected APPDATA/LOCALAPPDATA/TEMP/TMP",
+        "log_excerpt":  [
+                            "ERROR: Failed to read the root certificate store."
+                        ]
+    },
+    {
+        "label":  "main",
+        "executable":  "C:/Godot/Godot_v4.7.2-stable_win64_console.exe",
+        "arguments":  [
+                          "--headless",
+                          "--path",
+                          "C:/KAIXIN/the-dark-bite/PROJECT_KNOWLEDGE/_validation/project",
+                          "--log-file",
+                          "C:/KAIXIN/the-dark-bite/PROJECT_KNOWLEDGE/_validation/main.log",
+                          "--quit-after",
+                          "12"
+                      ],
+        "exit_code":  0,
+        "exit_code_source":  "observed tool return in active investigation",
+        "isolation":  "copied gateway start_live=false; UDP port=0; no bridge/.venv; redirected APPDATA/LOCALAPPDATA/TEMP/TMP",
+        "log_excerpt":  [
+                            "ERROR: Failed to read the root certificate store."
+                        ]
+    },
+    {
+        "label":  "territory",
+        "executable":  "C:/Godot/Godot_v4.7.2-stable_win64_console.exe",
+        "arguments":  [
+                          "--headless",
+                          "--path",
+                          "C:/KAIXIN/the-dark-bite/PROJECT_KNOWLEDGE/_validation/project",
+                          "--log-file",
+                          "C:/KAIXIN/the-dark-bite/PROJECT_KNOWLEDGE/_validation/territory.log",
+                          "res://scenes/tests/jaguar_territory_test.tscn",
+                          "--quit-after",
+                          "600",
+                          "--",
+                          "--verify-territory"
+                      ],
+        "exit_code":  0,
+        "exit_code_source":  "observed tool return in active investigation",
+        "isolation":  "copied gateway start_live=false; UDP port=0; no bridge/.venv; redirected APPDATA/LOCALAPPDATA/TEMP/TMP",
+        "log_excerpt":  [
+                            "ERROR: Failed to read the root certificate store.",
+                            "JAGUAR_TERRITORY_TEST: 56 checks / 0 failures"
+                        ]
+    }
+]

@@ -1,0 +1,27 @@
+# 反馈、HID与PCM技术实现
+
+- Document ID: PK-M13-14-M18-IMPLEMENTATION
+- 标题：反馈、HID与PCM技术实现
+- 文档版本：1.0
+- 设计状态：UNKNOWN
+- 实现状态：IMPLEMENTED
+- 权威状态：当前用户明确原则/源码事实/历史提案分列；不以实现代批准
+- 证据来源：feedback四脚本；input Adapter/triggers/pcm；bridge输出族；assets/haptics元数据
+- 最后验证的 Git commit：296df9b2b67526bdf9a038cf0c8d9099790445b5
+- 最后验证日期：2026-11-15（Asia/Hong_Kong）
+- 相关模块：M13-14-M18
+- 状态对象：本系统当前原型的功能代码范围；三类文档一致，不以未验收代替代码缺口
+- 验证状态：源码/本地素材SHA核对；Python/实体硬件UNVERIFIED
+
+FeedbackManager为Node，emit_event按PROFILES处理offspring_warning、attack_weak/strong、water_ripple、threat_fade、return_home，生成运行时16kHz单声部程序音并调rumble/语义输出。WaterFeedback为Resource，实际水平速度和haptic_environment决定OpenWater水流与RootWater额外根系；不是以水道宽度/遮蔽代替材质。
+
+HapticTexture/Composer是Resource描述层，只生成纹理/混合/包络/左右输出命令。DualSenseAdapter持有DualSenseTriggers和PCM会话；主体验环境PCM使用--keep-triggers，实验台默认隔离扳机。
+
+TriggerBridge以stdlib ctypes调用Windows SetupAPI/hid/kernel32，仅接受唯一可写Sony054c:0ce6 USB gamepad、48字节输出。set_ready/attack/stop/close/advance控制墙、先off、延迟脉冲与重武装；心跳200ms，Python总租约700ms、EOF独立off。
+
+PCM桥经WASAPI选唯一名称匹配音频端点，要求精确4ch48k PCM16/float32，前2声道恒零、3/4左右；失败不向默认立体声播放。HapticEnvironment缓存录音、独立350ms控制租约、150ms平滑、120ms交叠循环；高优先打断，停止淡出，系统关闭立即清理。父heartbeat不能续旧环境命令。
+
+无新增GDExtension/驱动。HID/音频端点没有Windows容器ID关联，实体效果仍UNVERIFIED，API ready不等于物理输出通过。
+
+assets/haptics有5个当前衍生WAV、3个旧水类对照、4个来源录音及SOURCES/BAKE。4份本地SHA匹配，许可证仅本地声明；tools解码/烘焙和haptic_bridge --convert会写产物，本轮不执行。模型/音频不会因知识库重建而改写。
+

@@ -1,0 +1,44 @@
+# 游戏系统与真实模块清单
+
+- Document ID: PK-MODULES
+- 标题：游戏系统与真实模块清单
+- 文档版本：1.0
+- 设计状态：UNKNOWN（本文为实现事实，不批准玩法）
+- 实现状态：IMPLEMENTED（调查文档）
+- 权威状态：当前源码和资源的可复核描述
+- 证据来源：当前脚本/场景、evidence/script_symbols.json、scene_structure.json、只读调查报告
+- 最后验证的 Git commit：296df9b2b67526bdf9a038cf0c8d9099790445b5
+- 最后验证日期：2026-11-15（Asia/Hong_Kong）
+- 相关模块：全项目技术结构
+- 状态对象：本页调查/记录产物，不代表游戏功能已完成
+- 验证状态：事实来源和运行/人工限制分别见正文与VALIDATION
+
+## 模块职责、边界、依赖与接入状态
+
+| ID | 模块 | 输入 → 输出 | 所有权/依赖 | 当前接入/缺口 |
+|---|---|---|---|---|
+| M01 | InputGateway | 键盘/Pose/Adapter → 意向和reset/calibration/look信号 | core/input_gateway；依赖M02/M03 | Main动态InputMap，默认live |
+| M02 | PoseReceiver + Pose Python | 摄像头/UDP/父管道 → 有效头肩轴/质量/失联 | input/pose_receiver，bridge pose/head/geometry/recovery | 进程自有；读取M05 returning上下文；本机解释器阻碍运行 |
+| M03 | DualSenseAdapter | 原生轴/gyro/按键 → 标准采样；语义输出 → rumble/桥命令 | input/dualsense_adapter | 当前移动不用其历史forward；实体UNVERIFIED |
+| M04 | GameLoop | 意向/角色结果 → 母体/敌人/战斗/导演/反馈调用 | core/game_loop | Main组合根，交互状态与弱敌生命周期 |
+| M05 | Mother + MotherBurst | 意向/return请求/扫掠 → 位移/到达/短动作/攻击缓存 | behavior/mother、mother_burst；依赖M06 | MANUAL/BRANCH/AVOID/BLOCKED/RETURN；默认未触发自主返回 |
+| M06 | WaypointRoutes + JaguarMotion | 目标/角色/许可 → 路径/失败；路径 → 连续位移 | level01/waypoint_routes、jaguar_motion | 手工图/实际表面/碰撞；非NavMesh |
+| M07 | Terrain + SemanticZone + GameplayZones | 物理世界/母体位置 → 表面、遮挡、区域上下文 | level01场景、semantic_zone、gameplay_zones | A–G；区域不直接使隐身 |
+| M08 | NoiseEmitter + Perception | 实际速度/攻击/射线 → NoiseEvent与证据记忆 | level01/noise_emitter、perception_component | 共享感知，无敌人决策所有权 |
+| M09 | Tegu + TeguApproach | 母体证据/巢点/压力 → 入口选择/行为/退出/死亡 | behavior/enemy、tegu_approach；依赖M06–08 | 确认退出/死亡才结算；扑幼体不扣生命 |
+| M10 | 旧Jaguar | 线索/确认/遭遇请求 → 调查/追击/搜索/返岸/接触反馈 | behavior/jaguar、JaguarMotion；依赖M06–08 | Main动态创建；受击不死亡 |
+| M11 | CombatResolver | 攻击请求/当前姿态/目标 → 命中/挥空结果 | level01/combat_resolver | 真实距离/正面弧/遮挡/去重/冷却 |
+| M12 | LevelDirector | 教学/警报/区域/遭遇结果 → phase/目标/语义事件 | level01/level_director | 只到THREAT_FADING，未接完整结果 |
+| M13 | FeedbackManager + WaterFeedback | 语义事件/实际速度/区域 → 声音/rumble/扳机/PCM请求 | feedback四脚本；依赖M03 | 优先级/打断/淡出；不是生命/胜败逻辑 |
+| M14 | Trigger/PCM会话 + Python输出 | JSON命令/租约 → 受限HID/WASAPI输出 | input triggers/pcm、bridge输出族 | Windows输出边界；实体效果UNKNOWN |
+| M15 | CameraRig | 母体/区域/规范观察 → 相机姿态/遮挡缩臂 | level01/camera_rig；依赖M01/M05/M07 | 不读敌人目标，不控制母体 |
+| M16 | ObjectiveUI / DebugOverlay / AnimalVisual | 只读状态/模型/预览 → 展示 | ui、behavior/animal_visual | 目标不改phase；动画禁用；JPEG衍生预览 |
+| M17 | J01 TerritoryZone/Map/Debug/Fixture | 七区Resource/现有图 → 许可路径/报告/可视化 | 四territory脚本、两场景；依赖M06/M07 | 独立测试；不是Utility脑；56项受限验证 |
+| M18 | HapticLab / DualSense spike | 手动试验UI → 独立硬件请求/诊断 | HapticLab与experiments | 独立入口，不当生产重复服务 |
+| M19 | 测试与烘焙工具 | fixture/源音频 → 断言/新离线资源 | tests、tools | 设备smoke需实机；bake/convert会写文件 |
+| X01 | Guardianship/ThreatManager | 未稳定定义 | 旧Level01建议 | 无完整模块，不可作为J11现成依赖 |
+| X02 | Outcome/Checkpoint/Save | 未稳定定义 | 旧I01建议 | 无世界存档/正式结算，只有局部snapshot |
+| X03 | TerritoryMemory/Utility/Routine等 | 新Jaguar提案 | J02–J12 | 未实施，不列为真实现存类 |
+
+每个生产脚本的具体用途和行数见SOURCE_CATALOG。测试能力与本轮实际运行分开，见VALIDATION。
+

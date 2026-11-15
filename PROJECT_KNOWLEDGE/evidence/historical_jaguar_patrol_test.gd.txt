@@ -1,0 +1,129 @@
+extends SceneTree
+## J01: actual authored terrain, bounded routes and swept movement; no hardware.
+var game
+var jaguar
+var checks := 0
+var failures := 0
+var clears := 0
+var contacts := 0
+
+
+func _initialize() -> void:
+	call_deferred("run")
+
+
+func check(ok: bool, message: String) -> void:
+	checks += 1
+	if not ok:
+		failures += 1
+		push_error(message)
+
+
+func run() -> void:
+	game = load("res://scenes/main.tscn").instantiate()
+	game.get_node("InputGateway").pose.port = 0
+	root.add_child(game)
+	game.set_physics_process(false)
+	game.feedback.audio_gain = 0.0
+	jaguar = game.jaguar
+	jaguar.strong_encounter_cleared.connect(func(): clears += 1)
+	jaguar.mother_struck.connect(func(): contacts += 1)
+	for i in 4:
+		await physics_frame
+	var motion = jaguar.motion
+	check(jaguar.behavior == jaguar.Behavior.PATROL, "reset starts PATROL")
+	check(not jaguar.threat_to_offspring, "territorial actor has no nest objective")
+	check(motion.territory_status(motion.home) == "LAND", "F shoulder is physical land")
+	check(motion.territory_status(Vector3(20,0,-44)) == "SHALLOW", "authored F water edge is shallow")
+	check(motion.territory_status(game.offspring) == "NEST_EXCLUDED", "nest explicitly excluded")
+	check(not motion.plan(game.offspring), "nest destination rejected")
+	check(not motion.plan(motion.home + Vector3(100,0,0)), "territory destination rejected")
+	check(motion.territory_status(Vector3(16,0,-44)) == "DEEP_WATER", "open water outside strip is deep")
+	check(not motion.plan(Vector3(16,0,-44)), "deep water destination rejected")
+	var visited: Dictionary = {}
+	var wraps := 0
+	var previous_point := -1
+	var moved_land := false
+	var moved_shallow := false
+	var safe := true
+	var continuous := true
+	for i in 18000: # 300 simulated seconds: multiple complete circuits.
+		var before: Vector3 = jaguar.global_position
+		jaguar.advance(1.0/60.0)
+		var moved: float = jaguar.global_position.distance_to(before)
+		safe = safe and motion.in_bounds(jaguar.global_position)
+		continuous = continuous and moved <= motion.patrol_speed/60.0 + 0.0001
+		if moved > 0.0001:
+			moved_land = moved_land or motion.territory_status(jaguar.global_position) == "LAND"
+			moved_shallow = moved_shallow or motion.territory_status(jaguar.global_position) == "SHALLOW"
+		if motion.patrol_point != previous_point:
+			if motion.patrol_point == 0 and previous_point == motion.patrol_points.size()-1:
+				wraps += 1
+			previous_point = motion.patrol_point
+		if motion.patrol_point >= 0 and jaguar.global_position.distance_to(motion.destination) < 0.05:
+			visited[motion.patrol_point] = true
+	check(visited.size() == motion.patrol_points.size() and wraps >= 2, "repeatedly reaches EVERY patrol point: %s, wraps=%d" % [visited, wraps])
+	check(moved_land and moved_shallow, "actual patrol moves on land AND shallow water")
+	check(safe and continuous, "every step bounded and speed limited; no teleport")
+	check(jaguar.behavior == jaguar.Behavior.PATROL and not jaguar.cleared and clears == 0 and contacts == 0, "idle patrol cannot clear encounter or attack nest")
+	check(not jaguar.perception.has_last_known, "patrol does not manufacture target knowledge")
+	for field in ["state=", "patrol_point=", "last_known_position=", "suspicion=", "search_timer=", "stealth_hits=", "territory_status="]:
+		check(jaguar.debug_text().contains(field), "F1 field " + field)
+	# A legal start and end must not authorize crossing a forbidden water gap.
+	game.reset_loop()
+	var routes = game.mother.routes
+	var shallow: PackedVector2Array = routes.jaguar_shallow_polygon
+	routes.jaguar_shallow_polygon = PackedVector2Array([Vector2(19,-45), Vector2(21,-45), Vector2(21,-43), Vector2(19,-43)])
+	check(not motion.plan(Vector3(20,0,-44)), "no path from land across deep gap to legal shallow endpoint")
+	routes.jaguar_shallow_polygon = shallow
+	# Bad authored points are skipped; an entirely invalid list retries without moving.
+	var defaults: PackedVector3Array = motion.patrol_points
+	motion.patrol_points = PackedVector3Array([Vector3(100,0,100), Vector3(27,0,-46)])
+	motion.reset_patrol()
+	var reached_good_point := false
+	for i in 600:
+		jaguar.advance(1.0/60.0)
+		reached_good_point = reached_good_point or jaguar.global_position.distance_to(motion.ground(routes._terrain.to_global(Vector3(27,0,-46)))) < 0.05
+	check(reached_good_point, "unreachable point skipped and next point reached")
+	game.reset_loop()
+	motion.patrol_points = PackedVector3Array([Vector3(100,0,100)])
+	var before_invalid: Vector3 = jaguar.global_position
+	for i in 300:
+		jaguar.advance(1.0/60.0)
+	check(jaguar.global_position == before_invalid and motion.points.is_empty(), "all-invalid route stays safe with finite retry timer")
+	motion.patrol_points = defaults
+	# A new obstacle after planning is caught by the real movement sweep.
+	game.reset_loop()
+	jaguar.global_position = motion.ground(Vector3(20,0,-44))
+	check(motion.plan(Vector3(24,0,-44)), "plan clear shallow segment before late blocker")
+	var blocker := StaticBody3D.new()
+	blocker.collision_layer = routes.obstacle_mask
+	var collision := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(0.4,3,4)
+	collision.shape = box
+	blocker.add_child(collision)
+	game.add_child(blocker)
+	blocker.position = Vector3(22,1,-44)
+	for i in 4:
+		await physics_frame
+	for i in 180:
+		motion.walk(2.0, 1.0/60.0)
+	check(jaguar.global_position.x < 21.5 and motion.reason.contains("actual step blocked"), "late solid stops swept actor without crossing")
+	blocker.queue_free()
+	for i in 4:
+		await physics_frame
+	check(motion.plan(Vector3(24,0,-44)), "route can recover after obstacle removed")
+	# Existing completion flag must not freeze territorial movement forever.
+	game.reset_loop()
+	jaguar.cleared = true
+	var before_clear: Vector3 = jaguar.global_position
+	for i in 120:
+		jaguar.advance(1.0/60.0)
+	check(jaguar.global_position.distance_to(before_clear) > 0.5 and clears == 0, "patrol persists after old encounter completion without duplicate events")
+	game.reset_loop()
+	check(motion.patrol_point == -1 and motion.points.is_empty() and jaguar.global_position == motion.home, "reset clears patrol cursor, timers and route")
+	print("J01 PATROL: %d checks / %d failures; visited=%s wraps=%d land=%s shallow=%s" % [checks, failures, visited, wraps, moved_land, moved_shallow])
+	game.queue_free()
+	await process_frame
+	quit(1 if failures else 0)

@@ -1,0 +1,1597 @@
+[
+    {
+        "path":  "assets/haptics/predator_disturbance.wav.import",
+        "line":  6,
+        "expression":  "path=\"res://.godot/imported/predator_disturbance.wav-e9002a52a3c13cde3f2e18e5b99f3b38.sample\""
+    },
+    {
+        "path":  "assets/haptics/predator_disturbance.wav.import",
+        "line":  10,
+        "expression":  "source_file=\"res://assets/haptics/predator_disturbance.wav\""
+    },
+    {
+        "path":  "assets/haptics/predator_disturbance.wav.import",
+        "line":  11,
+        "expression":  "dest_files=[\"res://.godot/imported/predator_disturbance.wav-e9002a52a3c13cde3f2e18e5b99f3b38.sample\"]"
+    },
+    {
+        "path":  "assets/haptics/root_friction.wav.import",
+        "line":  6,
+        "expression":  "path=\"res://.godot/imported/root_friction.wav-03c1dde356184d68c3d4cae61aaea3a5.sample\""
+    },
+    {
+        "path":  "assets/haptics/root_friction.wav.import",
+        "line":  10,
+        "expression":  "source_file=\"res://assets/haptics/root_friction.wav\""
+    },
+    {
+        "path":  "assets/haptics/root_friction.wav.import",
+        "line":  11,
+        "expression":  "dest_files=[\"res://.godot/imported/root_friction.wav-03c1dde356184d68c3d4cae61aaea3a5.sample\"]"
+    },
+    {
+        "path":  "assets/haptics/sources/splash_07.ogg.import",
+        "line":  6,
+        "expression":  "path=\"res://.godot/imported/splash_07.ogg-17bd39b433e43da3ea64da72c9b7a480.oggvorbisstr\""
+    },
+    {
+        "path":  "assets/haptics/sources/splash_07.ogg.import",
+        "line":  10,
+        "expression":  "source_file=\"res://assets/haptics/sources/splash_07.ogg\""
+    },
+    {
+        "path":  "assets/haptics/sources/splash_07.ogg.import",
+        "line":  11,
+        "expression":  "dest_files=[\"res://.godot/imported/splash_07.ogg-17bd39b433e43da3ea64da72c9b7a480.oggvorbisstr\"]"
+    },
+    {
+        "path":  "assets/haptics/sources/stream1.ogg.import",
+        "line":  6,
+        "expression":  "path=\"res://.godot/imported/stream1.ogg-7c1769242e4e6aeefa4835e8f8b695f2.oggvorbisstr\""
+    },
+    {
+        "path":  "assets/haptics/sources/stream1.ogg.import",
+        "line":  10,
+        "expression":  "source_file=\"res://assets/haptics/sources/stream1.ogg\""
+    },
+    {
+        "path":  "assets/haptics/sources/stream1.ogg.import",
+        "line":  11,
+        "expression":  "dest_files=[\"res://.godot/imported/stream1.ogg-7c1769242e4e6aeefa4835e8f8b695f2.oggvorbisstr\"]"
+    },
+    {
+        "path":  "assets/haptics/sources/waterfall1.ogg.import",
+        "line":  6,
+        "expression":  "path=\"res://.godot/imported/waterfall1.ogg-4dc9099330f3155a63a28478d993893f.oggvorbisstr\""
+    },
+    {
+        "path":  "assets/haptics/sources/waterfall1.ogg.import",
+        "line":  10,
+        "expression":  "source_file=\"res://assets/haptics/sources/waterfall1.ogg\""
+    },
+    {
+        "path":  "assets/haptics/sources/waterfall1.ogg.import",
+        "line":  11,
+        "expression":  "dest_files=[\"res://.godot/imported/waterfall1.ogg-4dc9099330f3155a63a28478d993893f.oggvorbisstr\"]"
+    },
+    {
+        "path":  "assets/haptics/sources/wood_rubbing_preview.mp3.import",
+        "line":  6,
+        "expression":  "path=\"res://.godot/imported/wood_rubbing_preview.mp3-886aed107706fc3ee92d2e3182bc90d8.mp3str\""
+    },
+    {
+        "path":  "assets/haptics/sources/wood_rubbing_preview.mp3.import",
+        "line":  10,
+        "expression":  "source_file=\"res://assets/haptics/sources/wood_rubbing_preview.mp3\""
+    },
+    {
+        "path":  "assets/haptics/sources/wood_rubbing_preview.mp3.import",
+        "line":  11,
+        "expression":  "dest_files=[\"res://.godot/imported/wood_rubbing_preview.mp3-886aed107706fc3ee92d2e3182bc90d8.mp3str\"]"
+    },
+    {
+        "path":  "assets/haptics/water_before_fidelity/water_flow.wav.import",
+        "line":  6,
+        "expression":  "path=\"res://.godot/imported/water_flow.wav-8c9354f6d073b17fdef96c9a735ac8fe.sample\""
+    },
+    {
+        "path":  "assets/haptics/water_before_fidelity/water_flow.wav.import",
+        "line":  10,
+        "expression":  "source_file=\"res://assets/haptics/water_before_fidelity/water_flow.wav\""
+    },
+    {
+        "path":  "assets/haptics/water_before_fidelity/water_flow.wav.import",
+        "line":  11,
+        "expression":  "dest_files=[\"res://.godot/imported/water_flow.wav-8c9354f6d073b17fdef96c9a735ac8fe.sample\"]"
+    },
+    {
+        "path":  "assets/haptics/water_before_fidelity/water_splash.wav.import",
+        "line":  6,
+        "expression":  "path=\"res://.godot/imported/water_splash.wav-a6b0023942dfc5264fef85907367f3c5.sample\""
+    },
+    {
+        "path":  "assets/haptics/water_before_fidelity/water_splash.wav.import",
+        "line":  10,
+        "expression":  "source_file=\"res://assets/haptics/water_before_fidelity/water_splash.wav\""
+    },
+    {
+        "path":  "assets/haptics/water_before_fidelity/water_splash.wav.import",
+        "line":  11,
+        "expression":  "dest_files=[\"res://.godot/imported/water_splash.wav-a6b0023942dfc5264fef85907367f3c5.sample\"]"
+    },
+    {
+        "path":  "assets/haptics/water_before_fidelity/water_turbulence.wav.import",
+        "line":  6,
+        "expression":  "path=\"res://.godot/imported/water_turbulence.wav-506a60e01f3f910201be48557902c343.sample\""
+    },
+    {
+        "path":  "assets/haptics/water_before_fidelity/water_turbulence.wav.import",
+        "line":  10,
+        "expression":  "source_file=\"res://assets/haptics/water_before_fidelity/water_turbulence.wav\""
+    },
+    {
+        "path":  "assets/haptics/water_before_fidelity/water_turbulence.wav.import",
+        "line":  11,
+        "expression":  "dest_files=[\"res://.godot/imported/water_turbulence.wav-506a60e01f3f910201be48557902c343.sample\"]"
+    },
+    {
+        "path":  "assets/haptics/water_flow.wav.import",
+        "line":  6,
+        "expression":  "path=\"res://.godot/imported/water_flow.wav-0577d5c6181e6343ee1a574776ef6213.sample\""
+    },
+    {
+        "path":  "assets/haptics/water_flow.wav.import",
+        "line":  10,
+        "expression":  "source_file=\"res://assets/haptics/water_flow.wav\""
+    },
+    {
+        "path":  "assets/haptics/water_flow.wav.import",
+        "line":  11,
+        "expression":  "dest_files=[\"res://.godot/imported/water_flow.wav-0577d5c6181e6343ee1a574776ef6213.sample\"]"
+    },
+    {
+        "path":  "assets/haptics/water_splash.wav.import",
+        "line":  6,
+        "expression":  "path=\"res://.godot/imported/water_splash.wav-ee467c2b39afd0a05545a55da27f94a6.sample\""
+    },
+    {
+        "path":  "assets/haptics/water_splash.wav.import",
+        "line":  10,
+        "expression":  "source_file=\"res://assets/haptics/water_splash.wav\""
+    },
+    {
+        "path":  "assets/haptics/water_splash.wav.import",
+        "line":  11,
+        "expression":  "dest_files=[\"res://.godot/imported/water_splash.wav-ee467c2b39afd0a05545a55da27f94a6.sample\"]"
+    },
+    {
+        "path":  "assets/haptics/water_turbulence.wav.import",
+        "line":  6,
+        "expression":  "path=\"res://.godot/imported/water_turbulence.wav-274560d52ae7e97248528870ae846c57.sample\""
+    },
+    {
+        "path":  "assets/haptics/water_turbulence.wav.import",
+        "line":  10,
+        "expression":  "source_file=\"res://assets/haptics/water_turbulence.wav\""
+    },
+    {
+        "path":  "assets/haptics/water_turbulence.wav.import",
+        "line":  11,
+        "expression":  "dest_files=[\"res://.godot/imported/water_turbulence.wav-274560d52ae7e97248528870ae846c57.sample\"]"
+    },
+    {
+        "path":  "assets/models/animals/black_caiman/black_caiman_placeholder.glb.import",
+        "line":  7,
+        "expression":  "path=\"res://.godot/imported/black_caiman_placeholder.glb-cb1f6ee838e407dd302d5ec2a4c007e2.scn\""
+    },
+    {
+        "path":  "assets/models/animals/black_caiman/black_caiman_placeholder.glb.import",
+        "line":  11,
+        "expression":  "source_file=\"res://assets/models/animals/black_caiman/black_caiman_placeholder.glb\""
+    },
+    {
+        "path":  "assets/models/animals/black_caiman/black_caiman_placeholder.glb.import",
+        "line":  12,
+        "expression":  "dest_files=[\"res://.godot/imported/black_caiman_placeholder.glb-cb1f6ee838e407dd302d5ec2a4c007e2.scn\"]"
+    },
+    {
+        "path":  "assets/models/animals/black_caiman/black_caiman_placeholder_0.png.import",
+        "line":  6,
+        "expression":  "path.s3tc=\"res://.godot/imported/black_caiman_placeholder_0.png-91857c0d00798a5066d3bb86c13e7190.s3tc.ctex\""
+    },
+    {
+        "path":  "assets/models/animals/black_caiman/black_caiman_placeholder_0.png.import",
+        "line":  17,
+        "expression":  "source_file=\"res://assets/models/animals/black_caiman/black_caiman_placeholder_0.png\""
+    },
+    {
+        "path":  "assets/models/animals/black_caiman/black_caiman_placeholder_0.png.import",
+        "line":  18,
+        "expression":  "dest_files=[\"res://.godot/imported/black_caiman_placeholder_0.png-91857c0d00798a5066d3bb86c13e7190.s3tc.ctex\"]"
+    },
+    {
+        "path":  "assets/models/animals/tegu/tegu_placeholder.glb.import",
+        "line":  7,
+        "expression":  "path=\"res://.godot/imported/tegu_placeholder.glb-24daea51745f3d55571b29e9c0b14a25.scn\""
+    },
+    {
+        "path":  "assets/models/animals/tegu/tegu_placeholder.glb.import",
+        "line":  11,
+        "expression":  "source_file=\"res://assets/models/animals/tegu/tegu_placeholder.glb\""
+    },
+    {
+        "path":  "assets/models/animals/tegu/tegu_placeholder.glb.import",
+        "line":  12,
+        "expression":  "dest_files=[\"res://.godot/imported/tegu_placeholder.glb-24daea51745f3d55571b29e9c0b14a25.scn\"]"
+    },
+    {
+        "path":  "assets/models/animals/tegu/tegu_placeholder_0.png.import",
+        "line":  6,
+        "expression":  "path.s3tc=\"res://.godot/imported/tegu_placeholder_0.png-0d00135f6a71a167e729bec9a7d911e5.s3tc.ctex\""
+    },
+    {
+        "path":  "assets/models/animals/tegu/tegu_placeholder_0.png.import",
+        "line":  17,
+        "expression":  "source_file=\"res://assets/models/animals/tegu/tegu_placeholder_0.png\""
+    },
+    {
+        "path":  "assets/models/animals/tegu/tegu_placeholder_0.png.import",
+        "line":  18,
+        "expression":  "dest_files=[\"res://.godot/imported/tegu_placeholder_0.png-0d00135f6a71a167e729bec9a7d911e5.s3tc.ctex\"]"
+    },
+    {
+        "path":  "assets/models/animals/tegu/tegu_placeholder_1.png.import",
+        "line":  6,
+        "expression":  "path.s3tc=\"res://.godot/imported/tegu_placeholder_1.png-60cdf9a17727819a042ecf45d728f22d.s3tc.ctex\""
+    },
+    {
+        "path":  "assets/models/animals/tegu/tegu_placeholder_1.png.import",
+        "line":  17,
+        "expression":  "source_file=\"res://assets/models/animals/tegu/tegu_placeholder_1.png\""
+    },
+    {
+        "path":  "assets/models/animals/tegu/tegu_placeholder_1.png.import",
+        "line":  18,
+        "expression":  "dest_files=[\"res://.godot/imported/tegu_placeholder_1.png-60cdf9a17727819a042ecf45d728f22d.s3tc.ctex\"]"
+    },
+    {
+        "path":  "assets/models/animals/tegu/tegu_placeholder_2.png.import",
+        "line":  6,
+        "expression":  "path.s3tc=\"res://.godot/imported/tegu_placeholder_2.png-334405b85c39c56c6a7e4a90078d53f3.s3tc.ctex\""
+    },
+    {
+        "path":  "assets/models/animals/tegu/tegu_placeholder_2.png.import",
+        "line":  17,
+        "expression":  "source_file=\"res://assets/models/animals/tegu/tegu_placeholder_2.png\""
+    },
+    {
+        "path":  "assets/models/animals/tegu/tegu_placeholder_2.png.import",
+        "line":  18,
+        "expression":  "dest_files=[\"res://.godot/imported/tegu_placeholder_2.png-334405b85c39c56c6a7e4a90078d53f3.s3tc.ctex\"]"
+    },
+    {
+        "path":  "assets/models/animals/tegu/tegu_placeholder_2.png.import",
+        "line":  33,
+        "expression":  "roughness/src_normal=\"res://assets/models/animals/tegu/tegu_placeholder_2.png\""
+    },
+    {
+        "path":  "bridge/dualsense_usb.py",
+        "line":  7,
+        "expression":  "import ctypes as c"
+    },
+    {
+        "path":  "bridge/dualsense_usb.py",
+        "line":  8,
+        "expression":  "from ctypes import wintypes as w"
+    },
+    {
+        "path":  "bridge/dualsense_usb.py",
+        "line":  9,
+        "expression":  "import sys"
+    },
+    {
+        "path":  "bridge/face_recovery.py",
+        "line":  2,
+        "expression":  "import math"
+    },
+    {
+        "path":  "bridge/face_recovery.py",
+        "line":  3,
+        "expression":  "from types import SimpleNamespace"
+    },
+    {
+        "path":  "bridge/haptic_audio.py",
+        "line":  2,
+        "expression":  "import ctypes as c"
+    },
+    {
+        "path":  "bridge/haptic_audio.py",
+        "line":  3,
+        "expression":  "import struct"
+    },
+    {
+        "path":  "bridge/haptic_audio.py",
+        "line":  4,
+        "expression":  "import sys"
+    },
+    {
+        "path":  "bridge/haptic_audio.py",
+        "line":  6,
+        "expression":  "from haptic_wasapi import COM, HNS, I, P, U, call, check, describe_format, guid, pcm_format, release"
+    },
+    {
+        "path":  "bridge/haptic_bridge.py",
+        "line":  2,
+        "expression":  "import argparse"
+    },
+    {
+        "path":  "bridge/haptic_bridge.py",
+        "line":  3,
+        "expression":  "import json"
+    },
+    {
+        "path":  "bridge/haptic_bridge.py",
+        "line":  4,
+        "expression":  "import queue"
+    },
+    {
+        "path":  "bridge/haptic_bridge.py",
+        "line":  5,
+        "expression":  "import sys"
+    },
+    {
+        "path":  "bridge/haptic_bridge.py",
+        "line":  6,
+        "expression":  "import threading"
+    },
+    {
+        "path":  "bridge/haptic_bridge.py",
+        "line":  7,
+        "expression":  "import time"
+    },
+    {
+        "path":  "bridge/haptic_bridge.py",
+        "line":  9,
+        "expression":  "from dualsense_usb import USBTriggers"
+    },
+    {
+        "path":  "bridge/haptic_bridge.py",
+        "line":  10,
+        "expression":  "from trigger_bridge import OFF, LEASE_SECONDS, read_commands"
+    },
+    {
+        "path":  "bridge/haptic_bridge.py",
+        "line":  11,
+        "expression":  "from haptic_audio import BLOCK, QuadAudio"
+    },
+    {
+        "path":  "bridge/haptic_bridge.py",
+        "line":  12,
+        "expression":  "from haptic_pcm import TextureMixer, convert"
+    },
+    {
+        "path":  "bridge/haptic_bridge.py",
+        "line":  13,
+        "expression":  "from haptic_environment import EnvironmentMixer"
+    },
+    {
+        "path":  "bridge/haptic_environment.py",
+        "line":  2,
+        "expression":  "import array"
+    },
+    {
+        "path":  "bridge/haptic_environment.py",
+        "line":  3,
+        "expression":  "import json"
+    },
+    {
+        "path":  "bridge/haptic_environment.py",
+        "line":  4,
+        "expression":  "import math"
+    },
+    {
+        "path":  "bridge/haptic_environment.py",
+        "line":  5,
+        "expression":  "from haptic_pcm import LIMIT, RATE, Voice, number"
+    },
+    {
+        "path":  "bridge/haptic_materials.py",
+        "line":  7,
+        "expression":  "from collections import deque"
+    },
+    {
+        "path":  "bridge/haptic_materials.py",
+        "line":  8,
+        "expression":  "import math"
+    },
+    {
+        "path":  "bridge/haptic_materials.py",
+        "line":  9,
+        "expression":  "import random"
+    },
+    {
+        "path":  "bridge/haptic_pcm.py",
+        "line":  2,
+        "expression":  "import array"
+    },
+    {
+        "path":  "bridge/haptic_pcm.py",
+        "line":  3,
+        "expression":  "import math"
+    },
+    {
+        "path":  "bridge/haptic_pcm.py",
+        "line":  4,
+        "expression":  "import random"
+    },
+    {
+        "path":  "bridge/haptic_pcm.py",
+        "line":  5,
+        "expression":  "import struct"
+    },
+    {
+        "path":  "bridge/haptic_pcm.py",
+        "line":  6,
+        "expression":  "import wave"
+    },
+    {
+        "path":  "bridge/haptic_pcm.py",
+        "line":  7,
+        "expression":  "from pathlib import Path"
+    },
+    {
+        "path":  "bridge/haptic_pcm.py",
+        "line":  8,
+        "expression":  "from haptic_materials import Material"
+    },
+    {
+        "path":  "bridge/haptic_wasapi.py",
+        "line":  7,
+        "expression":  "import ctypes as c"
+    },
+    {
+        "path":  "bridge/haptic_wasapi.py",
+        "line":  8,
+        "expression":  "import struct"
+    },
+    {
+        "path":  "bridge/haptic_wasapi.py",
+        "line":  9,
+        "expression":  "import uuid"
+    },
+    {
+        "path":  "bridge/head_pose.py",
+        "line":  2,
+        "expression":  "from collections import deque"
+    },
+    {
+        "path":  "bridge/head_pose.py",
+        "line":  3,
+        "expression":  "import math"
+    },
+    {
+        "path":  "bridge/head_pose.py",
+        "line":  4,
+        "expression":  "import statistics"
+    },
+    {
+        "path":  "bridge/pose_bridge.py",
+        "line":  2,
+        "expression":  "import argparse"
+    },
+    {
+        "path":  "bridge/pose_bridge.py",
+        "line":  3,
+        "expression":  "from http.server import BaseHTTPRequestHandler, HTTPServer"
+    },
+    {
+        "path":  "bridge/pose_bridge.py",
+        "line":  4,
+        "expression":  "import json"
+    },
+    {
+        "path":  "bridge/pose_bridge.py",
+        "line":  5,
+        "expression":  "import math"
+    },
+    {
+        "path":  "bridge/pose_bridge.py",
+        "line":  6,
+        "expression":  "import os"
+    },
+    {
+        "path":  "bridge/pose_bridge.py",
+        "line":  7,
+        "expression":  "from pathlib import Path"
+    },
+    {
+        "path":  "bridge/pose_bridge.py",
+        "line":  8,
+        "expression":  "import queue"
+    },
+    {
+        "path":  "bridge/pose_bridge.py",
+        "line":  9,
+        "expression":  "import socket"
+    },
+    {
+        "path":  "bridge/pose_bridge.py",
+        "line":  10,
+        "expression":  "import sys"
+    },
+    {
+        "path":  "bridge/pose_bridge.py",
+        "line":  11,
+        "expression":  "import threading"
+    },
+    {
+        "path":  "bridge/pose_bridge.py",
+        "line":  12,
+        "expression":  "import time"
+    },
+    {
+        "path":  "bridge/pose_bridge.py",
+        "line":  15,
+        "expression":  "from head_pose import IntentFilter, head_angles"
+    },
+    {
+        "path":  "bridge/pose_bridge.py",
+        "line":  16,
+        "expression":  "from tracking_geometry import face_visible, shoulder_observation"
+    },
+    {
+        "path":  "bridge/pose_bridge.py",
+        "line":  17,
+        "expression":  "from face_recovery import FaceRecovery"
+    },
+    {
+        "path":  "bridge/pose_bridge.py",
+        "line":  121,
+        "expression":  "import cv2"
+    },
+    {
+        "path":  "bridge/pose_bridge.py",
+        "line":  122,
+        "expression":  "import mediapipe as mp"
+    },
+    {
+        "path":  "bridge/pose_bridge.py",
+        "line":  123,
+        "expression":  "from mediapipe.tasks.python import vision"
+    },
+    {
+        "path":  "bridge/pose_bridge.py",
+        "line":  355,
+        "expression":  "import msvcrt"
+    },
+    {
+        "path":  "bridge/tracking_geometry.py",
+        "line":  2,
+        "expression":  "import math"
+    },
+    {
+        "path":  "bridge/trigger_bridge.py",
+        "line":  6,
+        "expression":  "import json"
+    },
+    {
+        "path":  "bridge/trigger_bridge.py",
+        "line":  7,
+        "expression":  "import math"
+    },
+    {
+        "path":  "bridge/trigger_bridge.py",
+        "line":  8,
+        "expression":  "import queue"
+    },
+    {
+        "path":  "bridge/trigger_bridge.py",
+        "line":  9,
+        "expression":  "import sys"
+    },
+    {
+        "path":  "bridge/trigger_bridge.py",
+        "line":  10,
+        "expression":  "import threading"
+    },
+    {
+        "path":  "bridge/trigger_bridge.py",
+        "line":  11,
+        "expression":  "import time"
+    },
+    {
+        "path":  "bridge/trigger_bridge.py",
+        "line":  13,
+        "expression":  "from dualsense_usb import USBTriggers"
+    },
+    {
+        "path":  "experiments/dualsense_test.tscn",
+        "line":  3,
+        "expression":  "[ext_resource type=\"Script\" path=\"res://experiments/dualsense_test.gd\" id=\"1_test\"]"
+    },
+    {
+        "path":  "logs/pose_camera_preview.py",
+        "line":  1,
+        "expression":  "import sys"
+    },
+    {
+        "path":  "logs/pose_camera_preview.py",
+        "line":  2,
+        "expression":  "import time"
+    },
+    {
+        "path":  "logs/pose_camera_preview.py",
+        "line":  3,
+        "expression":  "from pathlib import Path"
+    },
+    {
+        "path":  "logs/pose_camera_preview.py",
+        "line":  5,
+        "expression":  "import subprocess"
+    },
+    {
+        "path":  "logs/pose_camera_preview.py",
+        "line":  11,
+        "expression":  "import cv2"
+    },
+    {
+        "path":  "logs/pose_camera_preview.py",
+        "line":  13,
+        "expression":  "import pose_bridge as bridge"
+    },
+    {
+        "path":  "logs/pose_camera_probe.gd",
+        "line":  8,
+        "expression":  "receiver = load(\"res://scripts/input/pose_receiver.gd\").new()"
+    },
+    {
+        "path":  "project.godot",
+        "line":  14,
+        "expression":  "run/main_scene=\"res://scenes/main.tscn\""
+    },
+    {
+        "path":  "scenes/HapticLab.tscn",
+        "line":  3,
+        "expression":  "[ext_resource type=\"Script\" path=\"res://scripts/ui/haptic_lab.gd\" id=\"1\"]"
+    },
+    {
+        "path":  "scenes/HapticLab.tscn",
+        "line":  4,
+        "expression":  "[ext_resource type=\"Script\" path=\"res://scripts/feedback/haptic_texture.gd\" id=\"2\"]"
+    },
+    {
+        "path":  "scenes/HapticLab.tscn",
+        "line":  5,
+        "expression":  "[ext_resource type=\"Script\" path=\"res://scripts/feedback/haptic_composer.gd\" id=\"3\"]"
+    },
+    {
+        "path":  "scenes/HapticLab.tscn",
+        "line":  10,
+        "expression":  "wav_path = \"res://assets/haptics/water_flow.wav\""
+    },
+    {
+        "path":  "scenes/HapticLab.tscn",
+        "line":  18,
+        "expression":  "wav_path = \"res://assets/haptics/root_friction.wav\""
+    },
+    {
+        "path":  "scenes/HapticLab.tscn",
+        "line":  26,
+        "expression":  "wav_path = \"res://assets/haptics/water_turbulence.wav\""
+    },
+    {
+        "path":  "scenes/HapticLab.tscn",
+        "line":  34,
+        "expression":  "wav_path = \"res://assets/haptics/predator_disturbance.wav\""
+    },
+    {
+        "path":  "scenes/level01/gameplay_zones.tscn",
+        "line":  3,
+        "expression":  "[ext_resource type=\"Script\" path=\"res://scripts/level01/gameplay_zones.gd\" id=\"1_manager\"]"
+    },
+    {
+        "path":  "scenes/level01/gameplay_zones.tscn",
+        "line":  4,
+        "expression":  "[ext_resource type=\"Script\" path=\"res://scripts/level01/semantic_zone.gd\" id=\"2_zone\"]"
+    },
+    {
+        "path":  "scenes/level01/jaguar_territory.tscn",
+        "line":  3,
+        "expression":  "[ext_resource type=\"Script\" path=\"res://scripts/level01/jaguar_territory_map.gd\" id=\"1_map\"]"
+    },
+    {
+        "path":  "scenes/level01/jaguar_territory.tscn",
+        "line":  4,
+        "expression":  "[ext_resource type=\"Script\" path=\"res://scripts/level01/jaguar_territory_zone.gd\" id=\"2_zone\"]"
+    },
+    {
+        "path":  "scenes/level01/jaguar_territory.tscn",
+        "line":  5,
+        "expression":  "[ext_resource type=\"Script\" path=\"res://scripts/level01/jaguar_territory_debug.gd\" id=\"3_debug\"]"
+    },
+    {
+        "path":  "scenes/level01/terrain.tscn",
+        "line":  3,
+        "expression":  "[ext_resource type=\"PackedScene\" path=\"res://scenes/level01/cover_dressing.tscn\" id=\"1_s03_cover\"]"
+    },
+    {
+        "path":  "scenes/main.tscn",
+        "line":  3,
+        "expression":  "[ext_resource type=\"Script\" uid=\"uid://m8iamoquaywu\" path=\"res://scripts/ui/debug_overlay.gd\" id=\"1_debug_overlay\"]"
+    },
+    {
+        "path":  "scenes/main.tscn",
+        "line":  4,
+        "expression":  "[ext_resource type=\"Script\" uid=\"uid://b6k0qtq5pxf6\" path=\"res://scripts/core/game_loop.gd\" id=\"2_loop\"]"
+    },
+    {
+        "path":  "scenes/main.tscn",
+        "line":  5,
+        "expression":  "[ext_resource type=\"Script\" uid=\"uid://bog08xifuthxk\" path=\"res://scripts/core/input_gateway.gd\" id=\"3_input\"]"
+    },
+    {
+        "path":  "scenes/main.tscn",
+        "line":  6,
+        "expression":  "[ext_resource type=\"Script\" uid=\"uid://suq8tk5n7jvt\" path=\"res://scripts/behavior/mother.gd\" id=\"4_mother\"]"
+    },
+    {
+        "path":  "scenes/main.tscn",
+        "line":  7,
+        "expression":  "[ext_resource type=\"Script\" uid=\"uid://3mpdxe8vvm4a\" path=\"res://scripts/behavior/enemy.gd\" id=\"5_enemy\"]"
+    },
+    {
+        "path":  "scenes/main.tscn",
+        "line":  8,
+        "expression":  "[ext_resource type=\"PackedScene\" path=\"res://scenes/level01/terrain.tscn\" id=\"6_terrain\"]"
+    },
+    {
+        "path":  "scenes/main.tscn",
+        "line":  9,
+        "expression":  "[ext_resource type=\"PackedScene\" path=\"res://scenes/level01/gameplay_zones.tscn\" id=\"7_zones\"]"
+    },
+    {
+        "path":  "scenes/main.tscn",
+        "line":  10,
+        "expression":  "[ext_resource type=\"Script\" uid=\"uid://bda7td06tt8ar\" path=\"res://scripts/level01/camera_rig.gd\" id=\"8_camera\"]"
+    },
+    {
+        "path":  "scenes/main.tscn",
+        "line":  11,
+        "expression":  "[ext_resource type=\"Script\" uid=\"uid://dqw5lvu3t7lmw\" path=\"res://scripts/behavior/animal_visual.gd\" id=\"9_visual\"]"
+    },
+    {
+        "path":  "scenes/main.tscn",
+        "line":  12,
+        "expression":  "[ext_resource type=\"PackedScene\" uid=\"uid://cqo6j4sybil8j\" path=\"res://assets/models/animals/black_caiman/black_caiman_placeholder.glb\" id=\"10_caiman\"]"
+    },
+    {
+        "path":  "scenes/main.tscn",
+        "line":  13,
+        "expression":  "[ext_resource type=\"PackedScene\" uid=\"uid://bhuwqx827lynd\" path=\"res://assets/models/animals/tegu/tegu_placeholder.glb\" id=\"11_tegu\"]"
+    },
+    {
+        "path":  "scenes/tests/jaguar_territory_test.tscn",
+        "line":  3,
+        "expression":  "[ext_resource type=\"Script\" path=\"res://scripts/level01/jaguar_territory_test.gd\" id=\"1_test\"]"
+    },
+    {
+        "path":  "scenes/tests/jaguar_territory_test.tscn",
+        "line":  4,
+        "expression":  "[ext_resource type=\"PackedScene\" path=\"res://scenes/level01/jaguar_territory.tscn\" id=\"2_territory\"]"
+    },
+    {
+        "path":  "scenes/tests/perception_test.tscn",
+        "line":  3,
+        "expression":  "[ext_resource type=\"Script\" path=\"res://scripts/level01/perception_test.gd\" id=\"1\"]"
+    },
+    {
+        "path":  "scenes/tests/perception_test.tscn",
+        "line":  4,
+        "expression":  "[ext_resource type=\"PackedScene\" path=\"res://scenes/level01/terrain.tscn\" id=\"2\"]"
+    },
+    {
+        "path":  "scenes/tests/perception_test.tscn",
+        "line":  5,
+        "expression":  "[ext_resource type=\"PackedScene\" path=\"res://scenes/level01/gameplay_zones.tscn\" id=\"3\"]"
+    },
+    {
+        "path":  "scenes/tests/perception_test.tscn",
+        "line":  6,
+        "expression":  "[ext_resource type=\"Script\" path=\"res://scripts/behavior/mother.gd\" id=\"4\"]"
+    },
+    {
+        "path":  "scenes/tests/perception_test.tscn",
+        "line":  7,
+        "expression":  "[ext_resource type=\"Script\" path=\"res://scripts/core/input_gateway.gd\" id=\"5\"]"
+    },
+    {
+        "path":  "scenes/tests/perception_test.tscn",
+        "line":  8,
+        "expression":  "[ext_resource type=\"Script\" path=\"res://scripts/level01/perception_component.gd\" id=\"6\"]"
+    },
+    {
+        "path":  "scenes/tests/perception_test.tscn",
+        "line":  9,
+        "expression":  "[ext_resource type=\"Script\" path=\"res://scripts/level01/noise_emitter.gd\" id=\"7\"]"
+    },
+    {
+        "path":  "scripts/behavior/enemy.gd",
+        "line":  78,
+        "expression":  "var approach_planner = preload(\"res://scripts/behavior/tegu_approach.gd\").new()"
+    },
+    {
+        "path":  "scripts/behavior/enemy.gd",
+        "line":  100,
+        "expression":  "var perception = preload(\"res://scripts/level01/perception_component.gd\").new()"
+    },
+    {
+        "path":  "scripts/behavior/jaguar.gd",
+        "line":  29,
+        "expression":  "var perception = preload(\"res://scripts/level01/perception_component.gd\").new()"
+    },
+    {
+        "path":  "scripts/behavior/jaguar.gd",
+        "line":  30,
+        "expression":  "var motion = preload(\"res://scripts/level01/jaguar_motion.gd\").new()"
+    },
+    {
+        "path":  "scripts/behavior/mother.gd",
+        "line":  55,
+        "expression":  "var _burst = preload(\"res://scripts/behavior/mother_burst.gd\").new()"
+    },
+    {
+        "path":  "scripts/behavior/mother.gd",
+        "line":  64,
+        "expression":  "routes = preload(\"res://scripts/level01/waypoint_routes.gd\").new()"
+    },
+    {
+        "path":  "scripts/core/game_loop.gd",
+        "line":  13,
+        "expression":  "@export var water_haptics: Resource = preload(\"res://scripts/feedback/water_feedback.gd\").new()"
+    },
+    {
+        "path":  "scripts/core/game_loop.gd",
+        "line":  27,
+        "expression":  "var feedback = preload(\"res://scripts/feedback/feedback_manager.gd\").new()"
+    },
+    {
+        "path":  "scripts/core/game_loop.gd",
+        "line":  32,
+        "expression":  "var director = preload(\"res://scripts/level01/level_director.gd\").new()"
+    },
+    {
+        "path":  "scripts/core/game_loop.gd",
+        "line":  33,
+        "expression":  "var noise = preload(\"res://scripts/level01/noise_emitter.gd\").new()"
+    },
+    {
+        "path":  "scripts/core/game_loop.gd",
+        "line":  34,
+        "expression":  "var combat = preload(\"res://scripts/level01/combat_resolver.gd\").new()"
+    },
+    {
+        "path":  "scripts/core/game_loop.gd",
+        "line":  35,
+        "expression":  "var jaguar = preload(\"res://scripts/behavior/jaguar.gd\").new()"
+    },
+    {
+        "path":  "scripts/core/game_loop.gd",
+        "line":  45,
+        "expression":  "var objective_ui = preload(\"res://scripts/ui/objective_ui.gd\").new()"
+    },
+    {
+        "path":  "scripts/core/input_gateway.gd",
+        "line":  16,
+        "expression":  "const PoseReceiver = preload(\"res://scripts/input/pose_receiver.gd\")"
+    },
+    {
+        "path":  "scripts/core/input_gateway.gd",
+        "line":  17,
+        "expression":  "const Controller = preload(\"res://scripts/input/dualsense_adapter.gd\")"
+    },
+    {
+        "path":  "scripts/feedback/feedback_manager.gd",
+        "line":  21,
+        "expression":  "@export var water_feedback: Resource = preload(\"res://scripts/feedback/water_feedback.gd\").new()"
+    },
+    {
+        "path":  "scripts/feedback/water_feedback.gd",
+        "line":  22,
+        "expression":  "water.wav_path = \"res://assets/haptics/water_flow.wav\""
+    },
+    {
+        "path":  "scripts/feedback/water_feedback.gd",
+        "line":  26,
+        "expression":  "roots.wav_path = \"res://assets/haptics/root_friction.wav\""
+    },
+    {
+        "path":  "scripts/input/dualsense_adapter.gd",
+        "line":  34,
+        "expression":  "@export var flick_detector: Resource = preload(\"res://scripts/input/pitch_flick.gd\").new()"
+    },
+    {
+        "path":  "scripts/input/dualsense_adapter.gd",
+        "line":  35,
+        "expression":  "@export var adaptive_triggers: Resource = preload(\"res://scripts/input/dualsense_triggers.gd\").new()"
+    },
+    {
+        "path":  "scripts/input/dualsense_adapter.gd",
+        "line":  36,
+        "expression":  "@export var haptic_output: Resource = preload(\"res://scripts/input/dualsense_pcm.gd\").new()"
+    },
+    {
+        "path":  "scripts/input/dualsense_pcm.gd",
+        "line":  4,
+        "expression":  "@export_file var python_executable := \"res://.venv/Scripts/python.exe\""
+    },
+    {
+        "path":  "scripts/input/dualsense_pcm.gd",
+        "line":  24,
+        "expression":  "var arguments := PackedStringArray([\"-u\", ProjectSettings.globalize_path(\"res://bridge/haptic_bridge.py\")])"
+    },
+    {
+        "path":  "scripts/input/dualsense_triggers.gd",
+        "line":  5,
+        "expression":  "@export_file var python_executable := \"res://.venv/Scripts/python.exe\""
+    },
+    {
+        "path":  "scripts/input/dualsense_triggers.gd",
+        "line":  117,
+        "expression":  "var script := ProjectSettings.globalize_path(\"res://bridge/trigger_bridge.py\")"
+    },
+    {
+        "path":  "scripts/input/pose_receiver.gd",
+        "line":  75,
+        "expression":  "executable = \"res://.venv/Scripts/python.exe\" if OS.get_name() == \"Windows\" else \"res://.venv/bin/python\""
+    },
+    {
+        "path":  "scripts/input/pose_receiver.gd",
+        "line":  77,
+        "expression":  "var script := ProjectSettings.globalize_path(\"res://bridge/pose_bridge.py\")"
+    },
+    {
+        "path":  "scripts/level01/jaguar_territory_map.gd",
+        "line":  4,
+        "expression":  "const Zone = preload(\"res://scripts/level01/jaguar_territory_zone.gd\")"
+    },
+    {
+        "path":  "scripts/level01/jaguar_territory_test.gd",
+        "line":  9,
+        "expression":  "var motion = preload(\"res://scripts/level01/jaguar_motion.gd\").new()"
+    },
+    {
+        "path":  "scripts/level01/jaguar_territory_test.gd",
+        "line":  19,
+        "expression":  "world = preload(\"res://scenes/main.tscn\").instantiate()"
+    },
+    {
+        "path":  "scripts/level01/waypoint_routes.gd",
+        "line":  37,
+        "expression":  "var debug := preload(\"res://scripts/level01/waypoint_debug.gd\").new()"
+    },
+    {
+        "path":  "scripts/ui/haptic_lab.gd",
+        "line":  6,
+        "expression":  "@export_file(\"*.wav\") var splash_sample := \"res://assets/haptics/water_splash.wav\""
+    },
+    {
+        "path":  "scripts/ui/haptic_lab.gd",
+        "line":  21,
+        "expression":  "adapter = preload(\"res://scripts/input/dualsense_adapter.gd\").new()"
+    },
+    {
+        "path":  "scripts/ui/haptic_lab.gd",
+        "line":  22,
+        "expression":  "feedback = preload(\"res://scripts/feedback/feedback_manager.gd\").new()"
+    },
+    {
+        "path":  "tests/camera_test.gd",
+        "line":  75,
+        "expression":  "game = load(\"res://scenes/main.tscn\").instantiate()"
+    },
+    {
+        "path":  "tests/camera_test.gd",
+        "line":  219,
+        "expression":  "var adapter = load(\"res://scripts/input/dualsense_adapter.gd\").new()"
+    },
+    {
+        "path":  "tests/combat_test.gd",
+        "line":  15,
+        "expression":  "game = load(\"res://scenes/main.tscn\").instantiate()"
+    },
+    {
+        "path":  "tests/core_loop_test.gd",
+        "line":  4,
+        "expression":  "class PerceptionProbe extends \"res://scripts/behavior/mother.gd\":"
+    },
+    {
+        "path":  "tests/core_loop_test.gd",
+        "line":  27,
+        "expression":  "game = load(\"res://scenes/main.tscn\").instantiate()"
+    },
+    {
+        "path":  "tests/cover_test.gd",
+        "line":  28,
+        "expression":  "game = load(\"res://scenes/main.tscn\").instantiate()"
+    },
+    {
+        "path":  "tests/director_test.gd",
+        "line":  21,
+        "expression":  "game = load(\"res://scenes/main.tscn\").instantiate()"
+    },
+    {
+        "path":  "tests/director_test.gd",
+        "line":  124,
+        "expression":  "game = load(\"res://scenes/main.tscn\").instantiate()"
+    },
+    {
+        "path":  "tests/enemy_heading_test.gd",
+        "line":  13,
+        "expression":  "var game = load(\"res://scenes/main.tscn\").instantiate()"
+    },
+    {
+        "path":  "tests/environment_feedback_test.gd",
+        "line":  31,
+        "expression":  "var water = load(\"res://scripts/feedback/water_feedback.gd\").new()"
+    },
+    {
+        "path":  "tests/environment_feedback_test.gd",
+        "line":  47,
+        "expression":  "var manager = load(\"res://scripts/feedback/feedback_manager.gd\").new()"
+    },
+    {
+        "path":  "tests/environment_feedback_test.gd",
+        "line":  65,
+        "expression":  "var game = load(\"res://scenes/main.tscn\").instantiate()"
+    },
+    {
+        "path":  "tests/feedback_test.gd",
+        "line":  33,
+        "expression":  "class TriggerProbe extends \"res://scripts/input/dualsense_triggers.gd\":"
+    },
+    {
+        "path":  "tests/feedback_test.gd",
+        "line":  52,
+        "expression":  "var game = load(\"res://scenes/main.tscn\").instantiate()"
+    },
+    {
+        "path":  "tests/feedback_test.gd",
+        "line":  65,
+        "expression":  "if child.get_script() == load(\"res://scripts/ui/debug_overlay.gd\"):"
+    },
+    {
+        "path":  "tests/flick_burst_test.gd",
+        "line":  4,
+        "expression":  "const Flick = preload(\"res://scripts/input/pitch_flick.gd\")"
+    },
+    {
+        "path":  "tests/flick_burst_test.gd",
+        "line":  5,
+        "expression":  "const Adapter = preload(\"res://scripts/input/dualsense_adapter.gd\")"
+    },
+    {
+        "path":  "tests/flick_burst_test.gd",
+        "line":  6,
+        "expression":  "const Mother = preload(\"res://scripts/behavior/mother.gd\")"
+    },
+    {
+        "path":  "tests/flick_burst_test.gd",
+        "line":  8,
+        "expression":  "class ControllerProbe extends \"res://scripts/input/dualsense_adapter.gd\":"
+    },
+    {
+        "path":  "tests/flick_burst_test.gd",
+        "line":  242,
+        "expression":  "var game = load(\"res://scenes/main.tscn\").instantiate()"
+    },
+    {
+        "path":  "tests/haptic_audio_test.py",
+        "line":  2,
+        "expression":  "import ctypes as c"
+    },
+    {
+        "path":  "tests/haptic_audio_test.py",
+        "line":  3,
+        "expression":  "from pathlib import Path"
+    },
+    {
+        "path":  "tests/haptic_audio_test.py",
+        "line":  4,
+        "expression":  "import struct"
+    },
+    {
+        "path":  "tests/haptic_audio_test.py",
+        "line":  5,
+        "expression":  "import sys"
+    },
+    {
+        "path":  "tests/haptic_audio_test.py",
+        "line":  6,
+        "expression":  "import unittest"
+    },
+    {
+        "path":  "tests/haptic_audio_test.py",
+        "line":  7,
+        "expression":  "from unittest.mock import patch"
+    },
+    {
+        "path":  "tests/haptic_audio_test.py",
+        "line":  10,
+        "expression":  "import haptic_audio as audio"
+    },
+    {
+        "path":  "tests/haptic_audio_test.py",
+        "line":  11,
+        "expression":  "from haptic_wasapi import U, describe_format, pcm_format"
+    },
+    {
+        "path":  "tests/haptic_environment_test.py",
+        "line":  2,
+        "expression":  "from pathlib import Path"
+    },
+    {
+        "path":  "tests/haptic_environment_test.py",
+        "line":  3,
+        "expression":  "import struct"
+    },
+    {
+        "path":  "tests/haptic_environment_test.py",
+        "line":  4,
+        "expression":  "import sys"
+    },
+    {
+        "path":  "tests/haptic_environment_test.py",
+        "line":  5,
+        "expression":  "import unittest"
+    },
+    {
+        "path":  "tests/haptic_environment_test.py",
+        "line":  6,
+        "expression":  "from unittest.mock import patch"
+    },
+    {
+        "path":  "tests/haptic_environment_test.py",
+        "line":  9,
+        "expression":  "from haptic_environment import CONTROL_LEASE, EnvironmentMixer"
+    },
+    {
+        "path":  "tests/haptic_environment_test.py",
+        "line":  10,
+        "expression":  "from haptic_pcm import LIMIT, Voice"
+    },
+    {
+        "path":  "tests/haptic_environment_test.py",
+        "line":  11,
+        "expression":  "import haptic_bridge"
+    },
+    {
+        "path":  "tests/haptic_lab_test.gd",
+        "line":  36,
+        "expression":  "var lab: Control = load(\"res://scenes/HapticLab.tscn\").instantiate()"
+    },
+    {
+        "path":  "tests/haptic_pcm_test.py",
+        "line":  2,
+        "expression":  "import math"
+    },
+    {
+        "path":  "tests/haptic_pcm_test.py",
+        "line":  3,
+        "expression":  "from pathlib import Path"
+    },
+    {
+        "path":  "tests/haptic_pcm_test.py",
+        "line":  4,
+        "expression":  "import struct"
+    },
+    {
+        "path":  "tests/haptic_pcm_test.py",
+        "line":  5,
+        "expression":  "import sys"
+    },
+    {
+        "path":  "tests/haptic_pcm_test.py",
+        "line":  6,
+        "expression":  "import tempfile"
+    },
+    {
+        "path":  "tests/haptic_pcm_test.py",
+        "line":  7,
+        "expression":  "import unittest"
+    },
+    {
+        "path":  "tests/haptic_pcm_test.py",
+        "line":  8,
+        "expression":  "from unittest.mock import patch"
+    },
+    {
+        "path":  "tests/haptic_pcm_test.py",
+        "line":  9,
+        "expression":  "import wave"
+    },
+    {
+        "path":  "tests/haptic_pcm_test.py",
+        "line":  12,
+        "expression":  "import haptic_bridge"
+    },
+    {
+        "path":  "tests/haptic_pcm_test.py",
+        "line":  13,
+        "expression":  "from haptic_pcm import KINDS, LIMIT, RATE, TextureMixer, convert, read_wav"
+    },
+    {
+        "path":  "tests/haptic_pcm_test.py",
+        "line":  14,
+        "expression":  "from haptic_materials import Material"
+    },
+    {
+        "path":  "tests/haptic_samples_test.py",
+        "line":  2,
+        "expression":  "import hashlib"
+    },
+    {
+        "path":  "tests/haptic_samples_test.py",
+        "line":  3,
+        "expression":  "import json"
+    },
+    {
+        "path":  "tests/haptic_samples_test.py",
+        "line":  4,
+        "expression":  "from pathlib import Path"
+    },
+    {
+        "path":  "tests/haptic_samples_test.py",
+        "line":  5,
+        "expression":  "import struct"
+    },
+    {
+        "path":  "tests/haptic_samples_test.py",
+        "line":  6,
+        "expression":  "import sys"
+    },
+    {
+        "path":  "tests/haptic_samples_test.py",
+        "line":  7,
+        "expression":  "import unittest"
+    },
+    {
+        "path":  "tests/haptic_samples_test.py",
+        "line":  8,
+        "expression":  "from unittest.mock import patch"
+    },
+    {
+        "path":  "tests/haptic_samples_test.py",
+        "line":  9,
+        "expression":  "import numpy as np"
+    },
+    {
+        "path":  "tests/haptic_samples_test.py",
+        "line":  14,
+        "expression":  "from haptic_pcm import KINDS, LIMIT, TextureMixer, Voice, read_wav"
+    },
+    {
+        "path":  "tests/haptic_samples_test.py",
+        "line":  15,
+        "expression":  "from bake_haptic_samples import RECIPES, band, tactile"
+    },
+    {
+        "path":  "tests/haptic_usb_smoke.py",
+        "line":  2,
+        "expression":  "import argparse"
+    },
+    {
+        "path":  "tests/haptic_usb_smoke.py",
+        "line":  3,
+        "expression":  "import json"
+    },
+    {
+        "path":  "tests/haptic_usb_smoke.py",
+        "line":  4,
+        "expression":  "from pathlib import Path"
+    },
+    {
+        "path":  "tests/haptic_usb_smoke.py",
+        "line":  5,
+        "expression":  "import queue"
+    },
+    {
+        "path":  "tests/haptic_usb_smoke.py",
+        "line":  6,
+        "expression":  "import struct"
+    },
+    {
+        "path":  "tests/haptic_usb_smoke.py",
+        "line":  7,
+        "expression":  "import subprocess"
+    },
+    {
+        "path":  "tests/haptic_usb_smoke.py",
+        "line":  8,
+        "expression":  "import sys"
+    },
+    {
+        "path":  "tests/haptic_usb_smoke.py",
+        "line":  9,
+        "expression":  "import threading"
+    },
+    {
+        "path":  "tests/haptic_usb_smoke.py",
+        "line":  10,
+        "expression":  "import time"
+    },
+    {
+        "path":  "tests/haptic_usb_smoke.py",
+        "line":  13,
+        "expression":  "from dualsense_usb import USBTriggers"
+    },
+    {
+        "path":  "tests/haptic_usb_smoke.py",
+        "line":  14,
+        "expression":  "from haptic_audio import BLOCK, QuadAudio"
+    },
+    {
+        "path":  "tests/haptic_usb_smoke.py",
+        "line":  15,
+        "expression":  "from haptic_pcm import TextureMixer"
+    },
+    {
+        "path":  "tests/haptic_usb_smoke.py",
+        "line":  16,
+        "expression":  "from trigger_bridge import OFF"
+    },
+    {
+        "path":  "tests/input_gateway_test.gd",
+        "line":  4,
+        "expression":  "const Gateway = preload(\"res://scripts/core/input_gateway.gd\")"
+    },
+    {
+        "path":  "tests/input_gateway_test.gd",
+        "line":  5,
+        "expression":  "const Adapter = preload(\"res://scripts/input/dualsense_adapter.gd\")"
+    },
+    {
+        "path":  "tests/input_gateway_test.gd",
+        "line":  7,
+        "expression":  "class FakeController extends \"res://scripts/input/dualsense_adapter.gd\":"
+    },
+    {
+        "path":  "tests/input_gateway_test.gd",
+        "line":  17,
+        "expression":  "class CalibrationProbe extends \"res://scripts/input/dualsense_adapter.gd\":"
+    },
+    {
+        "path":  "tests/input_gateway_test.gd",
+        "line":  199,
+        "expression":  "gateway.pose.python_executable = \"res://missing-python-for-test.exe\""
+    },
+    {
+        "path":  "tests/input_gateway_test.gd",
+        "line":  337,
+        "expression":  "var body = load(\"res://scripts/behavior/mother.gd\").new()"
+    },
+    {
+        "path":  "tests/jaguar_test.gd",
+        "line":  35,
+        "expression":  "game = load(\"res://scenes/main.tscn\").instantiate()"
+    },
+    {
+        "path":  "tests/perception_test.gd",
+        "line":  33,
+        "expression":  "fixture = load(\"res://scenes/tests/perception_test.tscn\").instantiate()"
+    },
+    {
+        "path":  "tests/pose_bridge_test.py",
+        "line":  2,
+        "expression":  "import math"
+    },
+    {
+        "path":  "tests/pose_bridge_test.py",
+        "line":  3,
+        "expression":  "import queue"
+    },
+    {
+        "path":  "tests/pose_bridge_test.py",
+        "line":  4,
+        "expression":  "from pathlib import Path"
+    },
+    {
+        "path":  "tests/pose_bridge_test.py",
+        "line":  5,
+        "expression":  "import sys"
+    },
+    {
+        "path":  "tests/pose_bridge_test.py",
+        "line":  6,
+        "expression":  "import subprocess"
+    },
+    {
+        "path":  "tests/pose_bridge_test.py",
+        "line":  7,
+        "expression":  "import threading"
+    },
+    {
+        "path":  "tests/pose_bridge_test.py",
+        "line":  8,
+        "expression":  "from types import SimpleNamespace"
+    },
+    {
+        "path":  "tests/pose_bridge_test.py",
+        "line":  9,
+        "expression":  "import unittest"
+    },
+    {
+        "path":  "tests/pose_bridge_test.py",
+        "line":  10,
+        "expression":  "from urllib.request import urlopen"
+    },
+    {
+        "path":  "tests/pose_bridge_test.py",
+        "line":  11,
+        "expression":  "from unittest.mock import Mock, patch"
+    },
+    {
+        "path":  "tests/pose_bridge_test.py",
+        "line":  14,
+        "expression":  "from pose_bridge import IntentFilter, CameraSource, PreviewServer, arguments, control_reader, neutral_context_allowed"
+    },
+    {
+        "path":  "tests/pose_bridge_test.py",
+        "line":  15,
+        "expression":  "from tracking_geometry import face_visible, shoulder_observation"
+    },
+    {
+        "path":  "tests/pose_bridge_test.py",
+        "line":  16,
+        "expression":  "from face_recovery import FaceRecovery"
+    },
+    {
+        "path":  "tests/pose_bridge_test.py",
+        "line":  243,
+        "expression":  "from head_pose import head_angles"
+    },
+    {
+        "path":  "tests/pose_receiver_test.gd",
+        "line":  4,
+        "expression":  "const Receiver = preload(\"res://scripts/input/pose_receiver.gd\")"
+    },
+    {
+        "path":  "tests/pose_receiver_test.gd",
+        "line":  111,
+        "expression":  "var overlay = load(\"res://scripts/ui/debug_overlay.gd\").new()"
+    },
+    {
+        "path":  "tests/recalibration_test.gd",
+        "line":  4,
+        "expression":  "class ControllerProbe extends \"res://scripts/input/dualsense_adapter.gd\":"
+    },
+    {
+        "path":  "tests/recalibration_test.gd",
+        "line":  25,
+        "expression":  "game = load(\"res://scenes/main.tscn\").instantiate()"
+    },
+    {
+        "path":  "tests/s00c_boundary_test.gd",
+        "line":  144,
+        "expression":  "var scene = load(\"res://scenes/main.tscn\").instantiate()"
+    },
+    {
+        "path":  "tests/tegu_approach_test.gd",
+        "line":  17,
+        "expression":  "game = load(\"res://scenes/main.tscn\").instantiate()"
+    },
+    {
+        "path":  "tests/tegu_encounter_test.gd",
+        "line":  14,
+        "expression":  "game = load(\"res://scenes/main.tscn\").instantiate()"
+    },
+    {
+        "path":  "tests/tegu_test.gd",
+        "line":  20,
+        "expression":  "game = load(\"res://scenes/main.tscn\").instantiate()"
+    },
+    {
+        "path":  "tests/terrain_test.gd",
+        "line":  38,
+        "expression":  "var scene = load(\"res://scenes/main.tscn\").instantiate()"
+    },
+    {
+        "path":  "tests/trigger_bridge_test.py",
+        "line":  2,
+        "expression":  "import io"
+    },
+    {
+        "path":  "tests/trigger_bridge_test.py",
+        "line":  3,
+        "expression":  "from pathlib import Path"
+    },
+    {
+        "path":  "tests/trigger_bridge_test.py",
+        "line":  4,
+        "expression":  "import queue"
+    },
+    {
+        "path":  "tests/trigger_bridge_test.py",
+        "line":  5,
+        "expression":  "import sys"
+    },
+    {
+        "path":  "tests/trigger_bridge_test.py",
+        "line":  6,
+        "expression":  "import unittest"
+    },
+    {
+        "path":  "tests/trigger_bridge_test.py",
+        "line":  7,
+        "expression":  "from unittest.mock import patch"
+    },
+    {
+        "path":  "tests/trigger_bridge_test.py",
+        "line":  10,
+        "expression":  "from trigger_bridge import OFF, LEASE_SECONDS, TriggerSession, encode, read_commands"
+    },
+    {
+        "path":  "tests/trigger_bridge_test.py",
+        "line":  11,
+        "expression":  "from dualsense_usb import USBTriggers"
+    },
+    {
+        "path":  "tests/trigger_bridge_test.py",
+        "line":  113,
+        "expression":  "import ctypes"
+    },
+    {
+        "path":  "tests/waypoints_test.gd",
+        "line":  19,
+        "expression":  "game = load(\"res://scenes/main.tscn\").instantiate()"
+    },
+    {
+        "path":  "tests/zones_test.gd",
+        "line":  39,
+        "expression":  "game = load(\"res://scenes/main.tscn\").instantiate()"
+    },
+    {
+        "path":  "tools/bake_haptic_samples.py",
+        "line":  7,
+        "expression":  "import argparse"
+    },
+    {
+        "path":  "tools/bake_haptic_samples.py",
+        "line":  8,
+        "expression":  "import hashlib"
+    },
+    {
+        "path":  "tools/bake_haptic_samples.py",
+        "line":  9,
+        "expression":  "import json"
+    },
+    {
+        "path":  "tools/bake_haptic_samples.py",
+        "line":  10,
+        "expression":  "from pathlib import Path"
+    },
+    {
+        "path":  "tools/bake_haptic_samples.py",
+        "line":  11,
+        "expression":  "import subprocess"
+    },
+    {
+        "path":  "tools/bake_haptic_samples.py",
+        "line":  12,
+        "expression":  "import tempfile"
+    },
+    {
+        "path":  "tools/bake_haptic_samples.py",
+        "line":  13,
+        "expression":  "import wave"
+    },
+    {
+        "path":  "tools/bake_haptic_samples.py",
+        "line":  14,
+        "expression":  "import numpy as np"
+    },
+    {
+        "path":  "tools/bake_haptic_samples.py",
+        "line":  131,
+        "expression":  "\"res://tools/decode_haptic_source.gd\", \"--\", str(source), str(decoded),"
+    }
+]

@@ -1,0 +1,13 @@
+refs/codex/turn-diffs/captures/1794753928226/8d24f260-428b-4239-bdf7-56ba4d176fd8/base tree f084ccd5f5b90200c5c1dc492a2088757d914673 
+refs/codex/turn-diffs/checkpoints/233ff236540ee37da6749d74447dcf79/67be778349a03b9ac2d7dd3c65e2252b/1794694594459/fb531d32-21be-4136-9021-07342e520d90 tree 6657b87b13de00b91f00f162ccff320e50f3858a 
+refs/codex/turn-diffs/checkpoints/b4af73e31b4a1cb2e622fb79429f5657/3e4476a30d02b960f0fcafefb6be7767/1794752639618/cec8ce38-2593-45cf-9d18-30bbcb344de7 tree f084ccd5f5b90200c5c1dc492a2088757d914673 
+refs/codex/turn-diffs/checkpoints/bfcf666a9ad65c91a348754b9598c0cd/f2382dd29f64bd7eb4dfbb755838040b/1794694926451/f15e97f1-b919-4714-a908-45039e1f3bdd tree 1fa5c4b3387b6796cf30eea950a48b17340e215e 
+refs/codex/turn-diffs/checkpoints/cef26a70cf57d749ced1c786a77ab32b/d829b211e9e04e5476074c5daa0bbfd5/1794749517944/8c899e5f-c554-4ce1-b399-00c23160adcb tree 763ecdea25eeaf548f5bff6720e266057e4c7603 
+refs/heads/feat/core_loop commit dc1ce186c2463103dcc5c1b7b249bd9c684832bf feat: mother action mode adjusted
+refs/heads/feat/input_unification commit c89f4f11f2a166836dc777ca0b82e805a505c3b0 fix: deadzone of mediapipe
+refs/heads/feat/pose_bridge commit a4cf55f439c74c0cbf4103f5e306591d4e59cac1 test: camera verification
+refs/heads/level01/basic commit 36416f9405b6935c8c5b8cbdc77769944042c2dc refactor: balance
+refs/heads/level01/others commit e44d684fc044d71716c0c0d2755e262b23f6767d fix: better enemy movement
+refs/heads/main commit 296df9b2b67526bdf9a038cf0c8d9099790445b5 feat: jaguar territory ai
+refs/remotes/origin/HEAD commit 60079a66a58c1dbcacd8ce3898e9727eceb1a4f6 feat: vision control
+refs/remotes/origin/main commit 60079a66a58c1dbcacd8ce3898e9727eceb1a4f6 feat: vision control

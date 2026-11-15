@@ -1,0 +1,888 @@
+commit 130878e5ae785343d90c91d925b302643b620492
+parents 
+author Nontown_Notch <nontown_notch@163.com>
+date 2026-11-03T00:47:06+08:00
+subject chore: initial project
+
+A	.gitattributes
+A	.gitignore
+A	AGENTS.md
+A	README.md
+A	assets/audio/.gitkeep
+A	assets/models/.gitkeep
+A	assets/textures/.gitkeep
+A	bridge/README.md
+A	bridge/requirements.txt
+A	config/.gitkeep
+A	docs/AI_HANDOFF.md
+A	docs/ARCHITECTURE.md
+A	docs/BUG_REPORT.md
+A	docs/CONTROL_SPEC.md
+A	docs/DAY_PLAN.md
+A	docs/DECISIONS.md
+A	docs/HARDWARE_MATRIX.md
+A	docs/MANUAL_EDITING.md
+A	docs/PROJECT_BRIEF.md
+A	docs/SETUP_WINDOWS.md
+A	docs/TASKS.md
+A	docs/TEST_PLAN.md
+A	docs/TOKEN_PLAYBOOK.md
+A	experiments/.gitkeep
+A	project.godot
+A	prompts/01_baseline.md
+A	prompts/02_dualsense_spike.md
+A	prompts/03_core_loop.md
+A	prompts/04_pose_bridge.md
+A	prompts/05_input_unification.md
+A	prompts/06_haptic.md
+A	prompts/07_autonomy.md
+A	prompts/08_export.md
+A	prompts/BUG_FIX.md
+A	prompts/CHANGE_REQUEST.md
+A	scenes/main.tscn
+A	scripts/.gitkeep
+A	tests/.gitkeep
+A	tools/smoke_windows.ps1
+commit a5b3dc8becddf26fd9317ef224814ef35cc7ce5d
+parents 130878e5ae785343d90c91d925b302643b620492
+author Nontown_Notch <nontown_notch@163.com>
+date 2026-11-03T02:49:16+08:00
+subject chore: baseline
+
+M	docs/AI_HANDOFF.md
+M	scenes/main.tscn
+A	scripts/ui/debug_overlay.gd
+A	scripts/ui/debug_overlay.gd.uid
+commit 64ea0fc37e0bbe39677aef3ada20e4b2121b5d07
+parents a5b3dc8becddf26fd9317ef224814ef35cc7ce5d
+author Nontown_Notch <nontown_notch@163.com>
+date 2026-11-03T03:04:43+08:00
+subject feat: dualsense spike
+
+M	docs/AI_HANDOFF.md
+M	docs/HARDWARE_MATRIX.md
+A	experiments/dualsense_test.gd
+A	experiments/dualsense_test.gd.uid
+A	experiments/dualsense_test.tscn
+commit 1da6446a7002f5917a0b94f3a53dc6071257acc8
+parents 64ea0fc37e0bbe39677aef3ada20e4b2121b5d07
+author Nontown_Notch <nontown_notch@163.com>
+date 2026-11-03T03:51:09+08:00
+subject feat: core loop
+
+M	docs/AI_HANDOFF.md
+M	scenes/main.tscn
+A	scripts/behavior/enemy.gd
+A	scripts/behavior/enemy.gd.uid
+A	scripts/behavior/mother.gd
+A	scripts/behavior/mother.gd.uid
+A	scripts/core/game_loop.gd
+A	scripts/core/game_loop.gd.uid
+A	scripts/core/input_gateway.gd
+A	scripts/core/input_gateway.gd.uid
+M	scripts/ui/debug_overlay.gd
+A	tests/core_loop_test.gd
+A	tests/core_loop_test.gd.uid
+commit dc1ce186c2463103dcc5c1b7b249bd9c684832bf
+parents 1da6446a7002f5917a0b94f3a53dc6071257acc8
+author Nontown_Notch <nontown_notch@163.com>
+date 2026-11-03T04:26:10+08:00
+subject feat: mother action mode adjusted
+
+M	docs/AI_HANDOFF.md
+M	docs/ARCHITECTURE.md
+M	scripts/behavior/mother.gd
+M	scripts/core/game_loop.gd
+M	scripts/ui/debug_overlay.gd
+M	tests/core_loop_test.gd
+commit df5159e05065bcff7597c3a3a4de5dca8e81e8a8
+parents dc1ce186c2463103dcc5c1b7b249bd9c684832bf
+author Nontown_Notch <nontown_notch@163.com>
+date 2026-11-03T04:54:06+08:00
+subject feat: pose bridge
+
+M	bridge/README.md
+A	bridge/pose_bridge.py
+M	docs/AI_HANDOFF.md
+A	scripts/input/pose_receiver.gd
+A	scripts/input/pose_receiver.gd.uid
+A	tests/pose_bridge_test.py
+A	tests/pose_receiver_test.gd
+A	tests/pose_receiver_test.gd.uid
+commit a4cf55f439c74c0cbf4103f5e306591d4e59cac1
+parents df5159e05065bcff7597c3a3a4de5dca8e81e8a8
+author Nontown_Notch <nontown_notch@163.com>
+date 2026-11-03T05:06:37+08:00
+subject test: camera verification
+
+M	bridge/README.md
+A	bridge/requirements.lock.txt
+M	docs/AI_HANDOFF.md
+commit 882b649d04ade57bf48b335a59fe5c2014a2fbcb
+parents a4cf55f439c74c0cbf4103f5e306591d4e59cac1
+author Nontown_Notch <nontown_notch@163.com>
+date 2026-11-03T05:29:04+08:00
+subject feat: input unification
+
+M	docs/AI_HANDOFF.md
+M	scripts/core/input_gateway.gd
+A	scripts/input/dualsense_adapter.gd
+A	scripts/input/dualsense_adapter.gd.uid
+M	scripts/ui/debug_overlay.gd
+A	tests/input_gateway_test.gd
+A	tests/input_gateway_test.gd.uid
+commit 20459880da18720d2794631cce2876388c5650c8
+parents 882b649d04ade57bf48b335a59fe5c2014a2fbcb
+author Nontown_Notch <nontown_notch@163.com>
+date 2026-11-03T05:41:24+08:00
+subject fix: console operation
+
+M	docs/AI_HANDOFF.md
+M	scripts/core/input_gateway.gd
+M	tests/input_gateway_test.gd
+commit 645ee4ac71438704eeabf2176efdadf2d07fe7b1
+parents 20459880da18720d2794631cce2876388c5650c8
+author Nontown_Notch <nontown_notch@163.com>
+date 2026-11-03T05:53:29+08:00
+subject fix: camera start
+
+M	docs/AI_HANDOFF.md
+M	docs/DECISIONS.md
+M	scripts/core/input_gateway.gd
+M	scripts/input/pose_receiver.gd
+M	tests/input_gateway_test.gd
+commit 3d1b263594df1797c9eceaa7bbef9e84a21c85aa
+parents 645ee4ac71438704eeabf2176efdadf2d07fe7b1
+author Nontown_Notch <nontown_notch@163.com>
+date 2026-11-03T06:05:49+08:00
+subject fix: console calibration fixed
+
+M	docs/AI_HANDOFF.md
+M	scripts/input/dualsense_adapter.gd
+M	tests/input_gateway_test.gd
+commit b94bb5e69eca7bcd6a49059fce7103dceb6eea18
+parents 3d1b263594df1797c9eceaa7bbef9e84a21c85aa
+author Nontown_Notch <nontown_notch@163.com>
+date 2026-11-04T01:35:30+08:00
+subject feat: changing rotation speed
+
+M	bridge/README.md
+M	bridge/pose_bridge.py
+M	docs/AI_HANDOFF.md
+M	docs/ARCHITECTURE.md
+M	docs/CONTROL_SPEC.md
+M	docs/DECISIONS.md
+A	"docs/Umbrella_MediaPipe\350\202\251\351\203\250\350\257\206\345\210\253\344\270\216\347\247\273\345\212\250_\347\247\273\346\244\215\346\214\207\345\215\227.md"
+M	scripts/behavior/mother.gd
+M	scripts/core/input_gateway.gd
+M	scripts/input/pose_receiver.gd
+M	tests/core_loop_test.gd
+M	tests/input_gateway_test.gd
+M	tests/pose_bridge_test.py
+M	tests/pose_receiver_test.gd
+commit c89f4f11f2a166836dc777ca0b82e805a505c3b0
+parents b94bb5e69eca7bcd6a49059fce7103dceb6eea18
+author Nontown_Notch <nontown_notch@163.com>
+date 2026-11-04T01:43:26+08:00
+subject fix: deadzone of mediapipe
+
+M	bridge/README.md
+M	bridge/pose_bridge.py
+M	docs/AI_HANDOFF.md
+M	docs/CONTROL_SPEC.md
+M	tests/pose_bridge_test.py
+commit ae2039aab39bbcc6b13edb096af1aaa7dee4d3bf
+parents c89f4f11f2a166836dc777ca0b82e805a505c3b0
+author Nontown_Notch <nontown_notch@163.com>
+date 2026-11-04T02:00:45+08:00
+subject feat: haptic touch
+
+M	docs/AI_HANDOFF.md
+M	docs/HARDWARE_MATRIX.md
+M	scripts/core/game_loop.gd
+M	scripts/core/input_gateway.gd
+A	scripts/feedback/feedback_manager.gd
+A	scripts/feedback/feedback_manager.gd.uid
+M	scripts/input/dualsense_adapter.gd
+M	tests/core_loop_test.gd
+A	tests/feedback_test.gd
+A	tests/feedback_test.gd.uid
+commit dc03fd0fb7b0b4bcf6169ea386532bedf2ac1424
+parents ae2039aab39bbcc6b13edb096af1aaa7dee4d3bf
+author Nontown_Notch <nontown_notch@163.com>
+date 2026-11-04T03:57:24+08:00
+subject chore: level01
+
+A	docs/level01/00_INDEX.md
+A	docs/level01/01_SOURCE_AND_SCOPE.md
+A	docs/level01/02_LEVEL_GDD.md
+A	docs/level01/03_SPACE_BLUEPRINT.md
+A	docs/level01/04_LEVEL_FLOW.md
+A	docs/level01/05_PERCEPTION.md
+A	docs/level01/06_ENEMY_DESIGN.md
+A	docs/level01/07_ATTACK_AND_STEALTH.md
+A	docs/level01/08_GUARDIANSHIP.md
+A	docs/level01/09_DIRECTOR_AND_OUTCOMES.md
+A	docs/level01/10_TECH_ARCHITECTURE.md
+A	docs/level01/11_BALANCE_PARAMETERS.md
+A	docs/level01/12_ACCEPTANCE_TESTS.md
+A	docs/level01/13_REGRESSION.md
+A	docs/level01/14_TASK_TRACKER.md
+A	docs/level01/15_BUG_REPORT.md
+A	docs/level01/16_AGENT_WORKFLOW.md
+A	docs/level01/17_EXPANSION_BACKLOG.md
+A	docs/level01/18_PLAYTEST.md
+A	docs/level01/19_DECISION_LOG.md
+A	docs/level01/20_TECH_REFERENCES.md
+A	docs/level01/21_GAMEPLAY_DEBUG_SPEC.md
+A	docs/level01/22_SCENE_OWNERSHIP.md
+A	docs/level01/23_MILESTONE_GATES.md
+A	docs/level01/24_HANDOFF.md
+A	docs/level01/25_PROJECT_MAPPING.md
+A	docs/level01/26_EXECUTION_GUIDE.md
+A	prompts/level01/BUGFIX.md
+A	prompts/level01/CHANGE_REQUEST.md
+A	prompts/level01/E01_PERCEPTION.md
+A	prompts/level01/E02_TEGU.md
+A	prompts/level01/E03_ATTACK.md
+A	prompts/level01/E04_JAGUAR.md
+A	prompts/level01/F01_DIRECTOR.md
+A	prompts/level01/F02_WARNING.md
+A	prompts/level01/F03_RESOLVE.md
+A	prompts/level01/G01_SAFETY.md
+A	prompts/level01/G02_PURSUIT.md
+A	prompts/level01/G03_ATTENTION.md
+A	prompts/level01/G04_RETURN.md
+A	prompts/level01/I01_CHECKPOINT.md
+A	prompts/level01/I02_BALANCE.md
+A	prompts/level01/Q01_TEST_AUTOMATION.md
+A	prompts/level01/Q02_FINAL_PLAYTEST.md
+A	prompts/level01/REGRESSION_RUN.md
+A	prompts/level01/S01_ZONES.md
+A	prompts/level01/S02_TRAVERSAL.md
+A	prompts/level01/S03_COVER.md
+A	prompts/level01/S04_WAYPOINTS.md
+A	prompts/level01/START.md
+A	prompts/level01/T00_AUDIT.md
+commit 59c435fe1bc252f2afef1628acf42a14aa9200eb
+parents dc03fd0fb7b0b4bcf6169ea386532bedf2ac1424
+author Nontown_Notch <nontown_notch@163.com>
+date 2026-11-04T04:14:25+08:00
+subject chore: audit
+
+M	docs/AI_HANDOFF.md
+M	docs/level01/14_TASK_TRACKER.md
+M	docs/level01/24_HANDOFF.md
+M	docs/level01/25_PROJECT_MAPPING.md
+commit e2815748c9d5b01c38418cd62c9016226e7c2dbb
+parents 59c435fe1bc252f2afef1628acf42a14aa9200eb
+author Nontown_Notch <nontown_notch@163.com>
+date 2026-11-04T05:17:38+08:00
+subject chore: terrain docs
+
+A	docs/level01/03A_TERRAIN_BUILD.md
+M	docs/level01/03_SPACE_BLUEPRINT.md
+A	prompts/level01/S00A_TERRAIN.md
+A	prompts/level01/S00B_CHANNELS.md
+A	prompts/level01/S00C_LANDMARKS.md
+commit d5d1cea40120676900cb1ec50db4387cb8f7db68
+parents e2815748c9d5b01c38418cd62c9016226e7c2dbb
+author Nontown_Notch <nontown_notch@163.com>
+date 2026-11-04T05:36:24+08:00
+subject feat: terrain
+
+M	docs/AI_HANDOFF.md
+M	docs/level01/14_TASK_TRACKER.md
+M	docs/level01/24_HANDOFF.md
+M	docs/level01/25_PROJECT_MAPPING.md
+A	scenes/level01/terrain.tscn
+M	scenes/main.tscn
+A	tests/terrain_test.gd
+A	tests/terrain_test.gd.uid
+commit 4e945aa9741072496f0654dd2753d6734a87b86f
+parents d5d1cea40120676900cb1ec50db4387cb8f7db68
+author Nontown_Notch <nontown_notch@163.com>
+date 2026-11-04T06:20:55+08:00
+subject feat: terrain rebuild & channel
+
+M	docs/AI_HANDOFF.md
+M	docs/level01/14_TASK_TRACKER.md
+M	docs/level01/24_HANDOFF.md
+M	scenes/level01/terrain.tscn
+M	scenes/main.tscn
+M	tests/terrain_test.gd
+commit 186982b753c3544e9f002e0e7c260683d8797e54
+parents 4e945aa9741072496f0654dd2753d6734a87b86f
+author Nontown_Notch <nontown_notch@163.com>
+date 2026-11-04T06:40:15+08:00
+subject feat: landmarks
+
+M	docs/AI_HANDOFF.md
+M	docs/level01/14_TASK_TRACKER.md
+M	docs/level01/24_HANDOFF.md
+M	scenes/level01/terrain.tscn
+A	tests/s00c_boundary_test.gd
+A	tests/s00c_boundary_test.gd.uid
+commit 965f45cb62d1dc8d2b84820b40ad5b05a54bb6fb
+parents 186982b753c3544e9f002e0e7c260683d8797e54
+author Nontown_Notch <nontown_notch@163.com>
+date 2026-11-04T06:56:56+08:00
+subject feat: zones
+
+M	AGENTS.md
+M	docs/AI_HANDOFF.md
+M	docs/level01/14_TASK_TRACKER.md
+M	docs/level01/24_HANDOFF.md
+A	scenes/level01/gameplay_zones.tscn
+M	scenes/main.tscn
+A	scripts/level01/gameplay_zones.gd
+A	scripts/level01/gameplay_zones.gd.uid
+A	scripts/level01/semantic_zone.gd
+A	scripts/level01/semantic_zone.gd.uid
+A	tests/zones_test.gd
+A	tests/zones_test.gd.uid
+commit 0816f299a8bb750884daf07070e12ad5af11ef2a
+parents 965f45cb62d1dc8d2b84820b40ad5b05a54bb6fb
+author Nontown_Notch <nontown_notch@163.com>
+date 2026-11-04T07:54:32+08:00
+subject fix: traversal
+
+M	docs/AI_HANDOFF.md
+M	docs/level01/14_TASK_TRACKER.md
+M	docs/level01/24_HANDOFF.md
+M	scripts/behavior/mother.gd
+M	tests/terrain_test.gd
+commit 36b532c02b5cebaca8ca5eb978c4e626dd014c13
+parents 0816f299a8bb750884daf07070e12ad5af11ef2a
+author Nontown_Notch <nontown_notch@163.com>
+date 2026-11-04T12:02:50+08:00
+subject feat: cover
+
+M	docs/AI_HANDOFF.md
+M	docs/level01/14_TASK_TRACKER.md
+M	docs/level01/24_HANDOFF.md
+A	scenes/level01/cover_dressing.tscn
+M	scenes/level01/gameplay_zones.tscn
+M	scenes/level01/terrain.tscn
+M	scripts/level01/gameplay_zones.gd
+M	scripts/level01/semantic_zone.gd
+A	tests/cover_test.gd
+A	tests/cover_test.gd.uid
+M	tests/terrain_test.gd
+commit 3a51057db0bce0b69913a01065fe8b7571f5a534
+parents 36b532c02b5cebaca8ca5eb978c4e626dd014c13
+author Nontown_Notch <nontown_notch@163.com>
+date 2026-11-04T14:38:07+08:00
+subject feat: waypoints
+
+M	docs/AI_HANDOFF.md
+M	docs/level01/14_TASK_TRACKER.md
+M	docs/level01/24_HANDOFF.md
+M	scripts/behavior/mother.gd
+A	scripts/level01/waypoint_debug.gd
+A	scripts/level01/waypoint_debug.gd.uid
+A	scripts/level01/waypoint_routes.gd
+A	scripts/level01/waypoint_routes.gd.uid
+A	tests/waypoints_test.gd
+A	tests/waypoints_test.gd.uid
+commit 3c926729f7d415bfcd1d1043337e2046fd68276d
+parents 3a51057db0bce0b69913a01065fe8b7571f5a534
+author Nontown_Notch <nontown_notch@163.com>
+date 2026-11-04T15:03:05+08:00
+subject feat: director
+
+M	docs/AI_HANDOFF.md
+M	docs/DECISIONS.md
+M	docs/level01/14_TASK_TRACKER.md
+M	docs/level01/24_HANDOFF.md
+M	docs/level01/25_PROJECT_MAPPING.md
+M	scripts/core/game_loop.gd
+A	scripts/level01/level_director.gd
+A	scripts/level01/level_director.gd.uid
+M	scripts/level01/waypoint_debug.gd
+A	scripts/ui/objective_ui.gd
+A	scripts/ui/objective_ui.gd.uid
+M	tests/core_loop_test.gd
+A	tests/director_test.gd
+A	tests/director_test.gd.uid
+commit 3a6b3cfe2e1fc5e903165984e0adb7a6c28be891
+parents 3c926729f7d415bfcd1d1043337e2046fd68276d
+author Nontown_Notch <nontown_notch@163.com>
+date 2026-11-04T15:19:41+08:00
+subject feat: warning
+
+M	docs/AI_HANDOFF.md
+M	docs/level01/14_TASK_TRACKER.md
+M	docs/level01/24_HANDOFF.md
+M	scripts/core/game_loop.gd
+M	scripts/level01/level_director.gd
+M	scripts/ui/objective_ui.gd
+M	tests/director_test.gd
+commit 875eccab235215268a6a404748c47129e5d4fa70
+parents 3a6b3cfe2e1fc5e903165984e0adb7a6c28be891
+author Nontown_Notch <nontown_notch@163.com>
+date 2026-11-04T15:51:25+08:00
+subject feat: enemy perception
+
+M	docs/AI_HANDOFF.md
+M	docs/level01/14_TASK_TRACKER.md
+M	docs/level01/24_HANDOFF.md
+M	docs/level01/25_PROJECT_MAPPING.md
+A	scenes/tests/perception_test.tscn
+A	scripts/level01/noise_emitter.gd
+A	scripts/level01/noise_emitter.gd.uid
+A	scripts/level01/perception_component.gd
+A	scripts/level01/perception_component.gd.uid
+A	scripts/level01/perception_test.gd
+A	scripts/level01/perception_test.gd.uid
+A	tests/perception_test.gd
+A	tests/perception_test.gd.uid
+commit 10c94b960f4977a20a2a3411f0984a55b216a2af
+parents 875eccab235215268a6a404748c47129e5d4fa70
+author Nontown_Notch <nontown_notch@163.com>
+date 2026-11-04T16:27:59+08:00
+subject feat: tegu
+
+M	docs/AI_HANDOFF.md
+M	docs/level01/14_TASK_TRACKER.md
+M	docs/level01/24_HANDOFF.md
+M	scripts/behavior/enemy.gd
+M	scripts/core/game_loop.gd
+M	tests/core_loop_test.gd
+M	tests/director_test.gd
+A	tests/tegu_test.gd
+A	tests/tegu_test.gd.uid
+commit 9afa991cb4f4f7a02422dcb473598e98897ed6c3
+parents 10c94b960f4977a20a2a3411f0984a55b216a2af
+author Nontown_Notch <nontown_notch@163.com>
+date 2026-11-04T16:56:20+08:00
+subject feat: attack
+
+M	docs/AI_HANDOFF.md
+M	docs/level01/14_TASK_TRACKER.md
+M	docs/level01/24_HANDOFF.md
+M	scripts/behavior/enemy.gd
+M	scripts/core/game_loop.gd
+A	scripts/level01/combat_resolver.gd
+A	scripts/level01/combat_resolver.gd.uid
+A	tests/combat_test.gd
+A	tests/combat_test.gd.uid
+M	tests/core_loop_test.gd
+M	tests/director_test.gd
+M	tests/tegu_test.gd
+commit ecfcabcc7a47ebdaf355ea72714c9281c25125bc
+parents 9afa991cb4f4f7a02422dcb473598e98897ed6c3
+author Nontown_Notch <nontown_notch@163.com>
+date 2026-11-04T17:10:46+08:00
+subject feat: resolve
+
+M	docs/AI_HANDOFF.md
+M	docs/level01/14_TASK_TRACKER.md
+M	docs/level01/24_HANDOFF.md
+M	scripts/core/game_loop.gd
+M	scripts/level01/level_director.gd
+M	tests/director_test.gd
+M	tests/tegu_test.gd
+commit 10457274a456917e82631a64bc89ac8065eb9f3b
+parents ecfcabcc7a47ebdaf355ea72714c9281c25125bc
+author Nontown_Notch <nontown_notch@163.com>
+date 2026-11-04T19:38:36+08:00
+subject feat: jaguar
+
+M	docs/AI_HANDOFF.md
+M	docs/DECISIONS.md
+M	docs/level01/14_TASK_TRACKER.md
+M	docs/level01/24_HANDOFF.md
+A	scripts/behavior/jaguar.gd
+A	scripts/behavior/jaguar.gd.uid
+M	scripts/core/game_loop.gd
+M	scripts/level01/combat_resolver.gd
+A	scripts/level01/jaguar_motion.gd
+A	scripts/level01/jaguar_motion.gd.uid
+M	scripts/level01/level_director.gd
+M	scripts/level01/waypoint_routes.gd
+A	tests/jaguar_test.gd
+A	tests/jaguar_test.gd.uid
+M	tests/tegu_test.gd
+commit 97cf206fafe0ea1e105feb2a6b6cdd712e2f8f2f
+parents 10457274a456917e82631a64bc89ac8065eb9f3b
+author Nontown_Notch <nontown_notch@163.com>
+date 2026-11-04T20:07:34+08:00
+subject feat: camera
+
+M	docs/AI_HANDOFF.md
+M	docs/level01/14_TASK_TRACKER.md
+M	scenes/main.tscn
+A	scripts/level01/camera_rig.gd
+A	scripts/level01/camera_rig.gd.uid
+A	tests/camera_test.gd
+A	tests/camera_test.gd.uid
+commit 4925fa5ffb69e662192fb33c79af04dee2ee8940
+parents 97cf206fafe0ea1e105feb2a6b6cdd712e2f8f2f
+author Nontown_Notch <nontown_notch@163.com>
+date 2026-11-04T20:33:02+08:00
+subject fix: moving strategy
+
+M	docs/AI_HANDOFF.md
+M	docs/level01/14_TASK_TRACKER.md
+M	scripts/behavior/mother.gd
+M	scripts/core/game_loop.gd
+M	tests/core_loop_test.gd
+M	tests/terrain_test.gd
+commit 236d9b052d6bd5401a15639719d87d4cc442d234
+parents 4925fa5ffb69e662192fb33c79af04dee2ee8940
+author Nontown_Notch <nontown_notch@163.com>
+date 2026-11-04T21:02:11+08:00
+subject fix: camera adjustment
+
+M	docs/AI_HANDOFF.md
+M	docs/level01/14_TASK_TRACKER.md
+M	scripts/level01/camera_rig.gd
+M	tests/camera_test.gd
+commit 96f65784e7728d43bfd824abfd967965740a1e7b
+parents 236d9b052d6bd5401a15639719d87d4cc442d234
+author Nontown_Notch <nontown_notch@163.com>
+date 2026-11-05T00:42:04+08:00
+subject feat: tegu ai
+
+M	docs/AI_HANDOFF.md
+M	docs/DECISIONS.md
+M	docs/level01/14_TASK_TRACKER.md
+M	scripts/behavior/enemy.gd
+A	scripts/behavior/tegu_approach.gd
+A	scripts/behavior/tegu_approach.gd.uid
+M	scripts/core/game_loop.gd
+M	tests/combat_test.gd
+M	tests/director_test.gd
+A	tests/tegu_approach_test.gd
+A	tests/tegu_approach_test.gd.uid
+A	tests/tegu_encounter_test.gd
+A	tests/tegu_encounter_test.gd.uid
+M	tests/tegu_test.gd
+commit e3081a27db9ae45a916d035d5524c0ca5056a031
+parents 96f65784e7728d43bfd824abfd967965740a1e7b
+author Nontown_Notch <nontown_notch@163.com>
+date 2026-11-05T01:10:53+08:00
+subject feat: models
+
+A	assets/models/animals/black_caiman/black_caiman_placeholder.glb
+A	assets/models/animals/black_caiman/black_caiman_placeholder.glb.import
+A	assets/models/animals/black_caiman/black_caiman_placeholder_0.png
+A	assets/models/animals/black_caiman/black_caiman_placeholder_0.png.import
+A	assets/models/animals/tegu/tegu_placeholder.glb
+A	assets/models/animals/tegu/tegu_placeholder.glb.import
+A	assets/models/animals/tegu/tegu_placeholder_0.png
+A	assets/models/animals/tegu/tegu_placeholder_0.png.import
+A	assets/models/animals/tegu/tegu_placeholder_1.png
+A	assets/models/animals/tegu/tegu_placeholder_1.png.import
+A	assets/models/animals/tegu/tegu_placeholder_2.png
+A	assets/models/animals/tegu/tegu_placeholder_2.png.import
+M	docs/AI_HANDOFF.md
+M	docs/DECISIONS.md
+M	scenes/main.tscn
+A	scripts/behavior/animal_visual.gd
+A	scripts/behavior/animal_visual.gd.uid
+M	tests/tegu_encounter_test.gd
+commit 36416f9405b6935c8c5b8cbdc77769944042c2dc
+parents e3081a27db9ae45a916d035d5524c0ca5056a031
+author Nontown_Notch <nontown_notch@163.com>
+date 2026-11-05T01:29:51+08:00
+subject refactor: balance
+
+M	docs/AI_HANDOFF.md
+M	docs/level01/14_TASK_TRACKER.md
+M	docs/level01/24_HANDOFF.md
+M	scripts/behavior/jaguar.gd
+M	scripts/level01/level_director.gd
+commit 1ecd8feb047641f6e67574deb3e6f25ac22afd95
+parents 36416f9405b6935c8c5b8cbdc77769944042c2dc
+author Nontown_Notch <nontown_notch@163.com>
+date 2026-11-05T01:50:05+08:00
+subject fix: camera adjustments
+
+M	bridge/README.md
+M	bridge/pose_bridge.py
+M	docs/AI_HANDOFF.md
+M	docs/ARCHITECTURE.md
+M	docs/CONTROL_SPEC.md
+M	docs/DECISIONS.md
+M	scripts/behavior/mother.gd
+M	scripts/input/pose_receiver.gd
+M	scripts/ui/debug_overlay.gd
+M	tests/input_gateway_test.gd
+M	tests/pose_bridge_test.py
+M	tests/pose_receiver_test.gd
+commit 98f8d29ed1b4b2373914f25d4fce272d5098830a
+parents 1ecd8feb047641f6e67574deb3e6f25ac22afd95
+author Nontown_Notch <nontown_notch@163.com>
+date 2026-11-05T02:27:44+08:00
+subject feat: inertial movement
+
+M	docs/AI_HANDOFF.md
+M	docs/ARCHITECTURE.md
+M	docs/CONTROL_SPEC.md
+M	docs/DECISIONS.md
+M	scripts/behavior/mother.gd
+M	scripts/core/game_loop.gd
+M	scripts/core/input_gateway.gd
+M	scripts/input/dualsense_adapter.gd
+M	tests/core_loop_test.gd
+M	tests/input_gateway_test.gd
+A	tests/recalibration_test.gd
+A	tests/recalibration_test.gd.uid
+commit 638226d5b69a9812711fa45c36b19dc086b4c999
+parents 98f8d29ed1b4b2373914f25d4fce272d5098830a
+author Nontown_Notch <nontown_notch@163.com>
+date 2026-11-05T08:56:44+08:00
+subject feat: burst
+
+M	docs/AI_HANDOFF.md
+M	docs/ARCHITECTURE.md
+M	docs/CONTROL_SPEC.md
+M	docs/DECISIONS.md
+M	scripts/behavior/mother.gd
+A	scripts/behavior/mother_burst.gd
+A	scripts/behavior/mother_burst.gd.uid
+M	scripts/core/game_loop.gd
+M	scripts/core/input_gateway.gd
+M	scripts/input/dualsense_adapter.gd
+A	scripts/input/pitch_flick.gd
+A	scripts/input/pitch_flick.gd.uid
+A	tests/flick_burst_test.gd
+A	tests/flick_burst_test.gd.uid
+M	tests/input_gateway_test.gd
+M	tests/recalibration_test.gd
+commit c7ced0f4266ffe518a5ab166a59a0f1131d874fb
+parents 638226d5b69a9812711fa45c36b19dc086b4c999
+author Nontown_Notch <nontown_notch@163.com>
+date 2026-11-05T12:03:55+08:00
+subject feat: adaptive triggers
+
+A	bridge/dualsense_usb.py
+A	bridge/trigger_bridge.py
+M	docs/AI_HANDOFF.md
+M	docs/ARCHITECTURE.md
+M	docs/CONTROL_SPEC.md
+M	docs/DECISIONS.md
+M	scripts/core/game_loop.gd
+M	scripts/core/input_gateway.gd
+M	scripts/feedback/feedback_manager.gd
+M	scripts/input/dualsense_adapter.gd
+A	scripts/input/dualsense_triggers.gd
+A	scripts/input/dualsense_triggers.gd.uid
+M	tests/feedback_test.gd
+M	tests/input_gateway_test.gd
+A	tests/trigger_bridge_test.py
+commit 73390b1e80632196aa8edff8f9cb579e7a8b5dbc
+parents c7ced0f4266ffe518a5ab166a59a0f1131d874fb
+author Nontown_Notch <nontown_notch@163.com>
+date 2026-11-05T13:41:33+08:00
+subject feat: haptic touch
+
+A	assets/haptics/BAKE.json
+A	assets/haptics/SOURCES.json
+A	assets/haptics/predator_disturbance.wav
+A	assets/haptics/predator_disturbance.wav.import
+A	assets/haptics/root_friction.wav
+A	assets/haptics/root_friction.wav.import
+A	assets/haptics/sources/splash_07.ogg
+A	assets/haptics/sources/splash_07.ogg.import
+A	assets/haptics/sources/stream1.ogg
+A	assets/haptics/sources/stream1.ogg.import
+A	assets/haptics/sources/waterfall1.ogg
+A	assets/haptics/sources/waterfall1.ogg.import
+A	assets/haptics/sources/wood_rubbing_preview.mp3
+A	assets/haptics/sources/wood_rubbing_preview.mp3.import
+A	assets/haptics/water_flow.wav
+A	assets/haptics/water_flow.wav.import
+A	assets/haptics/water_splash.wav
+A	assets/haptics/water_splash.wav.import
+A	assets/haptics/water_turbulence.wav
+A	assets/haptics/water_turbulence.wav.import
+A	bridge/haptic_audio.py
+A	bridge/haptic_bridge.py
+A	bridge/haptic_materials.py
+A	bridge/haptic_pcm.py
+A	bridge/haptic_wasapi.py
+M	bridge/trigger_bridge.py
+M	docs/AI_HANDOFF.md
+M	docs/DECISIONS.md
+A	docs/HAPTIC_LAB.md
+A	scenes/HapticLab.tscn
+M	scripts/feedback/feedback_manager.gd
+A	scripts/feedback/haptic_composer.gd
+A	scripts/feedback/haptic_composer.gd.uid
+A	scripts/feedback/haptic_texture.gd
+A	scripts/feedback/haptic_texture.gd.uid
+M	scripts/input/dualsense_adapter.gd
+A	scripts/input/dualsense_pcm.gd
+A	scripts/input/dualsense_pcm.gd.uid
+A	scripts/ui/haptic_lab.gd
+A	scripts/ui/haptic_lab.gd.uid
+A	tests/haptic_audio_test.py
+A	tests/haptic_lab_test.gd
+A	tests/haptic_lab_test.gd.uid
+A	tests/haptic_pcm_test.py
+A	tests/haptic_samples_test.py
+A	tests/haptic_usb_smoke.py
+A	tools/bake_haptic_samples.py
+A	tools/decode_haptic_source.gd
+A	tools/decode_haptic_source.gd.uid
+commit 2a107dd318f30b644e60bdbb899b5c7729fda6af
+parents 73390b1e80632196aa8edff8f9cb579e7a8b5dbc
+author Nontown_Notch <nontown_notch@163.com>
+date 2026-11-05T14:21:46+08:00
+subject chore: haptic touch audio update
+
+M	assets/haptics/BAKE.json
+A	assets/haptics/water_before_fidelity/BAKE.json
+A	assets/haptics/water_before_fidelity/water_flow.wav
+A	assets/haptics/water_before_fidelity/water_flow.wav.import
+A	assets/haptics/water_before_fidelity/water_splash.wav
+A	assets/haptics/water_before_fidelity/water_splash.wav.import
+A	assets/haptics/water_before_fidelity/water_turbulence.wav
+A	assets/haptics/water_before_fidelity/water_turbulence.wav.import
+M	assets/haptics/water_flow.wav
+M	assets/haptics/water_splash.wav
+M	assets/haptics/water_turbulence.wav
+M	bridge/haptic_pcm.py
+M	docs/AI_HANDOFF.md
+M	docs/HAPTIC_LAB.md
+M	tests/haptic_samples_test.py
+M	tools/bake_haptic_samples.py
+commit 54541b5f7c119f867dc0c634ca3910bce2e64dcb
+parents 2a107dd318f30b644e60bdbb899b5c7729fda6af
+author Nontown_Notch <nontown_notch@163.com>
+date 2026-11-05T14:56:40+08:00
+subject feat: move based haptic touch
+
+M	bridge/dualsense_usb.py
+M	bridge/haptic_bridge.py
+A	bridge/haptic_environment.py
+M	bridge/haptic_pcm.py
+M	docs/AI_HANDOFF.md
+M	docs/ARCHITECTURE.md
+M	docs/DECISIONS.md
+M	docs/HAPTIC_LAB.md
+M	scenes/level01/gameplay_zones.tscn
+M	scripts/behavior/mother.gd
+M	scripts/core/game_loop.gd
+M	scripts/feedback/feedback_manager.gd
+A	scripts/feedback/water_feedback.gd
+A	scripts/feedback/water_feedback.gd.uid
+M	scripts/input/dualsense_adapter.gd
+M	scripts/input/dualsense_pcm.gd
+M	scripts/level01/gameplay_zones.gd
+M	scripts/level01/semantic_zone.gd
+A	tests/environment_feedback_test.gd
+A	tests/environment_feedback_test.gd.uid
+A	tests/haptic_environment_test.py
+M	tests/haptic_lab_test.gd
+commit e44d684fc044d71716c0c0d2755e262b23f6767d
+parents 54541b5f7c119f867dc0c634ca3910bce2e64dcb
+author Nontown_Notch <nontown_notch@163.com>
+date 2026-11-15T03:27:15+08:00
+subject fix: better enemy movement
+
+M	docs/AI_HANDOFF.md
+M	scripts/behavior/enemy.gd
+A	tests/enemy_heading_test.gd
+A	tests/enemy_heading_test.gd.uid
+commit 6e02663952d07539ab1996cc17b5520ebb6ff461
+parents e44d684fc044d71716c0c0d2755e262b23f6767d
+author Nontown_Notch <nontown_notch@163.com>
+date 2026-11-15T04:17:20+08:00
+subject feat: mediapipe movement
+
+M	bridge/README.md
+A	bridge/head_pose.py
+M	bridge/pose_bridge.py
+M	docs/AI_HANDOFF.md
+M	docs/ARCHITECTURE.md
+M	docs/CONTROL_SPEC.md
+M	docs/DECISIONS.md
+M	scripts/behavior/mother.gd
+M	scripts/core/input_gateway.gd
+M	scripts/input/pose_receiver.gd
+M	scripts/ui/debug_overlay.gd
+M	tests/input_gateway_test.gd
+M	tests/pose_bridge_test.py
+M	tests/pose_receiver_test.gd
+commit 60079a66a58c1dbcacd8ce3898e9727eceb1a4f6
+parents 6e02663952d07539ab1996cc17b5520ebb6ff461
+author Nontown_Notch <nontown_notch@163.com>
+date 2026-11-15T06:24:46+08:00
+subject feat: vision control
+
+M	bridge/README.md
+A	bridge/face_recovery.py
+M	bridge/head_pose.py
+M	bridge/pose_bridge.py
+A	bridge/tracking_geometry.py
+M	docs/AI_HANDOFF.md
+M	docs/ARCHITECTURE.md
+M	docs/CONTROL_SPEC.md
+M	docs/DECISIONS.md
+M	scripts/core/input_gateway.gd
+M	scripts/input/dualsense_adapter.gd
+M	scripts/input/pose_receiver.gd
+M	scripts/level01/camera_rig.gd
+M	scripts/ui/debug_overlay.gd
+M	tests/camera_test.gd
+M	tests/input_gateway_test.gd
+M	tests/pose_bridge_test.py
+M	tests/pose_receiver_test.gd
+commit 296df9b2b67526bdf9a038cf0c8d9099790445b5
+parents 60079a66a58c1dbcacd8ce3898e9727eceb1a4f6
+author Nontown_Notch <nontown_notch@163.com>
+date 2026-11-15T22:32:18+08:00
+subject feat: jaguar territory ai
+
+M	docs/AI_HANDOFF.md
+A	docs/level01/jaguar_ai/00_SOURCE_AND_DESIGN_BOUNDARIES.md
+A	docs/level01/jaguar_ai/01_JAGUAR_AI_GDD.md
+A	docs/level01/jaguar_ai/02_TERRITORY_MAP_SPEC.md
+A	docs/level01/jaguar_ai/03_AI_ARCHITECTURE.md
+A	docs/level01/jaguar_ai/04_STATE_MACHINE_SPEC.md
+A	docs/level01/jaguar_ai/05_PERCEPTION_AND_EVENTS.md
+A	docs/level01/jaguar_ai/06_STEALTH_AND_COMBAT_SPEC.md
+A	docs/level01/jaguar_ai/07_INTEGRATION_CONTRACTS.md
+A	docs/level01/jaguar_ai/08_BALANCE_PARAMETERS.md
+A	docs/level01/jaguar_ai/09_DEBUG_SPEC.md
+A	docs/level01/jaguar_ai/10_ACCEPTANCE_TESTS.md
+A	docs/level01/jaguar_ai/11_REGRESSION_TESTS.md
+A	docs/level01/jaguar_ai/12_TASK_TRACKER.md
+A	docs/level01/jaguar_ai/13_HANDOFF_TEMPLATE.md
+A	docs/level01/jaguar_ai/14_IMPLEMENTATION_GUIDE.md
+A	docs/level01/jaguar_ai/15_BUGFIX_GUIDE.md
+A	docs/level01/jaguar_ai/16_PROJECT_MAPPING_TEMPLATE.md
+A	docs/level01/jaguar_ai/17_BUG_REPORT_TEMPLATE.md
+A	docs/level01/jaguar_ai/18_PLAYTEST_LOG_TEMPLATE.md
+A	prompts/level01/jaguar_ai/00_PROMPT_INDEX.md
+A	prompts/level01/jaguar_ai/BUGFIX.md
+A	prompts/level01/jaguar_ai/CHANGE_REQUEST.md
+A	prompts/level01/jaguar_ai/J00_AUDIT.md
+A	prompts/level01/jaguar_ai/J01_TERRITORY_MAP.md
+A	prompts/level01/jaguar_ai/J02_TERRITORY_MEMORY_UTILITY.md
+A	prompts/level01/jaguar_ai/J03_ECOLOGICAL_ROUTINE.md
+A	prompts/level01/jaguar_ai/J04_PERCEPTION_EVENTS.md
+A	prompts/level01/jaguar_ai/J05_INVESTIGATE.md
+A	prompts/level01/jaguar_ai/J06_DETECT_STALK_CHASE_ATTACK.md
+A	prompts/level01/jaguar_ai/J07_SEARCH_RECOVERY.md
+A	prompts/level01/jaguar_ai/J08_SPLASH_ESCAPE.md
+A	prompts/level01/jaguar_ai/J09_STEALTH_AMBUSH.md
+A	prompts/level01/jaguar_ai/J10_STEALTH_BYPASS.md
+A	prompts/level01/jaguar_ai/J11_GAMEPLAY_INTEGRATION.md
+A	prompts/level01/jaguar_ai/J12_DEBUG_QA_BALANCE.md
+A	prompts/level01/jaguar_ai/REGRESSION_RUN.md
+A	prompts/level01/jaguar_ai/START.md
+A	scenes/level01/jaguar_territory.tscn
+A	scenes/tests/jaguar_territory_test.tscn
+A	scripts/level01/jaguar_territory_debug.gd
+A	scripts/level01/jaguar_territory_debug.gd.uid
+A	scripts/level01/jaguar_territory_map.gd
+A	scripts/level01/jaguar_territory_map.gd.uid
+A	scripts/level01/jaguar_territory_test.gd
+A	scripts/level01/jaguar_territory_test.gd.uid
+A	scripts/level01/jaguar_territory_zone.gd
+A	scripts/level01/jaguar_territory_zone.gd.uid

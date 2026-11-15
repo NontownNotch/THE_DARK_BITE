@@ -1,0 +1,2207 @@
+[
+    {
+        "path":  ".gitattributes",
+        "lines":  9,
+        "numeric_lines":  0,
+        "sha256":  "4d9385a8a6844e69255d69b85fd9fe4f664d02b0621e6216e08f7a7ded318230",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  ".gitignore",
+        "lines":  10,
+        "numeric_lines":  0,
+        "sha256":  "a187ca74732b69e12d606722c0809f036dc8dbca99f17b2aba3fd663ea39882f",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "AGENTS.md",
+        "lines":  87,
+        "numeric_lines":  18,
+        "sha256":  "633af2095f90e2c0e13cf5da5b13cf76feda01228eea74b40417ef3775234bd5",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "assets/audio/.gitkeep",
+        "lines":  0,
+        "numeric_lines":  0,
+        "sha256":  "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "assets/haptics/BAKE.json",
+        "lines":  115,
+        "numeric_lines":  83,
+        "sha256":  "cb63c277baa22ceaaf591d11ebe84a0e41bd5eeedd17fe63cc061fabd7922433",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "assets/haptics/predator_disturbance.wav.import",
+        "lines":  24,
+        "numeric_lines":  10,
+        "sha256":  "e40b30672511b59469f24d6b1d8b18ded349ad934c21a9b7363e362baa1eaf81",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "assets/haptics/root_friction.wav.import",
+        "lines":  24,
+        "numeric_lines":  10,
+        "sha256":  "331fc529dc9532be0ec772227c3222c541d978cc95b4ee609daf741438b3fdb2",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "assets/haptics/SOURCES.json",
+        "lines":  57,
+        "numeric_lines":  4,
+        "sha256":  "fb753d38204812ca10328137ca1d48253856b50c473d9f14ae6650475df67078",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "assets/haptics/sources/splash_07.ogg.import",
+        "lines":  19,
+        "numeric_lines":  5,
+        "sha256":  "2bd0e385b19b3f57708419ffdd743fda2ceda126c618c48907ad50108b245c62",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "assets/haptics/sources/stream1.ogg.import",
+        "lines":  19,
+        "numeric_lines":  5,
+        "sha256":  "948b9651c06fe43192e634345ba2520b07a474a83bba429c340a32a049e84db2",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "assets/haptics/sources/waterfall1.ogg.import",
+        "lines":  19,
+        "numeric_lines":  5,
+        "sha256":  "e05768fd7c342511955d2d36fb9606a6651f56e60a2cecba9ceb1c453b53bd73",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "assets/haptics/sources/wood_rubbing_preview.mp3.import",
+        "lines":  19,
+        "numeric_lines":  5,
+        "sha256":  "d627053742506bdd3bb7c7e13a9d5758127fc5533d572439bfe449f7c303bfcb",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "assets/haptics/water_before_fidelity/BAKE.json",
+        "lines":  112,
+        "numeric_lines":  80,
+        "sha256":  "a5fe4b6c09472c36118a028b645f6a58c19a41531a4d4031b90f1d4208350726",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "assets/haptics/water_before_fidelity/water_flow.wav.import",
+        "lines":  24,
+        "numeric_lines":  10,
+        "sha256":  "ddcd5c4edce77e6f0e84a19e25870ff4cc56427f4e421e628ffa090b1f6adad8",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "assets/haptics/water_before_fidelity/water_splash.wav.import",
+        "lines":  24,
+        "numeric_lines":  10,
+        "sha256":  "4904ebd0a24ade53970b5175b3de3ebd93c9304198039ea8f0f76d33f240e584",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "assets/haptics/water_before_fidelity/water_turbulence.wav.import",
+        "lines":  24,
+        "numeric_lines":  10,
+        "sha256":  "ece5f33227a6c52575a8ac42369aa971ff608f2326cc61fbcb33598e70bccf97",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "assets/haptics/water_flow.wav.import",
+        "lines":  24,
+        "numeric_lines":  10,
+        "sha256":  "a35d3295a20bbf1decd8864e5a03d4ebe79358074e2efba45cf929a89a938624",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "assets/haptics/water_splash.wav.import",
+        "lines":  24,
+        "numeric_lines":  10,
+        "sha256":  "2fad25a39d8ba7b4277a0ecedc074a9443140f64cd52974cc4b64c88da8b162e",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "assets/haptics/water_turbulence.wav.import",
+        "lines":  24,
+        "numeric_lines":  10,
+        "sha256":  "a229e6f82dd1f4266c5e4aac8697b3d4286dc729db0b3b4293a07f89d46d66b4",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "assets/models/.gitkeep",
+        "lines":  0,
+        "numeric_lines":  0,
+        "sha256":  "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "assets/models/animals/black_caiman/black_caiman_placeholder.glb.import",
+        "lines":  45,
+        "numeric_lines":  25,
+        "sha256":  "37e46515d2c1571c27b31060f52d9f82797e8f0600027a853c301524e326b289",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "assets/models/animals/black_caiman/black_caiman_placeholder_0.png.import",
+        "lines":  44,
+        "numeric_lines":  23,
+        "sha256":  "6e59bc6029a083005e3705136e55f3c22ded29ab6559300ce4ef9d85561df017",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "assets/models/animals/tegu/tegu_placeholder.glb.import",
+        "lines":  45,
+        "numeric_lines":  25,
+        "sha256":  "0698dd80193c9e1691c52d1e4c833d0d5a80aaaf03e10140f35f0862bf448118",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "assets/models/animals/tegu/tegu_placeholder_0.png.import",
+        "lines":  44,
+        "numeric_lines":  23,
+        "sha256":  "3f29ab48877de4209d1d3db0909b06a4663ff6d526c0855dcf7ef04da934bf3b",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "assets/models/animals/tegu/tegu_placeholder_1.png.import",
+        "lines":  44,
+        "numeric_lines":  23,
+        "sha256":  "2119881c85459d6d948b719e1236b936269ae79ae03f31fc44134967f0a0e458",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "assets/models/animals/tegu/tegu_placeholder_2.png.import",
+        "lines":  44,
+        "numeric_lines":  23,
+        "sha256":  "4b7a6072cd55518b78ab8cc12982c8221fded0ab1d29036b39f8c8ea64096b73",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "assets/textures/.gitkeep",
+        "lines":  0,
+        "numeric_lines":  0,
+        "sha256":  "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "bridge/dualsense_usb.py",
+        "lines":  156,
+        "numeric_lines":  33,
+        "sha256":  "0430c7de5ce3288c60064b28a67960d786b074ead78b65c45544a2dcb2610c2a",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "bridge/face_recovery.py",
+        "lines":  67,
+        "numeric_lines":  18,
+        "sha256":  "3bc1af990367f4c2a902bcd7215e321abd68c4ad5ecd37c14a9db6f4edf1a519",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "bridge/haptic_audio.py",
+        "lines":  146,
+        "numeric_lines":  43,
+        "sha256":  "d5cdfba93f4494c717c7d8acb77ffea4a1c853636fb65e0931d9c14132e5b78a",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "bridge/haptic_bridge.py",
+        "lines":  120,
+        "numeric_lines":  19,
+        "sha256":  "9efea1389d768548e6c6ea824dda0939eeba91fb88da0713a592e3229df918e1",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "bridge/haptic_environment.py",
+        "lines":  63,
+        "numeric_lines":  24,
+        "sha256":  "d0ee9f2a5281a89d8f513c6fb46f15e3ca5836e8943c88f8865e0b53a0b30fff",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "bridge/haptic_materials.py",
+        "lines":  126,
+        "numeric_lines":  60,
+        "sha256":  "1f506607980667f9cf2ae8faa4b71cb322fcc66eec8590283f0d4db146407e93",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "bridge/haptic_pcm.py",
+        "lines":  185,
+        "numeric_lines":  73,
+        "sha256":  "c203845b22e7b1871a2302a45dead21ab4575859448b94744cb267a6a442bb6e",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "bridge/haptic_wasapi.py",
+        "lines":  99,
+        "numeric_lines":  17,
+        "sha256":  "ae226c2c1b77f5af72661f354d474ce1c7840f65666db1d8074b0b5b7694f183",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "bridge/head_pose.py",
+        "lines":  270,
+        "numeric_lines":  109,
+        "sha256":  "babd4aca42886bee4aeae804f7309c1803b6816217e7b90a18991e52de0ea851",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "bridge/models/.gitkeep",
+        "lines":  0,
+        "numeric_lines":  0,
+        "sha256":  "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "bridge/pose_bridge.py",
+        "lines":  483,
+        "numeric_lines":  160,
+        "sha256":  "e14df59691e14e3f9b4b523de414479e2846b72113f4f844b2653e009ea76e29",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "bridge/README.md",
+        "lines":  119,
+        "numeric_lines":  35,
+        "sha256":  "305b27e7a7bb754522f4ea447438b3cd828f8cfa54868e224f55f3e1c9a639a1",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "bridge/requirements.lock.txt",
+        "lines":  20,
+        "numeric_lines":  20,
+        "sha256":  "6b808f2abf53b74bf4923356ddd957cb6b56f34a71b107c77ff66af9334e3696",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "bridge/requirements.txt",
+        "lines":  2,
+        "numeric_lines":  0,
+        "sha256":  "e7f407fe64a622f0e63372fcc9ed4ba62b67845d78e4c3ba42f7143405d5eb7a",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "bridge/tracking_geometry.py",
+        "lines":  46,
+        "numeric_lines":  25,
+        "sha256":  "0e95a36f7d4037769d77ab49bbc273084e5c2a87bf9f5c73a26eab95f2c896fd",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "bridge/trigger_bridge.py",
+        "lines":  161,
+        "numeric_lines":  42,
+        "sha256":  "6270a37b6b426431ec32cc90c5fce905bdf8de4a1e289bc43156b47561dbdec2",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "config/.gitkeep",
+        "lines":  0,
+        "numeric_lines":  0,
+        "sha256":  "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "docs/AI_HANDOFF.md",
+        "lines":  12,
+        "numeric_lines":  8,
+        "sha256":  "b5b67227c465d4e95efc9c053ac164b9136eaf85cb92650fd77aff2c41b63059",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "docs/ARCHITECTURE.md",
+        "lines":  61,
+        "numeric_lines":  11,
+        "sha256":  "f4b738709bc7da47fcac122e13f5af8426e5df6fbbb42a078dbd650ae8b46743",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "docs/BUG_REPORT.md",
+        "lines":  30,
+        "numeric_lines":  4,
+        "sha256":  "a0e0a3f961075faf596d11fb8bdfcc96e38a9b59636a116e023a7fa1b306a764",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "docs/CONTROL_SPEC.md",
+        "lines":  89,
+        "numeric_lines":  48,
+        "sha256":  "f7284a91f279d0ee0c39dd3c70eff9b0ee54003c4dca294ab39242168c922748",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "docs/DAY_PLAN.md",
+        "lines":  43,
+        "numeric_lines":  19,
+        "sha256":  "ee2f453de13cbdfbd605f1628c5fab4c75db8982229df2153c8e6d55628f03de",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "docs/DECISIONS.md",
+        "lines":  48,
+        "numeric_lines":  25,
+        "sha256":  "ee3da57ca82927f215e58817f4fe75092b0aa4f57f2a4f3815b4226f941c7171",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "docs/HAPTIC_LAB.md",
+        "lines":  258,
+        "numeric_lines":  112,
+        "sha256":  "bce9cad68d58a6333505bafd013d11fd3b13b0e7ac2f1e5938e0cc402a4f974f",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "docs/HARDWARE_MATRIX.md",
+        "lines":  103,
+        "numeric_lines":  36,
+        "sha256":  "85bc8f45b2e92fe3ff0240cb314bbf1a064a79d4f3b2d088d3ac3f642fe0519f",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "docs/level01/00_INDEX.md",
+        "lines":  41,
+        "numeric_lines":  30,
+        "sha256":  "a665e74190012ff5a0c0f06273985fe59e64b0e6e55af71c293418268935b38a",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "docs/level01/01_SOURCE_AND_SCOPE.md",
+        "lines":  33,
+        "numeric_lines":  12,
+        "sha256":  "c009d8a91014eea9f866b5cc021da2081570e25cb3cd525a1b8d7b13f384747a",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "docs/level01/02_LEVEL_GDD.md",
+        "lines":  49,
+        "numeric_lines":  6,
+        "sha256":  "3ad32ee907ef0145824f6f373f20c4eee61cc777366b4499e3f64409007fa905",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "docs/level01/03_SPACE_BLUEPRINT.md",
+        "lines":  123,
+        "numeric_lines":  39,
+        "sha256":  "516bd0e046e29c1e11940b167504731ada07e2a5b83fc39d05fa1570bd3dca06",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "docs/level01/03A_TERRAIN_BUILD.md",
+        "lines":  164,
+        "numeric_lines":  53,
+        "sha256":  "c9c0d0c1343a1c803b343d247e96bd46ab773fd67129c36125dd04431339a9c1",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "docs/level01/04_LEVEL_FLOW.md",
+        "lines":  54,
+        "numeric_lines":  6,
+        "sha256":  "bd16926be4d94ca439121f0396c046ecef2699b28f264ce762b06c38c99fc578",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "docs/level01/05_PERCEPTION.md",
+        "lines":  38,
+        "numeric_lines":  6,
+        "sha256":  "39780fa24ff5fbd3f78dc730245ca4d2dea4b9f2922880c8d4d7265c814a8c12",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "docs/level01/06_ENEMY_DESIGN.md",
+        "lines":  51,
+        "numeric_lines":  5,
+        "sha256":  "5ecf66715f72f4ed974d52b1fe06422012fb13a17e8e915e1b1520a7c1eeb3f3",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "docs/level01/07_ATTACK_AND_STEALTH.md",
+        "lines":  36,
+        "numeric_lines":  6,
+        "sha256":  "17e7f1f8d03e9fc8191f50f6a2dcbb53e900e671d903ef5e4c39b950f168151a",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "docs/level01/08_GUARDIANSHIP.md",
+        "lines":  54,
+        "numeric_lines":  11,
+        "sha256":  "535cd6879e8caf512b7080a09ada4dcaa0a8d1cb757eb15336ef848dd016a7ea",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "docs/level01/09_DIRECTOR_AND_OUTCOMES.md",
+        "lines":  46,
+        "numeric_lines":  1,
+        "sha256":  "789bc247b4ff7bd1f3c28dc29305cdc0f99ea63b004d3e2abb8eb3ce76deb2d1",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "docs/level01/10_TECH_ARCHITECTURE.md",
+        "lines":  91,
+        "numeric_lines":  1,
+        "sha256":  "3780edab1c75f2a1cf4a0ec78f3818e7c17664513d1abca13f2f81e101e7e5a0",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "docs/level01/11_BALANCE_PARAMETERS.md",
+        "lines":  61,
+        "numeric_lines":  41,
+        "sha256":  "1d4904f579fb24164ab04b9d82358e7c4a305bdb68490ed99f5ba45039630a61",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "docs/level01/12_ACCEPTANCE_TESTS.md",
+        "lines":  66,
+        "numeric_lines":  3,
+        "sha256":  "5e84a5ee130cb9c41179109e61fe5a1154f85166fb18f4766544c100ef73bc7a",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "docs/level01/13_REGRESSION.md",
+        "lines":  28,
+        "numeric_lines":  0,
+        "sha256":  "b012395b0d88f50efdfec72fd34ea76fded2a1eefd96cb571b5642354e5de1cb",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "docs/level01/14_TASK_TRACKER.md",
+        "lines":  1353,
+        "numeric_lines":  527,
+        "sha256":  "910f5565d089ba892b516f1565cd5d52ee858edfb4e3e30f7533e986cf3e7335",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "docs/level01/15_BUG_REPORT.md",
+        "lines":  28,
+        "numeric_lines":  6,
+        "sha256":  "9b98b97d1ac516e43db527623296805b23b3df841f812df2e5954edce70d701f",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "docs/level01/16_AGENT_WORKFLOW.md",
+        "lines":  32,
+        "numeric_lines":  9,
+        "sha256":  "ace74c5d01a3280025554837ca454365d28c24ebff3e5b4c660f3b93b94d027c",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "docs/level01/17_EXPANSION_BACKLOG.md",
+        "lines":  30,
+        "numeric_lines":  0,
+        "sha256":  "b63207071497e80bf0d249c073503c2a3f285ef6bebf5fd1c17e2a9da0fab39b",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "docs/level01/18_PLAYTEST.md",
+        "lines":  26,
+        "numeric_lines":  2,
+        "sha256":  "2e104ca293fb8b6dec4de9f04121fd144d615e50f816c040de4c03e2e297b238",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "docs/level01/19_DECISION_LOG.md",
+        "lines":  11,
+        "numeric_lines":  5,
+        "sha256":  "d80cf2c620f92cb62de49bbb1d65a9d7c41913dfa68821dcb7c0964b3e9df142",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "docs/level01/20_TECH_REFERENCES.md",
+        "lines":  27,
+        "numeric_lines":  9,
+        "sha256":  "4bf3c8705dc1f63ad35192b9042326d76d7d99a538a4fcdbba76bca59a41b753",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "docs/level01/21_GAMEPLAY_DEBUG_SPEC.md",
+        "lines":  22,
+        "numeric_lines":  3,
+        "sha256":  "b8b7abb5d8013103bce3227f2280e427cfe94509eb25baff49f77e55c65a6e3d",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "docs/level01/22_SCENE_OWNERSHIP.md",
+        "lines":  22,
+        "numeric_lines":  4,
+        "sha256":  "8e5a44191cd0a9749c671ca29d3d5b97ae38cf34435de123de74d79c5a64cdbf",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "docs/level01/23_MILESTONE_GATES.md",
+        "lines":  32,
+        "numeric_lines":  1,
+        "sha256":  "5d306c250b865659fd408b22e64d56ee327b9afd7f943ad617435828245812f9",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "docs/level01/24_HANDOFF.md",
+        "lines":  14,
+        "numeric_lines":  7,
+        "sha256":  "171a5ce08b62e7a31a0b0fd1b96079c4dd3dc37c24186a07b07ff5ebc4d832fd",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "docs/level01/25_PROJECT_MAPPING.md",
+        "lines":  201,
+        "numeric_lines":  53,
+        "sha256":  "3f32fc027cc7f5027609cf4ce08739144adbde2ae7aa6c103db763bd8ae804a8",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "docs/level01/26_EXECUTION_GUIDE.md",
+        "lines":  37,
+        "numeric_lines":  12,
+        "sha256":  "b3b44cf36afb465be2dbae53d7cd086f96da7af86fed37c112d7141cc9e59dc3",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "docs/level01/jaguar_ai/00_SOURCE_AND_DESIGN_BOUNDARIES.md",
+        "lines":  39,
+        "numeric_lines":  16,
+        "sha256":  "d8ad58282897c7d731579d5de4651f2c8b511408e9352c8648a905e071808537",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "docs/level01/jaguar_ai/01_JAGUAR_AI_GDD.md",
+        "lines":  224,
+        "numeric_lines":  30,
+        "sha256":  "eee8840ddd526b78cd0be258e6b34f856eb3e4e4295e9c763fa1919dd1a36352",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "docs/level01/jaguar_ai/02_TERRITORY_MAP_SPEC.md",
+        "lines":  43,
+        "numeric_lines":  3,
+        "sha256":  "40a6f76d42206e7381efb43043d78347c3674ec894b711b8183b9cf5a1e240e1",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "docs/level01/jaguar_ai/03_AI_ARCHITECTURE.md",
+        "lines":  62,
+        "numeric_lines":  7,
+        "sha256":  "d22238818fd1ac1062743479bdaf20701f49d52e0f1d4ead8e640415957cd1f2",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "docs/level01/jaguar_ai/04_STATE_MACHINE_SPEC.md",
+        "lines":  46,
+        "numeric_lines":  0,
+        "sha256":  "51920831a5cb662b3027037d759e001d76a116d3688bc5ea82e2ce8eaf5767e6",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "docs/level01/jaguar_ai/05_PERCEPTION_AND_EVENTS.md",
+        "lines":  53,
+        "numeric_lines":  0,
+        "sha256":  "df823441ebdf1f72ae437890e3ab0afe4b4f2485d618f24e93239c155ff23ec8",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "docs/level01/jaguar_ai/06_STEALTH_AND_COMBAT_SPEC.md",
+        "lines":  28,
+        "numeric_lines":  3,
+        "sha256":  "68425ab380485c16d7c901ec3e7ffb72d88644152563cfeb6e5411a898294f63",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "docs/level01/jaguar_ai/07_INTEGRATION_CONTRACTS.md",
+        "lines":  38,
+        "numeric_lines":  0,
+        "sha256":  "5e75562f38d8833fa9cd0c5decf06d4cec7bdef6cef7c65c49731acc9ac96485",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "docs/level01/jaguar_ai/08_BALANCE_PARAMETERS.md",
+        "lines":  30,
+        "numeric_lines":  19,
+        "sha256":  "98a47214edc7b68bd2a5a9a755c19affeefbb9ad6451ffaab55a70c7984f4120",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "docs/level01/jaguar_ai/09_DEBUG_SPEC.md",
+        "lines":  40,
+        "numeric_lines":  0,
+        "sha256":  "26bf3fbb37daef99ed93b710240f663bd538bf54331dbc6ba0bd42f38c9256ef",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "docs/level01/jaguar_ai/10_ACCEPTANCE_TESTS.md",
+        "lines":  78,
+        "numeric_lines":  2,
+        "sha256":  "e16fd40cddcf9515b7ef9d44ee7bec5b861f42bb81c66217a398c77d3a0398db",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "docs/level01/jaguar_ai/11_REGRESSION_TESTS.md",
+        "lines":  16,
+        "numeric_lines":  0,
+        "sha256":  "5683d14be6db79bac5315d0054236c231133ca0621d61558bc07b993d6109861",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "docs/level01/jaguar_ai/12_TASK_TRACKER.md",
+        "lines":  23,
+        "numeric_lines":  2,
+        "sha256":  "9c4abd979deba61122fa22d831417706adcb489a1494a08a02d9fade0d08efbe",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "docs/level01/jaguar_ai/13_HANDOFF_TEMPLATE.md",
+        "lines":  36,
+        "numeric_lines":  18,
+        "sha256":  "577470bfb60187e2c3551fdaa89389d4257ee6d0e6154534bfdf000cf521a39f",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "docs/level01/jaguar_ai/14_IMPLEMENTATION_GUIDE.md",
+        "lines":  22,
+        "numeric_lines":  10,
+        "sha256":  "57b22e1dadfe37c3030eeee35d9262160828f39fe4944006edfa05748adac37c",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "docs/level01/jaguar_ai/15_BUGFIX_GUIDE.md",
+        "lines":  19,
+        "numeric_lines":  10,
+        "sha256":  "e55000b96dc855fa23862a11148309574a4a191245d472c95a563026bb6a93e4",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "docs/level01/jaguar_ai/16_PROJECT_MAPPING_TEMPLATE.md",
+        "lines":  100,
+        "numeric_lines":  39,
+        "sha256":  "845b3598f7b6fed2bb0b9ff655b051a2578719c0f7947e8d93973029a86571c9",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "docs/level01/jaguar_ai/17_BUG_REPORT_TEMPLATE.md",
+        "lines":  18,
+        "numeric_lines":  5,
+        "sha256":  "c83d442fa9f7f0649afeb96d5b3d773b4aa1e0921ff59e69ccce5ce188f1659f",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "docs/level01/jaguar_ai/18_PLAYTEST_LOG_TEMPLATE.md",
+        "lines":  24,
+        "numeric_lines":  0,
+        "sha256":  "4013350ea75fe6b2bf7587fb176821cd78fe49853b535ecf8de083e9cd93a9ea",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "docs/MANUAL_EDITING.md",
+        "lines":  31,
+        "numeric_lines":  12,
+        "sha256":  "1b5162fe15913aedef618b5040f67e828ae62b25c9a66d95f8f30a444c3011e2",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "docs/PROJECT_BRIEF.md",
+        "lines":  29,
+        "numeric_lines":  5,
+        "sha256":  "529141c6c15c0b9f70034c45eec3e823d4ad4fad9c9f23826418c4ec08acbeaf",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "docs/SETUP_WINDOWS.md",
+        "lines":  35,
+        "numeric_lines":  12,
+        "sha256":  "7945399d686d15df89e4c305e827840abc9712470863bdfd4cc8294b5e47f482",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "docs/TASKS.md",
+        "lines":  21,
+        "numeric_lines":  8,
+        "sha256":  "79300c51ea8748e91ff18709b056ace84faac7d17e74afdcda0c7a4fb426002c",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "docs/TEST_PLAN.md",
+        "lines":  34,
+        "numeric_lines":  16,
+        "sha256":  "e80ecf93815cc776fd1a9fb60c65272c8ecfa1e41379c4b617bb2649eca690bb",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "docs/TOKEN_PLAYBOOK.md",
+        "lines":  29,
+        "numeric_lines":  8,
+        "sha256":  "92eb9107b2c7960ff54d076005780fef21799683a994b2080c95d3903c913222",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "docs/Umbrella_MediaPipe肩部识别与移动_移植指南.md",
+        "lines":  322,
+        "numeric_lines":  80,
+        "sha256":  "b5561c73dd75ed49510c31b014099938d53fd0823803849b9ce88f05a5789e5c",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "experiments/.gitkeep",
+        "lines":  0,
+        "numeric_lines":  0,
+        "sha256":  "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "experiments/dualsense_test.gd",
+        "lines":  216,
+        "numeric_lines":  44,
+        "sha256":  "bdfbfdd860581ea293525b324af4764bb2309c7a812029e4b6310458518ae7e2",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "experiments/dualsense_test.gd.uid",
+        "lines":  1,
+        "numeric_lines":  0,
+        "sha256":  "52408abfe25cd47aafb82a492d24e03d656c0a413d1a4ef156d2cd65fca7b832",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "experiments/dualsense_test.tscn",
+        "lines":  12,
+        "numeric_lines":  7,
+        "sha256":  "1196426d9d43de9e6f70c5619e3f8c5151c9f355456d96cad1a675cbe346a112",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "logs/pose_camera_exit.log",
+        "lines":  383,
+        "numeric_lines":  382,
+        "sha256":  "a0491fd89d574c30ee86611e697f04201a650a4b8b194db888c246087697bcd8",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "logs/pose_camera_godot.log",
+        "lines":  1765,
+        "numeric_lines":  1764,
+        "sha256":  "3f07b6e109ee34b1344cd06e95f9877df0c8a549f4e484a0b26c1c8ebdcc2dc4",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "logs/pose_camera_hotkeys.log",
+        "lines":  455,
+        "numeric_lines":  454,
+        "sha256":  "d8be84071d69d2f4abf3715e91e4084ffe2dd5353cf89184538cc94233304c10",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "logs/pose_camera_preview.err.log",
+        "lines":  5,
+        "numeric_lines":  3,
+        "sha256":  "4f7cbd8eaac8f92c5f724d85435ed128ad99fb737f966686c2ed1419bc8f95b4",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "logs/pose_camera_preview.out.log",
+        "lines":  576,
+        "numeric_lines":  569,
+        "sha256":  "c451a66ed55c29917509ced04af1bb682efcc1bdebce6cdc64f2c0de2a4066b2",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "logs/pose_camera_preview.py",
+        "lines":  93,
+        "numeric_lines":  19,
+        "sha256":  "e49ee3e4baa8a418ddf25ba82ccf4742ee4af3c2f7df3f9495a8c2c49896fd28",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "logs/pose_camera_probe.gd",
+        "lines":  25,
+        "numeric_lines":  6,
+        "sha256":  "8257761cf89b58bf22093e9172e884035994cb97d01fe5b86a97b7135e6898ef",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "logs/pose_camera_probe.gd.uid",
+        "lines":  1,
+        "numeric_lines":  0,
+        "sha256":  "a2f31a406e68407f6de711176834a07a5010432136ab2d18a91365255e368e76",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "logs/pose_camera_python.err.log",
+        "lines":  14,
+        "numeric_lines":  4,
+        "sha256":  "74ed00ea38d68b472cb2cdf72a75374334a0fe4d2369c34cdee73e49ccdc0267",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "logs/pose_camera_python.log",
+        "lines":  2724,
+        "numeric_lines":  2724,
+        "sha256":  "0edc147b3b5a388f540711ae1ba8a4d1e12ad5b5609da2f1f05304665e8a802e",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "logs/pose_external.err.log",
+        "lines":  0,
+        "numeric_lines":  0,
+        "sha256":  "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "logs/pose_external.out.log",
+        "lines":  12,
+        "numeric_lines":  10,
+        "sha256":  "8263cceaede1337965657865595aad3764488c3d1dde4a3afa7faab50294a7c3",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "logs/pose_simulator.log",
+        "lines":  107,
+        "numeric_lines":  107,
+        "sha256":  "7deb59ffbbaf3d5cdf26fbd89e00aacfc9dcb932e4d6201dc58908f73c851531",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "project.godot",
+        "lines":  20,
+        "numeric_lines":  1,
+        "sha256":  "a1b9bb420296c1fec20a0a3ceb0cf29b1ea9ab97035a22adde2f2a488c51a9d4",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "prompts/01_baseline.md",
+        "lines":  9,
+        "numeric_lines":  2,
+        "sha256":  "bef140991d076239ad133e136b914a0150cb69018e89b1cd31c6c87ad7e00e5a",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "prompts/02_dualsense_spike.md",
+        "lines":  9,
+        "numeric_lines":  1,
+        "sha256":  "17ef964b63ad486edd7a7b1d01995258ffabf4c6ffc1d4ab8ef01ad40d15486e",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "prompts/03_core_loop.md",
+        "lines":  9,
+        "numeric_lines":  2,
+        "sha256":  "d83a589cdebe734cef2d3cfa7c9da4a6a632bdef703a4e8b88b936e862bd5566",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "prompts/04_pose_bridge.md",
+        "lines":  9,
+        "numeric_lines":  1,
+        "sha256":  "c4726d9006de420706efe5ce992888ed12e6aa3c4ba155a963d1a2e3f11f8330",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "prompts/05_input_unification.md",
+        "lines":  9,
+        "numeric_lines":  2,
+        "sha256":  "bba9b0c8d7a2d8f897e955bd65b462c04a66f5e3a1e408b9344a04277327a333",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "prompts/06_haptic.md",
+        "lines":  9,
+        "numeric_lines":  1,
+        "sha256":  "47257cc467dbaa9c4a542e91b215645d2138633f961f4a799a1c9334ae01b60c",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "prompts/07_autonomy.md",
+        "lines":  9,
+        "numeric_lines":  1,
+        "sha256":  "cc3256697ac4c062268d0a2637719a8cd779c5acced762e328f77a3cabaa3f70",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "prompts/08_export.md",
+        "lines":  7,
+        "numeric_lines":  0,
+        "sha256":  "0dca4b1938df58cb8dc9a6bd899e3e9a3d501340121c91be2783cce44429c749",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "prompts/BUG_FIX.md",
+        "lines":  10,
+        "numeric_lines":  5,
+        "sha256":  "4993d151c878a6b0146638a2941e1e18e8350dd019c2166195d0b363e16e6a31",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "prompts/CHANGE_REQUEST.md",
+        "lines":  12,
+        "numeric_lines":  1,
+        "sha256":  "e573bac605a22ec71c20286372d727426d93dc4f600b92924061c2071ea9c694",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "prompts/level01/BUGFIX.md",
+        "lines":  12,
+        "numeric_lines":  6,
+        "sha256":  "3687fcdf65aba04ca3632fabeb3bebb868296c7a60d1bccde67085039e574df3",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "prompts/level01/CHANGE_REQUEST.md",
+        "lines":  10,
+        "numeric_lines":  3,
+        "sha256":  "4240d6739a83ed86f73a7d17bdfd5da9d49eac7983e0e983f265f1302a250323",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "prompts/level01/E01_PERCEPTION.md",
+        "lines":  32,
+        "numeric_lines":  8,
+        "sha256":  "5f25cfed2a56953a1e869f8ae4b3ccb594b5a4629dc13e456c75ba5219c7405a",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "prompts/level01/E02_TEGU.md",
+        "lines":  32,
+        "numeric_lines":  8,
+        "sha256":  "1a302ca3e3b154c4564f8558ae4941b2ba946ae86617c47fb147b6d07a22cebc",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "prompts/level01/E03_ATTACK.md",
+        "lines":  32,
+        "numeric_lines":  8,
+        "sha256":  "b6b2c320f53ff49e269140c4b435a055789c4e296f2bbd21663dfa72bc92bfbf",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "prompts/level01/E04_JAGUAR.md",
+        "lines":  32,
+        "numeric_lines":  8,
+        "sha256":  "a0f71f7663a9132d97065a51f8029541b57a704240db92e32eb6e5af3527c459",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "prompts/level01/F01_DIRECTOR.md",
+        "lines":  32,
+        "numeric_lines":  8,
+        "sha256":  "bad3f98494553c467fe27db9be7794c2edb8a90e2a887b9cbb3c2caaf3b3fe15",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "prompts/level01/F02_WARNING.md",
+        "lines":  32,
+        "numeric_lines":  8,
+        "sha256":  "994e8a87d366e7548bb4c8fb0b2d0bf41df44e2c2a40a82aad6c8db0dcbaecfb",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "prompts/level01/F03_RESOLVE.md",
+        "lines":  32,
+        "numeric_lines":  8,
+        "sha256":  "7066c3007c9fa4c9139856ca0994d675f022092d42225407c40f28aaab195d69",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "prompts/level01/G01_SAFETY.md",
+        "lines":  32,
+        "numeric_lines":  8,
+        "sha256":  "b771c8d9659ed90fa8caeaa03f39926b3849774a7601f4d7e4f67e6e818a3ad8",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "prompts/level01/G02_PURSUIT.md",
+        "lines":  32,
+        "numeric_lines":  8,
+        "sha256":  "e4cc31522837e8b37a39abf4bda19320063538357375a565d63ef98ece48317a",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "prompts/level01/G03_ATTENTION.md",
+        "lines":  32,
+        "numeric_lines":  8,
+        "sha256":  "69f1d352751e319a7ad6ec7f07fb3010d827874e0b109ee64fd69078e41f1ec2",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "prompts/level01/G04_RETURN.md",
+        "lines":  32,
+        "numeric_lines":  8,
+        "sha256":  "8f8842f91d79c58033ceaafeab2e0c5b1b0c6ff1603cb6accb5e513beb180ecc",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "prompts/level01/I01_CHECKPOINT.md",
+        "lines":  32,
+        "numeric_lines":  8,
+        "sha256":  "743393124519175b835b79246120cfb3ba8c40491398347290112fbcb9b153d0",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "prompts/level01/I02_BALANCE.md",
+        "lines":  32,
+        "numeric_lines":  8,
+        "sha256":  "7682b5c03c6034590fc8409e5f88d843ed07ea2391d93ca18dc6aa9a6072628b",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "prompts/level01/jaguar_ai/00_PROMPT_INDEX.md",
+        "lines":  21,
+        "numeric_lines":  0,
+        "sha256":  "bcde24f8bb213be3ef18d20f16bbf2c6bf672b63533c0455d9230f639a8cf953",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "prompts/level01/jaguar_ai/BUGFIX.md",
+        "lines":  12,
+        "numeric_lines":  8,
+        "sha256":  "1505b06b7b5e7ac0ed2a3239b0c30437b920efee875c5835b959c2c49ae65866",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "prompts/level01/jaguar_ai/CHANGE_REQUEST.md",
+        "lines":  10,
+        "numeric_lines":  2,
+        "sha256":  "81faf1a69f2d2c88f371c63991dfe5fbfb434219b441a4b276cd9750c6484192",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "prompts/level01/jaguar_ai/J00_AUDIT.md",
+        "lines":  50,
+        "numeric_lines":  12,
+        "sha256":  "dac29dbad039e040e6e3757fda26bf8b748070216a58b5a684214dd3ba587959",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "prompts/level01/jaguar_ai/J01_TERRITORY_MAP.md",
+        "lines":  48,
+        "numeric_lines":  20,
+        "sha256":  "3d54a55948e13363982d549d5aa14950401d557007c66487b0fd3ad2e1703853",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "prompts/level01/jaguar_ai/J02_TERRITORY_MEMORY_UTILITY.md",
+        "lines":  55,
+        "numeric_lines":  22,
+        "sha256":  "34b085dd478b811cea2f3645ecf0ec38bce1fbad35558afb51f8206f401977a5",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "prompts/level01/jaguar_ai/J03_ECOLOGICAL_ROUTINE.md",
+        "lines":  49,
+        "numeric_lines":  13,
+        "sha256":  "438353c4b716e5c878e607d8960dacf89a560386bad6538514f72d9fec04ac42",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "prompts/level01/jaguar_ai/J04_PERCEPTION_EVENTS.md",
+        "lines":  56,
+        "numeric_lines":  14,
+        "sha256":  "d613cc4b90da7fbf67c6ae18e57d973b9b6325abdca8cc15be0e704fc676dc2a",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "prompts/level01/jaguar_ai/J05_INVESTIGATE.md",
+        "lines":  49,
+        "numeric_lines":  20,
+        "sha256":  "bffee99f601257adbe3f471cae1d75c2f47d04f62afd9f3cbd2dd302cf04aa1e",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "prompts/level01/jaguar_ai/J06_DETECT_STALK_CHASE_ATTACK.md",
+        "lines":  51,
+        "numeric_lines":  23,
+        "sha256":  "a300074cd9bdf896e12918591ad31d38bc3e0674b33c4c53ce86573a38e59a92",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "prompts/level01/jaguar_ai/J07_SEARCH_RECOVERY.md",
+        "lines":  51,
+        "numeric_lines":  22,
+        "sha256":  "9d32e76b9c85767d009309b36fbc5edfc166e58bf456483a4c8934b2a1493fdd",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "prompts/level01/jaguar_ai/J08_SPLASH_ESCAPE.md",
+        "lines":  61,
+        "numeric_lines":  24,
+        "sha256":  "5cbeee3b565ce471219e8a622a58744969c96303f78bdd35b6d4806d0e56064d",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "prompts/level01/jaguar_ai/J09_STEALTH_AMBUSH.md",
+        "lines":  50,
+        "numeric_lines":  17,
+        "sha256":  "0844594843748c6f4b1e74cd6af3c81f6f49a66b4e59daa0ec3bab200ffd5676",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "prompts/level01/jaguar_ai/J10_STEALTH_BYPASS.md",
+        "lines":  49,
+        "numeric_lines":  20,
+        "sha256":  "33d621aa6219a0096abeb66685c0649f920928d586b2e9315ed4398b676315ae",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "prompts/level01/jaguar_ai/J11_GAMEPLAY_INTEGRATION.md",
+        "lines":  63,
+        "numeric_lines":  13,
+        "sha256":  "a9efd16b217bfed3a416a13c23b272f8375e6abec542513118fc32b04f13c751",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "prompts/level01/jaguar_ai/J12_DEBUG_QA_BALANCE.md",
+        "lines":  57,
+        "numeric_lines":  14,
+        "sha256":  "93b23c925381161d4f6c6007411b0b4b56dfbf157251a07c19a029a8f78903bd",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "prompts/level01/jaguar_ai/REGRESSION_RUN.md",
+        "lines":  16,
+        "numeric_lines":  1,
+        "sha256":  "7d05324bc8a11a8598dfb54e75114662cded2258549a9735dd31001df3d64994",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "prompts/level01/jaguar_ai/START.md",
+        "lines":  9,
+        "numeric_lines":  0,
+        "sha256":  "9855519a5c9603476b739957fcb2184de06059a59fd1acb2dac865a26ef9b22c",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "prompts/level01/Q01_TEST_AUTOMATION.md",
+        "lines":  32,
+        "numeric_lines":  8,
+        "sha256":  "6d7bc20ee69a83a70586e6bf61adcd16bf688ecdedc37329e7aa5727ae48f58b",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "prompts/level01/Q02_FINAL_PLAYTEST.md",
+        "lines":  32,
+        "numeric_lines":  8,
+        "sha256":  "2073bf1fa0614a4babc7f1ac736badad55f0f83d204442d85cdca4c2bd581af4",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "prompts/level01/REGRESSION_RUN.md",
+        "lines":  5,
+        "numeric_lines":  1,
+        "sha256":  "c331c27b529acfc37cbecf171da76885dbb34094adf9f830bbfbf50d7ea3340c",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "prompts/level01/S00A_TERRAIN.md",
+        "lines":  11,
+        "numeric_lines":  0,
+        "sha256":  "3b024743b078894fbcec21726271d5a278cc13bf4cd7af9d1162c5833e62e672",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "prompts/level01/S00B_CHANNELS.md",
+        "lines":  9,
+        "numeric_lines":  1,
+        "sha256":  "d1fa86f864590e3462cc2d1e394111204c2847299d5a23a20488013e270190a9",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "prompts/level01/S00C_LANDMARKS.md",
+        "lines":  9,
+        "numeric_lines":  0,
+        "sha256":  "5d202d6af5b0f88a744ee8cea37740c9ec104dc2722c80bb62b7ca4cb5301d50",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "prompts/level01/S01_ZONES.md",
+        "lines":  32,
+        "numeric_lines":  8,
+        "sha256":  "36b033cb78768d253e75e54ff881206ff0d84547bb7741e811c06e424cd79d4d",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "prompts/level01/S02_TRAVERSAL.md",
+        "lines":  32,
+        "numeric_lines":  8,
+        "sha256":  "9cc24142e7c93599401f7b81439e6022d0447e2e963e3e82eef67a21cbea9eb4",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "prompts/level01/S03_COVER.md",
+        "lines":  32,
+        "numeric_lines":  8,
+        "sha256":  "3459483ed79726dbf775cc3ac8cc6df5d5876a8553c524871709579c9491303c",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "prompts/level01/S04_WAYPOINTS.md",
+        "lines":  32,
+        "numeric_lines":  8,
+        "sha256":  "d4e9509342106cac37ea10a5319bc5bba72176136dec7722c8cb401c7a2aad25",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "prompts/level01/START.md",
+        "lines":  10,
+        "numeric_lines":  1,
+        "sha256":  "8cf1a61f57a4adf5f1b00bbfd45c6cc7caadc3504e4797cf5e92bb74f16d5d8f",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "prompts/level01/T00_AUDIT.md",
+        "lines":  32,
+        "numeric_lines":  8,
+        "sha256":  "279619f4ccef3fabc25f16805dc6ef3c8c3a12ad078ce9663d175a652a11fc20",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "README.md",
+        "lines":  62,
+        "numeric_lines":  10,
+        "sha256":  "077a23016d8ed96a8b2b179c859e56bbdf566ff8a301db987b511c865f3a9fed",
+        "handling":  "historical/document claims only"
+    },
+    {
+        "path":  "scenes/HapticLab.tscn",
+        "lines":  53,
+        "numeric_lines":  19,
+        "sha256":  "a18ebe19e06fac90ce33b525c47ba85dee4993d2410537304332cc501ef1b7d0",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "scenes/level01/cover_dressing.tscn",
+        "lines":  2093,
+        "numeric_lines":  991,
+        "sha256":  "ab9dc36436e2bb3abd4fe77b8888f5a3e448dc47d8de8b1112f528fe4ef3f9d4",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "scenes/level01/gameplay_zones.tscn",
+        "lines":  156,
+        "numeric_lines":  68,
+        "sha256":  "d67664c2536e892ddb1bdec0b02619d2198402e3726f0238a9a883eb7a2b69a8",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "scenes/level01/jaguar_territory.tscn",
+        "lines":  91,
+        "numeric_lines":  38,
+        "sha256":  "83862bbcd913e57dc5c28b247d39fe7f4fbc731800454f0374065395375f3df3",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "scenes/level01/terrain.tscn",
+        "lines":  33708,
+        "numeric_lines":  15389,
+        "sha256":  "c06477ab103818c14b6857c7bbf9d5efef1fd83b167e43aea57068d1fe539a6d",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "scenes/main.tscn",
+        "lines":  126,
+        "numeric_lines":  60,
+        "sha256":  "989ff2fd05aff8670e99e65476ecf33d7957b1cd5250d5928a351cdcbf859876",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "scenes/tests/jaguar_territory_test.tscn",
+        "lines":  27,
+        "numeric_lines":  12,
+        "sha256":  "5f610bde956bca3d73c9db69bb80e18d21d35083dffba3738bdbe964f05586ef",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "scenes/tests/perception_test.tscn",
+        "lines":  89,
+        "numeric_lines":  22,
+        "sha256":  "14f5d2341423b967e5e229bf99c04c0740d3d3547a9317430209552352afb08b",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "scripts/.gitkeep",
+        "lines":  0,
+        "numeric_lines":  0,
+        "sha256":  "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "scripts/behavior/animal_visual.gd",
+        "lines":  71,
+        "numeric_lines":  10,
+        "sha256":  "ddca78d86828da49c6b3ec6f69dc658a1134ab8b51711db2ce725dde51275944",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "scripts/behavior/animal_visual.gd.uid",
+        "lines":  1,
+        "numeric_lines":  0,
+        "sha256":  "dacd8e2a54bd7f535a3103d1e28452579137853b7182cc5cecad43998e5e7683",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "scripts/behavior/enemy.gd",
+        "lines":  597,
+        "numeric_lines":  197,
+        "sha256":  "1c1a23b667ce0bef22266fb62881722076ccd9f0175dd472d77a5cb76e518fa7",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "scripts/behavior/enemy.gd.uid",
+        "lines":  1,
+        "numeric_lines":  0,
+        "sha256":  "536f0cb53d093852cce587a4e4f204af4753d8c519930fef5f68fef6645f4623",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "scripts/behavior/jaguar.gd",
+        "lines":  241,
+        "numeric_lines":  74,
+        "sha256":  "b70325ab4d555aee354238148cb3ee6b91f6b94b926ee26e13e0e6a9b62d542e",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "scripts/behavior/jaguar.gd.uid",
+        "lines":  1,
+        "numeric_lines":  0,
+        "sha256":  "b29b15566935fa8b056b63d1bed72ed7cd49d495aca5d5cc590cd73b248afd82",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "scripts/behavior/mother.gd",
+        "lines":  410,
+        "numeric_lines":  153,
+        "sha256":  "17a1d911e3f1927f0fb9ff2c7bb3892c64adbb0dea5a3c2fc2f62e3bcbc33f73",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "scripts/behavior/mother.gd.uid",
+        "lines":  1,
+        "numeric_lines":  0,
+        "sha256":  "877b2d3c5c83b96f521d032a9a8e1f3acaf88f42005d2afa82ddd7bc339c968f",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "scripts/behavior/mother_burst.gd",
+        "lines":  77,
+        "numeric_lines":  29,
+        "sha256":  "d6d6877aaf7567262d53173d7b64d97d1ea9ebb1ed738a2be649b1c40694a6de",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "scripts/behavior/mother_burst.gd.uid",
+        "lines":  1,
+        "numeric_lines":  0,
+        "sha256":  "79e7736fefb3d23d1ad14a2f8ded45403eaa65c3684811b951cdad6c3ef1cae9",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "scripts/behavior/tegu_approach.gd",
+        "lines":  147,
+        "numeric_lines":  35,
+        "sha256":  "da963e715ed6153fb73d1f4e8bec3edeaa021db880885fb450b4f85845447a0a",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "scripts/behavior/tegu_approach.gd.uid",
+        "lines":  1,
+        "numeric_lines":  0,
+        "sha256":  "70f89d226d563b6a94726cd62a36fa4a999dcc9b9c9403e4f6566d0b8447dfa0",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "scripts/core/game_loop.gd",
+        "lines":  355,
+        "numeric_lines":  67,
+        "sha256":  "89529879f838aaeb96c2063c6592bbfb842e24a4496a271c04acaba90f9f729c",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "scripts/core/game_loop.gd.uid",
+        "lines":  1,
+        "numeric_lines":  0,
+        "sha256":  "5c167b717335cf745b3ee07b313d28dc97e3c67c13cec902ba56475d3bbe9b69",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "scripts/core/input_gateway.gd",
+        "lines":  281,
+        "numeric_lines":  90,
+        "sha256":  "2d66e5b7f9ee5cb89fbad0eb3b201f742942b730313ca6cfc922a3f9b40ad0e3",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "scripts/core/input_gateway.gd.uid",
+        "lines":  1,
+        "numeric_lines":  0,
+        "sha256":  "b6e8aac5c7fe1847ecf3e6609a1accae23c225c73e341fef561c65764c0ee71f",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "scripts/feedback/feedback_manager.gd",
+        "lines":  180,
+        "numeric_lines":  62,
+        "sha256":  "6c93eb06423fd34795280e23f262bdfd66fc3aa014c69f909db2a761b74c70fe",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "scripts/feedback/feedback_manager.gd.uid",
+        "lines":  1,
+        "numeric_lines":  0,
+        "sha256":  "f49adea9f242b4e58b8668ce90fc7513cd0ad4188eba9b7170139a413cf18537",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "scripts/feedback/haptic_composer.gd",
+        "lines":  27,
+        "numeric_lines":  11,
+        "sha256":  "ee27842735f34c0f719745fb2956fe2366af2925dda80513fb567fd00f02bb8f",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "scripts/feedback/haptic_composer.gd.uid",
+        "lines":  1,
+        "numeric_lines":  0,
+        "sha256":  "2de4359694b5f96306cf6a788d670e9ef951474b3eebd584a3d7a9059a2789f6",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "scripts/feedback/haptic_texture.gd",
+        "lines":  14,
+        "numeric_lines":  3,
+        "sha256":  "13f44c5d47b1f6582748a6661121923f5dc6ae520af7dcb22beaceb08db1965d",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "scripts/feedback/haptic_texture.gd.uid",
+        "lines":  1,
+        "numeric_lines":  0,
+        "sha256":  "d13150ebb6dcf5cdf19be4c7d65ddce8e8e4a196bcaf84443f3f9bf4555eb37a",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "scripts/feedback/water_feedback.gd",
+        "lines":  69,
+        "numeric_lines":  22,
+        "sha256":  "bd8eae9135cbb91edbebb819cc14ce8e5546f597e94a60fbfe67563803511fb9",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "scripts/feedback/water_feedback.gd.uid",
+        "lines":  1,
+        "numeric_lines":  0,
+        "sha256":  "a33a4ab7ba315bdb1df11a1c278e42b000b02215ace51d15a5748a11ddd7cfb1",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "scripts/input/dualsense_adapter.gd",
+        "lines":  398,
+        "numeric_lines":  145,
+        "sha256":  "b3b056a02bfbd3da052841f8ee36cc3c8b00a231c4ccd4c64738edfb12ba40e3",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "scripts/input/dualsense_adapter.gd.uid",
+        "lines":  1,
+        "numeric_lines":  0,
+        "sha256":  "ef1c1c046b7d76db4d587d4adc2d49b1fefa175d574f2f20c233ad30d97ae7cb",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "scripts/input/dualsense_pcm.gd",
+        "lines":  96,
+        "numeric_lines":  25,
+        "sha256":  "75536932a7333fbb0d4647ddd67e01092fc8e99bf0ca5633df57f7e5e83090c1",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "scripts/input/dualsense_pcm.gd.uid",
+        "lines":  1,
+        "numeric_lines":  0,
+        "sha256":  "ad56539842ea35f4b178875db42a84cdf11041b8c2e43034d5f3b44e5b1cd2f0",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "scripts/input/dualsense_triggers.gd",
+        "lines":  133,
+        "numeric_lines":  53,
+        "sha256":  "0340d5ba58810a7b08a0f3512166e5fc77123b3aa412aea2e4aab9282db81c42",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "scripts/input/dualsense_triggers.gd.uid",
+        "lines":  1,
+        "numeric_lines":  0,
+        "sha256":  "dfab49ac325f5629aedbd2c1f63e24208b4546b3f934c213150966878eb0d518",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "scripts/input/pitch_flick.gd",
+        "lines":  74,
+        "numeric_lines":  46,
+        "sha256":  "591ab67c8a37930345203747d30e87893fe3a1ab36a855cb73ae45914617c381",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "scripts/input/pitch_flick.gd.uid",
+        "lines":  1,
+        "numeric_lines":  0,
+        "sha256":  "b432c4fe611dfd9b9de7ba7dec0f1efaecca072664c10564e014b64d055e549e",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "scripts/input/pose_receiver.gd",
+        "lines":  255,
+        "numeric_lines":  92,
+        "sha256":  "d7e305c620322eb49e642b0516a24841e4db72d109d5c615e91c4c70ad803246",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "scripts/input/pose_receiver.gd.uid",
+        "lines":  1,
+        "numeric_lines":  0,
+        "sha256":  "3797c9beb7f2fa6d25e8c44f1394bc2ce26d062f4174995a07ad751dd88878ca",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "scripts/level01/camera_rig.gd",
+        "lines":  332,
+        "numeric_lines":  119,
+        "sha256":  "5eef262a34f8301b8b7bc3f5689d1d3d6163e7eb438926be460d4a0512f8ad48",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "scripts/level01/camera_rig.gd.uid",
+        "lines":  1,
+        "numeric_lines":  0,
+        "sha256":  "632399dc705c2a5b8b962f31ae153d9d730dc6bd86e98a3c16a62049a2c3d828",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "scripts/level01/combat_resolver.gd",
+        "lines":  125,
+        "numeric_lines":  41,
+        "sha256":  "bee531fabb89ffc0d6b0908ba69d1c677c07c8858f7e8e70af087d4dd34a1f26",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "scripts/level01/combat_resolver.gd.uid",
+        "lines":  1,
+        "numeric_lines":  0,
+        "sha256":  "52cd3783352d6e9a329d860c6a3cdc4392383367628adba65e2c59047cdbb2a3",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "scripts/level01/gameplay_zones.gd",
+        "lines":  147,
+        "numeric_lines":  16,
+        "sha256":  "761903515a7c570bb56a534578ad033cc59d9abb91e8ed1c86293c9b44165b0b",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "scripts/level01/gameplay_zones.gd.uid",
+        "lines":  1,
+        "numeric_lines":  0,
+        "sha256":  "9960af4a154f4ec710eb1ce9af24618c6d7f4055834dc1c3ba2c141da052268d",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "scripts/level01/jaguar_motion.gd",
+        "lines":  111,
+        "numeric_lines":  28,
+        "sha256":  "7cbb9b65e22929a756dd6752fd748862bf17ea43f1cf93e0778b5411b5399588",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "scripts/level01/jaguar_motion.gd.uid",
+        "lines":  1,
+        "numeric_lines":  0,
+        "sha256":  "ffb68fe03d40f3ab6ead15374f9ae6f00cbcb93238ddbc5e4205a053c7c0a086",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "scripts/level01/jaguar_territory_debug.gd",
+        "lines":  78,
+        "numeric_lines":  17,
+        "sha256":  "f48500207856d55129949e920034988d530d859228e8e10e5f5f78b2e99afbdc",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "scripts/level01/jaguar_territory_debug.gd.uid",
+        "lines":  1,
+        "numeric_lines":  0,
+        "sha256":  "48223808d2aa61dd0447452c7ed92d08fbf9af5cc06a306342a611aa228e20ec",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "scripts/level01/jaguar_territory_map.gd",
+        "lines":  133,
+        "numeric_lines":  27,
+        "sha256":  "1fc0ab35ab3aca032008acfa87c752a281da33fab61bf0af52539caca01dae00",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "scripts/level01/jaguar_territory_map.gd.uid",
+        "lines":  1,
+        "numeric_lines":  0,
+        "sha256":  "5fe6bab1b2c1ab967fc044019d254305308c75c04a8ca4cb56c3cecce5deecb9",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "scripts/level01/jaguar_territory_test.gd",
+        "lines":  181,
+        "numeric_lines":  27,
+        "sha256":  "55eaac37568502be0784603ffd2ed17e66630c7c92c58bc44e7cfb6f27b6a058",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "scripts/level01/jaguar_territory_test.gd.uid",
+        "lines":  1,
+        "numeric_lines":  0,
+        "sha256":  "758b758eee39161564f333cf970f69a3af4110fe98b1f80b38d78c78265fa291",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "scripts/level01/jaguar_territory_zone.gd",
+        "lines":  32,
+        "numeric_lines":  6,
+        "sha256":  "3161aaeae0a3ab629c065ac8bb6d176ce594f7ad71ff1cf5782242df37dbd9a8",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "scripts/level01/jaguar_territory_zone.gd.uid",
+        "lines":  1,
+        "numeric_lines":  0,
+        "sha256":  "291ba2218432aea2da3cf5e44a00255001fa98354e826c83ec38ff26b0a2aded",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "scripts/level01/level_director.gd",
+        "lines":  205,
+        "numeric_lines":  58,
+        "sha256":  "f05810ecb280623893ddb6d01a4b00c972167bef0a40ae3e66287041d62c9011",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "scripts/level01/level_director.gd.uid",
+        "lines":  1,
+        "numeric_lines":  0,
+        "sha256":  "5ea11bcca422a97eb360d7d627fc7567aacb67dfb64aac73fbb1782792b35d75",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "scripts/level01/noise_emitter.gd",
+        "lines":  53,
+        "numeric_lines":  25,
+        "sha256":  "d0e3059b8b315addca971976083910f42731792b9b5c4e9f1ac528825fd2e25c",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "scripts/level01/noise_emitter.gd.uid",
+        "lines":  1,
+        "numeric_lines":  0,
+        "sha256":  "16e8c8bf786e6c359a8c5f195533c51da0b9db3f5274f053313e2d9884d1c451",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "scripts/level01/perception_component.gd",
+        "lines":  151,
+        "numeric_lines":  64,
+        "sha256":  "437afee193fc18d8bcf81e350219d6f20b7c5b4a914aa4091335d5f27d41d984",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "scripts/level01/perception_component.gd.uid",
+        "lines":  1,
+        "numeric_lines":  0,
+        "sha256":  "f8adbc5519361a0c9f77e177b2b290e3fe5fff04696684c2845237fcee90cd1f",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "scripts/level01/perception_test.gd",
+        "lines":  158,
+        "numeric_lines":  40,
+        "sha256":  "dbcf782aab6de7ab4e6bf06c7a71eb67abf05b40fe74d0c7deb02391b3026785",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "scripts/level01/perception_test.gd.uid",
+        "lines":  1,
+        "numeric_lines":  0,
+        "sha256":  "9a22db2277bcc769e9272543525e9faca018b68db0c7d6968a8dc73680ef1c6c",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "scripts/level01/semantic_zone.gd",
+        "lines":  54,
+        "numeric_lines":  9,
+        "sha256":  "4e681d6c130a17a546fb51e402ef41bc204f9d05871f82a502b8fc3c9b141e7f",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "scripts/level01/semantic_zone.gd.uid",
+        "lines":  1,
+        "numeric_lines":  0,
+        "sha256":  "5c9edcb6158b2002aaa318a8e872928118d63d60d3ebffeb958c9d3962389f0d",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "scripts/level01/waypoint_debug.gd",
+        "lines":  98,
+        "numeric_lines":  27,
+        "sha256":  "f747bc145c91054124f1fe2e26602f649f7f4441e17075c3464fbd52b44101f7",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "scripts/level01/waypoint_debug.gd.uid",
+        "lines":  1,
+        "numeric_lines":  0,
+        "sha256":  "dab87c4f4c4aaa3ad81caa7efdccd18ee7631ac18d6d0e9389e19e5785d28254",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "scripts/level01/waypoint_routes.gd",
+        "lines":  178,
+        "numeric_lines":  52,
+        "sha256":  "590f3b270ba9358a84d93b76cc75d84e10bd99e494e6407023abfaeffb9006b8",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "scripts/level01/waypoint_routes.gd.uid",
+        "lines":  1,
+        "numeric_lines":  0,
+        "sha256":  "a147c626b2ddf395ad7fb6994abb5f5b40fe645f0298bac8dfcc7836061e32b0",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "scripts/ui/debug_overlay.gd",
+        "lines":  141,
+        "numeric_lines":  20,
+        "sha256":  "27b75da0adf9ecc06028b766250e903a57ecd998e56a9faad6ee2073ff17f6af",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "scripts/ui/debug_overlay.gd.uid",
+        "lines":  1,
+        "numeric_lines":  0,
+        "sha256":  "b2c0964d7f947e67c2af5b8296223810d9178114fbc80374d1b8e81924969377",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "scripts/ui/haptic_lab.gd",
+        "lines":  216,
+        "numeric_lines":  26,
+        "sha256":  "357976b7edc984259b1079aed71c9e2de1f960dce773db7970d3d2cd77310191",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "scripts/ui/haptic_lab.gd.uid",
+        "lines":  1,
+        "numeric_lines":  0,
+        "sha256":  "ba4b0b0d50fb64078d428eacb9697564d4474f6d021198d4f8cae51cd51fc8d7",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "scripts/ui/objective_ui.gd",
+        "lines":  33,
+        "numeric_lines":  8,
+        "sha256":  "db8943bfba8c3d18288964733182cd2b760f600e7ccd387f531956add430d19e",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "scripts/ui/objective_ui.gd.uid",
+        "lines":  1,
+        "numeric_lines":  0,
+        "sha256":  "43de5ca272c1dc29d4572994eb7cd8b35f0daba0e4d9a5dcc517120127b4bb9d",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "tests/.gitkeep",
+        "lines":  0,
+        "numeric_lines":  0,
+        "sha256":  "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "tests/camera_test.gd",
+        "lines":  506,
+        "numeric_lines":  273,
+        "sha256":  "4fe6c378e46de83e1faf1028334937b72ee8fb7d8b23d88e9a4483c74f8430fb",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "tests/camera_test.gd.uid",
+        "lines":  1,
+        "numeric_lines":  0,
+        "sha256":  "4be0ad0d314087fbb0551b223c88b1ac96ba91ebf47b144027de50b15bffa44e",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "tests/combat_test.gd",
+        "lines":  143,
+        "numeric_lines":  46,
+        "sha256":  "2fa25a95a9d8fbcc1653fc9e7927558d4688dfb85299b94c7bc00d706e051773",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "tests/combat_test.gd.uid",
+        "lines":  1,
+        "numeric_lines":  0,
+        "sha256":  "4aac4769c51576d7d91f46727ab11288b038c279aeb73a68ecb0fb48f90d67c1",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "tests/core_loop_test.gd",
+        "lines":  363,
+        "numeric_lines":  129,
+        "sha256":  "292bf71a732c34c227d624b8b11721421e5e3b307c2eeb77b34aaf5a2ff5af4c",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "tests/core_loop_test.gd.uid",
+        "lines":  1,
+        "numeric_lines":  0,
+        "sha256":  "fb4f2f8ca60ce5c9833b6b1b63e4e7db6f4f5b84a5ddb565da02581d391829be",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "tests/cover_test.gd",
+        "lines":  123,
+        "numeric_lines":  47,
+        "sha256":  "f18ed3dfac3e66e15603526243550a6a1818d1d6f311abe7951286ebb79de0e6",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "tests/cover_test.gd.uid",
+        "lines":  1,
+        "numeric_lines":  0,
+        "sha256":  "af33dcef88ae1d2534da5892bc2841fd37b61f2e6ddc600b721d470dda6a4b03",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "tests/director_test.gd",
+        "lines":  306,
+        "numeric_lines":  99,
+        "sha256":  "1140be109c68ce7d5ab70a4335542d1662801eb9981e5f925bbc7c57049057f2",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "tests/director_test.gd.uid",
+        "lines":  1,
+        "numeric_lines":  0,
+        "sha256":  "3d6fd175f6de42274265f1631eb2aeca542272bbdbed82eda06d6e2c2e2a0ca6",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "tests/enemy_heading_test.gd",
+        "lines":  65,
+        "numeric_lines":  25,
+        "sha256":  "c702eb6943fa18f989467ae7d1790d22c5d57394fc4b71ae3d8d47365e10e910",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "tests/enemy_heading_test.gd.uid",
+        "lines":  1,
+        "numeric_lines":  0,
+        "sha256":  "0d1df26f2cfa58dadb872acdd38ab72f2c379554b8bb5e9f6ac83e0786e1d9a9",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "tests/environment_feedback_test.gd",
+        "lines":  86,
+        "numeric_lines":  30,
+        "sha256":  "fa7b22a9d2b64fc46d215bc963ee33ece21fc47d6b6ba705abfb31044bb10169",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "tests/environment_feedback_test.gd.uid",
+        "lines":  1,
+        "numeric_lines":  0,
+        "sha256":  "d032bb99ce038fa082ccd9300c1a90b4c4175d9a36aab2f56862fa51f29dbe21",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "tests/feedback_test.gd",
+        "lines":  260,
+        "numeric_lines":  103,
+        "sha256":  "5bcfdd6960689bb25e3467aa21e712143ffecee2d3c52be7c5fbd7d5886155af",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "tests/feedback_test.gd.uid",
+        "lines":  1,
+        "numeric_lines":  0,
+        "sha256":  "65ebeadfaf4bd35a72c174bfd10d9a8060f447147330820f4d9d430f9217a4ab",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "tests/flick_burst_test.gd",
+        "lines":  318,
+        "numeric_lines":  179,
+        "sha256":  "8a5c11ba30428c8c97d198107f2de4a876275169a282fe0017e345335e4f729d",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "tests/flick_burst_test.gd.uid",
+        "lines":  1,
+        "numeric_lines":  0,
+        "sha256":  "541ddb048e2257c88b799d89045d6bccdb387a6afe77a41187aa4497caf776a4",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "tests/haptic_audio_test.py",
+        "lines":  73,
+        "numeric_lines":  21,
+        "sha256":  "cfd602b211ecdea9ed87bd39bb8923a453f6c2ce08bd387896f2f032aa54217e",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "tests/haptic_environment_test.py",
+        "lines":  97,
+        "numeric_lines":  30,
+        "sha256":  "33e7e38286dbe851d353002f40a5232491f275a8f312e89ae14cdf256c3d7d29",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "tests/haptic_lab_test.gd",
+        "lines":  69,
+        "numeric_lines":  27,
+        "sha256":  "06208ff9182ccd0580eae35484ecd07cbc220044499d4377d419dc892fede1b0",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "tests/haptic_lab_test.gd.uid",
+        "lines":  1,
+        "numeric_lines":  0,
+        "sha256":  "26173254dac56a1f2dbc6225cff9a0556d2e51d08d108388bcca0f09193e4714",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "tests/haptic_pcm_test.py",
+        "lines":  177,
+        "numeric_lines":  58,
+        "sha256":  "1124bd3b19aad4ff0920444ac268ab38e0fd8669e19daf46034584a35420678c",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "tests/haptic_samples_test.py",
+        "lines":  152,
+        "numeric_lines":  62,
+        "sha256":  "fadd4d22108a3c850c42b55a0f6c1e524d897db3defb4eacdd4487449621a380",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "tests/haptic_usb_smoke.py",
+        "lines":  120,
+        "numeric_lines":  24,
+        "sha256":  "143d0609f7431e0c7f3890f20f22926c67e69b514a0fd366591c3e79e39cf695",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "tests/input_gateway_test.gd",
+        "lines":  590,
+        "numeric_lines":  307,
+        "sha256":  "92e80f44260ea4447f8ec67cb3d2174921fc67de431f9b93c90e8cb0b3aa1fa7",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "tests/input_gateway_test.gd.uid",
+        "lines":  1,
+        "numeric_lines":  0,
+        "sha256":  "12ff297fbff604814cb3f295fe3c8cfb2793cc2c9335ef9b618cc345f715bd5a",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "tests/jaguar_test.gd",
+        "lines":  214,
+        "numeric_lines":  100,
+        "sha256":  "c8cd983a29bf75dd7ac38ee3cb025defb6f0e83c77b7452b257e3422a5a167cc",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "tests/jaguar_test.gd.uid",
+        "lines":  1,
+        "numeric_lines":  0,
+        "sha256":  "02d14447bc449fe7d53b2067eac040a05c319d1991b91f5dd164936db28d1ca9",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "tests/perception_test.gd",
+        "lines":  164,
+        "numeric_lines":  71,
+        "sha256":  "d4e6aa636321dcde2e7d4708e8e8c32039729b485ca9003d15dbfdd59190c2a5",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "tests/perception_test.gd.uid",
+        "lines":  1,
+        "numeric_lines":  0,
+        "sha256":  "168b185d54812c95eddb98ec0849e3822d5e7b1bc22f86b108030246ac1b44c9",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "tests/pose_bridge_test.py",
+        "lines":  490,
+        "numeric_lines":  218,
+        "sha256":  "fb01c7ef9728bf4221e15dec8bcd330cb833d85ca384a624e1f3b8d75de16dce",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "tests/pose_receiver_test.gd",
+        "lines":  260,
+        "numeric_lines":  128,
+        "sha256":  "c25d5ff84a806cb08bd96f29a3ccd422bc3c4473920b218d6a0bbb0291e3fd6a",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "tests/pose_receiver_test.gd.uid",
+        "lines":  1,
+        "numeric_lines":  0,
+        "sha256":  "c1d16e25cbc09f4284c13b774f0cb8d8fa59110a76ff71219efd2e635fac2d96",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "tests/recalibration_test.gd",
+        "lines":  165,
+        "numeric_lines":  61,
+        "sha256":  "f6fa5359b7be3577fc31181faec58705f9d4c93c98999436df98c50e16851256",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "tests/recalibration_test.gd.uid",
+        "lines":  1,
+        "numeric_lines":  0,
+        "sha256":  "553fec6199a283fa6bdccfdc3241048b0e983c0d0a735c1a856906a8b1029e2a",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "tests/s00c_boundary_test.gd",
+        "lines":  199,
+        "numeric_lines":  74,
+        "sha256":  "953a06e9d4341b60cddd11b163ca603b26b4c4c5a4fc2c7b204eba91f0e789d3",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "tests/s00c_boundary_test.gd.uid",
+        "lines":  1,
+        "numeric_lines":  0,
+        "sha256":  "c3b144481fccf40029027bf2bfdf2ddb54888547f7c0bf8829660feceae8aaaf",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "tests/tegu_approach_test.gd",
+        "lines":  270,
+        "numeric_lines":  79,
+        "sha256":  "b9d4e831a50bb958ee17836f417f7093430469607252b81ff7a8a896f13d4a56",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "tests/tegu_approach_test.gd.uid",
+        "lines":  1,
+        "numeric_lines":  0,
+        "sha256":  "0fc856ef337423e5104e12b587981472ce55c103c3d27e7500b9725bf0d7eddd",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "tests/tegu_encounter_test.gd",
+        "lines":  190,
+        "numeric_lines":  59,
+        "sha256":  "c6231f920d965db2472e5101c815ae18a05624af0b702c04fff77bab757df69a",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "tests/tegu_encounter_test.gd.uid",
+        "lines":  1,
+        "numeric_lines":  0,
+        "sha256":  "f40c5bba44279e7d93ee7add29a76921308f1235fcedba9acd2ba3c5812ffb8e",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "tests/tegu_test.gd",
+        "lines":  385,
+        "numeric_lines":  125,
+        "sha256":  "aa15748d1bd5ed5b5cd04a6f03c1db10e75dbb57d93ddf4a9a578139cd071114",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "tests/tegu_test.gd.uid",
+        "lines":  1,
+        "numeric_lines":  0,
+        "sha256":  "3efbef82b50e8605e0628ac6d402ec4ce3d6975e59ae76a05ba9fb17d8d3f105",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "tests/terrain_test.gd",
+        "lines":  431,
+        "numeric_lines":  217,
+        "sha256":  "062c960a02968dca660f3488e5e45d575314163ac237e5ebe41212fe5b3b7e76",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "tests/terrain_test.gd.uid",
+        "lines":  1,
+        "numeric_lines":  0,
+        "sha256":  "24dcab785cd012ac3852fe282780b0bc8899176e18d96cf9285ff1a63d6e0656",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "tests/trigger_bridge_test.py",
+        "lines":  135,
+        "numeric_lines":  47,
+        "sha256":  "ac63b0444fa4c151177534e73c5cb314f90ca2815591563e82b050608d4b2562",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "tests/waypoints_test.gd",
+        "lines":  123,
+        "numeric_lines":  29,
+        "sha256":  "7d7e82d047b626a245fdb75b9a53bd49f324e2d114fe3a349b1bbd6cc3ed2925",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "tests/waypoints_test.gd.uid",
+        "lines":  1,
+        "numeric_lines":  0,
+        "sha256":  "eb105ec84263c2ea16dec2426ac85936c98f3354d1d0e7168a2c56a47ea66e08",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "tests/zones_test.gd",
+        "lines":  155,
+        "numeric_lines":  39,
+        "sha256":  "cf8b3d8b50409c43768e5acd1a7d462e30c2fe9b1dbe2a2f9cdba015645d1907",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "tests/zones_test.gd.uid",
+        "lines":  1,
+        "numeric_lines":  0,
+        "sha256":  "6d3859b1f0f66e876dce8a8cf69c6376a7b3b20b7e83c847cb5aadef2a779d91",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "tools/bake_haptic_samples.py",
+        "lines":  160,
+        "numeric_lines":  65,
+        "sha256":  "a5342cb1ba37688b32aa94341a959ecd12b6d6aebcb346764128e9a1f0f61066",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "tools/decode_haptic_source.gd",
+        "lines":  54,
+        "numeric_lines":  19,
+        "sha256":  "7f25e24dfd8c49b2658c0a4e749069bf731db7ef50aa867e61a536e13db98050",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "tools/decode_haptic_source.gd.uid",
+        "lines":  1,
+        "numeric_lines":  0,
+        "sha256":  "7a356e6a6b39cc72d07c037c5d8226a2400b9eb8fcd07be2c399ee93aa200fc9",
+        "handling":  "numeric source evidence"
+    },
+    {
+        "path":  "tools/smoke_windows.ps1",
+        "lines":  13,
+        "numeric_lines":  3,
+        "sha256":  "3018f95ad95e4a5a457ea2b32d776af0ea03e504c4815ae6aadfb7bf571f1ce8",
+        "handling":  "numeric source evidence"
+    }
+]

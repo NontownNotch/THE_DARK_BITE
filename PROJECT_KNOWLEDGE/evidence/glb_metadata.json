@@ -1,0 +1,28 @@
+[
+    {
+        "path":  "assets/models/animals/black_caiman/black_caiman_placeholder.glb",
+        "generator":  "Sketchfab-15.27.0",
+        "nodes":  3,
+        "meshes":  1,
+        "skins":  0,
+        "animations":  0,
+        "animation_names":  [
+
+                            ],
+        "copyright":  null
+    },
+    {
+        "path":  "assets/models/animals/tegu/tegu_placeholder.glb",
+        "generator":  "Sketchfab-12.63.0",
+        "nodes":  110,
+        "meshes":  3,
+        "skins":  1,
+        "animations":  3,
+        "animation_names":  [
+                                "Armature|ATAC",
+                                "Armature|idle",
+                                "Armature|WALK.002"
+                            ],
+        "copyright":  null
+    }
+]

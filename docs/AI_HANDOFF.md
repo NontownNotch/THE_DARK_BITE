@@ -1,12 +1,11 @@
-﻿# AI_HANDOFF
-- 2026-11-15 J01完成代码，WAITING_TEST；执行时用户tracker已将J00标PASS；J02未开始。
-- 新增4个jaguar_territory专属脚本及UID、2场景；更新tracker/映射/两份handoff；无删除、commit/push或依赖变化。
-- 数据入口scenes/level01/jaguar_territory.tscn：7个Resource、17个语义锚点；脚本scripts/level01/jaguar_territory_zone.gd及jaguar_territory_map.gd。
-- 地图接口setup/get_zone/ground/allowed/request_path/path_to_zone/validate；复用原waypoint，配置LAND/SHALLOW_WATER/SWIM许可；B/G可达，A无日常锚点但保留低兴趣区域。
-- 独立F6：scenes/tests/jaguar_territory_test.tscn；冻结原Main测试实例并关闭live输入，仅测试球连续扫掠，无AI决策；原F5完全不挂接新节点。
-- $G='C:/Godot/Godot_v4.7.2-stable_win64_console.exe'；根目录 & $G --headless --path . --editor --import →0；原main.tscn与新测试场景分别--quit-after 12 →0。
-- & $G --headless --path . res://scenes/tests/jaguar_territory_test.tscn --quit-after 600 -- --verify-territory →0，56项/0失败；完整命令见Jaguar handoff。
-- 核心F→E→D→C连通及连续回放、17锚点、模式/封路/实体阻挡/不瞬移/F4均验证；未跑全套测试，Python未改；环境有证书/日志/编辑器设置权限错误。
-- 原Main/灰盒/母体/相机/弱敌/输入/硬件/导演守护未改；旧Jaguar、Q急转冲突、return默认关闭等保持，详见映射。
-- 人工：F5→F2核对原操作；新场景F6，F4切叠层，2→3→4→1等球到达，5/6看B/G；0放C障碍后4应失败，再0/4恢复。视觉/水深/锚点适宜度/硬件UNVERIFIED。
-- 下一步：人工PASS后才J02；关键交接docs/level01/jaguar_ai/13_HANDOFF_TEMPLATE.md，数据/调试参数及完整验收见该文件与16映射；不自行推进。
+# AI_HANDOFF
+- 2026-11-16 数值考古完成：基线main@296df9b；游戏代码/场景/资源/运行参数未改，无commit/push。
+- 入口PROJECT_KNOWLEDGE/parameters/README.md；875稳定Parameter ID、26公式、八系统DESIGN生成附录及ID索引。
+- PARAMETERS.json是唯一文档注册表，FORMULAS.json存依赖；不是游戏运行配置，不据此集中化/重构数值。
+- 已查315文本/6758场景数值属性、48提交46049数字diff、692声明/225精确场景历史；二进制/导入摘要28项。
+- 隔离副本import及numeric_probe均退出0，417属性采样、INTRO phase=0；两次证书ERROR保留，不是全绿。
+- 准确命令/边界见parameters/COVERAGE_AND_VALIDATION.md；副本live=false/UDP=0不当生产最终值。
+- 绝大多数正式值UNKNOWN；Python/摄像头/USB/触觉/视觉/通行及其他动态状态UNVERIFIED；Python未改未重跑。
+- AGENTS已增加ID/影响/当前值/批准来源/公式/历史/设计实现分离及生成视图同步规则，Bug不自动批准新平衡。
+- 原J01仍WAITING_TEST、J02未开始；默认返航false、无幼体生命/完整结算保持；历史旧J01巡逻不恢复。
+- 下一步由人按ID核对Inspector/未确定设计；不擅自调参。调查完成与原游戏开发完成分开。
