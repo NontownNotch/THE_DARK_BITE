@@ -1,5 +1,9 @@
 # 反馈、HID与PCM技术实现
 
+## 用户人工验收更新（2026-11-17）
+
+当前版本的**硬件汇总项 USER_CONFIRMED**：来源为用户明确回复“我已确认这两项”，对应此前视觉/硬件操作清单。Agent未连接/操作设备、未重新播放或复测；用户未提供逐项设备、左右路由、扳机或HD/PCM测量记录，因此不将汇总确认展开为各项能力的独立实测结论。原UNVERIFIED和历史传输日志保留其原证据范围；当前用户汇总确认见动物系统STATUS/BASELINE，视觉确认见presentation/IMPLEMENTATION顶部。无游戏接口、参数或硬件协议变更。
+
 J11：FeedbackManager.JAGUAR_PROFILES将确认/追击/失锁/搜索/水花/恢复/巡逻语义事件映射到原PROFILES；event_reported与history保留原语义名。JaguarIntegration消费Actor边沿并调用emit_event；threat_fade保持原音调混合与适配器出口，新增时间衰减仅复用warning_interval/fade_interval。失焦/优先级仍有效，最终零权重被抑制时重试，不直接访问硬件。47项整合、51项旧反馈检查通过；实际声音辨识与设备效果UNVERIFIED。
 
 - Document ID: PK-M13-14-M18-IMPLEMENTATION

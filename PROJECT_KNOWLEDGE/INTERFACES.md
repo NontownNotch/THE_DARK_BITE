@@ -1,5 +1,13 @@
 # 模块接口、信号与数据关系
 
+## 2026-11-17生产接口增量（优先于下方旧Jaguar接线）
+
+GameLoop现接JaguarActor.jaguar_killed→Director.report_jaguar_killed()、strong_encounter_bypassed→report_strong_encounter_bypassed()；accepted_hit(data)经Actor.mother_struck进入原反馈。Actor.receive_attack(data: Dictionary) -> bool转StealthHealth，沿用旧attack_id/attacker_id/world_position/hit_position/strength/grade；R保留单调防重放。当前无spawn_generation，新协议需单向桥。
+
+Actor.guard_context() -> Dictionary返回active/direct/position/state/search_end；semantic_event(event: String)由Integration消费，后者advance(delta: float, intent: Dictionary, previous_position: Vector3) -> void请求原Mother.begin_return。Director.report_jaguar_search_ended(reason: String)仅诊断；report_mother_return_started()/report_mother_returned() -> bool分别进入RETURN/实际到达COMPLETE。Noise当前共享钟且排队声音在Actor本帧observe/Health/Encounter之后处理。反馈仍经FeedbackManager→DualSenseAdapter；没有新增硬件接口。
+
+当前逐项签名/所有者/完整connect/帧顺序与迁移风险见[BASELINE](../docs/TDB_ANIMAL_SYSTEM_PLAN/BASELINE.md)；flow/encounters IMPLEMENTATION记录J09–J11增量。下方原strong_encounter_cleared直连与“J11仅提案”等描述为2026-11-15历史，不作为现行接线。
+
 - Document ID: PK-INTERFACES
 - 标题：模块接口、信号与数据关系
 - 文档版本：1.0

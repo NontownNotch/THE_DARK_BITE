@@ -39,12 +39,12 @@
 | M21 | J05 JaguarInvestigate | 已听快照/J03执行层 → 调查/邻点检查/Routine重选/DETECT请求 | level01/jaguar_investigate；复用M20、Routine、Motion和Map | Main经M24接入；J05用户PASS；reset(clock)清旧调查 |
 | M22 | J06 JaguarEncounter/MotherReceiver | 真实视觉快照 → 潜伏/追击/共享攻击/受击保护/失视快照 | level01/jaguar_encounter、jaguar_mother_receiver；复用M11/M20/M21与Map/Motion/Routine | Main经M24接入；无HP/J09死亡；J06用户PASS；reset清旧遭遇 |
 | M23 | J07 JaguarSearch | 冻结视觉位置/时间 → 有限搜索/线索转交/Utility恢复 | level01/jaguar_search；Encounter唯一更新；Routine._travel可选速度入口 | Main经M24接入；本轮搜索回归27项；人工WAITING_TEST |
-| M24 | JaguarActor生产组合 | 关卡/真实母体/声音/语义命中 → J01–J10执行与两路结果 | level01/jaguar_actor；scenes/level01/jaguar_actor；GameLoop动态实例化 | Main33/J09 41/J10 32项零失败；J07/J09用户PASS，J10人工WAITING_TEST；不改Main场景，J11未实施 |
+| M24 | JaguarActor生产组合 | 关卡/真实母体/声音/语义命中 → J01–J11执行、两路结果与守护快照 | level01/jaguar_actor；scenes/level01/jaguar_actor；GameLoop动态实例化 | P00核源码确认J09/J10/J11生产接入；47/41/32等为历史测试，当前视觉/完整路线/硬件UNVERIFIED；精确接口见动物系统BASELINE |
 | M19 | 测试与烘焙工具 | fixture/源音频 → 断言/新离线资源 | tests、tools | 设备smoke需实机；bake/convert会写文件 |
 | X01 | JaguarIntegration | Actor语义快照/边沿 → 巢穴危险/过度追杀/原回归请求/注意淡出 | level01/jaguar_integration；M04/M12/M13/M24 | J11最小整合；无幼体HP/完整ThreatManager |
 | X02 | Outcome/Checkpoint/Save | 未稳定定义 | 旧I01建议 | 无世界存档/正式结算，只有局部snapshot |
 | M25 | J08 SplashEscape/Disruption | splash_escape意向/实际水域 → 定向视觉干扰/后退/恢复/共享声音 | level01/splash_escape、splash_escape_effects、jaguar_disruption；依赖M01/M08/M24 | Main动态接入；35项0失败；人工WAITING_TEST，硬件UNVERIFIED |
-| M26 | J09 StealthHealth | 母体Combat单次命中 → 侧后伏击计数/硬直搜索/死亡信号 | level01/jaguar_stealth_health；依赖M11/M24 | 41项0失败；人工六项WAITING_TEST；真实失视退出近战再接近；死亡信号不接J11结算 |
+| M26 | J09 StealthHealth | 母体Combat单次命中 → 侧后伏击计数/硬直搜索/死亡信号 | level01/jaguar_stealth_health；依赖M11/M24 | 41项为历史受控测试；真实失视退出近战再接近；死亡经Actor.jaguar_killed接Director结果，J11接原返回链；视觉/人工仍UNVERIFIED |
 | M27 | J10 JaguarBypass | 请求后访问D/E/F→安全A/G且脱离确认/近距 → 一次strong_encounter_bypassed | level01/jaguar_bypass；依赖M07/M22/M24/M12 | 复用现有体积/距离，豹存活；与jaguar_killed分开推进；32项零失败，人工WAITING_TEST |
 | X03 | Jaguar后续能力 | 完整调试/平衡/人工验收 | J12 | J11整合已实施，六项人工WAITING_TEST；不等于硬件/完整胜败通过 |
 

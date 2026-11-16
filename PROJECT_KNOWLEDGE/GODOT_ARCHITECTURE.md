@@ -1,5 +1,11 @@
 # 第五阶段：Godot真实技术架构
 
+## 2026-11-17当前审计增量（下方旧Jaguar/未接描述为历史）
+
+真实Main现由GameLoop动态实例化`scenes/level01/jaguar_actor.tscn`，J09 StealthHealth/J10 Bypass/J11 JaguarIntegration均已接生产；旧Jaguar只保留隔离测试。Director已接有效死亡/存活绕过→THREAT_FADING→原Mother.begin_return→实际到达COMPLETE，搜索结束只作诊断。旧弱敌pursuit_return_enabled=false不阻断J11独立回归链。母体/弱敌/豹仍MeshInstance3D根，新CharacterBody/Motor只为后续方案。
+
+精确路径、方法签名、运行时connect、根位姿写入者及当前单帧顺序见[动物系统审计](../docs/TDB_ANIMAL_SYSTEM_PLAN/BASELINE.md)与systems/flow、encounters IMPLEMENTATION顶部增量。P00.2已完成Blender有效蒙皮尺寸/真实窄渠物理采样；现有模型经用户确认均为占位，P02负责新资产筛选。无游戏架构/参数修改，视觉/完整路线/硬件未获本轮验收。下方2026-11-15图及旧状态表不能用于否定本段当前事实。
+
 - Document ID: PK-P05
 - 标题：第五阶段：Godot真实技术架构
 - 文档版本：1.0

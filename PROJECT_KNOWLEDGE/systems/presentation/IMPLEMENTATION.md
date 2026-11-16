@@ -1,5 +1,17 @@
 # 镜头、模型与UI技术实现
 
+## 用户人工验收更新（2026-11-17）
+
+当前占位版本的**视觉汇总项 USER_CONFIRMED**：用户明确回复“我已确认这两项”，对应此前视觉/硬件清单。Agent未进行画面复测；完整敌人/潜行路线、性能及未来新模型/动画未单独确认。下方审计时视觉UNVERIFIED为历史证据边界，当前汇总状态以此段为准。硬件确认详见feedback/IMPLEMENTATION顶部；统一记录见动物系统STATUS/BASELINE。
+
+## P00当前资产审计（2026-11-17，覆盖下方历史缺口）
+
+用户确认现有模型全部为占位资产，不能视为最终动物资产。两份GLB字节元数据均含CC-BY-4.0、作者/来源（鳄ograndiosolil，蜥Froggreen）；外站授权链未在线核验。鳄无skin/骨/clip；蜥1skin、95骨、3clip，AnimalVisual仍禁播；豹仅程序球体/鼻子。无生产AnimalProfile/RigMap/AnimationTree。
+
+Blender已安装并实测：`C:/Program Files/Blender Foundation/Blender 5.3/blender.exe`，5.3.0、hash02f0899d78e3。CPU求值保留导入逆绑定补偿，按Main现有scale/yaw/offset转换：鳄静态XYZ包络约1.36172×.87771×7.18931；蜥导入默认姿态约.91650×.59777×2.49403。蜥ATAC/WALK.002/idle分别采40/41/40个时间点，包络约1.02885×.84371×2.81436、1.14611×.61069×2.50874、.86158×.64331×2.50253；是帧采样并集，不是连续时间严格最大值或视觉验收。旧raw mesh AABB忽略蒙皮，异常巨大值作废，不据此改scale。
+
+证据：`docs/TDB_ANIMAL_SYSTEM_PLAN/BASELINE.md`、`logs/agent_workflow/p00_2/assets-measured.json`及最终命令日志；Blender最终退出0，鳄包络与Godot静态测量吻合。无游戏/资产/参数或批准变更。P00仅审计完成；视觉/完整玩法/硬件UNVERIFIED。后续P02（前置P00/P01）负责新资产筛选、每物种最多3候选、许可/骨/动作/尺度清单与署名；P03/P04负责鳄骨架/动画。本轮未执行这些后续任务。
+
 - Document ID: PK-M15-16-IMPLEMENTATION
 - 标题：镜头、模型与UI技术实现
 - 文档版本：1.0

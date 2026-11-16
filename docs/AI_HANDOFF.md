@@ -1,12 +1,12 @@
 # AI_HANDOFF
-- 2026-11-16 J11代码完成；tracker前置J08/J09/J10用户PASS；六项人工WAITING_TEST，J12未开始。
-- JaguarIntegration消费Actor守护快照/语义边沿；搜索不报幼体危险，活豹实际进入A才巢穴报警。
-- 防御/攻击恢复/搜索不计放弃后追杀；日常/调查中持续向豹且远离幼体才计边界，RETURN不计。
-- 无直危、弱敌解除、离巢过远，合法强敌结果/此前直危下降/持续追杀可请求原Mother.begin_return。
-- 远处搜索不永久阻止回归；无结果的安全回归不假造完成；结果后RETURN→实际到达COMPLETE。
-- 确认/追击/失锁/搜索/水花/恢复/巡逻经FeedbackManager复用profile；危险下降注意渐转幼体。
-- R清危险/追杀/注意/搜索诊断/结果/原回归，不重复接线；Main场景/母体运动/弱敌/硬件未改。
-- 47项整合+J10 32/J09 41/Main33/Feedback51零失败；最终import/Main启动见j11-summary.json。
-- 941ID/39公式，34旧ID仅消费/历史；2新公式PROPOSED；validate68告警0错误，未改旧值/批准。
-- F5→F2→Enter两次→U→F1/F4；六步与接口/Inspector详见Jaguar13当前J11交接。
-- 完整遍历/画面/声音体感/控制器/触觉UNVERIFIED；日志logs/agent_workflow/j11-summary.json；未commit/push。
+- 2026-11-17 P00审计COMPLETE；P00.1/.2完成；J09/J10/J11已接生产；未执行P01或后续资产搜索。
+- 工程C:/KAIXIN/the-dark-bite；feat/models@2cd0bb06f6243c963e9cc886a2ac138a6c3f21b4；保留原方案未跟踪文件，无commit/push。
+- Godot C:/Godot/Godot_v4.7.2-stable_win64_console.exe，实测4.7.2.stable.official.ed1daf0bf；Main/GL Compatibility。
+- 本轮8文档含知识库架构/接口/模块/表现/世界同步；无游戏/场景/接口/参数变化；941ID/39公式不改批准。
+- Blender C:/Program Files/Blender Foundation/Blender 5.3/blender.exe，实测5.3.0；用户确认现有资产均占位；P02专门筛选新资产。
+- 鳄可见长约7.189，逻辑盒1.6×.55×2.8；蜥CPU有效默认姿态约.917×.598×2.494，三片段121个采样见BASELINE。
+- B/B_branch 184处552截面最小有限宽3.58166/3.77765；B_branch四处45°姿态受限；两代表点8项推进/转向/返航0重叠、返回实际到达。
+- Blender最终求值/Godot物理补测退出0；初次无效测量/扩展缓存拒写/证书ERROR保留；headless蒙皮旧失败不计通过。
+- 运行powershell -NoProfile -ExecutionPolicy Bypass -File logs/agent_workflow/p00_2/run.ps1；准确命令/失败/清单见该目录summary.json。
+- 关键docs/TDB_ANIMAL_SYSTEM_PLAN/BASELINE.md、STATUS.md；下一任务P01待指令；当前模型仍为占位。
+- 2026-11-17视觉/硬件汇总项USER_CONFIRMED（用户人工确认，Agent未复测，无逐项设备记录）；完整玩法/摄像头/性能未单独确认；不自动继续。
