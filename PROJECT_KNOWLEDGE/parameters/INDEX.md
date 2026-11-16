@@ -833,6 +833,30 @@
 | PAR-TERRITORY-JAGUAR_UTILITY_TEST-UTILITY_UI_LAYER | 绘制层顺序 | territory/K | PROPOSED | [Design](../systems/territory/DESIGN.md#par-territory-jaguar_utility_test-utility_ui_layer) |
 | PAR-WORLD-WAYPOINT_ROUTES-CLEAR_SAMPLE_STEP | 路径通行采样间距 | world/G | UNKNOWN | [Design](../systems/world/DESIGN.md#par-world-waypoint_routes-clear_sample_step) |
 | PAR-WORLD-WAYPOINT_ROUTES-QUERY_MARGIN | 路径球体查询边距 | world/G | UNKNOWN | [Design](../systems/world/DESIGN.md#par-world-waypoint_routes-query_margin) |
+| PAR-WORLD-ANIMAL_LAB-CONFIG-ACTOR_LAYER | 动物实验场 actor_layer | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-animal_lab-config-actor_layer) |
+| PAR-WORLD-ANIMAL_LAB-CONFIG-CAMERA_FOV_DEGREES | 动物实验场 camera_fov_degrees | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-animal_lab-config-camera_fov_degrees) |
+| PAR-WORLD-ANIMAL_LAB-CONFIG-CAMERA_POSITION_M | 动物实验场 camera_position_m | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-animal_lab-config-camera_position_m) |
+| PAR-WORLD-ANIMAL_LAB-CONFIG-CAMERA_TARGET_M | 动物实验场 camera_target_m | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-animal_lab-config-camera_target_m) |
+| PAR-WORLD-ANIMAL_LAB-CONFIG-ENABLED | 动物实验场 enabled | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-animal_lab-config-enabled) |
+| PAR-WORLD-ANIMAL_LAB-CONFIG-FIXTURE_POSITIONS_M | 动物实验场 fixture_positions_m | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-animal_lab-config-fixture_positions_m) |
+| PAR-WORLD-ANIMAL_LAB-CONFIG-FIXTURE_SIZES_M | 动物实验场 fixture_sizes_m | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-animal_lab-config-fixture_sizes_m) |
+| PAR-WORLD-ANIMAL_LAB-CONFIG-RAMP_ANGLE_RAD | 动物实验场 ramp_angle_rad | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-animal_lab-config-ramp_angle_rad) |
+| PAR-WORLD-ANIMAL_LAB-CONFIG-SPAWN_POINTS_M | 动物实验场 spawn_points_m | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-animal_lab-config-spawn_points_m) |
+| PAR-WORLD-ANIMAL_LAB-CONFIG-TARGET_LAYER | 动物实验场 target_layer | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-animal_lab-config-target_layer) |
+| PAR-WORLD-ANIMAL_LAB-CONFIG-TARGET_POSITIONS_M | 动物实验场 target_positions_m | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-animal_lab-config-target_positions_m) |
+| PAR-WORLD-ANIMAL_LAB-CONFIG-TARGET_SIZE_M | 动物实验场 target_size_m | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-animal_lab-config-target_size_m) |
+| PAR-WORLD-ANIMAL_LAB-CONFIG-WATER_POSITIONS_M | 动物实验场 water_positions_m | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-animal_lab-config-water_positions_m) |
+| PAR-WORLD-ANIMAL_LAB-CONFIG-WATER_SIZES_M | 动物实验场 water_sizes_m | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-animal_lab-config-water_sizes_m) |
+| PAR-WORLD-ANIMAL_LAB-CONFIG-WORLD_LAYER | 动物实验场 world_layer | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-animal_lab-config-world_layer) |
+| PAR-WORLD-ANIMAL_LAB-PROFILE-BODY_SIZE_M | 动物实验场 body_size_m | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-animal_lab-profile-body_size_m) |
+| PAR-WORLD-ANIMAL_LAB-PROFILE-CAMERA_OFFSET_M | 动物实验场 camera_offset_m | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-animal_lab-profile-camera_offset_m) |
+| PAR-WORLD-ANIMAL_LAB-PROFILE-FEET_MAX_REACH_M | 动物实验场 feet_max_reach_m | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-animal_lab-profile-feet_max_reach_m) |
+| PAR-WORLD-ANIMAL_LAB-PROFILE-HEAD_EXTENT_M | 动物实验场 head_extent_m | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-animal_lab-profile-head_extent_m) |
+| PAR-WORLD-ANIMAL_LAB-PROFILE-LIMB_SIZE_M | 动物实验场 limb_size_m | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-animal_lab-profile-limb_size_m) |
+| PAR-WORLD-ANIMAL_LAB-PROFILE-NAVIGATION_CLEARANCE_M | 动物实验场 navigation_clearance_m | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-animal_lab-profile-navigation_clearance_m) |
+| PAR-WORLD-ANIMAL_LAB-PROFILE-PLACEHOLDER_COLOR | 动物实验场 placeholder_color | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-animal_lab-profile-placeholder_color) |
+| PAR-WORLD-ANIMAL_LAB-PROFILE-REQUESTED_SPEED_MPS | 动物实验场 requested_speed_mps | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-animal_lab-profile-requested_speed_mps) |
+| PAR-WORLD-ANIMAL_LAB-PROFILE-TAIL_LENGTH_M | 动物实验场 tail_length_m | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-animal_lab-profile-tail_length_m) |
 | PAR-WORLD-GAMEPLAY_ZONES-ANCHOR_BOTTOM-FA60FBD245 | 场景属性：anchor_bottom | world/H | UNKNOWN | [Design](../systems/world/DESIGN.md#par-world-gameplay_zones-anchor_bottom-fa60fbd245) |
 | PAR-WORLD-GAMEPLAY_ZONES-ANCHOR_TOP-40EEF286E8 | 场景属性：anchor_top | world/H | UNKNOWN | [Design](../systems/world/DESIGN.md#par-world-gameplay_zones-anchor_top-40eef286e8) |
 | PAR-WORLD-GAMEPLAY_ZONES-ANCHORS_PRESET-6D5681B053 | 场景属性：anchors_preset | world/H | UNKNOWN | [Design](../systems/world/DESIGN.md#par-world-gameplay_zones-anchors_preset-6d5681b053) |

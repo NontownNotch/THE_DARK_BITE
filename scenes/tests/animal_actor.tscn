@@ -1,0 +1,42 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/animal/animal_actor.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/animal/animal_state.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/animal/animal_motor.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/animal/intent_adapter.gd" id="4"]
+[ext_resource type="Script" path="res://scripts/animal/animal_port.gd" id="5"]
+[ext_resource type="Script" path="res://scripts/animal/placeholder_visual.gd" id="6"]
+[sub_resource type="BoxShape3D" id="Body"]
+
+[node name="AnimalActor" type="CharacterBody3D"]
+script = ExtResource("1")
+
+[node name="BodyCollision" type="CollisionShape3D" parent="."]
+shape = SubResource("Body")
+[node name="VisualRoot" type="Node3D" parent="."]
+script = ExtResource("6")
+[node name="Skeleton3D" type="Skeleton3D" parent="VisualRoot"]
+[node name="AnimationPlayer" type="AnimationPlayer" parent="VisualRoot"]
+[node name="AnimationTree" type="AnimationTree" parent="VisualRoot"]
+active = false
+[node name="MouthSocket" type="Marker3D" parent="VisualRoot"]
+[node name="GrabSocket" type="Marker3D" parent="VisualRoot"]
+[node name="CameraAnchor" type="Marker3D" parent="."]
+[node name="IntentAdapter" type="Node" parent="."]
+script = ExtResource("4")
+[node name="AnimalMotor" type="Node" parent="."]
+script = ExtResource("3")
+[node name="AnimalState" type="Node" parent="."]
+script = ExtResource("2")
+[node name="WaterProbe" type="Node" parent="."]
+script = ExtResource("5")
+[node name="CombatAdapter" type="Node" parent="."]
+script = ExtResource("5")
+[node name="InteractionParticipant" type="Node" parent="."]
+script = ExtResource("5")
+[node name="AnimationDriver" type="Node" parent="."]
+script = ExtResource("5")
+[node name="GroundingSolver" type="Node" parent="."]
+script = ExtResource("5")
+[node name="EventBridge" type="Node" parent="."]
+script = ExtResource("5")

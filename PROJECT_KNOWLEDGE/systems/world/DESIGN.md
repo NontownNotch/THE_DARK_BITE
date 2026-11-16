@@ -1,5 +1,13 @@
 # 洪泛地图、遮蔽与路线
 
+## 2026-11-17 P01：独立动物实验场
+
+实验场让开发者在平地、坡面、墙角、窄渠、低台阶、浅深水岸和可见/遮挡靶旁检查动物接口，不改变生产地图。鳄、豹、蜥各两个实例，共享物种配置但各自持有状态、控制权与出生代号。代理均有头、躯干、四肢和尾，明确标为 PLACEHOLDER；不是最终模型或已完成的动物动作。
+
+WASD 只产生实验意向；按钮切角色/物种、玩家/AI、单体重置/重生、暂停和碰撞展示。切换先清输入、释放旧交互；AI 当前只发空闲意向。调试面板展示期望/实际速度、状态与动作钟、朝向、身份和拒绝原因。运动、采样、命中与动画本阶段只留接口，不能将静止代理当成通过运动或水陆验收。
+
+唯一运行配置入口为 `resources/animal/lab_config.tres`（未覆盖字段继承对应 Resource 脚本默认）；新参数均 PROPOSED/正式 UNKNOWN。关闭 enabled 时实验场不生成模拟角色，生产 Main 不引用实验模块。实验层矩阵、尺寸和意向计算见下方注册表生成区域；画面、通行、设备与性能为 UNVERIFIED。
+
 - Document ID: PK-M06-07-DESIGN
 - 标题：洪泛地图、遮蔽与路线
 - 文档版本：1.1
@@ -66,6 +74,30 @@ flowchart LR
 
 | ID／名称／用途 | 默认 → 当前实现 | 运行时有效值 | 单位／范围 | 增大／减小 | 设计／实现状态 |
 |---|---|---|---|---|---|
+| <a id="par-world-animal_lab-config-actor_layer"></a>**PAR-WORLD-ANIMAL_LAB-CONFIG-ACTOR_LAYER**<br>动物实验场 actor_layer<br>独立实验场接口/形体/布局配置；不覆盖生产。 | 64 → 64 | UNVERIFIED（仅定向合同测试覆盖部分消费；未采集完整导出值） | dimensionless<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
+| <a id="par-world-animal_lab-config-camera_fov_degrees"></a>**PAR-WORLD-ANIMAL_LAB-CONFIG-CAMERA_FOV_DEGREES**<br>动物实验场 camera_fov_degrees<br>独立实验场接口/形体/布局配置；不覆盖生产。 | 60.0 → 60.0 | UNVERIFIED（仅定向合同测试覆盖部分消费；未采集完整导出值） | degree<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
+| <a id="par-world-animal_lab-config-camera_position_m"></a>**PAR-WORLD-ANIMAL_LAB-CONFIG-CAMERA_POSITION_M**<br>动物实验场 camera_position_m<br>独立实验场接口/形体/布局配置；不覆盖生产。 | Vector3(22, 25, 29) → Vector3(22, 25, 29) | UNVERIFIED（仅定向合同测试覆盖部分消费；未采集完整导出值） | m<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
+| <a id="par-world-animal_lab-config-camera_target_m"></a>**PAR-WORLD-ANIMAL_LAB-CONFIG-CAMERA_TARGET_M**<br>动物实验场 camera_target_m<br>独立实验场接口/形体/布局配置；不覆盖生产。 | Vector3.ZERO → Vector3.ZERO | UNVERIFIED（仅定向合同测试覆盖部分消费；未采集完整导出值） | m<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
+| <a id="par-world-animal_lab-config-enabled"></a>**PAR-WORLD-ANIMAL_LAB-CONFIG-ENABLED**<br>动物实验场 enabled<br>独立实验场接口/形体/布局配置；不覆盖生产。 | true → true | UNVERIFIED（仅定向合同测试覆盖部分消费；未采集完整导出值） | dimensionless<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
+| <a id="par-world-animal_lab-config-fixture_positions_m"></a>**PAR-WORLD-ANIMAL_LAB-CONFIG-FIXTURE_POSITIONS_M**<br>动物实验场 fixture_positions_m<br>独立实验场接口/形体/布局配置；不覆盖生产。 | [Vector3(0, -0.2, 0), Vector3(-10, 0.65, -5), Vector3(-4, 1, -7), Vector3(-2, 1, -9), Vector3(3, 0.5, -5), Vector3(7.2, 0.5, -5), Vector3(-7…（完整值见注册表） → [Vector3(0, -0.2, 0), Vector3(-10, 0.65, -5), Vector3(-4, 1, -7), Vector3(-2, 1, -9), Vector3(3, 0.5, -5), Vector3(7.2, 0.5, -5), Vector3(-7, 0.1, -1), Vector3(10, 0.15, -4), Vecto…（完整值见注册表） | UNVERIFIED（仅定向合同测试覆盖部分消费；未采集完整导出值） | m<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
+| <a id="par-world-animal_lab-config-fixture_sizes_m"></a>**PAR-WORLD-ANIMAL_LAB-CONFIG-FIXTURE_SIZES_M**<br>动物实验场 fixture_sizes_m<br>独立实验场接口/形体/布局配置；不覆盖生产。 | [Vector3(36, 0.4, 24), Vector3(5, 0.4, 4), Vector3(0.4, 2, 4), Vector3(4, 2, 0.4), Vector3(0.4, 1, 6), Vector3(0.4, 1, 6), Vector3(3, 0.2, 2…（完整值见注册表） → [Vector3(36, 0.4, 24), Vector3(5, 0.4, 4), Vector3(0.4, 2, 4), Vector3(4, 2, 0.4), Vector3(0.4, 1, 6), Vector3(0.4, 1, 6), Vector3(3, 0.2, 2), Vector3(5, 0.4, 5), Vector3(5, 0.4, 5…（完整值见注册表） | UNVERIFIED（仅定向合同测试覆盖部分消费；未采集完整导出值） | m<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
+| <a id="par-world-animal_lab-config-ramp_angle_rad"></a>**PAR-WORLD-ANIMAL_LAB-CONFIG-RAMP_ANGLE_RAD**<br>动物实验场 ramp_angle_rad<br>独立实验场接口/形体/布局配置；不覆盖生产。 | 0.3 → 0.3 | UNVERIFIED（仅定向合同测试覆盖部分消费；未采集完整导出值） | rad<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
+| <a id="par-world-animal_lab-config-spawn_points_m"></a>**PAR-WORLD-ANIMAL_LAB-CONFIG-SPAWN_POINTS_M**<br>动物实验场 spawn_points_m<br>独立实验场接口/形体/布局配置；不覆盖生产。 | [Vector3(-6, 0.6, 5), Vector3(-2, 0.6, 5), Vector3(3, 0.6, 5), Vector3(7, 0.6, 5), Vector3(10, 0.6, 5), Vector3(13, 0.6, 5)] → [Vector3(-6, 0.6, 5), Vector3(-2, 0.6, 5), Vector3(3, 0.6, 5), Vector3(7, 0.6, 5), Vector3(10, 0.6, 5), Vector3(13, 0.6, 5)] | UNVERIFIED（仅定向合同测试覆盖部分消费；未采集完整导出值） | m<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
+| <a id="par-world-animal_lab-config-target_layer"></a>**PAR-WORLD-ANIMAL_LAB-CONFIG-TARGET_LAYER**<br>动物实验场 target_layer<br>独立实验场接口/形体/布局配置；不覆盖生产。 | 128 → 128 | UNVERIFIED（仅定向合同测试覆盖部分消费；未采集完整导出值） | dimensionless<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
+| <a id="par-world-animal_lab-config-target_positions_m"></a>**PAR-WORLD-ANIMAL_LAB-CONFIG-TARGET_POSITIONS_M**<br>动物实验场 target_positions_m<br>独立实验场接口/形体/布局配置；不覆盖生产。 | [Vector3(-6, 0.5, -3), Vector3(0, 0.5, -5)] → [Vector3(-6, 0.5, -3), Vector3(0, 0.5, -5)] | UNVERIFIED（仅定向合同测试覆盖部分消费；未采集完整导出值） | m<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
+| <a id="par-world-animal_lab-config-target_size_m"></a>**PAR-WORLD-ANIMAL_LAB-CONFIG-TARGET_SIZE_M**<br>动物实验场 target_size_m<br>独立实验场接口/形体/布局配置；不覆盖生产。 | Vector3(0.6, 1, 0.6) → Vector3(0.6, 1, 0.6) | UNVERIFIED（仅定向合同测试覆盖部分消费；未采集完整导出值） | m<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
+| <a id="par-world-animal_lab-config-water_positions_m"></a>**PAR-WORLD-ANIMAL_LAB-CONFIG-WATER_POSITIONS_M**<br>动物实验场 water_positions_m<br>独立实验场接口/形体/布局配置；不覆盖生产。 | [Vector3(10, 0.45, -4), Vector3(15, 1.05, -4)] → [Vector3(10, 0.45, -4), Vector3(15, 1.05, -4)] | UNVERIFIED（仅定向合同测试覆盖部分消费；未采集完整导出值） | m<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
+| <a id="par-world-animal_lab-config-water_sizes_m"></a>**PAR-WORLD-ANIMAL_LAB-CONFIG-WATER_SIZES_M**<br>动物实验场 water_sizes_m<br>独立实验场接口/形体/布局配置；不覆盖生产。 | [Vector3(5, 0.05, 5), Vector3(5, 0.05, 5)] → [Vector3(5, 0.05, 5), Vector3(5, 0.05, 5)] | UNVERIFIED（仅定向合同测试覆盖部分消费；未采集完整导出值） | m<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
+| <a id="par-world-animal_lab-config-world_layer"></a>**PAR-WORLD-ANIMAL_LAB-CONFIG-WORLD_LAYER**<br>动物实验场 world_layer<br>独立实验场接口/形体/布局配置；不覆盖生产。 | 32 → 32 | UNVERIFIED（仅定向合同测试覆盖部分消费；未采集完整导出值） | dimensionless<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
+| <a id="par-world-animal_lab-profile-body_size_m"></a>**PAR-WORLD-ANIMAL_LAB-PROFILE-BODY_SIZE_M**<br>动物实验场 body_size_m<br>独立实验场接口/形体/布局配置；不覆盖生产。 | Vector3(1.6, 0.55, 2.8) → Vector3(1.6, 0.55, 2.8) | UNVERIFIED（仅定向合同测试覆盖部分消费；未采集完整导出值） | m<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
+| <a id="par-world-animal_lab-profile-camera_offset_m"></a>**PAR-WORLD-ANIMAL_LAB-PROFILE-CAMERA_OFFSET_M**<br>动物实验场 camera_offset_m<br>独立实验场接口/形体/布局配置；不覆盖生产。 | Vector3.ZERO → Vector3.ZERO | UNVERIFIED（仅定向合同测试覆盖部分消费；未采集完整导出值） | m<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
+| <a id="par-world-animal_lab-profile-feet_max_reach_m"></a>**PAR-WORLD-ANIMAL_LAB-PROFILE-FEET_MAX_REACH_M**<br>动物实验场 feet_max_reach_m<br>独立实验场接口/形体/布局配置；不覆盖生产。 | 0.0 → 0.0 | UNVERIFIED（仅定向合同测试覆盖部分消费；未采集完整导出值） | m<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
+| <a id="par-world-animal_lab-profile-head_extent_m"></a>**PAR-WORLD-ANIMAL_LAB-PROFILE-HEAD_EXTENT_M**<br>动物实验场 head_extent_m<br>独立实验场接口/形体/布局配置；不覆盖生产。 | Vector3(0.7, 0.3, 0.8) → Vector3(0.7, 0.3, 0.8) | UNVERIFIED（仅定向合同测试覆盖部分消费；未采集完整导出值） | m<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
+| <a id="par-world-animal_lab-profile-limb_size_m"></a>**PAR-WORLD-ANIMAL_LAB-PROFILE-LIMB_SIZE_M**<br>动物实验场 limb_size_m<br>独立实验场接口/形体/布局配置；不覆盖生产。 | Vector3(0.25, 0.3, 0.5) → Vector3(0.25, 0.3, 0.5) | UNVERIFIED（仅定向合同测试覆盖部分消费；未采集完整导出值） | m<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
+| <a id="par-world-animal_lab-profile-navigation_clearance_m"></a>**PAR-WORLD-ANIMAL_LAB-PROFILE-NAVIGATION_CLEARANCE_M**<br>动物实验场 navigation_clearance_m<br>独立实验场接口/形体/布局配置；不覆盖生产。 | 0.0 → 0.0 | UNVERIFIED（仅定向合同测试覆盖部分消费；未采集完整导出值） | m<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
+| <a id="par-world-animal_lab-profile-placeholder_color"></a>**PAR-WORLD-ANIMAL_LAB-PROFILE-PLACEHOLDER_COLOR**<br>动物实验场 placeholder_color<br>独立实验场接口/形体/布局配置；不覆盖生产。 | Color(0.03, 0.28, 0.34) → Color(0.03, 0.28, 0.34) | UNVERIFIED（仅定向合同测试覆盖部分消费；未采集完整导出值） | dimensionless<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
+| <a id="par-world-animal_lab-profile-requested_speed_mps"></a>**PAR-WORLD-ANIMAL_LAB-PROFILE-REQUESTED_SPEED_MPS**<br>动物实验场 requested_speed_mps<br>独立实验场接口/形体/布局配置；不覆盖生产。 | 3.0 → 3.0 | UNVERIFIED（仅定向合同测试覆盖部分消费；未采集完整导出值） | m/s<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
+| <a id="par-world-animal_lab-profile-tail_length_m"></a>**PAR-WORLD-ANIMAL_LAB-PROFILE-TAIL_LENGTH_M**<br>动物实验场 tail_length_m<br>独立实验场接口/形体/布局配置；不覆盖生产。 | 1.4 → 1.4 | UNVERIFIED（仅定向合同测试覆盖部分消费；未采集完整导出值） | m<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
 | <a id="par-world-gameplay_zones-anchor_bottom-fa60fbd245"></a>**PAR-WORLD-GAMEPLAY_ZONES-ANCHOR_BOTTOM-FA60FBD245**<br>场景属性：anchor_bottom<br>配置ZoneDebug/Status的anchor_bottom；位置/形状/光色等归场景，不自动等同玩法平衡。 | UNKNOWN（场景显式值不是引擎默认；若绑定脚本可追源ID） → 1.0 | UNVERIFIED | UNKNOWN<br>UNKNOWN | ↑按该属性分量改变摆放/形状/显示；方向取决于轴和对象，不能一概当作更强。<br>↓反向改变对应分量；会间接影响通行、视线或构图，需人工核对。 | UNKNOWN / IMPLEMENTED |
 | <a id="par-world-gameplay_zones-anchor_top-40eef286e8"></a>**PAR-WORLD-GAMEPLAY_ZONES-ANCHOR_TOP-40EEF286E8**<br>场景属性：anchor_top<br>配置ZoneDebug/Status的anchor_top；位置/形状/光色等归场景，不自动等同玩法平衡。 | UNKNOWN（场景显式值不是引擎默认；若绑定脚本可追源ID） → 1.0 | UNVERIFIED | UNKNOWN<br>UNKNOWN | ↑按该属性分量改变摆放/形状/显示；方向取决于轴和对象，不能一概当作更强。<br>↓反向改变对应分量；会间接影响通行、视线或构图，需人工核对。 | UNKNOWN / IMPLEMENTED |
 | <a id="par-world-gameplay_zones-anchors_preset-6d5681b053"></a>**PAR-WORLD-GAMEPLAY_ZONES-ANCHORS_PRESET-6D5681B053**<br>场景属性：anchors_preset<br>配置ZoneDebug/Status的anchors_preset；位置/形状/光色等归场景，不自动等同玩法平衡。 | UNKNOWN（场景显式值不是引擎默认；若绑定脚本可追源ID） → 2 | UNVERIFIED | UNKNOWN<br>UNKNOWN | ↑按该属性分量改变摆放/形状/显示；方向取决于轴和对象，不能一概当作更强。<br>↓反向改变对应分量；会间接影响通行、视线或构图，需人工核对。 | UNKNOWN / IMPLEMENTED |
@@ -206,6 +238,48 @@ flowchart LR
 输入参数ID：PAR-WORLD-WAYPOINT_ROUTES-JAGUAR_RADIUS、PAR-WORLD-WAYPOINT_ROUTES-JAGUAR_HEIGHT、PAR-WORLD-WAYPOINT_ROUTES-JAGUAR_MAX_STEP、PAR-WORLD-WAYPOINT_ROUTES-JAGUAR_MAX_SLOPE、PAR-WORLD-WAYPOINT_ROUTES-ATTACHMENT_DISTANCE、PAR-WORLD-WAYPOINT_ROUTES-OBSTACLE_MASK。输出是上述表达式的结果；不是另一个独立维护的配置值。
 
 代码来源：scripts/level01/waypoint_routes.gd:_clear/_surface/request_path。公式状态：UNKNOWN；UNVERIFIED（除另列启动采样值外）。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
+
+#### F-P01-PROXY-DIMENSIONS — 实验代理尺寸与独立逻辑碰撞
+
+独立实验数据合同，不批准生产平衡
+
+计算顺序：radius=body_size.x/2; length=body_size.z; head.z=-(body.z+head.z)/2; tail.z=(body.z+tail_length)/2; limbs.x=+-body.x/2, y=-body.y/2,z=+-body.z/3; collision.size=body_size
+
+取整：浮点不取整；层矩阵为整数按位或。限制：意向向量limit_length到1；无其他运行clamp。条件：P01独立实验场。
+
+例子：鳄逻辑盒1.6×.55×2.8m -> transverse radius .8m, length2.8m; tail中心z=(2.8+1.4)/2=2.1m；可见尾不增大碰撞。
+
+输入参数ID：PAR-WORLD-ANIMAL_LAB-PROFILE-BODY_SIZE_M、PAR-WORLD-ANIMAL_LAB-PROFILE-HEAD_EXTENT_M、PAR-WORLD-ANIMAL_LAB-PROFILE-TAIL_LENGTH_M、PAR-WORLD-ANIMAL_LAB-PROFILE-LIMB_SIZE_M。输出是上述表达式的结果；不是另一个独立维护的配置值。
+
+代码来源：scripts/animal/animal_profile.gd; placeholder_visual.gd; animal_motor.gd; animal_lab.gd。公式状态：PROPOSED；63项定向合同通过；资源完整导出值、视觉/硬件UNVERIFIED。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
+
+#### F-P01-INTENT-VELOCITY — 实验意向期望速度（Motor未实施）
+
+独立实验数据合同，不批准生产平衡
+
+计算顺序：v_expected=(limit_length(intent.movement).x,0,limit_length(intent.movement).y)*requested_speed_mps; v_actual=0 (P01 stub)
+
+取整：浮点不取整；层矩阵为整数按位或。限制：意向向量limit_length到1；无其他运行clamp。条件：P01独立实验场。
+
+例子：(1,1)先归一化再×3 -> (2.12132,0,2.12132)m/s，模3；实际0且motor_pending，非动物运行速度。
+
+输入参数ID：PAR-WORLD-ANIMAL_LAB-PROFILE-REQUESTED_SPEED_MPS。输出是上述表达式的结果；不是另一个独立维护的配置值。
+
+代码来源：scripts/animal/animal_profile.gd; placeholder_visual.gd; animal_motor.gd; animal_lab.gd。公式状态：PROPOSED；63项定向合同通过；资源完整导出值、视觉/硬件UNVERIFIED。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
+
+#### F-P01-COLLISION-MATRIX — 实验层矩阵
+
+独立实验数据合同，不批准生产平衡
+
+计算顺序：world layer=32, mask=64; actor layer=64, mask=(32 | 64); target layer=128, mask=0; only independent lab
+
+取整：浮点不取整；层矩阵为整数按位或。限制：意向向量limit_length到1；无其他运行clamp。条件：P01独立实验场。
+
+例子：actor mask=32|64=96（第6/7层）；靶第8层仅预留查询，当前无攻击查询。Main第1/2/3/5层不改。
+
+输入参数ID：PAR-WORLD-ANIMAL_LAB-CONFIG-WORLD_LAYER、PAR-WORLD-ANIMAL_LAB-CONFIG-ACTOR_LAYER、PAR-WORLD-ANIMAL_LAB-CONFIG-TARGET_LAYER。输出是上述表达式的结果；不是另一个独立维护的配置值。
+
+代码来源：scripts/animal/animal_profile.gd; placeholder_visual.gd; animal_motor.gd; animal_lab.gd。公式状态：PROPOSED；63项定向合同通过；资源完整导出值、视觉/硬件UNVERIFIED。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
 
 ### 改数值之前
 

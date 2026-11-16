@@ -79279,5 +79279,1640 @@
         ],
         "increase_effect": "See F-J08-SPLASH branch, not uniformly monotonic",
         "decrease_effect": "See F-J08-SPLASH runtime bounds"
+    },
+{
+        "parameter_id":  "PAR-WORLD-ANIMAL_LAB-PROFILE-BODY_SIZE_M",
+        "chinese_name":  "动物实验场 body_size_m",
+        "english_name":  "body_size_m",
+        "system":  "world",
+        "category":  "H",
+        "purpose":  "独立实验场接口/形体/布局配置；不覆盖生产。",
+        "official_design_value":  "UNKNOWN",
+        "current_implementation_value":  "Vector3(1.6, 0.55, 2.8)",
+        "runtime_effective_value":  "UNVERIFIED（仅定向合同测试覆盖部分消费；未采集完整导出值）",
+        "unit":  "m",
+        "data_type":  "Vector3",
+        "default_value":  "Vector3(1.6, 0.55, 2.8)",
+        "minimum":  "UNKNOWN",
+        "maximum":  "UNKNOWN",
+        "range_scope":  "无运行clamp；几何数据需人工验收",
+        "step":  "N/A",
+        "formula":  "N/A",
+        "calculation_dependencies":  [
+
+                                     ],
+        "use_conditions":  "P01独立AnimalLab；Motor/水体/攻击/动画尚未实施",
+        "affected_modules":  [
+                                 "scripts/animal/animal_lab.gd",
+                                 "scripts/animal/animal_actor.gd",
+                                 "scripts/animal/placeholder_visual.gd",
+                                 "scripts/animal/animal_motor.gd"
+                             ],
+        "data_source":  "GDScript Resource @export default + explicit subresource overrides",
+        "file_path":  "scripts/animal/animal_profile.gd",
+        "scene_name":  "animal_lab.tscn",
+        "node_path":  "AnimalLab/config",
+        "script_or_resource_property":  "body_size_m",
+        "source_line":  7,
+        "git_commit":  "3050ed939d2872353fa8cec00ca551dee251f267 + P01 uncommitted",
+        "last_verified":  "2026-11-17",
+        "history":  [
+                        {
+                            "date":  "2026-11-17",
+                            "status":  "PROPOSED",
+                            "before":  "NOT_PRESENT",
+                            "reason":  "P01独立接口骨架与实验场；新实验数值非正式平衡批准",
+                            "after":  "Vector3(1.6, 0.55, 2.8)"
+                        }
+                    ],
+        "design_status":  "PROPOSED",
+        "implementation_status":  "IMPLEMENTED",
+        "notes":  [
+                      "唯一运行入口 resources/animal/lab_config.tres（未覆盖字段继承Resource脚本默认）；无共享Resource运行写入。",
+                      "body_size_m鳄默认复用P00生产逻辑盒；requested_speed_mps起点复用旧Mother=3，不构成运行依赖；豹/蜥为独立实验代理新提案。",
+                      "资源字段来源哈希/测试与变更清单：logs/agent_workflow/p01/summary.json；资源默认/覆盖未实测的字段仍UNVERIFIED。"
+                  ],
+        "scene_overrides":  [
+                                {
+                                    "value":  "Vector3(0.8, 0.7, 1.6)",
+                                    "scope":  "仅该物种两实验实例，无生产覆盖",
+                                    "property":  "body_size_m",
+                                    "node":  "Jaguar",
+                                    "line":  35,
+                                    "file":  "resources/animal/lab_config.tres"
+                                },
+                                {
+                                    "value":  "Vector3(0.6, 0.3, 1.2)",
+                                    "scope":  "仅该物种两实验实例，无生产覆盖",
+                                    "property":  "body_size_m",
+                                    "node":  "Tegu",
+                                    "line":  49,
+                                    "file":  "resources/animal/lab_config.tres"
+                                }
+                            ],
+        "runtime_assignments":  [
+
+                                ],
+        "use_sites":  [
+
+                      ],
+        "formula_ids":  "F-P01-PROXY-DIMENSIONS",
+        "increase_effect":  "按单位改变请求/几何/布局；无通用单调平衡结论",
+        "decrease_effect":  "同上；不可据展示推导实际碰撞或正式设计"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-ANIMAL_LAB-PROFILE-HEAD_EXTENT_M",
+        "chinese_name":  "动物实验场 head_extent_m",
+        "english_name":  "head_extent_m",
+        "system":  "world",
+        "category":  "H",
+        "purpose":  "独立实验场接口/形体/布局配置；不覆盖生产。",
+        "official_design_value":  "UNKNOWN",
+        "current_implementation_value":  "Vector3(0.7, 0.3, 0.8)",
+        "runtime_effective_value":  "UNVERIFIED（仅定向合同测试覆盖部分消费；未采集完整导出值）",
+        "unit":  "m",
+        "data_type":  "Vector3",
+        "default_value":  "Vector3(0.7, 0.3, 0.8)",
+        "minimum":  "UNKNOWN",
+        "maximum":  "UNKNOWN",
+        "range_scope":  "无运行clamp；几何数据需人工验收",
+        "step":  "N/A",
+        "formula":  "N/A",
+        "calculation_dependencies":  [
+
+                                     ],
+        "use_conditions":  "P01独立AnimalLab；Motor/水体/攻击/动画尚未实施",
+        "affected_modules":  [
+                                 "scripts/animal/animal_lab.gd",
+                                 "scripts/animal/animal_actor.gd",
+                                 "scripts/animal/placeholder_visual.gd",
+                                 "scripts/animal/animal_motor.gd"
+                             ],
+        "data_source":  "GDScript Resource @export default + explicit subresource overrides",
+        "file_path":  "scripts/animal/animal_profile.gd",
+        "scene_name":  "animal_lab.tscn",
+        "node_path":  "AnimalLab/config",
+        "script_or_resource_property":  "head_extent_m",
+        "source_line":  8,
+        "git_commit":  "3050ed939d2872353fa8cec00ca551dee251f267 + P01 uncommitted",
+        "last_verified":  "2026-11-17",
+        "history":  [
+                        {
+                            "date":  "2026-11-17",
+                            "status":  "PROPOSED",
+                            "before":  "NOT_PRESENT",
+                            "reason":  "P01独立接口骨架与实验场；新实验数值非正式平衡批准",
+                            "after":  "Vector3(0.7, 0.3, 0.8)"
+                        }
+                    ],
+        "design_status":  "PROPOSED",
+        "implementation_status":  "IMPLEMENTED",
+        "notes":  [
+                      "唯一运行入口 resources/animal/lab_config.tres（未覆盖字段继承Resource脚本默认）；无共享Resource运行写入。",
+                      "body_size_m鳄默认复用P00生产逻辑盒；requested_speed_mps起点复用旧Mother=3，不构成运行依赖；豹/蜥为独立实验代理新提案。",
+                      "资源字段来源哈希/测试与变更清单：logs/agent_workflow/p01/summary.json；资源默认/覆盖未实测的字段仍UNVERIFIED。"
+                  ],
+        "scene_overrides":  [
+                                {
+                                    "value":  "Vector3(0.5, 0.5, 0.5)",
+                                    "scope":  "仅该物种两实验实例，无生产覆盖",
+                                    "property":  "head_extent_m",
+                                    "node":  "Jaguar",
+                                    "line":  36,
+                                    "file":  "resources/animal/lab_config.tres"
+                                },
+                                {
+                                    "value":  "Vector3(0.4, 0.25, 0.4)",
+                                    "scope":  "仅该物种两实验实例，无生产覆盖",
+                                    "property":  "head_extent_m",
+                                    "node":  "Tegu",
+                                    "line":  50,
+                                    "file":  "resources/animal/lab_config.tres"
+                                }
+                            ],
+        "runtime_assignments":  [
+
+                                ],
+        "use_sites":  [
+
+                      ],
+        "formula_ids":  "F-P01-PROXY-DIMENSIONS",
+        "increase_effect":  "按单位改变请求/几何/布局；无通用单调平衡结论",
+        "decrease_effect":  "同上；不可据展示推导实际碰撞或正式设计"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-ANIMAL_LAB-PROFILE-TAIL_LENGTH_M",
+        "chinese_name":  "动物实验场 tail_length_m",
+        "english_name":  "tail_length_m",
+        "system":  "world",
+        "category":  "H",
+        "purpose":  "独立实验场接口/形体/布局配置；不覆盖生产。",
+        "official_design_value":  "UNKNOWN",
+        "current_implementation_value":  "1.4",
+        "runtime_effective_value":  "UNVERIFIED（仅定向合同测试覆盖部分消费；未采集完整导出值）",
+        "unit":  "m",
+        "data_type":  "float/int",
+        "default_value":  "1.4",
+        "minimum":  "UNKNOWN",
+        "maximum":  "UNKNOWN",
+        "range_scope":  "无运行clamp；几何数据需人工验收",
+        "step":  "N/A",
+        "formula":  "N/A",
+        "calculation_dependencies":  [
+
+                                     ],
+        "use_conditions":  "P01独立AnimalLab；Motor/水体/攻击/动画尚未实施",
+        "affected_modules":  [
+                                 "scripts/animal/animal_lab.gd",
+                                 "scripts/animal/animal_actor.gd",
+                                 "scripts/animal/placeholder_visual.gd",
+                                 "scripts/animal/animal_motor.gd"
+                             ],
+        "data_source":  "GDScript Resource @export default + explicit subresource overrides",
+        "file_path":  "scripts/animal/animal_profile.gd",
+        "scene_name":  "animal_lab.tscn",
+        "node_path":  "AnimalLab/config",
+        "script_or_resource_property":  "tail_length_m",
+        "source_line":  9,
+        "git_commit":  "3050ed939d2872353fa8cec00ca551dee251f267 + P01 uncommitted",
+        "last_verified":  "2026-11-17",
+        "history":  [
+                        {
+                            "date":  "2026-11-17",
+                            "status":  "PROPOSED",
+                            "before":  "NOT_PRESENT",
+                            "reason":  "P01独立接口骨架与实验场；新实验数值非正式平衡批准",
+                            "after":  "1.4"
+                        }
+                    ],
+        "design_status":  "PROPOSED",
+        "implementation_status":  "IMPLEMENTED",
+        "notes":  [
+                      "唯一运行入口 resources/animal/lab_config.tres（未覆盖字段继承Resource脚本默认）；无共享Resource运行写入。",
+                      "body_size_m鳄默认复用P00生产逻辑盒；requested_speed_mps起点复用旧Mother=3，不构成运行依赖；豹/蜥为独立实验代理新提案。",
+                      "资源字段来源哈希/测试与变更清单：logs/agent_workflow/p01/summary.json；资源默认/覆盖未实测的字段仍UNVERIFIED。"
+                  ],
+        "scene_overrides":  [
+                                {
+                                    "value":  "1.0",
+                                    "scope":  "仅该物种两实验实例，无生产覆盖",
+                                    "property":  "tail_length_m",
+                                    "node":  "Jaguar",
+                                    "line":  37,
+                                    "file":  "resources/animal/lab_config.tres"
+                                },
+                                {
+                                    "value":  "0.9",
+                                    "scope":  "仅该物种两实验实例，无生产覆盖",
+                                    "property":  "tail_length_m",
+                                    "node":  "Tegu",
+                                    "line":  51,
+                                    "file":  "resources/animal/lab_config.tres"
+                                }
+                            ],
+        "runtime_assignments":  [
+
+                                ],
+        "use_sites":  [
+
+                      ],
+        "formula_ids":  "F-P01-PROXY-DIMENSIONS",
+        "increase_effect":  "按单位改变请求/几何/布局；无通用单调平衡结论",
+        "decrease_effect":  "同上；不可据展示推导实际碰撞或正式设计"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-ANIMAL_LAB-PROFILE-LIMB_SIZE_M",
+        "chinese_name":  "动物实验场 limb_size_m",
+        "english_name":  "limb_size_m",
+        "system":  "world",
+        "category":  "H",
+        "purpose":  "独立实验场接口/形体/布局配置；不覆盖生产。",
+        "official_design_value":  "UNKNOWN",
+        "current_implementation_value":  "Vector3(0.25, 0.3, 0.5)",
+        "runtime_effective_value":  "UNVERIFIED（仅定向合同测试覆盖部分消费；未采集完整导出值）",
+        "unit":  "m",
+        "data_type":  "Vector3",
+        "default_value":  "Vector3(0.25, 0.3, 0.5)",
+        "minimum":  "UNKNOWN",
+        "maximum":  "UNKNOWN",
+        "range_scope":  "无运行clamp；几何数据需人工验收",
+        "step":  "N/A",
+        "formula":  "N/A",
+        "calculation_dependencies":  [
+
+                                     ],
+        "use_conditions":  "P01独立AnimalLab；Motor/水体/攻击/动画尚未实施",
+        "affected_modules":  [
+                                 "scripts/animal/animal_lab.gd",
+                                 "scripts/animal/animal_actor.gd",
+                                 "scripts/animal/placeholder_visual.gd",
+                                 "scripts/animal/animal_motor.gd"
+                             ],
+        "data_source":  "GDScript Resource @export default + explicit subresource overrides",
+        "file_path":  "scripts/animal/animal_profile.gd",
+        "scene_name":  "animal_lab.tscn",
+        "node_path":  "AnimalLab/config",
+        "script_or_resource_property":  "limb_size_m",
+        "source_line":  10,
+        "git_commit":  "3050ed939d2872353fa8cec00ca551dee251f267 + P01 uncommitted",
+        "last_verified":  "2026-11-17",
+        "history":  [
+                        {
+                            "date":  "2026-11-17",
+                            "status":  "PROPOSED",
+                            "before":  "NOT_PRESENT",
+                            "reason":  "P01独立接口骨架与实验场；新实验数值非正式平衡批准",
+                            "after":  "Vector3(0.25, 0.3, 0.5)"
+                        }
+                    ],
+        "design_status":  "PROPOSED",
+        "implementation_status":  "IMPLEMENTED",
+        "notes":  [
+                      "唯一运行入口 resources/animal/lab_config.tres（未覆盖字段继承Resource脚本默认）；无共享Resource运行写入。",
+                      "body_size_m鳄默认复用P00生产逻辑盒；requested_speed_mps起点复用旧Mother=3，不构成运行依赖；豹/蜥为独立实验代理新提案。",
+                      "资源字段来源哈希/测试与变更清单：logs/agent_workflow/p01/summary.json；资源默认/覆盖未实测的字段仍UNVERIFIED。"
+                  ],
+        "scene_overrides":  [
+                                {
+                                    "value":  "Vector3(0.2, 0.65, 0.25)",
+                                    "scope":  "仅该物种两实验实例，无生产覆盖",
+                                    "property":  "limb_size_m",
+                                    "node":  "Jaguar",
+                                    "line":  38,
+                                    "file":  "resources/animal/lab_config.tres"
+                                },
+                                {
+                                    "value":  "Vector3(0.2, 0.2, 0.3)",
+                                    "scope":  "仅该物种两实验实例，无生产覆盖",
+                                    "property":  "limb_size_m",
+                                    "node":  "Tegu",
+                                    "line":  52,
+                                    "file":  "resources/animal/lab_config.tres"
+                                }
+                            ],
+        "runtime_assignments":  [
+
+                                ],
+        "use_sites":  [
+
+                      ],
+        "formula_ids":  "F-P01-PROXY-DIMENSIONS",
+        "increase_effect":  "按单位改变请求/几何/布局；无通用单调平衡结论",
+        "decrease_effect":  "同上；不可据展示推导实际碰撞或正式设计"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-ANIMAL_LAB-PROFILE-NAVIGATION_CLEARANCE_M",
+        "chinese_name":  "动物实验场 navigation_clearance_m",
+        "english_name":  "navigation_clearance_m",
+        "system":  "world",
+        "category":  "H",
+        "purpose":  "独立实验场接口/形体/布局配置；不覆盖生产。",
+        "official_design_value":  "UNKNOWN",
+        "current_implementation_value":  "0.0",
+        "runtime_effective_value":  "UNVERIFIED（仅定向合同测试覆盖部分消费；未采集完整导出值）",
+        "unit":  "m",
+        "data_type":  "float/int",
+        "default_value":  "0.0",
+        "minimum":  "UNKNOWN",
+        "maximum":  "UNKNOWN",
+        "range_scope":  "无运行clamp；几何数据需人工验收",
+        "step":  "N/A",
+        "formula":  "N/A",
+        "calculation_dependencies":  [
+
+                                     ],
+        "use_conditions":  "P01独立AnimalLab；Motor/水体/攻击/动画尚未实施",
+        "affected_modules":  [
+                                 "scripts/animal/animal_lab.gd",
+                                 "scripts/animal/animal_actor.gd",
+                                 "scripts/animal/placeholder_visual.gd",
+                                 "scripts/animal/animal_motor.gd"
+                             ],
+        "data_source":  "GDScript Resource @export default + explicit subresource overrides",
+        "file_path":  "scripts/animal/animal_profile.gd",
+        "scene_name":  "animal_lab.tscn",
+        "node_path":  "AnimalLab/config",
+        "script_or_resource_property":  "navigation_clearance_m",
+        "source_line":  11,
+        "git_commit":  "3050ed939d2872353fa8cec00ca551dee251f267 + P01 uncommitted",
+        "last_verified":  "2026-11-17",
+        "history":  [
+                        {
+                            "date":  "2026-11-17",
+                            "status":  "PROPOSED",
+                            "before":  "NOT_PRESENT",
+                            "reason":  "P01独立接口骨架与实验场；新实验数值非正式平衡批准",
+                            "after":  "0.0"
+                        }
+                    ],
+        "design_status":  "PROPOSED",
+        "implementation_status":  "IMPLEMENTED",
+        "notes":  [
+                      "唯一运行入口 resources/animal/lab_config.tres（未覆盖字段继承Resource脚本默认）；无共享Resource运行写入。",
+                      "body_size_m鳄默认复用P00生产逻辑盒；requested_speed_mps起点复用旧Mother=3，不构成运行依赖；豹/蜥为独立实验代理新提案。",
+                      "资源字段来源哈希/测试与变更清单：logs/agent_workflow/p01/summary.json；资源默认/覆盖未实测的字段仍UNVERIFIED。"
+                  ],
+        "scene_overrides":  [
+
+                            ],
+        "runtime_assignments":  [
+
+                                ],
+        "use_sites":  [
+
+                      ],
+        "formula_ids":  [],
+        "increase_effect":  "按单位改变请求/几何/布局；无通用单调平衡结论",
+        "decrease_effect":  "同上；不可据展示推导实际碰撞或正式设计"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-ANIMAL_LAB-PROFILE-CAMERA_OFFSET_M",
+        "chinese_name":  "动物实验场 camera_offset_m",
+        "english_name":  "camera_offset_m",
+        "system":  "world",
+        "category":  "H",
+        "purpose":  "独立实验场接口/形体/布局配置；不覆盖生产。",
+        "official_design_value":  "UNKNOWN",
+        "current_implementation_value":  "Vector3.ZERO",
+        "runtime_effective_value":  "UNVERIFIED（仅定向合同测试覆盖部分消费；未采集完整导出值）",
+        "unit":  "m",
+        "data_type":  "Vector3",
+        "default_value":  "Vector3.ZERO",
+        "minimum":  "UNKNOWN",
+        "maximum":  "UNKNOWN",
+        "range_scope":  "无运行clamp；几何数据需人工验收",
+        "step":  "N/A",
+        "formula":  "N/A",
+        "calculation_dependencies":  [
+
+                                     ],
+        "use_conditions":  "P01独立AnimalLab；Motor/水体/攻击/动画尚未实施",
+        "affected_modules":  [
+                                 "scripts/animal/animal_lab.gd",
+                                 "scripts/animal/animal_actor.gd",
+                                 "scripts/animal/placeholder_visual.gd",
+                                 "scripts/animal/animal_motor.gd"
+                             ],
+        "data_source":  "GDScript Resource @export default + explicit subresource overrides",
+        "file_path":  "scripts/animal/animal_profile.gd",
+        "scene_name":  "animal_lab.tscn",
+        "node_path":  "AnimalLab/config",
+        "script_or_resource_property":  "camera_offset_m",
+        "source_line":  12,
+        "git_commit":  "3050ed939d2872353fa8cec00ca551dee251f267 + P01 uncommitted",
+        "last_verified":  "2026-11-17",
+        "history":  [
+                        {
+                            "date":  "2026-11-17",
+                            "status":  "PROPOSED",
+                            "before":  "NOT_PRESENT",
+                            "reason":  "P01独立接口骨架与实验场；新实验数值非正式平衡批准",
+                            "after":  "Vector3.ZERO"
+                        }
+                    ],
+        "design_status":  "PROPOSED",
+        "implementation_status":  "IMPLEMENTED",
+        "notes":  [
+                      "唯一运行入口 resources/animal/lab_config.tres（未覆盖字段继承Resource脚本默认）；无共享Resource运行写入。",
+                      "body_size_m鳄默认复用P00生产逻辑盒；requested_speed_mps起点复用旧Mother=3，不构成运行依赖；豹/蜥为独立实验代理新提案。",
+                      "资源字段来源哈希/测试与变更清单：logs/agent_workflow/p01/summary.json；资源默认/覆盖未实测的字段仍UNVERIFIED。"
+                  ],
+        "scene_overrides":  [
+
+                            ],
+        "runtime_assignments":  [
+
+                                ],
+        "use_sites":  [
+
+                      ],
+        "formula_ids":  [],
+        "increase_effect":  "按单位改变请求/几何/布局；无通用单调平衡结论",
+        "decrease_effect":  "同上；不可据展示推导实际碰撞或正式设计"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-ANIMAL_LAB-PROFILE-FEET_MAX_REACH_M",
+        "chinese_name":  "动物实验场 feet_max_reach_m",
+        "english_name":  "feet_max_reach_m",
+        "system":  "world",
+        "category":  "H",
+        "purpose":  "独立实验场接口/形体/布局配置；不覆盖生产。",
+        "official_design_value":  "UNKNOWN",
+        "current_implementation_value":  "0.0",
+        "runtime_effective_value":  "UNVERIFIED（仅定向合同测试覆盖部分消费；未采集完整导出值）",
+        "unit":  "m",
+        "data_type":  "float/int",
+        "default_value":  "0.0",
+        "minimum":  "UNKNOWN",
+        "maximum":  "UNKNOWN",
+        "range_scope":  "无运行clamp；几何数据需人工验收",
+        "step":  "N/A",
+        "formula":  "N/A",
+        "calculation_dependencies":  [
+
+                                     ],
+        "use_conditions":  "P01独立AnimalLab；Motor/水体/攻击/动画尚未实施",
+        "affected_modules":  [
+                                 "scripts/animal/animal_lab.gd",
+                                 "scripts/animal/animal_actor.gd",
+                                 "scripts/animal/placeholder_visual.gd",
+                                 "scripts/animal/animal_motor.gd"
+                             ],
+        "data_source":  "GDScript Resource @export default + explicit subresource overrides",
+        "file_path":  "scripts/animal/animal_profile.gd",
+        "scene_name":  "animal_lab.tscn",
+        "node_path":  "AnimalLab/config",
+        "script_or_resource_property":  "feet_max_reach_m",
+        "source_line":  13,
+        "git_commit":  "3050ed939d2872353fa8cec00ca551dee251f267 + P01 uncommitted",
+        "last_verified":  "2026-11-17",
+        "history":  [
+                        {
+                            "date":  "2026-11-17",
+                            "status":  "PROPOSED",
+                            "before":  "NOT_PRESENT",
+                            "reason":  "P01独立接口骨架与实验场；新实验数值非正式平衡批准",
+                            "after":  "0.0"
+                        }
+                    ],
+        "design_status":  "PROPOSED",
+        "implementation_status":  "IMPLEMENTED",
+        "notes":  [
+                      "唯一运行入口 resources/animal/lab_config.tres（未覆盖字段继承Resource脚本默认）；无共享Resource运行写入。",
+                      "body_size_m鳄默认复用P00生产逻辑盒；requested_speed_mps起点复用旧Mother=3，不构成运行依赖；豹/蜥为独立实验代理新提案。",
+                      "资源字段来源哈希/测试与变更清单：logs/agent_workflow/p01/summary.json；资源默认/覆盖未实测的字段仍UNVERIFIED。"
+                  ],
+        "scene_overrides":  [
+
+                            ],
+        "runtime_assignments":  [
+
+                                ],
+        "use_sites":  [
+
+                      ],
+        "formula_ids":  [],
+        "increase_effect":  "按单位改变请求/几何/布局；无通用单调平衡结论",
+        "decrease_effect":  "同上；不可据展示推导实际碰撞或正式设计"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-ANIMAL_LAB-PROFILE-REQUESTED_SPEED_MPS",
+        "chinese_name":  "动物实验场 requested_speed_mps",
+        "english_name":  "requested_speed_mps",
+        "system":  "world",
+        "category":  "H",
+        "purpose":  "独立实验场接口/形体/布局配置；不覆盖生产。",
+        "official_design_value":  "UNKNOWN",
+        "current_implementation_value":  "3.0",
+        "runtime_effective_value":  "UNVERIFIED（仅定向合同测试覆盖部分消费；未采集完整导出值）",
+        "unit":  "m/s",
+        "data_type":  "float/int",
+        "default_value":  "3.0",
+        "minimum":  "UNKNOWN",
+        "maximum":  "UNKNOWN",
+        "range_scope":  "无运行clamp；几何数据需人工验收",
+        "step":  "N/A",
+        "formula":  "N/A",
+        "calculation_dependencies":  [
+
+                                     ],
+        "use_conditions":  "P01独立AnimalLab；Motor/水体/攻击/动画尚未实施",
+        "affected_modules":  [
+                                 "scripts/animal/animal_lab.gd",
+                                 "scripts/animal/animal_actor.gd",
+                                 "scripts/animal/placeholder_visual.gd",
+                                 "scripts/animal/animal_motor.gd"
+                             ],
+        "data_source":  "GDScript Resource @export default + explicit subresource overrides",
+        "file_path":  "scripts/animal/animal_profile.gd",
+        "scene_name":  "animal_lab.tscn",
+        "node_path":  "AnimalLab/config",
+        "script_or_resource_property":  "requested_speed_mps",
+        "source_line":  16,
+        "git_commit":  "3050ed939d2872353fa8cec00ca551dee251f267 + P01 uncommitted",
+        "last_verified":  "2026-11-17",
+        "history":  [
+                        {
+                            "date":  "2026-11-17",
+                            "status":  "PROPOSED",
+                            "before":  "NOT_PRESENT",
+                            "reason":  "P01独立接口骨架与实验场；新实验数值非正式平衡批准",
+                            "after":  "3.0"
+                        }
+                    ],
+        "design_status":  "PROPOSED",
+        "implementation_status":  "IMPLEMENTED",
+        "notes":  [
+                      "唯一运行入口 resources/animal/lab_config.tres（未覆盖字段继承Resource脚本默认）；无共享Resource运行写入。",
+                      "body_size_m鳄默认复用P00生产逻辑盒；requested_speed_mps起点复用旧Mother=3，不构成运行依赖；豹/蜥为独立实验代理新提案。",
+                      "资源字段来源哈希/测试与变更清单：logs/agent_workflow/p01/summary.json；资源默认/覆盖未实测的字段仍UNVERIFIED。"
+                  ],
+        "scene_overrides":  [
+
+                            ],
+        "runtime_assignments":  [
+
+                                ],
+        "use_sites":  [
+
+                      ],
+        "formula_ids":  "F-P01-INTENT-VELOCITY",
+        "increase_effect":  "按单位改变请求/几何/布局；无通用单调平衡结论",
+        "decrease_effect":  "同上；不可据展示推导实际碰撞或正式设计"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-ANIMAL_LAB-PROFILE-PLACEHOLDER_COLOR",
+        "chinese_name":  "动物实验场 placeholder_color",
+        "english_name":  "placeholder_color",
+        "system":  "world",
+        "category":  "H",
+        "purpose":  "独立实验场接口/形体/布局配置；不覆盖生产。",
+        "official_design_value":  "UNKNOWN",
+        "current_implementation_value":  "Color(0.03, 0.28, 0.34)",
+        "runtime_effective_value":  "UNVERIFIED（仅定向合同测试覆盖部分消费；未采集完整导出值）",
+        "unit":  "dimensionless",
+        "data_type":  "Color",
+        "default_value":  "Color(0.03, 0.28, 0.34)",
+        "minimum":  "UNKNOWN",
+        "maximum":  "UNKNOWN",
+        "range_scope":  "无运行clamp；几何数据需人工验收",
+        "step":  "N/A",
+        "formula":  "N/A",
+        "calculation_dependencies":  [
+
+                                     ],
+        "use_conditions":  "P01独立AnimalLab；Motor/水体/攻击/动画尚未实施",
+        "affected_modules":  [
+                                 "scripts/animal/animal_lab.gd",
+                                 "scripts/animal/animal_actor.gd",
+                                 "scripts/animal/placeholder_visual.gd",
+                                 "scripts/animal/animal_motor.gd"
+                             ],
+        "data_source":  "GDScript Resource @export default + explicit subresource overrides",
+        "file_path":  "scripts/animal/animal_profile.gd",
+        "scene_name":  "animal_lab.tscn",
+        "node_path":  "AnimalLab/config",
+        "script_or_resource_property":  "placeholder_color",
+        "source_line":  30,
+        "git_commit":  "3050ed939d2872353fa8cec00ca551dee251f267 + P01 uncommitted",
+        "last_verified":  "2026-11-17",
+        "history":  [
+                        {
+                            "date":  "2026-11-17",
+                            "status":  "PROPOSED",
+                            "before":  "NOT_PRESENT",
+                            "reason":  "P01独立接口骨架与实验场；新实验数值非正式平衡批准",
+                            "after":  "Color(0.03, 0.28, 0.34)"
+                        }
+                    ],
+        "design_status":  "PROPOSED",
+        "implementation_status":  "IMPLEMENTED",
+        "notes":  [
+                      "唯一运行入口 resources/animal/lab_config.tres（未覆盖字段继承Resource脚本默认）；无共享Resource运行写入。",
+                      "body_size_m鳄默认复用P00生产逻辑盒；requested_speed_mps起点复用旧Mother=3，不构成运行依赖；豹/蜥为独立实验代理新提案。",
+                      "资源字段来源哈希/测试与变更清单：logs/agent_workflow/p01/summary.json；资源默认/覆盖未实测的字段仍UNVERIFIED。"
+                  ],
+        "scene_overrides":  [
+                                {
+                                    "value":  "Color(0.85, 0.22, 0.08, 1)",
+                                    "scope":  "仅该物种两实验实例，无生产覆盖",
+                                    "property":  "placeholder_color",
+                                    "node":  "Jaguar",
+                                    "line":  39,
+                                    "file":  "resources/animal/lab_config.tres"
+                                },
+                                {
+                                    "value":  "Color(0.9, 0.32, 0.08, 1)",
+                                    "scope":  "仅该物种两实验实例，无生产覆盖",
+                                    "property":  "placeholder_color",
+                                    "node":  "Tegu",
+                                    "line":  53,
+                                    "file":  "resources/animal/lab_config.tres"
+                                }
+                            ],
+        "runtime_assignments":  [
+
+                                ],
+        "use_sites":  [
+
+                      ],
+        "formula_ids":  [],
+        "increase_effect":  "按单位改变请求/几何/布局；无通用单调平衡结论",
+        "decrease_effect":  "同上；不可据展示推导实际碰撞或正式设计"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-ANIMAL_LAB-CONFIG-ENABLED",
+        "chinese_name":  "动物实验场 enabled",
+        "english_name":  "enabled",
+        "system":  "world",
+        "category":  "H",
+        "purpose":  "独立实验场接口/形体/布局配置；不覆盖生产。",
+        "official_design_value":  "UNKNOWN",
+        "current_implementation_value":  "true",
+        "runtime_effective_value":  "UNVERIFIED（仅定向合同测试覆盖部分消费；未采集完整导出值）",
+        "unit":  "dimensionless",
+        "data_type":  "bool",
+        "default_value":  "true",
+        "minimum":  "UNKNOWN",
+        "maximum":  "UNKNOWN",
+        "range_scope":  "无运行clamp；几何数据需人工验收",
+        "step":  "N/A",
+        "formula":  "N/A",
+        "calculation_dependencies":  [
+
+                                     ],
+        "use_conditions":  "P01独立AnimalLab；Motor/水体/攻击/动画尚未实施",
+        "affected_modules":  [
+                                 "scripts/animal/animal_lab.gd",
+                                 "scripts/animal/animal_actor.gd",
+                                 "scripts/animal/placeholder_visual.gd",
+                                 "scripts/animal/animal_motor.gd"
+                             ],
+        "data_source":  "GDScript Resource @export default + explicit subresource overrides",
+        "file_path":  "scripts/animal/lab_config.gd",
+        "scene_name":  "animal_lab.tscn",
+        "node_path":  "AnimalLab/config",
+        "script_or_resource_property":  "enabled",
+        "source_line":  3,
+        "git_commit":  "3050ed939d2872353fa8cec00ca551dee251f267 + P01 uncommitted",
+        "last_verified":  "2026-11-17",
+        "history":  [
+                        {
+                            "date":  "2026-11-17",
+                            "status":  "PROPOSED",
+                            "before":  "NOT_PRESENT",
+                            "reason":  "P01独立接口骨架与实验场；新实验数值非正式平衡批准",
+                            "after":  "true"
+                        }
+                    ],
+        "design_status":  "PROPOSED",
+        "implementation_status":  "IMPLEMENTED",
+        "notes":  [
+                      "唯一运行入口 resources/animal/lab_config.tres（未覆盖字段继承Resource脚本默认）；无共享Resource运行写入。",
+                      "body_size_m鳄默认复用P00生产逻辑盒；requested_speed_mps起点复用旧Mother=3，不构成运行依赖；豹/蜥为独立实验代理新提案。",
+                      "资源字段来源哈希/测试与变更清单：logs/agent_workflow/p01/summary.json；资源默认/覆盖未实测的字段仍UNVERIFIED。"
+                  ],
+        "scene_overrides":  [
+
+                            ],
+        "runtime_assignments":  [
+
+                                ],
+        "use_sites":  [
+
+                      ],
+        "formula_ids":  [],
+        "increase_effect":  "按单位改变请求/几何/布局；无通用单调平衡结论",
+        "decrease_effect":  "同上；不可据展示推导实际碰撞或正式设计"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-ANIMAL_LAB-CONFIG-WORLD_LAYER",
+        "chinese_name":  "动物实验场 world_layer",
+        "english_name":  "world_layer",
+        "system":  "world",
+        "category":  "H",
+        "purpose":  "独立实验场接口/形体/布局配置；不覆盖生产。",
+        "official_design_value":  "UNKNOWN",
+        "current_implementation_value":  "32",
+        "runtime_effective_value":  "UNVERIFIED（仅定向合同测试覆盖部分消费；未采集完整导出值）",
+        "unit":  "dimensionless",
+        "data_type":  "float/int",
+        "default_value":  "32",
+        "minimum":  "UNKNOWN",
+        "maximum":  "UNKNOWN",
+        "range_scope":  "无运行clamp；几何数据需人工验收",
+        "step":  "N/A",
+        "formula":  "N/A",
+        "calculation_dependencies":  [
+
+                                     ],
+        "use_conditions":  "P01独立AnimalLab；Motor/水体/攻击/动画尚未实施",
+        "affected_modules":  [
+                                 "scripts/animal/animal_lab.gd",
+                                 "scripts/animal/animal_actor.gd",
+                                 "scripts/animal/placeholder_visual.gd",
+                                 "scripts/animal/animal_motor.gd"
+                             ],
+        "data_source":  "GDScript Resource @export default + explicit subresource overrides",
+        "file_path":  "scripts/animal/lab_config.gd",
+        "scene_name":  "animal_lab.tscn",
+        "node_path":  "AnimalLab/config",
+        "script_or_resource_property":  "world_layer",
+        "source_line":  6,
+        "git_commit":  "3050ed939d2872353fa8cec00ca551dee251f267 + P01 uncommitted",
+        "last_verified":  "2026-11-17",
+        "history":  [
+                        {
+                            "date":  "2026-11-17",
+                            "status":  "PROPOSED",
+                            "before":  "NOT_PRESENT",
+                            "reason":  "P01独立接口骨架与实验场；新实验数值非正式平衡批准",
+                            "after":  "32"
+                        }
+                    ],
+        "design_status":  "PROPOSED",
+        "implementation_status":  "IMPLEMENTED",
+        "notes":  [
+                      "唯一运行入口 resources/animal/lab_config.tres（未覆盖字段继承Resource脚本默认）；无共享Resource运行写入。",
+                      "body_size_m鳄默认复用P00生产逻辑盒；requested_speed_mps起点复用旧Mother=3，不构成运行依赖；豹/蜥为独立实验代理新提案。",
+                      "资源字段来源哈希/测试与变更清单：logs/agent_workflow/p01/summary.json；资源默认/覆盖未实测的字段仍UNVERIFIED。"
+                  ],
+        "scene_overrides":  [
+
+                            ],
+        "runtime_assignments":  [
+
+                                ],
+        "use_sites":  [
+
+                      ],
+        "formula_ids":  "F-P01-COLLISION-MATRIX",
+        "increase_effect":  "按单位改变请求/几何/布局；无通用单调平衡结论",
+        "decrease_effect":  "同上；不可据展示推导实际碰撞或正式设计"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-ANIMAL_LAB-CONFIG-ACTOR_LAYER",
+        "chinese_name":  "动物实验场 actor_layer",
+        "english_name":  "actor_layer",
+        "system":  "world",
+        "category":  "H",
+        "purpose":  "独立实验场接口/形体/布局配置；不覆盖生产。",
+        "official_design_value":  "UNKNOWN",
+        "current_implementation_value":  "64",
+        "runtime_effective_value":  "UNVERIFIED（仅定向合同测试覆盖部分消费；未采集完整导出值）",
+        "unit":  "dimensionless",
+        "data_type":  "float/int",
+        "default_value":  "64",
+        "minimum":  "UNKNOWN",
+        "maximum":  "UNKNOWN",
+        "range_scope":  "无运行clamp；几何数据需人工验收",
+        "step":  "N/A",
+        "formula":  "N/A",
+        "calculation_dependencies":  [
+
+                                     ],
+        "use_conditions":  "P01独立AnimalLab；Motor/水体/攻击/动画尚未实施",
+        "affected_modules":  [
+                                 "scripts/animal/animal_lab.gd",
+                                 "scripts/animal/animal_actor.gd",
+                                 "scripts/animal/placeholder_visual.gd",
+                                 "scripts/animal/animal_motor.gd"
+                             ],
+        "data_source":  "GDScript Resource @export default + explicit subresource overrides",
+        "file_path":  "scripts/animal/lab_config.gd",
+        "scene_name":  "animal_lab.tscn",
+        "node_path":  "AnimalLab/config",
+        "script_or_resource_property":  "actor_layer",
+        "source_line":  7,
+        "git_commit":  "3050ed939d2872353fa8cec00ca551dee251f267 + P01 uncommitted",
+        "last_verified":  "2026-11-17",
+        "history":  [
+                        {
+                            "date":  "2026-11-17",
+                            "status":  "PROPOSED",
+                            "before":  "NOT_PRESENT",
+                            "reason":  "P01独立接口骨架与实验场；新实验数值非正式平衡批准",
+                            "after":  "64"
+                        }
+                    ],
+        "design_status":  "PROPOSED",
+        "implementation_status":  "IMPLEMENTED",
+        "notes":  [
+                      "唯一运行入口 resources/animal/lab_config.tres（未覆盖字段继承Resource脚本默认）；无共享Resource运行写入。",
+                      "body_size_m鳄默认复用P00生产逻辑盒；requested_speed_mps起点复用旧Mother=3，不构成运行依赖；豹/蜥为独立实验代理新提案。",
+                      "资源字段来源哈希/测试与变更清单：logs/agent_workflow/p01/summary.json；资源默认/覆盖未实测的字段仍UNVERIFIED。"
+                  ],
+        "scene_overrides":  [
+
+                            ],
+        "runtime_assignments":  [
+
+                                ],
+        "use_sites":  [
+
+                      ],
+        "formula_ids":  "F-P01-COLLISION-MATRIX",
+        "increase_effect":  "按单位改变请求/几何/布局；无通用单调平衡结论",
+        "decrease_effect":  "同上；不可据展示推导实际碰撞或正式设计"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-ANIMAL_LAB-CONFIG-TARGET_LAYER",
+        "chinese_name":  "动物实验场 target_layer",
+        "english_name":  "target_layer",
+        "system":  "world",
+        "category":  "H",
+        "purpose":  "独立实验场接口/形体/布局配置；不覆盖生产。",
+        "official_design_value":  "UNKNOWN",
+        "current_implementation_value":  "128",
+        "runtime_effective_value":  "UNVERIFIED（仅定向合同测试覆盖部分消费；未采集完整导出值）",
+        "unit":  "dimensionless",
+        "data_type":  "float/int",
+        "default_value":  "128",
+        "minimum":  "UNKNOWN",
+        "maximum":  "UNKNOWN",
+        "range_scope":  "无运行clamp；几何数据需人工验收",
+        "step":  "N/A",
+        "formula":  "N/A",
+        "calculation_dependencies":  [
+
+                                     ],
+        "use_conditions":  "P01独立AnimalLab；Motor/水体/攻击/动画尚未实施",
+        "affected_modules":  [
+                                 "scripts/animal/animal_lab.gd",
+                                 "scripts/animal/animal_actor.gd",
+                                 "scripts/animal/placeholder_visual.gd",
+                                 "scripts/animal/animal_motor.gd"
+                             ],
+        "data_source":  "GDScript Resource @export default + explicit subresource overrides",
+        "file_path":  "scripts/animal/lab_config.gd",
+        "scene_name":  "animal_lab.tscn",
+        "node_path":  "AnimalLab/config",
+        "script_or_resource_property":  "target_layer",
+        "source_line":  8,
+        "git_commit":  "3050ed939d2872353fa8cec00ca551dee251f267 + P01 uncommitted",
+        "last_verified":  "2026-11-17",
+        "history":  [
+                        {
+                            "date":  "2026-11-17",
+                            "status":  "PROPOSED",
+                            "before":  "NOT_PRESENT",
+                            "reason":  "P01独立接口骨架与实验场；新实验数值非正式平衡批准",
+                            "after":  "128"
+                        }
+                    ],
+        "design_status":  "PROPOSED",
+        "implementation_status":  "IMPLEMENTED",
+        "notes":  [
+                      "唯一运行入口 resources/animal/lab_config.tres（未覆盖字段继承Resource脚本默认）；无共享Resource运行写入。",
+                      "body_size_m鳄默认复用P00生产逻辑盒；requested_speed_mps起点复用旧Mother=3，不构成运行依赖；豹/蜥为独立实验代理新提案。",
+                      "资源字段来源哈希/测试与变更清单：logs/agent_workflow/p01/summary.json；资源默认/覆盖未实测的字段仍UNVERIFIED。"
+                  ],
+        "scene_overrides":  [
+
+                            ],
+        "runtime_assignments":  [
+
+                                ],
+        "use_sites":  [
+
+                      ],
+        "formula_ids":  "F-P01-COLLISION-MATRIX",
+        "increase_effect":  "按单位改变请求/几何/布局；无通用单调平衡结论",
+        "decrease_effect":  "同上；不可据展示推导实际碰撞或正式设计"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-ANIMAL_LAB-CONFIG-SPAWN_POINTS_M",
+        "chinese_name":  "动物实验场 spawn_points_m",
+        "english_name":  "spawn_points_m",
+        "system":  "world",
+        "category":  "H",
+        "purpose":  "独立实验场接口/形体/布局配置；不覆盖生产。",
+        "official_design_value":  "UNKNOWN",
+        "current_implementation_value":  "[Vector3(-6, 0.6, 5), Vector3(-2, 0.6, 5), Vector3(3, 0.6, 5), Vector3(7, 0.6, 5), Vector3(10, 0.6, 5), Vector3(13, 0.6, 5)]",
+        "runtime_effective_value":  "UNVERIFIED（仅定向合同测试覆盖部分消费；未采集完整导出值）",
+        "unit":  "m",
+        "data_type":  "Array[Vector3]",
+        "default_value":  "[Vector3(-6, 0.6, 5), Vector3(-2, 0.6, 5), Vector3(3, 0.6, 5), Vector3(7, 0.6, 5), Vector3(10, 0.6, 5), Vector3(13, 0.6, 5)]",
+        "minimum":  "UNKNOWN",
+        "maximum":  "UNKNOWN",
+        "range_scope":  "无运行clamp；几何数据需人工验收",
+        "step":  "N/A",
+        "formula":  "N/A",
+        "calculation_dependencies":  [
+
+                                     ],
+        "use_conditions":  "P01独立AnimalLab；Motor/水体/攻击/动画尚未实施",
+        "affected_modules":  [
+                                 "scripts/animal/animal_lab.gd",
+                                 "scripts/animal/animal_actor.gd",
+                                 "scripts/animal/placeholder_visual.gd",
+                                 "scripts/animal/animal_motor.gd"
+                             ],
+        "data_source":  "GDScript Resource @export default + explicit subresource overrides",
+        "file_path":  "scripts/animal/lab_config.gd",
+        "scene_name":  "animal_lab.tscn",
+        "node_path":  "AnimalLab/config",
+        "script_or_resource_property":  "spawn_points_m",
+        "source_line":  10,
+        "git_commit":  "3050ed939d2872353fa8cec00ca551dee251f267 + P01 uncommitted",
+        "last_verified":  "2026-11-17",
+        "history":  [
+                        {
+                            "date":  "2026-11-17",
+                            "status":  "PROPOSED",
+                            "before":  "NOT_PRESENT",
+                            "reason":  "P01独立接口骨架与实验场；新实验数值非正式平衡批准",
+                            "after":  "[Vector3(-6, 0.6, 5), Vector3(-2, 0.6, 5), Vector3(3, 0.6, 5), Vector3(7, 0.6, 5), Vector3(10, 0.6, 5), Vector3(13, 0.6, 5)]"
+                        }
+                    ],
+        "design_status":  "PROPOSED",
+        "implementation_status":  "IMPLEMENTED",
+        "notes":  [
+                      "唯一运行入口 resources/animal/lab_config.tres（未覆盖字段继承Resource脚本默认）；无共享Resource运行写入。",
+                      "body_size_m鳄默认复用P00生产逻辑盒；requested_speed_mps起点复用旧Mother=3，不构成运行依赖；豹/蜥为独立实验代理新提案。",
+                      "资源字段来源哈希/测试与变更清单：logs/agent_workflow/p01/summary.json；资源默认/覆盖未实测的字段仍UNVERIFIED。"
+                  ],
+        "scene_overrides":  [
+
+                            ],
+        "runtime_assignments":  [
+
+                                ],
+        "use_sites":  [
+
+                      ],
+        "formula_ids":  [],
+        "increase_effect":  "按单位改变请求/几何/布局；无通用单调平衡结论",
+        "decrease_effect":  "同上；不可据展示推导实际碰撞或正式设计"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-ANIMAL_LAB-CONFIG-FIXTURE_SIZES_M",
+        "chinese_name":  "动物实验场 fixture_sizes_m",
+        "english_name":  "fixture_sizes_m",
+        "system":  "world",
+        "category":  "H",
+        "purpose":  "独立实验场接口/形体/布局配置；不覆盖生产。",
+        "official_design_value":  "UNKNOWN",
+        "current_implementation_value":  "[Vector3(36, 0.4, 24), Vector3(5, 0.4, 4), Vector3(0.4, 2, 4), Vector3(4, 2, 0.4), Vector3(0.4, 1, 6), Vector3(0.4, 1, 6), Vector3(3, 0.2, 2), Vector3(5, 0.4, 5), Vector3(5, 0.4, 5), Vector3(0.4, 1, 5), Vector3(3, 2, 0.4)]",
+        "runtime_effective_value":  "UNVERIFIED（仅定向合同测试覆盖部分消费；未采集完整导出值）",
+        "unit":  "m",
+        "data_type":  "Array[Vector3]",
+        "default_value":  "[Vector3(36, 0.4, 24), Vector3(5, 0.4, 4), Vector3(0.4, 2, 4), Vector3(4, 2, 0.4), Vector3(0.4, 1, 6), Vector3(0.4, 1, 6), Vector3(3, 0.2, 2), Vector3(5, 0.4, 5), Vector3(5, 0.4, 5), Vector3(0.4, 1, 5), Vector3(3, 2, 0.4)]",
+        "minimum":  "UNKNOWN",
+        "maximum":  "UNKNOWN",
+        "range_scope":  "无运行clamp；几何数据需人工验收",
+        "step":  "N/A",
+        "formula":  "N/A",
+        "calculation_dependencies":  [
+
+                                     ],
+        "use_conditions":  "P01独立AnimalLab；Motor/水体/攻击/动画尚未实施",
+        "affected_modules":  [
+                                 "scripts/animal/animal_lab.gd",
+                                 "scripts/animal/animal_actor.gd",
+                                 "scripts/animal/placeholder_visual.gd",
+                                 "scripts/animal/animal_motor.gd"
+                             ],
+        "data_source":  "GDScript Resource @export default + explicit subresource overrides",
+        "file_path":  "scripts/animal/lab_config.gd",
+        "scene_name":  "animal_lab.tscn",
+        "node_path":  "AnimalLab/config",
+        "script_or_resource_property":  "fixture_sizes_m",
+        "source_line":  12,
+        "git_commit":  "3050ed939d2872353fa8cec00ca551dee251f267 + P01 uncommitted",
+        "last_verified":  "2026-11-17",
+        "history":  [
+                        {
+                            "date":  "2026-11-17",
+                            "status":  "PROPOSED",
+                            "before":  "NOT_PRESENT",
+                            "reason":  "P01独立接口骨架与实验场；新实验数值非正式平衡批准",
+                            "after":  "[Vector3(36, 0.4, 24), Vector3(5, 0.4, 4), Vector3(0.4, 2, 4), Vector3(4, 2, 0.4), Vector3(0.4, 1, 6), Vector3(0.4, 1, 6), Vector3(3, 0.2, 2), Vector3(5, 0.4, 5), Vector3(5, 0.4, 5), Vector3(0.4, 1, 5), Vector3(3, 2, 0.4)]"
+                        }
+                    ],
+        "design_status":  "PROPOSED",
+        "implementation_status":  "IMPLEMENTED",
+        "notes":  [
+                      "唯一运行入口 resources/animal/lab_config.tres（未覆盖字段继承Resource脚本默认）；无共享Resource运行写入。",
+                      "body_size_m鳄默认复用P00生产逻辑盒；requested_speed_mps起点复用旧Mother=3，不构成运行依赖；豹/蜥为独立实验代理新提案。",
+                      "资源字段来源哈希/测试与变更清单：logs/agent_workflow/p01/summary.json；资源默认/覆盖未实测的字段仍UNVERIFIED。"
+                  ],
+        "scene_overrides":  [
+
+                            ],
+        "runtime_assignments":  [
+
+                                ],
+        "use_sites":  [
+
+                      ],
+        "formula_ids":  [],
+        "increase_effect":  "按单位改变请求/几何/布局；无通用单调平衡结论",
+        "decrease_effect":  "同上；不可据展示推导实际碰撞或正式设计"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-ANIMAL_LAB-CONFIG-FIXTURE_POSITIONS_M",
+        "chinese_name":  "动物实验场 fixture_positions_m",
+        "english_name":  "fixture_positions_m",
+        "system":  "world",
+        "category":  "H",
+        "purpose":  "独立实验场接口/形体/布局配置；不覆盖生产。",
+        "official_design_value":  "UNKNOWN",
+        "current_implementation_value":  "[Vector3(0, -0.2, 0), Vector3(-10, 0.65, -5), Vector3(-4, 1, -7), Vector3(-2, 1, -9), Vector3(3, 0.5, -5), Vector3(7.2, 0.5, -5), Vector3(-7, 0.1, -1), Vector3(10, 0.15, -4), Vector3(15, 0.15, -4), Vector3(7.5, 0.5, -4), Vector3(0, 1, -3)]",
+        "runtime_effective_value":  "UNVERIFIED（仅定向合同测试覆盖部分消费；未采集完整导出值）",
+        "unit":  "m",
+        "data_type":  "Array[Vector3]",
+        "default_value":  "[Vector3(0, -0.2, 0), Vector3(-10, 0.65, -5), Vector3(-4, 1, -7), Vector3(-2, 1, -9), Vector3(3, 0.5, -5), Vector3(7.2, 0.5, -5), Vector3(-7, 0.1, -1), Vector3(10, 0.15, -4), Vector3(15, 0.15, -4), Vector3(7.5, 0.5, -4), Vector3(0, 1, -3)]",
+        "minimum":  "UNKNOWN",
+        "maximum":  "UNKNOWN",
+        "range_scope":  "无运行clamp；几何数据需人工验收",
+        "step":  "N/A",
+        "formula":  "N/A",
+        "calculation_dependencies":  [
+
+                                     ],
+        "use_conditions":  "P01独立AnimalLab；Motor/水体/攻击/动画尚未实施",
+        "affected_modules":  [
+                                 "scripts/animal/animal_lab.gd",
+                                 "scripts/animal/animal_actor.gd",
+                                 "scripts/animal/placeholder_visual.gd",
+                                 "scripts/animal/animal_motor.gd"
+                             ],
+        "data_source":  "GDScript Resource @export default + explicit subresource overrides",
+        "file_path":  "scripts/animal/lab_config.gd",
+        "scene_name":  "animal_lab.tscn",
+        "node_path":  "AnimalLab/config",
+        "script_or_resource_property":  "fixture_positions_m",
+        "source_line":  13,
+        "git_commit":  "3050ed939d2872353fa8cec00ca551dee251f267 + P01 uncommitted",
+        "last_verified":  "2026-11-17",
+        "history":  [
+                        {
+                            "date":  "2026-11-17",
+                            "status":  "PROPOSED",
+                            "before":  "NOT_PRESENT",
+                            "reason":  "P01独立接口骨架与实验场；新实验数值非正式平衡批准",
+                            "after":  "[Vector3(0, -0.2, 0), Vector3(-10, 0.65, -5), Vector3(-4, 1, -7), Vector3(-2, 1, -9), Vector3(3, 0.5, -5), Vector3(7.2, 0.5, -5), Vector3(-7, 0.1, -1), Vector3(10, 0.15, -4), Vector3(15, 0.15, -4), Vector3(7.5, 0.5, -4), Vector3(0, 1, -3)]"
+                        }
+                    ],
+        "design_status":  "PROPOSED",
+        "implementation_status":  "IMPLEMENTED",
+        "notes":  [
+                      "唯一运行入口 resources/animal/lab_config.tres（未覆盖字段继承Resource脚本默认）；无共享Resource运行写入。",
+                      "body_size_m鳄默认复用P00生产逻辑盒；requested_speed_mps起点复用旧Mother=3，不构成运行依赖；豹/蜥为独立实验代理新提案。",
+                      "资源字段来源哈希/测试与变更清单：logs/agent_workflow/p01/summary.json；资源默认/覆盖未实测的字段仍UNVERIFIED。"
+                  ],
+        "scene_overrides":  [
+
+                            ],
+        "runtime_assignments":  [
+
+                                ],
+        "use_sites":  [
+
+                      ],
+        "formula_ids":  [],
+        "increase_effect":  "按单位改变请求/几何/布局；无通用单调平衡结论",
+        "decrease_effect":  "同上；不可据展示推导实际碰撞或正式设计"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-ANIMAL_LAB-CONFIG-RAMP_ANGLE_RAD",
+        "chinese_name":  "动物实验场 ramp_angle_rad",
+        "english_name":  "ramp_angle_rad",
+        "system":  "world",
+        "category":  "H",
+        "purpose":  "独立实验场接口/形体/布局配置；不覆盖生产。",
+        "official_design_value":  "UNKNOWN",
+        "current_implementation_value":  "0.3",
+        "runtime_effective_value":  "UNVERIFIED（仅定向合同测试覆盖部分消费；未采集完整导出值）",
+        "unit":  "rad",
+        "data_type":  "float/int",
+        "default_value":  "0.3",
+        "minimum":  "UNKNOWN",
+        "maximum":  "UNKNOWN",
+        "range_scope":  "无运行clamp；几何数据需人工验收",
+        "step":  "N/A",
+        "formula":  "N/A",
+        "calculation_dependencies":  [
+
+                                     ],
+        "use_conditions":  "P01独立AnimalLab；Motor/水体/攻击/动画尚未实施",
+        "affected_modules":  [
+                                 "scripts/animal/animal_lab.gd",
+                                 "scripts/animal/animal_actor.gd",
+                                 "scripts/animal/placeholder_visual.gd",
+                                 "scripts/animal/animal_motor.gd"
+                             ],
+        "data_source":  "GDScript Resource @export default + explicit subresource overrides",
+        "file_path":  "scripts/animal/lab_config.gd",
+        "scene_name":  "animal_lab.tscn",
+        "node_path":  "AnimalLab/config",
+        "script_or_resource_property":  "ramp_angle_rad",
+        "source_line":  14,
+        "git_commit":  "3050ed939d2872353fa8cec00ca551dee251f267 + P01 uncommitted",
+        "last_verified":  "2026-11-17",
+        "history":  [
+                        {
+                            "date":  "2026-11-17",
+                            "status":  "PROPOSED",
+                            "before":  "NOT_PRESENT",
+                            "reason":  "P01独立接口骨架与实验场；新实验数值非正式平衡批准",
+                            "after":  "0.3"
+                        }
+                    ],
+        "design_status":  "PROPOSED",
+        "implementation_status":  "IMPLEMENTED",
+        "notes":  [
+                      "唯一运行入口 resources/animal/lab_config.tres（未覆盖字段继承Resource脚本默认）；无共享Resource运行写入。",
+                      "body_size_m鳄默认复用P00生产逻辑盒；requested_speed_mps起点复用旧Mother=3，不构成运行依赖；豹/蜥为独立实验代理新提案。",
+                      "资源字段来源哈希/测试与变更清单：logs/agent_workflow/p01/summary.json；资源默认/覆盖未实测的字段仍UNVERIFIED。"
+                  ],
+        "scene_overrides":  [
+
+                            ],
+        "runtime_assignments":  [
+
+                                ],
+        "use_sites":  [
+
+                      ],
+        "formula_ids":  [],
+        "increase_effect":  "按单位改变请求/几何/布局；无通用单调平衡结论",
+        "decrease_effect":  "同上；不可据展示推导实际碰撞或正式设计"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-ANIMAL_LAB-CONFIG-WATER_SIZES_M",
+        "chinese_name":  "动物实验场 water_sizes_m",
+        "english_name":  "water_sizes_m",
+        "system":  "world",
+        "category":  "H",
+        "purpose":  "独立实验场接口/形体/布局配置；不覆盖生产。",
+        "official_design_value":  "UNKNOWN",
+        "current_implementation_value":  "[Vector3(5, 0.05, 5), Vector3(5, 0.05, 5)]",
+        "runtime_effective_value":  "UNVERIFIED（仅定向合同测试覆盖部分消费；未采集完整导出值）",
+        "unit":  "m",
+        "data_type":  "Array[Vector3]",
+        "default_value":  "[Vector3(5, 0.05, 5), Vector3(5, 0.05, 5)]",
+        "minimum":  "UNKNOWN",
+        "maximum":  "UNKNOWN",
+        "range_scope":  "无运行clamp；几何数据需人工验收",
+        "step":  "N/A",
+        "formula":  "N/A",
+        "calculation_dependencies":  [
+
+                                     ],
+        "use_conditions":  "P01独立AnimalLab；Motor/水体/攻击/动画尚未实施",
+        "affected_modules":  [
+                                 "scripts/animal/animal_lab.gd",
+                                 "scripts/animal/animal_actor.gd",
+                                 "scripts/animal/placeholder_visual.gd",
+                                 "scripts/animal/animal_motor.gd"
+                             ],
+        "data_source":  "GDScript Resource @export default + explicit subresource overrides",
+        "file_path":  "scripts/animal/lab_config.gd",
+        "scene_name":  "animal_lab.tscn",
+        "node_path":  "AnimalLab/config",
+        "script_or_resource_property":  "water_sizes_m",
+        "source_line":  15,
+        "git_commit":  "3050ed939d2872353fa8cec00ca551dee251f267 + P01 uncommitted",
+        "last_verified":  "2026-11-17",
+        "history":  [
+                        {
+                            "date":  "2026-11-17",
+                            "status":  "PROPOSED",
+                            "before":  "NOT_PRESENT",
+                            "reason":  "P01独立接口骨架与实验场；新实验数值非正式平衡批准",
+                            "after":  "[Vector3(5, 0.05, 5), Vector3(5, 0.05, 5)]"
+                        }
+                    ],
+        "design_status":  "PROPOSED",
+        "implementation_status":  "IMPLEMENTED",
+        "notes":  [
+                      "唯一运行入口 resources/animal/lab_config.tres（未覆盖字段继承Resource脚本默认）；无共享Resource运行写入。",
+                      "body_size_m鳄默认复用P00生产逻辑盒；requested_speed_mps起点复用旧Mother=3，不构成运行依赖；豹/蜥为独立实验代理新提案。",
+                      "资源字段来源哈希/测试与变更清单：logs/agent_workflow/p01/summary.json；资源默认/覆盖未实测的字段仍UNVERIFIED。"
+                  ],
+        "scene_overrides":  [
+
+                            ],
+        "runtime_assignments":  [
+
+                                ],
+        "use_sites":  [
+
+                      ],
+        "formula_ids":  [],
+        "increase_effect":  "按单位改变请求/几何/布局；无通用单调平衡结论",
+        "decrease_effect":  "同上；不可据展示推导实际碰撞或正式设计"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-ANIMAL_LAB-CONFIG-WATER_POSITIONS_M",
+        "chinese_name":  "动物实验场 water_positions_m",
+        "english_name":  "water_positions_m",
+        "system":  "world",
+        "category":  "H",
+        "purpose":  "独立实验场接口/形体/布局配置；不覆盖生产。",
+        "official_design_value":  "UNKNOWN",
+        "current_implementation_value":  "[Vector3(10, 0.45, -4), Vector3(15, 1.05, -4)]",
+        "runtime_effective_value":  "UNVERIFIED（仅定向合同测试覆盖部分消费；未采集完整导出值）",
+        "unit":  "m",
+        "data_type":  "Array[Vector3]",
+        "default_value":  "[Vector3(10, 0.45, -4), Vector3(15, 1.05, -4)]",
+        "minimum":  "UNKNOWN",
+        "maximum":  "UNKNOWN",
+        "range_scope":  "无运行clamp；几何数据需人工验收",
+        "step":  "N/A",
+        "formula":  "N/A",
+        "calculation_dependencies":  [
+
+                                     ],
+        "use_conditions":  "P01独立AnimalLab；Motor/水体/攻击/动画尚未实施",
+        "affected_modules":  [
+                                 "scripts/animal/animal_lab.gd",
+                                 "scripts/animal/animal_actor.gd",
+                                 "scripts/animal/placeholder_visual.gd",
+                                 "scripts/animal/animal_motor.gd"
+                             ],
+        "data_source":  "GDScript Resource @export default + explicit subresource overrides",
+        "file_path":  "scripts/animal/lab_config.gd",
+        "scene_name":  "animal_lab.tscn",
+        "node_path":  "AnimalLab/config",
+        "script_or_resource_property":  "water_positions_m",
+        "source_line":  16,
+        "git_commit":  "3050ed939d2872353fa8cec00ca551dee251f267 + P01 uncommitted",
+        "last_verified":  "2026-11-17",
+        "history":  [
+                        {
+                            "date":  "2026-11-17",
+                            "status":  "PROPOSED",
+                            "before":  "NOT_PRESENT",
+                            "reason":  "P01独立接口骨架与实验场；新实验数值非正式平衡批准",
+                            "after":  "[Vector3(10, 0.45, -4), Vector3(15, 1.05, -4)]"
+                        }
+                    ],
+        "design_status":  "PROPOSED",
+        "implementation_status":  "IMPLEMENTED",
+        "notes":  [
+                      "唯一运行入口 resources/animal/lab_config.tres（未覆盖字段继承Resource脚本默认）；无共享Resource运行写入。",
+                      "body_size_m鳄默认复用P00生产逻辑盒；requested_speed_mps起点复用旧Mother=3，不构成运行依赖；豹/蜥为独立实验代理新提案。",
+                      "资源字段来源哈希/测试与变更清单：logs/agent_workflow/p01/summary.json；资源默认/覆盖未实测的字段仍UNVERIFIED。"
+                  ],
+        "scene_overrides":  [
+
+                            ],
+        "runtime_assignments":  [
+
+                                ],
+        "use_sites":  [
+
+                      ],
+        "formula_ids":  [],
+        "increase_effect":  "按单位改变请求/几何/布局；无通用单调平衡结论",
+        "decrease_effect":  "同上；不可据展示推导实际碰撞或正式设计"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-ANIMAL_LAB-CONFIG-TARGET_POSITIONS_M",
+        "chinese_name":  "动物实验场 target_positions_m",
+        "english_name":  "target_positions_m",
+        "system":  "world",
+        "category":  "H",
+        "purpose":  "独立实验场接口/形体/布局配置；不覆盖生产。",
+        "official_design_value":  "UNKNOWN",
+        "current_implementation_value":  "[Vector3(-6, 0.5, -3), Vector3(0, 0.5, -5)]",
+        "runtime_effective_value":  "UNVERIFIED（仅定向合同测试覆盖部分消费；未采集完整导出值）",
+        "unit":  "m",
+        "data_type":  "Array[Vector3]",
+        "default_value":  "[Vector3(-6, 0.5, -3), Vector3(0, 0.5, -5)]",
+        "minimum":  "UNKNOWN",
+        "maximum":  "UNKNOWN",
+        "range_scope":  "无运行clamp；几何数据需人工验收",
+        "step":  "N/A",
+        "formula":  "N/A",
+        "calculation_dependencies":  [
+
+                                     ],
+        "use_conditions":  "P01独立AnimalLab；Motor/水体/攻击/动画尚未实施",
+        "affected_modules":  [
+                                 "scripts/animal/animal_lab.gd",
+                                 "scripts/animal/animal_actor.gd",
+                                 "scripts/animal/placeholder_visual.gd",
+                                 "scripts/animal/animal_motor.gd"
+                             ],
+        "data_source":  "GDScript Resource @export default + explicit subresource overrides",
+        "file_path":  "scripts/animal/lab_config.gd",
+        "scene_name":  "animal_lab.tscn",
+        "node_path":  "AnimalLab/config",
+        "script_or_resource_property":  "target_positions_m",
+        "source_line":  17,
+        "git_commit":  "3050ed939d2872353fa8cec00ca551dee251f267 + P01 uncommitted",
+        "last_verified":  "2026-11-17",
+        "history":  [
+                        {
+                            "date":  "2026-11-17",
+                            "status":  "PROPOSED",
+                            "before":  "NOT_PRESENT",
+                            "reason":  "P01独立接口骨架与实验场；新实验数值非正式平衡批准",
+                            "after":  "[Vector3(-6, 0.5, -3), Vector3(0, 0.5, -5)]"
+                        }
+                    ],
+        "design_status":  "PROPOSED",
+        "implementation_status":  "IMPLEMENTED",
+        "notes":  [
+                      "唯一运行入口 resources/animal/lab_config.tres（未覆盖字段继承Resource脚本默认）；无共享Resource运行写入。",
+                      "body_size_m鳄默认复用P00生产逻辑盒；requested_speed_mps起点复用旧Mother=3，不构成运行依赖；豹/蜥为独立实验代理新提案。",
+                      "资源字段来源哈希/测试与变更清单：logs/agent_workflow/p01/summary.json；资源默认/覆盖未实测的字段仍UNVERIFIED。"
+                  ],
+        "scene_overrides":  [
+
+                            ],
+        "runtime_assignments":  [
+
+                                ],
+        "use_sites":  [
+
+                      ],
+        "formula_ids":  [],
+        "increase_effect":  "按单位改变请求/几何/布局；无通用单调平衡结论",
+        "decrease_effect":  "同上；不可据展示推导实际碰撞或正式设计"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-ANIMAL_LAB-CONFIG-TARGET_SIZE_M",
+        "chinese_name":  "动物实验场 target_size_m",
+        "english_name":  "target_size_m",
+        "system":  "world",
+        "category":  "H",
+        "purpose":  "独立实验场接口/形体/布局配置；不覆盖生产。",
+        "official_design_value":  "UNKNOWN",
+        "current_implementation_value":  "Vector3(0.6, 1, 0.6)",
+        "runtime_effective_value":  "UNVERIFIED（仅定向合同测试覆盖部分消费；未采集完整导出值）",
+        "unit":  "m",
+        "data_type":  "Vector3",
+        "default_value":  "Vector3(0.6, 1, 0.6)",
+        "minimum":  "UNKNOWN",
+        "maximum":  "UNKNOWN",
+        "range_scope":  "无运行clamp；几何数据需人工验收",
+        "step":  "N/A",
+        "formula":  "N/A",
+        "calculation_dependencies":  [
+
+                                     ],
+        "use_conditions":  "P01独立AnimalLab；Motor/水体/攻击/动画尚未实施",
+        "affected_modules":  [
+                                 "scripts/animal/animal_lab.gd",
+                                 "scripts/animal/animal_actor.gd",
+                                 "scripts/animal/placeholder_visual.gd",
+                                 "scripts/animal/animal_motor.gd"
+                             ],
+        "data_source":  "GDScript Resource @export default + explicit subresource overrides",
+        "file_path":  "scripts/animal/lab_config.gd",
+        "scene_name":  "animal_lab.tscn",
+        "node_path":  "AnimalLab/config",
+        "script_or_resource_property":  "target_size_m",
+        "source_line":  18,
+        "git_commit":  "3050ed939d2872353fa8cec00ca551dee251f267 + P01 uncommitted",
+        "last_verified":  "2026-11-17",
+        "history":  [
+                        {
+                            "date":  "2026-11-17",
+                            "status":  "PROPOSED",
+                            "before":  "NOT_PRESENT",
+                            "reason":  "P01独立接口骨架与实验场；新实验数值非正式平衡批准",
+                            "after":  "Vector3(0.6, 1, 0.6)"
+                        }
+                    ],
+        "design_status":  "PROPOSED",
+        "implementation_status":  "IMPLEMENTED",
+        "notes":  [
+                      "唯一运行入口 resources/animal/lab_config.tres（未覆盖字段继承Resource脚本默认）；无共享Resource运行写入。",
+                      "body_size_m鳄默认复用P00生产逻辑盒；requested_speed_mps起点复用旧Mother=3，不构成运行依赖；豹/蜥为独立实验代理新提案。",
+                      "资源字段来源哈希/测试与变更清单：logs/agent_workflow/p01/summary.json；资源默认/覆盖未实测的字段仍UNVERIFIED。"
+                  ],
+        "scene_overrides":  [
+
+                            ],
+        "runtime_assignments":  [
+
+                                ],
+        "use_sites":  [
+
+                      ],
+        "formula_ids":  [],
+        "increase_effect":  "按单位改变请求/几何/布局；无通用单调平衡结论",
+        "decrease_effect":  "同上；不可据展示推导实际碰撞或正式设计"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-ANIMAL_LAB-CONFIG-CAMERA_POSITION_M",
+        "chinese_name":  "动物实验场 camera_position_m",
+        "english_name":  "camera_position_m",
+        "system":  "world",
+        "category":  "H",
+        "purpose":  "独立实验场接口/形体/布局配置；不覆盖生产。",
+        "official_design_value":  "UNKNOWN",
+        "current_implementation_value":  "Vector3(22, 25, 29)",
+        "runtime_effective_value":  "UNVERIFIED（仅定向合同测试覆盖部分消费；未采集完整导出值）",
+        "unit":  "m",
+        "data_type":  "Vector3",
+        "default_value":  "Vector3(22, 25, 29)",
+        "minimum":  "UNKNOWN",
+        "maximum":  "UNKNOWN",
+        "range_scope":  "无运行clamp；几何数据需人工验收",
+        "step":  "N/A",
+        "formula":  "N/A",
+        "calculation_dependencies":  [
+
+                                     ],
+        "use_conditions":  "P01独立AnimalLab；Motor/水体/攻击/动画尚未实施",
+        "affected_modules":  [
+                                 "scripts/animal/animal_lab.gd",
+                                 "scripts/animal/animal_actor.gd",
+                                 "scripts/animal/placeholder_visual.gd",
+                                 "scripts/animal/animal_motor.gd"
+                             ],
+        "data_source":  "GDScript Resource @export default + explicit subresource overrides",
+        "file_path":  "scripts/animal/lab_config.gd",
+        "scene_name":  "animal_lab.tscn",
+        "node_path":  "AnimalLab/config",
+        "script_or_resource_property":  "camera_position_m",
+        "source_line":  20,
+        "git_commit":  "3050ed939d2872353fa8cec00ca551dee251f267 + P01 uncommitted",
+        "last_verified":  "2026-11-17",
+        "history":  [
+                        {
+                            "date":  "2026-11-17",
+                            "status":  "PROPOSED",
+                            "before":  "NOT_PRESENT",
+                            "reason":  "P01独立接口骨架与实验场；新实验数值非正式平衡批准",
+                            "after":  "Vector3(22, 25, 29)"
+                        }
+                    ],
+        "design_status":  "PROPOSED",
+        "implementation_status":  "IMPLEMENTED",
+        "notes":  [
+                      "唯一运行入口 resources/animal/lab_config.tres（未覆盖字段继承Resource脚本默认）；无共享Resource运行写入。",
+                      "body_size_m鳄默认复用P00生产逻辑盒；requested_speed_mps起点复用旧Mother=3，不构成运行依赖；豹/蜥为独立实验代理新提案。",
+                      "资源字段来源哈希/测试与变更清单：logs/agent_workflow/p01/summary.json；资源默认/覆盖未实测的字段仍UNVERIFIED。"
+                  ],
+        "scene_overrides":  [
+
+                            ],
+        "runtime_assignments":  [
+
+                                ],
+        "use_sites":  [
+
+                      ],
+        "formula_ids":  [],
+        "increase_effect":  "按单位改变请求/几何/布局；无通用单调平衡结论",
+        "decrease_effect":  "同上；不可据展示推导实际碰撞或正式设计"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-ANIMAL_LAB-CONFIG-CAMERA_TARGET_M",
+        "chinese_name":  "动物实验场 camera_target_m",
+        "english_name":  "camera_target_m",
+        "system":  "world",
+        "category":  "H",
+        "purpose":  "独立实验场接口/形体/布局配置；不覆盖生产。",
+        "official_design_value":  "UNKNOWN",
+        "current_implementation_value":  "Vector3.ZERO",
+        "runtime_effective_value":  "UNVERIFIED（仅定向合同测试覆盖部分消费；未采集完整导出值）",
+        "unit":  "m",
+        "data_type":  "Vector3",
+        "default_value":  "Vector3.ZERO",
+        "minimum":  "UNKNOWN",
+        "maximum":  "UNKNOWN",
+        "range_scope":  "无运行clamp；几何数据需人工验收",
+        "step":  "N/A",
+        "formula":  "N/A",
+        "calculation_dependencies":  [
+
+                                     ],
+        "use_conditions":  "P01独立AnimalLab；Motor/水体/攻击/动画尚未实施",
+        "affected_modules":  [
+                                 "scripts/animal/animal_lab.gd",
+                                 "scripts/animal/animal_actor.gd",
+                                 "scripts/animal/placeholder_visual.gd",
+                                 "scripts/animal/animal_motor.gd"
+                             ],
+        "data_source":  "GDScript Resource @export default + explicit subresource overrides",
+        "file_path":  "scripts/animal/lab_config.gd",
+        "scene_name":  "animal_lab.tscn",
+        "node_path":  "AnimalLab/config",
+        "script_or_resource_property":  "camera_target_m",
+        "source_line":  21,
+        "git_commit":  "3050ed939d2872353fa8cec00ca551dee251f267 + P01 uncommitted",
+        "last_verified":  "2026-11-17",
+        "history":  [
+                        {
+                            "date":  "2026-11-17",
+                            "status":  "PROPOSED",
+                            "before":  "NOT_PRESENT",
+                            "reason":  "P01独立接口骨架与实验场；新实验数值非正式平衡批准",
+                            "after":  "Vector3.ZERO"
+                        }
+                    ],
+        "design_status":  "PROPOSED",
+        "implementation_status":  "IMPLEMENTED",
+        "notes":  [
+                      "唯一运行入口 resources/animal/lab_config.tres（未覆盖字段继承Resource脚本默认）；无共享Resource运行写入。",
+                      "body_size_m鳄默认复用P00生产逻辑盒；requested_speed_mps起点复用旧Mother=3，不构成运行依赖；豹/蜥为独立实验代理新提案。",
+                      "资源字段来源哈希/测试与变更清单：logs/agent_workflow/p01/summary.json；资源默认/覆盖未实测的字段仍UNVERIFIED。"
+                  ],
+        "scene_overrides":  [
+
+                            ],
+        "runtime_assignments":  [
+
+                                ],
+        "use_sites":  [
+
+                      ],
+        "formula_ids":  [],
+        "increase_effect":  "按单位改变请求/几何/布局；无通用单调平衡结论",
+        "decrease_effect":  "同上；不可据展示推导实际碰撞或正式设计"
+    },
+    {
+        "parameter_id":  "PAR-WORLD-ANIMAL_LAB-CONFIG-CAMERA_FOV_DEGREES",
+        "chinese_name":  "动物实验场 camera_fov_degrees",
+        "english_name":  "camera_fov_degrees",
+        "system":  "world",
+        "category":  "H",
+        "purpose":  "独立实验场接口/形体/布局配置；不覆盖生产。",
+        "official_design_value":  "UNKNOWN",
+        "current_implementation_value":  "60.0",
+        "runtime_effective_value":  "UNVERIFIED（仅定向合同测试覆盖部分消费；未采集完整导出值）",
+        "unit":  "degree",
+        "data_type":  "float/int",
+        "default_value":  "60.0",
+        "minimum":  "UNKNOWN",
+        "maximum":  "UNKNOWN",
+        "range_scope":  "无运行clamp；几何数据需人工验收",
+        "step":  "N/A",
+        "formula":  "N/A",
+        "calculation_dependencies":  [
+
+                                     ],
+        "use_conditions":  "P01独立AnimalLab；Motor/水体/攻击/动画尚未实施",
+        "affected_modules":  [
+                                 "scripts/animal/animal_lab.gd",
+                                 "scripts/animal/animal_actor.gd",
+                                 "scripts/animal/placeholder_visual.gd",
+                                 "scripts/animal/animal_motor.gd"
+                             ],
+        "data_source":  "GDScript Resource @export default + explicit subresource overrides",
+        "file_path":  "scripts/animal/lab_config.gd",
+        "scene_name":  "animal_lab.tscn",
+        "node_path":  "AnimalLab/config",
+        "script_or_resource_property":  "camera_fov_degrees",
+        "source_line":  22,
+        "git_commit":  "3050ed939d2872353fa8cec00ca551dee251f267 + P01 uncommitted",
+        "last_verified":  "2026-11-17",
+        "history":  [
+                        {
+                            "date":  "2026-11-17",
+                            "status":  "PROPOSED",
+                            "before":  "NOT_PRESENT",
+                            "reason":  "P01独立接口骨架与实验场；新实验数值非正式平衡批准",
+                            "after":  "60.0"
+                        }
+                    ],
+        "design_status":  "PROPOSED",
+        "implementation_status":  "IMPLEMENTED",
+        "notes":  [
+                      "唯一运行入口 resources/animal/lab_config.tres（未覆盖字段继承Resource脚本默认）；无共享Resource运行写入。",
+                      "body_size_m鳄默认复用P00生产逻辑盒；requested_speed_mps起点复用旧Mother=3，不构成运行依赖；豹/蜥为独立实验代理新提案。",
+                      "资源字段来源哈希/测试与变更清单：logs/agent_workflow/p01/summary.json；资源默认/覆盖未实测的字段仍UNVERIFIED。"
+                  ],
+        "scene_overrides":  [
+
+                            ],
+        "runtime_assignments":  [
+
+                                ],
+        "use_sites":  [
+
+                      ],
+        "formula_ids":  [],
+        "increase_effect":  "按单位改变请求/几何/布局；无通用单调平衡结论",
+        "decrease_effect":  "同上；不可据展示推导实际碰撞或正式设计"
     }
 ]

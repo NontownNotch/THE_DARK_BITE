@@ -1,0 +1,60 @@
+class_name AnimalActor
+extends CharacterBody3D
+@export var profile: AnimalProfile
+var actor_id: StringName
+var spawn_generation: int = 0
+var spawn_pose := Transform3D.IDENTITY
+var last_rejection: StringName = &""
+var last_tick: int = -1
+@onready var state: AnimalState = $AnimalState
+@onready var motor: AnimalMotor = $AnimalMotor
+@onready var adapter = $IntentAdapter
+
+func _ready() -> void:
+	actor_id = StringName(str(get_instance_id()))
+	spawn_pose = transform
+	$BodyCollision.shape = BoxShape3D.new()
+	$BodyCollision.shape.size = profile.body_size_m
+	$VisualRoot.build(profile)
+	reset_actor()
+
+func advance(delta: float, tick: int) -> void:
+	assert(tick > last_tick, "Duplicate AnimalActor physical tick")
+	last_tick = tick
+	var intent: AnimalIntent = adapter.consume()
+	last_rejection = &""
+	if intent.action != &"None":
+		last_rejection = &"action_pending"
+	# Intent -> capability/interruption -> authoritative time -> Motor -> sampling
+	if state.action != &"None" and state.life == &"Alive":
+		state.action_time_s += delta
+	motor.advance(self, intent, profile, tick)
+	$WaterProbe.sample(self, delta)
+	$AnimationDriver.sample(self, delta)
+	$GroundingSolver.sample(self, delta)
+	# Combat -> interaction -> final events are inert, explicit unavailable ports.
+	$CombatAdapter.sample(self, delta)
+	$InteractionParticipant.sample(self, delta)
+	$EventBridge.sample(self, delta)
+	if last_rejection == &"":
+		last_rejection = motor.last_rejection
+
+func release_control() -> void:
+	adapter.clear()
+	state.release()
+	for port in [&"CombatAdapter", &"InteractionParticipant", &"EventBridge"]:
+		get_node(NodePath(port)).clear()
+
+func reset_actor() -> void:
+	release_control()
+	state.reset_state()
+	spawn_generation += 1
+	motor.reset_pose(self, spawn_pose)
+	last_rejection = &""
+
+func identity() -> Dictionary:
+	return {"actor_id": actor_id, "spawn_generation": spawn_generation,
+		"attack_id": state.attack_id, "interaction_id": state.interaction_id}
+
+func accepts_identity(event: Dictionary) -> bool:
+	return event.get("actor_id") == actor_id and event.get("spawn_generation") == spawn_generation

@@ -34,6 +34,8 @@
 
 后续每次只新增真正影响接口/依赖/平台的决定；不要记录每个细微改动。
 
+2026-11-17 P01：新增独立 AnimalLab/CharacterBody3D 接口骨架，以 LabConfig.enabled 为本地开关；生产 Main 不加载新接口。AnimalMotor 独占实验角色根位姿，Lab 独占 tick，组件不自行推进。Motor/攻击/水体/动画仅占位并明确拒绝未实施能力；LegacyFacade 默认关闭、只读旧状态及单向意向调用，不接生产。配置 Resource 只读，实例计时/ID/交互引用另存；沿用现有用户分支，不自动切分支。
+
 2026-11-16：Agent工作流复用PARAMETERS/FORMULAS作为唯一文档数值源；增加只读定向查询、差异、验证、保守依赖闭包、哈希失效检测和显式生成视图入口。沿用PowerShell 5.1（当前无可用Python），无新增依赖；FAST/STANDARD/FULL按风险升级，历史按需读取；不改运行配置/玩法或批准任何未知数值。
 
 2026-11-15：手柄水平旋转由DualSenseAdapter投影gyro到重力轴，InputGateway以camera_look_requested归一化观察意向交给CameraRig；仅镜头做有限偏转、静置衰减和实际前进回中。母体前方160°为可调游戏镜头视域（非动物学结论），扣除镜头画面角宽后限制包括跟随滞后的总偏角；主场景、母体行为和敌人感知不变。J/L提供无硬件演示，实体轴向/手感UNVERIFIED。

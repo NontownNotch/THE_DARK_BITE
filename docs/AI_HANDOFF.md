@@ -1,12 +1,12 @@
-# AI_HANDOFF
-- 2026-11-17 P00审计COMPLETE；P00.1/.2完成；J09/J10/J11已接生产；未执行P01或后续资产搜索。
-- 工程C:/KAIXIN/the-dark-bite；feat/models@2cd0bb06f6243c963e9cc886a2ac138a6c3f21b4；保留原方案未跟踪文件，无commit/push。
-- Godot C:/Godot/Godot_v4.7.2-stable_win64_console.exe，实测4.7.2.stable.official.ed1daf0bf；Main/GL Compatibility。
-- 本轮8文档含知识库架构/接口/模块/表现/世界同步；无游戏/场景/接口/参数变化；941ID/39公式不改批准。
-- Blender C:/Program Files/Blender Foundation/Blender 5.3/blender.exe，实测5.3.0；用户确认现有资产均占位；P02专门筛选新资产。
-- 鳄可见长约7.189，逻辑盒1.6×.55×2.8；蜥CPU有效默认姿态约.917×.598×2.494，三片段121个采样见BASELINE。
-- B/B_branch 184处552截面最小有限宽3.58166/3.77765；B_branch四处45°姿态受限；两代表点8项推进/转向/返航0重叠、返回实际到达。
-- Blender最终求值/Godot物理补测退出0；初次无效测量/扩展缓存拒写/证书ERROR保留；headless蒙皮旧失败不计通过。
-- 运行powershell -NoProfile -ExecutionPolicy Bypass -File logs/agent_workflow/p00_2/run.ps1；准确命令/失败/清单见该目录summary.json。
-- 关键docs/TDB_ANIMAL_SYSTEM_PLAN/BASELINE.md、STATUS.md；下一任务P01待指令；当前模型仍为占位。
-- 2026-11-17视觉/硬件汇总项USER_CONFIRMED（用户人工确认，Agent未复测，无逐项设备记录）；完整玩法/摄像头/性能未单独确认；不自动继续。
+﻿# AI_HANDOFF
+- 2026-11-17 P01 COMPLETE（独立实验场/接口骨架）；P00审计保留，P02–P15未执行；不自动继续。
+- feat/models@3050ed939d2872353fa8cec00ca551dee251f267；未切分支/commit/push；Main/旧源码/资产未改。
+- F6运行scenes/tests/animal_lab.tscn；config=resources/animal/lab_config.tres；源码scripts/animal/，测试tests/animal_lab_test.gd。
+- 六个三物种分段PLACEHOLDER；WASD意向，按钮切角色/Player-AI/独立Reset-Respawn/Pause/Collision；切换先释放输入与交互。
+- Actor单tick，Motor独占根位姿；实例State/ID与只读Resource分离；五类配置/统一Intent/空组件端口；LegacyFacade关闭且未接生产。
+- Motor/真实AI/水体/骨骼动画/战斗交互未实施，显式拒绝；不能将P01当运动/通行或最终模型验收。
+- 24新参数/3公式，现965ID/42公式，UNKNOWN/PROPOSED；旧941/39不改；已同步world DESIGN/IMPLEMENTATION和模块目录。
+- Godot4.7.2 import0、63项0失败、实验12帧0、尺寸getter解析0；参数工具最终0错误/51告警；初次失败及修正均保留。
+- 证书ERROR、用户目录editor_settings拒写与初次相对日志路径失败保留；画面/通行/硬件/性能UNVERIFIED。
+- 详细状态与人工步骤docs/TDB_ANIMAL_SYSTEM_PLAN/STATUS.md；精确命令/退出码/文件/哈希logs/agent_workflow/p01/summary.json。
+- 2026-11-17新增docs/TDB_ANIMAL_SYSTEM_PLAN/TASK_HISTORY.md累计列表/历史；后续按合同追加，不覆盖旧记录。P02未启动，下一编号需用户另行指定；生产硬件/母体机制未改。

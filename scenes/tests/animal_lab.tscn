@@ -1,0 +1,13 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/animal/animal_lab.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/animal/lab_config.tres" id="2"]
+[ext_resource type="Script" path="res://scripts/animal/lab_input_gateway.gd" id="3"]
+
+[node name="AnimalLab" type="Node3D"]
+script = ExtResource("1")
+config = ExtResource("2")
+[node name="LabInputGateway" type="Node" parent="."]
+script = ExtResource("3")
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-60, -30, 0)

@@ -15,6 +15,8 @@
 
 ## 模块职责、边界、依赖与接入状态
 
+2026-11-17 P01 增量：`scenes/tests/animal_lab.tscn` / `scripts/animal/` 为独立实验模块；CharacterBody3D AnimalActor、实例 State/IntentAdapter、只读五类配置 Resource、Motor 与采样/战斗/交互/动画/事件端口。Lab 唯一 tick；Motor 唯一根位姿；LabInputGateway 仅键盘意向；LegacyFacade 默认关闭且未接生产。六个形体代理、互斥控制与独立重置/重生已实现，63项合同检查通过；运动/水陆/战斗/骨骼动画尚未实施。参数与接口见 world DESIGN/IMPLEMENTATION；旧生产模块不改。
+
 | ID | 模块 | 输入 → 输出 | 所有权/依赖 | 当前接入/缺口 |
 |---|---|---|---|---|
 | M01 | InputGateway | 键盘/Pose/Adapter → 意向和reset/calibration/look信号 | core/input_gateway；依赖M02/M03 | Main动态InputMap，默认live |
