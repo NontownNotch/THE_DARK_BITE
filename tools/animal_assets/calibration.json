@@ -1,0 +1,97 @@
+﻿{
+    "basis":  "User requests map/game fit, not real animal size. Existing P01 logical boxes are reference only; no collision edits.",
+    "reference_parameter_id":  "PAR-WORLD-ANIMAL_LAB-PROFILE-BODY_SIZE_M",
+    "map_evidence":  "BASELINE P00.2 B sampled finite width 3.58166m; no claim of full-route clearance",
+    "status":  "PROPOSED_MAP_FIT_WAITING_USER_VISUAL",
+    "assets":  [
+                   {
+                       "asset_id":  "black_caiman_nhmw",
+                       "source":  "assets/models/animals/black_caiman/derived/black_caiman_nhmw.glb",
+                       "output":  "assets/models/animals/prepared/caiman_mapfit_v3.glb",
+                       "source_up":  [
+                                         0,
+                                         0,
+                                         -1
+                                     ],
+                       "head_direction_hint":  [
+                                                   1,
+                                                   1,
+                                                   0
+                                               ],
+                       "fit_box_m":  [
+                                         1.6,
+                                         0.55,
+                                         2.8
+                                     ]
+                   },
+                   {
+                       "asset_id":  "jaguar_download",
+                       "source":  "assets/models/animals/jaguar/jaguar.glb",
+                       "output":  "assets/models/animals/prepared/jaguar_mapfit_v3.tscn",
+                       "source_up":  [
+                                         0,
+                                         1,
+                                         0
+                                     ],
+                       "head_direction_hint":  [
+                                                   0,
+                                                   0,
+                                                   1
+                                               ],
+                       "fit_box_m":  [
+                                         0.8,
+                                         0.7,
+                                         1.6
+                                     ]
+                   },
+                   {
+                       "asset_id":  "tegu_placeholder",
+                       "source":  "assets/models/animals/tegu/tegu_placeholder.glb",
+                       "output":  "assets/models/animals/prepared/tegu_mapfit_v3.tscn",
+                       "source_up":  [
+                                         0,
+                                         1,
+                                         0
+                                     ],
+                       "head_direction_hint":  [
+                                                   0,
+                                                   0,
+                                                   1
+                                               ],
+                       "fit_box_m":  [
+                                         0.6,
+                                         0.3,
+                                         1.2
+                                     ]
+                   },
+                   {
+                       "asset_id":  "black_caiman_juvenile",
+                       "source":  "assets/models/animals/black_caiman_child/model_32_-_cuviers_dwarf_caiman.glb",
+                       "output":  "assets/models/animals/prepared/juvenile_mapfit_v3.glb",
+                       "source_up":  [
+                                         0,
+                                         1,
+                                         0
+                                     ],
+                       "head_direction_hint":  [
+                                                   -1,
+                                                   0,
+                                                   -1
+                                               ],
+                       "fit_box_m":  [
+                                         0.4,
+                                         0.2,
+                                         0.7
+                                     ],
+                       "fit_note":  "Preview proposal: length one-quarter mother logical length; preserves native proportions, not uniform adult shrink.",
+                       "cleanup":  {
+                                       "white_min":  0.72,
+                                       "white_chroma":  0.15,
+                                       "fit_max_height":  1.8,
+                                       "fit_stride":  16,
+                                       "below_plane":  0.03,
+                                       "white_plane_band":  0.22
+                                   }
+                   }
+               ]
+}

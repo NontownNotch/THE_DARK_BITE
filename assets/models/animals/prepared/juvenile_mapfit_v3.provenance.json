@@ -1,0 +1,108 @@
+{
+  "asset_id": "black_caiman_juvenile",
+  "source": "assets/models/animals/black_caiman_child/model_32_-_cuviers_dwarf_caiman.glb",
+  "output": "assets/models/animals/prepared/juvenile_mapfit_v3.glb",
+  "input_hash": "246abaa67f3fc3dee9518be37d7079dc863f97b86f7e6cfab90998ae03699d8e",
+  "config_hash": "b23dc35c6ce966042c57885a4ba5ea6e8a5e7ae938d0bf935658705b1bfafd8d",
+  "output_hash": "dc72c00be8b68de08029e728da430052b59532cc4ac66cd48ac57c7f4d46a701",
+  "tool": "5.3.0",
+  "tools_hash": "0112166b7e8995cc1b8b7f02a73ad101927ee082f3fcc77378c8e4c5c51c85aa",
+  "scale": 0.040395962443851685,
+  "godot_transform": [
+    [
+      0.032851153850432316,
+      0.0,
+      -0.023508200111031507,
+      0.009185276906083827
+    ],
+    [
+      0.0,
+      0.040395962443851685,
+      0.0,
+      -0.03992699647176982
+    ],
+    [
+      0.023508200111031507,
+      -0.0,
+      0.032851153850432316,
+      0.021372628131329358
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "source_forward": [
+    -0.5819443005896121,
+    0.0,
+    -0.8132286462067524
+  ],
+  "bounds_m": {
+    "min": [
+      -0.16712482702539483,
+      -5.280943529695215e-10,
+      -0.3499999987685264
+    ],
+    "max": [
+      0.16712482884480453,
+      0.17489608343208726,
+      0.3499999983243989
+    ],
+    "size": [
+      0.3342496558701994,
+      0.1748960839601816,
+      0.6999999970929253
+    ],
+    "scope": "CPU evaluated imported default pose, unscaled Godot XYZ"
+  },
+  "cleanup": {
+    "removed_triangles": 1785934,
+    "kept_triangles": 3005842,
+    "plane_blender_z": [
+      -0.03833198443780747,
+      0.016773190004482352,
+      1.2735945478733777
+    ],
+    "status": "PROPOSED_CLEANUP_REQUIRES_VISUAL_FOOT_EDGE_REVIEW",
+    "method": "Low white-texture floor plane fit; preserve UV/material, rebuild derived static mesh only"
+  },
+  "fit_box_m": [
+    0.4,
+    0.2,
+    0.7
+  ],
+  "design_status": "PROPOSED_MAP_FIT_NOT_COLLISION_CONFIG",
+  "clips": [],
+  "joint_counts": [],
+  "triangles": 3005842,
+  "images": [
+    {
+      "bufferView": 4,
+      "mimeType": "image/jpeg",
+      "name": "Image_0"
+    }
+  ],
+  "materials": [
+    {
+      "doubleSided": true,
+      "extensions": {
+        "KHR_materials_unlit": {}
+      },
+      "name": "Material_0",
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 0
+        },
+        "metallicFactor": 0,
+        "roughnessFactor": 0.9
+      }
+    }
+  ],
+  "landmark_status": "PCA plus visually chosen up/head hint; not anatomical joint/shoulder landmarks",
+  "native_rig_preserved": false,
+  "render_source": "assets/models/animals/prepared/juvenile_mapfit_v3.glb",
+  "render_godot_transform": null,
+  "visual_status": "WAITING_USER_VISUAL"
+}

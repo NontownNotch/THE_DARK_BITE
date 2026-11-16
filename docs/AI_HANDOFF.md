@@ -1,12 +1,12 @@
 ﻿# AI_HANDOFF
-- 2026-11-17 P01 COMPLETE（独立实验场/接口骨架）；P00审计保留，P02–P15未执行；不自动继续。
-- feat/models@3050ed939d2872353fa8cec00ca551dee251f267；未切分支/commit/push；Main/旧源码/资产未改。
-- F6运行scenes/tests/animal_lab.tscn；config=resources/animal/lab_config.tres；源码scripts/animal/，测试tests/animal_lab_test.gd。
-- 六个三物种分段PLACEHOLDER；WASD意向，按钮切角色/Player-AI/独立Reset-Respawn/Pause/Collision；切换先释放输入与交互。
-- Actor单tick，Motor独占根位姿；实例State/ID与只读Resource分离；五类配置/统一Intent/空组件端口；LegacyFacade关闭且未接生产。
-- Motor/真实AI/水体/骨骼动画/战斗交互未实施，显式拒绝；不能将P01当运动/通行或最终模型验收。
-- 24新参数/3公式，现965ID/42公式，UNKNOWN/PROPOSED；旧941/39不改；已同步world DESIGN/IMPLEMENTATION和模块目录。
-- Godot4.7.2 import0、63项0失败、实验12帧0、尺寸getter解析0；参数工具最终0错误/51告警；初次失败及修正均保留。
-- 证书ERROR、用户目录editor_settings拒写与初次相对日志路径失败保留；画面/通行/硬件/性能UNVERIFIED。
-- 详细状态与人工步骤docs/TDB_ANIMAL_SYSTEM_PLAN/STATUS.md；精确命令/退出码/文件/哈希logs/agent_workflow/p01/summary.json。
-- 2026-11-17新增docs/TDB_ANIMAL_SYSTEM_PLAN/TASK_HISTORY.md累计列表/历史；后续按合同追加，不覆盖旧记录。P02未启动，下一编号需用户另行指定；生产硬件/母体机制未改。
+- 2026-11-17 P02技术交付/自动验收完成，总状态WAITING_VISUAL；P00/P01完成，不自动P03，不标总COMPLETE。
+- 四单位根场景assets/models/animals/prepared/{caiman,jaguar,tegu,juvenile}_mapfit_v3.tscn；母/幼静态GLB，豹/蜥直接原GLB包装保留骨/clip，原档hash不变。
+- 幼体原GLB4791776三角/0skin骨clip/4K图，副本分离1785934底板三角，保留3005842；脚缘/年龄/外观待人工，不是成年缩放。
+- 用户要求地图游戏适配；显示包络长母2.8/豹1.416/蜥1.2/幼.7m为PROPOSED_MAP_FIT；不改地图/Main/碰撞/运行Resource/注册表。
+- F6 animal_asset_preview.tscn；TAB四资产、M母幼、1-3视图、A换原clip/R停；1m杆，X/Z错开仅预览。来源/标定工具见tools/animal_assets/README.md。
+- Godot导入0、最终骨/clip/纹理/单位根/配对检查0、配对12帧0；单原idle重采样和最终同配置复用0；精确命令/hash/失败logs/agent_workflow/p02_3/summary.json。
+- 旧豹AABB含隐藏Icosphere作废；native重导出静置姿态失败改原GLB包装；脚本/JSON/解析/早于导入的UID告警均保留；v1/v2只归档本轮生成文件，原资产不动。
+- 人工F6→M→1/2/3确认母幼比例/幼体脚缘与年龄外形，再TAB/A/R查原clip；解剖landmarks/极限姿态、Godot视觉/硬件/性能/Python3.11 UNVERIFIED。
+- 审阅图logs/agent_workflow/p02_3/final-contact.png、pair-contact.png；当前STATUS/TASK_HISTORY/ASSET_MANIFEST已同步，署名保留，不设许可审核前置且全部素材免费。
+- 原蜥正式选用，豹301骨1clip/蜥95骨3clip；新鳄/幼体无rig。缺动作/新rig归P03/P04/P09/P10，生产幼体警报/守护/返航接入仍留P14。
+- P01实验场仍六代理/单tick接口，真实Motor/AI/水/战斗未做；未改Main/旧运行源码/硬件，未切分支或Git提交，当前停止等待视觉验收。

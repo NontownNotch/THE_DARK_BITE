@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/animals/jaguar/jaguar.glb" id="1"]
+
+[node name="AssetVisual" type="Node3D"]
+
+[node name="NativeSource" parent="." instance=ExtResource("1")]
+transform = Transform3D(-0.818438176119, 0, 0.47306858751, 0, 0.945322662702, -0, -0.47306858751, 0, -0.818438176119, -0.00370688392405, 0.00750796495697, 0.0327807976386)

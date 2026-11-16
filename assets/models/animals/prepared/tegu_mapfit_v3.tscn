@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/animals/tegu/tegu_placeholder.glb" id="1"]
+
+[node name="AssetVisual" type="Node3D"]
+
+[node name="NativeSource" parent="." instance=ExtResource("1")]
+transform = Transform3D(-0.000962298728073, 0, 2.85038488317e-07, 0, 0.000962298770288, -0, -2.85038488317e-07, 0, -0.000962298728073, 6.95339628462e-05, 0.0203044232265, -0.121051651249)

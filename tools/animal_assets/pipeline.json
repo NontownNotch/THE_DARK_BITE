@@ -1,0 +1,135 @@
+﻿{
+    "assets":  [
+                   {
+                       "source":  "assets/models/animals/black_caiman/derived/black_caiman_nhmw.glb",
+                       "calibration_status":  "PROPOSED_MAP_FIT_WAITING_USER_VISUAL",
+                       "framing_center":  [
+                                              -0.00000006245526310,
+                                              0.22966066997693635443645,
+                                              0.00000007231499065
+                                          ],
+                       "expected_clips":  0,
+                       "framing_span":  3.9199999798570722,
+                       "preview_scale":  1,
+                       "expected_bones":  0,
+                       "preview_yaw_degrees":  0,
+                       "asset_id":  "black_caiman_nhmw",
+                       "raw_source":  "assets/models/animals/black_caiman/derived/black_caiman_nhmw.glb",
+                       "prepared_scene":  "assets/models/animals/prepared/caiman_mapfit_v3.tscn"
+                   },
+                   {
+                       "source":  "assets/models/animals/jaguar/jaguar.glb",
+                       "calibration_status":  "PROPOSED_MAP_FIT_WAITING_USER_VISUAL",
+                       "framing_center":  [
+                                              -0.000000794294691825,
+                                              0.34999998539814659098103,
+                                              0.0000006839888577
+                                          ],
+                       "expected_clips":  1,
+                       "framing_span":  2.6,
+                       "preview_scale":  1,
+                       "expected_bones":  301,
+                       "preview_yaw_degrees":  0,
+                       "asset_id":  "jaguar_download",
+                       "raw_source":  "assets/models/animals/jaguar/jaguar.glb",
+                       "prepared_scene":  "assets/models/animals/prepared/jaguar_mapfit_v3.tscn"
+                   },
+                   {
+                       "source":  "assets/models/animals/tegu/tegu_placeholder.glb",
+                       "calibration_status":  "PROPOSED_MAP_FIT_WAITING_USER_VISUAL",
+                       "framing_center":  [
+                                              -0.000000007617718965,
+                                              0.143808592099086643518565,
+                                              -0.00000147942601435
+                                          ],
+                       "expected_clips":  3,
+                       "framing_span":  2.6,
+                       "preview_scale":  1,
+                       "expected_bones":  95,
+                       "preview_yaw_degrees":  0,
+                       "asset_id":  "tegu_placeholder",
+                       "raw_source":  "assets/models/animals/tegu/tegu_placeholder.glb",
+                       "prepared_scene":  "assets/models/animals/prepared/tegu_mapfit_v3.tscn"
+                   },
+                   {
+                       "source":  "assets/models/animals/black_caiman_child/model_32_-_cuviers_dwarf_caiman.glb",
+                       "calibration_status":  "PROPOSED_MAP_FIT_WAITING_USER_VISUAL",
+                       "framing_center":  [
+                                              0.00000000090970485,
+                                              0.0874480414519964535152395,
+                                              -0.00000000022206375
+                                          ],
+                       "expected_clips":  0,
+                       "framing_span":  2.6,
+                       "preview_scale":  1,
+                       "expected_bones":  0,
+                       "preview_yaw_degrees":  0,
+                       "asset_id":  "black_caiman_juvenile",
+                       "raw_source":  "assets/models/animals/black_caiman_child/model_32_-_cuviers_dwarf_caiman.glb",
+                       "prepared_scene":  "assets/models/animals/prepared/juvenile_mapfit_v3.tscn"
+                   }
+               ],
+    "raw_assets":  [
+                       {
+                           "asset_id":  "black_caiman_placeholder",
+                           "source":  "assets/models/animals/black_caiman/black_caiman_placeholder.glb",
+                           "preview_scale":  0.4,
+                           "preview_yaw_degrees":  180,
+                           "calibration_status":  "UNVERIFIED",
+                           "route":  "P03_NEW_RIG_REQUIRED",
+                           "expected_bones":  0,
+                           "expected_clips":  0
+                       },
+                       {
+                           "asset_id":  "tegu_placeholder",
+                           "source":  "assets/models/animals/tegu/tegu_placeholder.glb",
+                           "preview_scale":  0.002,
+                           "preview_yaw_degrees":  180,
+                           "calibration_status":  "UNVERIFIED",
+                           "route":  "KEEP_NATIVE_RIG_USER_SELECTED_FORMAL_ASSET",
+                           "selection_status":  "USER_APPROVED_FORMAL_ASSET_2026-11-17",
+                           "expected_bones":  95,
+                           "expected_clips":  3
+                       },
+                       {
+                           "asset_id":  "black_caiman_nhmw",
+                           "source":  "assets/models/animals/black_caiman/derived/black_caiman_nhmw.glb",
+                           "preview_scale":  1,
+                           "preview_yaw_degrees":  0,
+                           "calibration_status":  "UNVERIFIED_SOURCE_UNITS",
+                           "route":  "P03_NEW_RIG_REQUIRED",
+                           "framing_center":  [
+                                                  -82.32435607910155,
+                                                  -104.936187744140625,
+                                                  -522.138549804687475
+                                              ],
+                           "framing_span":  1064.4171325683594,
+                           "expected_bones":  0,
+                           "expected_clips":  0
+                       },
+                       {
+                           "asset_id":  "jaguar_download",
+                           "source":  "assets/models/animals/jaguar/jaguar.glb",
+                           "preview_scale":  1,
+                           "preview_yaw_degrees":  0,
+                           "calibration_status":  "UNVERIFIED_SOURCE_UNITS",
+                           "route":  "KEEP_NATIVE_RIG_301_JOINTS_CLIP_SEMANTICS_PENDING",
+                           "framing_center":  [
+                                                  0.0000000000000000,
+                                                  0.0,
+                                                  0.0000000000000000
+                                              ],
+                           "framing_span":  2.6,
+                           "expected_bones":  301,
+                           "expected_clips":  1
+                       }
+                   ],
+    "pair_offset_m":  1.2,
+    "schema":  2,
+    "seed":  0,
+    "pair_view_span_m":  4.2,
+    "pair_z_positions_m":  [
+                               -0.35,
+                               1.55
+                           ]
+}

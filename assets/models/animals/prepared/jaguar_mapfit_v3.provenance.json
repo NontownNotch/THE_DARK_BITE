@@ -1,0 +1,5206 @@
+{
+  "asset_id": "jaguar_download",
+  "source": "assets/models/animals/jaguar/jaguar.glb",
+  "output": "assets/models/animals/prepared/jaguar_mapfit_v3.tscn",
+  "input_hash": "4faffba64ae49651b05a265e7f8070b1e9c17f595bc6437173e5a53b63cbfd42",
+  "config_hash": "67dc6e2610b8d42c93d4874863505c4ecc72d265e7cf1ab6c58695b33df002c8",
+  "output_hash": "bd5e6d5d5910b8089535fa41c10a499361323f5224d2f3af1faaf8c5fe2cd5ec",
+  "tool": "5.3.0",
+  "tools_hash": "0112166b7e8995cc1b8b7f02a73ad101927ee082f3fcc77378c8e4c5c51c85aa",
+  "scale": 0.9453226627020044,
+  "godot_transform": [
+    [
+      -0.818438176119096,
+      0.0,
+      -0.4730685875101571,
+      -0.00370688392404524
+    ],
+    [
+      0.0,
+      0.9453226627020044,
+      0.0,
+      0.00750796495697304
+    ],
+    [
+      0.4730685875101571,
+      -0.0,
+      -0.818438176119096,
+      0.03278079763862394
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "source_forward": [
+    -0.5004308118013281,
+    0.0,
+    0.8657765315598845
+  ],
+  "bounds_m": {
+    "min": [
+      -0.17251389623979813,
+      6.045195819620597e-10,
+      -0.708096346894314
+    ],
+    "max": [
+      0.17251230765041448,
+      0.6999999701917736,
+      0.7080977148720294
+    ],
+    "size": [
+      0.3450262038902126,
+      0.6999999695872541,
+      1.4161940617663435
+    ],
+    "scope": "CPU evaluated imported default pose, unscaled Godot XYZ"
+  },
+  "cleanup": null,
+  "fit_box_m": [
+    0.8,
+    0.7,
+    1.6
+  ],
+  "design_status": "PROPOSED_MAP_FIT_NOT_COLLISION_CONFIG",
+  "clips": [
+    {
+      "name": "skeleton #1|skeleton #1|skeleton #1|All Animations_skeleton #1",
+      "duration_seconds": 14.666666984558105,
+      "channels": [
+        {
+          "sampler": 0,
+          "target": {
+            "node": 28,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 1,
+          "target": {
+            "node": 28,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 2,
+          "target": {
+            "node": 28,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 3,
+          "target": {
+            "node": 27,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 4,
+          "target": {
+            "node": 27,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 5,
+          "target": {
+            "node": 27,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 6,
+          "target": {
+            "node": 26,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 7,
+          "target": {
+            "node": 26,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 8,
+          "target": {
+            "node": 26,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 9,
+          "target": {
+            "node": 25,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 10,
+          "target": {
+            "node": 25,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 11,
+          "target": {
+            "node": 25,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 12,
+          "target": {
+            "node": 24,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 13,
+          "target": {
+            "node": 24,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 14,
+          "target": {
+            "node": 24,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 15,
+          "target": {
+            "node": 23,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 16,
+          "target": {
+            "node": 23,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 17,
+          "target": {
+            "node": 23,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 18,
+          "target": {
+            "node": 22,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 19,
+          "target": {
+            "node": 22,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 20,
+          "target": {
+            "node": 22,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 21,
+          "target": {
+            "node": 21,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 22,
+          "target": {
+            "node": 21,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 23,
+          "target": {
+            "node": 21,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 24,
+          "target": {
+            "node": 20,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 25,
+          "target": {
+            "node": 20,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 26,
+          "target": {
+            "node": 20,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 27,
+          "target": {
+            "node": 19,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 28,
+          "target": {
+            "node": 19,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 29,
+          "target": {
+            "node": 18,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 30,
+          "target": {
+            "node": 18,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 31,
+          "target": {
+            "node": 18,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 32,
+          "target": {
+            "node": 17,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 33,
+          "target": {
+            "node": 17,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 34,
+          "target": {
+            "node": 17,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 35,
+          "target": {
+            "node": 37,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 36,
+          "target": {
+            "node": 37,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 37,
+          "target": {
+            "node": 36,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 38,
+          "target": {
+            "node": 36,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 39,
+          "target": {
+            "node": 36,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 40,
+          "target": {
+            "node": 35,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 41,
+          "target": {
+            "node": 35,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 42,
+          "target": {
+            "node": 35,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 43,
+          "target": {
+            "node": 34,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 44,
+          "target": {
+            "node": 34,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 45,
+          "target": {
+            "node": 34,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 46,
+          "target": {
+            "node": 33,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 47,
+          "target": {
+            "node": 33,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 48,
+          "target": {
+            "node": 33,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 49,
+          "target": {
+            "node": 32,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 50,
+          "target": {
+            "node": 32,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 51,
+          "target": {
+            "node": 32,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 52,
+          "target": {
+            "node": 31,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 53,
+          "target": {
+            "node": 31,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 54,
+          "target": {
+            "node": 31,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 55,
+          "target": {
+            "node": 30,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 56,
+          "target": {
+            "node": 30,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 57,
+          "target": {
+            "node": 30,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 58,
+          "target": {
+            "node": 46,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 59,
+          "target": {
+            "node": 46,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 60,
+          "target": {
+            "node": 46,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 61,
+          "target": {
+            "node": 45,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 62,
+          "target": {
+            "node": 45,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 63,
+          "target": {
+            "node": 45,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 64,
+          "target": {
+            "node": 44,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 65,
+          "target": {
+            "node": 44,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 66,
+          "target": {
+            "node": 44,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 67,
+          "target": {
+            "node": 43,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 68,
+          "target": {
+            "node": 43,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 69,
+          "target": {
+            "node": 43,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 70,
+          "target": {
+            "node": 42,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 71,
+          "target": {
+            "node": 42,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 72,
+          "target": {
+            "node": 42,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 73,
+          "target": {
+            "node": 41,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 74,
+          "target": {
+            "node": 41,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 75,
+          "target": {
+            "node": 41,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 76,
+          "target": {
+            "node": 40,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 77,
+          "target": {
+            "node": 40,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 78,
+          "target": {
+            "node": 40,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 79,
+          "target": {
+            "node": 39,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 80,
+          "target": {
+            "node": 39,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 81,
+          "target": {
+            "node": 39,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 82,
+          "target": {
+            "node": 50,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 83,
+          "target": {
+            "node": 50,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 84,
+          "target": {
+            "node": 50,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 85,
+          "target": {
+            "node": 49,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 86,
+          "target": {
+            "node": 49,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 87,
+          "target": {
+            "node": 49,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 88,
+          "target": {
+            "node": 48,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 89,
+          "target": {
+            "node": 48,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 90,
+          "target": {
+            "node": 48,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 91,
+          "target": {
+            "node": 54,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 92,
+          "target": {
+            "node": 54,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 93,
+          "target": {
+            "node": 54,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 94,
+          "target": {
+            "node": 53,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 95,
+          "target": {
+            "node": 53,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 96,
+          "target": {
+            "node": 53,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 97,
+          "target": {
+            "node": 52,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 98,
+          "target": {
+            "node": 52,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 99,
+          "target": {
+            "node": 52,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 100,
+          "target": {
+            "node": 57,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 101,
+          "target": {
+            "node": 57,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 102,
+          "target": {
+            "node": 57,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 103,
+          "target": {
+            "node": 56,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 104,
+          "target": {
+            "node": 56,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 105,
+          "target": {
+            "node": 56,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 106,
+          "target": {
+            "node": 61,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 107,
+          "target": {
+            "node": 61,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 108,
+          "target": {
+            "node": 61,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 109,
+          "target": {
+            "node": 60,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 110,
+          "target": {
+            "node": 60,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 111,
+          "target": {
+            "node": 60,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 112,
+          "target": {
+            "node": 59,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 113,
+          "target": {
+            "node": 59,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 114,
+          "target": {
+            "node": 59,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 115,
+          "target": {
+            "node": 64,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 116,
+          "target": {
+            "node": 64,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 117,
+          "target": {
+            "node": 64,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 118,
+          "target": {
+            "node": 63,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 119,
+          "target": {
+            "node": 63,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 120,
+          "target": {
+            "node": 63,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 121,
+          "target": {
+            "node": 67,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 122,
+          "target": {
+            "node": 67,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 123,
+          "target": {
+            "node": 67,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 124,
+          "target": {
+            "node": 66,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 125,
+          "target": {
+            "node": 66,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 126,
+          "target": {
+            "node": 70,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 127,
+          "target": {
+            "node": 70,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 128,
+          "target": {
+            "node": 70,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 129,
+          "target": {
+            "node": 69,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 130,
+          "target": {
+            "node": 69,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 131,
+          "target": {
+            "node": 69,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 132,
+          "target": {
+            "node": 73,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 133,
+          "target": {
+            "node": 73,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 134,
+          "target": {
+            "node": 73,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 135,
+          "target": {
+            "node": 72,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 136,
+          "target": {
+            "node": 72,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 137,
+          "target": {
+            "node": 72,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 138,
+          "target": {
+            "node": 76,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 139,
+          "target": {
+            "node": 76,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 140,
+          "target": {
+            "node": 76,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 141,
+          "target": {
+            "node": 75,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 142,
+          "target": {
+            "node": 75,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 143,
+          "target": {
+            "node": 75,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 144,
+          "target": {
+            "node": 79,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 145,
+          "target": {
+            "node": 79,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 146,
+          "target": {
+            "node": 79,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 147,
+          "target": {
+            "node": 78,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 148,
+          "target": {
+            "node": 78,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 149,
+          "target": {
+            "node": 78,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 150,
+          "target": {
+            "node": 84,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 151,
+          "target": {
+            "node": 84,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 152,
+          "target": {
+            "node": 84,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 153,
+          "target": {
+            "node": 83,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 154,
+          "target": {
+            "node": 83,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 155,
+          "target": {
+            "node": 83,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 156,
+          "target": {
+            "node": 82,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 157,
+          "target": {
+            "node": 82,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 158,
+          "target": {
+            "node": 82,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 159,
+          "target": {
+            "node": 88,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 160,
+          "target": {
+            "node": 88,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 161,
+          "target": {
+            "node": 88,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 162,
+          "target": {
+            "node": 87,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 163,
+          "target": {
+            "node": 87,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 164,
+          "target": {
+            "node": 87,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 165,
+          "target": {
+            "node": 86,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 166,
+          "target": {
+            "node": 86,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 167,
+          "target": {
+            "node": 86,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 168,
+          "target": {
+            "node": 92,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 169,
+          "target": {
+            "node": 92,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 170,
+          "target": {
+            "node": 91,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 171,
+          "target": {
+            "node": 91,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 172,
+          "target": {
+            "node": 91,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 173,
+          "target": {
+            "node": 90,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 174,
+          "target": {
+            "node": 90,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 175,
+          "target": {
+            "node": 90,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 176,
+          "target": {
+            "node": 96,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 177,
+          "target": {
+            "node": 96,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 178,
+          "target": {
+            "node": 96,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 179,
+          "target": {
+            "node": 95,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 180,
+          "target": {
+            "node": 95,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 181,
+          "target": {
+            "node": 95,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 182,
+          "target": {
+            "node": 94,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 183,
+          "target": {
+            "node": 94,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 184,
+          "target": {
+            "node": 94,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 185,
+          "target": {
+            "node": 100,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 186,
+          "target": {
+            "node": 100,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 187,
+          "target": {
+            "node": 99,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 188,
+          "target": {
+            "node": 99,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 189,
+          "target": {
+            "node": 99,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 190,
+          "target": {
+            "node": 98,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 191,
+          "target": {
+            "node": 98,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 192,
+          "target": {
+            "node": 98,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 193,
+          "target": {
+            "node": 104,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 194,
+          "target": {
+            "node": 104,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 195,
+          "target": {
+            "node": 104,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 196,
+          "target": {
+            "node": 103,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 197,
+          "target": {
+            "node": 103,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 198,
+          "target": {
+            "node": 103,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 199,
+          "target": {
+            "node": 102,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 200,
+          "target": {
+            "node": 102,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 201,
+          "target": {
+            "node": 102,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 202,
+          "target": {
+            "node": 81,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 203,
+          "target": {
+            "node": 81,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 204,
+          "target": {
+            "node": 109,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 205,
+          "target": {
+            "node": 109,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 206,
+          "target": {
+            "node": 109,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 207,
+          "target": {
+            "node": 108,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 208,
+          "target": {
+            "node": 108,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 209,
+          "target": {
+            "node": 108,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 210,
+          "target": {
+            "node": 107,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 211,
+          "target": {
+            "node": 107,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 212,
+          "target": {
+            "node": 107,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 213,
+          "target": {
+            "node": 113,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 214,
+          "target": {
+            "node": 113,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 215,
+          "target": {
+            "node": 113,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 216,
+          "target": {
+            "node": 112,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 217,
+          "target": {
+            "node": 112,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 218,
+          "target": {
+            "node": 112,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 219,
+          "target": {
+            "node": 111,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 220,
+          "target": {
+            "node": 111,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 221,
+          "target": {
+            "node": 111,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 222,
+          "target": {
+            "node": 117,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 223,
+          "target": {
+            "node": 117,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 224,
+          "target": {
+            "node": 117,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 225,
+          "target": {
+            "node": 116,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 226,
+          "target": {
+            "node": 116,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 227,
+          "target": {
+            "node": 116,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 228,
+          "target": {
+            "node": 115,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 229,
+          "target": {
+            "node": 115,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 230,
+          "target": {
+            "node": 121,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 231,
+          "target": {
+            "node": 121,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 232,
+          "target": {
+            "node": 120,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 233,
+          "target": {
+            "node": 120,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 234,
+          "target": {
+            "node": 120,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 235,
+          "target": {
+            "node": 119,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 236,
+          "target": {
+            "node": 119,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 237,
+          "target": {
+            "node": 119,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 238,
+          "target": {
+            "node": 125,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 239,
+          "target": {
+            "node": 125,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 240,
+          "target": {
+            "node": 125,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 241,
+          "target": {
+            "node": 124,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 242,
+          "target": {
+            "node": 124,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 243,
+          "target": {
+            "node": 124,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 244,
+          "target": {
+            "node": 123,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 245,
+          "target": {
+            "node": 123,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 246,
+          "target": {
+            "node": 123,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 247,
+          "target": {
+            "node": 129,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 248,
+          "target": {
+            "node": 129,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 249,
+          "target": {
+            "node": 129,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 250,
+          "target": {
+            "node": 128,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 251,
+          "target": {
+            "node": 128,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 252,
+          "target": {
+            "node": 128,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 253,
+          "target": {
+            "node": 127,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 254,
+          "target": {
+            "node": 127,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 255,
+          "target": {
+            "node": 127,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 256,
+          "target": {
+            "node": 106,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 257,
+          "target": {
+            "node": 106,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 258,
+          "target": {
+            "node": 106,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 259,
+          "target": {
+            "node": 133,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 260,
+          "target": {
+            "node": 133,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 261,
+          "target": {
+            "node": 133,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 262,
+          "target": {
+            "node": 132,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 263,
+          "target": {
+            "node": 132,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 264,
+          "target": {
+            "node": 132,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 265,
+          "target": {
+            "node": 131,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 266,
+          "target": {
+            "node": 131,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 267,
+          "target": {
+            "node": 131,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 268,
+          "target": {
+            "node": 137,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 269,
+          "target": {
+            "node": 137,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 270,
+          "target": {
+            "node": 137,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 271,
+          "target": {
+            "node": 136,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 272,
+          "target": {
+            "node": 136,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 273,
+          "target": {
+            "node": 136,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 274,
+          "target": {
+            "node": 135,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 275,
+          "target": {
+            "node": 135,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 276,
+          "target": {
+            "node": 135,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 277,
+          "target": {
+            "node": 140,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 278,
+          "target": {
+            "node": 140,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 279,
+          "target": {
+            "node": 140,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 280,
+          "target": {
+            "node": 139,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 281,
+          "target": {
+            "node": 139,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 282,
+          "target": {
+            "node": 139,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 283,
+          "target": {
+            "node": 16,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 284,
+          "target": {
+            "node": 16,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 285,
+          "target": {
+            "node": 16,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 286,
+          "target": {
+            "node": 15,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 287,
+          "target": {
+            "node": 15,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 288,
+          "target": {
+            "node": 15,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 289,
+          "target": {
+            "node": 14,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 290,
+          "target": {
+            "node": 14,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 291,
+          "target": {
+            "node": 14,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 292,
+          "target": {
+            "node": 13,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 293,
+          "target": {
+            "node": 13,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 294,
+          "target": {
+            "node": 13,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 295,
+          "target": {
+            "node": 148,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 296,
+          "target": {
+            "node": 148,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 297,
+          "target": {
+            "node": 148,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 298,
+          "target": {
+            "node": 147,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 299,
+          "target": {
+            "node": 147,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 300,
+          "target": {
+            "node": 147,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 301,
+          "target": {
+            "node": 154,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 302,
+          "target": {
+            "node": 154,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 303,
+          "target": {
+            "node": 154,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 304,
+          "target": {
+            "node": 153,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 305,
+          "target": {
+            "node": 153,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 306,
+          "target": {
+            "node": 153,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 307,
+          "target": {
+            "node": 152,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 308,
+          "target": {
+            "node": 152,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 309,
+          "target": {
+            "node": 152,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 310,
+          "target": {
+            "node": 151,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 311,
+          "target": {
+            "node": 151,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 312,
+          "target": {
+            "node": 151,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 313,
+          "target": {
+            "node": 150,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 314,
+          "target": {
+            "node": 150,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 315,
+          "target": {
+            "node": 160,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 316,
+          "target": {
+            "node": 160,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 317,
+          "target": {
+            "node": 160,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 318,
+          "target": {
+            "node": 159,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 319,
+          "target": {
+            "node": 159,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 320,
+          "target": {
+            "node": 159,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 321,
+          "target": {
+            "node": 158,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 322,
+          "target": {
+            "node": 158,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 323,
+          "target": {
+            "node": 158,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 324,
+          "target": {
+            "node": 157,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 325,
+          "target": {
+            "node": 157,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 326,
+          "target": {
+            "node": 157,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 327,
+          "target": {
+            "node": 156,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 328,
+          "target": {
+            "node": 156,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 329,
+          "target": {
+            "node": 156,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 330,
+          "target": {
+            "node": 166,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 331,
+          "target": {
+            "node": 166,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 332,
+          "target": {
+            "node": 166,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 333,
+          "target": {
+            "node": 165,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 334,
+          "target": {
+            "node": 165,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 335,
+          "target": {
+            "node": 165,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 336,
+          "target": {
+            "node": 164,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 337,
+          "target": {
+            "node": 164,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 338,
+          "target": {
+            "node": 164,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 339,
+          "target": {
+            "node": 163,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 340,
+          "target": {
+            "node": 163,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 341,
+          "target": {
+            "node": 163,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 342,
+          "target": {
+            "node": 162,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 343,
+          "target": {
+            "node": 162,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 344,
+          "target": {
+            "node": 162,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 345,
+          "target": {
+            "node": 172,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 346,
+          "target": {
+            "node": 172,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 347,
+          "target": {
+            "node": 172,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 348,
+          "target": {
+            "node": 171,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 349,
+          "target": {
+            "node": 171,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 350,
+          "target": {
+            "node": 171,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 351,
+          "target": {
+            "node": 170,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 352,
+          "target": {
+            "node": 170,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 353,
+          "target": {
+            "node": 170,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 354,
+          "target": {
+            "node": 169,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 355,
+          "target": {
+            "node": 169,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 356,
+          "target": {
+            "node": 169,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 357,
+          "target": {
+            "node": 168,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 358,
+          "target": {
+            "node": 168,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 359,
+          "target": {
+            "node": 168,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 360,
+          "target": {
+            "node": 146,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 361,
+          "target": {
+            "node": 146,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 362,
+          "target": {
+            "node": 146,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 363,
+          "target": {
+            "node": 145,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 364,
+          "target": {
+            "node": 145,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 365,
+          "target": {
+            "node": 145,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 366,
+          "target": {
+            "node": 144,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 367,
+          "target": {
+            "node": 144,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 368,
+          "target": {
+            "node": 144,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 369,
+          "target": {
+            "node": 175,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 370,
+          "target": {
+            "node": 175,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 371,
+          "target": {
+            "node": 174,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 372,
+          "target": {
+            "node": 174,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 373,
+          "target": {
+            "node": 174,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 374,
+          "target": {
+            "node": 178,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 375,
+          "target": {
+            "node": 178,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 376,
+          "target": {
+            "node": 178,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 377,
+          "target": {
+            "node": 177,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 378,
+          "target": {
+            "node": 177,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 379,
+          "target": {
+            "node": 177,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 380,
+          "target": {
+            "node": 143,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 381,
+          "target": {
+            "node": 143,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 382,
+          "target": {
+            "node": 143,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 383,
+          "target": {
+            "node": 142,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 384,
+          "target": {
+            "node": 142,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 385,
+          "target": {
+            "node": 142,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 386,
+          "target": {
+            "node": 186,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 387,
+          "target": {
+            "node": 186,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 388,
+          "target": {
+            "node": 186,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 389,
+          "target": {
+            "node": 185,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 390,
+          "target": {
+            "node": 185,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 391,
+          "target": {
+            "node": 185,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 392,
+          "target": {
+            "node": 192,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 393,
+          "target": {
+            "node": 192,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 394,
+          "target": {
+            "node": 191,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 395,
+          "target": {
+            "node": 191,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 396,
+          "target": {
+            "node": 191,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 397,
+          "target": {
+            "node": 190,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 398,
+          "target": {
+            "node": 190,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 399,
+          "target": {
+            "node": 190,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 400,
+          "target": {
+            "node": 189,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 401,
+          "target": {
+            "node": 189,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 402,
+          "target": {
+            "node": 189,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 403,
+          "target": {
+            "node": 188,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 404,
+          "target": {
+            "node": 188,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 405,
+          "target": {
+            "node": 188,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 406,
+          "target": {
+            "node": 198,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 407,
+          "target": {
+            "node": 198,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 408,
+          "target": {
+            "node": 198,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 409,
+          "target": {
+            "node": 197,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 410,
+          "target": {
+            "node": 197,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 411,
+          "target": {
+            "node": 197,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 412,
+          "target": {
+            "node": 196,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 413,
+          "target": {
+            "node": 196,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 414,
+          "target": {
+            "node": 196,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 415,
+          "target": {
+            "node": 195,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 416,
+          "target": {
+            "node": 195,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 417,
+          "target": {
+            "node": 195,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 418,
+          "target": {
+            "node": 194,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 419,
+          "target": {
+            "node": 194,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 420,
+          "target": {
+            "node": 194,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 421,
+          "target": {
+            "node": 204,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 422,
+          "target": {
+            "node": 204,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 423,
+          "target": {
+            "node": 204,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 424,
+          "target": {
+            "node": 203,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 425,
+          "target": {
+            "node": 203,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 426,
+          "target": {
+            "node": 203,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 427,
+          "target": {
+            "node": 202,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 428,
+          "target": {
+            "node": 202,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 429,
+          "target": {
+            "node": 202,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 430,
+          "target": {
+            "node": 201,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 431,
+          "target": {
+            "node": 201,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 432,
+          "target": {
+            "node": 201,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 433,
+          "target": {
+            "node": 200,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 434,
+          "target": {
+            "node": 200,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 435,
+          "target": {
+            "node": 200,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 436,
+          "target": {
+            "node": 210,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 437,
+          "target": {
+            "node": 210,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 438,
+          "target": {
+            "node": 210,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 439,
+          "target": {
+            "node": 209,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 440,
+          "target": {
+            "node": 209,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 441,
+          "target": {
+            "node": 209,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 442,
+          "target": {
+            "node": 208,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 443,
+          "target": {
+            "node": 208,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 444,
+          "target": {
+            "node": 208,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 445,
+          "target": {
+            "node": 207,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 446,
+          "target": {
+            "node": 207,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 447,
+          "target": {
+            "node": 207,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 448,
+          "target": {
+            "node": 206,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 449,
+          "target": {
+            "node": 206,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 450,
+          "target": {
+            "node": 206,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 451,
+          "target": {
+            "node": 184,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 452,
+          "target": {
+            "node": 184,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 453,
+          "target": {
+            "node": 184,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 454,
+          "target": {
+            "node": 183,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 455,
+          "target": {
+            "node": 183,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 456,
+          "target": {
+            "node": 183,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 457,
+          "target": {
+            "node": 182,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 458,
+          "target": {
+            "node": 182,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 459,
+          "target": {
+            "node": 182,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 460,
+          "target": {
+            "node": 213,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 461,
+          "target": {
+            "node": 213,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 462,
+          "target": {
+            "node": 213,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 463,
+          "target": {
+            "node": 212,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 464,
+          "target": {
+            "node": 212,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 465,
+          "target": {
+            "node": 212,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 466,
+          "target": {
+            "node": 216,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 467,
+          "target": {
+            "node": 216,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 468,
+          "target": {
+            "node": 216,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 469,
+          "target": {
+            "node": 215,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 470,
+          "target": {
+            "node": 215,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 471,
+          "target": {
+            "node": 215,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 472,
+          "target": {
+            "node": 181,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 473,
+          "target": {
+            "node": 181,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 474,
+          "target": {
+            "node": 181,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 475,
+          "target": {
+            "node": 180,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 476,
+          "target": {
+            "node": 180,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 477,
+          "target": {
+            "node": 180,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 478,
+          "target": {
+            "node": 12,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 479,
+          "target": {
+            "node": 12,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 480,
+          "target": {
+            "node": 12,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 481,
+          "target": {
+            "node": 223,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 482,
+          "target": {
+            "node": 223,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 483,
+          "target": {
+            "node": 223,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 484,
+          "target": {
+            "node": 222,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 485,
+          "target": {
+            "node": 222,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 486,
+          "target": {
+            "node": 222,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 487,
+          "target": {
+            "node": 221,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 488,
+          "target": {
+            "node": 221,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 489,
+          "target": {
+            "node": 221,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 490,
+          "target": {
+            "node": 220,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 491,
+          "target": {
+            "node": 220,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 492,
+          "target": {
+            "node": 220,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 493,
+          "target": {
+            "node": 219,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 494,
+          "target": {
+            "node": 219,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 495,
+          "target": {
+            "node": 219,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 496,
+          "target": {
+            "node": 218,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 497,
+          "target": {
+            "node": 218,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 498,
+          "target": {
+            "node": 218,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 499,
+          "target": {
+            "node": 230,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 500,
+          "target": {
+            "node": 230,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 501,
+          "target": {
+            "node": 230,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 502,
+          "target": {
+            "node": 229,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 503,
+          "target": {
+            "node": 229,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 504,
+          "target": {
+            "node": 229,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 505,
+          "target": {
+            "node": 228,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 506,
+          "target": {
+            "node": 228,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 507,
+          "target": {
+            "node": 228,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 508,
+          "target": {
+            "node": 227,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 509,
+          "target": {
+            "node": 227,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 510,
+          "target": {
+            "node": 227,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 511,
+          "target": {
+            "node": 226,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 512,
+          "target": {
+            "node": 226,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 513,
+          "target": {
+            "node": 226,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 514,
+          "target": {
+            "node": 225,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 515,
+          "target": {
+            "node": 225,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 516,
+          "target": {
+            "node": 225,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 517,
+          "target": {
+            "node": 11,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 518,
+          "target": {
+            "node": 11,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 519,
+          "target": {
+            "node": 11,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 520,
+          "target": {
+            "node": 10,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 521,
+          "target": {
+            "node": 10,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 522,
+          "target": {
+            "node": 10,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 523,
+          "target": {
+            "node": 9,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 524,
+          "target": {
+            "node": 9,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 525,
+          "target": {
+            "node": 9,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 526,
+          "target": {
+            "node": 237,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 527,
+          "target": {
+            "node": 237,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 528,
+          "target": {
+            "node": 237,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 529,
+          "target": {
+            "node": 236,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 530,
+          "target": {
+            "node": 236,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 531,
+          "target": {
+            "node": 236,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 532,
+          "target": {
+            "node": 243,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 533,
+          "target": {
+            "node": 243,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 534,
+          "target": {
+            "node": 243,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 535,
+          "target": {
+            "node": 242,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 536,
+          "target": {
+            "node": 242,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 537,
+          "target": {
+            "node": 242,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 538,
+          "target": {
+            "node": 241,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 539,
+          "target": {
+            "node": 241,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 540,
+          "target": {
+            "node": 241,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 541,
+          "target": {
+            "node": 240,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 542,
+          "target": {
+            "node": 240,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 543,
+          "target": {
+            "node": 240,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 544,
+          "target": {
+            "node": 239,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 545,
+          "target": {
+            "node": 239,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 546,
+          "target": {
+            "node": 239,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 547,
+          "target": {
+            "node": 249,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 548,
+          "target": {
+            "node": 249,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 549,
+          "target": {
+            "node": 249,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 550,
+          "target": {
+            "node": 248,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 551,
+          "target": {
+            "node": 248,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 552,
+          "target": {
+            "node": 247,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 553,
+          "target": {
+            "node": 247,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 554,
+          "target": {
+            "node": 247,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 555,
+          "target": {
+            "node": 246,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 556,
+          "target": {
+            "node": 246,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 557,
+          "target": {
+            "node": 246,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 558,
+          "target": {
+            "node": 245,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 559,
+          "target": {
+            "node": 245,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 560,
+          "target": {
+            "node": 245,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 561,
+          "target": {
+            "node": 255,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 562,
+          "target": {
+            "node": 255,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 563,
+          "target": {
+            "node": 255,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 564,
+          "target": {
+            "node": 254,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 565,
+          "target": {
+            "node": 254,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 566,
+          "target": {
+            "node": 254,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 567,
+          "target": {
+            "node": 253,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 568,
+          "target": {
+            "node": 253,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 569,
+          "target": {
+            "node": 253,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 570,
+          "target": {
+            "node": 252,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 571,
+          "target": {
+            "node": 252,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 572,
+          "target": {
+            "node": 252,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 573,
+          "target": {
+            "node": 251,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 574,
+          "target": {
+            "node": 251,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 575,
+          "target": {
+            "node": 251,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 576,
+          "target": {
+            "node": 261,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 577,
+          "target": {
+            "node": 261,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 578,
+          "target": {
+            "node": 261,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 579,
+          "target": {
+            "node": 260,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 580,
+          "target": {
+            "node": 260,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 581,
+          "target": {
+            "node": 260,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 582,
+          "target": {
+            "node": 259,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 583,
+          "target": {
+            "node": 259,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 584,
+          "target": {
+            "node": 259,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 585,
+          "target": {
+            "node": 258,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 586,
+          "target": {
+            "node": 258,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 587,
+          "target": {
+            "node": 258,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 588,
+          "target": {
+            "node": 257,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 589,
+          "target": {
+            "node": 257,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 590,
+          "target": {
+            "node": 257,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 591,
+          "target": {
+            "node": 235,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 592,
+          "target": {
+            "node": 235,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 593,
+          "target": {
+            "node": 235,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 594,
+          "target": {
+            "node": 234,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 595,
+          "target": {
+            "node": 234,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 596,
+          "target": {
+            "node": 234,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 597,
+          "target": {
+            "node": 233,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 598,
+          "target": {
+            "node": 233,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 599,
+          "target": {
+            "node": 233,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 600,
+          "target": {
+            "node": 232,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 601,
+          "target": {
+            "node": 232,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 602,
+          "target": {
+            "node": 232,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 603,
+          "target": {
+            "node": 274,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 604,
+          "target": {
+            "node": 274,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 605,
+          "target": {
+            "node": 273,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 606,
+          "target": {
+            "node": 273,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 607,
+          "target": {
+            "node": 273,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 608,
+          "target": {
+            "node": 272,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 609,
+          "target": {
+            "node": 272,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 610,
+          "target": {
+            "node": 272,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 611,
+          "target": {
+            "node": 271,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 612,
+          "target": {
+            "node": 271,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 613,
+          "target": {
+            "node": 271,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 614,
+          "target": {
+            "node": 270,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 615,
+          "target": {
+            "node": 270,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 616,
+          "target": {
+            "node": 270,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 617,
+          "target": {
+            "node": 269,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 618,
+          "target": {
+            "node": 269,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 619,
+          "target": {
+            "node": 269,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 620,
+          "target": {
+            "node": 268,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 621,
+          "target": {
+            "node": 268,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 622,
+          "target": {
+            "node": 268,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 623,
+          "target": {
+            "node": 267,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 624,
+          "target": {
+            "node": 267,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 625,
+          "target": {
+            "node": 267,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 626,
+          "target": {
+            "node": 266,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 627,
+          "target": {
+            "node": 266,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 628,
+          "target": {
+            "node": 266,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 629,
+          "target": {
+            "node": 265,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 630,
+          "target": {
+            "node": 265,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 631,
+          "target": {
+            "node": 265,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 632,
+          "target": {
+            "node": 264,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 633,
+          "target": {
+            "node": 264,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 634,
+          "target": {
+            "node": 264,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 635,
+          "target": {
+            "node": 263,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 636,
+          "target": {
+            "node": 263,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 637,
+          "target": {
+            "node": 263,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 638,
+          "target": {
+            "node": 281,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 639,
+          "target": {
+            "node": 281,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 640,
+          "target": {
+            "node": 281,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 641,
+          "target": {
+            "node": 280,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 642,
+          "target": {
+            "node": 280,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 643,
+          "target": {
+            "node": 280,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 644,
+          "target": {
+            "node": 287,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 645,
+          "target": {
+            "node": 287,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 646,
+          "target": {
+            "node": 287,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 647,
+          "target": {
+            "node": 286,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 648,
+          "target": {
+            "node": 286,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 649,
+          "target": {
+            "node": 286,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 650,
+          "target": {
+            "node": 285,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 651,
+          "target": {
+            "node": 285,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 652,
+          "target": {
+            "node": 285,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 653,
+          "target": {
+            "node": 284,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 654,
+          "target": {
+            "node": 284,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 655,
+          "target": {
+            "node": 284,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 656,
+          "target": {
+            "node": 283,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 657,
+          "target": {
+            "node": 283,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 658,
+          "target": {
+            "node": 283,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 659,
+          "target": {
+            "node": 293,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 660,
+          "target": {
+            "node": 293,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 661,
+          "target": {
+            "node": 293,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 662,
+          "target": {
+            "node": 292,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 663,
+          "target": {
+            "node": 292,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 664,
+          "target": {
+            "node": 292,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 665,
+          "target": {
+            "node": 291,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 666,
+          "target": {
+            "node": 291,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 667,
+          "target": {
+            "node": 291,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 668,
+          "target": {
+            "node": 290,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 669,
+          "target": {
+            "node": 290,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 670,
+          "target": {
+            "node": 290,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 671,
+          "target": {
+            "node": 289,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 672,
+          "target": {
+            "node": 289,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 673,
+          "target": {
+            "node": 289,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 674,
+          "target": {
+            "node": 299,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 675,
+          "target": {
+            "node": 299,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 676,
+          "target": {
+            "node": 299,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 677,
+          "target": {
+            "node": 298,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 678,
+          "target": {
+            "node": 298,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 679,
+          "target": {
+            "node": 298,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 680,
+          "target": {
+            "node": 297,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 681,
+          "target": {
+            "node": 297,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 682,
+          "target": {
+            "node": 297,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 683,
+          "target": {
+            "node": 296,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 684,
+          "target": {
+            "node": 296,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 685,
+          "target": {
+            "node": 296,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 686,
+          "target": {
+            "node": 295,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 687,
+          "target": {
+            "node": 295,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 688,
+          "target": {
+            "node": 295,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 689,
+          "target": {
+            "node": 305,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 690,
+          "target": {
+            "node": 305,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 691,
+          "target": {
+            "node": 304,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 692,
+          "target": {
+            "node": 304,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 693,
+          "target": {
+            "node": 304,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 694,
+          "target": {
+            "node": 303,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 695,
+          "target": {
+            "node": 303,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 696,
+          "target": {
+            "node": 303,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 697,
+          "target": {
+            "node": 302,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 698,
+          "target": {
+            "node": 302,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 699,
+          "target": {
+            "node": 302,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 700,
+          "target": {
+            "node": 301,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 701,
+          "target": {
+            "node": 301,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 702,
+          "target": {
+            "node": 301,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 703,
+          "target": {
+            "node": 279,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 704,
+          "target": {
+            "node": 279,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 705,
+          "target": {
+            "node": 279,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 706,
+          "target": {
+            "node": 278,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 707,
+          "target": {
+            "node": 278,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 708,
+          "target": {
+            "node": 278,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 709,
+          "target": {
+            "node": 277,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 710,
+          "target": {
+            "node": 277,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 711,
+          "target": {
+            "node": 277,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 712,
+          "target": {
+            "node": 276,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 713,
+          "target": {
+            "node": 276,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 714,
+          "target": {
+            "node": 276,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 715,
+          "target": {
+            "node": 8,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 716,
+          "target": {
+            "node": 8,
+            "path": "scale"
+          }
+        },
+        {
+          "sampler": 717,
+          "target": {
+            "node": 8,
+            "path": "rotation"
+          }
+        }
+      ],
+      "loop": "UNKNOWN",
+      "root_motion": "UNVERIFIED",
+      "reference_speed_m_s": null,
+      "stride_distance_m": null,
+      "foot_contacts": null,
+      "events": null,
+      "allowed_states": null,
+      "cancel_intervals": null,
+      "bone_mask": null,
+      "visual_status": "UNVERIFIED"
+    }
+  ],
+  "joint_counts": [
+    301
+  ],
+  "triangles": 25878,
+  "images": [
+    {
+      "bufferView": 9,
+      "mimeType": "image/jpeg"
+    },
+    {
+      "bufferView": 10,
+      "mimeType": "image/jpeg"
+    }
+  ],
+  "materials": [
+    {
+      "doubleSided": true,
+      "name": "aiStandardSurface",
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 0
+        },
+        "metallicFactor": 0.0
+      }
+    },
+    {
+      "doubleSided": true,
+      "name": "Lengua",
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 1
+        },
+        "metallicFactor": 0.0,
+        "roughnessFactor": 0.8211145618000169
+      }
+    },
+    {
+      "doubleSided": true,
+      "name": "Ojos",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.8,
+          0.8,
+          0.8,
+          1.0
+        ],
+        "metallicFactor": 0.0,
+        "roughnessFactor": 0.8211145618000169
+      }
+    },
+    {
+      "doubleSided": true,
+      "name": "dientes",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.8,
+          0.729657,
+          0.355643,
+          1.0
+        ],
+        "metallicFactor": 0.0,
+        "roughnessFactor": 0.8395379482598785
+      }
+    }
+  ],
+  "landmark_status": "PCA plus visually chosen up/head hint; not anatomical joint/shoulder landmarks",
+  "native_rig_preserved": true,
+  "render_source": "assets/models/animals/jaguar/jaguar.glb",
+  "render_godot_transform": [
+    [
+      -0.818438176119096,
+      0.0,
+      -0.4730685875101571,
+      -0.00370688392404524
+    ],
+    [
+      0.0,
+      0.9453226627020044,
+      0.0,
+      0.00750796495697304
+    ],
+    [
+      0.4730685875101571,
+      -0.0,
+      -0.818438176119096,
+      0.03278079763862394
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "visual_status": "WAITING_USER_VISUAL"
+}

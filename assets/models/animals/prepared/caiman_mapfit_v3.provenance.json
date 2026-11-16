@@ -1,0 +1,104 @@
+{
+  "asset_id": "black_caiman_nhmw",
+  "source": "assets/models/animals/black_caiman/derived/black_caiman_nhmw.glb",
+  "output": "assets/models/animals/prepared/caiman_mapfit_v3.glb",
+  "input_hash": "c1c69c54e1567f28e82f93e8bd0721c6f117964204105fb89c6343c10eabe7f2",
+  "config_hash": "acad65fb6430471026ac79408d7625ded731b89ae5bead4f896d22778e275409",
+  "output_hash": "8915aa35345d8f55abf3d76609ed857bb4b381a2812baa058b2f745041521e28",
+  "tool": "5.3.0",
+  "tools_hash": "0112166b7e8995cc1b8b7f02a73ad101927ee082f3fcc77378c8e4c5c51c85aa",
+  "scale": 0.002585707861768866,
+  "godot_transform": [
+    [
+      -0.0019201946879635091,
+      0.001731686318803161,
+      0.0,
+      -0.07544063038307344
+    ],
+    [
+      0.0,
+      0.0,
+      -0.002585707861768866,
+      -1.1204370489361102
+    ],
+    [
+      -0.001731686318803161,
+      -0.0019201946879635091,
+      -0.0,
+      -0.34933587584128617
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "source_forward": [
+    0.669714604811746,
+    0.7426185751123162,
+    0.0
+  ],
+  "bounds_m": {
+    "min": [
+      -0.36790971292334174,
+      -7.829868509112714e-08,
+      -1.3999999204911067
+    ],
+    "max": [
+      0.36790958801281554,
+      0.4593214182525578,
+      1.400000065121088
+    ],
+    "size": [
+      0.7358193009361573,
+      0.4593214965512429,
+      2.7999999856121947
+    ],
+    "scope": "CPU evaluated imported default pose, unscaled Godot XYZ"
+  },
+  "cleanup": null,
+  "fit_box_m": [
+    1.6,
+    0.55,
+    2.8
+  ],
+  "design_status": "PROPOSED_MAP_FIT_NOT_COLLISION_CONFIG",
+  "clips": [],
+  "joint_counts": [],
+  "triangles": 200000,
+  "images": [
+    {
+      "bufferView": 4,
+      "mimeType": "image/png",
+      "name": "NHMW-Zoo1 31559_Melanosuchus niger_low_res_2"
+    }
+  ],
+  "materials": [
+    {
+      "doubleSided": true,
+      "extensions": {
+        "KHR_materials_specular": {
+          "specularColorFactor": [
+            2.0,
+            2.0,
+            2.0
+          ]
+        }
+      },
+      "name": "material_0",
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 0
+        },
+        "metallicFactor": 0,
+        "roughnessFactor": 0
+      }
+    }
+  ],
+  "landmark_status": "PCA plus visually chosen up/head hint; not anatomical joint/shoulder landmarks",
+  "native_rig_preserved": false,
+  "render_source": "assets/models/animals/prepared/caiman_mapfit_v3.glb",
+  "render_godot_transform": null,
+  "visual_status": "WAITING_USER_VISUAL"
+}
