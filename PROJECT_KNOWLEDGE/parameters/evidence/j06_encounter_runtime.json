@@ -1,0 +1,16 @@
+{
+  "context": "J06_ISOLATED_REAL_TERRAIN_NOT_MAIN",
+  "defaults": {
+    "active_seconds": 0.0,
+    "arc_degrees": 90.0,
+    "attack_cooldown": 2.7,
+    "attack_radius": 2.5,
+    "chase_distance": 12.0,
+    "obstacle_mask": 5,
+    "protection_seconds": 1.0,
+    "recovery_seconds": 2.0,
+    "repath_seconds": 0.25,
+    "strong_strength": 1.0,
+    "windup_seconds": 0.7
+  }
+}

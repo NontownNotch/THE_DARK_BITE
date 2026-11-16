@@ -17,6 +17,18 @@ var _terrain: Node3D
 var _space: PhysicsDirectSpaceState3D
 var _shape: Shape3D
 var _edge_cache: Dictionary = {}
+var _jaguar_batch := false
+var _batch_points: Array[Vector3] = []
+
+func begin_jaguar_batch() -> void:
+	_jaguar_batch = true
+	_batch_points.clear()
+	_edge_cache.clear()
+
+func end_jaguar_batch() -> void:
+	_jaguar_batch = false
+	_batch_points.clear()
+	_edge_cache.clear()
 
 func _ready() -> void:
 	set_as_top_level(true)
@@ -71,13 +83,19 @@ func request_path(from: Vector3, to: Vector3, role: String = "mother", allowed: 
 	_shape = get_parent()._body_shape if role == "mother" else SphereShape3D.new()
 	if role == "jaguar":
 		_shape.radius = jaguar_radius
-	_edge_cache.clear()
+	if not _jaguar_batch or role != "jaguar":
+		_edge_cache.clear()
 	# Clear open water can use a swept direct segment; never bypass a test closure.
 	if disabled_routes.is_empty() and _clear(from, to, role, allowed):
 		return _result(true, "direct_clear", _sample_path(PackedVector3Array([from, to]), role))
 	var points: Array[Vector3] = []
-	for point in _points:
-		points.append(_surface(point) if role == "jaguar" else Vector3(point.x, from.y, point.z))
+	if _jaguar_batch and role == "jaguar" and not _batch_points.is_empty():
+		points.assign(_batch_points)
+	else:
+		for point in _points:
+			points.append(_surface(point) if role == "jaguar" else Vector3(point.x, from.y, point.z))
+		if _jaguar_batch and role == "jaguar":
+			_batch_points.assign(points)
 	points.append(from)
 	points.append(to)
 	var start := points.size()-2
@@ -95,7 +113,11 @@ func request_path(from: Vector3, to: Vector3, role: String = "mother", allowed: 
 	while not open.is_empty():
 		var current: int = open[0]
 		for id: int in open:
-			if cost[id] < cost[current]:
+			# Euclidean distance is an admissible lower bound on Jaguar graph cost.
+			# Mother keeps its existing Dijkstra ordering.
+			var estimate: float = points[id].distance_to(to) if role == "jaguar" else 0.0
+			var best: float = points[current].distance_to(to) if role == "jaguar" else 0.0
+			if cost[id] + estimate < cost[current] + best:
 				current = id
 		open.erase(current)
 		if current == goal:
@@ -116,7 +138,8 @@ func request_path(from: Vector3, to: Vector3, role: String = "mother", allowed: 
 			var next: int = edge[0]
 			if edge[1] in disabled_routes or (role == "mother" and edge[1] in ["jaguar_shore", "jaguar_b_detour"]):
 				continue
-			var key := Vector2i(mini(current,next), maxi(current,next))
+			# Endpoint indices are reused for different goals: only graph edges share results.
+			var key = Vector2i(mini(current,next), maxi(current,next)) if current < _points.size() and next < _points.size() else [points[current], points[next], role]
 			if not _edge_cache.has(key):
 				_edge_cache[key] = _clear(points[current], points[next], role, allowed)
 			if not _edge_cache[key]:

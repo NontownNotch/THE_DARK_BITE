@@ -1,0 +1,14 @@
+{
+  "context": "J04_ISOLATED_COLLISION_COPIES_NOT_MAIN",
+  "defaults": {
+    "confidence_decay": 0.15,
+    "confirmation_seconds": 0.7,
+    "fov_degrees": 120.0,
+    "noise_lifetime": 6.0,
+    "occluder_mask": 5,
+    "sight_distance": 18.0,
+    "sound_occlusion": 0.35,
+    "splash_angle": 100.0,
+    "splash_range": 4.0
+  }
+}

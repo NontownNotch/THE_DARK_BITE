@@ -124,7 +124,7 @@ func advance(delta: float) -> void:
 			begin_zone(selected.zone_id)
 
 
-func _travel(delta: float) -> void:
+func _travel(delta: float, speed_override: float = -1.0) -> void:
 	var before := actor.global_position
 	var yaw := actor.rotation.y
 	var distance := 0.0
@@ -133,6 +133,8 @@ func _travel(delta: float) -> void:
 		distance += cursor.distance_to(motion.points[i])
 		cursor = motion.points[i]
 	var desired := stalk_speed if _clue else travel_speed
+	if speed_override >= 0:
+		desired = speed_override
 	var ratio := clampf(distance / maxf(0.01, slowdown_distance), clampf(minimum_speed_ratio, 0.01, 1.0), 1.0)
 	for i in range(motion._index, motion.points.size()):
 		var direction: Vector3 = motion.points[i] - before

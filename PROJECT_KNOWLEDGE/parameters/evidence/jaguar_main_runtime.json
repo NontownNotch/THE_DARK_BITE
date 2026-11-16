@@ -1,0 +1,96 @@
+{
+    "checks":  33,
+    "context":  "MAIN_COMPOSED_J01_J07_REAL_TERRAIN_KEYBOARD_NO_HARDWARE",
+    "defaults":  {
+                     "/root/Main/Jaguar/Encounter":  {
+                                                         "chase_distance":  12.0,
+                                                         "lost_sight_seconds":  0.6,
+                                                         "repath_seconds":  0.25
+                                                     },
+                     "/root/Main/Jaguar/Encounter/@Node@95":  {
+                                                                  "check_seconds":  1.0,
+                                                                  "search_seconds":  14.0
+                                                              },
+                     "/root/Main/Jaguar/Investigation":  {
+                                                             "check_seconds":  2.0,
+                                                             "investigation_seconds":  60.0,
+                                                             "loudness_scale":  12.0,
+                                                             "minimum_interest":  0.02
+                                                         },
+                     "/root/Main/Jaguar/JaguarAttack":  {
+                                                            "active_seconds":  0.0,
+                                                            "arc_degrees":  90.0,
+                                                            "attack_cooldown":  2.7,
+                                                            "attack_radius":  2.5,
+                                                            "obstacle_mask":  5,
+                                                            "recovery_seconds":  2.0,
+                                                            "strong_strength":  1.0,
+                                                            "weak_strength":  0.5,
+                                                            "windup_seconds":  0.7
+                                                        },
+                     "/root/Main/Jaguar/JaguarMotion":  {
+                                                            "nest_exclusion_radius":  18.0,
+                                                            "search_offset":  2.0,
+                                                            "territory_radius":  80.0,
+                                                            "waypoint_tolerance":  0.015
+                                                        },
+                     "/root/Main/Jaguar/MotherReceiver":  {
+                                                              "protection_seconds":  1.0
+                                                          },
+                     "/root/Main/Jaguar/Perception":  {
+                                                          "confidence_decay":  0.15,
+                                                          "confirm_enter":  80.0,
+                                                          "confirm_exit":  60.0,
+                                                          "confirmation_grace":  0.4,
+                                                          "confirmation_seconds":  0.7,
+                                                          "decay_delay":  0.8,
+                                                          "decay_rate":  18.0,
+                                                          "eye_offset":  "(0.0, 0.3, 0.0)",
+                                                          "fov_degrees":  120.0,
+                                                          "hearing_gain":  28.0,
+                                                          "investigate_enter":  50.0,
+                                                          "investigate_exit":  38.0,
+                                                          "memory_seconds":  6.0,
+                                                          "near_distance":  2.0,
+                                                          "near_gain":  400.0,
+                                                          "noise_lifetime":  6.0,
+                                                          "occluder_mask":  5,
+                                                          "sight_distance":  18.0,
+                                                          "sight_gain":  120.0,
+                                                          "sound_occlusion":  0.35,
+                                                          "splash_angle":  100.0,
+                                                          "splash_range":  4.0,
+                                                          "suspicious_enter":  20.0,
+                                                          "suspicious_exit":  12.0
+                                                      },
+                     "/root/Main/Jaguar/Routine":  {
+                                                       "acceleration":  4.0,
+                                                       "blocked_seconds":  3.0,
+                                                       "glance_angle":  0.45,
+                                                       "glance_interval":  2.0,
+                                                       "minimum_speed_ratio":  0.25,
+                                                       "observe_seconds":  "(3.0, 6.0)",
+                                                       "random_seed":  0,
+                                                       "rest_seconds":  "(6.0, 12.0)",
+                                                       "scent_seconds":  "(2.0, 4.0)",
+                                                       "slowdown_distance":  2.0,
+                                                       "stalk_speed":  1.2,
+                                                       "travel_speed":  3.0,
+                                                       "turn_speed":  2.0,
+                                                       "water_seconds":  "(4.0, 7.0)"
+                                                   }
+                 },
+    "failures":  0,
+    "date":  "2026-11-16",
+    "source_sha256":  {
+                          "scripts/core/game_loop.gd":  "FD815AB3426AF1943940DC48147EEAC5C8C409B4160EC983C2C6F61DBB0E26B9",
+                          "tests/jaguar_main_test.gd":  "9219589152AB75C5AA74C8266E5DECB14C4D71265B7AEC46E8DAE560BB1EE460",
+                          "scripts/level01/jaguar_actor.gd":  "0BCB07F73E51C3154CBD395AA6753630945DA61A1A9C4A5976038B45EDC9225B",
+                          "scripts/level01/jaguar_investigate.gd":  "80BDAB3F119B7CD4863E8476A9D5FB89FC0D4C31E3EE3C81D65342F85AE24B90",
+                          "scripts/level01/jaguar_encounter.gd":  "CDFC2D177F8BD019E41AD034F47AD623A053C4C0C01C35D23B58C2A5106B3897",
+                          "tests/jaguar_test.gd":  "415C29D49825966A52D9D80835E1EE6B2A7A9325BE88C2DDDFC67EB4041AFEF1",
+                          "scripts/level01/noise_emitter.gd":  "00675405906E34514DF7C2ED4216F104E118DC5581993267F9EF4C241C96A6FD",
+                          "scenes/level01/jaguar_actor.tscn":  "C00DF7A262E54D5CE32BA915303AC916D105DEB05D83877D176A645D01201D83"
+                      },
+    "scope":  "33 real-Main checks including normal idle/movement, actual vision loss and search, sound bus/clock, real mother receiver and feedback, reset/listener deduplication, phase request; no hardware, no camera/manual route/visual validation, no J08-J11 completion"
+}

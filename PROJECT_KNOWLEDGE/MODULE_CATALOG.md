@@ -26,7 +26,7 @@
 | M07 | Terrain + SemanticZone + GameplayZones | 物理世界/母体位置 → 表面、遮挡、区域上下文 | level01场景、semantic_zone、gameplay_zones | A–G；区域不直接使隐身 |
 | M08 | NoiseEmitter + Perception | 实际速度/攻击/射线 → NoiseEvent与证据记忆 | level01/noise_emitter、perception_component | 共享感知，无敌人决策所有权 |
 | M09 | Tegu + TeguApproach | 母体证据/巢点/压力 → 入口选择/行为/退出/死亡 | behavior/enemy、tegu_approach；依赖M06–08 | 确认退出/死亡才结算；扑幼体不扣生命 |
-| M10 | 旧Jaguar | 线索/确认/遭遇请求 → 调查/追击/搜索/返岸/接触反馈 | behavior/jaguar、JaguarMotion；依赖M06–08 | Main动态创建；受击不死亡 |
+| M10 | 旧Jaguar | 线索/确认/遭遇请求 → 调查/追击/搜索/返岸/接触反馈 | behavior/jaguar、JaguarMotion；依赖M06–08 | 已由M24替换生产入口；tests/jaguar_test显式legacy实例，44项保留 |
 | M11 | CombatResolver | 攻击请求/当前姿态/目标 → 命中/挥空结果 | level01/combat_resolver | 真实距离/正面弧/遮挡/去重/冷却 |
 | M12 | LevelDirector | 教学/警报/区域/遭遇结果 → phase/目标/语义事件 | level01/level_director | 只到THREAT_FADING，未接完整结果 |
 | M13 | FeedbackManager + WaterFeedback | 语义事件/实际速度/区域 → 声音/rumble/扳机/PCM请求 | feedback四脚本；依赖M03 | 优先级/打断/淡出；不是生命/胜败逻辑 |
@@ -35,10 +35,15 @@
 | M16 | ObjectiveUI / DebugOverlay / AnimalVisual | 只读状态/模型/预览 → 展示 | ui、behavior/animal_visual | 目标不改phase；动画禁用；JPEG衍生预览 |
 | M17 | J01 TerritoryZone/Map/Debug/Fixture | 七区Resource/现有图 → 许可路径/报告/可视化 | 四territory脚本、两场景；依赖M06/M07 | 独立测试；不是Utility脑；56项受限验证 |
 | M18 | HapticLab / DualSense spike | 手动试验UI → 独立硬件请求/诊断 | HapticLab与experiments | 独立入口，不当生产重复服务 |
+| M20 | J04 JaguarPerception/EventMemory + NoiseEvent | 共享体点射线/事件快照 → 连续确认/分源记忆/衰减/水花视觉命中接口 | level01/jaguar_perception、jaguar_event_memory、noise_event；继承M08 | Main经M24接入；J04用户PASS；设备未测 |
+| M21 | J05 JaguarInvestigate | 已听快照/J03执行层 → 调查/邻点检查/Routine重选/DETECT请求 | level01/jaguar_investigate；复用M20、Routine、Motion和Map | Main经M24接入；J05用户PASS；reset(clock)清旧调查 |
+| M22 | J06 JaguarEncounter/MotherReceiver | 真实视觉快照 → 潜伏/追击/共享攻击/受击保护/失视快照 | level01/jaguar_encounter、jaguar_mother_receiver；复用M11/M20/M21与Map/Motion/Routine | Main经M24接入；无HP/J09死亡；J06用户PASS；reset清旧遭遇 |
+| M23 | J07 JaguarSearch | 冻结视觉位置/时间 → 有限搜索/线索转交/Utility恢复 | level01/jaguar_search；Encounter唯一更新；Routine._travel可选速度入口 | Main经M24接入；本轮搜索回归27项；人工WAITING_TEST |
+| M24 | JaguarActor生产组合 | 关卡/真实母体/声音 → 已完成J01–J07执行与受击反馈 | level01/jaguar_actor；scenes/level01/jaguar_actor；GameLoop动态实例化 | Main集成33项/0失败；不改Main场景；无J08–J11/遭遇完成；噪声同钟、R重置无重复监听 |
 | M19 | 测试与烘焙工具 | fixture/源音频 → 断言/新离线资源 | tests、tools | 设备smoke需实机；bake/convert会写文件 |
 | X01 | Guardianship/ThreatManager | 未稳定定义 | 旧Level01建议 | 无完整模块，不可作为J11现成依赖 |
 | X02 | Outcome/Checkpoint/Save | 未稳定定义 | 旧I01建议 | 无世界存档/正式结算，只有局部snapshot |
-| X03 | TerritoryMemory/Utility/Routine等 | 新Jaguar提案 | J02–J12 | 未实施，不列为真实现存类 |
+| X03 | Jaguar后续能力 | Splash/伏击击杀/绕过结算/完整Guardianship | J08–J12 | 尚未实施；J01–J07已组合为M24，不将其当作完整遭遇完成系统 |
 
 每个生产脚本的具体用途和行数见SOURCE_CATALOG。测试能力与本轮实际运行分开，见VALIDATION。
 

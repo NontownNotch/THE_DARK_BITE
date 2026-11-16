@@ -1,0 +1,42 @@
+{
+    "batch_ms":  [
+                     40.54,
+                     44.684,
+                     52.599
+                 ],
+    "checks":  32,
+    "context":  "JAGUAR_NAV_INDEX_AND_SYNCHRONOUS_BATCH_REAL_MAIN_NO_HARDWARE",
+    "corridors":  689,
+    "failures":  0,
+    "ordinary_ms":  [
+                        73.44,
+                        78.256,
+                        79.236
+                    ],
+    "permission_samples":  2667,
+    "date":  "2026-11-16",
+    "source_sha256":  {
+                          "scripts/level01/waypoint_routes.gd":  "F58C69AE9356C74C7A844129B1A12EE4AD2ADEE752B1F59A6CC9745B8A76D996",
+                          "tests/jaguar_navigation_test.gd":  "804DD3DDE4F19AF951C5094961D6DD65A5C62853E4D74431B083FCE025927109",
+                          "scripts/level01/jaguar_territory_director.gd":  "A4E9E3A12C06AE5187E1878694329D123221FE2F63F7FACEB8AA30F486B65268",
+                          "scripts/level01/jaguar_territory_map.gd":  "0A345E9AC61480E8AD747A6F6188B3F931E879DDCF6607B2846D75EF13ECC5B3"
+                      },
+    "scope":  "Navigation32,2667 native-reference permission samples; real Main33/Search27/Utility119/Routine52/Combat25 pass. Batch output paths equal independent queries; no cross-call stale closure; geometry transformation equivalence; 5 A*/Dijkstra shortest cost cases. No scene/config edits. Manual visual flow/hardware UNVERIFIED.",
+    "timing":  {
+                   "after_utility_ms":  [
+                                            31.664,
+                                            38.435,
+                                            43.851
+                                        ],
+                   "logs":  "logs/agent_workflow/jaguar-hitch-*.json / jaguar-hitch-profile-*.log",
+                   "before_utility_ms":  [
+                                             785.043,
+                                             974.609,
+                                             818.241
+                                         ],
+                   "method":  "Headless real Main, same script/three fixed origins/3600 simulated steps; routine choices random, not identical transition sequences; not GPU or statistically repeated frame-time data",
+                   "limit":  "Approximately43ms peak still exceeds a 60fps single-frame budget; no universal smoothness guarantee; observed severe ~915ms logic stall removed in this sample.",
+                   "before_ms":  915.319,
+                   "after_ms":  42.824
+               }
+}

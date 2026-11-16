@@ -1,0 +1,15 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/tests/jaguar_routine_test.tscn" id="1"]
+[ext_resource type="Script" path="res://scripts/level01/jaguar_investigate_test.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/level01/jaguar_investigate.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/level01/jaguar_perception.gd" id="4"]
+
+[node name="JaguarInvestigateTest" instance=ExtResource("1")]
+script = ExtResource("2")
+
+[node name="Investigation" type="Node" parent="."]
+script = ExtResource("3")
+
+[node name="Perception" type="Node" parent="."]
+script = ExtResource("4")

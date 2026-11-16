@@ -18,6 +18,9 @@ var _clock := 0.0
 var _next_swim := 0.0
 var _next_attack := 0.0
 
+func current_time() -> float:
+	return _clock
+
 
 func reset() -> void:
 	# Keep timestamps monotonic across actor resets (listeners may persist).
@@ -49,5 +52,8 @@ func sample(position: Vector3, measured_speed: float, attack: bool, delta: float
 	last_event = {"world_position": position, "radius": maxf(0.0, radius * noise_multiplier),
 		"intensity": intensity, "kind": kind, "emitter_id": emitter_id, "timestamp": _clock}
 	emitted_count += 1
+	# Add the common snapshot schema without changing legacy consumers or levels.
+	last_event = preload("res://scripts/level01/noise_event.gd").normalize(last_event)
+	last_event.event_id = "%s:%s:%s" % [get_instance_id(), _clock, emitted_count]
 	noise_emitted.emit(last_event.duplicate())
 	return last_event.duplicate()

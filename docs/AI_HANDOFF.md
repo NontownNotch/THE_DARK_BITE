@@ -1,12 +1,12 @@
 # AI_HANDOFF
-- 2026-11-16 J03已实现，人工WAITING_TEST；用户tracker已将J02标PASS，J04未开始。
-- Routine：活动锚点/真实路径/距离与转弯收速/四动作停留/完成重选；受阻限时观察重试，STALK仅显式线索。
-- 复用TerritoryMap/Director/JaguarMotion；Main/灰盒/相机/母体/弱敌/硬件/共享导航未改。
-- 关键：scripts/level01/jaguar_routine.gd、jaguar_routine_test.gd；scenes/tests/jaguar_routine_test.tscn；tests/jaguar_routine_test.gd。
-- 运行：原游戏F5；新routine场景F6，1/2/3/4选F/E/D/C，I给C兴趣，0切C阻挡，F4看领地。
-- 自动：import/新场景12帧退出0；定向52项0失败（真实地形/动态阻挡/自主多轮）；Main12帧退出0。
-- 数值：14新ID/1公式，18旧ID只增消费关联；909ID/30公式；正式UNKNOWN、新值PROPOSED；只生成territory视图。
-- 工具静态提取不支持新导出声明，已查源码并隔离读取14默认；工具UNVERIFIED不当运行/平衡批准。
-- 证据/准确命令/退出码：logs/agent_workflow/j03-summary.json；完整交接与人工5步见docs/level01/jaguar_ai/13_HANDOFF_TEMPLATE.md。
-- UNVERIFIED：视觉/自然节奏/人工遍历/硬件；既有证书及用户日志/编辑器设置权限错误。Python未改，无全套回归。
-- 下一任务：用户J03人工PASS后J04；保留既有未提交工作；不commit/push/删除/添加依赖。
+- 2026-11-16 修复Jaguar状态切换严重卡顿：689段水道全扫描+多候选重复寻路阻塞主线程。
+- Map等价空间索引/查询许可快照；Director一次同步evaluate共享Map/Routes批次，退出即清空，不跨帧缓存。
+- Jaguar欧氏下界A*保持最短图成本；母体仍Dijkstra；碰撞/巢穴/禁行/实际移动扫掠与玩法数值不改。
+- 定向真实Main headless峰值约915→43ms（约95%减少）；随机序列不同，非渲染/60fps保证，实际流畅度WAITING_TEST。
+- 导航32项含2667点原许可等价、批次/独立路径一致、关闭路即时生效；Main33/Search27/Utility119/Routine52/Combat25均0失败。
+- 最终import/Main12帧退出0；无Python改动/全套回归；权限/证书/退出资源/material日志警告保留。
+- 参数928ID/34公式不变；16旧ID只更新来源/消费/证据，旧值/范围/批准状态保持；工具最终退出0/25告警。
+- territory/encounters设计与实现、架构/生成模板已同步；仅生成受影响3系统；旧用户证据恢复任务前内容。
+- 关键：jaguar_territory_map.gd、jaguar_territory_director.gd、waypoint_routes.gd；测试tests/jaguar_navigation_test.gd。
+- F5→Enter两次→F4看豹；观察数轮活动完成/行进切换，再接近/断视核对搜索/恢复；R重开，硬件/完整遍历UNVERIFIED。
+- J01–J07已接生产Main，J07人工仍WAITING_TEST；J08–J11未做；全命令/文件logs/agent_workflow/jaguar-hitch-summary.json，无Git提交。

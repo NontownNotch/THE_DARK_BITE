@@ -2,9 +2,9 @@
 
 - Document ID: PK-M17-IMPLEMENTATION
 - 标题：新领地模块技术实现
-- 文档版本：1.1
+- 文档版本：1.2
 - 设计状态：UNKNOWN
-- 实现状态：PARTIAL
+- 实现状态：IMPLEMENTED（领地模块已接Main；后续遭遇能力另列）
 - 权威状态：当前用户明确原则/源码事实/历史提案分列；不以实现代批准
 - 证据来源：jaguar_territory_zone/map/debug/test.gd；jaguar_territory.tscn；jaguar_territory_test.tscn
 - 最后验证的 Git commit：200fad29c7051a0fc38d646c7cb297789571fa7b + 未提交J02（旧J01证据基线296df9b）
@@ -35,7 +35,12 @@ Fixture在add_child前将Main.InputGateway.start_live=false、pose.port=0，冻�
 - `tests/jaguar_utility_test.gd` 使用可控地图double检验公式/时序/序列，另实例化真实J01地形查路径与实体阻挡。119项/0失败；三种固定种子各生成不同逻辑序列，同种子复现；不称为三次真实巡逻。
 - 数值证据：`PROJECT_KNOWLEDGE/parameters/evidence/j02_utility_runtime.json`；17项默认属性仅采样独立fixture。注册表新增20 ID（含3项静态调试布局），关联19项旧区域值消费，新增记忆/效用/选择三公式；旧值、覆盖及历史不覆盖。全量阈值、约束与算例由DESIGN生成区提供。
 
-## J03 增量（2026-11-16）
+## J03 增量（2026-11-16历史独立交付；当前生产接入见末节）
 JaguarRoutine注入actor/map/director/motion；begin_zone随机遍历区域可达活动锚点，锁定路径与活动，advance只推进记忆至动作完成后evaluate；没有活动锚点则在travel_anchor观察。真实到达才record_visit。速度依据剩余3D路径长、转角与加速度，复用Motion逐步碰撞检查；有限转速可读朝向。失败/无进展转限时观察重试，不瞬移补位。request_stalk只接受显式可达位置，无感知查询。
 四动作时长Vector2导出，执行端排序/floor；REST偶尔摆头，其他动作缓慢转向。独立fixture有橙红测试球、鼻端标记与一次性低头包络（嗅闻/水面检查），属无模型动画占位。1–4仅调试指定活动区，默认自主Utility选择。Main仍旧Jaguar。
 52项0失败，含真实F/E/D/C移动/计时、静态与动态碰撞、无目标重试、实际自主多轮；14默认读取到evidence/j03_routine_runtime.json。视觉/自然节奏/硬件人工WAITING_TEST。接口/参数/命令/人工5步见Jaguar 13交接当前J03段。
+
+## 当前生产接入与状态切换阻塞修复（2026-11-16）
+JaguarActor已在Main组合本模块与J04–J07；上述Main旧Actor/未接入叙述属于历史。Map.setup为现有水道建立保守包围盒网格，cell_size=max(connector_half_width,jaguar_radius)，非正回退全扫描；精确许可条件不变。每次查询仅快照当前语义碰撞盒的逆变换/半尺寸/许可标签，查询内复用相同点判断。
+Director.evaluate同步包裹Map.begin_path_batch/end_path_batch，底层Routes.begin_jaguar_batch/end_jaguar_batch共享本次图点高度、图内边检查及Map许可缓存；调用返回清空。批次内不得推进物理世界/修改配置；虚拟端点按坐标区分，不复用不同目标的附件结果。Jaguar改用欧氏下界A*，母体保持Dijkstra；无数值调整，图成本公式不变，动态实际移动仍逐步扫掠。
+新增导航32项验证2667点与旧原生Area/线性水道判断一致、同批/独立路径一致、关闭水道下一调用立即生效、变换区域及A*/Dijkstra成本；本轮Utility119/Routine52/Main33/Search27/Combat25均0失败。实测严重切换峰值约915→43ms，随机活动序列不同，不称GPU帧率或普遍60fps通过；人工流畅度/完整遍历仍UNVERIFIED。源哈希/证据见parameters/evidence/jaguar_navigation_runtime.json，准确命令和失败/限制见logs/agent_workflow/jaguar-hitch-summary.json。

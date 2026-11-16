@@ -57,10 +57,29 @@
 | PAR-ENCOUNTERS-ENEMY-VIGILANCE_DEGREES_PER_SECOND | 弱敌驻足观察转速 | encounters/E | UNKNOWN | [Design](../systems/encounters/DESIGN.md#par-encounters-enemy-vigilance_degrees_per_second) |
 | PAR-ENCOUNTERS-ENEMY-WANDER_SPEED | 弱敌岸边巡游速度 | encounters/E | UNKNOWN | [Design](../systems/encounters/DESIGN.md#par-encounters-enemy-wander_speed) |
 | PAR-ENCOUNTERS-ENEMY-WAYPOINT_TOLERANCE | 抵达路点容差 | encounters/E | UNKNOWN | [Design](../systems/encounters/DESIGN.md#par-encounters-enemy-waypoint_tolerance) |
+| PAR-ENCOUNTERS-JAGUAR_ENCOUNTER-CHASE_DISTANCE | J06遭遇 chase_distance | encounters/E | PROPOSED | [Design](../systems/encounters/DESIGN.md#par-encounters-jaguar_encounter-chase_distance) |
+| PAR-ENCOUNTERS-JAGUAR_ENCOUNTER-LOST_SIGHT_SECONDS | J07搜索 lost_sight_seconds | encounters/E | PROPOSED | [Design](../systems/encounters/DESIGN.md#par-encounters-jaguar_encounter-lost_sight_seconds) |
+| PAR-ENCOUNTERS-JAGUAR_ENCOUNTER-REPATH_SECONDS | J06遭遇 repath_seconds | encounters/E | PROPOSED | [Design](../systems/encounters/DESIGN.md#par-encounters-jaguar_encounter-repath_seconds) |
+| PAR-ENCOUNTERS-JAGUAR_INVESTIGATE-CHECK_SECONDS | J05 每点检查时长 | encounters/E | PROPOSED | [Design](../systems/encounters/DESIGN.md#par-encounters-jaguar_investigate-check_seconds) |
+| PAR-ENCOUNTERS-JAGUAR_INVESTIGATE-INVESTIGATION_SECONDS | J05 调查总时限 | encounters/E | PROPOSED | [Design](../systems/encounters/DESIGN.md#par-encounters-jaguar_investigate-investigation_seconds) |
+| PAR-ENCOUNTERS-JAGUAR_INVESTIGATE-LOUDNESS_SCALE | J05 声音半饱和半径 | encounters/E | PROPOSED | [Design](../systems/encounters/DESIGN.md#par-encounters-jaguar_investigate-loudness_scale) |
+| PAR-ENCOUNTERS-JAGUAR_INVESTIGATE-MINIMUM_INTEREST | J05 最低调查兴趣 | encounters/E | PROPOSED | [Design](../systems/encounters/DESIGN.md#par-encounters-jaguar_investigate-minimum_interest) |
+| PAR-ENCOUNTERS-JAGUAR_MOTHER_RECEIVER-PROTECTION_SECONDS | J06遭遇 protection_seconds | encounters/E | PROPOSED | [Design](../systems/encounters/DESIGN.md#par-encounters-jaguar_mother_receiver-protection_seconds) |
 | PAR-ENCOUNTERS-JAGUAR_MOTION-NEST_EXCLUSION_RADIUS | 禁入幼体区半径 | encounters/E | UNKNOWN | [Design](../systems/encounters/DESIGN.md#par-encounters-jaguar_motion-nest_exclusion_radius) |
 | PAR-ENCOUNTERS-JAGUAR_MOTION-SEARCH_OFFSET | 搜索点偏移距离 | encounters/E | UNKNOWN | [Design](../systems/encounters/DESIGN.md#par-encounters-jaguar_motion-search_offset) |
 | PAR-ENCOUNTERS-JAGUAR_MOTION-TERRITORY_RADIUS | 旧美洲豹活动半径 | encounters/E | UNKNOWN | [Design](../systems/encounters/DESIGN.md#par-encounters-jaguar_motion-territory_radius) |
 | PAR-ENCOUNTERS-JAGUAR_MOTION-WAYPOINT_TOLERANCE | 抵达路点容差 | encounters/E | UNKNOWN | [Design](../systems/encounters/DESIGN.md#par-encounters-jaguar_motion-waypoint_tolerance) |
+| PAR-ENCOUNTERS-JAGUAR_PERCEPTION-CONFIDENCE_DECAY | J04感知 confidence_decay | encounters/E | PROPOSED | [Design](../systems/encounters/DESIGN.md#par-encounters-jaguar_perception-confidence_decay) |
+| PAR-ENCOUNTERS-JAGUAR_PERCEPTION-CONFIRMATION_SECONDS | J04感知 confirmation_seconds | encounters/E | PROPOSED | [Design](../systems/encounters/DESIGN.md#par-encounters-jaguar_perception-confirmation_seconds) |
+| PAR-ENCOUNTERS-JAGUAR_PERCEPTION-FOV_DEGREES | J04感知 fov_degrees | encounters/E | PROPOSED | [Design](../systems/encounters/DESIGN.md#par-encounters-jaguar_perception-fov_degrees) |
+| PAR-ENCOUNTERS-JAGUAR_PERCEPTION-NOISE_LIFETIME | J04感知 noise_lifetime | encounters/E | PROPOSED | [Design](../systems/encounters/DESIGN.md#par-encounters-jaguar_perception-noise_lifetime) |
+| PAR-ENCOUNTERS-JAGUAR_PERCEPTION-OCCLUDER_MASK | J04感知 occluder_mask | encounters/E | PROPOSED | [Design](../systems/encounters/DESIGN.md#par-encounters-jaguar_perception-occluder_mask) |
+| PAR-ENCOUNTERS-JAGUAR_PERCEPTION-SIGHT_DISTANCE | J04感知 sight_distance | encounters/E | PROPOSED | [Design](../systems/encounters/DESIGN.md#par-encounters-jaguar_perception-sight_distance) |
+| PAR-ENCOUNTERS-JAGUAR_PERCEPTION-SOUND_OCCLUSION | J04感知 sound_occlusion | encounters/E | PROPOSED | [Design](../systems/encounters/DESIGN.md#par-encounters-jaguar_perception-sound_occlusion) |
+| PAR-ENCOUNTERS-JAGUAR_PERCEPTION-SPLASH_ANGLE | J04感知 splash_angle | encounters/E | PROPOSED | [Design](../systems/encounters/DESIGN.md#par-encounters-jaguar_perception-splash_angle) |
+| PAR-ENCOUNTERS-JAGUAR_PERCEPTION-SPLASH_RANGE | J04感知 splash_range | encounters/E | PROPOSED | [Design](../systems/encounters/DESIGN.md#par-encounters-jaguar_perception-splash_range) |
+| PAR-ENCOUNTERS-JAGUAR_SEARCH-CHECK_SECONDS | J07搜索 check_seconds | encounters/E | PROPOSED | [Design](../systems/encounters/DESIGN.md#par-encounters-jaguar_search-check_seconds) |
+| PAR-ENCOUNTERS-JAGUAR_SEARCH-SEARCH_SECONDS | J07搜索 search_seconds | encounters/E | PROPOSED | [Design](../systems/encounters/DESIGN.md#par-encounters-jaguar_search-search_seconds) |
 | PAR-ENCOUNTERS-JAGUAR-CHASE_SPEED | 旧美洲豹追击速度 | encounters/E | UNKNOWN | [Design](../systems/encounters/DESIGN.md#par-encounters-jaguar-chase_speed) |
 | PAR-ENCOUNTERS-JAGUAR-ENCOUNTER_ENTRY_RADIUS | 强敌遭遇接近触发半径 | encounters/E | UNKNOWN | [Design](../systems/encounters/DESIGN.md#par-encounters-jaguar-encounter_entry_radius) |
 | PAR-ENCOUNTERS-JAGUAR-ESCAPE_SECONDS | 旧美洲豹攻击后逃脱窗口 | encounters/E | UNKNOWN | [Design](../systems/encounters/DESIGN.md#par-encounters-jaguar-escape_seconds) |

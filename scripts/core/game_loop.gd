@@ -32,7 +32,7 @@ var _fading := false
 var director = preload("res://scripts/level01/level_director.gd").new()
 var noise = preload("res://scripts/level01/noise_emitter.gd").new()
 var combat = preload("res://scripts/level01/combat_resolver.gd").new()
-var jaguar = preload("res://scripts/behavior/jaguar.gd").new()
+var jaguar = preload("res://scenes/level01/jaguar_actor.tscn").instantiate()
 var weak_threat_cleared := false
 var weak_outcome: Dictionary = {}
 var weak_events: Array[String] = []
@@ -57,7 +57,6 @@ func _ready() -> void:
 	add_child(jaguar)
 	noise.noise_emitted.connect(jaguar.receive_noise)
 	director.search_encounter_requested.connect(jaguar.begin_encounter)
-	jaguar.strong_encounter_cleared.connect(director.report_strong_encounter_cleared)
 	jaguar.mother_struck.connect(_on_mother_struck)
 	# Combat already gates accepted impacts; rejected presses must not emit noise.
 	noise.attack_interval = 0.0
@@ -211,7 +210,7 @@ func _update_pursuit(intent: Dictionary, previous_position: Vector3, delta: floa
 	from_nest.y = 0.0
 	# Existing boundary configuration stays off. Completion requires an actual
 	# resolved outcome; a fading/missing actor alone is insufficient.
-	var safe: bool = weak_threat_cleared and jaguar.behavior != jaguar.Behavior.CHASE
+	var safe: bool = weak_threat_cleared and not jaguar.is_chasing()
 	var retreating: bool = enemy.behavior in [enemy.Behavior.FLEE, enemy.Behavior.EXITED] if _has_enemy() else weak_outcome.get("reason") == "exited"
 	var pursuing: bool = (pursuit_return_enabled and safe and retreating
 		and mother.distance_to_offspring(offspring) > return_distance

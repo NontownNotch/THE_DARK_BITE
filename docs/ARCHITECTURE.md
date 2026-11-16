@@ -37,6 +37,8 @@ config/interaction.json          调试参数/阶段阈值（如确需）
 - 仅在外部感知确认狭窄岔口并调用 `set_branch_context(true, left_yaw, right_yaw)` 后，A/D 才选择分支；离开须清除上下文。当前灰盒无道路感知，不伪造岔口。形状扫掠只检测现有碰撞体；局部绕行失败则停下，不宣称全局寻路。
 - `GameLoop` 仅在低威胁逃敌、超出幼体距离阈值、玩家持续前进且实际运动朝敌人并继续远离幼体时累计追逐；中断即清零。超过追逐时长才 RETURN，进入幼体合理半径即停止，不强制回出生坐标。远处停留/侧行/主动回家不触发自主转向。
 - `Enemy` 有 `patrol/approach/flee` 行为及距离、威胁等级；可替换成更复杂 AI，不更改 InputGateway。
+- Jaguar领地许可用空间索引缩小候选后保留精确判断；TerritoryDirector.evaluate同步包裹Map.begin_path_batch/end_path_batch，转交Routes.begin_jaguar_batch/end_jaguar_batch，只共享本次查询的区域快照、许可、图点高度及图内边检查。虚拟端点按坐标区分，批次退出清空，不跨帧缓存，不允许批次内推进物理世界或修改导航配置。Jaguar以欧氏下界A*展开，母体保留原Dijkstra顺序；逐步碰撞扫掠和既有数值不改。
+- Jaguar生产入口为`GameLoop → scenes/level01/jaguar_actor.tscn`，替代旧`behavior/jaguar.gd`；子场景组合J01地图、J02记忆/选点、J03 Routine、J04感知、J05调查、J06遭遇/母体接收器、J07搜索。Actor只桥接真实母体姿态、事件和重置，唯一行为更新仍是`observe → Encounter.advance`。NoiseEmitter.current_time()提供已有单调时钟；排队声音在同帧行为更新后按原快照验证，区域传播已由Emitter计入，不再次乘系数。MotherReceiver.accepted_hit→Actor.mother_struck→GameLoop→FeedbackManager；不增加HP或直接硬件调用。reset()接口清调查/遭遇/搜索旧状态，R不重复绑定信号，攻击ID保持单调。J08–J11未完成；搜索失败只恢复Routine，不发遭遇完成；旧Jaguar仅保留独立legacy回归。
 - `FeedbackManager` 只接受语义事件（`offspring_warning`, `water_ripple`, `attack_weak`, `attack_strong`, `threat_fade`, `return_home`），不感知 HID 命令细节。
 - 环境触觉同样经GameLoop→FeedbackManager→DualSenseAdapter：传母体实际水平位移速度、当前SemanticZone.haptic_environment(OpenWater/RootWater)，按区域性质而非水道宽度/遮蔽状态判根系；区域优先级沿用get_exposure_at。GameLoop.water_haptics资源配置强度/阈值，不修改母体行为。
 - 环境PCM独立350ms控制租约、150ms平滑、缓存录音交叠循环；水流与根系为加法叠加，不以根系权重替换水流。高优先反馈打断，停下淡出，失焦/暂停/校准/重置立即清空。游戏PCM桥keep-triggers不写扳机命令，仅由既有扳机桥输出；实验台隔离模式不变。基础Rumble是失败回退，不称HD。

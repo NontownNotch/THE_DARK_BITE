@@ -67,3 +67,15 @@ VERIFIED只指限定的属性读取/资源头。理论4.5m/s、冷却例子属�
 PowerShell JSON一致性检查→0：895个唯一Parameter ID、29公式，无悬空依赖；3条新公式的参数反向关联完整；与HEAD基线比较，旧875条current_implementation_value全部保持原值（包括19项新增消费的区域字段）。原值/旧历史/默认与Resource覆盖链保留，新实现以200fad2基线加未提交J02标记。数值注册表从未被游戏加载。
 
 2026-11-16 J03：新增14ID/1公式，909ID/30公式；18旧ID仅增消费/历史，旧值不变。隔离读取14默认，真实地形52项0失败；静态param_validate无错误但29告警，14导出声明提取不支持，已按源码及运行采样核对；工具runtime的UNVERIFIED保留，不代替人工验收。完整命令/退出码见logs/agent_workflow/j03-summary.json。
+
+2026-11-16 J04：918 ID/31公式。新增9个Jaguar专属默认/继承覆盖ID（18/120/0.7等均PROPOSED，正式UNKNOWN），12个旧ID只加消费/公式关联、旧值保持。evidence/j04_perception_runtime.json为隔离默认读取；43项感知测试+共享47项通过，视觉/硬件/Main感知接入UNVERIFIED。param_validate零错误，静态提取器不支持新导出/_init覆盖声明，已核对源码并用Godot读默认；不以工具UNVERIFIED冒充运行通过。只生成闭包encounters/world视图和INDEX；未重跑采集。完整命令/日志见logs/agent_workflow/j04-summary.json。
+
+2026-11-16 J05：922 ID/32公式；4新调查参数PROPOSED/正式UNKNOWN，9旧ID仅消费/公式关系，旧实现值保持。32项真实地形定向检查0失败；独立默认采样evidence/j05_investigate_runtime.json，静态提取器UNVERIFIED已核源码及Godot默认。生成闭包encounters/territory/world视图（未变化文件不写），Main/视觉/硬件UNVERIFIED；环境错误与退出RID/ObjectDB警告保留。命令/范围见logs/agent_workflow/j05-summary.json。
+
+2026-11-16 J06：925ID/33公式；3新候选ID，20旧ID原值保持并关联F-J06-ENCOUNTER，5项JaguarAttack专属场景覆盖与原Main默认分列。32项隔离检查0失败；默认读取/源码SHA256及范围见evidence/j06_encounter_runtime.json，未验证Main接入/HP扣减/视觉/全关卡/硬件。参数工具零错误、41告警保留（含静态提取不支持/动态覆盖范围）；新状态由定向测试核对，不以源码哈希相同代替测试。广义查询路径错误已改为20个目标ID；增量核对23条变化、新公式正反关系及旧值未变。初始实验台许可范围问题和闪避取消断言已修正；权限/证书/退出资源告警仍在。准确命令、退出码与完整文件清单见logs/agent_workflow/j06-summary.json。
+
+2026-11-16 J07：928 ID/34公式；3新搜索参数PROPOSED/正式UNKNOWN，28旧ID只增消费/公式/历史关联，旧默认值保持。27项真实地形检查及J06回归32项、Routine回归52项均0失败，默认/源码哈希见evidence/j07_search_runtime.json。首次同步数组嵌套使param_diff退出2，修正后五项工具及docs_sync应用退出0，63个静态/未批准警告保留；只生成关联闭包，Main/视觉/完整遍历/硬件UNVERIFIED。准确命令/文件/失败记录见logs/agent_workflow/j07-summary.json。
+
+2026-11-16 已完成Jaguar接入Main：用户授权生产组合J01–J07，928ID/34公式不增项；93旧ID登记生产消费，46个Main导出值隔离读取，J06的5个专属攻击覆盖复用到jaguar_actor.tscn；旧默认/当前基础值/正式设计状态均保持，PROPOSED不冒充批准。F-J06保留历史并更新生产适用范围，不改公式运算。真实Main33项、Search27、母体Combat25、旧Actor44项均0失败；import/Main120帧退出0。参数五工具及docs_sync应用退出0，173静态/设计告警保留；当前源哈希/范围见evidence/jaguar_main_runtime.json。J07仍WAITING_TEST，人工视觉/完整遍历/硬件UNVERIFIED；命令/清单见logs/agent_workflow/jaguar-main-summary.json。
+
+2026-11-16 Jaguar状态切换阻塞修复：928ID/34公式不增项，16既有ID只更新消费/来源/验证说明，所有旧默认、实现值、上下限与正式批准状态保持。689段水道全扫改等价空间索引，一次同步重选共享许可/图边检查后清空，Jaguar A*保留图成本，母体仍Dijkstra。导航32项含2667点旧许可对照、批次/独立路径一致与失效检查；Main33/Search27/Utility119/Routine52/Combat25合计288项0失败，import/Main12帧退出0。定向逻辑峰值约915→43ms，不承诺60fps；手动画面/遍历/硬件UNVERIFIED。证据parameters/evidence/jaguar_navigation_runtime.json，准确命令/源哈希/范围logs/agent_workflow/jaguar-hitch-summary.json。参数五工具退出0，validate25警告/0错误；docs_sync预览保守闭包后仅定向生成territory/world/encounters，input未重生成；旧证据恢复任务前内容。

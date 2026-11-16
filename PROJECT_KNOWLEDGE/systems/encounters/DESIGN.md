@@ -2,16 +2,16 @@
 
 - Document ID: PK-M08-11-DESIGN
 - 标题：敌人、感知与短距离战斗
-- 文档版本：1.1
+- 文档版本：1.2
 - 设计状态：UNKNOWN
-- 实现状态：IMPLEMENTED
+- 实现状态：IMPLEMENTED（Jaguar J01–J07已接入；后续能力不在此完成范围）
 - 权威状态：当前用户明确原则/源码事实/历史提案分列；不以实现代批准
-- 证据来源：enemy/tegu_approach/jaguar/perception/noise/combat源码；Level01/Jaguar提案
-- 最后验证的 Git commit：296df9b2b67526bdf9a038cf0c8d9099790445b5
-- 最后验证日期：2026-11-16（文档一致性；数值采样2026-11-15）
-- 相关模块：M08-11
-- 状态对象：本系统当前原型的功能代码范围；三类文档一致，不以未验收代替代码缺口
-- 验证状态：静态核对与隔离启动；整局敌人/潜行/专项回归UNVERIFIED
+- 证据来源：enemy/tegu_approach、jaguar_actor场景/脚本、Routine/Perception/Investigate/Encounter/Search、noise/combat；Jaguar当前交接与运行证据
+- 最后核对的 Git commit：2c563d30d15916aed95ba79c4ebd8de76e4e6dc5 + 未提交的J01–J07/关卡接入/F4修复；296df9b为历史数值调查基线
+- 最后核对日期：2026-11-16（本轮仅文档；旧采样与本轮之前的Main集成证据分列，不重写为本轮实测）
+- 相关模块：M08–11、M17、M20–24；Routine/Utility另见territory系统
+- 状态对象：当前生产原型行为、历史实现与尚未实现能力分别说明；实现事实不等于正式设计批准
+- 验证状态：已有Main集成33项、Search27项、母体Combat25项及旧Actor44项通过记录；F4输入回归6项通过。J07/关卡接入人工WAITING_TEST，整局遍历/视觉/硬件UNVERIFIED
 
 这些系统让威胁对“看见母体”和“听见水声”作出不同反应，而非永远知道玩家的位置。玩家可以接近、威慑、利用遮挡脱离；守护目标不等于必须杀光敌人。具体遭遇规则是当前实现，历史批准记录不足。
 
@@ -21,9 +21,27 @@
 
 扑向幼体前有准备窗口，玩家可以干预；最后扑咬当前只是警报事件，没有幼体血量或失败后果。这是未完成边界，不能把“看见警报”描述为已实现完整幼体安全系统。
 
-## 旧美洲豹
+## 当前生产美洲豹（J01–J07）
 
-主游戏运行的是旧版：听声调查，看到母体并确认后追击，失线后搜索，最后返岸并解除遭遇。躲进遮挡可以打断追击，但敌人会检查最后已知位置。母体受接触攻击只触发反馈，没有生命扣减。攻击美洲豹只争取逃脱窗口，当前没有两次伏击杀死规则。
+F5主关卡由GameLoop动态创建`scenes/level01/jaguar_actor.tscn`，已组合领地数据、记忆/Utility目标选择、日常活动、感知、调查、遭遇与搜索。无更高优先级线索时，美洲豹自主选择可达的领地活动目标，在移动、休息、观察、嗅闻和水边检查之间切换；不会固定沿同一组waypoint循环。INTRO/LEARN沿用关卡现有暂停规则。
+
+声音只提供发生时的位置与不确定线索，进入INVESTIGATE；母体移动不会拖动旧声源位置。真实连续视觉确认后才进入STALK_MOTHER/CHASE。听觉不能确认母体，也不能替换最后视觉快照；声音事件与感知使用同一单调时钟，环境传播不重复计算。
+
+失视立即停追；持续失视达到容错阈值、且攻击恢复完成后，冻结最后真实视觉位置及时间，先前往该位置，再检查有限的可达搜索点。点位优先来自附近观察/搜索锚点及导航邻点，逐段验证许可、巢穴排除与碰撞，点间停顿并检查方向，不读取隐藏母体的实时transform。搜索期限包含接近过程；路径不可达、受阻或过长时，实际检查点数可能减少。
+
+搜索中重新连续视觉确认会恢复追击；新有效声音可转入调查，但保留视觉证据的独立含义。总时限到达后降低视觉警觉，由Utility重新选择领地活动；不固定返岸、不把搜索失败当作击杀、绕过或遭遇完成。`KILLED`和`ENCOUNTER_BYPASSED`目前只预留结束原因接口，相关玩法尚未实现。
+
+美洲豹攻击有固定方向的原地前摇，结算检查距离、扇形、实体遮挡及攻击ID，只结算一次；失视或路径失效取消待命中但保留恢复。MotherReceiver跟随真实母体姿态，处理受击去重及保护窗口，将接受事件交给现有FeedbackManager；没有母体生命扣减。当前Jaguar没有`receive_attack`，母体攻击它不会造成伤害或旧版退缩，但挥空水声仍可成为调查线索。
+
+R重开清理旧视觉/声音证据、搜索、攻击阶段和受击保护，回到原F出生位置并重新建立领地活动；不重复连接信号，攻击ID和声音时钟保持单调。生产领地调试层不消费F4，全图键由CameraRig处理；独立领地实验台仍可使用自己的调试键。
+
+## 历史实现与未完成边界
+
+状态切换的导航检查使用等价空间索引；一次同步领地重选可共享本次许可与图边检查结果，调用返回即清空，不跨帧沿用。Jaguar路径搜索使用不改变最短图成本的A*顺序，母体保持原Dijkstra顺序；实际移动仍逐步扫掠。该修复不调整速度、时限、警觉阈值或导航许可，也不改变上面的行为循环。性能计时和等价性证据见`parameters/evidence/jaguar_navigation_runtime.json`及`logs/agent_workflow/jaguar-hitch-summary.json`；headless计时不等于实际画面帧率验收。
+
+`scripts/behavior/jaguar.gd`的旧版“返岸即解除遭遇、母体命中使其退缩”已退出生产入口，仅由显式旧Actor测试保留。下方旧Jaguar参数及早期`Main/Jaguar`采样是历史证据，不能当作当前生产Actor的配置或行为。
+
+J08水花脱逃、J09两次潜行伏击击杀、J10绕过/遭遇结算及J11完整Guardianship整合尚未实现。当前最小受击反馈接线不等于J11完成。J07和本次关卡接入仍待人工验收，不代替用户标PASS；旧版回归通过也不证明新AI行为。
 
 ## 攻击怎样发生
 
@@ -31,26 +49,31 @@ Space或双扳机请求攻击后有前摇，真正生效时按当前距离、正
 
 ~~~mermaid
 flowchart LR
-  N["水声线索"] --> I["调查发生位置"]
+  R["自主领地活动"] --> I["调查声音快照"]
+  N["有效水声线索"] --> I
   V["真实视线证据"] --> C["确认母体"]
-  C --> P["追击"]
-  P --> L["失线：记住最后位置"]
-  L --> S["有限搜索"]
-  S --> R["旧版返岸/解除"]
+  I --> C
+  R --> C
+  C --> P["潜伏/追击及单次攻击"]
+  P --> L["失视停追：冻结位置/时间"]
+  L --> S["前往最后已知位置及有限搜索"]
+  S -->|重新连续确认| C
+  S -->|新有效声音| I
+  S -->|超时降警觉| R
 ~~~
 
-新领地方案要求严格区分“没确认母体的调查”和“确认后丢失的搜索”，当前旧版不完全符合，见territory系统。水花脱逃、新伏击与新绕过结算都尚未实现。
+图中进入C始终需要真实连续视觉确认，声音本身不构成确认。行为接口与更新顺序见[IMPLEMENTATION.md](IMPLEMENTATION.md)；参数以以下注册表生成视图为准，完整验收及限制见[当前交接](../../../docs/level01/jaguar_ai/13_HANDOFF_TEMPLATE.md)。
 
 <!-- PARAMETER_REGISTRY_GENERATED_BEGIN -->
 ## 数值档案（单一注册表生成）
 
-整理日期：2026-11-16；源码基线296df9b；采集/隔离启动采样日期2026-11-15。
+整理日期：2026-11-16；历史调查基线296df9b（采样2026-11-15）。后续增量的实际commit、源码哈希、采样日期与验证范围以注册表及COVERAGE_AND_VALIDATION为准，不把调查基线当作所有条目的当前版本。
 
-敌人感知、路线选择和战斗共同影响压力。当前攻击强度是语义强弱，不是血量伤害：弱敌一次有效命中走死亡，旧Jaguar受击只争取逃脱窗口。历史巡逻试作参数单列，当前无实现。
+当前生产Jaguar已组合J01–J07：领地活动、感知、调查、追击/单次攻击、冻结视觉快照搜索及恢复Routine。搜索失败不代表遭遇完成；Jaguar受击/击杀与绕过结算尚未实现，母体无HP系统。旧Jaguar仅保留历史回归，其参数及早期Main/Jaguar采样不能当作当前生产配置。攻击数值须区分母体CombatResolver与JaguarAttack实例；同一参数ID可有不同场景覆盖，具体节点见注册表runtime_effective_value。历史巡逻试作参数仍仅作历史证据，不与已实现的新领地活动混淆。
 
 本节仅由[PARAMETERS.json](../../parameters/PARAMETERS.json)生成，禁止在这里另改一份数值。完整27项以上字段（类型、最小/最大、步长、场景节点、行号、依赖、历史、来源、备注）均按Parameter ID查注册表。正式设计值UNKNOWN表示没有独立批准证据；实现值不能自行升级为正式值。
 
-实现状态VERIFIED仅覆盖明确的属性读取或资源头检查；运行时列仅是隔离键盘INTRO/独立J01数据采样，不代表完整动态流程、视觉或硬件。OVERRIDDEN表示某些实例有覆盖，须按上下文读，不能全局替换。
+实现状态VERIFIED仅覆盖条目明确记录的验证范围。运行时列汇集不同日期、对象和范围的证据，既有历史隔离INTRO/J01数据，也有后续Jaguar实验台及真实Main组合的隔离检查；必须结合每条runtime_effective_value的context、node、source与scope读取，不能混成单一当前值，也不代表整局动态流程、视觉或硬件通过。OVERRIDDEN表示某些实例有覆盖，须按上下文读，不能全局替换。
 
 ### 怎样读表
 
@@ -60,14 +83,14 @@ flowchart LR
 
 | ID／名称／用途 | 默认 → 当前实现 | 运行时有效值 | 单位／范围 | 增大／减小 | 设计／实现状态 |
 |---|---|---|---|---|---|
-| <a id="par-encounters-combat_resolver-active_seconds"></a>**PAR-ENCOUNTERS-COMBAT_RESOLVER-ACTIVE_SECONDS**<br>攻击生效阶段时长<br>配置攻击生效阶段时长；适用对象与分支见来源、使用条件和关联公式。 | 0.18 → 0.18 | Main/CombatResolver=0.18 | s<br>UNKNOWN | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / VERIFIED |
-| <a id="par-encounters-combat_resolver-arc_degrees"></a>**PAR-ENCOUNTERS-COMBAT_RESOLVER-ARC_DEGREES**<br>攻击正面扇形总角度<br>配置攻击正面扇形总角度；适用对象与分支见来源、使用条件和关联公式。 | 90.0 → 90.0 | Main/CombatResolver=90.0 | degree<br>1.0…179.0 | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / VERIFIED |
-| <a id="par-encounters-combat_resolver-attack_cooldown"></a>**PAR-ENCOUNTERS-COMBAT_RESOLVER-ATTACK_COOLDOWN**<br>攻击冷却<br>配置攻击冷却；适用对象与分支见来源、使用条件和关联公式。 | 0.8 → 0.8 | Main/CombatResolver=0.8 | UNKNOWN<br>UNKNOWN | ↑相应动作/更新更迟或更少；与其他阶段总时长同时约束。<br>↓更早/更频繁；不保证能绕过其他冷却或释放门槛。 | UNKNOWN / VERIFIED |
-| <a id="par-encounters-combat_resolver-attack_radius"></a>**PAR-ENCOUNTERS-COMBAT_RESOLVER-ATTACK_RADIUS**<br>攻击有效距离<br>配置攻击有效距离；适用对象与分支见来源、使用条件和关联公式。 | 2.8 → 2.8 | Main/CombatResolver=2.8 | m（按当前世界坐标约定）<br>UNKNOWN | ↑扩大对应查询/到达/影响范围；不同用途对难度可能相反，按公式判断。<br>↓缩小对应范围；可能改变识别、退出证明或可达性。 | UNKNOWN / VERIFIED |
-| <a id="par-encounters-combat_resolver-recovery_seconds"></a>**PAR-ENCOUNTERS-COMBAT_RESOLVER-RECOVERY_SECONDS**<br>攻击恢复阶段时长<br>配置攻击恢复阶段时长；适用对象与分支见来源、使用条件和关联公式。 | 0.45 → 0.45 | Main/CombatResolver=0.45 | s<br>UNKNOWN | ↑相应动作/更新更迟或更少；与其他阶段总时长同时约束。<br>↓更早/更频繁；不保证能绕过其他冷却或释放门槛。 | UNKNOWN / VERIFIED |
-| <a id="par-encounters-combat_resolver-strong_strength"></a>**PAR-ENCOUNTERS-COMBAT_RESOLVER-STRONG_STRENGTH**<br>强攻击语义强度<br>配置强攻击语义强度；适用对象与分支见来源、使用条件和关联公式。 | 1.0 → 1.0 | Main/CombatResolver=1.0 | 无量纲（含比例/权重/门槛，非全部0–1）<br>0.0…1.0 | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / VERIFIED |
-| <a id="par-encounters-combat_resolver-weak_strength"></a>**PAR-ENCOUNTERS-COMBAT_RESOLVER-WEAK_STRENGTH**<br>弱攻击语义强度<br>配置弱攻击语义强度；适用对象与分支见来源、使用条件和关联公式。 | 0.5 → 0.5 | Main/CombatResolver=0.5 | 无量纲（含比例/权重/门槛，非全部0–1）<br>0.0…1.0 | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / VERIFIED |
-| <a id="par-encounters-combat_resolver-windup_seconds"></a>**PAR-ENCOUNTERS-COMBAT_RESOLVER-WINDUP_SECONDS**<br>攻击前摇<br>配置攻击前摇；适用对象与分支见来源、使用条件和关联公式。 | 0.15 → 0.15 | Main/CombatResolver=0.15 | s<br>UNKNOWN | ↑相应动作/更新更迟或更少；与其他阶段总时长同时约束。<br>↓更早/更频繁；不保证能绕过其他冷却或释放门槛。 | UNKNOWN / VERIFIED |
+| <a id="par-encounters-combat_resolver-active_seconds"></a>**PAR-ENCOUNTERS-COMBAT_RESOLVER-ACTIVE_SECONDS**<br>攻击生效阶段时长<br>配置攻击生效阶段时长；适用对象与分支见来源、使用条件和关联公式。 | 0.18 → 0.18 | Main/CombatResolver=0.18; J06_ISOLATED_REAL_TERRAIN_NOT_MAIN=0.0; MAIN_COMPOSED_J01_J07_REAL_TERRAIN_KEYBOARD_NO_HARDWARE=0.0 | s<br>UNKNOWN | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / VERIFIED |
+| <a id="par-encounters-combat_resolver-arc_degrees"></a>**PAR-ENCOUNTERS-COMBAT_RESOLVER-ARC_DEGREES**<br>攻击正面扇形总角度<br>配置攻击正面扇形总角度；适用对象与分支见来源、使用条件和关联公式。 | 90.0 → 90.0 | Main/CombatResolver=90.0; J06_ISOLATED_REAL_TERRAIN_NOT_MAIN=90.0; MAIN_COMPOSED_J01_J07_REAL_TERRAIN_KEYBOARD_NO_HARDWARE=90.0 | degree<br>1.0…179.0 | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / VERIFIED |
+| <a id="par-encounters-combat_resolver-attack_cooldown"></a>**PAR-ENCOUNTERS-COMBAT_RESOLVER-ATTACK_COOLDOWN**<br>攻击冷却<br>配置攻击冷却；适用对象与分支见来源、使用条件和关联公式。 | 0.8 → 0.8 | Main/CombatResolver=0.8; J06_ISOLATED_REAL_TERRAIN_NOT_MAIN=2.7; MAIN_COMPOSED_J01_J07_REAL_TERRAIN_KEYBOARD_NO_HARDWARE=2.7 | UNKNOWN<br>UNKNOWN | ↑相应动作/更新更迟或更少；与其他阶段总时长同时约束。<br>↓更早/更频繁；不保证能绕过其他冷却或释放门槛。 | UNKNOWN / VERIFIED |
+| <a id="par-encounters-combat_resolver-attack_radius"></a>**PAR-ENCOUNTERS-COMBAT_RESOLVER-ATTACK_RADIUS**<br>攻击有效距离<br>配置攻击有效距离；适用对象与分支见来源、使用条件和关联公式。 | 2.8 → 2.8 | Main/CombatResolver=2.8; J06_ISOLATED_REAL_TERRAIN_NOT_MAIN=2.5; MAIN_COMPOSED_J01_J07_REAL_TERRAIN_KEYBOARD_NO_HARDWARE=2.5 | m（按当前世界坐标约定）<br>UNKNOWN | ↑扩大对应查询/到达/影响范围；不同用途对难度可能相反，按公式判断。<br>↓缩小对应范围；可能改变识别、退出证明或可达性。 | UNKNOWN / VERIFIED |
+| <a id="par-encounters-combat_resolver-recovery_seconds"></a>**PAR-ENCOUNTERS-COMBAT_RESOLVER-RECOVERY_SECONDS**<br>攻击恢复阶段时长<br>配置攻击恢复阶段时长；适用对象与分支见来源、使用条件和关联公式。 | 0.45 → 0.45 | Main/CombatResolver=0.45; J06_ISOLATED_REAL_TERRAIN_NOT_MAIN=2.0; MAIN_COMPOSED_J01_J07_REAL_TERRAIN_KEYBOARD_NO_HARDWARE=2.0 | s<br>UNKNOWN | ↑相应动作/更新更迟或更少；与其他阶段总时长同时约束。<br>↓更早/更频繁；不保证能绕过其他冷却或释放门槛。 | UNKNOWN / VERIFIED |
+| <a id="par-encounters-combat_resolver-strong_strength"></a>**PAR-ENCOUNTERS-COMBAT_RESOLVER-STRONG_STRENGTH**<br>强攻击语义强度<br>配置强攻击语义强度；适用对象与分支见来源、使用条件和关联公式。 | 1.0 → 1.0 | Main/CombatResolver=1.0; J06_ISOLATED_REAL_TERRAIN_NOT_MAIN=1.0; MAIN_COMPOSED_J01_J07_REAL_TERRAIN_KEYBOARD_NO_HARDWARE=1.0 | 无量纲（含比例/权重/门槛，非全部0–1）<br>0.0…1.0 | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / VERIFIED |
+| <a id="par-encounters-combat_resolver-weak_strength"></a>**PAR-ENCOUNTERS-COMBAT_RESOLVER-WEAK_STRENGTH**<br>弱攻击语义强度<br>配置弱攻击语义强度；适用对象与分支见来源、使用条件和关联公式。 | 0.5 → 0.5 | Main/CombatResolver=0.5; MAIN_COMPOSED_J01_J07_REAL_TERRAIN_KEYBOARD_NO_HARDWARE=0.5 | 无量纲（含比例/权重/门槛，非全部0–1）<br>0.0…1.0 | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / VERIFIED |
+| <a id="par-encounters-combat_resolver-windup_seconds"></a>**PAR-ENCOUNTERS-COMBAT_RESOLVER-WINDUP_SECONDS**<br>攻击前摇<br>配置攻击前摇；适用对象与分支见来源、使用条件和关联公式。 | 0.15 → 0.15 | Main/CombatResolver=0.15; J06_ISOLATED_REAL_TERRAIN_NOT_MAIN=0.7; MAIN_COMPOSED_J01_J07_REAL_TERRAIN_KEYBOARD_NO_HARDWARE=0.7 | s<br>UNKNOWN | ↑相应动作/更新更迟或更少；与其他阶段总时长同时约束。<br>↓更早/更频繁；不保证能绕过其他冷却或释放门槛。 | UNKNOWN / VERIFIED |
 | <a id="par-encounters-enemy-attack_prepare_seconds"></a>**PAR-ENCOUNTERS-ENEMY-ATTACK_PREPARE_SECONDS**<br>扑向幼体准备窗口<br>配置扑向幼体准备窗口；适用对象与分支见来源、使用条件和关联公式。 | 2.0 → 2.0 | Main/EnemyPlaceholder=2.0 | s<br>0.5…10.0 | ↑相应动作/更新更迟或更少；与其他阶段总时长同时约束。<br>↓更早/更频繁；不保证能绕过其他冷却或释放门槛。 | UNKNOWN / VERIFIED |
 | <a id="par-encounters-enemy-hit_react_seconds"></a>**PAR-ENCOUNTERS-ENEMY-HIT_REACT_SECONDS**<br>弱敌受击后移除等待<br>配置弱敌受击后移除等待；适用对象与分支见来源、使用条件和关联公式。 | 0.18 → 0.18 | Main/EnemyPlaceholder=0.18 | s<br>UNKNOWN | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / VERIFIED |
 | <a id="par-encounters-jaguar-attack_cooldown"></a>**PAR-ENCOUNTERS-JAGUAR-ATTACK_COOLDOWN**<br>攻击冷却<br>配置攻击冷却；适用对象与分支见来源、使用条件和关联公式。 | 2.5 → 2.5 | Main/Jaguar=2.5 | UNKNOWN<br>UNKNOWN | ↑相应动作/更新更迟或更少；与其他阶段总时长同时约束。<br>↓更早/更频繁；不保证能绕过其他冷却或释放门槛。 | UNKNOWN / VERIFIED |
@@ -118,10 +141,29 @@ flowchart LR
 | <a id="par-encounters-enemy-vigilance_degrees_per_second"></a>**PAR-ENCOUNTERS-ENEMY-VIGILANCE_DEGREES_PER_SECOND**<br>弱敌驻足观察转速<br>配置弱敌驻足观察转速；适用对象与分支见来源、使用条件和关联公式。 | 90.0 → 90.0 | Main/EnemyPlaceholder=90.0 | degree/s<br>1.0…360.0 | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / VERIFIED |
 | <a id="par-encounters-enemy-wander_speed"></a>**PAR-ENCOUNTERS-ENEMY-WANDER_SPEED**<br>弱敌岸边巡游速度<br>配置弱敌岸边巡游速度；适用对象与分支见来源、使用条件和关联公式。 | 1.6 → 1.6 | Main/EnemyPlaceholder=1.6 | m/s<br>UNKNOWN | ↑相应速度/变化率/幅度更高；须区分控制输入、角色速度和反馈幅度。<br>↓相应变化更慢/更弱；实际结果还受限幅、状态、碰撞约束。 | UNKNOWN / VERIFIED |
 | <a id="par-encounters-enemy-waypoint_tolerance"></a>**PAR-ENCOUNTERS-ENEMY-WAYPOINT_TOLERANCE**<br>抵达路点容差<br>配置抵达路点容差；适用对象与分支见来源、使用条件和关联公式。 | 0.04 → 0.04 | Main/EnemyPlaceholder=0.04 | m（按当前世界坐标约定）<br>UNKNOWN | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / VERIFIED |
-| <a id="par-encounters-jaguar_motion-nest_exclusion_radius"></a>**PAR-ENCOUNTERS-JAGUAR_MOTION-NEST_EXCLUSION_RADIUS**<br>禁入幼体区半径<br>配置禁入幼体区半径；适用对象与分支见来源、使用条件和关联公式。 | 18.0 → 18.0 | Main/Jaguar/JaguarMotion=18.0 | m（按当前世界坐标约定）<br>UNKNOWN | ↑扩大对应查询/到达/影响范围；不同用途对难度可能相反，按公式判断。<br>↓缩小对应范围；可能改变识别、退出证明或可达性。 | UNKNOWN / VERIFIED |
-| <a id="par-encounters-jaguar_motion-search_offset"></a>**PAR-ENCOUNTERS-JAGUAR_MOTION-SEARCH_OFFSET**<br>搜索点偏移距离<br>配置搜索点偏移距离；适用对象与分支见来源、使用条件和关联公式。 | 2.0 → 2.0 | Main/Jaguar/JaguarMotion=2.0 | UNKNOWN<br>UNKNOWN | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / VERIFIED |
-| <a id="par-encounters-jaguar_motion-territory_radius"></a>**PAR-ENCOUNTERS-JAGUAR_MOTION-TERRITORY_RADIUS**<br>旧美洲豹活动半径<br>配置旧美洲豹活动半径；适用对象与分支见来源、使用条件和关联公式。 | 80.0 → 80.0 | Main/Jaguar/JaguarMotion=80.0 | m（按当前世界坐标约定）<br>UNKNOWN | ↑扩大对应查询/到达/影响范围；不同用途对难度可能相反，按公式判断。<br>↓缩小对应范围；可能改变识别、退出证明或可达性。 | UNKNOWN / VERIFIED |
-| <a id="par-encounters-jaguar_motion-waypoint_tolerance"></a>**PAR-ENCOUNTERS-JAGUAR_MOTION-WAYPOINT_TOLERANCE**<br>抵达路点容差<br>配置抵达路点容差；适用对象与分支见来源、使用条件和关联公式。 | 0.015 → 0.015 | Main/Jaguar/JaguarMotion=0.015 | m（按当前世界坐标约定）<br>UNKNOWN | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / VERIFIED |
+| <a id="par-encounters-jaguar_encounter-chase_distance"></a>**PAR-ENCOUNTERS-JAGUAR_ENCOUNTER-CHASE_DISTANCE**<br>J06遭遇 chase_distance<br>J06独立母体遭遇；Main未接，非正式平衡批准 | 12 → 12 | J06_ISOLATED_REAL_TERRAIN_NOT_MAIN=12; MAIN_COMPOSED_J01_J07_REAL_TERRAIN_KEYBOARD_NO_HARDWARE=12.0 | world units<br>UNKNOWN | ↑chase扩大主动追击范围；repath增大则目标刷新更慢；protection增大则连续受击更稀疏<br>↓相反；运行下限仍适用 | PROPOSED / VERIFIED |
+| <a id="par-encounters-jaguar_encounter-lost_sight_seconds"></a>**PAR-ENCOUNTERS-JAGUAR_ENCOUNTER-LOST_SIGHT_SECONDS**<br>J07搜索 lost_sight_seconds<br>J07 frozen evidence search; isolated lab, Main not integrated | 0.6 → 0.6 | J07_ISOLATED_REAL_TERRAIN_NOT_MAIN=0.6; MAIN_COMPOSED_J01_J07_REAL_TERRAIN_KEYBOARD_NO_HARDWARE=0.6 | s<br>UNKNOWN | ↑Longer loss tolerance / search deadline / observation dwell respectively<br>↓Shorter respective duration, subject to runtime lower bound | PROPOSED / VERIFIED |
+| <a id="par-encounters-jaguar_encounter-repath_seconds"></a>**PAR-ENCOUNTERS-JAGUAR_ENCOUNTER-REPATH_SECONDS**<br>J06遭遇 repath_seconds<br>J06独立母体遭遇；Main未接，非正式平衡批准 | 0.25 → 0.25 | J06_ISOLATED_REAL_TERRAIN_NOT_MAIN=0.25; MAIN_COMPOSED_J01_J07_REAL_TERRAIN_KEYBOARD_NO_HARDWARE=0.25 | s<br>UNKNOWN | ↑chase扩大主动追击范围；repath增大则目标刷新更慢；protection增大则连续受击更稀疏<br>↓相反；运行下限仍适用 | PROPOSED / VERIFIED |
+| <a id="par-encounters-jaguar_investigate-check_seconds"></a>**PAR-ENCOUNTERS-JAGUAR_INVESTIGATE-CHECK_SECONDS**<br>J05 每点检查时长<br>只调查已听见事件快照；不实现SEARCH或J06战斗，不接Main | 2.0 → 2.0 | J05_ISOLATED_REAL_TERRAIN_NOT_MAIN=2.0; MAIN_COMPOSED_J01_J07_REAL_TERRAIN_KEYBOARD_NO_HARDWARE=2.0 | s<br>UNKNOWN | ↑对应公式分支；总时限更久、检查更久、兴趣门槛更高、半饱和更大使同声源兴趣更低<br>↓反向且受运行floor约束 | PROPOSED / VERIFIED |
+| <a id="par-encounters-jaguar_investigate-investigation_seconds"></a>**PAR-ENCOUNTERS-JAGUAR_INVESTIGATE-INVESTIGATION_SECONDS**<br>J05 调查总时限<br>只调查已听见事件快照；不实现SEARCH或J06战斗，不接Main | 60.0 → 60.0 | J05_ISOLATED_REAL_TERRAIN_NOT_MAIN=60.0; MAIN_COMPOSED_J01_J07_REAL_TERRAIN_KEYBOARD_NO_HARDWARE=60.0 | s<br>UNKNOWN | ↑对应公式分支；总时限更久、检查更久、兴趣门槛更高、半饱和更大使同声源兴趣更低<br>↓反向且受运行floor约束 | PROPOSED / VERIFIED |
+| <a id="par-encounters-jaguar_investigate-loudness_scale"></a>**PAR-ENCOUNTERS-JAGUAR_INVESTIGATE-LOUDNESS_SCALE**<br>J05 声音半饱和半径<br>只调查已听见事件快照；不实现SEARCH或J06战斗，不接Main | 12.0 → 12.0 | J05_ISOLATED_REAL_TERRAIN_NOT_MAIN=12.0; MAIN_COMPOSED_J01_J07_REAL_TERRAIN_KEYBOARD_NO_HARDWARE=12.0 | world unit<br>UNKNOWN | ↑对应公式分支；总时限更久、检查更久、兴趣门槛更高、半饱和更大使同声源兴趣更低<br>↓反向且受运行floor约束 | PROPOSED / VERIFIED |
+| <a id="par-encounters-jaguar_investigate-minimum_interest"></a>**PAR-ENCOUNTERS-JAGUAR_INVESTIGATE-MINIMUM_INTEREST**<br>J05 最低调查兴趣<br>只调查已听见事件快照；不实现SEARCH或J06战斗，不接Main | 0.02 → 0.02 | J05_ISOLATED_REAL_TERRAIN_NOT_MAIN=0.02; MAIN_COMPOSED_J01_J07_REAL_TERRAIN_KEYBOARD_NO_HARDWARE=0.02 | ratio<br>UNKNOWN | ↑对应公式分支；总时限更久、检查更久、兴趣门槛更高、半饱和更大使同声源兴趣更低<br>↓反向且受运行floor约束 | PROPOSED / VERIFIED |
+| <a id="par-encounters-jaguar_mother_receiver-protection_seconds"></a>**PAR-ENCOUNTERS-JAGUAR_MOTHER_RECEIVER-PROTECTION_SECONDS**<br>J06遭遇 protection_seconds<br>J06独立母体遭遇；Main未接，非正式平衡批准 | 1 → 1 | J06_ISOLATED_REAL_TERRAIN_NOT_MAIN=1; MAIN_COMPOSED_J01_J07_REAL_TERRAIN_KEYBOARD_NO_HARDWARE=1.0 | s<br>UNKNOWN | ↑chase扩大主动追击范围；repath增大则目标刷新更慢；protection增大则连续受击更稀疏<br>↓相反；运行下限仍适用 | PROPOSED / VERIFIED |
+| <a id="par-encounters-jaguar_motion-nest_exclusion_radius"></a>**PAR-ENCOUNTERS-JAGUAR_MOTION-NEST_EXCLUSION_RADIUS**<br>禁入幼体区半径<br>配置禁入幼体区半径；适用对象与分支见来源、使用条件和关联公式。 | 18.0 → 18.0 | Main/Jaguar/JaguarMotion=18.0; MAIN_COMPOSED_J01_J07_REAL_TERRAIN_KEYBOARD_NO_HARDWARE=18.0 | m（按当前世界坐标约定）<br>UNKNOWN | ↑扩大对应查询/到达/影响范围；不同用途对难度可能相反，按公式判断。<br>↓缩小对应范围；可能改变识别、退出证明或可达性。 | UNKNOWN / VERIFIED |
+| <a id="par-encounters-jaguar_motion-search_offset"></a>**PAR-ENCOUNTERS-JAGUAR_MOTION-SEARCH_OFFSET**<br>搜索点偏移距离<br>配置搜索点偏移距离；适用对象与分支见来源、使用条件和关联公式。 | 2.0 → 2.0 | Main/Jaguar/JaguarMotion=2.0; MAIN_COMPOSED_J01_J07_REAL_TERRAIN_KEYBOARD_NO_HARDWARE=2.0 | UNKNOWN<br>UNKNOWN | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / VERIFIED |
+| <a id="par-encounters-jaguar_motion-territory_radius"></a>**PAR-ENCOUNTERS-JAGUAR_MOTION-TERRITORY_RADIUS**<br>旧美洲豹活动半径<br>配置旧美洲豹活动半径；适用对象与分支见来源、使用条件和关联公式。 | 80.0 → 80.0 | Main/Jaguar/JaguarMotion=80.0; MAIN_COMPOSED_J01_J07_REAL_TERRAIN_KEYBOARD_NO_HARDWARE=80.0 | m（按当前世界坐标约定）<br>UNKNOWN | ↑扩大对应查询/到达/影响范围；不同用途对难度可能相反，按公式判断。<br>↓缩小对应范围；可能改变识别、退出证明或可达性。 | UNKNOWN / VERIFIED |
+| <a id="par-encounters-jaguar_motion-waypoint_tolerance"></a>**PAR-ENCOUNTERS-JAGUAR_MOTION-WAYPOINT_TOLERANCE**<br>抵达路点容差<br>配置抵达路点容差；适用对象与分支见来源、使用条件和关联公式。 | 0.015 → 0.015 | Main/Jaguar/JaguarMotion=0.015; MAIN_COMPOSED_J01_J07_REAL_TERRAIN_KEYBOARD_NO_HARDWARE=0.015 | m（按当前世界坐标约定）<br>UNKNOWN | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / VERIFIED |
+| <a id="par-encounters-jaguar_perception-confidence_decay"></a>**PAR-ENCOUNTERS-JAGUAR_PERCEPTION-CONFIDENCE_DECAY**<br>J04感知 confidence_decay<br>J04独立Jaguar适配层；Main与弱敌规则未改。 | 0.15 → 0.15 | J04_ISOLATED_COLLISION_COPIES_NOT_MAIN=0.15; MAIN_COMPOSED_J01_J07_REAL_TERRAIN_KEYBOARD_NO_HARDWARE=0.15 | confidence/s<br>UNKNOWN | ↑按F-J04-PERCEPTION对应分支解释；非统一单调<br>↓按对应分支及运行clamp解释 | PROPOSED / VERIFIED |
+| <a id="par-encounters-jaguar_perception-confirmation_seconds"></a>**PAR-ENCOUNTERS-JAGUAR_PERCEPTION-CONFIRMATION_SECONDS**<br>J04感知 confirmation_seconds<br>J04独立Jaguar适配层；Main与弱敌规则未改。 | 0.7 → 0.7 | J04_ISOLATED_COLLISION_COPIES_NOT_MAIN=0.7; MAIN_COMPOSED_J01_J07_REAL_TERRAIN_KEYBOARD_NO_HARDWARE=0.7 | s<br>UNKNOWN | ↑按F-J04-PERCEPTION对应分支解释；非统一单调<br>↓按对应分支及运行clamp解释 | PROPOSED / VERIFIED |
+| <a id="par-encounters-jaguar_perception-fov_degrees"></a>**PAR-ENCOUNTERS-JAGUAR_PERCEPTION-FOV_DEGREES**<br>J04感知 fov_degrees<br>J04独立Jaguar适配层；Main与弱敌规则未改。 | 120.0 → 120.0 | J04_ISOLATED_COLLISION_COPIES_NOT_MAIN=120.0; MAIN_COMPOSED_J01_J07_REAL_TERRAIN_KEYBOARD_NO_HARDWARE=120.0 | deg<br>UNKNOWN | ↑按F-J04-PERCEPTION对应分支解释；非统一单调<br>↓按对应分支及运行clamp解释 | PROPOSED / VERIFIED |
+| <a id="par-encounters-jaguar_perception-noise_lifetime"></a>**PAR-ENCOUNTERS-JAGUAR_PERCEPTION-NOISE_LIFETIME**<br>J04感知 noise_lifetime<br>J04独立Jaguar适配层；Main与弱敌规则未改。 | 6.0 → 6.0 | J04_ISOLATED_COLLISION_COPIES_NOT_MAIN=6.0; MAIN_COMPOSED_J01_J07_REAL_TERRAIN_KEYBOARD_NO_HARDWARE=6.0 | s<br>UNKNOWN | ↑按F-J04-PERCEPTION对应分支解释；非统一单调<br>↓按对应分支及运行clamp解释 | PROPOSED / VERIFIED |
+| <a id="par-encounters-jaguar_perception-occluder_mask"></a>**PAR-ENCOUNTERS-JAGUAR_PERCEPTION-OCCLUDER_MASK**<br>J04感知 occluder_mask<br>J04独立Jaguar适配层；Main与弱敌规则未改。 | 5 → 5 | J04_ISOLATED_COLLISION_COPIES_NOT_MAIN=5; MAIN_COMPOSED_J01_J07_REAL_TERRAIN_KEYBOARD_NO_HARDWARE=5 | ratio/bitmask<br>UNKNOWN | ↑按F-J04-PERCEPTION对应分支解释；非统一单调<br>↓按对应分支及运行clamp解释 | PROPOSED / VERIFIED |
+| <a id="par-encounters-jaguar_perception-sight_distance"></a>**PAR-ENCOUNTERS-JAGUAR_PERCEPTION-SIGHT_DISTANCE**<br>J04感知 sight_distance<br>J04独立Jaguar适配层；Main与弱敌规则未改。 | 18.0 → 18.0 | J04_ISOLATED_COLLISION_COPIES_NOT_MAIN=18.0; MAIN_COMPOSED_J01_J07_REAL_TERRAIN_KEYBOARD_NO_HARDWARE=18.0 | world unit<br>UNKNOWN | ↑按F-J04-PERCEPTION对应分支解释；非统一单调<br>↓按对应分支及运行clamp解释 | PROPOSED / VERIFIED |
+| <a id="par-encounters-jaguar_perception-sound_occlusion"></a>**PAR-ENCOUNTERS-JAGUAR_PERCEPTION-SOUND_OCCLUSION**<br>J04感知 sound_occlusion<br>J04独立Jaguar适配层；Main与弱敌规则未改。 | 0.35 → 0.35 | J04_ISOLATED_COLLISION_COPIES_NOT_MAIN=0.35; MAIN_COMPOSED_J01_J07_REAL_TERRAIN_KEYBOARD_NO_HARDWARE=0.35 | ratio/bitmask<br>UNKNOWN | ↑按F-J04-PERCEPTION对应分支解释；非统一单调<br>↓按对应分支及运行clamp解释 | PROPOSED / VERIFIED |
+| <a id="par-encounters-jaguar_perception-splash_angle"></a>**PAR-ENCOUNTERS-JAGUAR_PERCEPTION-SPLASH_ANGLE**<br>J04感知 splash_angle<br>J04独立Jaguar适配层；Main与弱敌规则未改。 | 100.0 → 100.0 | J04_ISOLATED_COLLISION_COPIES_NOT_MAIN=100.0; MAIN_COMPOSED_J01_J07_REAL_TERRAIN_KEYBOARD_NO_HARDWARE=100.0 | deg<br>UNKNOWN | ↑按F-J04-PERCEPTION对应分支解释；非统一单调<br>↓按对应分支及运行clamp解释 | PROPOSED / VERIFIED |
+| <a id="par-encounters-jaguar_perception-splash_range"></a>**PAR-ENCOUNTERS-JAGUAR_PERCEPTION-SPLASH_RANGE**<br>J04感知 splash_range<br>J04独立Jaguar适配层；Main与弱敌规则未改。 | 4.0 → 4.0 | J04_ISOLATED_COLLISION_COPIES_NOT_MAIN=4.0; MAIN_COMPOSED_J01_J07_REAL_TERRAIN_KEYBOARD_NO_HARDWARE=4.0 | world unit<br>UNKNOWN | ↑按F-J04-PERCEPTION对应分支解释；非统一单调<br>↓按对应分支及运行clamp解释 | PROPOSED / VERIFIED |
+| <a id="par-encounters-jaguar_search-check_seconds"></a>**PAR-ENCOUNTERS-JAGUAR_SEARCH-CHECK_SECONDS**<br>J07搜索 check_seconds<br>J07 frozen evidence search; isolated lab, Main not integrated | 1 → 1 | J07_ISOLATED_REAL_TERRAIN_NOT_MAIN=1; MAIN_COMPOSED_J01_J07_REAL_TERRAIN_KEYBOARD_NO_HARDWARE=1.0 | s<br>UNKNOWN | ↑Longer loss tolerance / search deadline / observation dwell respectively<br>↓Shorter respective duration, subject to runtime lower bound | PROPOSED / VERIFIED |
+| <a id="par-encounters-jaguar_search-search_seconds"></a>**PAR-ENCOUNTERS-JAGUAR_SEARCH-SEARCH_SECONDS**<br>J07搜索 search_seconds<br>J07 frozen evidence search; isolated lab, Main not integrated | 14 → 14 | J07_ISOLATED_REAL_TERRAIN_NOT_MAIN=14; MAIN_COMPOSED_J01_J07_REAL_TERRAIN_KEYBOARD_NO_HARDWARE=14.0 | s<br>10…18 | ↑Longer loss tolerance / search deadline / observation dwell respectively<br>↓Shorter respective duration, subject to runtime lower bound | PROPOSED / VERIFIED |
 | <a id="par-encounters-jaguar-chase_speed"></a>**PAR-ENCOUNTERS-JAGUAR-CHASE_SPEED**<br>旧美洲豹追击速度<br>配置旧美洲豹追击速度；适用对象与分支见来源、使用条件和关联公式。 | 3.1 → 3.1 | Main/Jaguar=3.1 | m/s<br>UNKNOWN | ↑相应速度/变化率/幅度更高；须区分控制输入、角色速度和反馈幅度。<br>↓相应变化更慢/更弱；实际结果还受限幅、状态、碰撞约束。 | UNKNOWN / VERIFIED |
 | <a id="par-encounters-jaguar-encounter_entry_radius"></a>**PAR-ENCOUNTERS-JAGUAR-ENCOUNTER_ENTRY_RADIUS**<br>强敌遭遇接近触发半径<br>配置强敌遭遇接近触发半径；适用对象与分支见来源、使用条件和关联公式。 | 22.0 → 22.0 | Main/Jaguar=22.0 | m（按当前世界坐标约定）<br>UNKNOWN | ↑扩大对应查询/到达/影响范围；不同用途对难度可能相反，按公式判断。<br>↓缩小对应范围；可能改变识别、退出证明或可达性。 | UNKNOWN / VERIFIED |
 | <a id="par-encounters-jaguar-escape_seconds"></a>**PAR-ENCOUNTERS-JAGUAR-ESCAPE_SECONDS**<br>旧美洲豹攻击后逃脱窗口<br>配置旧美洲豹攻击后逃脱窗口；适用对象与分支见来源、使用条件和关联公式。 | 1.8 → 1.8 | Main/Jaguar=1.8 | s<br>UNKNOWN | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / VERIFIED |
@@ -176,7 +218,7 @@ flowchart LR
 
 | ID／名称／用途 | 默认 → 当前实现 | 运行时有效值 | 单位／范围 | 增大／减小 | 设计／实现状态 |
 |---|---|---|---|---|---|
-| <a id="par-encounters-combat_resolver-obstacle_mask"></a>**PAR-ENCOUNTERS-COMBAT_RESOLVER-OBSTACLE_MASK**<br>实体障碍查询位标<br>配置实体障碍查询位标；适用对象与分支见来源、使用条件和关联公式。 | 5 → 5 | Main/CombatResolver=5 | bitmask（位标）<br>N/A…N/A | ↑N/A（编码/选择值，不能按大或小调平衡）<br>↓N/A（编码/选择值，不能按大或小调平衡） | UNKNOWN / VERIFIED |
+| <a id="par-encounters-combat_resolver-obstacle_mask"></a>**PAR-ENCOUNTERS-COMBAT_RESOLVER-OBSTACLE_MASK**<br>实体障碍查询位标<br>配置实体障碍查询位标；适用对象与分支见来源、使用条件和关联公式。 | 5 → 5 | Main/CombatResolver=5; J06_ISOLATED_REAL_TERRAIN_NOT_MAIN=5; MAIN_COMPOSED_J01_J07_REAL_TERRAIN_KEYBOARD_NO_HARDWARE=5 | bitmask（位标）<br>N/A…N/A | ↑N/A（编码/选择值，不能按大或小调平衡）<br>↓N/A（编码/选择值，不能按大或小调平衡） | UNKNOWN / VERIFIED |
 | <a id="par-encounters-enemy-obstacle_mask"></a>**PAR-ENCOUNTERS-ENEMY-OBSTACLE_MASK**<br>实体障碍查询位标<br>配置实体障碍查询位标；适用对象与分支见来源、使用条件和关联公式。 | 1 → 1 | Main/EnemyPlaceholder=1 | bitmask（位标）<br>N/A…N/A | ↑N/A（编码/选择值，不能按大或小调平衡）<br>↓N/A（编码/选择值，不能按大或小调平衡） | UNKNOWN / VERIFIED |
 | <a id="par-encounters-noise_emitter-swim_interval"></a>**PAR-ENCOUNTERS-NOISE_EMITTER-SWIM_INTERVAL**<br>移动水声发送间隔<br>配置移动水声发送间隔；适用对象与分支见来源、使用条件和关联公式。 | 0.4 → 0.4 | Main/NoiseEmitter=0.4 | bitmask（位标）<br>N/A…N/A | ↑N/A（编码/选择值，不能按大或小调平衡）<br>↓N/A（编码/选择值，不能按大或小调平衡） | UNKNOWN / VERIFIED |
 | <a id="par-encounters-perception_component-occluder_mask"></a>**PAR-ENCOUNTERS-PERCEPTION_COMPONENT-OCCLUDER_MASK**<br>视线遮挡查询位标<br>配置视线遮挡查询位标；适用对象与分支见来源、使用条件和关联公式。 | 4 → 4 | Main/EnemyPlaceholder/PerceptionComponent=4; Main/Jaguar/PerceptionComponent=5 | bitmask（位标）<br>N/A…N/A | ↑N/A（编码/选择值，不能按大或小调平衡）<br>↓N/A（编码/选择值，不能按大或小调平衡） | UNKNOWN / OVERRIDDEN |
@@ -289,6 +331,62 @@ flowchart LR
 输入参数ID：PAR-ENCOUNTERS-ENEMY-NEST_DANGER_RADIUS、PAR-ENCOUNTERS-ENEMY-RESOLVED_SECONDS、PAR-ENCOUNTERS-ENEMY-MAX_APPROACH_ATTEMPTS、PAR-ENCOUNTERS-ENEMY-MAX_BLOCKED_ATTEMPTS、PAR-ENCOUNTERS-ENEMY-ABANDON_PRESSURE_SECONDS、PAR-ENCOUNTERS-ENEMY-ATTACK_PREPARE_SECONDS。输出是上述表达式的结果；不是另一个独立维护的配置值。
 
 代码来源：scripts/behavior/enemy.gd:_update_exit/advance。公式状态：UNKNOWN；UNVERIFIED（除另列启动采样值外）。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
+
+#### F-J04-PERCEPTION — J04连续视觉、声音快照与置信度
+
+复用真实体点射线；声音不确认目标/不写视觉位置；水花命中和水声分别调用
+
+计算顺序：visible=range && FOV && any clear body ray && !interference; continuous=visible?continuous+max(dt,0):0; confirmed=visible && continuous>=max(confirm_seconds,0); radius=loudness*max(zone_multiplier,0); age=now-timestamp; heard=max(0,clamp(confidence,0,1)*(1-distance/radius)*(blocked?clamp(sound_occlusion,0,1):1)-age*max(decay,0)); memory=max(0,memory-max(dt,0)*max(decay,0)); known=max(seen,heard)
+
+取整：float, no integer rounding。限制：confidence [0,1]; nonnegative time/radius/decay; no hidden target position from hearing。条件：J04 isolated scene; explicit shared monotonic seconds; no Main integration。
+
+例子：At distance6, radius15, confidence1, age0: clear=.6; occluded .35 => .21; after1s decay .15 => .06. Continuous .35+.35 confirms; intervening occlusion resets to0.
+
+输入参数ID：PAR-ENCOUNTERS-JAGUAR_PERCEPTION-CONFIDENCE_DECAY、PAR-ENCOUNTERS-JAGUAR_PERCEPTION-CONFIRMATION_SECONDS、PAR-ENCOUNTERS-JAGUAR_PERCEPTION-FOV_DEGREES、PAR-ENCOUNTERS-JAGUAR_PERCEPTION-NOISE_LIFETIME、PAR-ENCOUNTERS-JAGUAR_PERCEPTION-OCCLUDER_MASK、PAR-ENCOUNTERS-JAGUAR_PERCEPTION-SIGHT_DISTANCE、PAR-ENCOUNTERS-JAGUAR_PERCEPTION-SOUND_OCCLUSION、PAR-ENCOUNTERS-JAGUAR_PERCEPTION-SPLASH_ANGLE、PAR-ENCOUNTERS-JAGUAR_PERCEPTION-SPLASH_RANGE、PAR-ENCOUNTERS-PERCEPTION_COMPONENT-EYE_OFFSET、PAR-ENCOUNTERS-PERCEPTION_COMPONENT-BODY_SAMPLES、PAR-ENCOUNTERS-NOISE_EMITTER-SLOW_RADIUS、PAR-ENCOUNTERS-NOISE_EMITTER-NORMAL_RADIUS、PAR-ENCOUNTERS-NOISE_EMITTER-FAST_RADIUS、PAR-ENCOUNTERS-NOISE_EMITTER-ATTACK_RADIUS、PAR-ENCOUNTERS-NOISE_EMITTER-MINIMUM_SPEED、PAR-ENCOUNTERS-NOISE_EMITTER-SLOW_SPEED、PAR-ENCOUNTERS-NOISE_EMITTER-FAST_SPEED、PAR-ENCOUNTERS-NOISE_EMITTER-SWIM_INTERVAL、PAR-ENCOUNTERS-NOISE_EMITTER-SWIM_INTENSITIES、PAR-WORLD-SEMANTIC_ZONE-NOISE_MULTIPLIER。输出是上述表达式的结果；不是另一个独立维护的配置值。
+
+代码来源：jaguar_perception.gd / jaguar_event_memory.gd / shared perception_component.gd / noise_emitter.gd。公式状态：PROPOSED；43 isolated checks passed; gameplay/manual UNVERIFIED。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
+
+#### F-J05-INVESTIGATE — J05声音调查优先级与有限检查
+
+仅保存已听声源；真实视觉确认独占中断；不冒充SEARCH
+
+计算顺序：interest=clamp(heard_confidence,0,1)*loudness/(loudness+max(.01,loudness_scale))*clamp(1-age/max(.01,noise_lifetime),0,1); accept=candidate>max(0,minimum_interest) && candidate>=current_interest && reachable; timeout=elapsed>=max(.1,investigation_seconds); check=max(.1,check_seconds); movement=J03 explicit clue slowdown/sweep
+
+取整：float, no integer time rounding; 3 nearby samples is existing Motion sampler cap, not new search system。限制：future/nonfinite/expired/zero confidence rejected; per-check floor .1s; no dynamic player lookup; 0 reachable neighbors remains bounded。条件：Independent lab; explicit monotonic clock; heard confidence already attenuated by Perception。
+
+例子：loudness60, effective confidence.5, scale12, lifetime6: fresh interest=.416667; age3 => .208333; age6 =>0. Default total60s/check2s; slow speed1.2u/s needs about32s for38u before nearby checks.
+
+输入参数ID：PAR-ENCOUNTERS-JAGUAR_INVESTIGATE-CHECK_SECONDS、PAR-ENCOUNTERS-JAGUAR_INVESTIGATE-INVESTIGATION_SECONDS、PAR-ENCOUNTERS-JAGUAR_INVESTIGATE-LOUDNESS_SCALE、PAR-ENCOUNTERS-JAGUAR_INVESTIGATE-MINIMUM_INTEREST、PAR-ENCOUNTERS-JAGUAR_MOTION-WAYPOINT_TOLERANCE、PAR-ENCOUNTERS-JAGUAR_MOTION-SEARCH_OFFSET、PAR-TERRITORY-JAGUAR_ROUTINE-ACCELERATION、PAR-TERRITORY-JAGUAR_ROUTINE-BLOCKED_SECONDS、PAR-TERRITORY-JAGUAR_ROUTINE-MINIMUM_SPEED_RATIO、PAR-TERRITORY-JAGUAR_ROUTINE-SLOWDOWN_DISTANCE、PAR-TERRITORY-JAGUAR_ROUTINE-STALK_SPEED、PAR-TERRITORY-JAGUAR_ROUTINE-TURN_SPEED、PAR-ENCOUNTERS-JAGUAR_PERCEPTION-NOISE_LIFETIME。输出是上述表达式的结果；不是另一个独立维护的配置值。
+
+代码来源：jaguar_investigate.gd / jaguar_routine.gd / jaguar_motion.gd / jaguar_perception.gd。公式状态：PROPOSED；32 checks / real terrain defaults; Main/manual/hardware UNVERIFIED。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
+
+#### F-J06-ENCOUNTER — J06母体遭遇与单次攻击保护
+
+
+
+计算顺序：continuous_true_vision >= confirmation_seconds; Chase iff distance <= max(0,chase_distance); repath every max(.01,repath_seconds); attack within attack_radius, arc and clear ray; cycle=max(.01,windup+active+recovery,attack_cooldown); protection=max(0,protection_seconds)
+
+取整：float seconds/units; integer monotonic attack_id; no integer time rounding。限制：Jaguar-specific lab and production scene overrides only; mother/shared defaults unchanged; no collider contact callback damage; no lunge through geometry; loss grace/search governed by F-J07-SEARCH。条件：Single owner: observe then Encounter.advance, never separately advance Investigation/Resolver/Receiver; MotherReceiver bound to mother only。
+
+例子：J06 resolver .7 + 0 + 2 = 2.7s cycle, max with cooldown2.7 =2.7; hit at .7, recovery2s; protection1s; IDs consumed even while protected; original Main .15/.18/.45/.8 unchanged.
+
+输入参数ID：PAR-ENCOUNTERS-COMBAT_RESOLVER-ATTACK_RADIUS、PAR-ENCOUNTERS-COMBAT_RESOLVER-ARC_DEGREES、PAR-ENCOUNTERS-COMBAT_RESOLVER-WINDUP_SECONDS、PAR-ENCOUNTERS-COMBAT_RESOLVER-ACTIVE_SECONDS、PAR-ENCOUNTERS-COMBAT_RESOLVER-RECOVERY_SECONDS、PAR-ENCOUNTERS-COMBAT_RESOLVER-ATTACK_COOLDOWN、PAR-ENCOUNTERS-COMBAT_RESOLVER-STRONG_STRENGTH、PAR-ENCOUNTERS-COMBAT_RESOLVER-OBSTACLE_MASK、PAR-ENCOUNTERS-JAGUAR_MOTION-TERRITORY_RADIUS、PAR-ENCOUNTERS-JAGUAR_MOTION-NEST_EXCLUSION_RADIUS、PAR-ENCOUNTERS-JAGUAR_MOTION-WAYPOINT_TOLERANCE、PAR-TERRITORY-JAGUAR_TERRITORY_MAP-NEST_EXCLUSION_RADIUS、PAR-TERRITORY-JAGUAR_ROUTINE-ACCELERATION、PAR-TERRITORY-JAGUAR_ROUTINE-STALK_SPEED、PAR-TERRITORY-JAGUAR_ROUTINE-TRAVEL_SPEED、PAR-TERRITORY-JAGUAR_ROUTINE-TURN_SPEED、PAR-ENCOUNTERS-JAGUAR_PERCEPTION-CONFIRMATION_SECONDS、PAR-ENCOUNTERS-JAGUAR_PERCEPTION-FOV_DEGREES、PAR-ENCOUNTERS-JAGUAR_PERCEPTION-OCCLUDER_MASK、PAR-ENCOUNTERS-JAGUAR_PERCEPTION-SIGHT_DISTANCE、PAR-ENCOUNTERS-JAGUAR_ENCOUNTER-CHASE_DISTANCE、PAR-ENCOUNTERS-JAGUAR_ENCOUNTER-REPATH_SECONDS、PAR-ENCOUNTERS-JAGUAR_MOTHER_RECEIVER-PROTECTION_SECONDS。输出是上述表达式的结果；不是另一个独立维护的配置值。
+
+代码来源：jaguar_encounter.gd / jaguar_mother_receiver.gd / combat_resolver.gd / jaguar_encounter_test.tscn / existing Map/Motion/Routine/Perception / scenes/level01/jaguar_actor.tscn / jaguar_actor.gd / tests/jaguar_main_test.gd。公式状态：PROPOSED；Historical32 isolated encounter checks; this integration33 real-Main and27 Search checks zero failures; visual/manual/hardware UNVERIFIED。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
+
+#### F-J07-SEARCH — J07 loss grace and finite snapshot search
+
+
+
+计算顺序：unseen += dt only while not visible, reset on true visibility; begin after unseen >= max(0,lost_sight_seconds) and combat ready; elapsed includes approach; timeout at clamp(search_seconds,10,18); dwell=max(.1,check_seconds); movement=Routine._travel(dt,travel_speed)
+
+取整：float seconds/world units; no integer time rounding; at most one physics-frame deadline overshoot。限制：Search runtime clamp10..18, lost>=0, dwell>=.1; pauses/approach count toward total; fewer than2 points possible if unreachable or approach consumes deadline; attack recovery retains its cooldown before search begins。条件：Single owner Encounter.advance; caller observes first; no direct mother transform; Main unchanged。
+
+例子：At 60Hz: .5s hidden -> stopped LOST_SIGHT; >=.6s hidden -> MOVE_TO_LAST_KNOWN; 14s total search -> TIMEOUT; exact visual snapshot/time preserved while hidden mother moves.
+
+输入参数ID：PAR-TERRITORY-JAGUAR_TERRITORY-SEARCH_ANCHORS-4A712C53B7、PAR-TERRITORY-JAGUAR_TERRITORY-OBSERVATION_ANCHORS-869A0B7BE0、PAR-TERRITORY-JAGUAR_TERRITORY-OBSERVATION_ANCHORS-85EB4710FC、PAR-TERRITORY-JAGUAR_TERRITORY-SEARCH_ANCHORS-F5F0A42F30、PAR-TERRITORY-JAGUAR_TERRITORY-OBSERVATION_ANCHORS-E7BF1EC9B0、PAR-TERRITORY-JAGUAR_TERRITORY-SEARCH_ANCHORS-8DEDDC02BB、PAR-TERRITORY-JAGUAR_ROUTINE-ACCELERATION、PAR-TERRITORY-JAGUAR_ROUTINE-BLOCKED_SECONDS、PAR-TERRITORY-JAGUAR_ROUTINE-GLANCE_ANGLE、PAR-TERRITORY-JAGUAR_ROUTINE-GLANCE_INTERVAL、PAR-TERRITORY-JAGUAR_ROUTINE-MINIMUM_SPEED_RATIO、PAR-TERRITORY-JAGUAR_ROUTINE-OBSERVE_SECONDS、PAR-TERRITORY-JAGUAR_ROUTINE-RANDOM_SEED、PAR-TERRITORY-JAGUAR_ROUTINE-REST_SECONDS、PAR-TERRITORY-JAGUAR_ROUTINE-SCENT_SECONDS、PAR-TERRITORY-JAGUAR_ROUTINE-SLOWDOWN_DISTANCE、PAR-TERRITORY-JAGUAR_ROUTINE-STALK_SPEED、PAR-TERRITORY-JAGUAR_ROUTINE-TRAVEL_SPEED、PAR-TERRITORY-JAGUAR_ROUTINE-TURN_SPEED、PAR-TERRITORY-JAGUAR_ROUTINE-WATER_SECONDS、PAR-ENCOUNTERS-JAGUAR_MOTION-TERRITORY_RADIUS、PAR-ENCOUNTERS-JAGUAR_MOTION-NEST_EXCLUSION_RADIUS、PAR-ENCOUNTERS-JAGUAR_MOTION-WAYPOINT_TOLERANCE、PAR-ENCOUNTERS-JAGUAR_MOTION-SEARCH_OFFSET、PAR-TERRITORY-JAGUAR_TERRITORY_MAP-NEST_EXCLUSION_RADIUS、PAR-ENCOUNTERS-JAGUAR_PERCEPTION-CONFIDENCE_DECAY、PAR-ENCOUNTERS-JAGUAR_PERCEPTION-CONFIRMATION_SECONDS、PAR-ENCOUNTERS-JAGUAR_PERCEPTION-NOISE_LIFETIME、PAR-ENCOUNTERS-JAGUAR_ENCOUNTER-LOST_SIGHT_SECONDS、PAR-ENCOUNTERS-JAGUAR_SEARCH-SEARCH_SECONDS、PAR-ENCOUNTERS-JAGUAR_SEARCH-CHECK_SECONDS。输出是上述表达式的结果；不是另一个独立维护的配置值。
+
+代码来源：jaguar_search.gd / jaguar_encounter.gd / jaguar_routine.gd / Motion / Map / Perception。公式状态：PROPOSED；27 isolated real-terrain checks / zero failures; manual/Main/hardware UNVERIFIED。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
 
 ### 改数值之前
 

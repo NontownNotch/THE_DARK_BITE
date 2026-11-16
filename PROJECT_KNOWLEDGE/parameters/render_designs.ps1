@@ -14,11 +14,11 @@ $summaries=@{
 input='输入数字决定何时把身体/手柄动作认作意向。门槛更低通常更易触发，但不同轴、校准和失效门槛不能混用；历史手柄进退/甩动参数仍在代码中，当前网关不转发那些动作。'
 mother='母体运动同时受速度、向前倍率、转弯折扣、碰撞与状态约束。基础速度不是最终速度；返回开关关闭不等于返回速度失效或实现被删除。'
 world='坐标、形状和层位标主要描述空间与技术边界；它们可间接改变难度，但不能把坐标更大理解为敌人更强。大量地形摆放记录保存在场景证据，未制造数千个平衡旋钮。'
-encounters='敌人感知、路线选择和战斗共同影响压力。当前攻击强度是语义强弱，不是血量伤害：弱敌一次有效命中走死亡，旧Jaguar受击只争取逃脱窗口。历史巡逻试作参数单列，当前无实现。'
+encounters='当前生产Jaguar已组合J01–J07：领地活动、感知、调查、追击/单次攻击、冻结视觉快照搜索及恢复Routine。搜索失败不代表遭遇完成；Jaguar受击/击杀与绕过结算尚未实现，母体无HP系统。旧Jaguar仅保留历史回归，其参数及早期Main/Jaguar采样不能当作当前生产配置。攻击数值须区分母体CombatResolver与JaguarAttack实例；同一参数ID可有不同场景覆盖，具体节点见注册表runtime_effective_value。历史巡逻试作参数仍仅作历史证据，不与已实现的新领地活动混淆。'
 flow='等待、门槛和开关描述当前遭遇流程，不代表完整守护已经接通。默认自动返航关闭，幼体无血量/完整胜败；旧设计文档中的生命或升级建议没有被当作当前数值。'
 feedback='反馈数值必须经过事件优先级、幅度倍率、量化或PCM限幅。普通rumble、扳机协议、PCM采样率是不同东西；源录音时长不等于实体手柄振感。'
 presentation='镜头距离/响应、模型缩放、UI尺寸和导入编码各有用途。展示模型的缩放不改变Placeholder碰撞；相机可用观察角还受实际投影和基础俯角裁剪。'
-territory='J01提供区域/路径许可；J02在隔离场景消费适宜度、观察价值、巢穴规避、访问记忆和真实路径成本进行加权目标选择。正式Main仍使用旧Jaguar；新增数值为PROPOSED测试默认，不代表正式平衡批准或J03运动完成。'
+territory='J01地图、J02记忆/Utility与J03活动执行层已通过JaguarActor接入真实Main，并与J04–J07衔接。目标选择仍使用适宜度、观察价值、巢穴规避、访问记忆和真实路径成本，不使用固定巡逻表。许可空间索引及一次同步重选内的导航批次仅减少重复检查，不改巢穴/碰撞/水道许可，也不跨帧缓存。候选数值的PROPOSED状态不因接入或性能修复升级为正式批准；后续未实现能力及人工验收另列。'
 }
 $index=@('# Parameter ID 索引','','本表只有定位，不独立维护数值；数值唯一注册表为PARAMETERS.json，系统DESIGN由它生成。','','| Parameter ID | 中文名称 | 系统/类别 | 正式设计状态 | 定位 |','|---|---|---|---|---|')
 $rendered=0
@@ -40,7 +40,7 @@ foreach($system in $summaries.Keys|Sort-Object){
   $suffix=$old.Substring($end+$endMarker.Length).TrimStart("`r","`n")
   $old=$old.Substring(0,$old.IndexOf($marker)).TrimEnd()
  }
- $body="`n`n$marker`n## 数值档案（单一注册表生成）`n`n整理日期：2026-11-16；历史调查基线296df9b（采样2026-11-15）。新增条目与J02增量的实际commit/验证日期以注册表及COVERAGE_AND_VALIDATION为准。`n`n$($summaries[$system])`n`n本节仅由[PARAMETERS.json](../../parameters/PARAMETERS.json)生成，禁止在这里另改一份数值。完整27项以上字段（类型、最小/最大、步长、场景节点、行号、依赖、历史、来源、备注）均按Parameter ID查注册表。正式设计值UNKNOWN表示没有独立批准证据；实现值不能自行升级为正式值。`n`n实现状态VERIFIED仅覆盖明确的属性读取或资源头检查；运行时列来自明确标注的隔离INTRO/J01或J02采样（不是正式Main实测），不代表完整动态流程、视觉或硬件。OVERRIDDEN表示某些实例有覆盖，须按上下文读，不能全局替换。`n`n### 怎样读表`n`n类别：A玩法，C战斗，E敌人与AI，G移动物理，H场景碰撞动画，I界面/视觉与感官表现，J技术配置，K调试。位置、索引、协议号与文件统计不是通用平衡旋钮。范围如来自export_range只约束Inspector编辑提示，代码另有clamp时才是运行限制。`n`n"
+ $body="`n`n$marker`n## 数值档案（单一注册表生成）`n`n整理日期：2026-11-16；历史调查基线296df9b（采样2026-11-15）。后续增量的实际commit、源码哈希、采样日期与验证范围以注册表及COVERAGE_AND_VALIDATION为准，不把调查基线当作所有条目的当前版本。`n`n$($summaries[$system])`n`n本节仅由[PARAMETERS.json](../../parameters/PARAMETERS.json)生成，禁止在这里另改一份数值。完整27项以上字段（类型、最小/最大、步长、场景节点、行号、依赖、历史、来源、备注）均按Parameter ID查注册表。正式设计值UNKNOWN表示没有独立批准证据；实现值不能自行升级为正式值。`n`n实现状态VERIFIED仅覆盖条目明确记录的验证范围。运行时列汇集不同日期、对象和范围的证据，既有历史隔离INTRO/J01数据，也有后续Jaguar实验台及真实Main组合的隔离检查；必须结合每条runtime_effective_value的context、node、source与scope读取，不能混成单一当前值，也不代表整局动态流程、视觉或硬件通过。OVERRIDDEN表示某些实例有覆盖，须按上下文读，不能全局替换。`n`n### 怎样读表`n`n类别：A玩法，C战斗，E敌人与AI，G移动物理，H场景碰撞动画，I界面/视觉与感官表现，J技术配置，K调试。位置、索引、协议号与文件统计不是通用平衡旋钮。范围如来自export_range只约束Inspector编辑提示，代码另有clamp时才是运行限制。`n`n"
  $own=@($data|Where-Object system -eq $system|Sort-Object category,parameter_id)
  foreach($category in @('A','C','E','G','H','I','J','K')){
   $rows=@($own|Where-Object category -eq $category);if(!$rows.Count){continue}

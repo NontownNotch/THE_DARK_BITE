@@ -1,0 +1,21 @@
+{
+    "checks":  27,
+    "context":  "J07_ISOLATED_REAL_TERRAIN_NOT_MAIN",
+    "defaults":  {
+                     "check_seconds":  1.0,
+                     "lost_sight_seconds":  0.6,
+                     "search_seconds":  14.0
+                 },
+    "failures":  0,
+    "date":  "2026-11-16",
+    "scope":  "27 search regression checks rerun after production composition/reset API; previous J07 isolated defaults unchanged. Main evidence is separate; manual/hardware UNVERIFIED.",
+    "source_hashes":  {
+                          "scripts/level01/jaguar_search_test.gd":  "E4E63F520927F3ABE565BD45F99A13000B0118817994A2E890058484F72E8736",
+                          "scenes/tests/jaguar_search_test.tscn":  "EC92F275BBD3534A7B2785D4EA9D0075C888A4CECA38A6B167CE61C784329516",
+                          "tests/jaguar_search_test.gd":  "3CFBC39ECE2E7FCC88C35804BAED06FF2BBDE82D3C55C58B5BF773B488164E3E",
+                          "scripts/level01/jaguar_routine.gd":  "703B2F917B59F46B5A53F7145CA70E71DA9E0F29E1D236E14F87AD96F4365E49",
+                          "tests/jaguar_encounter_test.gd":  "B8E7DA0A0DB9ABB577824587A818E5130C73DA05E7860F02AB4B1EF682D6D59C",
+                          "scripts/level01/jaguar_encounter.gd":  "CDFC2D177F8BD019E41AD034F47AD623A053C4C0C01C35D23B58C2A5106B3897",
+                          "scripts/level01/jaguar_search.gd":  "B0D7310ADDE7B4E57D54FBBDD9AECC17443A1A9D79E9EE1E91C8E953C6FE744B"
+                      }
+}

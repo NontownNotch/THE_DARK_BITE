@@ -68,6 +68,17 @@ func record_visit(id: String) -> bool:
 
 
 func evaluate(from: Vector3) -> Dictionary:
+	# One synchronous decision, one physics snapshot; never retain across frames.
+	var batched: bool = is_instance_valid(_map) and _map.has_method("begin_path_batch")
+	if batched:
+		_map.begin_path_batch()
+	var selected := _evaluate(from)
+	if batched:
+		_map.end_path_batch()
+	return selected
+
+
+func _evaluate(from: Vector3) -> Dictionary:
 	_elapsed = 0.0
 	evaluation_count += 1
 	_position = from

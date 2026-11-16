@@ -1,0 +1,188 @@
+extends Node
+## Single update owner: caller observes first, then advances this coordinator.
+signal lost_sight_requested(position: Vector3)
+@export var chase_distance := 12.0
+@export var repath_seconds := 0.25
+@export var lost_sight_seconds := 0.6
+var search = preload("res://scripts/level01/jaguar_search.gd").new()
+var last_seen_time := 0.0
+var _unseen := 0.0
+var state := "ROUTINE"
+var reason := "idle"
+var last_seen := Vector3.ZERO
+var routine: Node
+var perception: Node
+var investigation: Node
+var resolver: Node
+var receiver: Node3D
+var _engaged := false
+var _lost := false
+var _repath := 0.0
+var _impact := false
+
+func setup(executor: Node, senses: Node, investigator: Node, combat: Node, mother: Node3D) -> void:
+	routine = executor
+	perception = senses
+	investigation = investigator
+	resolver = combat
+	receiver = mother
+	add_child(search)
+	investigation.detect_requested.connect(_confirmed)
+	perception.noise_event_received.connect(_heard_search)
+	resolver.attack_resolved.connect(func(_result): _impact = true)
+
+func _stop() -> void:
+	routine.motion.points.clear()
+	routine.speed = 0.0
+
+func reset() -> void:
+	search.finish("ENCOUNTER_BYPASSED")
+	search.phase = ""
+	search.elapsed = 0.0
+	search.search_end_reason = ""
+	search.checked_positions.clear()
+	search.last_known_position = Vector3.ZERO
+	search.last_seen_time = 0.0
+	_engaged = false
+	_lost = false
+	_unseen = 0.0
+	_repath = 0.0
+	_impact = false
+	last_seen = Vector3.ZERO
+	last_seen_time = 0.0
+	state = "ROUTINE"
+	reason = "reset"
+	_stop()
+
+func _confirmed(position: Vector3) -> void:
+	search.finish("NEW_TARGET")
+	_engaged = true
+	_lost = false
+	_unseen = 0.0
+	last_seen = position
+	last_seen_time = investigation.now
+	_repath = 0.0
+	_stop()
+	state = "STALK_MOTHER"
+
+func _heard_search(event: Dictionary) -> void:
+	if not search.active:
+		return
+	# The investigator's normal listener rejects DETECT. Reuse its audibility score/path guard.
+	investigation.state = "ROUTINE"
+	if investigation.accept_clue(event, float(perception.last_sound.confidence)):
+		search.finish("NEW_TARGET")
+		_engaged = false
+		investigation._start_path(routine.territory.ground(investigation.target))
+		state = "INVESTIGATE"
+	else:
+		investigation.state = "DETECT"
+
+func end_search(why: String) -> void:
+	# Lifecycle hook only; J09/J10 own killed/bypassed behavior.
+	if why in ["KILLED", "ENCOUNTER_BYPASSED"]:
+		search.finish(why)
+		_stop()
+		_engaged = false
+
+func _resume_routine() -> void:
+	_engaged = false
+	perception.memory.seen_confidence = 0.0
+	perception.memory.last_known_confidence = perception.memory.heard_confidence
+	investigation._resume("search_timeout")
+	state = "ROUTINE"
+
+func advance(delta: float) -> void:
+	if not is_finite(delta) or delta <= 0:
+		return
+	receiver.advance(delta)
+	if not _engaged:
+		if perception.visible_now:
+			state = "DETECT_CONFIRM"
+			_stop()
+			investigation.now += delta
+			routine.director.memory.advance(delta)
+		else:
+			investigation.advance(delta)
+			state = investigation.state
+		return
+	investigation.now += delta
+	routine.director.memory.advance(delta)
+	# No target transform is read here. Only perception's current true-vision snapshot.
+	var visible: bool = perception.visible_now
+	if visible and not search.active:
+		last_seen = perception.last_seen_position
+		last_seen_time = investigation.now
+		_unseen = 0.0
+	elif not visible:
+		_unseen += delta
+		if not search.active:
+			_stop()
+	var busy: bool = resolver.stage != resolver.Stage.READY
+	if busy:
+		var path: Dictionary = routine.territory.request_path(routine.actor.global_position, last_seen) if visible else {"ok": false}
+		# Loss/block cancels impact, but retains the full remaining cooldown.
+		resolver.advance(delta, routine.actor, [receiver] if visible and path.ok else [], visible and path.ok)
+		_stop()
+		if _impact:
+			state = "ATTACK"
+			_impact = false
+		elif resolver.stage == resolver.Stage.WINDUP:
+			state = "ATTACK_WINDUP"
+		else:
+			state = "ATTACK_RECOVERY"
+		return
+	if search.active:
+		search.advance(delta)
+		state = "SEARCH"
+		reason = search.phase
+		if not search.active:
+			_resume_routine()
+		return
+	if not visible:
+		state = "LOST_SIGHT"
+		reason = "waiting_loss_threshold"
+		if _unseen >= maxf(0, lost_sight_seconds) and not _lost:
+			_lost = true
+			lost_sight_requested.emit(last_seen)
+			search.begin(routine, last_seen, last_seen_time)
+			state = "SEARCH"
+			reason = search.phase
+		return
+	_lost = false
+	var offset: Vector3 = last_seen - routine.actor.global_position
+	var distance := offset.length()
+	if distance <= maxf(0, resolver.attack_radius):
+		_stop()
+		var path: Dictionary = routine.territory.request_path(routine.actor.global_position, last_seen)
+		if not path.ok:
+			state = "STALK_MOTHER"
+			reason = "unreachable_mother"
+			return
+		var yaw: float = routine.actor.rotation.y
+		if Vector2(offset.x, offset.z).length() > routine.motion.waypoint_tolerance:
+			routine.actor.rotation.y = rotate_toward(yaw, atan2(-offset.x, -offset.z), maxf(0.01, routine.turn_speed) * delta)
+		var forward: Vector3 = -routine.actor.global_basis.z
+		var horizontal := Vector3(offset.x, 0, offset.z)
+		if horizontal.is_zero_approx() or forward.normalized().dot(horizontal.normalized()) >= cos(deg_to_rad(resolver.arc_degrees * 0.5)):
+			if resolver.request_attack("strong"):
+				state = "ATTACK_WINDUP"
+				reason = "committed_direction_no_lunge"
+		return
+	state = "CHASE" if distance <= maxf(0, chase_distance) else "STALK_MOTHER"
+	_repath -= delta
+	if _repath <= 0 or routine.motion.points.is_empty():
+		_repath = maxf(0.01, repath_seconds)
+		var path: Dictionary = routine.territory.request_path(routine.actor.global_position, last_seen)
+		if not path.ok:
+			_stop()
+			reason = "unreachable_mother"
+			return
+		routine.motion.points = path.points.duplicate()
+		routine.motion._index = 0
+	var desired: float = routine.travel_speed if state == "CHASE" else routine.stalk_speed
+	routine.speed = move_toward(routine.speed, maxf(0, desired), maxf(0.01, routine.acceleration) * delta)
+	var yaw: float = routine.actor.rotation.y
+	routine.motion.walk(routine.speed, delta)
+	routine.actor.rotation.y = rotate_toward(yaw, routine.actor.rotation.y, maxf(0.01, routine.turn_speed) * delta)
+	reason = routine.motion.reason

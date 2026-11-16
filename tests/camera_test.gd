@@ -97,7 +97,7 @@ func run() -> void:
 	var toggle := InputEventKey.new()
 	toggle.keycode = rig.overview_key
 	toggle.pressed = true
-	rig._unhandled_key_input(toggle)
+	root.push_input(toggle)
 	check(root.get_camera_3d() == rig._overview and rig._overview.projection == Camera3D.PROJECTION_ORTHOGONAL, "F4 switches to orthographic debug overview")
 	var overview_origin: Vector3 = rig._overview.global_position
 	mother.position += Vector3(1.0, 0.0, 0.0)
@@ -107,8 +107,17 @@ func run() -> void:
 	for corner in [Vector3(-48,0,15), Vector3(47,0,15), Vector3(-48,0,-60), Vector3(47,0,-60)]:
 		covered = covered and root.get_visible_rect().has_point(rig._overview.unproject_position(corner))
 	check(covered, "overview contains all four authored terrain extents")
-	rig._unhandled_key_input(toggle)
+	var release := toggle.duplicate() as InputEventKey
+	release.pressed = false
+	root.push_input(release)
+	root.push_input(toggle)
 	check(root.get_camera_3d() == camera, "F4 restores original gameplay Camera3D")
+	root.push_input(release)
+	if "--overview-only" in OS.get_cmdline_user_args():
+		game.free()
+		print("CAMERA_OVERVIEW_TEST: %d checks / %d failures" % [checks, failures])
+		quit(0 if failures == 0 else 1)
+		return
 	# At open water, small actor moves/turns must ease rather than snap.
 	mother.position = Vector3(21,0.35,-17)
 	mother.rotation.y = 0.0

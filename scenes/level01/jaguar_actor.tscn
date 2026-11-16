@@ -1,0 +1,42 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/level01/jaguar_actor.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/level01/jaguar_territory.tscn" id="2"]
+[ext_resource type="Script" path="res://scripts/level01/jaguar_routine.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/level01/jaguar_territory_director.gd" id="4"]
+[ext_resource type="Script" path="res://scripts/level01/jaguar_perception.gd" id="5"]
+[ext_resource type="Script" path="res://scripts/level01/jaguar_investigate.gd" id="6"]
+[ext_resource type="Script" path="res://scripts/level01/jaguar_encounter.gd" id="7"]
+[ext_resource type="Script" path="res://scripts/level01/combat_resolver.gd" id="8"]
+[ext_resource type="Script" path="res://scripts/level01/jaguar_mother_receiver.gd" id="9"]
+
+[node name="Jaguar" type="MeshInstance3D"]
+script = ExtResource("1")
+
+[node name="JaguarTerritory" parent="." instance=ExtResource("2")]
+
+[node name="Routine" type="Node" parent="."]
+script = ExtResource("3")
+
+[node name="TerritoryDirector" type="Node" parent="."]
+script = ExtResource("4")
+
+[node name="Perception" type="Node" parent="."]
+script = ExtResource("5")
+
+[node name="Investigation" type="Node" parent="."]
+script = ExtResource("6")
+
+[node name="Encounter" type="Node" parent="."]
+script = ExtResource("7")
+
+[node name="JaguarAttack" type="Node" parent="."]
+script = ExtResource("8")
+attack_radius = 2.5
+windup_seconds = 0.7
+active_seconds = 0.0
+recovery_seconds = 2.0
+attack_cooldown = 2.7
+
+[node name="MotherReceiver" type="Node3D" parent="."]
+script = ExtResource("9")

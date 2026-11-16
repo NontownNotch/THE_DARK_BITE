@@ -1,5 +1,5 @@
 extends SceneTree
-## E04: real terrain, shared evidence, actual swept actor; hardware not exercised.
+## Legacy E04 actor regression only; current production uses jaguar_main_test.gd.
 var game
 var jaguar
 var checks := 0
@@ -33,8 +33,12 @@ func start_stage() -> void:
 
 func run() -> void:
 	game = load("res://scenes/main.tscn").instantiate()
+	# Preserve old behavior coverage explicitly, independent of the production actor.
+	game.jaguar.free()
+	game.jaguar = load("res://scripts/behavior/jaguar.gd").new()
 	game.get_node("InputGateway").pose.port = 0
 	root.add_child(game)
+	game.jaguar.strong_encounter_cleared.connect(game.director.report_strong_encounter_cleared)
 	game.set_physics_process(false)
 	game.feedback.audio_gain = 0.0 # Simulated seconds run faster than audio mixing.
 	jaguar = game.jaguar

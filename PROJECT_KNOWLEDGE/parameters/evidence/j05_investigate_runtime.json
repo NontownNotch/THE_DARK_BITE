@@ -1,0 +1,9 @@
+{
+  "context": "J05_ISOLATED_REAL_TERRAIN_NOT_MAIN",
+  "defaults": {
+    "check_seconds": 2.0,
+    "investigation_seconds": 60.0,
+    "loudness_scale": 12.0,
+    "minimum_interest": 0.02
+  }
+}

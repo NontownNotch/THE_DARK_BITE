@@ -1,21 +1,21 @@
-# 新美洲豹领地：现有基础与待实施方案
+# 美洲豹领地：当前生产行为与边界
 
 - Document ID: PK-M17-DESIGN
-- 标题：新美洲豹领地：现有基础与待实施方案
-- 文档版本：1.2
+- 标题：美洲豹领地：当前生产行为与边界
+- 文档版本：1.3
 - 设计状态：UNKNOWN
-- 实现状态：PARTIAL
+- 实现状态：IMPLEMENTED（领地数据、选点与活动执行；不代表后续遭遇能力完成）
 - 权威状态：当前用户明确原则/源码事实/历史提案分列；不以实现代批准
-- 证据来源：J01数据/导航；J02 memory/director/utility fixture及119项定向测试；用户J02指令与tracker
-- 最后验证的 Git commit：200fad29c7051a0fc38d646c7cb297789571fa7b + 未提交J02（旧J01证据基线296df9b）
-- 最后验证日期：2026-11-16（J02代码/默认属性；旧采样2026-11-15）
-- 相关模块：M17
+- 证据来源：J01 Map、J02 Memory/Director、J03 Routine、生产JaguarActor及J04–J07接线；当前导航等价/性能证据与tracker
+- 最后核对的 Git commit：2c563d30d15916aed95ba79c4ebd8de76e4e6dc5 + 未提交的生产接入/导航阻塞修复；200fad/296df9b保留为早期调查基线
+- 最后验证日期：2026-11-16（本轮导航与实际Main定向检查；历史默认采样保持原记录）
+- 相关模块：M06、M17、M20–24
 - 状态对象：本系统当前原型的功能代码范围；三类文档一致，不以未验收代替代码缺口
-- 验证状态：J01人工tracker已PASS；J02隔离119项0失败，默认值17项读取；未接Main，J02现用户tracker已PASS；J03人工WAITING_TEST
+- 验证状态：J01–J06用户tracker已PASS；本轮导航32项、Utility119项、Routine52项、Main33项通过；J07/关卡接入人工WAITING_TEST，实际流畅度与完整遍历UNVERIFIED
 
-这个新增系统打算让美洲豹像在自己的领地生活：根据休息、观察、嗅闻和水边检查等需要选择地方，再被声音或母体出现打断。它与主游戏里已经运行的旧美洲豹是两代东西。
+当前主关卡已由JaguarActor使用该系统：美洲豹根据领地目标自主移动、休息、观察、嗅闻和水边检查，再被声音调查或真实视觉确认打断。旧Jaguar已退出生产入口，只保留历史回归。
 
-“领地记忆”记住区域访问时间、访问次数、陈旧度、近期惩罚与事件兴趣；“效用选择”给可达区域打分后决定下一处。J02已按用户指令实现这两部分，J03已在隔离地形制作生态动作，尚未驱动Main正式角色，不能说主场景已会自主巡逻。新增数值仍是PROPOSED测试默认，功能开发授权不代替正式平衡批准。
+“领地记忆”记住区域访问时间、访问次数、陈旧度、近期惩罚与事件兴趣；“效用选择”给可达区域打分后决定下一处，Routine执行实际路径、到达和动作计时。J01–J07现已接入Main；候选数值仍是PROPOSED，生产接入或性能修复不代替正式平衡批准。
 
 ## 当前确实做了什么
 
@@ -27,31 +27,34 @@
 
 J02另有独立的选点面板：访问后陈旧度重置、近期惩罚升高，未访问越久陈旧度越高，显式事件兴趣逐渐衰减。候选先排除当前区域、刚离开的区域、没有日常锚点及实际不可达区域，再按适宜度、陈旧度、兴趣、观察价值、实际路径成本和两类惩罚评分。从高分候选中按分数加权抽选；当前有效目标有最短保持与分差滞回，失效目标不能借保持期留存。
 
-评分按时间或行为结束重算，未每帧抽签；没有合适目标时返回HOLD_OBSERVE与空路径，保留原地。J02只产生意向；J03已在独立routine场景接上真实到达、动作计时和完成重选。V键是明确标记的模拟到达，不改变测试球位置；测试生成的逻辑序列不冒充实机巡逻。
+评分按时间或行为结束重算，未每帧抽签；没有合适目标时返回HOLD_OBSERVE与空路径，保留原地。J02只产生意向，J03在生产Actor中执行真实到达、动作计时和完成重选；暂停期间记忆继续老化。V键模拟到达只属于独立Utility实验台，不能混同主关卡操作或实际移动证据。
+
+路径许可使用空间索引缩小候选，再做原区域、距离、水道关闭和巢穴排除判断。一次同步evaluate内共享本次检查，不跨帧沿用；下一次调用重新读取配置/区域变换和碰撞。Jaguar的A*只改变图展开顺序，路径成本权重和公式不变，母体保留Dijkstra顺序。实际移动仍逐步扫掠，不能因缓存绕过新障碍。性能证据为headless逻辑计时，不替代F5实际画面验收。
 
 ~~~mermaid
 flowchart LR
   D["已完成：七区/锚点数据"] --> P["已完成：路径许可与可视化"]
-  P --> T["已验证：隔离测试球"]
-  P --> U["已做J02：记忆/效用，隔离验证"]
-  U -.-> R["未做J04+：调查/战斗/水花/绕过"]
-  R -.-> M["未做：接入主游戏"]
+  P --> U["已完成：记忆/效用目标选择"]
+  U --> R["已完成：实际移动/活动/到达重选"]
+  R --> M["已接Main：感知/调查/追击/搜索衔接"]
+  M -->|搜索失败| U
+  M -.-> X["未完成：水花/伏击击杀/绕过结算/完整守护整合"]
 ~~~
 
 ## 仍未确定/未实现
 
-J01已由用户在tracker标PASS；J02代码完成、人工WAITING_TEST，J03–J12未开始。完整方案/正式数值批准与本轮开发授权分开；水花Q映射冲突、两次伏击、遭遇完成事件和守护整合仍未解决。当前Main仍是旧Jaguar，视觉/真实动作/完整巡逻UNVERIFIED，不能以自动检查替代J02人工验收。
+J01–J06已由用户在tracker标PASS；J07与主关卡接入仍待人工验收。J08水花、J09两次伏击、J10绕过结算、J11完整守护整合未完成，搜索失败不发遭遇完成。正式数值批准与功能开发授权分开；完整巡逻观感、关卡遍历和真实画面流畅度仍UNVERIFIED，不用自动检查替代用户验收。
 
 <!-- PARAMETER_REGISTRY_GENERATED_BEGIN -->
 ## 数值档案（单一注册表生成）
 
-整理日期：2026-11-16；历史调查基线296df9b（采样2026-11-15）。新增条目与J02增量的实际commit/验证日期以注册表及COVERAGE_AND_VALIDATION为准。
+整理日期：2026-11-16；历史调查基线296df9b（采样2026-11-15）。后续增量的实际commit、源码哈希、采样日期与验证范围以注册表及COVERAGE_AND_VALIDATION为准，不把调查基线当作所有条目的当前版本。
 
-J01提供区域/路径许可；J02在隔离场景消费适宜度、观察价值、巢穴规避、访问记忆和真实路径成本进行加权目标选择。正式Main仍使用旧Jaguar；新增数值为PROPOSED测试默认，不代表正式平衡批准或J03运动完成。
+J01地图、J02记忆/Utility与J03活动执行层已通过JaguarActor接入真实Main，并与J04–J07衔接。目标选择仍使用适宜度、观察价值、巢穴规避、访问记忆和真实路径成本，不使用固定巡逻表。许可空间索引及一次同步重选内的导航批次仅减少重复检查，不改巢穴/碰撞/水道许可，也不跨帧缓存。候选数值的PROPOSED状态不因接入或性能修复升级为正式批准；后续未实现能力及人工验收另列。
 
 本节仅由[PARAMETERS.json](../../parameters/PARAMETERS.json)生成，禁止在这里另改一份数值。完整27项以上字段（类型、最小/最大、步长、场景节点、行号、依赖、历史、来源、备注）均按Parameter ID查注册表。正式设计值UNKNOWN表示没有独立批准证据；实现值不能自行升级为正式值。
 
-实现状态VERIFIED仅覆盖明确的属性读取或资源头检查；运行时列来自明确标注的隔离INTRO/J01或J02采样（不是正式Main实测），不代表完整动态流程、视觉或硬件。OVERRIDDEN表示某些实例有覆盖，须按上下文读，不能全局替换。
+实现状态VERIFIED仅覆盖条目明确记录的验证范围。运行时列汇集不同日期、对象和范围的证据，既有历史隔离INTRO/J01数据，也有后续Jaguar实验台及真实Main组合的隔离检查；必须结合每条runtime_effective_value的context、node、source与scope读取，不能混成单一当前值，也不代表整局动态流程、视觉或硬件通过。OVERRIDDEN表示某些实例有覆盖，须按上下文读，不能全局替换。
 
 ### 怎样读表
 
@@ -61,20 +64,20 @@ J01提供区域/路径许可；J02在隔离场景消费适宜度、观察价值�
 
 | ID／名称／用途 | 默认 → 当前实现 | 运行时有效值 | 单位／范围 | 增大／减小 | 设计／实现状态 |
 |---|---|---|---|---|---|
-| <a id="par-territory-jaguar_routine-acceleration"></a>**PAR-TERRITORY-JAGUAR_ROUTINE-ACCELERATION**<br>移动加速度<br>J03隔离Routine执行参数；不改变Main旧Jaguar。 | 4.0 → 4.0 | J03_ISOLATED_REAL_TERRAIN_NOT_MAIN=4.0 | unit/s^2<br>N/A…N/A | ↑时长增加停留；速度/加速度/转速增加对应变化率；减速距离增大则提前减速；摆头周期增大则变慢；种子无单调效果<br>↓与增加效果相反，仍受执行端floor/clamp与扫掠碰撞约束 | PROPOSED / VERIFIED |
-| <a id="par-territory-jaguar_routine-blocked_seconds"></a>**PAR-TERRITORY-JAGUAR_ROUTINE-BLOCKED_SECONDS**<br>无进展超时<br>J03隔离Routine执行参数；不改变Main旧Jaguar。 | 3.0 → 3.0 | J03_ISOLATED_REAL_TERRAIN_NOT_MAIN=3.0 | s<br>N/A…N/A | ↑时长增加停留；速度/加速度/转速增加对应变化率；减速距离增大则提前减速；摆头周期增大则变慢；种子无单调效果<br>↓与增加效果相反，仍受执行端floor/clamp与扫掠碰撞约束 | PROPOSED / VERIFIED |
-| <a id="par-territory-jaguar_routine-glance_angle"></a>**PAR-TERRITORY-JAGUAR_ROUTINE-GLANCE_ANGLE**<br>观察偏角<br>J03隔离Routine执行参数；不改变Main旧Jaguar。 | 0.45 → 0.45 | J03_ISOLATED_REAL_TERRAIN_NOT_MAIN=0.45 | rad<br>N/A…N/A | ↑时长增加停留；速度/加速度/转速增加对应变化率；减速距离增大则提前减速；摆头周期增大则变慢；种子无单调效果<br>↓与增加效果相反，仍受执行端floor/clamp与扫掠碰撞约束 | PROPOSED / VERIFIED |
-| <a id="par-territory-jaguar_routine-glance_interval"></a>**PAR-TERRITORY-JAGUAR_ROUTINE-GLANCE_INTERVAL**<br>观察摆头节拍<br>J03隔离Routine执行参数；不改变Main旧Jaguar。 | 2.0 → 2.0 | J03_ISOLATED_REAL_TERRAIN_NOT_MAIN=2.0 | s<br>N/A…N/A | ↑时长增加停留；速度/加速度/转速增加对应变化率；减速距离增大则提前减速；摆头周期增大则变慢；种子无单调效果<br>↓与增加效果相反，仍受执行端floor/clamp与扫掠碰撞约束 | PROPOSED / VERIFIED |
-| <a id="par-territory-jaguar_routine-minimum_speed_ratio"></a>**PAR-TERRITORY-JAGUAR_ROUTINE-MINIMUM_SPEED_RATIO**<br>最低目标速度比例<br>J03隔离Routine执行参数；不改变Main旧Jaguar。 | 0.25 → 0.25 | J03_ISOLATED_REAL_TERRAIN_NOT_MAIN=0.25 | N/A<br>N/A…N/A | ↑时长增加停留；速度/加速度/转速增加对应变化率；减速距离增大则提前减速；摆头周期增大则变慢；种子无单调效果<br>↓与增加效果相反，仍受执行端floor/clamp与扫掠碰撞约束 | PROPOSED / VERIFIED |
-| <a id="par-territory-jaguar_routine-observe_seconds"></a>**PAR-TERRITORY-JAGUAR_ROUTINE-OBSERVE_SECONDS**<br>观察时长区间<br>J03隔离Routine执行参数；不改变Main旧Jaguar。 | [3.0,6.0] → [3.0,6.0] | J03_ISOLATED_REAL_TERRAIN_NOT_MAIN=3.0 6.0 | s<br>N/A…N/A | ↑时长增加停留；速度/加速度/转速增加对应变化率；减速距离增大则提前减速；摆头周期增大则变慢；种子无单调效果<br>↓与增加效果相反，仍受执行端floor/clamp与扫掠碰撞约束 | PROPOSED / VERIFIED |
-| <a id="par-territory-jaguar_routine-random_seed"></a>**PAR-TERRITORY-JAGUAR_ROUTINE-RANDOM_SEED**<br>动作抽样种子<br>J03隔离Routine执行参数；不改变Main旧Jaguar。 | 0 → 0 | J03_ISOLATED_REAL_TERRAIN_NOT_MAIN=0 | N/A<br>N/A…N/A | ↑时长增加停留；速度/加速度/转速增加对应变化率；减速距离增大则提前减速；摆头周期增大则变慢；种子无单调效果<br>↓与增加效果相反，仍受执行端floor/clamp与扫掠碰撞约束 | PROPOSED / VERIFIED |
-| <a id="par-territory-jaguar_routine-rest_seconds"></a>**PAR-TERRITORY-JAGUAR_ROUTINE-REST_SECONDS**<br>休息时长区间<br>J03隔离Routine执行参数；不改变Main旧Jaguar。 | [6.0,12.0] → [6.0,12.0] | J03_ISOLATED_REAL_TERRAIN_NOT_MAIN=6.0 12.0 | s<br>N/A…N/A | ↑时长增加停留；速度/加速度/转速增加对应变化率；减速距离增大则提前减速；摆头周期增大则变慢；种子无单调效果<br>↓与增加效果相反，仍受执行端floor/clamp与扫掠碰撞约束 | PROPOSED / VERIFIED |
-| <a id="par-territory-jaguar_routine-scent_seconds"></a>**PAR-TERRITORY-JAGUAR_ROUTINE-SCENT_SECONDS**<br>嗅闻时长区间<br>J03隔离Routine执行参数；不改变Main旧Jaguar。 | [2.0,4.0] → [2.0,4.0] | J03_ISOLATED_REAL_TERRAIN_NOT_MAIN=2.0 4.0 | s<br>N/A…N/A | ↑时长增加停留；速度/加速度/转速增加对应变化率；减速距离增大则提前减速；摆头周期增大则变慢；种子无单调效果<br>↓与增加效果相反，仍受执行端floor/clamp与扫掠碰撞约束 | PROPOSED / VERIFIED |
-| <a id="par-territory-jaguar_routine-slowdown_distance"></a>**PAR-TERRITORY-JAGUAR_ROUTINE-SLOWDOWN_DISTANCE**<br>到达减速距离<br>J03隔离Routine执行参数；不改变Main旧Jaguar。 | 2.0 → 2.0 | J03_ISOLATED_REAL_TERRAIN_NOT_MAIN=2.0 | unit<br>N/A…N/A | ↑时长增加停留；速度/加速度/转速增加对应变化率；减速距离增大则提前减速；摆头周期增大则变慢；种子无单调效果<br>↓与增加效果相反，仍受执行端floor/clamp与扫掠碰撞约束 | PROPOSED / VERIFIED |
-| <a id="par-territory-jaguar_routine-stalk_speed"></a>**PAR-TERRITORY-JAGUAR_ROUTINE-STALK_SPEED**<br>有线索潜伏速度<br>J03隔离Routine执行参数；不改变Main旧Jaguar。 | 1.2 → 1.2 | J03_ISOLATED_REAL_TERRAIN_NOT_MAIN=1.2 | unit/s<br>N/A…N/A | ↑时长增加停留；速度/加速度/转速增加对应变化率；减速距离增大则提前减速；摆头周期增大则变慢；种子无单调效果<br>↓与增加效果相反，仍受执行端floor/clamp与扫掠碰撞约束 | PROPOSED / VERIFIED |
-| <a id="par-territory-jaguar_routine-travel_speed"></a>**PAR-TERRITORY-JAGUAR_ROUTINE-TRAVEL_SPEED**<br>日常移动速度<br>J03隔离Routine执行参数；不改变Main旧Jaguar。 | 3.0 → 3.0 | J03_ISOLATED_REAL_TERRAIN_NOT_MAIN=3.0 | unit/s<br>N/A…N/A | ↑时长增加停留；速度/加速度/转速增加对应变化率；减速距离增大则提前减速；摆头周期增大则变慢；种子无单调效果<br>↓与增加效果相反，仍受执行端floor/clamp与扫掠碰撞约束 | PROPOSED / VERIFIED |
-| <a id="par-territory-jaguar_routine-turn_speed"></a>**PAR-TERRITORY-JAGUAR_ROUTINE-TURN_SPEED**<br>朝向转速<br>J03隔离Routine执行参数；不改变Main旧Jaguar。 | 2.0 → 2.0 | J03_ISOLATED_REAL_TERRAIN_NOT_MAIN=2.0 | rad/s<br>N/A…N/A | ↑时长增加停留；速度/加速度/转速增加对应变化率；减速距离增大则提前减速；摆头周期增大则变慢；种子无单调效果<br>↓与增加效果相反，仍受执行端floor/clamp与扫掠碰撞约束 | PROPOSED / VERIFIED |
-| <a id="par-territory-jaguar_routine-water_seconds"></a>**PAR-TERRITORY-JAGUAR_ROUTINE-WATER_SECONDS**<br>水面检查时长区间<br>J03隔离Routine执行参数；不改变Main旧Jaguar。 | [4.0,7.0] → [4.0,7.0] | J03_ISOLATED_REAL_TERRAIN_NOT_MAIN=4.0 7.0 | s<br>N/A…N/A | ↑时长增加停留；速度/加速度/转速增加对应变化率；减速距离增大则提前减速；摆头周期增大则变慢；种子无单调效果<br>↓与增加效果相反，仍受执行端floor/clamp与扫掠碰撞约束 | PROPOSED / VERIFIED |
+| <a id="par-territory-jaguar_routine-acceleration"></a>**PAR-TERRITORY-JAGUAR_ROUTINE-ACCELERATION**<br>移动加速度<br>J03隔离Routine执行参数；不改变Main旧Jaguar。 | 4.0 → 4.0 | J03_ISOLATED_REAL_TERRAIN_NOT_MAIN=4.0; MAIN_COMPOSED_J01_J07_REAL_TERRAIN_KEYBOARD_NO_HARDWARE=4.0 | unit/s^2<br>N/A…N/A | ↑时长增加停留；速度/加速度/转速增加对应变化率；减速距离增大则提前减速；摆头周期增大则变慢；种子无单调效果<br>↓与增加效果相反，仍受执行端floor/clamp与扫掠碰撞约束 | PROPOSED / VERIFIED |
+| <a id="par-territory-jaguar_routine-blocked_seconds"></a>**PAR-TERRITORY-JAGUAR_ROUTINE-BLOCKED_SECONDS**<br>无进展超时<br>J03隔离Routine执行参数；不改变Main旧Jaguar。 | 3.0 → 3.0 | J03_ISOLATED_REAL_TERRAIN_NOT_MAIN=3.0; MAIN_COMPOSED_J01_J07_REAL_TERRAIN_KEYBOARD_NO_HARDWARE=3.0 | s<br>N/A…N/A | ↑时长增加停留；速度/加速度/转速增加对应变化率；减速距离增大则提前减速；摆头周期增大则变慢；种子无单调效果<br>↓与增加效果相反，仍受执行端floor/clamp与扫掠碰撞约束 | PROPOSED / VERIFIED |
+| <a id="par-territory-jaguar_routine-glance_angle"></a>**PAR-TERRITORY-JAGUAR_ROUTINE-GLANCE_ANGLE**<br>观察偏角<br>J03隔离Routine执行参数；不改变Main旧Jaguar。 | 0.45 → 0.45 | J03_ISOLATED_REAL_TERRAIN_NOT_MAIN=0.45; MAIN_COMPOSED_J01_J07_REAL_TERRAIN_KEYBOARD_NO_HARDWARE=0.45 | rad<br>N/A…N/A | ↑时长增加停留；速度/加速度/转速增加对应变化率；减速距离增大则提前减速；摆头周期增大则变慢；种子无单调效果<br>↓与增加效果相反，仍受执行端floor/clamp与扫掠碰撞约束 | PROPOSED / VERIFIED |
+| <a id="par-territory-jaguar_routine-glance_interval"></a>**PAR-TERRITORY-JAGUAR_ROUTINE-GLANCE_INTERVAL**<br>观察摆头节拍<br>J03隔离Routine执行参数；不改变Main旧Jaguar。 | 2.0 → 2.0 | J03_ISOLATED_REAL_TERRAIN_NOT_MAIN=2.0; MAIN_COMPOSED_J01_J07_REAL_TERRAIN_KEYBOARD_NO_HARDWARE=2.0 | s<br>N/A…N/A | ↑时长增加停留；速度/加速度/转速增加对应变化率；减速距离增大则提前减速；摆头周期增大则变慢；种子无单调效果<br>↓与增加效果相反，仍受执行端floor/clamp与扫掠碰撞约束 | PROPOSED / VERIFIED |
+| <a id="par-territory-jaguar_routine-minimum_speed_ratio"></a>**PAR-TERRITORY-JAGUAR_ROUTINE-MINIMUM_SPEED_RATIO**<br>最低目标速度比例<br>J03隔离Routine执行参数；不改变Main旧Jaguar。 | 0.25 → 0.25 | J03_ISOLATED_REAL_TERRAIN_NOT_MAIN=0.25; MAIN_COMPOSED_J01_J07_REAL_TERRAIN_KEYBOARD_NO_HARDWARE=0.25 | N/A<br>N/A…N/A | ↑时长增加停留；速度/加速度/转速增加对应变化率；减速距离增大则提前减速；摆头周期增大则变慢；种子无单调效果<br>↓与增加效果相反，仍受执行端floor/clamp与扫掠碰撞约束 | PROPOSED / VERIFIED |
+| <a id="par-territory-jaguar_routine-observe_seconds"></a>**PAR-TERRITORY-JAGUAR_ROUTINE-OBSERVE_SECONDS**<br>观察时长区间<br>J03隔离Routine执行参数；不改变Main旧Jaguar。 | [3.0,6.0] → [3.0,6.0] | J03_ISOLATED_REAL_TERRAIN_NOT_MAIN=3.0 6.0; MAIN_COMPOSED_J01_J07_REAL_TERRAIN_KEYBOARD_NO_HARDWARE=(3.0, 6.0) | s<br>N/A…N/A | ↑时长增加停留；速度/加速度/转速增加对应变化率；减速距离增大则提前减速；摆头周期增大则变慢；种子无单调效果<br>↓与增加效果相反，仍受执行端floor/clamp与扫掠碰撞约束 | PROPOSED / VERIFIED |
+| <a id="par-territory-jaguar_routine-random_seed"></a>**PAR-TERRITORY-JAGUAR_ROUTINE-RANDOM_SEED**<br>动作抽样种子<br>J03隔离Routine执行参数；不改变Main旧Jaguar。 | 0 → 0 | J03_ISOLATED_REAL_TERRAIN_NOT_MAIN=0; MAIN_COMPOSED_J01_J07_REAL_TERRAIN_KEYBOARD_NO_HARDWARE=0 | N/A<br>N/A…N/A | ↑时长增加停留；速度/加速度/转速增加对应变化率；减速距离增大则提前减速；摆头周期增大则变慢；种子无单调效果<br>↓与增加效果相反，仍受执行端floor/clamp与扫掠碰撞约束 | PROPOSED / VERIFIED |
+| <a id="par-territory-jaguar_routine-rest_seconds"></a>**PAR-TERRITORY-JAGUAR_ROUTINE-REST_SECONDS**<br>休息时长区间<br>J03隔离Routine执行参数；不改变Main旧Jaguar。 | [6.0,12.0] → [6.0,12.0] | J03_ISOLATED_REAL_TERRAIN_NOT_MAIN=6.0 12.0; MAIN_COMPOSED_J01_J07_REAL_TERRAIN_KEYBOARD_NO_HARDWARE=(6.0, 12.0) | s<br>N/A…N/A | ↑时长增加停留；速度/加速度/转速增加对应变化率；减速距离增大则提前减速；摆头周期增大则变慢；种子无单调效果<br>↓与增加效果相反，仍受执行端floor/clamp与扫掠碰撞约束 | PROPOSED / VERIFIED |
+| <a id="par-territory-jaguar_routine-scent_seconds"></a>**PAR-TERRITORY-JAGUAR_ROUTINE-SCENT_SECONDS**<br>嗅闻时长区间<br>J03隔离Routine执行参数；不改变Main旧Jaguar。 | [2.0,4.0] → [2.0,4.0] | J03_ISOLATED_REAL_TERRAIN_NOT_MAIN=2.0 4.0; MAIN_COMPOSED_J01_J07_REAL_TERRAIN_KEYBOARD_NO_HARDWARE=(2.0, 4.0) | s<br>N/A…N/A | ↑时长增加停留；速度/加速度/转速增加对应变化率；减速距离增大则提前减速；摆头周期增大则变慢；种子无单调效果<br>↓与增加效果相反，仍受执行端floor/clamp与扫掠碰撞约束 | PROPOSED / VERIFIED |
+| <a id="par-territory-jaguar_routine-slowdown_distance"></a>**PAR-TERRITORY-JAGUAR_ROUTINE-SLOWDOWN_DISTANCE**<br>到达减速距离<br>J03隔离Routine执行参数；不改变Main旧Jaguar。 | 2.0 → 2.0 | J03_ISOLATED_REAL_TERRAIN_NOT_MAIN=2.0; MAIN_COMPOSED_J01_J07_REAL_TERRAIN_KEYBOARD_NO_HARDWARE=2.0 | unit<br>N/A…N/A | ↑时长增加停留；速度/加速度/转速增加对应变化率；减速距离增大则提前减速；摆头周期增大则变慢；种子无单调效果<br>↓与增加效果相反，仍受执行端floor/clamp与扫掠碰撞约束 | PROPOSED / VERIFIED |
+| <a id="par-territory-jaguar_routine-stalk_speed"></a>**PAR-TERRITORY-JAGUAR_ROUTINE-STALK_SPEED**<br>有线索潜伏速度<br>J03隔离Routine执行参数；不改变Main旧Jaguar。 | 1.2 → 1.2 | J03_ISOLATED_REAL_TERRAIN_NOT_MAIN=1.2; MAIN_COMPOSED_J01_J07_REAL_TERRAIN_KEYBOARD_NO_HARDWARE=1.2 | unit/s<br>N/A…N/A | ↑时长增加停留；速度/加速度/转速增加对应变化率；减速距离增大则提前减速；摆头周期增大则变慢；种子无单调效果<br>↓与增加效果相反，仍受执行端floor/clamp与扫掠碰撞约束 | PROPOSED / VERIFIED |
+| <a id="par-territory-jaguar_routine-travel_speed"></a>**PAR-TERRITORY-JAGUAR_ROUTINE-TRAVEL_SPEED**<br>日常移动速度<br>J03隔离Routine执行参数；不改变Main旧Jaguar。 | 3.0 → 3.0 | J03_ISOLATED_REAL_TERRAIN_NOT_MAIN=3.0; MAIN_COMPOSED_J01_J07_REAL_TERRAIN_KEYBOARD_NO_HARDWARE=3.0 | unit/s<br>N/A…N/A | ↑时长增加停留；速度/加速度/转速增加对应变化率；减速距离增大则提前减速；摆头周期增大则变慢；种子无单调效果<br>↓与增加效果相反，仍受执行端floor/clamp与扫掠碰撞约束 | PROPOSED / VERIFIED |
+| <a id="par-territory-jaguar_routine-turn_speed"></a>**PAR-TERRITORY-JAGUAR_ROUTINE-TURN_SPEED**<br>朝向转速<br>J03隔离Routine执行参数；不改变Main旧Jaguar。 | 2.0 → 2.0 | J03_ISOLATED_REAL_TERRAIN_NOT_MAIN=2.0; MAIN_COMPOSED_J01_J07_REAL_TERRAIN_KEYBOARD_NO_HARDWARE=2.0 | rad/s<br>N/A…N/A | ↑时长增加停留；速度/加速度/转速增加对应变化率；减速距离增大则提前减速；摆头周期增大则变慢；种子无单调效果<br>↓与增加效果相反，仍受执行端floor/clamp与扫掠碰撞约束 | PROPOSED / VERIFIED |
+| <a id="par-territory-jaguar_routine-water_seconds"></a>**PAR-TERRITORY-JAGUAR_ROUTINE-WATER_SECONDS**<br>水面检查时长区间<br>J03隔离Routine执行参数；不改变Main旧Jaguar。 | [4.0,7.0] → [4.0,7.0] | J03_ISOLATED_REAL_TERRAIN_NOT_MAIN=4.0 7.0; MAIN_COMPOSED_J01_J07_REAL_TERRAIN_KEYBOARD_NO_HARDWARE=(4.0, 7.0) | s<br>N/A…N/A | ↑时长增加停留；速度/加速度/转速增加对应变化率；减速距离增大则提前减速；摆头周期增大则变慢；种子无单调效果<br>↓与增加效果相反，仍受执行端floor/clamp与扫掠碰撞约束 | PROPOSED / VERIFIED |
 | <a id="par-territory-jaguar_territory_director-habitat_weight"></a>**PAR-TERRITORY-JAGUAR_TERRITORY_DIRECTOR-HABITAT_WEIGHT**<br>适宜度效用权重<br>适宜度效用权重；仅J02专属选择器/记忆，不改变旧Jaguar。 | 0.3 → 0.3 | J02_DECISION_FIXTURE_NOT_MAIN=0.3 | 无量纲<br>0…1 | ↑越大越偏好适宜区域<br>↓在其他输入固定时，反向改变上述倾向；random_seed大小无单调效果。 | PROPOSED / VERIFIED |
 | <a id="par-territory-jaguar_territory_director-hysteresis_margin"></a>**PAR-TERRITORY-JAGUAR_TERRITORY_DIRECTOR-HYSTERESIS_MARGIN**<br>更换有效目标所需分差<br>更换有效目标所需分差；仅J02专属选择器/记忆，不改变旧Jaguar。 | 0.08 → 0.08 | J02_DECISION_FIXTURE_NOT_MAIN=0.08 | 效用分<br>0…1 | ↑越大越倾向保持当前有效目标<br>↓在其他输入固定时，反向改变上述倾向；random_seed大小无单调效果。 | PROPOSED / VERIFIED |
 | <a id="par-territory-jaguar_territory_director-interest_weight"></a>**PAR-TERRITORY-JAGUAR_TERRITORY_DIRECTOR-INTEREST_WEIGHT**<br>事件兴趣效用权重<br>事件兴趣效用权重；仅J02专属选择器/记忆，不改变旧Jaguar。 | 0.2 → 0.2 | J02_DECISION_FIXTURE_NOT_MAIN=0.2 | 无量纲<br>0…1 | ↑越大越受显式区域兴趣影响<br>↓在其他输入固定时，反向改变上述倾向；random_seed大小无单调效果。 | PROPOSED / VERIFIED |

@@ -20,6 +20,11 @@ var nest := Vector3.ZERO
 var report: Dictionary = {}
 var connections: Array[Dictionary] = []
 var _corridors: Array[Dictionary] = []
+var _corridor_grid: Dictionary = {}
+var _cell_size := 0.0
+var _batch := false
+var _batch_areas: Array[Dictionary] = []
+var _checked: Dictionary = {}
 
 
 func setup(route_source: Node3D, area_source: Node3D, nest_position: Vector3) -> void:
@@ -29,6 +34,9 @@ func setup(route_source: Node3D, area_source: Node3D, nest_position: Vector3) ->
 	home = routes.anchor("F", "jaguar")
 	nest = nest_position
 	_corridors.clear()
+	_corridor_grid.clear()
+	# Resolution affects lookup work only, never movement permission or radius.
+	_cell_size = maxf(connector_half_width, routes.jaguar_radius)
 	for i in routes._points.size():
 		for edge in routes._links[i]:
 			var tag: String = edge[1]
@@ -37,9 +45,29 @@ func setup(route_source: Node3D, area_source: Node3D, nest_position: Vector3) ->
 			var a: Vector3 = routes._points[i]
 			var b: Vector3 = routes._points[edge[0]]
 			var width: float = terrain.get_meta("width_" + tag, connector_half_width * 2.0)
-			_corridors.append({"a": Vector2(a.x, a.z), "b": Vector2(b.x, b.z),
+			var corridor := {"a": Vector2(a.x, a.z), "b": Vector2(b.x, b.z),
 				"radius": maxf(0.0, width * 0.5 - routes.jaguar_radius),
-				"mode": SHALLOW_WATER if tag in shallow_water_routes else SWIM, "tag": tag})
+				"mode": SHALLOW_WATER if tag in shallow_water_routes else SWIM, "tag": tag}
+			_corridors.append(corridor)
+			_index_corridor(corridor)
+
+
+func _cell(point: Vector2) -> Vector2i:
+	return Vector2i(floori(point.x / _cell_size), floori(point.y / _cell_size))
+
+
+func _index_corridor(corridor: Dictionary) -> void:
+	if _cell_size <= 0:
+		return
+	var radius: Vector2 = Vector2.ONE * float(corridor.radius)
+	var first := _cell(corridor.a.min(corridor.b) - radius)
+	var last := _cell(corridor.a.max(corridor.b) + radius)
+	for x in range(first.x, last.x + 1):
+		for y in range(first.y, last.y + 1):
+			var key := Vector2i(x, y)
+			if not _corridor_grid.has(key):
+				_corridor_grid[key] = []
+			_corridor_grid[key].append(corridor)
 
 
 func get_zone(id: String) -> Resource:
@@ -54,20 +82,38 @@ func ground(local_position: Vector3) -> Vector3:
 
 
 func allowed(point: Vector3) -> bool:
+	return _allowed(point, _areas())
+
+
+func _areas() -> Array[Dictionary]:
+	var areas: Array[Dictionary] = []
+	for zone in zones:
+		var area = semantic_zones.get_node_or_null(zone.semantic_zone_path)
+		if area == null:
+			continue
+		var collision = area.get_node("CollisionShape3D")
+		if not collision.disabled and collision.shape != null:
+			areas.append({"inverse": collision.global_transform.affine_inverse(),
+				"half": collision.shape.size * 0.5, "modes": zone.allowed_movement_modes})
+	return areas
+
+
+func _allowed(point: Vector3, areas: Array[Dictionary]) -> bool:
 	if Vector2(point.x - nest.x, point.z - nest.z).length() < nest_exclusion_radius:
 		return false
 	var mode := LAND if point.y - routes.jaguar_height > land_surface_height else 0
 	var configured := 0
 	var inside_area := false
-	for zone in zones:
-		var area = semantic_zones.get_node_or_null(zone.semantic_zone_path)
-		if area != null and area.contains_point(point):
+	for area in areas:
+		var local: Vector3 = (area.inverse * point).abs()
+		if local.x <= area.half.x and local.y <= area.half.y and local.z <= area.half.z:
 			inside_area = true
-			configured |= zone.allowed_movement_modes
+			configured |= int(area.modes)
 	if mode == LAND and configured & LAND:
 		return true
 	var p := Vector2(point.x, point.z)
-	for corridor in _corridors:
+	var nearby: Array = _corridor_grid.get(_cell(p), []) if _cell_size > 0 else _corridors
+	for corridor in nearby:
 		if corridor.tag in routes.disabled_routes:
 			continue
 		# Explicit corridors bridge the small gaps between semantic Areas.
@@ -83,14 +129,36 @@ func allowed(point: Vector3) -> bool:
 func request_path(from: Vector3, to: Vector3) -> Dictionary:
 	if not is_instance_valid(routes):
 		return _failure("navigation_not_bound")
-	if not allowed(from) or not allowed(to):
+	var areas := _batch_areas if _batch else _areas()
+	if not _allowed(from, areas) or not _allowed(to, areas):
 		return _failure("outside_configured_movement_or_nest_exclusion")
-	var result: Dictionary = routes.request_path(from, to, "jaguar", allowed)
+	# This request is synchronous: identical points have identical permissions.
+	# Discard after returning so state/route edits are visible on the next request.
+	var checked: Dictionary = _checked if _batch else {}
+	var permitted := func(point: Vector3) -> bool:
+		if not checked.has(point):
+			checked[point] = _allowed(point, areas)
+		return checked[point]
+	var result: Dictionary = routes.request_path(from, to, "jaguar", permitted)
 	if result.ok:
 		for point in result.points:
-			if not allowed(point):
+			if not permitted.call(point):
 				return _failure("path_outside_configured_movement")
 	return result
+
+
+func begin_path_batch() -> void:
+	_batch = true
+	_batch_areas = _areas()
+	_checked.clear()
+	routes.begin_jaguar_batch()
+
+
+func end_path_batch() -> void:
+	_batch = false
+	_batch_areas.clear()
+	_checked.clear()
+	routes.end_jaguar_batch()
 
 
 func path_to_zone(from: Vector3, id: String) -> Dictionary:
