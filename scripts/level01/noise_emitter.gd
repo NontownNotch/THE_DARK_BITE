@@ -14,6 +14,7 @@ signal noise_emitted(event: Dictionary)
 
 var last_event: Dictionary = {}
 var emitted_count := 0
+var movement_muted := false # Debug-only switch; attacks and splash keep their original rules.
 var _clock := 0.0
 var _next_swim := 0.0
 var _next_attack := 0.0
@@ -21,9 +22,18 @@ var _next_attack := 0.0
 func current_time() -> float:
 	return _clock
 
+func emit_splash(position: Vector3, radius: float, source_id: int) -> Dictionary:
+	emitted_count += 1
+	last_event = preload("res://scripts/level01/noise_event.gd").create(
+		"%s:%s:%s" % [get_instance_id(), _clock, emitted_count],
+		"SPLASH_ESCAPE", position, radius, _clock, 1.0, source_id)
+	noise_emitted.emit(last_event.duplicate(true))
+	return last_event.duplicate(true)
+
 
 func reset() -> void:
 	# Keep timestamps monotonic across actor resets (listeners may persist).
+	movement_muted = false
 	last_event = {}
 	emitted_count = 0
 	_next_swim = _clock
@@ -42,7 +52,7 @@ func sample(position: Vector3, measured_speed: float, attack: bool, delta: float
 		intensity = 1.0
 		_next_attack = _clock + maxf(0.01, attack_interval)
 		_next_swim = _clock + maxf(0.01, swim_interval)
-	elif measured_speed >= minimum_speed and _clock >= _next_swim:
+	elif not movement_muted and measured_speed >= minimum_speed and _clock >= _next_swim:
 		kind = "slow_swim" if measured_speed <= slow_speed else ("fast_swim" if measured_speed >= fast_speed else "normal_swim")
 		radius = slow_radius if kind == "slow_swim" else (fast_radius if kind == "fast_swim" else normal_radius)
 		intensity = 0.25 if kind == "slow_swim" else (1.0 if kind == "fast_swim" else 0.6)

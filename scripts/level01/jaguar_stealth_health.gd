@@ -1,0 +1,92 @@
+extends Node
+## Only CombatResolver's single semantic impact may enter this receiver.
+signal stealth_hit_received(count: int)
+signal jaguar_killed
+@export var required_hits := 2
+@export var stagger_seconds := 1.2
+@export_range(0, 180) var ambush_angle := 180.0
+@export_range(0.1, 1) var alert_check_scale := 0.5
+var stealth_hit_count := 0
+var stagger_remaining := 0.0
+var rearmed := true
+var actor: Node3D
+var _impact_position := Vector3.ZERO
+var _last_id := 0
+var _normal_check := 1.0
+
+func setup(owner_actor: Node3D) -> void:
+	actor = owner_actor
+	_normal_check = actor.encounter.search.check_seconds
+
+func reset() -> void:
+	stealth_hit_count = 0
+	stagger_remaining = 0
+	rearmed = true
+	actor.encounter.search.check_seconds = _normal_check
+	# Resolver IDs are monotonic across R; retain replay protection.
+
+func receive_attack(data: Dictionary) -> bool:
+	var combat = actor._loop.combat
+	var id := int(data.get("attack_id", 0))
+	if not actor.active_in_level or int(data.get("attacker_id", -1)) != actor._mother.get_instance_id():
+		return false
+	if id <= _last_id or id != combat.attack_id or not combat._resolved or combat.stage == combat.Stage.READY:
+		return false
+	_last_id = id
+	if stagger_remaining > 0 or not rearmed or actor.perception.target_confirmed:
+		return false
+	# Range, mother's frontal arc, real obstacles and cooldown were checked by CombatResolver.
+	var offset: Vector3 = actor._mother.global_position - actor.global_position
+	offset.y = 0
+	if offset.is_zero_approx():
+		return false
+	var rear: Vector3 = actor.global_basis.z
+	rear.y = 0
+	if rear.normalized().dot(offset.normalized()) < cos(deg_to_rad(clampf(ambush_angle, 0, 180) * .5)) - 0.000001:
+		return false
+	stealth_hit_count += 1
+	rearmed = false
+	_impact_position = actor._mother.global_position
+	var encounter = actor.encounter
+	encounter.disruption.reset()
+	encounter._stop()
+	encounter.resolver.advance(0, actor, [], false)
+	encounter._impact = false
+	encounter.investigation.state = "DETECT"
+	encounter.search.finish("KILLED" if stealth_hit_count >= maxi(2, required_hits) else "NEW_TARGET")
+	if stealth_hit_count >= maxi(2, required_hits):
+		actor.active_in_level = false
+		actor._noises.clear()
+		actor.perception.reset()
+		encounter.state = "DEAD"
+		encounter.reason = "second_stealth_hit"
+		stealth_hit_received.emit(stealth_hit_count)
+		jaguar_killed.emit()
+	else:
+		stagger_remaining = maxf(0, stagger_seconds)
+		encounter.state = "HURT"
+		encounter.reason = "first_stealth_hit"
+		encounter.search.check_seconds = _normal_check * clampf(alert_check_scale, .1, 1)
+		stealth_hit_received.emit(stealth_hit_count)
+	return true
+
+func advance(delta: float) -> bool:
+	var encounter = actor.encounter
+	if stagger_remaining > 0 or encounter.state == "HURT":
+		stagger_remaining = maxf(0, stagger_remaining - delta)
+		encounter._stop()
+		encounter.resolver.advance(delta, actor, [], false)
+		if stagger_remaining <= 0:
+			# Contact is a legitimate frozen clue, never a fabricated visual confirmation.
+			encounter._engaged = true
+			encounter._lost = true
+			encounter.search.begin(actor.routine, _impact_position, actor._loop.noise.current_time())
+			encounter.state = "SEARCH"
+			if actor.perception.target_confirmed:
+				encounter._confirmed(actor.perception.last_seen_position)
+		return true
+	if stealth_hit_count > 0 and not rearmed and not actor.perception.visible_now and actor.perception.visual_interference <= 0 and not encounter.disruption.active:
+		# A blind stationary combo is not a fresh approach. Must leave melee range unseen.
+		if actor.global_position.distance_to(actor._mother.global_position) > actor._loop.combat.attack_radius:
+			rearmed = true
+	return false

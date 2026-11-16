@@ -12,6 +12,13 @@ const PROFILES := {
 	"threat_fade": [0.16, 0.08, 0.18, 260.0, 2],
 	"return_home": [0.12, 0.04, 0.25, 620.0, 2],
 }
+# J11 reuses existing voice strengths/timing/priorities; no hardware calls here.
+const JAGUAR_PROFILES := {
+	"jaguar_confirmed": "attack_weak", "jaguar_chase": "attack_strong",
+	"jaguar_search": "water_ripple", "jaguar_lost_target": "return_home",
+	"jaguar_splash": "attack_weak", "jaguar_recovering": "water_ripple",
+	"jaguar_patrol": "return_home",
+}
 @export_range(0.0, 1.0) var rumble_gain := 0.7
 @export_range(0.0, 1.0) var audio_gain := 0.18
 @export var ripple_interval := 0.85
@@ -37,10 +44,11 @@ func _ready() -> void:
 
 
 func emit_event(event: String, strength: float = 1.0) -> bool:
-	if not PROFILES.has(event) or not is_finite(strength):
+	var profile_id: String = JAGUAR_PROFILES.get(event, event)
+	if not PROFILES.has(profile_id) or not is_finite(strength):
 		return false
 	strength = clampf(strength, 0.0, 1.0)
-	var profile: Array = PROFILES[event]
+	var profile: Array = PROFILES[profile_id]
 	var played: bool = _focused and (int(profile[4]) >= _priority or _remaining <= 0.0)
 	var output := "audio/UI (no rumble request)"
 	if played:

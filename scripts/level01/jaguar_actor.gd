@@ -1,6 +1,12 @@
 extends MeshInstance3D
 ## Production composition only. Encounter exclusively advances all behavior.
 signal mother_struck
+signal stealth_hit_received(count: int)
+signal jaguar_killed
+signal strong_encounter_bypassed
+signal semantic_event(event: String)
+var health = preload("res://scripts/level01/jaguar_stealth_health.gd").new()
+var bypass = preload("res://scripts/level01/jaguar_bypass.gd").new()
 var species_id := "jaguar"
 var enemy_id := "jaguar_01"
 var threat_to_offspring := false
@@ -19,6 +25,8 @@ var _loop: Node3D
 var _mother: Node3D
 var _noises: Array[Dictionary] = []
 var _nose := MeshInstance3D.new()
+var _reported_state := "ROUTINE"
+var _reported_confirmed := false
 
 func _ready() -> void:
 	_loop = get_parent()
@@ -48,6 +56,15 @@ func _ready() -> void:
 	routine.setup(self, territory, selector, motion)
 	investigation.setup(routine, perception)
 	encounter.setup(routine, perception, investigation, attack, receiver)
+	health.name = "StealthHealth"
+	add_child(health)
+	health.setup(self)
+	health.stealth_hit_received.connect(func(count): stealth_hit_received.emit(count))
+	health.jaguar_killed.connect(func(): jaguar_killed.emit())
+	bypass.name = "Bypass"
+	add_child(bypass)
+	bypass.setup(self, _mother, _loop.get_node("GameplayZones"))
+	bypass.strong_encounter_bypassed.connect(func(): strong_encounter_bypassed.emit())
 	reset_actor()
 
 func reset_actor() -> void:
@@ -62,11 +79,15 @@ func reset_actor() -> void:
 	receiver.protection_remaining = 0
 	receiver.accepted_hits = 0
 	encounter.reset()
+	health.reset()
+	bypass.reset()
 	investigation.reset(_loop.noise.current_time())
 	routine.zone_id = "F"
 	routine.completed = 0
 	routine.setup(self, territory, selector, motion)
 	_nose.rotation.x = 0
+	_reported_state = "ROUTINE"
+	_reported_confirmed = false
 
 func begin_encounter() -> void:
 	# Routine is autonomous already; the director request never supplies a target.
@@ -74,7 +95,18 @@ func begin_encounter() -> void:
 
 func receive_noise(event: Dictionary) -> void:
 	# Flush after the shared clock/pose update, preserving the emission snapshot.
-	_noises.append(event.duplicate(true))
+	if active_in_level:
+		_noises.append(event.duplicate(true))
+
+func receive_attack(data: Dictionary) -> bool:
+	return health.receive_attack(data)
+
+func receive_splash(origin: Vector3, forward: Vector3, duration: float) -> bool:
+	if not active_in_level or encounter.state == "HURT" or not perception.apply_visual_interference(self, origin, forward, duration):
+		return false
+	encounter.disruption.begin(origin, duration)
+	_report_semantics()
+	return true
 
 func advance(delta: float) -> void:
 	if not active_in_level or not is_finite(delta) or delta <= 0:
@@ -85,15 +117,42 @@ func advance(delta: float) -> void:
 	var context: Dictionary = _loop.get_node("GameplayZones").get_exposure_at(_mother.global_position)
 	context.now = clock
 	perception.observe(self, _mother, delta, context)
-	encounter.advance(delta)
+	if not health.advance(delta):
+		encounter.advance(delta)
 	for event in _noises:
 		# NoiseEmitter has already applied environment propagation to loudness.
 		perception.receive_noise(event, self, clock, {}, get_instance_id())
 	_noises.clear()
 	_nose.rotation.x = -0.6 if encounter.state == "ATTACK_WINDUP" else 0.0
+	_report_semantics()
+
+func guard_context() -> Dictionary:
+	var direct: bool = active_in_level and not encounter.disruption.active and (
+		perception.target_confirmed or encounter.state in ["STALK_MOTHER", "CHASE", "ATTACK_WINDUP", "ATTACK", "ATTACK_RECOVERY", "LOST_SIGHT"])
+	direct = direct or (active_in_level and global_position.distance_to(_mother.global_position) <= attack.attack_radius)
+	return {"active": active_in_level, "direct": direct, "position": global_position,
+		"state": encounter.state, "search_end": encounter.search.search_end_reason}
+
+func _report_semantics() -> void:
+	if perception.target_confirmed and not _reported_confirmed:
+		semantic_event.emit("jaguar_confirmed")
+	_reported_confirmed = perception.target_confirmed
+	if encounter.state == _reported_state:
+		return
+	var events := {"CHASE": "jaguar_chase", "LOST_SIGHT": "jaguar_lost_target",
+		"SEARCH": "jaguar_search", "DISORIENTED": "jaguar_splash",
+		"RECOVERING": "jaguar_recovering", "ROUTINE": "jaguar_patrol"}
+	_reported_state = encounter.state
+	if events.has(_reported_state):
+		semantic_event.emit(events[_reported_state])
 
 func is_chasing() -> bool:
-	return encounter.state in ["STALK_MOTHER", "CHASE", "ATTACK_WINDUP", "ATTACK", "ATTACK_RECOVERY", "LOST_SIGHT", "SEARCH"]
+	if not active_in_level:
+		return false
+	return encounter.disruption.active or encounter.state in ["STALK_MOTHER", "CHASE", "ATTACK_WINDUP", "ATTACK", "ATTACK_RECOVERY", "LOST_SIGHT", "SEARCH"]
 
 func debug_text() -> String:
-	return "jaguar: %s / %s | routine %s:%s\nvision %s %.2fs | heard %s | hits %d\nsearch %.1fs %s | frozen %s @ %.2f | checked %d | end %s" % [encounter.state, encounter.reason, routine.zone_id, routine.state, perception.reason, perception.continuous_visible, perception.last_heard_position, receiver.accepted_hits, encounter.search.elapsed, encounter.search.phase, encounter.search.last_known_position, encounter.search.last_seen_time, encounter.search.checked_positions.size(), encounter.search.search_end_reason]
+	return "bypass %s | visited %s | %s\n" % [bypass.completed, bypass.visited_encounter, bypass.reason] + "stealth %d/%d | reapproach %s | hurt %.2fs\n" % [health.stealth_hit_count, health.required_hits, health.rearmed, health.stagger_remaining] + _behavior_debug()
+
+func _behavior_debug() -> String:
+	return "jaguar: %s / %s | routine %s:%s\nvision %s %.2fs | heard %s | hits %d\nsearch %.1fs %s | frozen %s @ %.2f | checked %d | end %s\ndisoriented %.2fs | recovery %.2fs" % [encounter.state, encounter.reason, routine.zone_id, routine.state, perception.reason, perception.continuous_visible, perception.last_heard_position, receiver.accepted_hits, encounter.search.elapsed, encounter.search.phase, encounter.search.last_known_position, encounter.search.last_seen_time, encounter.search.checked_positions.size(), encounter.search.search_end_reason, encounter.disruption.disoriented_remaining, encounter.disruption.recovery_remaining]

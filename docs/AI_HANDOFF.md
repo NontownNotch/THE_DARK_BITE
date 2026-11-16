@@ -1,12 +1,12 @@
 # AI_HANDOFF
-- 2026-11-16 修复Jaguar状态切换严重卡顿：689段水道全扫描+多候选重复寻路阻塞主线程。
-- Map等价空间索引/查询许可快照；Director一次同步evaluate共享Map/Routes批次，退出即清空，不跨帧缓存。
-- Jaguar欧氏下界A*保持最短图成本；母体仍Dijkstra；碰撞/巢穴/禁行/实际移动扫掠与玩法数值不改。
-- 定向真实Main headless峰值约915→43ms（约95%减少）；随机序列不同，非渲染/60fps保证，实际流畅度WAITING_TEST。
-- 导航32项含2667点原许可等价、批次/独立路径一致、关闭路即时生效；Main33/Search27/Utility119/Routine52/Combat25均0失败。
-- 最终import/Main12帧退出0；无Python改动/全套回归；权限/证书/退出资源/material日志警告保留。
-- 参数928ID/34公式不变；16旧ID只更新来源/消费/证据，旧值/范围/批准状态保持；工具最终退出0/25告警。
-- territory/encounters设计与实现、架构/生成模板已同步；仅生成受影响3系统；旧用户证据恢复任务前内容。
-- 关键：jaguar_territory_map.gd、jaguar_territory_director.gd、waypoint_routes.gd；测试tests/jaguar_navigation_test.gd。
-- F5→Enter两次→F4看豹；观察数轮活动完成/行进切换，再接近/断视核对搜索/恢复；R重开，硬件/完整遍历UNVERIFIED。
-- J01–J07已接生产Main，J07人工仍WAITING_TEST；J08–J11未做；全命令/文件logs/agent_workflow/jaguar-hitch-summary.json，无Git提交。
+- 2026-11-16 J11代码完成；tracker前置J08/J09/J10用户PASS；六项人工WAITING_TEST，J12未开始。
+- JaguarIntegration消费Actor守护快照/语义边沿；搜索不报幼体危险，活豹实际进入A才巢穴报警。
+- 防御/攻击恢复/搜索不计放弃后追杀；日常/调查中持续向豹且远离幼体才计边界，RETURN不计。
+- 无直危、弱敌解除、离巢过远，合法强敌结果/此前直危下降/持续追杀可请求原Mother.begin_return。
+- 远处搜索不永久阻止回归；无结果的安全回归不假造完成；结果后RETURN→实际到达COMPLETE。
+- 确认/追击/失锁/搜索/水花/恢复/巡逻经FeedbackManager复用profile；危险下降注意渐转幼体。
+- R清危险/追杀/注意/搜索诊断/结果/原回归，不重复接线；Main场景/母体运动/弱敌/硬件未改。
+- 47项整合+J10 32/J09 41/Main33/Feedback51零失败；最终import/Main启动见j11-summary.json。
+- 941ID/39公式，34旧ID仅消费/历史；2新公式PROPOSED；validate68告警0错误，未改旧值/批准。
+- F5→F2→Enter两次→U→F1/F4；六步与接口/Inspector详见Jaguar13当前J11交接。
+- 完整遍历/画面/声音体感/控制器/触觉UNVERIFIED；日志logs/agent_workflow/j11-summary.json；未commit/push。

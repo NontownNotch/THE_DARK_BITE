@@ -1,5 +1,7 @@
 # 反馈、HID与PCM技术实现
 
+J11：FeedbackManager.JAGUAR_PROFILES将确认/追击/失锁/搜索/水花/恢复/巡逻语义事件映射到原PROFILES；event_reported与history保留原语义名。JaguarIntegration消费Actor边沿并调用emit_event；threat_fade保持原音调混合与适配器出口，新增时间衰减仅复用warning_interval/fade_interval。失焦/优先级仍有效，最终零权重被抑制时重试，不直接访问硬件。47项整合、51项旧反馈检查通过；实际声音辨识与设备效果UNVERIFIED。
+
 - Document ID: PK-M13-14-M18-IMPLEMENTATION
 - 标题：反馈、HID与PCM技术实现
 - 文档版本：1.0

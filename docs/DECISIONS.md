@@ -1,5 +1,7 @@
 # DECISIONS — 只记重要架构决定
 
+2026-11-16 J10：JaguarBypass只审计已有D/E/F→A/G语义体积与真实脱离证据，不新增/移动灰盒或控制行为。GameLoop在感知/战斗结算后评估，Actor各发jaguar_killed/strong_encounter_bypassed，Director记录互斥结果并推进既有THREAT_FADING；提前击杀缓存到强敌阶段消费。复用chase_distance及JaguarAttack.attack_radius的较大值作为近距离否决，无新平衡数值；搜索可自然继续恢复领地，不将搜索超时当完成，不实现J11守护/反馈。
+
 2026-11-05 环境触觉集成：按用户要求以区域haptic_environment性质(OpenWater/RootWater)判定水流/根系叠加，不读取水道宽度或更改导航；RootChannelZone标RootWater，其余默认OpenWater，沿用现有区域优先级。GameLoop传实际位移速度/区域语义，经FeedbackManager→DualSenseAdapter控制。Python缓存PCM交叠循环、独立权重叠加；350ms环境控制租约到期淡出，心跳不续租。主体验PCM桥keep-triggers仅监测USB、不写扳机off，扳机仍由既有桥持有；实验台隔离行为保留。优先事件打断环境，无设备/失败保留键盘及基础反馈，不改main.tscn。
 
 2026-11-05 H01续：WinMM四声道查询BADFORMAT不视为硬件不支持；PCM后端改为标准库ctypes调用系统WASAPI，先核对真实共享混音格式，再显式查询四声道48k PCM硬件格式；仅接受精确四声道格式，不向立体声端点降混。共享格式不匹配时只对选定控制器尝试独占四声道，不修改系统默认/格式设置。保持原Adapter/FeedbackManager与IPC接口，启动/停止/释放均在Python同一COM线程，无新外部依赖。
@@ -59,3 +61,6 @@
 | 2026-11-16 | 按用户要求将已完成J01–J07组合为生产Jaguar子场景，经GameLoop现有动态入口接入，不改main.tscn | 新Actor只负责组合、时钟/噪声桥接、真实母体接收器姿态及重置；Encounter仍唯一更新拥有者。复用J06攻击覆盖与现有FeedbackManager事件；不实现J08–J11，不将搜索失败等同遭遇完成，不虚构HP/击杀 |
 
 | 2026-11-16 | 修复Jaguar状态切换卡顿：领地许可用等价空间索引；Utility单次同步重选共享许可/静态图边检查 | 不跨帧缓存，不改导航许可/碰撞/数值；批次退出清空，实际移动扫掠保留；母体路径仍用原独立查询 |
+| 2026-11-16 | J08 SplashEscape由GameLoop动态组合，经InputGateway语义动作触发；JaguarDisruption由Encounter独占推进 | 复用J04定向遮挡命中与NoiseEmitter总线；水域用语义区加Routes实际表面采样；视觉干扰立即清确认，恢复连续观察后走既有确认/调查/冻结搜索；不改母体运动、Main场景、手柄映射或J09 |
+| 2026-11-16 | J09最小接收方案：JaguarActor转发既有CombatResolver语义命中给专属StealthHealth，Actor推进受伤门控，Encounter仍独占正常行为 | 复用真实距离/弧/遮挡/冷却及单调ID；首击冻结接触线索并加快搜索检查，退出近战距离且无真实视线后才能重新伏击；死亡仅发jaguar_killed，不提前实现J10/J11结算；角度/警觉倍数PROPOSED |
+| 2026-11-16 | J11新增最小JaguarIntegration，消费Actor守护快照/语义状态边沿，复用FeedbackManager配置与Mother.begin_return | 无完整Guardianship现成模块；巢穴危险按现有A体积，不把搜索当幼体危险。防御不累计追杀，放弃后持续外向追逐才计数；强敌结果已记录且无直接危险、离幼体过远即请求原返回，不改旧弱敌返回开关/母体运动/Main场景。 |

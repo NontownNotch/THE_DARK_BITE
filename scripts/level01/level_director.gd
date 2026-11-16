@@ -16,8 +16,10 @@ const OBJECTIVES := {
 	Phase.WARNING: ["warning", "幼体警报：巢穴外圈有威胁！向北从 B 暗渠或 C 开阔水道接近 D/E。"],
 	Phase.APPROACH: ["approach", "接近 D 沉木交汇 / E 泥岸，观察威胁。可随时改走 B 暗渠或 C 开阔水道。"],
 	Phase.FIRST_RESOLVED: ["first_resolved", "弱敌已撤离，幼体外圈暂时安全。北岸传来新的动静。"],
-	Phase.SEARCH_ENCOUNTER: ["search_encounter", "沿 B/C 接近 D/F。水声会引来调查；露面会被追击。停止追逐，可经 D→C 或 B→G 断线；F1 查看搜索/攻击前摇。"],
-	Phase.THREAT_FADING: ["threat_fading", "美洲豹已放弃搜索并返回北岸。沿 C 或 B→G 返回幼体；本阶段演示已结束，R 重试。"],
+	Phase.SEARCH_ENCOUNTER: ["search_encounter", "沿 B/C 进入 D/E/F 后，经 B→G 或 C→A 安全脱离；摆脱确认追击并远离美洲豹，存活也可绕过。或完成两次伏击。F1 查看判定。"],
+	Phase.THREAT_FADING: ["threat_fading", "强敌遭遇已解除。威胁消退，重新留意幼体。"],
+	Phase.RETURN: ["return", "母体正在自主返回幼体。局部路线由母体选择。"],
+	Phase.COMPLETE: ["complete", "母体已回到幼体照料范围。本阶段演示结束，R 重试。"],
 }
 const LEARN_ACTIONS := ["W 前进", "S 后退", "A 左转", "D 右转", "Space / L2+R2 威慑"]
 const ALL_ACTIONS := (1 << 5) - 1
@@ -34,7 +36,9 @@ var _learn_travel: float = 0.0
 var _learn_actions: int = 0
 var _near_threat: bool = false
 var weak_resolution: Dictionary = {}
+var strong_outcome := ""
 var _resolved_elapsed := 0.0
+var last_search_end := ""
 
 
 func reset_level() -> void:
@@ -42,6 +46,8 @@ func reset_level() -> void:
 	_learn_actions = 0
 	_near_threat = false
 	weak_resolution.clear()
+	strong_outcome = ""
+	last_search_end = ""
 	_resolved_elapsed = 0.0
 	_set_phase(Phase.INTRO, "reset")
 
@@ -111,9 +117,39 @@ func report_weak_threat_resolved(enemy_id: String, method: String) -> bool:
 
 
 func report_strong_encounter_cleared() -> bool:
-	if phase != Phase.SEARCH_ENCOUNTER:
+	# Legacy callers cannot use search timeout as completion evidence.
+	if phase != Phase.SEARCH_ENCOUNTER or strong_outcome.is_empty():
 		return false
-	_set_phase(Phase.THREAT_FADING, "strong_encounter_cleared")
+	_set_phase(Phase.THREAT_FADING, strong_outcome)
+	return true
+
+func report_jaguar_killed() -> bool:
+	return _record_strong_outcome("strong_encounter_killed")
+
+func report_jaguar_search_ended(reason: String) -> void:
+	# Diagnostic rhythm only. Never creates an encounter result.
+	last_search_end = reason
+
+func report_mother_return_started() -> bool:
+	if phase != Phase.THREAT_FADING:
+		return false
+	_set_phase(Phase.RETURN, "mother_return_started")
+	return true
+
+func report_mother_returned() -> bool:
+	if phase != Phase.RETURN:
+		return false
+	_set_phase(Phase.COMPLETE, "mother_returned")
+	return true
+
+func report_strong_encounter_bypassed() -> bool:
+	return _record_strong_outcome("strong_encounter_bypassed")
+
+func _record_strong_outcome(outcome: String) -> bool:
+	if not strong_outcome.is_empty() or phase in [Phase.INTRO, Phase.LEARN, Phase.THREAT_FADING, Phase.RETURN, Phase.COMPLETE, Phase.FAILED]:
+		return false
+	strong_outcome = outcome
+	report_strong_encounter_cleared()
 	return true
 
 
@@ -125,6 +161,7 @@ func advance(delta: float) -> void:
 		_set_phase(Phase.SEARCH_ENCOUNTER, "first_resolved_transition")
 		# E04 can subscribe here; no search completion or Jaguar AI in F03.
 		search_encounter_requested.emit()
+		report_strong_encounter_cleared() # Preserve a valid kill before this phase.
 
 
 func snapshot() -> Dictionary:
@@ -178,6 +215,8 @@ func _set_phase(next: Phase, reason: String) -> void:
 func _refresh_objective(notify: bool = true) -> void:
 	var entry: Array = NEAR_OBJECTIVE if phase == Phase.APPROACH and _near_threat else OBJECTIVES[phase]
 	var text: String = entry[1]
+	if phase in [Phase.THREAT_FADING, Phase.RETURN, Phase.COMPLETE]:
+		text = ("潜行绕过：美洲豹仍存活。" if strong_outcome == "strong_encounter_bypassed" else "两次伏击：美洲豹已死亡。") + text
 	if phase == Phase.LEARN:
 		var prompts: PackedStringArray = []
 		for i in range(LEARN_ACTIONS.size()):
@@ -199,7 +238,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 
 func debug_text() -> String:
-	var text := "phase: %s | objective: %s" % [Phase.keys()[phase], objective_id]
+	var text := "phase: %s | objective: %s | outcome: %s" % [Phase.keys()[phase], objective_id, strong_outcome]
 	if OS.is_debug_build():
 		text += "\nJ: restart learning | K: skip learning | L: simulate outer-zone threat (GUARD)"
 	return text

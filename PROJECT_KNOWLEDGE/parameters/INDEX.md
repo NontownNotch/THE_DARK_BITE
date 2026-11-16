@@ -57,6 +57,8 @@
 | PAR-ENCOUNTERS-ENEMY-VIGILANCE_DEGREES_PER_SECOND | 弱敌驻足观察转速 | encounters/E | UNKNOWN | [Design](../systems/encounters/DESIGN.md#par-encounters-enemy-vigilance_degrees_per_second) |
 | PAR-ENCOUNTERS-ENEMY-WANDER_SPEED | 弱敌岸边巡游速度 | encounters/E | UNKNOWN | [Design](../systems/encounters/DESIGN.md#par-encounters-enemy-wander_speed) |
 | PAR-ENCOUNTERS-ENEMY-WAYPOINT_TOLERANCE | 抵达路点容差 | encounters/E | UNKNOWN | [Design](../systems/encounters/DESIGN.md#par-encounters-enemy-waypoint_tolerance) |
+| PAR-ENCOUNTERS-JAGUAR_DISRUPTION-RECOVERY_SECONDS | J08水花 recovery_seconds | encounters/E | PROPOSED | [Design](../systems/encounters/DESIGN.md#par-encounters-jaguar_disruption-recovery_seconds) |
+| PAR-ENCOUNTERS-JAGUAR_DISRUPTION-RETREAT_SECONDS | J08水花 retreat_seconds | encounters/E | PROPOSED | [Design](../systems/encounters/DESIGN.md#par-encounters-jaguar_disruption-retreat_seconds) |
 | PAR-ENCOUNTERS-JAGUAR_ENCOUNTER-CHASE_DISTANCE | J06遭遇 chase_distance | encounters/E | PROPOSED | [Design](../systems/encounters/DESIGN.md#par-encounters-jaguar_encounter-chase_distance) |
 | PAR-ENCOUNTERS-JAGUAR_ENCOUNTER-LOST_SIGHT_SECONDS | J07搜索 lost_sight_seconds | encounters/E | PROPOSED | [Design](../systems/encounters/DESIGN.md#par-encounters-jaguar_encounter-lost_sight_seconds) |
 | PAR-ENCOUNTERS-JAGUAR_ENCOUNTER-REPATH_SECONDS | J06遭遇 repath_seconds | encounters/E | PROPOSED | [Design](../systems/encounters/DESIGN.md#par-encounters-jaguar_encounter-repath_seconds) |
@@ -80,6 +82,10 @@
 | PAR-ENCOUNTERS-JAGUAR_PERCEPTION-SPLASH_RANGE | J04感知 splash_range | encounters/E | PROPOSED | [Design](../systems/encounters/DESIGN.md#par-encounters-jaguar_perception-splash_range) |
 | PAR-ENCOUNTERS-JAGUAR_SEARCH-CHECK_SECONDS | J07搜索 check_seconds | encounters/E | PROPOSED | [Design](../systems/encounters/DESIGN.md#par-encounters-jaguar_search-check_seconds) |
 | PAR-ENCOUNTERS-JAGUAR_SEARCH-SEARCH_SECONDS | J07搜索 search_seconds | encounters/E | PROPOSED | [Design](../systems/encounters/DESIGN.md#par-encounters-jaguar_search-search_seconds) |
+| PAR-ENCOUNTERS-JAGUAR_STEALTH_HEALTH-ALERT_CHECK_SCALE | J09 受伤搜索检查停留倍率 | encounters/E | PROPOSED | [Design](../systems/encounters/DESIGN.md#par-encounters-jaguar_stealth_health-alert_check_scale) |
+| PAR-ENCOUNTERS-JAGUAR_STEALTH_HEALTH-AMBUSH_ANGLE | J09 以豹背向为中心的完整侧后扇形 | encounters/E | PROPOSED | [Design](../systems/encounters/DESIGN.md#par-encounters-jaguar_stealth_health-ambush_angle) |
+| PAR-ENCOUNTERS-JAGUAR_STEALTH_HEALTH-REQUIRED_HITS | J09 两次伏击目标 | encounters/E | PROPOSED | [Design](../systems/encounters/DESIGN.md#par-encounters-jaguar_stealth_health-required_hits) |
+| PAR-ENCOUNTERS-JAGUAR_STEALTH_HEALTH-STAGGER_SECONDS | J09 首次伏击硬直 | encounters/E | PROPOSED | [Design](../systems/encounters/DESIGN.md#par-encounters-jaguar_stealth_health-stagger_seconds) |
 | PAR-ENCOUNTERS-JAGUAR-CHASE_SPEED | 旧美洲豹追击速度 | encounters/E | UNKNOWN | [Design](../systems/encounters/DESIGN.md#par-encounters-jaguar-chase_speed) |
 | PAR-ENCOUNTERS-JAGUAR-ENCOUNTER_ENTRY_RADIUS | 强敌遭遇接近触发半径 | encounters/E | UNKNOWN | [Design](../systems/encounters/DESIGN.md#par-encounters-jaguar-encounter_entry_radius) |
 | PAR-ENCOUNTERS-JAGUAR-ESCAPE_SECONDS | 旧美洲豹攻击后逃脱窗口 | encounters/E | UNKNOWN | [Design](../systems/encounters/DESIGN.md#par-encounters-jaguar-escape_seconds) |
@@ -115,6 +121,12 @@
 | PAR-ENCOUNTERS-PERCEPTION_COMPONENT-SUSPICION_CAP | 怀疑值上限 | encounters/E | UNKNOWN | [Design](../systems/encounters/DESIGN.md#par-encounters-perception_component-suspicion_cap) |
 | PAR-ENCOUNTERS-PERCEPTION_COMPONENT-SUSPICIOUS_ENTER | 疑虑进入门槛 | encounters/E | UNKNOWN | [Design](../systems/encounters/DESIGN.md#par-encounters-perception_component-suspicious_enter) |
 | PAR-ENCOUNTERS-PERCEPTION_COMPONENT-SUSPICIOUS_EXIT | 疑虑退出门槛 | encounters/E | UNKNOWN | [Design](../systems/encounters/DESIGN.md#par-encounters-perception_component-suspicious_exit) |
+| PAR-ENCOUNTERS-SPLASH_ESCAPE-ALLOWED_ZONES | J08水花 allowed_zones | encounters/E | PROPOSED | [Design](../systems/encounters/DESIGN.md#par-encounters-splash_escape-allowed_zones) |
+| PAR-ENCOUNTERS-SPLASH_ESCAPE-COOLDOWN_SECONDS | J08水花 cooldown_seconds | encounters/E | PROPOSED | [Design](../systems/encounters/DESIGN.md#par-encounters-splash_escape-cooldown_seconds) |
+| PAR-ENCOUNTERS-SPLASH_ESCAPE-INTERFERENCE_SECONDS | J08水花 interference_seconds | encounters/E | PROPOSED | [Design](../systems/encounters/DESIGN.md#par-encounters-splash_escape-interference_seconds) |
+| PAR-ENCOUNTERS-SPLASH_ESCAPE-NOISE_RADIUS | J08水花 noise_radius | encounters/E | PROPOSED | [Design](../systems/encounters/DESIGN.md#par-encounters-splash_escape-noise_radius) |
+| PAR-ENCOUNTERS-SPLASH_ESCAPE-WATER_HEIGHT | J08水花 water_height | encounters/E | PROPOSED | [Design](../systems/encounters/DESIGN.md#par-encounters-splash_escape-water_height) |
+| PAR-ENCOUNTERS-SPLASH_ESCAPE-WINDUP_SECONDS | J08水花 windup_seconds | encounters/E | PROPOSED | [Design](../systems/encounters/DESIGN.md#par-encounters-splash_escape-windup_seconds) |
 | PAR-ENCOUNTERS-TEGU_APPROACH-MIN_SAMPLES | 每段风险最少采样数 | encounters/E | UNKNOWN | [Design](../systems/encounters/DESIGN.md#par-encounters-tegu_approach-min_samples) |
 | PAR-HISTORICAL-JAGUAR_MOTION-PATROL_PAUSE_SECONDS | 历史六点巡逻试作：PATROL_PAUSE_SECONDS | encounters/E | UNKNOWN | [Design](../systems/encounters/DESIGN.md#par-historical-jaguar_motion-patrol_pause_seconds) |
 | PAR-HISTORICAL-JAGUAR_MOTION-PATROL_RETRY_SECONDS | 历史六点巡逻试作：PATROL_RETRY_SECONDS | encounters/E | UNKNOWN | [Design](../systems/encounters/DESIGN.md#par-historical-jaguar_motion-patrol_retry_seconds) |
@@ -459,6 +471,7 @@
 | PAR-INPUT-INPUT_GATEWAY-STRONG_THRESHOLD | 强攻击触发门槛 | input/C | UNKNOWN | [Design](../systems/input/DESIGN.md#par-input-input_gateway-strong_threshold) |
 | PAR-INPUT-INPUT_GATEWAY-TRIGGER_PRESS | 双扳机触发门槛 | input/C | UNKNOWN | [Design](../systems/input/DESIGN.md#par-input-input_gateway-trigger_press) |
 | PAR-INPUT-INPUT_GATEWAY-TRIGGER_RELEASE | 双扳机重新武装门槛 | input/C | UNKNOWN | [Design](../systems/input/DESIGN.md#par-input-input_gateway-trigger_release) |
+| PAR-INPUT-INPUT_GATEWAY-SPLASH_KEY | J08水花 splash_key | input/E | PROPOSED | [Design](../systems/input/DESIGN.md#par-input-input_gateway-splash_key) |
 | PAR-INPUT-DUALSENSE_ADAPTER-CALIBRATION_DROPOUT_SECONDS | 手柄校准失效容忍 | input/J | UNKNOWN | [Design](../systems/input/DESIGN.md#par-input-dualsense_adapter-calibration_dropout_seconds) |
 | PAR-INPUT-DUALSENSE_ADAPTER-CALIBRATION_POSE_TOLERANCE_DEGREES | 手柄中立姿态容差 | input/J | UNKNOWN | [Design](../systems/input/DESIGN.md#par-input-dualsense_adapter-calibration_pose_tolerance_degrees) |
 | PAR-INPUT-DUALSENSE_ADAPTER-CALIBRATION_SECONDS | 手柄中立校准采样时间 | input/J | UNKNOWN | [Design](../systems/input/DESIGN.md#par-input-dualsense_adapter-calibration_seconds) |

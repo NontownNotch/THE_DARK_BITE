@@ -1,19 +1,25 @@
 # 敌人、感知与短距离战斗
 
+J11当前：J08/J09/J10已由用户在tracker标PASS。豹确认/追击/失锁/搜索/水花/恢复/巡逻发语义反馈；搜索母体不等于幼体危险，只有活豹实际进入A才触发巢穴入侵提示。防御及仍在搜索不算放弃后的追杀；日常/调查中持续外向追逐才触发既有守护边界。下降后的安全回归复用原母体能力，不修改豹行为/母体运动/地形。47项整合通过，六项人工WAITING_TEST；J12未开始，完整遍历/硬件UNVERIFIED。接口与公式见flow系统。
+
+2026-11-16 改键修复：原F8会触发编辑器停止运行，现用H（定向检查项目现有绑定未占用）；按钮与文档同步。改键17项/Input126均0失败，import/Main12退出0；旧16项/47感知为前序结果。本次真实编辑器操作UNVERIFIED；命令logs/agent_workflow/noise-key-h-commands.log。
+
 - Document ID: PK-M08-11-DESIGN
 - 标题：敌人、感知与短距离战斗
 - 文档版本：1.2
 - 设计状态：UNKNOWN
-- 实现状态：IMPLEMENTED（Jaguar J01–J07已接入；后续能力不在此完成范围）
+- 实现状态：IMPLEMENTED（Jaguar J01–J09已接入；tracker J06–J08用户PASS，J09人工WAITING_TEST）
 - 权威状态：当前用户明确原则/源码事实/历史提案分列；不以实现代批准
 - 证据来源：enemy/tegu_approach、jaguar_actor场景/脚本、Routine/Perception/Investigate/Encounter/Search、noise/combat；Jaguar当前交接与运行证据
 - 最后核对的 Git commit：2c563d30d15916aed95ba79c4ebd8de76e4e6dc5 + 未提交的J01–J07/关卡接入/F4修复；296df9b为历史数值调查基线
-- 最后核对日期：2026-11-16（本轮仅文档；旧采样与本轮之前的Main集成证据分列，不重写为本轮实测）
+- 最后核对日期：2026-11-16（J08定向运行证据另记；不重写旧采样为本轮实测）
 - 相关模块：M08–11、M17、M20–24；Routine/Utility另见territory系统
 - 状态对象：当前生产原型行为、历史实现与尚未实现能力分别说明；实现事实不等于正式设计批准
 - 验证状态：已有Main集成33项、Search27项、母体Combat25项及旧Actor44项通过记录；F4输入回归6项通过。J07/关卡接入人工WAITING_TEST，整局遍历/视觉/硬件UNVERIFIED
 
 这些系统让威胁对“看见母体”和“听见水声”作出不同反应，而非永远知道玩家的位置。玩家可以接近、威慑、利用遮挡脱离；守护目标不等于必须杀光敌人。具体遭遇规则是当前实现，历史批准记录不足。
+
+调试游戏中可按H或点击屏幕“H: 移动噪声开/关”切换主角移动发声，方便隔离测试背后接近；键盘和MediaPipe移动共用此开关。默认发声，R恢复发声；静音只阻止新的移动NoiseEvent，原声音时钟继续、旧线索仍有效、视觉仍正常。攻击和水花继续发声，不更改普通声音半径/阈值/传播公式，也不关闭环境音效或触觉。仅debug build开放操作；发布版无按钮、H无效。16项定向、输入126/感知47回归0失败，import/Main12退出0；按键和按钮真实显示/摄像头/硬件体验UNVERIFIED。
 
 ## 弱敌泰加蜥
 
@@ -29,9 +35,23 @@ F5主关卡由GameLoop动态创建`scenes/level01/jaguar_actor.tscn`，已组合
 
 失视立即停追；持续失视达到容错阈值、且攻击恢复完成后，冻结最后真实视觉位置及时间，先前往该位置，再检查有限的可达搜索点。点位优先来自附近观察/搜索锚点及导航邻点，逐段验证许可、巢穴排除与碰撞，点间停顿并检查方向，不读取隐藏母体的实时transform。搜索期限包含接近过程；路径不可达、受阻或过长时，实际检查点数可能减少。
 
-搜索中重新连续视觉确认会恢复追击；新有效声音可转入调查，但保留视觉证据的独立含义。总时限到达后降低视觉警觉，由Utility重新选择领地活动；不固定返岸、不把搜索失败当作击杀、绕过或遭遇完成。`KILLED`和`ENCOUNTER_BYPASSED`目前只预留结束原因接口，相关玩法尚未实现。
+搜索中重新连续视觉确认会恢复追击；新有效声音可转入调查，但保留视觉证据的独立含义。总时限到达后降低视觉警觉，由Utility重新选择领地活动；不固定返岸、不把搜索失败当作击杀、绕过或遭遇完成。J09死亡使用`KILLED`结束搜索；J10成功绕过保留自然搜索生命周期，无需强制结束搜索。
 
-美洲豹攻击有固定方向的原地前摇，结算检查距离、扇形、实体遮挡及攻击ID，只结算一次；失视或路径失效取消待命中但保留恢复。MotherReceiver跟随真实母体姿态，处理受击去重及保护窗口，将接受事件交给现有FeedbackManager；没有母体生命扣减。当前Jaguar没有`receive_attack`，母体攻击它不会造成伤害或旧版退缩，但挥空水声仍可成为调查线索。
+美洲豹攻击有固定方向的原地前摇，结算检查距离、扇形、实体遮挡及攻击ID，只结算一次；失视或路径失效取消待命中但保留恢复。MotherReceiver跟随真实母体姿态，处理受击去重及保护窗口，将接受事件交给现有FeedbackManager；没有母体生命扣减。母体现有Space/L2+R2攻击经同一CombatResolver进入Jaguar的J09专属接收器。
+
+## J09：两次伏击（已实现，六项人工WAITING_TEST）
+
+只有豹尚未确认母体、距离/母体攻击朝向/真实障碍/冷却均有效，且母体在豹侧后扇形内、豹不在受伤硬直或死亡时，才算伏击。首击显示1/2，原地受伤约1.2秒，打断豹待结算攻击但保留冷却；随后搜索受击时的冻结接触位置。接触是可靠的事件线索，不伪造视觉确认，也不沿隐藏母体实时坐标搜索。若硬直结束已有真实连续视觉确认，则恢复正常追击。
+
+首击提高搜索观察频率：默认每个点的检查停留由1秒乘0.5变成0.5秒，听觉/视觉阈值保持。第二击前必须在非水花失明/恢复期间，真实失去视线且离开母体近战范围，再从侧后方接近；仅原地连按或水花致盲不能重置机会。不要求回到巡逻，SEARCH期间也可完成第二击。正面普通攻击不计数、不致死，继续产生原有攻击水声。
+
+第二次有效伏击显示2/2，进入DEAD，停止感知/移动/攻击并只发送一次`jaguar_killed`。R重开恢复0/2、警觉倍率、搜索及活动，攻击ID保持单调以拒绝旧事件。J10把死亡语义接入现有强敌阶段推进；完整J11守护/反馈仍未实施。侧后完整扇形180°、搜索倍率0.5是实现提案；正式设计值仍UNKNOWN，人工平衡未批准。可调项见下方生成数值视图。
+
+## J10：存活绕过（已实现，五项人工WAITING_TEST）
+
+玩家可不攻击美洲豹，进入北部D/E/F后，经已有B/C通路抵达G庇护或A巢穴完成遭遇。抵达时必须真正离开所有北部遭遇体积，不在豹的真实视野或确认状态，不处于直接追击/攻击、失视容错、硬直或水花干扰/恢复，并远于当前追击距离与豹攻击距离的较大值（默认严格大于12m）。检查母体中心点，重叠区逐个检查，不凭区域优先级判断安全。边界、位置和距离继续使用原场景/参数，没有移动灰盒或新建通路；这是实现提案，完整路线与平衡待人工验证。
+
+出生就在安全区、只退到B/C、躲开一次攻击或等搜索超时都不算绕过。满足后一次发送`strong_encounter_bypassed`，豹仍活着，保留自主搜索/领地行为；SEARCH可在母体实际安全撤离后完成遭遇，然后自然恢复日常。Director把绕过与两次伏击死亡分别记录为bypassed/killed，两者任一推进现有THREAT_FADING。先击杀再进入强敌阶段也会消费合法死亡结果；R清路线证据和结果。此处不代表完整守护、胜败或返回段已实现。
 
 R重开清理旧视觉/声音证据、搜索、攻击阶段和受击保护，回到原F出生位置并重新建立领地活动；不重复连接信号，攻击ID和声音时钟保持单调。生产领地调试层不消费F4，全图键由CameraRig处理；独立领地实验台仍可使用自己的调试键。
 
@@ -41,7 +61,7 @@ R重开清理旧视觉/声音证据、搜索、攻击阶段和受击保护，回
 
 `scripts/behavior/jaguar.gd`的旧版“返岸即解除遭遇、母体命中使其退缩”已退出生产入口，仅由显式旧Actor测试保留。下方旧Jaguar参数及早期`Main/Jaguar`采样是历史证据，不能当作当前生产Actor的配置或行为。
 
-J08水花脱逃、J09两次潜行伏击击杀、J10绕过/遭遇结算及J11完整Guardianship整合尚未实现。当前最小受击反馈接线不等于J11完成。J07和本次关卡接入仍待人工验收，不代替用户标PASS；旧版回归通过也不证明新AI行为。
+J08水花、J09两次伏击和J10绕过/现有阶段推进已接生产组合；J06至J09以当前tracker用户PASS为准。J10人工WAITING_TEST；J11完整Guardianship尚未实施。当前最小受击反馈不等于J11完成；旧版回归通过也不证明新AI行为。
 
 ## 攻击怎样发生
 
@@ -69,7 +89,7 @@ flowchart LR
 
 整理日期：2026-11-16；历史调查基线296df9b（采样2026-11-15）。后续增量的实际commit、源码哈希、采样日期与验证范围以注册表及COVERAGE_AND_VALIDATION为准，不把调查基线当作所有条目的当前版本。
 
-当前生产Jaguar已组合J01–J07：领地活动、感知、调查、追击/单次攻击、冻结视觉快照搜索及恢复Routine。搜索失败不代表遭遇完成；Jaguar受击/击杀与绕过结算尚未实现，母体无HP系统。旧Jaguar仅保留历史回归，其参数及早期Main/Jaguar采样不能当作当前生产配置。攻击数值须区分母体CombatResolver与JaguarAttack实例；同一参数ID可有不同场景覆盖，具体节点见注册表runtime_effective_value。历史巡逻试作参数仍仅作历史证据，不与已实现的新领地活动混淆。
+当前生产Jaguar已组合J01–J10；J10复用原D/E/F→A/G体积和max(追击距离,豹攻击半径)作安全脱离判定，存活绕过与两次伏击死亡分别推进THREAT_FADING，五项人工WAITING_TEST。搜索失败不等于遭遇完成，豹可继续自然搜索/领地行为。J11最小守护/反馈/自主回归已接入，六项人工WAITING_TEST，母体无HP系统。下方旧Jaguar及早期Main采样为历史；母体CombatResolver与JaguarAttack的实例覆盖须分别查看，新增公式PROPOSED不代替正式批准。
 
 本节仅由[PARAMETERS.json](../../parameters/PARAMETERS.json)生成，禁止在这里另改一份数值。完整27项以上字段（类型、最小/最大、步长、场景节点、行号、依赖、历史、来源、备注）均按Parameter ID查注册表。正式设计值UNKNOWN表示没有独立批准证据；实现值不能自行升级为正式值。
 
@@ -141,6 +161,8 @@ flowchart LR
 | <a id="par-encounters-enemy-vigilance_degrees_per_second"></a>**PAR-ENCOUNTERS-ENEMY-VIGILANCE_DEGREES_PER_SECOND**<br>弱敌驻足观察转速<br>配置弱敌驻足观察转速；适用对象与分支见来源、使用条件和关联公式。 | 90.0 → 90.0 | Main/EnemyPlaceholder=90.0 | degree/s<br>1.0…360.0 | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / VERIFIED |
 | <a id="par-encounters-enemy-wander_speed"></a>**PAR-ENCOUNTERS-ENEMY-WANDER_SPEED**<br>弱敌岸边巡游速度<br>配置弱敌岸边巡游速度；适用对象与分支见来源、使用条件和关联公式。 | 1.6 → 1.6 | Main/EnemyPlaceholder=1.6 | m/s<br>UNKNOWN | ↑相应速度/变化率/幅度更高；须区分控制输入、角色速度和反馈幅度。<br>↓相应变化更慢/更弱；实际结果还受限幅、状态、碰撞约束。 | UNKNOWN / VERIFIED |
 | <a id="par-encounters-enemy-waypoint_tolerance"></a>**PAR-ENCOUNTERS-ENEMY-WAYPOINT_TOLERANCE**<br>抵达路点容差<br>配置抵达路点容差；适用对象与分支见来源、使用条件和关联公式。 | 0.04 → 0.04 | Main/EnemyPlaceholder=0.04 | m（按当前世界坐标约定）<br>UNKNOWN | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / VERIFIED |
+| <a id="par-encounters-jaguar_disruption-recovery_seconds"></a>**PAR-ENCOUNTERS-JAGUAR_DISRUPTION-RECOVERY_SECONDS**<br>J08水花 recovery_seconds<br>Splash Escape semantic ability / Jaguar targeted disorientation; existing movement and hardware unchanged | 1.0 → 1.0 | J08_REAL_MAIN_KEYBOARD_NO_HARDWARE=1.0 | s<br>UNKNOWN | ↑See F-J08-SPLASH branch, not uniformly monotonic<br>↓See F-J08-SPLASH runtime bounds | PROPOSED / VERIFIED |
+| <a id="par-encounters-jaguar_disruption-retreat_seconds"></a>**PAR-ENCOUNTERS-JAGUAR_DISRUPTION-RETREAT_SECONDS**<br>J08水花 retreat_seconds<br>Splash Escape semantic ability / Jaguar targeted disorientation; existing movement and hardware unchanged | 0.4 → 0.4 | J08_REAL_MAIN_KEYBOARD_NO_HARDWARE=0.4 | s<br>UNKNOWN | ↑See F-J08-SPLASH branch, not uniformly monotonic<br>↓See F-J08-SPLASH runtime bounds | PROPOSED / VERIFIED |
 | <a id="par-encounters-jaguar_encounter-chase_distance"></a>**PAR-ENCOUNTERS-JAGUAR_ENCOUNTER-CHASE_DISTANCE**<br>J06遭遇 chase_distance<br>J06独立母体遭遇；Main未接，非正式平衡批准 | 12 → 12 | J06_ISOLATED_REAL_TERRAIN_NOT_MAIN=12; MAIN_COMPOSED_J01_J07_REAL_TERRAIN_KEYBOARD_NO_HARDWARE=12.0 | world units<br>UNKNOWN | ↑chase扩大主动追击范围；repath增大则目标刷新更慢；protection增大则连续受击更稀疏<br>↓相反；运行下限仍适用 | PROPOSED / VERIFIED |
 | <a id="par-encounters-jaguar_encounter-lost_sight_seconds"></a>**PAR-ENCOUNTERS-JAGUAR_ENCOUNTER-LOST_SIGHT_SECONDS**<br>J07搜索 lost_sight_seconds<br>J07 frozen evidence search; isolated lab, Main not integrated | 0.6 → 0.6 | J07_ISOLATED_REAL_TERRAIN_NOT_MAIN=0.6; MAIN_COMPOSED_J01_J07_REAL_TERRAIN_KEYBOARD_NO_HARDWARE=0.6 | s<br>UNKNOWN | ↑Longer loss tolerance / search deadline / observation dwell respectively<br>↓Shorter respective duration, subject to runtime lower bound | PROPOSED / VERIFIED |
 | <a id="par-encounters-jaguar_encounter-repath_seconds"></a>**PAR-ENCOUNTERS-JAGUAR_ENCOUNTER-REPATH_SECONDS**<br>J06遭遇 repath_seconds<br>J06独立母体遭遇；Main未接，非正式平衡批准 | 0.25 → 0.25 | J06_ISOLATED_REAL_TERRAIN_NOT_MAIN=0.25; MAIN_COMPOSED_J01_J07_REAL_TERRAIN_KEYBOARD_NO_HARDWARE=0.25 | s<br>UNKNOWN | ↑chase扩大主动追击范围；repath增大则目标刷新更慢；protection增大则连续受击更稀疏<br>↓相反；运行下限仍适用 | PROPOSED / VERIFIED |
@@ -162,8 +184,12 @@ flowchart LR
 | <a id="par-encounters-jaguar_perception-sound_occlusion"></a>**PAR-ENCOUNTERS-JAGUAR_PERCEPTION-SOUND_OCCLUSION**<br>J04感知 sound_occlusion<br>J04独立Jaguar适配层；Main与弱敌规则未改。 | 0.35 → 0.35 | J04_ISOLATED_COLLISION_COPIES_NOT_MAIN=0.35; MAIN_COMPOSED_J01_J07_REAL_TERRAIN_KEYBOARD_NO_HARDWARE=0.35 | ratio/bitmask<br>UNKNOWN | ↑按F-J04-PERCEPTION对应分支解释；非统一单调<br>↓按对应分支及运行clamp解释 | PROPOSED / VERIFIED |
 | <a id="par-encounters-jaguar_perception-splash_angle"></a>**PAR-ENCOUNTERS-JAGUAR_PERCEPTION-SPLASH_ANGLE**<br>J04感知 splash_angle<br>J04独立Jaguar适配层；Main与弱敌规则未改。 | 100.0 → 100.0 | J04_ISOLATED_COLLISION_COPIES_NOT_MAIN=100.0; MAIN_COMPOSED_J01_J07_REAL_TERRAIN_KEYBOARD_NO_HARDWARE=100.0 | deg<br>UNKNOWN | ↑按F-J04-PERCEPTION对应分支解释；非统一单调<br>↓按对应分支及运行clamp解释 | PROPOSED / VERIFIED |
 | <a id="par-encounters-jaguar_perception-splash_range"></a>**PAR-ENCOUNTERS-JAGUAR_PERCEPTION-SPLASH_RANGE**<br>J04感知 splash_range<br>J04独立Jaguar适配层；Main与弱敌规则未改。 | 4.0 → 4.0 | J04_ISOLATED_COLLISION_COPIES_NOT_MAIN=4.0; MAIN_COMPOSED_J01_J07_REAL_TERRAIN_KEYBOARD_NO_HARDWARE=4.0 | world unit<br>UNKNOWN | ↑按F-J04-PERCEPTION对应分支解释；非统一单调<br>↓按对应分支及运行clamp解释 | PROPOSED / VERIFIED |
-| <a id="par-encounters-jaguar_search-check_seconds"></a>**PAR-ENCOUNTERS-JAGUAR_SEARCH-CHECK_SECONDS**<br>J07搜索 check_seconds<br>J07 frozen evidence search; isolated lab, Main not integrated | 1 → 1 | J07_ISOLATED_REAL_TERRAIN_NOT_MAIN=1; MAIN_COMPOSED_J01_J07_REAL_TERRAIN_KEYBOARD_NO_HARDWARE=1.0 | s<br>UNKNOWN | ↑Longer loss tolerance / search deadline / observation dwell respectively<br>↓Shorter respective duration, subject to runtime lower bound | PROPOSED / VERIFIED |
+| <a id="par-encounters-jaguar_search-check_seconds"></a>**PAR-ENCOUNTERS-JAGUAR_SEARCH-CHECK_SECONDS**<br>J07搜索 check_seconds<br>J07 frozen evidence search; isolated lab, Main not integrated | 1 → 1 | J07_ISOLATED_REAL_TERRAIN_NOT_MAIN=1; MAIN_COMPOSED_J01_J07_REAL_TERRAIN_KEYBOARD_NO_HARDWARE=1; J09_WOUNDED_SEARCH=0.5 | s<br>UNKNOWN | ↑Longer loss tolerance / search deadline / observation dwell respectively<br>↓Shorter respective duration, subject to runtime lower bound | PROPOSED / VERIFIED |
 | <a id="par-encounters-jaguar_search-search_seconds"></a>**PAR-ENCOUNTERS-JAGUAR_SEARCH-SEARCH_SECONDS**<br>J07搜索 search_seconds<br>J07 frozen evidence search; isolated lab, Main not integrated | 14 → 14 | J07_ISOLATED_REAL_TERRAIN_NOT_MAIN=14; MAIN_COMPOSED_J01_J07_REAL_TERRAIN_KEYBOARD_NO_HARDWARE=14.0 | s<br>10…18 | ↑Longer loss tolerance / search deadline / observation dwell respectively<br>↓Shorter respective duration, subject to runtime lower bound | PROPOSED / VERIFIED |
+| <a id="par-encounters-jaguar_stealth_health-alert_check_scale"></a>**PAR-ENCOUNTERS-JAGUAR_STEALTH_HEALTH-ALERT_CHECK_SCALE**<br>J09 受伤搜索检查停留倍率<br>Jaguar two valid stealth impacts, wounded search and fresh reapproach gate | 0.5 → 0.5 | J09_REAL_MAIN_KEYBOARD_NO_HARDWARE=0.5 | ratio<br>UNKNOWN | ↑See F-J08-SPLASH branch, not uniformly monotonic<br>↓See F-J08-SPLASH runtime bounds | PROPOSED / VERIFIED |
+| <a id="par-encounters-jaguar_stealth_health-ambush_angle"></a>**PAR-ENCOUNTERS-JAGUAR_STEALTH_HEALTH-AMBUSH_ANGLE**<br>J09 以豹背向为中心的完整侧后扇形<br>Jaguar two valid stealth impacts, wounded search and fresh reapproach gate | 180 → 180 | J09_REAL_MAIN_KEYBOARD_NO_HARDWARE=180 | degrees<br>UNKNOWN | ↑See F-J08-SPLASH branch, not uniformly monotonic<br>↓See F-J08-SPLASH runtime bounds | PROPOSED / VERIFIED |
+| <a id="par-encounters-jaguar_stealth_health-required_hits"></a>**PAR-ENCOUNTERS-JAGUAR_STEALTH_HEALTH-REQUIRED_HITS**<br>J09 两次伏击目标<br>Jaguar two valid stealth impacts, wounded search and fresh reapproach gate | 2 → 2 | J09_REAL_MAIN_KEYBOARD_NO_HARDWARE=2 | hits<br>UNKNOWN | ↑See F-J08-SPLASH branch, not uniformly monotonic<br>↓See F-J08-SPLASH runtime bounds | PROPOSED / VERIFIED |
+| <a id="par-encounters-jaguar_stealth_health-stagger_seconds"></a>**PAR-ENCOUNTERS-JAGUAR_STEALTH_HEALTH-STAGGER_SECONDS**<br>J09 首次伏击硬直<br>Jaguar two valid stealth impacts, wounded search and fresh reapproach gate | 1.2 → 1.2 | J09_REAL_MAIN_KEYBOARD_NO_HARDWARE=1.2 | s<br>UNKNOWN | ↑See F-J08-SPLASH branch, not uniformly monotonic<br>↓See F-J08-SPLASH runtime bounds | PROPOSED / VERIFIED |
 | <a id="par-encounters-jaguar-chase_speed"></a>**PAR-ENCOUNTERS-JAGUAR-CHASE_SPEED**<br>旧美洲豹追击速度<br>配置旧美洲豹追击速度；适用对象与分支见来源、使用条件和关联公式。 | 3.1 → 3.1 | Main/Jaguar=3.1 | m/s<br>UNKNOWN | ↑相应速度/变化率/幅度更高；须区分控制输入、角色速度和反馈幅度。<br>↓相应变化更慢/更弱；实际结果还受限幅、状态、碰撞约束。 | UNKNOWN / VERIFIED |
 | <a id="par-encounters-jaguar-encounter_entry_radius"></a>**PAR-ENCOUNTERS-JAGUAR-ENCOUNTER_ENTRY_RADIUS**<br>强敌遭遇接近触发半径<br>配置强敌遭遇接近触发半径；适用对象与分支见来源、使用条件和关联公式。 | 22.0 → 22.0 | Main/Jaguar=22.0 | m（按当前世界坐标约定）<br>UNKNOWN | ↑扩大对应查询/到达/影响范围；不同用途对难度可能相反，按公式判断。<br>↓缩小对应范围；可能改变识别、退出证明或可达性。 | UNKNOWN / VERIFIED |
 | <a id="par-encounters-jaguar-escape_seconds"></a>**PAR-ENCOUNTERS-JAGUAR-ESCAPE_SECONDS**<br>旧美洲豹攻击后逃脱窗口<br>配置旧美洲豹攻击后逃脱窗口；适用对象与分支见来源、使用条件和关联公式。 | 1.8 → 1.8 | Main/Jaguar=1.8 | s<br>UNKNOWN | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / VERIFIED |
@@ -199,6 +225,12 @@ flowchart LR
 | <a id="par-encounters-perception_component-suspicion_cap"></a>**PAR-ENCOUNTERS-PERCEPTION_COMPONENT-SUSPICION_CAP**<br>怀疑值上限<br>怀疑值封顶；不是敌人血量 | 100.0 → 100.0 | UNVERIFIED | 怀疑点<br>UNKNOWN | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / IMPLEMENTED |
 | <a id="par-encounters-perception_component-suspicious_enter"></a>**PAR-ENCOUNTERS-PERCEPTION_COMPONENT-SUSPICIOUS_ENTER**<br>疑虑进入门槛<br>配置疑虑进入门槛；适用对象与分支见来源、使用条件和关联公式。 | 20.0 → 20.0 | Main/EnemyPlaceholder/PerceptionComponent=20.0; Main/Jaguar/PerceptionComponent=20.0 | 怀疑点<br>UNKNOWN | ↑抬高对应比较门槛；进入/退出和大于/小于判定不能混同。<br>↓降低比较门槛，可能更易触发或更难退出；详见源码条件。 | UNKNOWN / VERIFIED |
 | <a id="par-encounters-perception_component-suspicious_exit"></a>**PAR-ENCOUNTERS-PERCEPTION_COMPONENT-SUSPICIOUS_EXIT**<br>疑虑退出门槛<br>配置疑虑退出门槛；适用对象与分支见来源、使用条件和关联公式。 | 12.0 → 12.0 | Main/EnemyPlaceholder/PerceptionComponent=12.0; Main/Jaguar/PerceptionComponent=12.0 | 怀疑点<br>UNKNOWN | ↑抬高对应比较门槛；进入/退出和大于/小于判定不能混同。<br>↓降低比较门槛，可能更易触发或更难退出；详见源码条件。 | UNKNOWN / VERIFIED |
+| <a id="par-encounters-splash_escape-allowed_zones"></a>**PAR-ENCOUNTERS-SPLASH_ESCAPE-ALLOWED_ZONES**<br>J08水花 allowed_zones<br>Splash Escape semantic ability / Jaguar targeted disorientation; existing movement and hardware unchanged | ["A","B","C","D","E","F","G"] → ["A","B","C","D","E","F","G"] | J08_REAL_MAIN_KEYBOARD_NO_HARDWARE=A B C D E F G | zone IDs<br>UNKNOWN | ↑See F-J08-SPLASH branch, not uniformly monotonic<br>↓See F-J08-SPLASH runtime bounds | PROPOSED / VERIFIED |
+| <a id="par-encounters-splash_escape-cooldown_seconds"></a>**PAR-ENCOUNTERS-SPLASH_ESCAPE-COOLDOWN_SECONDS**<br>J08水花 cooldown_seconds<br>Splash Escape semantic ability / Jaguar targeted disorientation; existing movement and hardware unchanged | 9.0 → 9.0 | J08_REAL_MAIN_KEYBOARD_NO_HARDWARE=9.0 | s<br>UNKNOWN | ↑See F-J08-SPLASH branch, not uniformly monotonic<br>↓See F-J08-SPLASH runtime bounds | PROPOSED / VERIFIED |
+| <a id="par-encounters-splash_escape-interference_seconds"></a>**PAR-ENCOUNTERS-SPLASH_ESCAPE-INTERFERENCE_SECONDS**<br>J08水花 interference_seconds<br>Splash Escape semantic ability / Jaguar targeted disorientation; existing movement and hardware unchanged | 2.5 → 2.5 | J08_REAL_MAIN_KEYBOARD_NO_HARDWARE=2.5 | s<br>UNKNOWN | ↑See F-J08-SPLASH branch, not uniformly monotonic<br>↓See F-J08-SPLASH runtime bounds | PROPOSED / VERIFIED |
+| <a id="par-encounters-splash_escape-noise_radius"></a>**PAR-ENCOUNTERS-SPLASH_ESCAPE-NOISE_RADIUS**<br>J08水花 noise_radius<br>Splash Escape semantic ability / Jaguar targeted disorientation; existing movement and hardware unchanged | 24.0 → 24.0 | J08_REAL_MAIN_KEYBOARD_NO_HARDWARE=24.0 | world unit<br>UNKNOWN | ↑See F-J08-SPLASH branch, not uniformly monotonic<br>↓See F-J08-SPLASH runtime bounds | PROPOSED / VERIFIED |
+| <a id="par-encounters-splash_escape-water_height"></a>**PAR-ENCOUNTERS-SPLASH_ESCAPE-WATER_HEIGHT**<br>J08水花 water_height<br>Splash Escape semantic ability / Jaguar targeted disorientation; existing movement and hardware unchanged | 0.0 → 0.0 | J08_REAL_MAIN_KEYBOARD_NO_HARDWARE=0.0 | world unit<br>UNKNOWN | ↑See F-J08-SPLASH branch, not uniformly monotonic<br>↓See F-J08-SPLASH runtime bounds | PROPOSED / VERIFIED |
+| <a id="par-encounters-splash_escape-windup_seconds"></a>**PAR-ENCOUNTERS-SPLASH_ESCAPE-WINDUP_SECONDS**<br>J08水花 windup_seconds<br>Splash Escape semantic ability / Jaguar targeted disorientation; existing movement and hardware unchanged | 0.2 → 0.2 | J08_REAL_MAIN_KEYBOARD_NO_HARDWARE=0.2 | s<br>UNKNOWN | ↑See F-J08-SPLASH branch, not uniformly monotonic<br>↓See F-J08-SPLASH runtime bounds | PROPOSED / VERIFIED |
 | <a id="par-encounters-tegu_approach-min_samples"></a>**PAR-ENCOUNTERS-TEGU_APPROACH-MIN_SAMPLES**<br>每段风险最少采样数<br>采样数ceil后至少1，避免短路段无风险成本 | 1 → 1 | UNVERIFIED | 次/段<br>UNKNOWN | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / IMPLEMENTED |
 | <a id="par-historical-jaguar_motion-patrol_pause_seconds"></a>**PAR-HISTORICAL-JAGUAR_MOTION-PATROL_PAUSE_SECONDS**<br>历史六点巡逻试作：PATROL_PAUSE_SECONDS<br>763ecdea树的旧J01试作，未进入当前主线；不等于当前J01领地模块 | N/A（当前无定义） → N/A（当前文件无此参数） | UNVERIFIED（历史报告不当本轮运行） | s<br>UNKNOWN | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / NOT_IMPLEMENTED |
 | <a id="par-historical-jaguar_motion-patrol_retry_seconds"></a>**PAR-HISTORICAL-JAGUAR_MOTION-PATROL_RETRY_SECONDS**<br>历史六点巡逻试作：PATROL_RETRY_SECONDS<br>763ecdea树的旧J01试作，未进入当前主线；不等于当前J01领地模块 | N/A（当前无定义） → N/A（当前文件无此参数） | UNVERIFIED（历史报告不当本轮运行） | s<br>UNKNOWN | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / NOT_IMPLEMENTED |
@@ -387,6 +419,48 @@ flowchart LR
 输入参数ID：PAR-TERRITORY-JAGUAR_TERRITORY-SEARCH_ANCHORS-4A712C53B7、PAR-TERRITORY-JAGUAR_TERRITORY-OBSERVATION_ANCHORS-869A0B7BE0、PAR-TERRITORY-JAGUAR_TERRITORY-OBSERVATION_ANCHORS-85EB4710FC、PAR-TERRITORY-JAGUAR_TERRITORY-SEARCH_ANCHORS-F5F0A42F30、PAR-TERRITORY-JAGUAR_TERRITORY-OBSERVATION_ANCHORS-E7BF1EC9B0、PAR-TERRITORY-JAGUAR_TERRITORY-SEARCH_ANCHORS-8DEDDC02BB、PAR-TERRITORY-JAGUAR_ROUTINE-ACCELERATION、PAR-TERRITORY-JAGUAR_ROUTINE-BLOCKED_SECONDS、PAR-TERRITORY-JAGUAR_ROUTINE-GLANCE_ANGLE、PAR-TERRITORY-JAGUAR_ROUTINE-GLANCE_INTERVAL、PAR-TERRITORY-JAGUAR_ROUTINE-MINIMUM_SPEED_RATIO、PAR-TERRITORY-JAGUAR_ROUTINE-OBSERVE_SECONDS、PAR-TERRITORY-JAGUAR_ROUTINE-RANDOM_SEED、PAR-TERRITORY-JAGUAR_ROUTINE-REST_SECONDS、PAR-TERRITORY-JAGUAR_ROUTINE-SCENT_SECONDS、PAR-TERRITORY-JAGUAR_ROUTINE-SLOWDOWN_DISTANCE、PAR-TERRITORY-JAGUAR_ROUTINE-STALK_SPEED、PAR-TERRITORY-JAGUAR_ROUTINE-TRAVEL_SPEED、PAR-TERRITORY-JAGUAR_ROUTINE-TURN_SPEED、PAR-TERRITORY-JAGUAR_ROUTINE-WATER_SECONDS、PAR-ENCOUNTERS-JAGUAR_MOTION-TERRITORY_RADIUS、PAR-ENCOUNTERS-JAGUAR_MOTION-NEST_EXCLUSION_RADIUS、PAR-ENCOUNTERS-JAGUAR_MOTION-WAYPOINT_TOLERANCE、PAR-ENCOUNTERS-JAGUAR_MOTION-SEARCH_OFFSET、PAR-TERRITORY-JAGUAR_TERRITORY_MAP-NEST_EXCLUSION_RADIUS、PAR-ENCOUNTERS-JAGUAR_PERCEPTION-CONFIDENCE_DECAY、PAR-ENCOUNTERS-JAGUAR_PERCEPTION-CONFIRMATION_SECONDS、PAR-ENCOUNTERS-JAGUAR_PERCEPTION-NOISE_LIFETIME、PAR-ENCOUNTERS-JAGUAR_ENCOUNTER-LOST_SIGHT_SECONDS、PAR-ENCOUNTERS-JAGUAR_SEARCH-SEARCH_SECONDS、PAR-ENCOUNTERS-JAGUAR_SEARCH-CHECK_SECONDS。输出是上述表达式的结果；不是另一个独立维护的配置值。
 
 代码来源：jaguar_search.gd / jaguar_encounter.gd / jaguar_routine.gd / Motion / Map / Perception。公式状态：PROPOSED；27 isolated real-terrain checks / zero failures; manual/Main/hardware UNVERIFIED。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
+
+#### F-J08-SPLASH — J08 targeted splash, recovery and shared noise
+
+
+
+计算顺序：accept when cooldown==0 and not pending and zone in allowed_zones and Routes._surface(mother).y-jaguar_height<=water_height; windup=max(0,windup_seconds), cooldown=max(0,cooldown_seconds) starts at accepted press; release rechecks water; hit via existing J04 distance<=splash_range, dot>=cos(splash_angle/2), clear actual ray; visual_interference=max(old,max(0,interference_seconds)); noise_radius*zone.noise_multiplier once
+
+取整：float seconds/world units; frame-quantized transitions, up to one physics frame overshoot per phase; whole accepted windup starts on following tick。限制：Water means allowed semantic point plus existing actual collision top at/below configured water level; no raw zone-as-water shortcut; no exact depth simulation. Full 3D distance and dot per existing J04 eye-ray hit. Reachability can prevent retreat or sound investigation.。条件：GameLoop advances ability after shared NoiseEmitter time, before Jaguar observe/Encounter, then queued hearing; no direct mother pose read by disruption beyond caster emission snapshot。
+
+例子：60Hz default: accepted press, ~.2s windup then target hit; .4s swept retreat within 2.5s visual block; >=1s recovery observation; hidden mother -> investigate frozen splash point, stationary visible mother -> re-confirm; next accepted press >=9s after first.
+
+输入参数ID：PAR-ENCOUNTERS-JAGUAR_PERCEPTION-SPLASH_RANGE、PAR-ENCOUNTERS-JAGUAR_PERCEPTION-SPLASH_ANGLE、PAR-ENCOUNTERS-JAGUAR_PERCEPTION-CONFIRMATION_SECONDS、PAR-ENCOUNTERS-JAGUAR_PERCEPTION-OCCLUDER_MASK、PAR-ENCOUNTERS-JAGUAR_PERCEPTION-NOISE_LIFETIME、PAR-ENCOUNTERS-JAGUAR_PERCEPTION-CONFIDENCE_DECAY、PAR-ENCOUNTERS-JAGUAR_PERCEPTION-SOUND_OCCLUSION、PAR-ENCOUNTERS-PERCEPTION_COMPONENT-EYE_OFFSET、PAR-WORLD-WAYPOINT_ROUTES-OBSTACLE_MASK、PAR-WORLD-WAYPOINT_ROUTES-JAGUAR_HEIGHT、PAR-TERRITORY-JAGUAR_ROUTINE-STALK_SPEED、PAR-TERRITORY-JAGUAR_ROUTINE-TURN_SPEED、PAR-ENCOUNTERS-SPLASH_ESCAPE-WINDUP_SECONDS、PAR-ENCOUNTERS-SPLASH_ESCAPE-INTERFERENCE_SECONDS、PAR-ENCOUNTERS-SPLASH_ESCAPE-COOLDOWN_SECONDS、PAR-ENCOUNTERS-SPLASH_ESCAPE-NOISE_RADIUS、PAR-ENCOUNTERS-SPLASH_ESCAPE-WATER_HEIGHT、PAR-ENCOUNTERS-SPLASH_ESCAPE-ALLOWED_ZONES、PAR-ENCOUNTERS-JAGUAR_DISRUPTION-RETREAT_SECONDS、PAR-ENCOUNTERS-JAGUAR_DISRUPTION-RECOVERY_SECONDS、PAR-INPUT-INPUT_GATEWAY-SPLASH_KEY。输出是上述表达式的结果；不是另一个独立维护的配置值。
+
+代码来源：scripts/level01/splash_escape.gd / scripts/level01/splash_escape_effects.gd / scripts/level01/jaguar_disruption.gd / scripts/level01/jaguar_perception.gd / scripts/level01/jaguar_actor.gd / scripts/level01/jaguar_encounter.gd / scripts/core/input_gateway.gd / scripts/core/game_loop.gd / scripts/level01/noise_emitter.gd / tests/jaguar_splash_test.gd。公式状态：PROPOSED；35 J08 checks/0 failures and 254 related regression checks/0 failures; manual visual/audio/hardware UNVERIFIED。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
+
+#### F-J09-STEALTH — 两次有效伏击、首击硬直与重新接近
+
+母体CombatResolver先验证冷却/前摇/距离/母体正面弧/障碍并交付单次impact，Jaguar再验证未确认、侧后角及重新接近。
+
+计算顺序：required=max(2,required_hits); rear_dot>=cos(deg_to_rad(clamp(ambush_angle,0,180)*.5))-1e-6; count+=1; stagger=max(0,stagger_seconds); wounded_check=base_check*clamp(alert_check_scale,.1,1); pause=max(.1,wounded_check)
+
+取整：required_hits integer; floats otherwise; coincident horizontal positions rejected; 1e-6 cone dot numerical tolerance。限制：See expression; required minimum2 prevents one-hit kill via Inspector。条件：Production Jaguar trusted semantic receiver; no HP/hardware API。
+
+例子：Rear unconfirmed in2.8m with valid mother arc and clear ray ->1/2; stationary repeat rejects; depart unseen beyond2.8m then reapproach during Search ->2/2 DEAD. Frontal/confirmed/cover reject.
+
+输入参数ID：PAR-ENCOUNTERS-COMBAT_RESOLVER-ATTACK_RADIUS、PAR-ENCOUNTERS-COMBAT_RESOLVER-ARC_DEGREES、PAR-ENCOUNTERS-COMBAT_RESOLVER-WINDUP_SECONDS、PAR-ENCOUNTERS-COMBAT_RESOLVER-ACTIVE_SECONDS、PAR-ENCOUNTERS-COMBAT_RESOLVER-RECOVERY_SECONDS、PAR-ENCOUNTERS-COMBAT_RESOLVER-ATTACK_COOLDOWN、PAR-ENCOUNTERS-COMBAT_RESOLVER-WEAK_STRENGTH、PAR-ENCOUNTERS-COMBAT_RESOLVER-STRONG_STRENGTH、PAR-ENCOUNTERS-COMBAT_RESOLVER-OBSTACLE_MASK、PAR-ENCOUNTERS-JAGUAR_SEARCH-CHECK_SECONDS、PAR-ENCOUNTERS-JAGUAR_STEALTH_HEALTH-REQUIRED_HITS、PAR-ENCOUNTERS-JAGUAR_STEALTH_HEALTH-STAGGER_SECONDS、PAR-ENCOUNTERS-JAGUAR_STEALTH_HEALTH-AMBUSH_ANGLE、PAR-ENCOUNTERS-JAGUAR_STEALTH_HEALTH-ALERT_CHECK_SCALE、PAR-ENCOUNTERS-JAGUAR_PERCEPTION-CONFIRMATION_SECONDS、PAR-ENCOUNTERS-SPLASH_ESCAPE-INTERFERENCE_SECONDS、PAR-ENCOUNTERS-JAGUAR_DISRUPTION-RECOVERY_SECONDS。输出是上述表达式的结果；不是另一个独立维护的配置值。
+
+代码来源：scripts/level01/jaguar_stealth_health.gd / scripts/level01/jaguar_actor.gd / scripts/level01/jaguar_encounter.gd / scripts/level01/combat_resolver.gd / scripts/level01/jaguar_search.gd / tests/jaguar_stealth_test.gd。公式状态：PROPOSED；41 scoped checks and120 related regressions pass; six manual WAITING_TEST; visual/traversal/hardware UNVERIFIED。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
+
+#### F-J10-BYPASS — Existing semantic route proof and safe exit veto
+
+Center-point containment in all configured volumes, independent of exposure priority; no probe radius expansion. Search may continue naturally. Death and bypass are mutually exclusive director outcomes.
+
+计算顺序：requested AND alive AND visited(D|E|F) AND inside(A|G) AND outside(D|E|F) AND !visible_now AND !target_confirmed AND !direct_combat AND !disruption AND distance3D(mother,jaguar)>max(chase_distance,JaguarAttack.attack_radius)
+
+取整：None。限制：Existing volume.contains_point includes boundary; distance equality rejects。条件：Production Main/Jaguar/Bypass; no new numeric parameter or runtime clamp。
+
+例子：Visit D then B then G, hidden and >max(12,2.5)=12m away -> bypass while alive. G at distance12m -> reject. Search timeout in B -> reject.
+
+输入参数ID：@{value=System.Object[]; Count=12}。输出是上述表达式的结果；不是另一个独立维护的配置值。
+
+代码来源：scripts/level01/jaguar_bypass.gd / scripts/level01/level_director.gd / scripts/level01/jaguar_actor.gd / scripts/core/game_loop.gd / scenes/level01/gameplay_zones.tscn / tests/jaguar_bypass_test.gd。公式状态：PROPOSED；32 controlled real Main checks/0 failures; manual traversal/visual/hardware UNVERIFIED; no old numeric defaults or approvals changed。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
 
 ### 改数值之前
 

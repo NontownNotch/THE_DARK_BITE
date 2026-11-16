@@ -96,4 +96,7 @@ func apply_visual_interference(observer: Node3D, origin: Vector3, forward: Vecto
 	if not observer.get_world_3d().direct_space_state.intersect_ray(query).is_empty():
 		return false
 	visual_interference = maxf(visual_interference, maxf(0, duration))
+	continuous_visible = 0.0
+	target_confirmed = false
+	visible_now = false
 	return true

@@ -1,4 +1,8 @@
 # 12 — Jaguar AI 任务追踪
+2026-11-16 J11：前置J08/J09/J10在表中均为用户PASS。最小JaguarIntegration已接生产Main，消费Actor守护快照/语义边沿；远处搜索不报幼体危险，不计放弃后追杀，活豹实际进入A才巢穴报警。防御/攻击恢复不计追杀；ROUTINE/INVESTIGATE持续外向追逐才触发边界。无直接危险、弱敌已解除且离巢过远，合法强敌结果/此前直接威胁下降/持续追杀均可请求原Mother.begin_return；搜索不伪造完成。合法结果后的回归/抵达接RETURN/COMPLETE；R清状态，无Main场景/母体运动/硬件/弱敌改动。47项整合、J10 32/J09 41/Main33/Feedback51均0失败；34旧ID仅消费/历史，2公式PROPOSED，941ID/39公式。人工六项WAITING_TEST，视觉/真实遍历/声音体感/硬件UNVERIFIED。接口/Inspector/六步F5见13当前交接；J12不实施。命令/文件入口logs/agent_workflow/j11-summary.json。
+2026-11-16 J10：执行时上表J07/J09均已由用户标PASS，旧交接WAITING_TEST为历史。复用现有D/E/F遭遇体积、B/C通路及A/G安全区，不改任何场景；请求后先进入遭遇区，再到安全区且在所有遭遇体积外，无真实可见/确认、直接追击攻击/失视容错/硬直/水花干扰，并与豹严格大于max(chase_distance,JaguarAttack.attack_radius)，默认12m，才一次strong_encounter_bypassed。豹保持存活与自主搜索/领地行为。Director互斥记录bypassed/killed并推进THREAT_FADING；提前击杀缓存，搜索超时/弱敌事件不算强敌完成。32项、J09 41/Main33回归零失败，import/Main12退出0；五项人工WAITING_TEST，完整遍历/视觉/硬件UNVERIFIED。12旧ID仅登记新消费、1新公式PROPOSED；接口/Inspector/六步验收见13当前交接；J11不实施。命令及清单logs/agent_workflow/j10-summary.json。
+2026-11-16 J09：前置J06/J07/J08执行时均为用户PASS。生产Jaguar复用母体CombatResolver语义命中，首击1/2、1.2s硬直后冻结接触点搜索、受伤搜索检查加快；真实失视并退出近战范围后重新接近才能第二击，SEARCH可伏击。第二击DEAD停止感知/移动/攻击，只发一次jaguar_killed，R回0/2。41项及J08 35/Main33/Search27/Combat25均0失败，import/Main12退出0；六项人工WAITING_TEST，视觉/完整遍历/硬件UNVERIFIED。4新ID/1公式PROPOSED，13旧ID消费/受伤覆盖关系；未改Main场景/输入协议，无J10/J11结算。接口/Inspector/六步验收见13当前交接，日志logs/agent_workflow/j09-summary.json。
+2026-11-16 J08：执行时上表J04/J07均为用户PASS，旧交接待验收描述为历史。已接生产Main的Q/splash_escape、水域/前摇/冷却、定向实际遮挡命中、DISORIENTED扫掠后退、RECOVERING连续重确认、共享水声与冻结声源调查；无伤害/伏击计数，无母体运动/手柄映射/Main场景改动。35项+Main33/Search27/Input126/Combat25/Perception43均0失败，import/Main12帧退出0。七项人工验收WAITING_TEST；视觉/音效/硬件UNVERIFIED。9新ID/1公式PROPOSED，12旧ID仅增消费；J09仍TODO。接口/参数/六步F5见13当前交接，完整日志logs/agent_workflow/j08-summary.json。
 
 | ID | 任务 | 前置 | 状态 |
 |---|---|---|---|
@@ -10,10 +14,10 @@
 | J05 | Investigate 调查系统 | J04,J02 | PASS |
 | J06 | 母体确认、潜伏、追击与攻击 | J04,J05 | PASS |
 | J07 | Lost Sight、Search 与恢复巡逻 | J06 | PASS |
-| J08 | Splash Escape 水花干扰与脱离 | J04,J07 | TODO |
-| J09 | 两次潜行伏击击杀 | J06,J07 | TODO |
-| J10 | 潜行绕过与遭遇完成 | J07,J09 | TODO |
-| J11 | LevelDirector、Guardianship、反馈整合 | J08,J09,J10 | TODO |
+| J08 | Splash Escape 水花干扰与脱离 | J04,J07 | PASS |
+| J09 | 两次潜行伏击击杀 | J06,J07 | PASS |
+| J10 | 潜行绕过与遭遇完成 | J07,J09 | PASS |
+| J11 | LevelDirector、Guardianship、反馈整合 | J08,J09,J10 | WAITING_TEST |
 | J12 | 调试、平衡、回归与完整验收 | 全部 | TODO |
 
 规则：任何任务未通过人工验收，不进入依赖它的下一任务。J04 可在 J01/J02 开发期间并行，但对初学者建议按表顺序逐项做。

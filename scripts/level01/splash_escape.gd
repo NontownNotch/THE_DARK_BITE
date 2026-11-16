@@ -1,0 +1,93 @@
+extends Node
+## Semantic ability, independent of mother movement and all hardware APIs.
+signal splashed(position: Vector3)
+@export var windup_seconds := 0.2
+@export var interference_seconds := 2.5
+@export var cooldown_seconds := 9.0
+@export var noise_radius := 24.0
+@export var water_height := 0.0
+@export var allowed_zones := PackedStringArray(["A", "B", "C", "D", "E", "F", "G"])
+var cooldown := 0.0
+var windup := 0.0
+var pending := false
+var hit_target := "none"
+var reason := "ready"
+var last_noise: Dictionary = {}
+var mother: Node3D
+var zones: Node3D
+var emitter: Node
+var targets: Array = []
+var _effects: Node
+
+func setup(actor: Node3D, environment: Node3D, noise: Node, candidates: Array) -> void:
+	mother = actor
+	zones = environment
+	emitter = noise
+	targets = candidates
+	_effects = preload("res://scripts/level01/splash_escape_effects.gd").new()
+	add_child(_effects)
+
+func reset() -> void:
+	cooldown = 0
+	windup = 0
+	pending = false
+	hit_target = "none"
+	reason = "ready"
+	last_noise.clear()
+	if is_instance_valid(_effects):
+		_effects.reset()
+
+func water_allowed() -> bool:
+	var context: Dictionary = zones.get_exposure_at(mother.global_position)
+	# Routes samples actual collision tops: raised rock/root/log is not water.
+	var surface: Vector3 = mother.routes._surface(mother.global_position)
+	return context.zone_id in allowed_zones and surface.y - mother.routes.jaguar_height <= water_height
+
+func request() -> bool:
+	if pending or cooldown > 0:
+		reason = "cooldown"
+		return false
+	if not water_allowed():
+		reason = "not_water"
+		return false
+	pending = true
+	windup = maxf(0, windup_seconds)
+	cooldown = maxf(0, cooldown_seconds)
+	hit_target = "none"
+	reason = "windup"
+	return true
+
+func advance(intent: Dictionary, delta: float, enabled: bool = true) -> void:
+	if not is_finite(delta) or delta <= 0:
+		return
+	cooldown = maxf(0, cooldown - delta)
+	if not enabled:
+		pending = false
+		windup = 0
+		return
+	# An accepted press starts a full windup, without consuming this frame twice.
+	if pending:
+		windup = maxf(0, windup - delta)
+		if windup <= 0:
+			pending = false
+			if water_allowed():
+				_release()
+			else:
+				reason = "left_water"
+	elif intent.get("splash_escape", false):
+		request()
+
+func _release() -> void:
+	var point := mother.global_position
+	var forward := -mother.global_basis.z
+	reason = "released"
+	for target in targets:
+		if is_instance_valid(target) and target.has_method("receive_splash") and target.receive_splash(point, forward, interference_seconds):
+			hit_target = str(target.name)
+	var context: Dictionary = zones.get_exposure_at(point)
+	last_noise = emitter.emit_splash(point, noise_radius * context.noise_multiplier, mother.get_instance_id())
+	_effects.play(point, forward)
+	splashed.emit(point)
+
+func debug_text() -> String:
+	return "splash cooldown %.1fs | windup %.2fs | hit %s | %s\nnoise %s @ %s" % [cooldown, windup, hit_target, reason, last_noise.get("event_id", "none"), last_noise.get("position", "none")]

@@ -1,5 +1,9 @@
 # 数值设计知识库
 
+J11当前：941ID/39公式，34个旧ID只增守护/注意消费与历史，六项生产属性实读，旧默认/场景覆盖/正式批准不变；F-J11-GUARD/ATTENTION为PROPOSED。47项整合与J10 32/J09 41/Main33/Feedback51均0失败，最终import/Main12退出0；validate68静态/设计告警、0错误。六项人工WAITING_TEST，完整路线/画面/声音体感/硬件UNVERIFIED；证据evidence/j11_integration_runtime.json，准确命令及清单logs/agent_workflow/j11-summary.json。
+
+2026-11-16 J10当前增量：941ID/37公式；12旧ID仅增绕过消费/历史与F-J10-BYPASS关系，无默认/覆盖/正式批准变化。复用max(JaguarEncounter.chase_distance,JaguarAttack.attack_radius)，严格大于；区域复用GameplayZones A/D/E/F/G原位置/Box尺寸、母体中心点检测，不使用Probe膨胀或优先级。配置区域ID为Bypass导出字符串数组，无新数字。32项及J09 41/Main33零失败，import/Main12退出0；旧异步导演整套受帧上限截断UNVERIFIED。五项人工WAITING_TEST，完整路线/视觉/硬件UNVERIFIED；证据evidence/j10_bypass_runtime.json、logs/agent_workflow/j10-summary.json。validate零错误/26静态或批准告警；新公式PROPOSED，不代表平衡批准。
+
 - Document ID: PK-PARAMETERS-INDEX
 - 版本：1.0
 - 整理日期：2026-11-16；源码/运行采样日期：2026-11-15
@@ -95,3 +99,7 @@ collect_parameters/collect_history/collect_binary_metadata为原始采集；deco
 2026-11-16 已完成Jaguar接入Main：用户授权生产组合J01–J07，928ID/34公式不增项；93旧ID登记生产消费，46个Main导出值隔离读取，J06的5个专属攻击覆盖复用到jaguar_actor.tscn；旧默认/当前基础值/正式设计状态均保持，PROPOSED不冒充批准。F-J06保留历史并更新生产适用范围，不改公式运算。真实Main33项、Search27、母体Combat25、旧Actor44项均0失败；import/Main120帧退出0。参数五工具及docs_sync应用退出0，173静态/设计告警保留；当前源哈希/范围见evidence/jaguar_main_runtime.json。J07仍WAITING_TEST，人工视觉/完整遍历/硬件UNVERIFIED；命令/清单见logs/agent_workflow/jaguar-main-summary.json。
 
 2026-11-16 Jaguar状态切换阻塞修复：928ID/34公式不增项，16既有ID只更新消费/来源/验证说明，所有旧默认、实现值、上下限与正式批准状态保持。689段水道全扫改等价空间索引，一次同步重选共享许可/图边检查后清空，Jaguar A*保留图成本，母体仍Dijkstra。导航32项含2667点旧许可对照、批次/独立路径一致与失效检查；Main33/Search27/Utility119/Routine52/Combat25合计288项0失败，import/Main12帧退出0。定向逻辑峰值约915→43ms，不承诺60fps；手动画面/遍历/硬件UNVERIFIED。证据parameters/evidence/jaguar_navigation_runtime.json，准确命令/源哈希/范围logs/agent_workflow/jaguar-hitch-summary.json。参数五工具退出0，validate25警告/0错误；docs_sync预览保守闭包后仅定向生成territory/world/encounters，input未重生成；旧证据恢复任务前内容。
+
+2026-11-16 J08增量：当前937 ID/35公式；9个新导出参数PROPOSED/正式UNKNOWN，12个旧ID仅增消费/历史关系，旧默认/覆盖/批准状态保持。9项生产组合属性实读、35定向检查及254相关回归均0失败；import/Main12帧退出0；参数工具退出0，validate47静态/设计告警。实际水域依赖语义区+Routes碰撞顶面，非精确水深；七项人工WAITING_TEST，视觉/水声/硬件UNVERIFIED。当前证据evidence/j08_splash_runtime.json；旧Main/Search证据恢复任务前字节。只生成影响encounters/input/territory/world视图，不重跑采集。准确命令/文件/限制logs/agent_workflow/j08-summary.json。
+
+2026-11-16 J09：941ID/36公式，4新StealthHealth导出项PROPOSED/正式UNKNOWN；13旧ID仅新增消费及Search.check_seconds受伤运行覆盖（默认1×.5=.5，R恢复1），原默认/场景覆盖/批准不改。41项定向与J08 35/Main33/Search27/Combat25回归0失败，import/Main12退出0；六项人工WAITING_TEST，视觉/完整遍历/硬件UNVERIFIED。参数工具0错误/32静态或设计告警；证据evidence/j09_stealth_runtime.json含4默认及来源SHA256，旧Main/Search证据保持任务前字节。只生成影响系统，未变化文件不写；准确命令与首次fixture失败见logs/agent_workflow/j09-summary.json。

@@ -17,6 +17,10 @@
 
 ## 当前反馈规则
 
+J11新增Jaguar确认、追击、失去目标、搜索、水花干扰、恢复观察及恢复巡逻的语义边沿。FeedbackManager复用原有反馈配置，通过既有适配器输出；不新增数值声部或直接写HID。搜索信号不会冒充幼体报警。
+
+直接威胁消退后，敌人低音/触觉权重逐步下降，幼体高音/触觉权重重新突出；复用warning_interval控制衰减时长、fade_interval控制输出节奏，优先级/失焦仍可抑制输出，最终淡出被抑制时继续等待。F1显示实际权重和事件，键盘可验证状态；实际声音辨识、控制器与触觉仍UNVERIFIED。
+
 幼体警报优先于攻击，攻击优先于普通水纹；高优先事件打断低优先环境感。移动强度取母体实际走动，撞住不走不会因为持续按W而制造同样水流。根系区域在水流上叠加根摩擦代理，停止会淡出。
 
 双扳机可建立阻力墙；接受攻击请求后先卸力，约40ms后短振动，保持按住不会自动重建硬墙，须双释放再武装。即使最后挥空，已接受攻击也可能有卸力/水声。这条代码存在不代表真实阻力和停止延迟已验证。
@@ -41,13 +45,13 @@ flowchart LR
 <!-- PARAMETER_REGISTRY_GENERATED_BEGIN -->
 ## 数值档案（单一注册表生成）
 
-整理日期：2026-11-16；源码基线296df9b；采集/隔离启动采样日期2026-11-15。
+整理日期：2026-11-16；历史调查基线296df9b（采样2026-11-15）。后续增量的实际commit、源码哈希、采样日期与验证范围以注册表及COVERAGE_AND_VALIDATION为准，不把调查基线当作所有条目的当前版本。
 
 反馈数值必须经过事件优先级、幅度倍率、量化或PCM限幅。普通rumble、扳机协议、PCM采样率是不同东西；源录音时长不等于实体手柄振感。
 
 本节仅由[PARAMETERS.json](../../parameters/PARAMETERS.json)生成，禁止在这里另改一份数值。完整27项以上字段（类型、最小/最大、步长、场景节点、行号、依赖、历史、来源、备注）均按Parameter ID查注册表。正式设计值UNKNOWN表示没有独立批准证据；实现值不能自行升级为正式值。
 
-实现状态VERIFIED仅覆盖明确的属性读取或资源头检查；运行时列仅是隔离键盘INTRO/独立J01数据采样，不代表完整动态流程、视觉或硬件。OVERRIDDEN表示某些实例有覆盖，须按上下文读，不能全局替换。
+实现状态VERIFIED仅覆盖条目明确记录的验证范围。运行时列汇集不同日期、对象和范围的证据，既有历史隔离INTRO/J01数据，也有后续Jaguar实验台及真实Main组合的隔离检查；必须结合每条runtime_effective_value的context、node、source与scope读取，不能混成单一当前值，也不代表整局动态流程、视觉或硬件通过。OVERRIDDEN表示某些实例有覆盖，须按上下文读，不能全局替换。
 
 ### 怎样读表
 
@@ -58,11 +62,11 @@ flowchart LR
 | ID／名称／用途 | 默认 → 当前实现 | 运行时有效值 | 单位／范围 | 增大／减小 | 设计／实现状态 |
 |---|---|---|---|---|---|
 | <a id="par-feedback-feedback_manager-audio_gain"></a>**PAR-FEEDBACK-FEEDBACK_MANAGER-AUDIO_GAIN**<br>程序音总幅度<br>配置程序音总幅度；适用对象与分支见来源、使用条件和关联公式。 | 0.18 → 0.18 | Main/FeedbackManager=0.18 | 无量纲（含比例/权重/门槛，非全部0–1）<br>0.0…1.0 | ↑相应速度/变化率/幅度更高；须区分控制输入、角色速度和反馈幅度。<br>↓相应变化更慢/更弱；实际结果还受限幅、状态、碰撞约束。 | UNKNOWN / OVERRIDDEN |
-| <a id="par-feedback-feedback_manager-fade_interval"></a>**PAR-FEEDBACK-FEEDBACK_MANAGER-FADE_INTERVAL**<br>危险淡出反馈更新间隔<br>配置危险淡出反馈更新间隔；适用对象与分支见来源、使用条件和关联公式。 | 0.35 → 0.35 | Main/FeedbackManager=0.35 | s<br>UNKNOWN | ↑相应动作/更新更迟或更少；与其他阶段总时长同时约束。<br>↓更早/更频繁；不保证能绕过其他冷却或释放门槛。 | UNKNOWN / VERIFIED |
+| <a id="par-feedback-feedback_manager-fade_interval"></a>**PAR-FEEDBACK-FEEDBACK_MANAGER-FADE_INTERVAL**<br>危险淡出反馈更新间隔<br>配置危险淡出反馈更新间隔；适用对象与分支见来源、使用条件和关联公式。 | 0.35 → 0.35 | Main/FeedbackManager=0.35; J11_MAIN_KEYBOARD_CONTROLLED=0.35 | s<br>UNKNOWN | ↑相应动作/更新更迟或更少；与其他阶段总时长同时约束。<br>↓更早/更频繁；不保证能绕过其他冷却或释放门槛。 | UNKNOWN / VERIFIED |
 | <a id="par-feedback-feedback_manager-minimum_motion_speed"></a>**PAR-FEEDBACK-FEEDBACK_MANAGER-MINIMUM_MOTION_SPEED**<br>基础水纹最低速度<br>配置基础水纹最低速度；适用对象与分支见来源、使用条件和关联公式。 | 0.15 → 0.15 | Main/FeedbackManager=0.15 | m/s<br>UNKNOWN | ↑相应速度/变化率/幅度更高；须区分控制输入、角色速度和反馈幅度。<br>↓相应变化更慢/更弱；实际结果还受限幅、状态、碰撞约束。 | UNKNOWN / VERIFIED |
 | <a id="par-feedback-feedback_manager-ripple_interval"></a>**PAR-FEEDBACK-FEEDBACK_MANAGER-RIPPLE_INTERVAL**<br>基础水纹反馈间隔<br>配置基础水纹反馈间隔；适用对象与分支见来源、使用条件和关联公式。 | 0.85 → 0.85 | Main/FeedbackManager=0.85 | s<br>UNKNOWN | ↑相应动作/更新更迟或更少；与其他阶段总时长同时约束。<br>↓更早/更频繁；不保证能绕过其他冷却或释放门槛。 | UNKNOWN / VERIFIED |
 | <a id="par-feedback-feedback_manager-rumble_gain"></a>**PAR-FEEDBACK-FEEDBACK_MANAGER-RUMBLE_GAIN**<br>普通震动总倍率<br>配置普通震动总倍率；适用对象与分支见来源、使用条件和关联公式。 | 0.7 → 0.7 | Main/FeedbackManager=0.7 | 无量纲（含比例/权重/门槛，非全部0–1）<br>0.0…1.0 | ↑相应速度/变化率/幅度更高；须区分控制输入、角色速度和反馈幅度。<br>↓相应变化更慢/更弱；实际结果还受限幅、状态、碰撞约束。 | UNKNOWN / VERIFIED |
-| <a id="par-feedback-feedback_manager-warning_interval"></a>**PAR-FEEDBACK-FEEDBACK_MANAGER-WARNING_INTERVAL**<br>幼体警报重复间隔<br>配置幼体警报重复间隔；适用对象与分支见来源、使用条件和关联公式。 | 1.8 → 1.8 | Main/FeedbackManager=1.8 | s<br>UNKNOWN | ↑相应动作/更新更迟或更少；与其他阶段总时长同时约束。<br>↓更早/更频繁；不保证能绕过其他冷却或释放门槛。 | UNKNOWN / VERIFIED |
+| <a id="par-feedback-feedback_manager-warning_interval"></a>**PAR-FEEDBACK-FEEDBACK_MANAGER-WARNING_INTERVAL**<br>幼体警报重复间隔<br>配置幼体警报重复间隔；适用对象与分支见来源、使用条件和关联公式。 | 1.8 → 1.8 | Main/FeedbackManager=1.8; J11_MAIN_KEYBOARD_CONTROLLED=1.8 | s<br>UNKNOWN | ↑相应动作/更新更迟或更少；与其他阶段总时长同时约束。<br>↓更早/更频繁；不保证能绕过其他冷却或释放门槛。 | UNKNOWN / VERIFIED |
 | <a id="par-feedback-haptic_composer-blend"></a>**PAR-FEEDBACK-HAPTIC_COMPOSER-BLEND**<br>两纹理混合比例<br>配置两纹理混合比例；适用对象与分支见来源、使用条件和关联公式。 | 0.0 → 0.0 | UNVERIFIED | 无量纲（含比例/权重/门槛，非全部0–1）<br>0.0…1.0 | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / IMPLEMENTED |
 | <a id="par-feedback-haptic_composer-crossfade"></a>**PAR-FEEDBACK-HAPTIC_COMPOSER-CROSSFADE**<br>触觉切换交叠时间<br>配置触觉切换交叠时间；适用对象与分支见来源、使用条件和关联公式。 | 0.2 → 0.2 | UNVERIFIED | s<br>0.02…1.0 | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / IMPLEMENTED |
 | <a id="par-feedback-haptic_composer-fade_in"></a>**PAR-FEEDBACK-HAPTIC_COMPOSER-FADE_IN**<br>触觉淡入时间<br>配置触觉淡入时间；适用对象与分支见来源、使用条件和关联公式。 | 0.15 → 0.15 | UNVERIFIED | s<br>0.02…1.0 | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / IMPLEMENTED |
@@ -436,6 +440,20 @@ flowchart LR
 输入参数ID：PAR-FEEDBACK-HAPTIC_AUDIO-RATE、PAR-FEEDBACK-HAPTIC_AUDIO-BLOCK、PAR-FEEDBACK-HAPTIC_MATERIALS-RATE、PAR-FEEDBACK-HAPTIC_MATERIALS-UPSAMPLE。输出是上述表达式的结果；不是另一个独立维护的配置值。
 
 代码来源：bridge/haptic_audio.py；haptic_materials.py；haptic_pcm.py。公式状态：UNKNOWN；UNVERIFIED（除另列启动采样值外）。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
+
+#### F-J11-ATTENTION — Jaguar semantic voice aliases and gradual offspring attention
+
+Jaguar confirmation/chase/search/lost target/splash/recovery/patrol alias existing numeric voices through FeedbackManager. No new driver or numeric profile.
+
+计算顺序：direct -> enemy_weight=1; deescalated -> w=move_toward(w,0,dt/max(warning_interval,fade_interval)); every fade_interval request existing threat_fade(w); successful output -> enemy=w, offspring=1-w; blocked final output retries
+
+取整：Float until existing audio/rumble output quantization。限制：Uses existing intervals without changing defaults; default mix decay 1/1.8 per second, emission 0.35s。条件：J11 Jaguar integration; no direct HID。
+
+例子：At dt=.35s: 1 -> .80556 -> .61111 ... ->0, offspring=1-w at each successful pulse
+
+输入参数ID：PAR-FEEDBACK-FEEDBACK_MANAGER-FADE_INTERVAL、PAR-FEEDBACK-FEEDBACK_MANAGER-WARNING_INTERVAL、PAR-FEEDBACK-PROFILE-WATER_RIPPLE-WEAK_MOTOR、PAR-FEEDBACK-PROFILE-WATER_RIPPLE-STRONG_MOTOR、PAR-FEEDBACK-PROFILE-WATER_RIPPLE-DURATION、PAR-FEEDBACK-PROFILE-WATER_RIPPLE-TONE_HZ、PAR-FEEDBACK-PROFILE-WATER_RIPPLE-PRIORITY、PAR-FEEDBACK-PROFILE-ATTACK_WEAK-WEAK_MOTOR、PAR-FEEDBACK-PROFILE-ATTACK_WEAK-STRONG_MOTOR、PAR-FEEDBACK-PROFILE-ATTACK_WEAK-DURATION、PAR-FEEDBACK-PROFILE-ATTACK_WEAK-TONE_HZ、PAR-FEEDBACK-PROFILE-ATTACK_WEAK-PRIORITY、PAR-FEEDBACK-PROFILE-ATTACK_STRONG-WEAK_MOTOR、PAR-FEEDBACK-PROFILE-ATTACK_STRONG-STRONG_MOTOR、PAR-FEEDBACK-PROFILE-ATTACK_STRONG-DURATION、PAR-FEEDBACK-PROFILE-ATTACK_STRONG-TONE_HZ、PAR-FEEDBACK-PROFILE-ATTACK_STRONG-PRIORITY、PAR-FEEDBACK-PROFILE-THREAT_FADE-WEAK_MOTOR、PAR-FEEDBACK-PROFILE-THREAT_FADE-STRONG_MOTOR、PAR-FEEDBACK-PROFILE-THREAT_FADE-DURATION、PAR-FEEDBACK-PROFILE-THREAT_FADE-TONE_HZ、PAR-FEEDBACK-PROFILE-THREAT_FADE-PRIORITY、PAR-FEEDBACK-PROFILE-RETURN_HOME-WEAK_MOTOR、PAR-FEEDBACK-PROFILE-RETURN_HOME-STRONG_MOTOR、PAR-FEEDBACK-PROFILE-RETURN_HOME-DURATION、PAR-FEEDBACK-PROFILE-RETURN_HOME-TONE_HZ、PAR-FEEDBACK-PROFILE-RETURN_HOME-PRIORITY。输出是上述表达式的结果；不是另一个独立维护的配置值。
+
+代码来源：scripts/level01/jaguar_integration.gd; scripts/feedback/feedback_manager.gd; tests/jaguar_integration_test.gd。公式状态：PROPOSED；Controlled weight transition and 51 existing feedback checks; real sound/haptics UNVERIFIED。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
 
 ### 改数值之前
 

@@ -35,11 +35,11 @@ config/interaction.json          调试参数/阶段阈值（如确需）
 - `Mother` 开阔地 A/D 为渐进转向，W/S 沿实际朝向进退；中立停止追加转向，松开进退不自主移动、不追踪敌人。移动子状态为 `MANUAL/BRANCH/AVOID/BLOCKED/RETURN`，碰撞安全优先于所有移动，RETURN 优先于玩家意向。
 - T独立校准：网关调用现有Pose/手柄校准接口，发`recalibration_requested`；GameLoop仅连接`Mother.clear_motion()`。意向可选`motion_paused=true`在校准/回中期间阻止母体advance（包括RETURN），清角速度/短动作/攻击缓存，不改位置/朝向、导航路径或关卡状态。母体普通移动无缓存线速度，每帧从进退意向生成位移；冻结不把move_speed/return_speed参数设零。R仍走原reset_requested。
 - 仅在外部感知确认狭窄岔口并调用 `set_branch_context(true, left_yaw, right_yaw)` 后，A/D 才选择分支；离开须清除上下文。当前灰盒无道路感知，不伪造岔口。形状扫掠只检测现有碰撞体；局部绕行失败则停下，不宣称全局寻路。
-- `GameLoop` 仅在低威胁逃敌、超出幼体距离阈值、玩家持续前进且实际运动朝敌人并继续远离幼体时累计追逐；中断即清零。超过追逐时长才 RETURN，进入幼体合理半径即停止，不强制回出生坐标。远处停留/侧行/主动回家不触发自主转向。
+- 以下为原弱敌分支（开关仍默认关闭）；J11独立语义回归见JaguarIntegration。`GameLoop` 仅在低威胁逃敌、超出幼体距离阈值、玩家持续前进且实际运动朝敌人并继续远离幼体时累计追逐；中断即清零。超过追逐时长才 RETURN，进入幼体合理半径即停止，不强制回出生坐标。远处停留/侧行/主动回家不触发自主转向。
 - `Enemy` 有 `patrol/approach/flee` 行为及距离、威胁等级；可替换成更复杂 AI，不更改 InputGateway。
 - Jaguar领地许可用空间索引缩小候选后保留精确判断；TerritoryDirector.evaluate同步包裹Map.begin_path_batch/end_path_batch，转交Routes.begin_jaguar_batch/end_jaguar_batch，只共享本次查询的区域快照、许可、图点高度及图内边检查。虚拟端点按坐标区分，批次退出清空，不跨帧缓存，不允许批次内推进物理世界或修改导航配置。Jaguar以欧氏下界A*展开，母体保留原Dijkstra顺序；逐步碰撞扫掠和既有数值不改。
-- Jaguar生产入口为`GameLoop → scenes/level01/jaguar_actor.tscn`，替代旧`behavior/jaguar.gd`；子场景组合J01地图、J02记忆/选点、J03 Routine、J04感知、J05调查、J06遭遇/母体接收器、J07搜索。Actor只桥接真实母体姿态、事件和重置，唯一行为更新仍是`observe → Encounter.advance`。NoiseEmitter.current_time()提供已有单调时钟；排队声音在同帧行为更新后按原快照验证，区域传播已由Emitter计入，不再次乘系数。MotherReceiver.accepted_hit→Actor.mother_struck→GameLoop→FeedbackManager；不增加HP或直接硬件调用。reset()接口清调查/遭遇/搜索旧状态，R不重复绑定信号，攻击ID保持单调。J08–J11未完成；搜索失败只恢复Routine，不发遭遇完成；旧Jaguar仅保留独立legacy回归。
-- `FeedbackManager` 只接受语义事件（`offspring_warning`, `water_ripple`, `attack_weak`, `attack_strong`, `threat_fade`, `return_home`），不感知 HID 命令细节。
+- Jaguar生产入口为`GameLoop → scenes/level01/jaguar_actor.tscn`，替代旧`behavior/jaguar.gd`；子场景组合J01地图、J02记忆/选点、J03 Routine、J04感知、J05调查、J06遭遇/母体接收器、J07搜索。Actor只桥接真实母体姿态、事件和重置，唯一行为更新仍是`observe → Encounter.advance`。NoiseEmitter.current_time()提供已有单调时钟；排队声音在同帧行为更新后按原快照验证，区域传播已由Emitter计入，不再次乘系数。MotherReceiver.accepted_hit→Actor.mother_struck→GameLoop→FeedbackManager；不增加HP或直接硬件调用。reset()接口清调查/遭遇/搜索旧状态，R不重复绑定信号，攻击ID保持单调。J08–J10已接入；J11以JaguarIntegration消费Actor.guard_context/semantic_event，区分巢穴入侵与母体搜索，已放弃后的外向追逐才计过度追杀；无直接危险且离幼体过远时复用Mother.begin_return，不改母体运动。合法强敌结果后回归/抵达推进RETURN/COMPLETE；搜索失败只恢复Routine，不发遭遇完成；旧Jaguar仅保留独立legacy回归。
+- `FeedbackManager` 只接受语义事件（`offspring_warning`, `water_ripple`, `attack_weak`, `attack_strong`, `threat_fade`, `return_home`及J11的`jaguar_*`状态边沿），不感知 HID 命令细节。
 - 环境触觉同样经GameLoop→FeedbackManager→DualSenseAdapter：传母体实际水平位移速度、当前SemanticZone.haptic_environment(OpenWater/RootWater)，按区域性质而非水道宽度/遮蔽状态判根系；区域优先级沿用get_exposure_at。GameLoop.water_haptics资源配置强度/阈值，不修改母体行为。
 - 环境PCM独立350ms控制租约、150ms平滑、缓存录音交叠循环；水流与根系为加法叠加，不以根系权重替换水流。高优先反馈打断，停下淡出，失焦/暂停/校准/重置立即清空。游戏PCM桥keep-triggers不写扳机命令，仅由既有扳机桥输出；实验台隔离模式不变。基础Rumble是失败回退，不称HD。
 - 扳机墙就绪/卸力同样经FeedbackManager→DualSenseAdapter；InputGateway意向可选`attack_released: bool`表示双扳机均回释放阈值，不携带原始轴值或硬件命令。输出资源触发先off、短间隔后轻振；Python保持off基线，不在按住期间恢复阻力，直到新鲜release意向重新建立墙。安全关闭取消待发振动。
@@ -61,3 +61,6 @@ config/interaction.json          调试参数/阶段阈值（如确需）
 - 不在开阔场景套用固定航点路线；本次只更新行为状态，不增加道路、障碍或 NavMesh。真实障碍/岔路验证待有相应内容后进行。
 - 参数暴露到 Godot Inspector（`@export`），让非程序员能调整速度、半径、阈值、声音、颜色。
 - 推荐 `signal` 触发语义事件；不引入全局事件总线、ECS、DI 框架或数据库。
+
+## J08当前接口（2026-11-16）
+GameLoop动态组合SplashEscape；InputGateway.read_intent的splash_escape为桌面Q默认边沿，映射可配置，不改DualSense。顺序NoiseEmitter.sample推进共享时钟→SplashEscape.advance→Jaguar.observe→Encounter.advance→排队hearing。SplashEscape只请求意向，不修改母体移动；实际水域/冷却/前摇后经Actor.receive_splash调用既有J04定向射线。Encounter独占JaguarDisruption.advance，挂起常规行为并保持攻击冷却，后退复用Map/Motion许可与实际扫掠，恢复后走真实连续确认或已听快照调查/J07冻结点搜索。NoiseEmitter.emit_splash沿共享兼容总线发事件；本地粒子/水声无硬件直连、无伤害/伏击计数。Main场景不变；详情Jaguar 13当前交接与encounters IMPLEMENTATION。

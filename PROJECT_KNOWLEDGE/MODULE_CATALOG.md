@@ -28,7 +28,7 @@
 | M09 | Tegu + TeguApproach | 母体证据/巢点/压力 → 入口选择/行为/退出/死亡 | behavior/enemy、tegu_approach；依赖M06–08 | 确认退出/死亡才结算；扑幼体不扣生命 |
 | M10 | 旧Jaguar | 线索/确认/遭遇请求 → 调查/追击/搜索/返岸/接触反馈 | behavior/jaguar、JaguarMotion；依赖M06–08 | 已由M24替换生产入口；tests/jaguar_test显式legacy实例，44项保留 |
 | M11 | CombatResolver | 攻击请求/当前姿态/目标 → 命中/挥空结果 | level01/combat_resolver | 真实距离/正面弧/遮挡/去重/冷却 |
-| M12 | LevelDirector | 教学/警报/区域/遭遇结果 → phase/目标/语义事件 | level01/level_director | 只到THREAT_FADING，未接完整结果 |
+| M12 | LevelDirector | 教学/警报/区域/遭遇结果 → phase/目标/语义事件 | level01/level_director | J11记录bypassed/killed并语义接RETURN/COMPLETE；搜索结束仅诊断 |
 | M13 | FeedbackManager + WaterFeedback | 语义事件/实际速度/区域 → 声音/rumble/扳机/PCM请求 | feedback四脚本；依赖M03 | 优先级/打断/淡出；不是生命/胜败逻辑 |
 | M14 | Trigger/PCM会话 + Python输出 | JSON命令/租约 → 受限HID/WASAPI输出 | input triggers/pcm、bridge输出族 | Windows输出边界；实体效果UNKNOWN |
 | M15 | CameraRig | 母体/区域/规范观察 → 相机姿态/遮挡缩臂 | level01/camera_rig；依赖M01/M05/M07 | 不读敌人目标，不控制母体 |
@@ -39,11 +39,14 @@
 | M21 | J05 JaguarInvestigate | 已听快照/J03执行层 → 调查/邻点检查/Routine重选/DETECT请求 | level01/jaguar_investigate；复用M20、Routine、Motion和Map | Main经M24接入；J05用户PASS；reset(clock)清旧调查 |
 | M22 | J06 JaguarEncounter/MotherReceiver | 真实视觉快照 → 潜伏/追击/共享攻击/受击保护/失视快照 | level01/jaguar_encounter、jaguar_mother_receiver；复用M11/M20/M21与Map/Motion/Routine | Main经M24接入；无HP/J09死亡；J06用户PASS；reset清旧遭遇 |
 | M23 | J07 JaguarSearch | 冻结视觉位置/时间 → 有限搜索/线索转交/Utility恢复 | level01/jaguar_search；Encounter唯一更新；Routine._travel可选速度入口 | Main经M24接入；本轮搜索回归27项；人工WAITING_TEST |
-| M24 | JaguarActor生产组合 | 关卡/真实母体/声音 → 已完成J01–J07执行与受击反馈 | level01/jaguar_actor；scenes/level01/jaguar_actor；GameLoop动态实例化 | Main集成33项/0失败；不改Main场景；无J08–J11/遭遇完成；噪声同钟、R重置无重复监听 |
+| M24 | JaguarActor生产组合 | 关卡/真实母体/声音/语义命中 → J01–J10执行与两路结果 | level01/jaguar_actor；scenes/level01/jaguar_actor；GameLoop动态实例化 | Main33/J09 41/J10 32项零失败；J07/J09用户PASS，J10人工WAITING_TEST；不改Main场景，J11未实施 |
 | M19 | 测试与烘焙工具 | fixture/源音频 → 断言/新离线资源 | tests、tools | 设备smoke需实机；bake/convert会写文件 |
-| X01 | Guardianship/ThreatManager | 未稳定定义 | 旧Level01建议 | 无完整模块，不可作为J11现成依赖 |
+| X01 | JaguarIntegration | Actor语义快照/边沿 → 巢穴危险/过度追杀/原回归请求/注意淡出 | level01/jaguar_integration；M04/M12/M13/M24 | J11最小整合；无幼体HP/完整ThreatManager |
 | X02 | Outcome/Checkpoint/Save | 未稳定定义 | 旧I01建议 | 无世界存档/正式结算，只有局部snapshot |
-| X03 | Jaguar后续能力 | Splash/伏击击杀/绕过结算/完整Guardianship | J08–J12 | 尚未实施；J01–J07已组合为M24，不将其当作完整遭遇完成系统 |
+| M25 | J08 SplashEscape/Disruption | splash_escape意向/实际水域 → 定向视觉干扰/后退/恢复/共享声音 | level01/splash_escape、splash_escape_effects、jaguar_disruption；依赖M01/M08/M24 | Main动态接入；35项0失败；人工WAITING_TEST，硬件UNVERIFIED |
+| M26 | J09 StealthHealth | 母体Combat单次命中 → 侧后伏击计数/硬直搜索/死亡信号 | level01/jaguar_stealth_health；依赖M11/M24 | 41项0失败；人工六项WAITING_TEST；真实失视退出近战再接近；死亡信号不接J11结算 |
+| M27 | J10 JaguarBypass | 请求后访问D/E/F→安全A/G且脱离确认/近距 → 一次strong_encounter_bypassed | level01/jaguar_bypass；依赖M07/M22/M24/M12 | 复用现有体积/距离，豹存活；与jaguar_killed分开推进；32项零失败，人工WAITING_TEST |
+| X03 | Jaguar后续能力 | 完整调试/平衡/人工验收 | J12 | J11整合已实施，六项人工WAITING_TEST；不等于硬件/完整胜败通过 |
 
 每个生产脚本的具体用途和行数见SOURCE_CATALOG。测试能力与本轮实际运行分开，见VALIDATION。
 

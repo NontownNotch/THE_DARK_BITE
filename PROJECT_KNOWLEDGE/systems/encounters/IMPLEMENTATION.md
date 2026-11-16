@@ -1,4 +1,25 @@
 # 敌人、感知与战斗技术实现
+J11当前：Actor新增guard_context()与semantic_event，确认/状态边沿去重，reset_actor重置报告基线；直危为真实确认/直接战斗或距离<=JaguarAttack.attack_radius，水花干扰不伪装真实确认。JaguarIntegration消费快照及事件，巢穴用原A体积，不改Encounter/搜索/导航。完整契约见flow IMPLEMENTATION与tests/jaguar_integration_test.gd；47项整合及J10/J09/Main/Feedback回归通过，人工WAITING_TEST。
+## J10当前增量（2026-11-16；下方旧未实现描述为历史）
+Actor动态组合JaguarBypass，配置encounter_zones=[D,E,F]、safe_zones=[A,G]；逐个调用现有语义体积contains_point(mother.global_position)，不依赖probe overlap或优先级，不改场景。GameLoop在Jaguar.advance/母体Combat.advance后调用bypass.advance，使用本帧视觉、行为与死亡结果。须请求后访问遭遇体积，再到安全体积且离开全部遭遇体积；真实visible_now/target_confirmed、STALK_MOTHER/CHASE/各ATTACK/LOST_SIGHT/HURT、disruption.active、距离<=max(encounter.chase_distance,JaguarAttack.attack_radius)均否决。默认严格>12m，复用原数字；F-J10-BYPASS登记12旧ID消费/来源/历史，旧值与批准保持。
+
+完成先置completed再转发Actor.strong_encounter_bypassed，重入不重复；生命、感知、搜索、运动不因结果被关闭。SEARCH自然超时回Routine，未调用end_search或把超时当完成。GameLoop只连接语义结果给Director；死亡与绕过首次结果锁定，提前击杀缓存至强敌阶段推进。R清Bypass/Director结果，不重复连接，原J09防重放保留。
+
+32项J10、41项J09、33项Main零失败，import/Main12退出0。旧异步director_test在600/6000渲染帧上限前未打印完成摘要，两次均退出0但整套结果UNVERIFIED，不计为通过；新增Director结果分支已在J10覆盖。参数validate零错误/26静态或未批准告警。视觉/完整走位/设备UNVERIFIED，五项人工WAITING_TEST，J11未实施；准确命令、证据及清单logs/agent_workflow/j10-summary.json。
+
+## J09当前增量（2026-11-16；下方旧未实现描述为历史）
+JaguarActor新增`receive_attack(data)`，只转发至动态子节点StealthHealth；不改Main场景和母体攻击输入。母体CombatResolver在唯一生效帧已验证3D距离/自身正面弧/真实射线和冷却；Health验证真实母体attacker_id、当前resolver已结算且非READY的attack_id、单调防重放、未确认、侧后扇形与硬直/重新接近门控。Health直接信任此内部结算边界，不另建攻击协议。旧Main/J08测试仅更新“无J09接收器”的过时断言。
+
+Actor按observe→health.advance→若未硬直则encounter.advance顺序运行，Encounter仍独占正常行为更新；HURT/DEAD下拒绝_confirmed/_heard_search接管。硬直期间取消豹攻击保留冷却、不移动；结束以冻结接触点启动原Search，若此刻已有真实连续视觉确认则正常_confirmed。接触点只写Search快照，不覆盖Perception视觉记忆；搜索停留=原check_seconds×clamp(alert_check_scale,.1,1)，Search原下限.1仍生效，reset恢复setup时原值。其他感知阈值不改。
+
+首击后须非水花干扰/恢复、真实不可见且离开母体attack_radius才rearmed；之后的新impact仍须全部条件。Actor的`stealth_hit_received(count)`、`jaguar_killed`各次有效事件只发一次；R保留Health最后已处理ID以拒旧数据，清其他状态。死亡active_in_level=false使Actor停更新、拒噪声/水花/攻击且is_chasing=false；未接J10/J11结算。F1显示count/required_hits、reapproach、hurt。Remote StealthHealth四项默认2/1.2/180/.5；均PROPOSED、运行边界与默认实读见注册表/F-J09-STEALTH。
+
+J09 41项与J08 35/Main33/Search27/Combat25回归0失败；import/Main12退出0。受控真实Main/实际resolver与障碍fixture，不是人工走位证明；六项人工WAITING_TEST、视觉/完整遍历/硬件UNVERIFIED。精确命令/退出码/首次夹具失败保留logs/agent_workflow/j09-commands.log与j09-summary.json。无Python生产改动；项目旧venv解释器缺失，未借此安装依赖。
+
+## J08当前增量（2026-11-16）
+SplashEscape由GameLoop动态组合，经InputGateway的splash_escape意向调用；更新顺序noise.sample→splash.advance→Jaguar.observe/Encounter.advance→queued hearing。仅正常可防御阶段/非RETURN/有焦点/非校准使用；请求和释放都检查语义allowed_zones及Routes实际碰撞顶面，不将高处岩石/根系当水。参数只在注册表及生成设计视图维护。
+JaguarActor.receive_splash复用J04实际射线/3D距离/扇形，只命中目标立即清视觉确认。Encounter独占推进JaguarDisruption：挂起常规行为，取消扑咬待命中但保留冷却；后退路径复用Map许可/巢穴与Motion每步扫掠，维持面朝水花，受阻可原地惊扰。干扰期冻结视觉证据；RECOVERING转向水花连续观察，恢复结束且连续视觉确认才追击；否则按已听快照经Investigation评分/路径调查，不可达且曾确认则冻结视觉点Search，未确认则重选Routine。无伤害/J09计数，无弱敌强制致盲。
+NoiseEmitter.emit_splash沿原总线发送兼容快照，唯一ID/同钟/位置深副本/传播一次；SplashEscapeEffects仅本地CPU水滴及原水声，无直接硬件调用。F1显示冷却/命中/事件/反应计时，R清全部新状态；Main场景、母体移动和手柄映射未改。9新候选ID/1公式，12旧ID仅消费；35定向+254相关回归0失败，import/Main12退出0。七项人工WAITING_TEST，视觉/音效/硬件UNVERIFIED。接口/Inspector/六步F5见Jaguar 13当前交接，命令/清单logs/agent_workflow/j08-summary.json。
 
 - Document ID: PK-M08-11-IMPLEMENTATION
 - 标题：敌人、感知与战斗技术实现

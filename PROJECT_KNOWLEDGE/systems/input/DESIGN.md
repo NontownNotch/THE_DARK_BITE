@@ -45,13 +45,13 @@ Python负责摄像头原始画面；Godot接UDP数值，另可显示已标注的
 <!-- PARAMETER_REGISTRY_GENERATED_BEGIN -->
 ## 数值档案（单一注册表生成）
 
-整理日期：2026-11-16；历史调查基线296df9b（采样2026-11-15）。新增条目与J02增量的实际commit/验证日期以注册表及COVERAGE_AND_VALIDATION为准。
+整理日期：2026-11-16；历史调查基线296df9b（采样2026-11-15）。后续增量的实际commit、源码哈希、采样日期与验证范围以注册表及COVERAGE_AND_VALIDATION为准，不把调查基线当作所有条目的当前版本。
 
 输入数字决定何时把身体/手柄动作认作意向。门槛更低通常更易触发，但不同轴、校准和失效门槛不能混用；历史手柄进退/甩动参数仍在代码中，当前网关不转发那些动作。
 
 本节仅由[PARAMETERS.json](../../parameters/PARAMETERS.json)生成，禁止在这里另改一份数值。完整27项以上字段（类型、最小/最大、步长、场景节点、行号、依赖、历史、来源、备注）均按Parameter ID查注册表。正式设计值UNKNOWN表示没有独立批准证据；实现值不能自行升级为正式值。
 
-实现状态VERIFIED仅覆盖明确的属性读取或资源头检查；运行时列来自明确标注的隔离INTRO/J01或J02采样（不是正式Main实测），不代表完整动态流程、视觉或硬件。OVERRIDDEN表示某些实例有覆盖，须按上下文读，不能全局替换。
+实现状态VERIFIED仅覆盖条目明确记录的验证范围。运行时列汇集不同日期、对象和范围的证据，既有历史隔离INTRO/J01数据，也有后续Jaguar实验台及真实Main组合的隔离检查；必须结合每条runtime_effective_value的context、node、source与scope读取，不能混成单一当前值，也不代表整局动态流程、视觉或硬件通过。OVERRIDDEN表示某些实例有覆盖，须按上下文读，不能全局替换。
 
 ### 怎样读表
 
@@ -65,6 +65,12 @@ Python负责摄像头原始画面；Godot接UDP数值，另可显示已标注的
 | <a id="par-input-input_gateway-strong_threshold"></a>**PAR-INPUT-INPUT_GATEWAY-STRONG_THRESHOLD**<br>强攻击触发门槛<br>配置强攻击触发门槛；适用对象与分支见来源、使用条件和关联公式。 | 0.85 → 0.85 | Main/InputGateway=0.85 | UNKNOWN<br>0.0…1.0 | ↑抬高对应比较门槛；进入/退出和大于/小于判定不能混同。<br>↓降低比较门槛，可能更易触发或更难退出；详见源码条件。 | UNKNOWN / VERIFIED |
 | <a id="par-input-input_gateway-trigger_press"></a>**PAR-INPUT-INPUT_GATEWAY-TRIGGER_PRESS**<br>双扳机触发门槛<br>配置双扳机触发门槛；适用对象与分支见来源、使用条件和关联公式。 | 0.20 → 0.20 | Main/InputGateway=0.2 | UNKNOWN<br>0.0…1.0 | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / VERIFIED |
 | <a id="par-input-input_gateway-trigger_release"></a>**PAR-INPUT-INPUT_GATEWAY-TRIGGER_RELEASE**<br>双扳机重新武装门槛<br>配置双扳机重新武装门槛；适用对象与分支见来源、使用条件和关联公式。 | 0.10 → 0.10 | Main/InputGateway=0.1 | UNKNOWN<br>0.0…1.0 | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / VERIFIED |
+
+### 类别 E
+
+| ID／名称／用途 | 默认 → 当前实现 | 运行时有效值 | 单位／范围 | 增大／减小 | 设计／实现状态 |
+|---|---|---|---|---|---|
+| <a id="par-input-input_gateway-splash_key"></a>**PAR-INPUT-INPUT_GATEWAY-SPLASH_KEY**<br>J08水花 splash_key<br>Splash Escape semantic ability / Jaguar targeted disorientation; existing movement and hardware unchanged | 81 → 81 | J08_REAL_MAIN_KEYBOARD_NO_HARDWARE=81 | Godot physical Key enum<br>UNKNOWN | ↑See F-J08-SPLASH branch, not uniformly monotonic<br>↓See F-J08-SPLASH runtime bounds | PROPOSED / VERIFIED |
 
 ### 类别 J
 

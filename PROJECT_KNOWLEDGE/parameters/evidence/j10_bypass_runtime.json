@@ -1,0 +1,16 @@
+{
+  "chase_distance": 12.0,
+  "checks": 32,
+  "encounter_zones": [
+    "D",
+    "E",
+    "F"
+  ],
+  "failures": 0,
+  "jaguar_attack_radius": 2.5,
+  "safe_zones": [
+    "A",
+    "G"
+  ],
+  "scope": "Controlled real Main/region/vision/resolver checks; manual traversal and hardware UNVERIFIED"
+}

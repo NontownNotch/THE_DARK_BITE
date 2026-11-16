@@ -48,7 +48,7 @@ func run() -> void:
 	check(actor.routine.actor == actor and actor.territory.routes == game.mother.routes, "real mother routes and territory bound")
 	check(actor.encounter.receiver == actor.receiver and actor.receiver.top_level, "combat uses mother pose receiver")
 	check(actor.mesh.radius == actor.motion._body.radius, "visible orange body fits swept collision")
-	check(not actor.has_method("receive_attack"), "no premature J09 hit or death implementation")
+	check(actor.has_method("receive_attack") and actor.health.stealth_hit_count == 0, "J09 receiver starts with no stealth damage")
 	var home: Vector3 = actor.global_position
 	tick(30)
 	check(actor.global_position == home and actor.investigation.now == game.noise.current_time(), "intro freezes AI and clock stays aligned")

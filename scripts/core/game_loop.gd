@@ -31,12 +31,15 @@ var _feedback_state: State = State.GUARD
 var _fading := false
 var director = preload("res://scripts/level01/level_director.gd").new()
 var noise = preload("res://scripts/level01/noise_emitter.gd").new()
+var splash = preload("res://scripts/level01/splash_escape.gd").new()
 var combat = preload("res://scripts/level01/combat_resolver.gd").new()
 var jaguar = preload("res://scenes/level01/jaguar_actor.tscn").instantiate()
 var weak_threat_cleared := false
 var weak_outcome: Dictionary = {}
 var weak_events: Array[String] = []
 var _enemy_template := PackedScene.new()
+var _noise_debug_button: Button
+var jaguar_integration = preload("res://scripts/level01/jaguar_integration.gd").new()
 
 
 func _ready() -> void:
@@ -56,8 +59,16 @@ func _ready() -> void:
 	jaguar.name = "Jaguar"
 	add_child(jaguar)
 	noise.noise_emitted.connect(jaguar.receive_noise)
+	splash.name = "SplashEscape"
+	add_child(splash)
+	splash.setup(mother, $GameplayZones, noise, [jaguar])
 	director.search_encounter_requested.connect(jaguar.begin_encounter)
 	jaguar.mother_struck.connect(_on_mother_struck)
+	jaguar.jaguar_killed.connect(director.report_jaguar_killed)
+	jaguar.strong_encounter_bypassed.connect(director.report_strong_encounter_bypassed)
+	jaguar_integration.name = "JaguarIntegration"
+	add_child(jaguar_integration)
+	jaguar_integration.setup(self)
 	# Combat already gates accepted impacts; rejected presses must not emit noise.
 	noise.attack_interval = 0.0
 	combat.name = "CombatResolver"
@@ -72,6 +83,12 @@ func _ready() -> void:
 		button.position = Vector2(900, 12)
 		button.pressed.connect(_debug_flee)
 		$DebugOverlay.add_child(button)
+		_noise_debug_button = Button.new()
+		_noise_debug_button.name = "MovementNoiseToggle"
+		_noise_debug_button.position = button.position + Vector2(0, 36)
+		_noise_debug_button.pressed.connect(_toggle_movement_noise)
+		$DebugOverlay.add_child(_noise_debug_button)
+	gateway.movement_noise_toggle_requested.connect(_toggle_movement_noise)
 	gateway.reset_requested.connect(reset_loop)
 	gateway.recalibration_requested.connect(mother.clear_motion)
 	gateway.recalibration_requested.connect(feedback.stop)
@@ -95,7 +112,10 @@ func reset_loop() -> void:
 		_wire_enemy()
 	enemy.reset_actor()
 	jaguar.reset_actor()
+	jaguar_integration.reset()
 	noise.reset()
+	_update_noise_debug()
+	splash.reset()
 	combat.reset()
 	weak_threat_cleared = false
 	weak_outcome.clear()
@@ -143,8 +163,10 @@ func _physics_process(delta: float) -> void:
 	var context: Dictionary = $GameplayZones.get_exposure_at(mother.global_position)
 	noise.sample(mother.global_position, mother.position.distance_to(previous_position) / maxf(delta, 0.001),
 		false, delta, context.noise_multiplier, mother.get_instance_id())
+	splash.advance(intent, delta, can_attack and intent.source != "unfocused" and not intent.get("motion_paused", false))
 	jaguar.advance(delta)
 	combat.advance(delta, mother, [enemy, jaguar] if _has_enemy() else [jaguar], can_attack)
+	jaguar.bypass.advance()
 	var chained_attack: String = mother.take_chained_attack()
 	if can_attack:
 		if not chained_attack.is_empty():
@@ -156,9 +178,12 @@ func _physics_process(delta: float) -> void:
 			_finish_cycle()
 	elif state == State.DISENGAGE:
 		_update_pursuit(intent, previous_position, delta)
+	jaguar_integration.advance(delta, intent, previous_position)
 	var imminent: bool = _has_enemy() and enemy.behavior in [enemy.Behavior.ATTACK_PREPARE, enemy.Behavior.ATTACK_NEST]
-	warning.visible = (not weak_threat_cleared and (state == State.ALERT or state == State.APPROACH)) or imminent or (_has_enemy() and enemy.threat_to_offspring)
+	warning.visible = jaguar_integration.nest_danger or (not weak_threat_cleared and (state == State.ALERT or state == State.APPROACH)) or imminent or (_has_enemy() and enemy.threat_to_offspring)
 	warning.text = "OFFSPRING ALERT!"
+	if jaguar_integration.nest_danger:
+		warning.text = "幼体危险：美洲豹进入巢穴区域！"
 	if _has_enemy() and enemy.behavior == enemy.Behavior.ATTACK_PREPARE:
 		warning.text = "幼体危险！泰加蜥准备扑咬 %.1fs\n立即接近阻断 / Space 干预" % enemy.attack_prepare_remaining
 	elif _has_enemy() and enemy.behavior == enemy.Behavior.ATTACK_NEST:
@@ -176,12 +201,12 @@ func _update_feedback(delta: float, previous_position: Vector3, environment_allo
 	_ripple_elapsed += delta
 	_fade_elapsed += delta
 	var weak_threat: float = enemy.threat_level if _has_enemy() else 0.0
-	if state == State.DISENGAGE and weak_threat > 0.0:
+	if state == State.DISENGAGE and weak_threat > 0.0 and not jaguar.encounter_requested:
 		_fading = true
 		if _fade_elapsed >= feedback.fade_interval:
 			feedback.emit_event("threat_fade", weak_threat)
 			_fade_elapsed = 0.0
-	elif _fading:
+	elif _fading and not jaguar.encounter_requested:
 		feedback.emit_event("threat_fade", 0.0)
 		_fading = false
 	if state == State.RETURN and _feedback_state != State.RETURN:
@@ -210,7 +235,7 @@ func _update_pursuit(intent: Dictionary, previous_position: Vector3, delta: floa
 	from_nest.y = 0.0
 	# Existing boundary configuration stays off. Completion requires an actual
 	# resolved outcome; a fading/missing actor alone is insufficient.
-	var safe: bool = weak_threat_cleared and not jaguar.is_chasing()
+	var safe: bool = weak_threat_cleared and not jaguar.guard_context().direct and not jaguar_integration.nest_danger
 	var retreating: bool = enemy.behavior in [enemy.Behavior.FLEE, enemy.Behavior.EXITED] if _has_enemy() else weak_outcome.get("reason") == "exited"
 	var pursuing: bool = (pursuit_return_enabled and safe and retreating
 		and mother.distance_to_offspring(offspring) > return_distance
@@ -254,6 +279,8 @@ func _on_attack_resolved(result: Dictionary) -> void:
 
 
 func _finish_cycle() -> void:
+	if director.phase == director.Phase.RETURN:
+		director.report_mother_returned()
 	completed_cycles += 1
 	state = State.GUARD
 	_guard_elapsed = 0.0
@@ -288,11 +315,23 @@ func _debug_flee() -> void:
 		enemy.debug_flee()
 
 
+func _toggle_movement_noise() -> void:
+	if OS.is_debug_build():
+		noise.movement_muted = not noise.movement_muted
+		_update_noise_debug()
+
+
+func _update_noise_debug() -> void:
+	if is_instance_valid(_noise_debug_button):
+		_noise_debug_button.text = "H: 移动噪声%s" % ("关（静音）" if noise.movement_muted else "开")
+
+
 func debug_text() -> String:
 	var status := ("AUTONOMOUS_RETURN: %s at %s" % [mother.return_path_reason, mother.position]) if state == State.RETURN else attack_message
 	var weak_debug: String = enemy.debug_text() if _has_enemy() else "tegu: REMOVED | outcome: %s | cause: %s | attempts: %d" % [weak_outcome.get("reason", "none"), weak_outcome.get("abandon_reason", ""), weak_outcome.get("attempt_count", 0)]
 	weak_debug += "\nweak events: " + " > ".join(weak_events.slice(0, 3))
-	return director.debug_text() + "\n" + weak_debug + "\n" + jaguar.debug_text() + "\ncombat: %s #%d (%.2fs)\n" % [combat.Stage.keys()[combat.stage], combat.attack_id, combat.remaining] + ("state: %s | cycles: %d\nmotion: %s | heading: %.0f deg | pursuit: %.1f/%.1fs\n"
+	weak_debug += "\n" + jaguar_integration.debug_text()
+	return director.debug_text() + "\n" + weak_debug + "\n" + jaguar.debug_text() + "\n" + splash.debug_text() + "\ncombat: %s #%d (%.2fs)\n" % [combat.Stage.keys()[combat.stage], combat.attack_id, combat.remaining] + ("state: %s | cycles: %d\nmotion: %s | heading: %.0f deg | pursuit: %.1f/%.1fs\n"
 		+ "enemy present: %s\nattack distance: %s / %.1f | nest distance: %.1f\n%s") % [
 		State.keys()[state], completed_cycles, mother.Motion.keys()[mother.motion_state],
 		rad_to_deg(mother.rotation.y), _pursuit_elapsed, pursuit_seconds,

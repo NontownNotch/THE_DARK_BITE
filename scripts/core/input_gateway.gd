@@ -4,6 +4,7 @@ extends Node
 signal reset_requested
 signal recalibration_requested
 signal motion_interrupted
+signal movement_noise_toggle_requested
 signal camera_look_requested(value: float, enabled: bool, pitch_value: float)
 
 const KEY_BINDINGS := {
@@ -22,6 +23,7 @@ const Controller = preload("res://scripts/input/dualsense_adapter.gd")
 @export var attack_cooldown := 0.8
 @export var recalibration_timeout_seconds := 8.0
 @export var start_live := true
+@export var splash_key: Key = KEY_Q
 
 var mode := "keyboard_demo"
 var note := "F2: live input; T: recalibrate only; R: reset + calibration"
@@ -40,6 +42,11 @@ var _motion_was_ready := false
 
 
 func _ready() -> void:
+	if not InputMap.has_action("splash_escape"):
+		InputMap.add_action("splash_escape")
+		var splash := InputEventKey.new()
+		splash.physical_keycode = splash_key
+		InputMap.action_add_event("splash_escape", splash)
 	for action in KEY_BINDINGS:
 		if not InputMap.has_action(action):
 			InputMap.add_action(action)
@@ -86,6 +93,7 @@ func set_live(enabled: bool) -> void:
 
 func read_intent() -> Dictionary:
 	var keyboard := {
+		"splash_escape": Input.is_action_just_pressed("splash_escape"),
 		"side": int(Input.get_axis("intent_left", "intent_right")),
 		"turn": Input.get_axis("intent_left", "intent_right"),
 		"forward": Input.get_axis("intent_back", "intent_forward"),
@@ -158,7 +166,7 @@ func _calibration_blocks(keyboard: Dictionary) -> bool:
 		note += " Timed out: invalid channels use keyboard." if timed_out else " Capture finished."
 		note += " Release movement/attack controls to resume (F2: keyboard)."
 		return true
-	if keyboard.side != 0 or not is_zero_approx(float(keyboard.forward)) or Input.is_action_pressed("intent_attack") or Input.is_action_pressed("intent_dash") or Input.is_action_pressed("intent_quick_turn"):
+	if keyboard.side != 0 or not is_zero_approx(float(keyboard.forward)) or Input.is_action_pressed("splash_escape") or Input.is_action_pressed("intent_attack") or Input.is_action_pressed("intent_dash") or Input.is_action_pressed("intent_quick_turn"):
 		return true
 	if maxf(float(_sample.get("left", 0.0)), float(_sample.get("right", 0.0))) > trigger_release:
 		return true
@@ -239,6 +247,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if not event.is_pressed() or event.is_echo():
 		return
 	match event.keycode:
+		KEY_H:
+			if OS.is_debug_build() and _focused:
+				movement_noise_toggle_requested.emit()
 		KEY_F2:
 			set_live(mode != "live_hardware")
 		KEY_T:

@@ -1,0 +1,85 @@
+{
+    "samples":  [
+                    {
+                        "file":  "scripts/level01/splash_escape.gd",
+                        "property":  "windup_seconds",
+                        "value":  0.2
+                    },
+                    {
+                        "file":  "scripts/level01/splash_escape.gd",
+                        "property":  "interference_seconds",
+                        "value":  2.5
+                    },
+                    {
+                        "file":  "scripts/level01/splash_escape.gd",
+                        "property":  "cooldown_seconds",
+                        "value":  9.0
+                    },
+                    {
+                        "file":  "scripts/level01/splash_escape.gd",
+                        "property":  "noise_radius",
+                        "value":  24.0
+                    },
+                    {
+                        "file":  "scripts/level01/splash_escape.gd",
+                        "property":  "water_height",
+                        "value":  0.0
+                    },
+                    {
+                        "file":  "scripts/level01/splash_escape.gd",
+                        "property":  "allowed_zones",
+                        "value":  [
+                                      "A",
+                                      "B",
+                                      "C",
+                                      "D",
+                                      "E",
+                                      "F",
+                                      "G"
+                                  ]
+                    },
+                    {
+                        "file":  "scripts/level01/jaguar_disruption.gd",
+                        "property":  "retreat_seconds",
+                        "value":  0.4
+                    },
+                    {
+                        "file":  "scripts/level01/jaguar_disruption.gd",
+                        "property":  "recovery_seconds",
+                        "value":  1.0
+                    },
+                    {
+                        "file":  "scripts/core/input_gateway.gd",
+                        "property":  "splash_key",
+                        "value":  81
+                    }
+                ],
+    "checks":  35,
+    "failures":  0,
+    "warnings":  "Existing user log/root certificate permissions; two ObjectDB exit leaks in extended splash test; no script errors",
+    "logs":  "logs/agent_workflow/j08-summary.json",
+    "commit":  "e4fbf9856e0dc69d616820f290e41c8f6ad24997 + uncommitted J08",
+    "source_sha256":  {
+                          "scripts/core/input_gateway.gd":  "D8D7D90907B3CC90EB80CB54B0E157D486849EEC3B8A3E1D2F806DDF5486000C",
+                          "scripts/level01/splash_escape_effects.gd":  "FD453A23B36E577F8E0ED8754B6EEBF49AC668D79531F8E43C66FC54E59169CC",
+                          "scripts/level01/splash_escape.gd":  "1CDDD50EF7FCED1A1D4ED5CF33F974E0778919DA48EAB99A2D334D5F5109C1B9",
+                          "scripts/level01/jaguar_encounter.gd":  "2C97FB34503E4C09F4E4921217E2AB02A7DB6FE4F1FC9A8182FCB963E49F28E7",
+                          "scripts/core/game_loop.gd":  "718DB2C33044409C37A66D0AAE6BDAB33C6B87687B092922D508B8E7F1443BBD",
+                          "scripts/level01/jaguar_actor.gd":  "722240B6A3498D8638D5E962EDC16EE66E52365B9934340A875A7B59FA80CF42",
+                          "tests/jaguar_splash_test.gd":  "96FA9DE7D7EBCF6D84E81E6323DD7534473CFCE0F7DB4F12E237EE901CD2445B",
+                          "scripts/level01/jaguar_disruption.gd":  "CBBDC27B5A7DC34D27C8C6A3C48E70C1F9F4239761AAA0F7ABDC96C11000E45D",
+                          "scripts/level01/jaguar_perception.gd":  "18BE49A1F8843FD4E5CDD3D125B04747A58461005035B12803F52914C813E5DD",
+                          "scripts/level01/noise_emitter.gd":  "FE6E2776C1FA97DFB71BAD9CBFB1F6357355E39B6A4D0201BFB11E72FF1741FF"
+                      },
+    "date":  "2026-11-16",
+    "manual":  "WAITING_TEST",
+    "scope":  "Real Main production composition, real water/solid rays, keyboard, no hardware; nine exported property samples; J08 35 checks. Not manual visual/audio/hardware proof.",
+    "regression":  {
+                       "main":  33,
+                       "perception":  43,
+                       "search":  27,
+                       "input":  126,
+                       "combat":  25
+                   },
+    "hardware":  "UNVERIFIED"
+}

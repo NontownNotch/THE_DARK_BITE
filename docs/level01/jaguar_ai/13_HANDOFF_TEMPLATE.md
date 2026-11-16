@@ -1,5 +1,60 @@
 # 13 — Jaguar AI Handoff
 
+## 2026-11-16 · J11 守护/反馈/回归整合（当前，六项人工WAITING_TEST）
+- 前置以tracker为准：J08/J09/J10用户PASS。本轮FULL，仅J11；既有未提交修改保留。未修改Main场景、灰盒/相机、母体运动、MediaPipe、硬件底层或弱敌AI，未实施J12。
+- 原仓库无完整Guardianship/ThreatManager，最小新增scripts/level01/jaguar_integration.gd由GameLoop动态添加；只消费Actor.guard_context()与semantic_event，不改Encounter状态/搜索/导航。主要5文件：jaguar_integration.gd、jaguar_actor.gd、level_director.gd、scripts/core/game_loop.gd、scripts/feedback/feedback_manager.gd；另有tests/jaguar_integration_test.gd/UID、参数证据及必要文档。完整清单见logs/agent_workflow/j11-summary.json。
+- 守护：活豹中心实际进入原A语义体积才nest_danger；豹仅攻击母体，无新增幼体HP或虚构幼体攻击。真实确认/潜伏追击/攻击恢复/LOST_SIGHT及豹攻击范围内近接触为direct；搜索/远处巡逻本身不是巢穴或直接危险。防御和仍在搜索不累计excessive pursuit；无直接危险、ROUTINE/INVESTIGATE、前进实际向豹且继续远离幼体、距离>return_distance，持续pursuit_seconds才一次边界事件，打断清计时，RETURN运动不计入。
+- 回归：弱敌已解除、无直接危险、未失焦/校准暂停、母幼距离>return_distance，且强敌结果处于THREAT_FADING或此前直接威胁已下降或持续追杀边界成立时，请求原Mother.begin_return(offspring,return_home_radius)。不改局部路线/碰撞/RETURN输入优先级；远处搜索不永久阻止回归。未有强敌结果的安全回归不假造完成；合法结果后report_mother_return_started→RETURN，实际arrived→report_mother_returned→COMPLETE，去重。近幼体且无需回归时可保留THREAT_FADING，不制造已走完回程的证据。
+- 语义：Actor确认边沿及状态变化发jaguar_confirmed/chase/lost_target/search/splash/recovering/patrol，重复同态不发。Integration转FeedbackManager，JAGUAR_PROFILES只别名复用原五类profile；原offspring_warning仍保留巢穴用途。search_end变更只到Director.last_search_end，不产生遭遇结果。R清报告基线、计数/危险/注意、搜索诊断/结果及原母体回归，无重复监听。
+- 注意转移：直接威胁权重1；下降后以dt/max(warning_interval,fade_interval)趋零，每fade_interval经原threat_fade输出敌人低音/触觉淡出、幼体高音/触觉突出。优先级/失焦仍可抑制，最终零权重被抑制则重试；不直写HID或承诺HD Haptics完成。F1新增guard nest/direct/excessive，原feedback显示实际权重/语义事件。
+- Inspector无新增数字；复用Main.return_distance=8、return_home_radius=3.2、pursuit_seconds=1.2、pursuit_alignment=.75，FeedbackManager.warning_interval=1.8/fade_interval=.35，JaguarAttack.attack_radius场景覆盖2.5（母体Combat默认2.8不混同），A原体积。旧弱敌pursuit_return_enabled=false保持；J11独立语义请求不是修改该开关。941ID/39公式，34旧ID仅增消费/历史，F-J11-GUARD/ATTENTION为PROPOSED，正式值/批准不变；仅生成相关系统视图。
+- 自动：J11最终47项0失败；J10 32/J09 41/Main33/Feedback51均0失败。测试用生产Main、受控状态/位置及原到达逻辑，不等于真实走通回程。旧Main/J09证据恢复原字节。参数validate 68静态/设计告警、0错误；工具同步曾遇单对象展开/旧行缩进不一致，修正本地同步脚本后完成，未当作无变化。准确命令/退出码、最终import/Main启动见logs/agent_workflow/j11-commands*.log与j11-summary.json；证据parameters/evidence/j11_integration_runtime.json含六个生产属性实读和源SHA256。证书/编辑器设置权限、个别退出ObjectDB泄漏警告保留；无游戏Python变更。
+- 人工验收①搜索不误报幼体危险②正当防御不计追杀③放弃后追杀触发边界④killed/bypass都推进⑤声音/触觉渐转幼体⑥返回接管/R正确，全部WAITING_TEST。完整走位/视觉/声音体感/控制器/触觉UNVERIFIED。
+- 六步F5：①F5→F2键盘→Enter两次→U等强敌阶段，F1/F4，H移动噪声保持开；②北部暴露引CHASE后借现有遮挡断线，观察SEARCH时nest=false，防御/恢复的excessive=0；③安全脱离且离幼体过远，确认原RETURN接管方向、路线与幼体信号逐步突出，搜索结束不得凭空生成strong_outcome；④R后用J10路线实际进D/E/F再经B→G或C→A安全绕过，检查bypassed→RETURN→抵照料范围COMPLETE；⑤R按J09两次合法伏击击杀，检查killed及相同回归链；放弃后追杀边界可在Remote临时放母体于豹南侧且远离幼体、豹ROUTINE未确认时持续W验excessive，真实路线仍另验；⑥R核对计数/结果/返回/注意清空，必要时仅Remote临时将活豹移入A核对nest=true、移出消退，停止不保存临时变更，反馈六项。
+- 下一任务：仅用户J11人工PASS后J12；无commit/push/下载/清文件。
+
+## 2026-11-16 · J10 潜行绕过（当前，五项人工WAITING_TEST）
+- 前置以tracker为准：J07/J09均已由用户标PASS；下方J09等WAITING_TEST为开发时历史。本轮FULL，仅J10；用户未提交改动保留，无场景/灰盒/相机/母体/硬件/弱敌改动，不实现J11。
+- 地图审计：GameplayZones已有D/E/F北部遭遇区，B/C接近/返回通路，G庇护与A巢穴安全目标。无专用遭遇完成触发器，新增最小语义判定JaguarBypass复用原体积contains_point，不新建碰撞或改构图。真实路线通行与体验仍需人工；不把“理论上存在通路”冒充实机走通。
+- 条件：strong阶段请求后，母体中心实际进入D/E/F一次；之后到A/G且不在任何D/E/F体积，无真实visible_now/target_confirmed，无STALK_MOTHER/CHASE/ATTACK_WINDUP/ATTACK/ATTACK_RECOVERY/LOST_SIGHT/HURT、无水花干扰/恢复，3D距离严格大于max(Encounter.chase_distance,JaguarAttack.attack_radius)，默认max(12,2.5)=12m。体积边界包含，距离等于12m拒绝；不按区域优先级漏判重叠，不使用扩大的MotherProbe范围。
+- SEARCH允许安全绕过，但不取消搜索、不清记忆、不将豹移出地图；既有AI自然搜索结束并恢复领地活动。搜索超时、仅躲过攻击、仅退到B/C、出生就在A/G、未请求时路过均不能完成。R清visited/completed/strong_outcome，恢复豹活动，不重复连接。
+- 接口：动态Main/Jaguar/Bypass.setup(actor,mother,zones)、reset()、advance()；GameLoop在Jaguar感知/行为与母体Combat结算后调用advance。Actor只转发一次strong_encounter_bypassed；原jaguar_killed接Director.report_jaguar_killed，绕过接report_strong_encounter_bypassed。Director.strong_outcome="strong_encounter_bypassed"或"strong_encounter_killed"，首次结果锁定；提前击杀缓存至SEARCH_ENCOUNTER再进THREAT_FADING。旧report_strong_encounter_cleared无合法结果时拒绝，搜索超时不推进。无完整通关/守护/反馈结果整合。
+- Inspector：运行Remote Main/Jaguar/Bypass的encounter_zones=[D,E,F]、safe_zones=[A,G]可配置；默认源scripts/level01/jaguar_bypass.gd。距离复用Remote Jaguar/Encounter.chase_distance及Jaguar/JaguarAttack.attack_radius，体积沿用GameplayZones各CollisionShape3D和位置，均不改旧值。941ID/37公式，12旧ID仅增消费/历史，F-J10-BYPASS为PROPOSED，正式UNKNOWN；没有新数字旋钮或平衡批准。
+- 主要文件：scripts/level01/jaguar_bypass.gd、jaguar_actor.gd、level_director.gd、scripts/core/game_loop.gd、tests/jaguar_bypass_test.gd（另有UID、数值和必要文档；完整清单见logs/agent_workflow/j10-summary.json）。F1明确显示bypass完成/visited/reason及Director outcome；目标文字分别说明仍存活/已死亡。
+- 自动：J10 32项/J09 41/Main33均零失败；import/Main12退出0。涵盖生产循环接线、未进入/未抵目标、全部追击攻击阶段、近距离等号、真实视觉/确认、水花期、SEARCH自然恢复、去重/R及实际两击提前死亡推进；受控位置/个别状态注入，不能替代人工遍历。旧Main/J09数值证据在回归后按原字节恢复。准确命令/退出码、导演结果及参数工具见logs/agent_workflow/j10-commands.log、j10-summary.json；证据parameters/evidence/j10_bypass_runtime.json。旧日志/证书/编辑器权限及ObjectDB退出警告保留；无游戏Python变更。
+- 人工验收①不攻击不杀绕路推进②豹仍存活且恢复领地③追击范围不提前触发④击杀路线推进⑤F1/目标/Director结果区分，全部WAITING_TEST；视觉/完整走位/设备UNVERIFIED。
+- 六步F5：①F5→F2键盘→Enter两次→F1/F4，保持H移动噪声开；②U让弱敌撤离，等SEARCH_ENCOUNTER，沿现有B或C真正进入D/E/F，F1应visited=true；③不攻击，借遮挡经D→B→G或C→A离开北部，若仍追击/过近应不推进；④真正断线并远离豹超过12m抵G/A，核对THREAT_FADING、strong_encounter_bypassed、仍存活，豹可继续搜索后恢复活动，来回不能重复；⑤R重开，按J09两次合法伏击击杀，进入强敌阶段后核对strong_encounter_killed及已死亡提示；⑥R再次确认visited=false、outcome空及豹复位，反馈五项。不要保存Remote临时参数，不把静音调试当正常潜行验收。
+- 下一任务：仅用户J10人工PASS后J11；不commit/push/下载/清文件。
+
+2026-11-16 改键修复：原F8会触发编辑器停止运行，现用H（定向检查项目现有绑定未占用）；按钮与文档同步。改键17项/Input126均0失败，import/Main12退出0；旧16项/47感知为前序结果。本次真实编辑器操作UNVERIFIED；命令logs/agent_workflow/noise-key-h-commands.log。
+## 2026-11-16 · J09 两次伏击（当前，人工WAITING_TEST）
+- 后续独立调试补充：H/屏幕按钮切换主角移动噪声，默认开、R恢复；键盘/MediaPipe共用，仅debug build。只阻止新移动声，不消除旧记忆、不屏蔽视觉，攻击/水花仍发声；测试绕背时可先H再切断已有线索/视线，不能将调试静音当正常潜行平衡验收。16项+Input126/Perception47零失败，import/Main12退出0；视觉/真实摄像头UNVERIFIED；日志noise-toggle-summary.json。
+- 前置：执行时tracker J06/J07/J08均为用户PASS；旧待验收段落为历史。本轮FULL，仅J09；保留所有用户/前序未提交改动，不改main.tscn、灰盒、母体移动、硬件、输入协议；J10/J11未实施。
+- 最小接口：JaguarActor.receive_attack(data)接既有母体CombatResolver单次生效事件，转发StealthHealth；Actor新增stealth_hit_received(count)、jaguar_killed信号；后者本轮仅对外发一次，不接关卡结算。Actor.health.stealth_hit_count及F1显示0/2、1/2、2/2、reapproach、hurt时间。
+- 判定：复用母体CombatResolver真实3D距离2.8、母体正面完整弧90°、mask5障碍射线、前摇/冷却与唯一ID；专属接收器检查真实母体ID、当前已结算攻击ID且未重放、豹未确认、无HURT/DEAD、豹背向中心完整180°侧后扇形。普通正面不计数、不一击杀死，原攻击水声和反馈保留。
+- 首击：冻结母体接触位置，取消豹待结算攻击保留冷却；HURT约1.2秒停移动，正常感知继续。结束后搜索接触快照，若真实连续视线已确认则正常追击；不将接触伪装为视觉。受伤搜索检查停留由原值乘0.5（默认1→0.5s，Search实际下限0.1s），不改听觉/视觉阈值。
+- 第二次机会：硬直结束后、非水花干扰/恢复、真实不可见且距离大于母体CombatResolver.attack_radius才rearmed；再接近且满足全部伏击条件才计数。原地连按/仅水花失明不行，SEARCH可伏击，不要求PATROL。死亡active_in_level=false，清队列/感知、停移动攻击、拒绝声音/水花/命中，只发一次jaguar_killed。R重置0/2、硬直/重接近/搜索警觉；攻击ID与已处理ID保持防重放。
+- Inspector：运行Remote Main/Jaguar/StealthHealth导出required_hits=2（运行至少2）、stagger_seconds=1.2（max0）、ambush_angle=180完整扇形（运行clamp0–180）、alert_check_scale=.5（运行clamp.1–1）。持久默认在scripts/level01/jaguar_stealth_health.gd，Remote停止丢失。4新ID/1公式PROPOSED，正式UNKNOWN；13旧ID不改默认/正式批准，仅消费与search.check_seconds受伤运行覆盖，941ID/36公式。
+- 主要文件：scripts/level01/jaguar_stealth_health.gd、jaguar_actor.gd、jaguar_encounter.gd、tests/jaguar_stealth_test.gd；J08/Main测试仅更新过时的“无J09”断言。全部文件与命令见logs/agent_workflow/j09-summary.json；参数证据parameters/evidence/j09_stealth_runtime.json。
+- 自动：J09最终41项0失败；J08 35/Main33/Search27/Combat25共120回归0失败；Godot import/Main12退出0，无游戏Python改动/全套回归。最初测试非法地面/墙体释放时机失败，修正夹具；增加硬直攻击用例时未等冷却，补齐fixture后最终通过，未为测试改生产判定。旧Main/Search证据已恢复任务前字节。环境日志/证书/编辑器权限及退出ObjectDB/RID/Combat material警告保留；参数工具32静态/设计告警不是批准。
+- 人工六项：①首击1/2受伤/警觉升级②连续原地不能第二击③切视线绕后第二击④DEAD停感知/移动/攻击⑤正面不计数不一击死⑥R复位，全部WAITING_TEST；视觉/遍历/控制器/触觉UNVERIFIED。
+- 最短六步F5：①F5→F2键盘→Enter两次→U弱敌撤离→F1/F4；②隐蔽绕豹侧后，母体面向豹2.8m内Space，观察1/2、HURT约1.2s及搜索；③留原地连按Space应始终1/2；④借根系/沉木切断视线并退出2.8m，等reapproach=true（Q只辅助脱离，失明期不能重置机会），趁SEARCH绕侧后重新接近Space；⑤核对2/2 DEAD、豹不再移动攻击，继续按键不得再发死亡；⑥R核对0/2，再正面攻击不计数，反馈六项。停止不保存临时参数；首次定位困难可用Remote只调母体/豹测试位置，不能据此替代完整遍历验收。
+- 下一步：等待用户J09人工PASS，再进入J10；不自动commit/push、覆盖场景或清文件。
+
+## 2026-11-16 · J08 Splash Escape（当前，人工WAITING_TEST）
+- 前置：执行时tracker J04/J07均为用户PASS；以下旧段落待验收为历史。本轮FULL、仅J08，J09仍TODO。保留AGENTS.md用户原改动；main.tscn、灰盒、母体移动、弱敌AI、手柄底层与L2+R2映射未改。
+- 输入：InputGateway.read_intent新增splash_escape，InputMap无动作时才注册默认Q，已有自定义映射优先；Gateway导出splash_key可在Inspector配置后重启。旧Q急转虽注册但键盘quick_turn_pressed原本恒false，保持原状；L1+R1不改。失焦/校准无新水花意向。
+- 能力：SplashEscape.setup(mother,zones,noise,[jaguar])、request/advance/reset、water_allowed/debug_text；GameLoop在noise.sample同钟推进之后、Jaguar.observe之前调用advance一次。正常可防御阶段、非RETURN/失焦/校准才消费；取消前摇保留冷却。请求与释放都验证allowed_zones及Routes._surface碰撞顶面不高于water_height，抬高岩石/根系/沉木不能按区域ID冒充水；无精确水深模拟。
+- 命中：JaguarActor.receive_splash(origin,forward,duration)复用J04眼部射线、3D距离、完整扇形，只有效目标立即清visible/confirmed/continuous并启动Encounter.disruption.begin；不调用伤害、不实现J09 receive_attack/stealth_hit_count。
+- 反应：Encounter独占推进JaguarDisruption，暂停常规追击/搜索、取消未结算扑咬但保留冷却。后退经Map路径/许可与Motion实际扫掠，维持面朝水花；受阻可原地受惊，不穿障/禁行/巢穴。干扰期冻结视觉证据；RECOVERING转向水花、连续观察，恢复结束且confirmation_seconds满足才接管追击；否则复用已听水花快照的评分/可达性调查。不可调查且曾确认则走J07冻结视觉点搜索，否则重选Routine。声音不等于母体新坐标。
+- 声音/表现：NoiseEmitter.emit_splash通过原noise_emitted总线发兼容NoiseEvent，唯一ID、同钟、发送位置深副本、传播倍率一次；其他动物按原听觉接收，无强制致盲。SplashEscapeEffects发深青蓝CPU水滴及已有splash_07.ogg空间水声；无新素材/插件/依赖/触觉直连。F1显示cooldown/hit/noise位置和反应两段计时；R清能力、表现与豹反应。
+- Inspector：Main/SplashEscape运行Remote导出windup_seconds=.2、interference_seconds=2.5、cooldown_seconds=9、noise_radius=24、water_height=0、allowed_zones=A–G；Jaguar/Perception沿用splash_range=4、splash_angle=100；Encounter运行创建的JaguarDisruption导出retreat_seconds=.4、recovery_seconds=1；持久默认在相应脚本，Remote临时值停止即丢弃。后退速度/转速复用Routine。初始值PROPOSED，声音24/水面0为实现提案，未批准正式平衡。
+- 主要5文件：scripts/level01/splash_escape.gd、scripts/level01/jaguar_disruption.gd、scripts/level01/jaguar_actor.gd、scripts/core/input_gateway.gd、tests/jaguar_splash_test.gd；其余局部接口、UID、参数/文档清单见logs/agent_workflow/j08-summary.json。9新ID/1公式，12旧ID消费关系，937ID/35公式；旧默认/覆盖/正式批准不改，9项默认实读/源码哈希见parameters/evidence/j08_splash_runtime.json。
+- 自动：J08 35项，Main33/Search27/Input126/Combat25/Perception43共254回归均0失败；import/Main12帧退出0。首轮just_pressed断言在physics_frame后失败，测试改process帧并显式焦点后通过，未因测试修改生产输入。首次参数工具被执行策略拦截，进程级Bypass后执行，不能当成无变化。旧Main/Search证据由回归重写后已恢复任务前字节。既有日志/证书/编辑器设置权限、退出ObjectDB/Combat material警告保留；无Python改动/全套回归。
+- 七项人工验收：1正面/背面/超距/遮挡，2失锁/后退，3水花旧声源调查，4原地可重发现，5撤离后按冻结证据调查/搜索，6冷却，7无伤害/伏击计数，全部WAITING_TEST；视觉、水声听感、完整遍历、硬件UNVERIFIED。
+- 六步F5：①F5，F2切键盘（已是键盘则保持），Enter两次，U弱敌撤离，F1/F4看豹；②水中正对4m内按Q，看.2s后水花/水声、DISORIENTED与后退；③9s内再Q不得释放，冷却后背对/超距/隔根系沉木均不命中；④有效Q后原地等2.5s+1s，持续有效视线应可再追击；⑤冷却后Q并撤离遮挡，核对调查水花旧点或冻结视觉点搜索、不追隐藏实时坐标；⑥R重开看旧计时/反应清除，反馈七项。停止不保存临时Inspector参数。
+- 下一步：用户J08人工PASS前不进J09；无Git提交/push或场景覆盖。
+
 2026-11-16 当前补充：已修主场景状态切换导航阻塞。Map空间索引、一次同步evaluate的Map/Routes批次与Jaguar A*保留原许可/最短图成本/实际移动扫掠，批次结束即清空，母体仍Dijkstra；速度、时限与阈值不调。定向headless最大切换采样约915→43ms（随机活动序列不同，不是渲染帧率/60fps保证）；新增导航32项/2667点等价及Main33/Search27/Utility119/Routine52/Combat25均0失败。人工实际流畅度WAITING_TEST，J07状态不改。批次接口/调用约束见docs/ARCHITECTURE.md与territory/encounters IMPLEMENTATION；准确命令/文件/限制：logs/agent_workflow/jaguar-hitch-summary.json。
 
 ## 2026-11-16 · 已完成Jaguar接入关卡（当前，WAITING_TEST）

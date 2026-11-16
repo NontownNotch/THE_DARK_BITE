@@ -1,5 +1,9 @@
 # 输入的技术实现
 
+2026-11-16 改键修复：原F8会触发编辑器停止运行，现用H（定向检查项目现有绑定未占用）；按钮与文档同步。改键17项/Input126均0失败，import/Main12退出0；旧16项/47感知为前序结果。本次真实编辑器操作UNVERIFIED；命令logs/agent_workflow/noise-key-h-commands.log。
+
+2026-11-16 移动噪声调试键：InputGateway._unhandled_key_input在debug build、游戏聚焦、H首次按下时发movement_noise_toggle_requested；echo/松键不触发。GameLoop连接至_toggle_movement_noise，与运行时MovementNoiseToggle按钮复用逻辑。NoiseEmitter.movement_muted默认false，只门控sample的移动声音分支，时钟/攻击/emit_splash不变；reset恢复false并更新按钮文字。此布尔值是临时调试状态，无新平衡数值/阈值/参数默认变更；不改主场景或母体运动。16项定向、Input126/Perception47均0失败，import/Main12退出0；视觉/实体硬件UNVERIFIED；精确命令logs/agent_workflow/noise-toggle-commands.log。
+
 - Document ID: PK-M01-03-IMPLEMENTATION
 - 标题：输入的技术实现
 - 文档版本：1.0
@@ -27,3 +31,6 @@
 
 没有实现ARCHITECTURE旧建议的buttons_ok/motion_ok等字段，不得在新代码依赖它们。
 
+
+## J08输入增量（2026-11-16）
+InputGateway导出splash_key（默认Q）；仅在InputMap无splash_escape动作时添加默认physical_keycode，已有用户绑定优先。read_intent返回同名bool边沿意向，live模式也保留键盘入口；失焦/校准返回无该意向，校准中按住水花键继续等待释放。GameLoop通过SplashEscape消费，不改母体运动。旧intent_quick_turn虽也登记Q，但键盘quick_turn_pressed原本恒false；手柄L1+R1急转及L2+R2攻击不改，无新增手柄水花映射。Input126项与J08语义/失焦检查通过；硬件UNVERIFIED，完整接口/Inspector见Jaguar 13当前交接。

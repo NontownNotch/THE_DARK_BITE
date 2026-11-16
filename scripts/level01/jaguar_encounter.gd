@@ -5,6 +5,7 @@ signal lost_sight_requested(position: Vector3)
 @export var repath_seconds := 0.25
 @export var lost_sight_seconds := 0.6
 var search = preload("res://scripts/level01/jaguar_search.gd").new()
+var disruption = preload("res://scripts/level01/jaguar_disruption.gd").new()
 var last_seen_time := 0.0
 var _unseen := 0.0
 var state := "ROUTINE"
@@ -27,6 +28,8 @@ func setup(executor: Node, senses: Node, investigator: Node, combat: Node, mothe
 	resolver = combat
 	receiver = mother
 	add_child(search)
+	add_child(disruption)
+	disruption.encounter = self
 	investigation.detect_requested.connect(_confirmed)
 	perception.noise_event_received.connect(_heard_search)
 	resolver.attack_resolved.connect(func(_result): _impact = true)
@@ -36,6 +39,7 @@ func _stop() -> void:
 	routine.speed = 0.0
 
 func reset() -> void:
+	disruption.reset()
 	search.finish("ENCOUNTER_BYPASSED")
 	search.phase = ""
 	search.elapsed = 0.0
@@ -55,6 +59,8 @@ func reset() -> void:
 	_stop()
 
 func _confirmed(position: Vector3) -> void:
+	if disruption.active or state in ["HURT", "DEAD"]:
+		return
 	search.finish("NEW_TARGET")
 	_engaged = true
 	_lost = false
@@ -66,6 +72,11 @@ func _confirmed(position: Vector3) -> void:
 	state = "STALK_MOTHER"
 
 func _heard_search(event: Dictionary) -> void:
+	if state in ["HURT", "DEAD"]:
+		return
+	if disruption.active:
+		disruption.hear(event)
+		return
 	if not search.active:
 		return
 	# The investigator's normal listener rejects DETECT. Reuse its audibility score/path guard.
@@ -96,6 +107,9 @@ func advance(delta: float) -> void:
 	if not is_finite(delta) or delta <= 0:
 		return
 	receiver.advance(delta)
+	if disruption.active:
+		disruption.advance(delta)
+		return
 	if not _engaged:
 		if perception.visible_now:
 			state = "DETECT_CONFIRM"
