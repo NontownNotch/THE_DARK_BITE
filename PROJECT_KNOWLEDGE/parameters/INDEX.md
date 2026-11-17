@@ -625,6 +625,34 @@
 | PAR-PRESENTATION-MAIN-SIZE-85172D6707 | 场景属性：size | presentation/H | UNKNOWN | [Design](../systems/presentation/DESIGN.md#par-presentation-main-size-85172d6707) |
 | PAR-PRESENTATION-MAIN-SIZE-9E1210B1FA | 场景属性：size | presentation/H | UNKNOWN | [Design](../systems/presentation/DESIGN.md#par-presentation-main-size-9e1210b1fa) |
 | PAR-PRESENTATION-MOTHER-COLLISION_SIZE | 母体碰撞盒尺寸 | presentation/H | UNKNOWN | [Design](../systems/presentation/DESIGN.md#par-presentation-mother-collision_size) |
+| PAR-PRESENTATION-P06-ANIMATION-ACTION_BLEND_S | P06实验动画 action_blend_s | presentation/H | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p06-animation-action_blend_s) |
+| PAR-PRESENTATION-P06-ANIMATION-BANK_BLEND_S | P06实验动画 bank_blend_s | presentation/H | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p06-animation-bank_blend_s) |
+| PAR-PRESENTATION-P06-ANIMATION-DEATH_BLEND_S | P06实验动画 death_blend_s | presentation/H | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p06-animation-death_blend_s) |
+| PAR-PRESENTATION-P06-ANIMATION-DIVE_BLEND_S | P06实验动画 dive_blend_s | presentation/H | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p06-animation-dive_blend_s) |
+| PAR-PRESENTATION-P06-ANIMATION-FOOT_PROBE_DISTANCE_M | P06反馈修订 foot_probe_distance_m | presentation/H | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p06-animation-foot_probe_distance_m) |
+| PAR-PRESENTATION-P06-ANIMATION-FOOT_SOLE_CLEARANCE_M | P06反馈修订 foot_sole_clearance_m | presentation/H | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p06-animation-foot_sole_clearance_m) |
+| PAR-PRESENTATION-P06-ANIMATION-GAIT_BLEND_S | P06实验动画 gait_blend_s | presentation/H | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p06-animation-gait_blend_s) |
+| PAR-PRESENTATION-P06-ANIMATION-GAIT_FOOT_LIFT_M | P06反馈修订 gait_foot_lift_m | presentation/H | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p06-animation-gait_foot_lift_m) |
+| PAR-PRESENTATION-P06-ANIMATION-GAIT_PREFERRED_CADENCE_HZ | P06反馈修订 gait_preferred_cadence_hz | presentation/H | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p06-animation-gait_preferred_cadence_hz) |
+| PAR-PRESENTATION-P06-ANIMATION-GAIT_REACH_RATIO | P06反馈修订 gait_reach_ratio | presentation/H | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p06-animation-gait_reach_ratio) |
+| PAR-PRESENTATION-P06-ANIMATION-GAIT_SUPPORT_FRACTION | P06反馈修订 gait_support_fraction | presentation/H | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p06-animation-gait_support_fraction) |
+| PAR-PRESENTATION-P06-ANIMATION-HURT_BLEND_S | P06实验动画 hurt_blend_s | presentation/H | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p06-animation-hurt_blend_s) |
+| PAR-PRESENTATION-P06-ANIMATION-PREVIEW_CAMERA_POSITION_M | P06实验动画 preview_camera_position_m | presentation/H | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p06-animation-preview_camera_position_m) |
+| PAR-PRESENTATION-P06-ANIMATION-PREVIEW_SUN_DEGREES | P06实验动画 preview_sun_degrees | presentation/H | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p06-animation-preview_sun_degrees) |
+| PAR-PRESENTATION-P06-ANIMATION-START_BLEND_S | P06实验动画 start_blend_s | presentation/H | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p06-animation-start_blend_s) |
+| PAR-PRESENTATION-P06-ANIMATION-STOP_BLEND_S | P06实验动画 stop_blend_s | presentation/H | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p06-animation-stop_blend_s) |
+| PAR-PRESENTATION-P06-ANIMATION-SWIM_AXIS_DEPTH_M | P06步行/水面修订 swim_axis_depth_m | presentation/H | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p06-animation-swim_axis_depth_m) |
+| PAR-PRESENTATION-P06-ANIMATION-SWIM_BLEND_S | P06实验动画 swim_blend_s | presentation/H | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p06-animation-swim_blend_s) |
+| PAR-PRESENTATION-P06-ANIMATION-SWIM_HEAD_MAX_PITCH_RAD | P06嘴尖/蓄力突咬 swim_head_max_pitch_rad | presentation/H | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p06-animation-swim_head_max_pitch_rad) |
+| PAR-PRESENTATION-P06-ANIMATION-SWIM_SNOUT_TIP_MODEL_M | P06嘴尖/蓄力突咬 swim_snout_tip_model_m | presentation/H | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p06-animation-swim_snout_tip_model_m) |
+| PAR-PRESENTATION-P06-ANIMATION-SWIM_SURFACE_COLOR | P06步行/水面修订 swim_surface_color | presentation/H | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p06-animation-swim_surface_color) |
+| PAR-PRESENTATION-P06-ANIMATION-SWIM_WATER_LEVEL_M | P06步行/水面修订 swim_water_level_m | presentation/H | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p06-animation-swim_water_level_m) |
+| PAR-PRESENTATION-P06-ANIMATION-TURN_BLEND_S | P06实验动画 turn_blend_s | presentation/H | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p06-animation-turn_blend_s) |
+| PAR-PRESENTATION-P06-ANIMATION-TURN_IDLE_THRESHOLD_RADPS | P06实验动画 turn_idle_threshold_radps | presentation/H | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p06-animation-turn_idle_threshold_radps) |
+| PAR-PRESENTATION-P06-ANIMATION-WADE_BLEND_S | P06实验动画 wade_blend_s | presentation/H | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p06-animation-wade_blend_s) |
+| PAR-PRESENTATION-P06-ANIMATION-WALK_CADENCE_HZ | P06步行/水面修订 walk_cadence_hz | presentation/H | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p06-animation-walk_cadence_hz) |
+| PAR-PRESENTATION-P06-ANIMATION-WALK_SPEED_MPS | P06步行/水面修订 walk_speed_mps | presentation/H | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p06-animation-walk_speed_mps) |
+| PAR-PRESENTATION-P06-MOTHER-ANIMATION-OVERRIDES | P06反馈修订 metadata_overrides | presentation/H | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p06-mother-animation-overrides) |
 | PAR-PRESENTATION-ANIMAL_VISUAL-HEIGHT_OFFSET | 动物展示高度偏移 | presentation/I | UNKNOWN | [Design](../systems/presentation/DESIGN.md#par-presentation-animal_visual-height_offset) |
 | PAR-PRESENTATION-ANIMAL_VISUAL-HORIZONTAL_OFFSET | 动物展示水平偏移 | presentation/I | UNKNOWN | [Design](../systems/presentation/DESIGN.md#par-presentation-animal_visual-horizontal_offset) |
 | PAR-PRESENTATION-ANIMAL_VISUAL-MODEL_SCALE | 动物展示模型缩放 | presentation/I | UNKNOWN | [Design](../systems/presentation/DESIGN.md#par-presentation-animal_visual-model_scale) |
@@ -957,6 +985,7 @@
 | PAR-WORLD-GAMEPLAY_ZONES-ZONE_PRIORITY-7ECE8DC8D8 | 重叠区域优先级 | world/H | UNKNOWN | [Design](../systems/world/DESIGN.md#par-world-gameplay_zones-zone_priority-7ece8dc8d8) |
 | PAR-WORLD-GAMEPLAY_ZONES-ZONE_PRIORITY-BE5C81EE27 | 重叠区域优先级 | world/H | UNKNOWN | [Design](../systems/world/DESIGN.md#par-world-gameplay_zones-zone_priority-be5c81ee27) |
 | PAR-WORLD-GAMEPLAY_ZONES-ZONE_PRIORITY-DC0F5E3946 | 重叠区域优先级 | world/H | UNKNOWN | [Design](../systems/world/DESIGN.md#par-world-gameplay_zones-zone_priority-dc0f5e3946) |
+| PAR-WORLD-P06-ATTACK-MOTION | P06嘴尖/蓄力突咬 p06_attack_motion | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-p06-attack-motion) |
 | PAR-WORLD-SEMANTIC_ZONE-COVER_MULTIPLIER | 区域视觉怀疑倍率 | world/H | UNKNOWN | [Design](../systems/world/DESIGN.md#par-world-semantic_zone-cover_multiplier) |
 | PAR-WORLD-SEMANTIC_ZONE-NOISE_MULTIPLIER | 区域水声半径倍率 | world/H | UNKNOWN | [Design](../systems/world/DESIGN.md#par-world-semantic_zone-noise_multiplier) |
 | PAR-WORLD-SEMANTIC_ZONE-ZONE_PRIORITY | 重叠区域优先级 | world/H | UNKNOWN | [Design](../systems/world/DESIGN.md#par-world-semantic_zone-zone_priority) |

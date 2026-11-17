@@ -29,7 +29,8 @@
 | P04.1 | 母体10基础片段/幼体idle与alert | COMPLETE（技术补测） | 2026-11-17用户确认既有视觉；修正导入节点作用域后12片对照通过，原失败保留 |
 | P04.2 | 后半20个母体动作 | COMPLETE | 制作/采样通过；2026-11-17用户明确确认新增20片视觉并要求记为完成 |
 | P05 | 惯性运动与身体碰撞 | COMPLETE / USER_CONFIRMED | [用户通过记录](#p05-complete)；P05.1/.2/.3完成，旧策略/失败历史保留 |
-| P06 | AnimationTree及动作同步 | NOT_STARTED | — |
+| P06 | AnimationTree及动作同步 | PARTIAL | 最新29蓄力/跃起/头部/只读+27移动/63合同/40动作/25姿态通过；只抬头对嘴尖水线、新Space蓄力突进/水跃已补，其他物种/层/Bank与视觉待补 |
+| P06.1 | 母体树、动作钟及独立实验入口 | COMPLETE（实施/自动子范围） | [记录](#p061)；整体P06仍PARTIAL，人工视觉/硬件UNVERIFIED |
 | P07 | 水陆游泳与上岸 | NOT_STARTED | — |
 | P08 | 咬合命中与事件桥 | NOT_STARTED | — |
 | P09 | 美洲豹角色及AI适配 | NOT_STARTED | — |
@@ -311,3 +312,85 @@
 - 仅登记用户汇总验收；保留旧失败、修正、拆批、WAITING_MANUAL及27项主策略/几何与63项合同自动证据，不删除或回写历史结论。不据此生成Agent新硬件/触觉/GPU实测、逐物种逐条件采样或数值正式批准。
 - 修改5份文档：STATUS、TASK_HISTORY、AI_HANDOFF、world DESIGN与MODULE_CATALOG。无游戏/场景/运行配置/参数值变化，因此只检查状态字符串、交接行数、历史追加与diff格式，不启动游戏。
 - P05编号完成后停止，不自动执行P06/P14，无Git提交/推送/分支操作。文档检查命令、退出码和本轮哈希见logs/agent_workflow/p05_complete/summary.json。
+
+<a id="p061"></a>
+## P06.1 — 2026-11-18 母体双实例AnimationTree与动作钟（拆批）
+
+- 当前P06由NOT_STARTED更新为PARTIAL；P06.1的实施/自动子范围完成，组合视觉与硬件UNVERIFIED。P04/P05用户已通过结论保持。仅P06范围，无生产迁移、素材下载/制作、Blender调用、Git分支/提交或后续编号。
+- 入口：F6 `scenes/tests/animal_animation_lab.tscn`。双实例共享P04素材/只读Resource，图、playback、clock各自持有。Base/Ground/Move与Action全身覆盖、局部Hurt/Look/Jaw过滤层建立；AnimationPlayer只管理资源，Tree手动采样。P05旧入口/代理/生产Main不改；Actor仅加入可选prepare钩子。
+- 动作时钟在Motor前推进，随后按同秒seek；窗口/marker复用P04元数据，既有biting 0.15–0.33/.78秒不变。低帧跨窗只保留受限扫掠诊断，事件按身份/generation/action_sequence去重，取消清窗口/动作位移。无CombatResolver伤害接入、无骨骼命中或双角色约束；死亡抑制所有覆盖并保持末骨姿，仅reset复活，ID不清零。
+- 新唯一Resource入口AnimationSettings，14个新参数ID/4个旧ID消费历史/1公式；正式UNKNOWN/设计PROPOSED，原速度/形体/窗口/片段均未调整。presentation生成视图和模块目录同步。
+- 验证：Godot4.7.2导入与修正后12帧启动exit0。最终40项动画、63项P01合同、27项P05原运动检查全通过；CPU/headless只证明该范围。命令/文件/退出码/日志：`logs/agent_workflow/p06/summary.json`，累计引擎时间低于5min。
+- 失败保留：初次导入exit0但启动图构建报错（保留Start名称、不存在find_transition、后续参数/playback空）；改Starting、构建时直接配置转换后通过。首次suite 38项4失败：1.5s不足原片1.6s、闭颌与idle误比；改充分等待/0.05→0.20s张闭颌采样后39项通过。补idle测试误选不动的chest失败，依制作源码改测pelvis后40通过。初次参数工具ID拼写错误exit2；登记公式缺operations/use_conditions造成validate2，补字段后0。初次启动相对log-file落user路径拒写，后续改绝对workspace日志；证书错误仍存在。均不把exit0独自当通过。
+- 人工：W/S+A/D起停/倒退、Shift、Space咬、H/J重/轻伤、K死亡/R重置、X取消、P冻结、TAB实例切换，检查连续过渡、脚底/尺度/滑脚、咬合首帧、重伤中断与死亡末姿。水按钮SIM只验树，不算P07。组合画面/GPU/设备/触觉UNVERIFIED，P04单片批准不能代替本组合批准。
+- P06.2明确保留：豹/蜥完整映射；四脚contact_phase/foot_phase兼容与支撑相位切换（仅共用连续phase）；独立低姿态；左右局部伤及Look/Jaw实际驱动/抓捕抑制；水中快慢/转向、潜浮/双向Bank完整过渡；缺片兼容回退；人工连续演示验收。当前rig无独立舌骨，Look/Jaw权重0，不称实际功能通过。本轮停止，不自动补P06.2/P07/P08/P14。
+
+## P06.1观察视角补调 — 2026-11-18
+
+用户要求“将视角调整得更适合观察”。仅调整独立P06实验场相机：原固定世界原点镜头改为当前母体静止骨架自动取景的正交镜头，随角色根平移，初始方向种子(11,9,13)→(4,1.5,3)，约16.7°低侧前方。复用P04 preview_orbit_camera.gd，右键环绕/中键或Shift+右键平移/滚轮缩放/F侧视回中，TAB切母体重新取景；不修改生产、P04相机脚本、动作或碰撞。Inspector仍用原稳定Parameter ID；14新ID总量不变，新增1个取景公式并登记既有body_size.y仅作构图边距的消费，正式UNKNOWN/提案PROPOSED保持。
+
+9项相机检查通过：正交/低俯角/全部静止骨点在视锥/跟随/缩放/环绕/平移/TAB取景/F回中；Godot4.7.2 import与12帧exit0。只做本次定向检查，原40/63/27结果为此前历史，未重复整套。视觉、变形后完整网格构图及硬件UNVERIFIED，系统证书错误保留；P06整体仍PARTIAL。F6 animal_animation_lab.tscn人工确认距离、咬合头部/脚接触观察、走动跟随和控制手感。
+
+参数工具失败记录：同步脚本使用缩进匹配JSON时吞入三个相邻旧条目HEAD_EXTENT/TAIL_LENGTH/LIMB_SIZE，validate报dangling；首次误判为选择范围缺失，扩选后确认确实丢条目。已从任务前Git内容恢复且逐对象原文相同、旧ID齐全、无重复；最终定向param_validate和docs_sync退出0。游戏运行参数未丢失或改变；错误和修复脚本保存在logs/agent_workflow/p06_camera。不会使用该缩进正则继续修改注册表。完成后停止，无Git提交或下一阶段实施。完整变更与准确命令见该目录summary.json。
+
+## P06.1 用户反馈修订 — 2026-11-18
+
+用户要求透视、移速与动画匹配/单次张嘴/加强游泳前半身和转向摆尾/四肢接地，随后明确保留原移速，步幅及步频动态匹配。此次仅P06反馈修订，未启动P07/P08/P14；P06整体仍PARTIAL，组合视觉/设备UNVERIFIED。
+
+根因：原片参考速度约.09–.23m/s，实际位移4.5m/s却钳制播放倍率，且高速仍播1.6秒起步；前爪静止高度约.19–.20m而后爪约.04m，粗略把模型根放到碰撞盒底面使尾部先贴地；咬合原片恢复段明确再次张嘴，结束/取消后淡出seek还归0。原SurfaceSwim只采swim_slow，未消费转向片段。
+
+实施：隔离透视子类按真实FOV/纵向跨度决定距离；AdaptiveGait按骨长/偏移/可达余量计算最大步幅，cadence=max(preferred,speed/max_stride)，stride=speed/cadence，并按转向脚切向速度参与踏步；以同物理phase驱动Tree和Tree后支撑/摆脚IK，支撑脚锁世界点，真实根仅Motor写。四脚平面决定展示摆放，尾部不作接地点，当前只验证平地正向。动画覆盖只在P06独立派生AnimationSet，默认旧Set返回self，derived resolved产生临时数据，不改共享素材。
+
+已通过Blender MCP原创导出bite_snap与swim_slow/fast/turn_L/R五片v7：咬合闭合后保持，视觉淡出保留末时间；游泳加入脊柱/胸颈波动，转向片加大尾摆，Tree按速度/角速混合。旧P04 Resource和旧资产字节不变，已有P04视觉批准仍只涵盖旧片；五个P06新片视觉UNVERIFIED。命中窗口保持.15/.33/.78s，无伤害/水体/抓捕结算。
+
+自动：最终35定向及40动作回归0失败；import/12帧0。实际前进4.5m/s保留，步幅在.2/.6/1.2/2.4/4.5m/s分别.08/.24/.4207166/.4207166/.4207166m，频率2.5/2.5/2.8523/5.7046/10.6960Hz；80帧115支撑比较最大滑移5.3312e-7m、目标误差1.0715e-6m。975骨点最大.586mm；咬合41样本无二次张嘴。高步频生物自然性、网格脚底、倒退/转向/短冲接地品质、全地形及GPU/硬件未实测。Blender Python3.13语法检查通过，Python3.11未执行；引擎证书告警保留。
+
+失败/审批记录：MCP后台只读探针久未返回后终止，改连接实例只读探查成功。自动审批拒绝直接改写共享P04 Set（影响原预览），故改隔离派生，未绕过拒绝修改共享文件。首个测试因Variant推断失败exit1，显式类型后首次35项2失败：支撑目标最大误差5.031mm略超5mm、v6原30fps采样最大1.795mm超1mm；为动画肩部留出可达余量，并仅P06重烘v7/60fps后35全部通过。旧v6文件/失败日志保留，不清除或冒充成功；测试预算<5分钟，无无界修复。日志中的V6_ROUNDTRIP为旧打印标签，test3实际读取Resource v7；后续已改中性标签。
+
+7新Parameter ID（6支撑标量+1派生覆盖），旧ID只增加消费/历史，数值正式UNKNOWN/提案PROPOSED不变。更新F-P06动作钟/透视公式并保留旧expression历史，新增动态支撑公式。JSON按括号边界定向替换、完整旧ID保留/无重复，参数diff/validate/docs_sync0。STATUS/AI_HANDOFF/presentation DESIGN/模块目录同步。
+
+F6 animal_animation_lab.tscn：核透视/缩放，W/S逐渐起停/倒退、A/D转向、Shift原短冲，查看面板stride/cadence及support拒绝原因；Space看一次开合且不在淡出重开；SIM SurfaceSwim下W/A/D核胸颈与左右尾摆。水仍仅面板模拟，不算P07。剩余其他物种/独立低姿态/局部层控制/潜浮及双向Bank/缺片回退与连续人工验收保留；当前编号到此停止，无Git提交。精确命令/退出码/文件/hash：logs/agent_workflow/p06_feedback/summary.json。
+
+## P06.1 慢步行、水平游泳与明显弯身 — 2026-11-18
+
+用户最新要求步行应降低速度/步频、其他状态保速；游泳放平，水面穿过头上半区/背并露局部尾；转向上半身明显弯曲，静动要衔接；步行后肢不高于前肢。此次只修当前P06实验，不继续P07/P08/P14、不改主场景/生产Motor或硬件协议。
+
+实施：Lab.apply_walk_policy只限制Ground常规前/后步行意向至.7m/s；Shift/急转/其他模式绕过，保留原速度。新增步行首选1.25Hz，可达范围要求时增频，实际.700006m/s/1.904954Hz；原其他状态首选2.5Hz和Motor数值不改。视觉姿态由前后肢连接平面校平，不再按前后爪原始高度差倾斜整个躯干，四脚目标同地面。
+
+SurfaceSwim用每tick动画头尾轴校平，并将头参考压到水平面下.025m补偿呼吸/弯身；SIM透明局部平面y=.35m，头尾参考y=.325m。只写展示，不做浮力/碰撞/水探针。速度/转向/姿态/水面透明度按原.3s混合渐进，循环时间连续。P06派生左右转片段v10/60fps使用六骨连续方向曲率，逐骨更新父子变换后再处理下骨；其余三片v7、共享P04不动。上一轮保留4.5m/s作为步行的结论已被最新用户指令覆盖；其他状态仍保速。
+
+验收：25姿态检查通过，含前后慢走.7、低步频、肢体连接高度/脚可达、原Shift5/.35m/s、SurfaceSwim4.5m/s、其他模式意向不变、静动/转向中间权重、头尾水平/水面可见/入水深度、左右明显弯身、390新骨点误差<1mm。慢走连接高差9.686e-8m、脚目标误差1.067e-6m；弯身测试L.2215rad/R-.2546rad（约12.7°/14.6°），新片骨点max.586mm。相关35反馈回归/40动作回归通过，import/12帧0，预算<5min；旧35中右转检查改为等待渐进过渡，不再期待瞬时跳向。
+
+离线BlenderCPU蒙皮在idle/L/R phase=.25三样本检查head/back/tail区域顶点：水面均在头部高度上半区，三区域min<water<max且部分顶点露出；不是区域面积/体积比例，不是全周期或GodotGPU实测。初始深度.01不能为头上半区留足余量，改.025后通过。最终组合画面、网格脚底/全周期接触、地形/高速品质、设备/触觉仍UNVERIFIED。
+
+失败保留：首轮24检查4失败（.700006浮点值超.7+1e-6误走旧频率；呼吸使头高于水线；左右上身弯曲不足）；改近似等值判定/动态头尾高度及层级求值后第二轮24项仍左右2失败。诊断发现虽骨端转向但弯曲分布不足，加到六骨分布偏置并按渐进混合等待过渡后25项全通过。v8/v9均保留失败阶段，当前v10；日志中的V8_TURN标签来自旧打印，实际版本以Resource输出及文件路径为准。只做两轮定向修复，无无界循环。MCP Python3.13语法检查通过，Python3.11未执行；证书告警保留。
+
+5新稳定ID（walk速度/频率、SIM水位/轴深/颜色）、1新公式；既有支撑公式/派生覆盖追加历史，正式值UNKNOWN/种子PROPOSED；旧ID无丢失/重复，param_diff/param_validate/docs_sync0。STATUS、AI_HANDOFF、presentation DESIGN及模块目录同步。运行F6 animal_animation_lab.tscn，人工核慢走前后肢、Shift/Q、游泳起停/左右弯身和水线；未标P06整体COMPLETE。文件/hash/精确命令/退出码：logs/agent_workflow/p06_posture/summary.json。本轮停止，无Git操作，不自动下一项。
+
+## P06.1 仅抬颈头、按次蓄力突进与水中跃起 — 2026-11-18
+
+用户要求提高游泳头部使嘴尖恰好达水面，攻击应有明显突进与蓄力张嘴咬合，水中还要跃起；随后明确其他部位高度已满足，只调高头。此次只扩当前P06实验，不执行完整P08结算或P07/P14；P06整体PARTIAL，组合视觉/硬件UNVERIFIED。
+
+普通SurfaceSwim保留原body/back/tail/模型摆放、水位.35/原raw参考深度.025；在既有body计算之后只旋转neck_01，校准原源网格最前端head皮肤点并绑定head骨局部参考。嘴尖从Y.3144367→.35000005，30呼吸采样误差max8.34465e-8m；模型位姿和pelvis/chest/spine/tail参考点不变，实际皮肤/GPU画面仍需人验。共享RigMap、模型及P04资源不动。
+
+新增P06 AttackProfile唯一源：windup/active/recovery=.3/.2/.6s，总≈1.1s；蓄力后归一化路径指定地面前冲1m，水中前冲1.3m/峰高.45m。Space按次自动完成，释放不取消；X、墙阻、硬直/死亡、失焦/重置取消。profile派生新clip时长、张闭口时刻与generic active_start/end；旧短咬与生产.15/.33/.78窗保持兼容。新动作是P06 charge_lunge/surface_charge_lunge，原bite_snap仍可显式请求。无HP/伤害/抓捕/反馈结算。
+
+原地动画用Blender MCP新模块caiman_attack_poses.py制作2片v11：闭口开始，蓄势回缩/下沉、张到.7rad，突咬闭合并恢复；水中收肢/抬胸颈配真实跃起。source profile由离线脚本读取，不另存时间默认；GLB报告为输出证据。骨root始终原地，真实根只Motor写。ActionMotion每实例保存锁向/身份与本tick各路径段；低帧跨节点仍包含顶点。Actor.advance互斥Motion/原移动/下落/停止，Motor验证actor_id/generation/attack_id、原整身move_and_collide及地面余量滑动，墙阻关闭窗口和后续位移，空中取消继续重力落回。水跃期间冻结已捕获局部模型水线摆放，不让高度补偿把跃起抵消；落回渐进恢复。普通步行.7、游泳/Shift/Q原运动不改。
+
+自动：28蓄力/嘴尖/轨迹/粗tick顶点/墙阻/落地/重置/原地片检查通过；27原运动、63合同、40旧动作、25姿态回归通过。实测地面1.0000005m，水中1.3003519m/根峰高.4502266m，嘴尖峰值高于水面.60984m；390骨点对照max.2236mm，根动画固定；新marker各一次。墙阻测试停止<.4m并清状态，空中Hurt后落地，重置不重播旧身份。旧姿态测试按用户澄清改验body基底与嘴尖，不能再以抬头后head/tail同高为条件。测试预算<5分钟，未扩全关卡或设备测试。
+
+失败保留：自有Actor/Motor备份保存为.gd，Godot扫描携class_name导致重复全局类，初次import/start exit0但有解析错误不算通过；改自有备份扩展名.gd.txt后正常，不手改.godot缓存。新28项首次功能检查即通过（初版25项后补粗tick/骨root断言为28），源数据后仅补burst计时器清理并做最终定向复验。Blender Python3.13对新离线模块/author语法检查通过，Python3.11未运行。原证书告警保留。无未知二进制/依赖下载或清文件。
+
+新3稳定Parameter ID（校准嘴尖模型坐标/头角限制/AttackProfile复合数值）、2公式；旧P06覆盖和水线/物理值只增来源/消费/历史，原正式状态不变。精确阶段/路径/头角种子PROPOSED、正式UNKNOWN，用户确认的是动作与仅抬头目标。旧ID无丢失/重复，param_diff/validate/docs_sync0；world设计/接口、presentation设计、模块目录、STATUS/AI_HANDOFF同步。
+
+人工入口F6 animal_animation_lab.tscn，普通游泳看只抬头、背尾水线不变；Space轻点看.3s蓄力/张口→突咬/前冲→水中跃起落回，X/H/K/R与墙阻后核状态；步行与Shift/Q/相机原控制保持。水仍SIM、无真实浮力/水岸/骨命中伤害；新动画观感、网格穿插/GPU/硬件待验。剩余其他物种/独立低姿态/层控制/Bank/回退/视觉等P06后续保留，不自动开始。本轮无Git提交/分支操作，完整文件/hash/精确命令/退出码：logs/agent_workflow/p06_attack/summary.json。
+
+补充只读性复核：代码检查发现新别名字典在深合并时需复制后再派生时序，已补Dictionary/Array深拷贝，避免修改缓存中的源覆盖字典（没有文件写回）。新增源P06/base字典不变断言，最终29项全通过；此前28项记录保留为当时范围。原运动27项在最后动作状态整理后再验通过。当前数值/窗口/物理结果不变，param_validate/docs_sync复查0。
+
+## P06.1 水中攻击降低跃高 — 2026-11-18
+
+用户要求降低攻击跳跃高度。只在既有p06_attack_profile.tres水中路径改两个Y：峰值.45→.25m、下降节点.25→.14m；所有XZ、地面路径、轨迹时间节点和.3/.2/.6s阶段保持。无需Blender或动画重烘，普通游泳嘴尖与躯干摆放、其他速度不改。原Parameter ID PAR-WORLD-P06-ATTACK-MOTION复用，公式运算不改、历史保留，精确值仍PROPOSED/正式UNKNOWN。
+
+当前29项攻击回归通过，含粗tick顶点、真跃起/落地、墙阻/空中取消、只抬头/源资源只读；实测Ground1.0000005m、Surface1.3002455m、根峰值.2500877m，嘴尖峰值高于水面.40970m。import和关联场景12帧exit0，证书告警保留；未重跑旧27/63/40/25或全玩法。视觉仍UNVERIFIED，F6 SurfaceSwim→Space检查较低跃起与落回观感。
+
+参数同步脚本先写完注册表后因公式此前没有history属性而失败；用Add-Member追加并续做未完成部分，未重复追加注册表历史。外部PowerShell传Apply开关一次类型转换失败，改显式-Apply后docs_sync0；repo_changed/param_diff均使用本轮工作区快照，validate0，错误保留日志，不以缺输出当通过。注册表无旧ID丢失/重复。本次更新STATUS/AI_HANDOFF/两系统设计数值视图，完整文件/hash/命令/退出码见logs/agent_workflow/p06_jump_lower/summary.json。P06仍PARTIAL，无Git提交/下一编号，本轮停止。

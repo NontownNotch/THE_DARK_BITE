@@ -1,5 +1,37 @@
 # 动物系统任务交接
 
+## 当前 P06 — PARTIAL；P06.1实施/自动验收完成，视觉UNVERIFIED
+
+- 最新降跃高：按用户要求，仅water_trajectory_meters的Y峰值.45→.25m、下降节点.25→.14m；XZ前冲/地面路径/1.1s阶段与普通游泳高度不变。实测根峰值.2500877m、前冲1.3002455m；29项攻击回归/import/12帧0。复用原Parameter ID并追加历史、数值视图同步，未重烘动画；具体值PROPOSED/正式UNKNOWN，视觉待验。日志`logs/agent_workflow/p06_jump_lower/summary.json`；下方.45m/旧测试数值为历史。本轮停止。
+
+- 最新嘴尖/攻击修订：遵照“仅调高头”，原水位/躯干/背/尾摆放不变；仅颈头把源网格校准嘴尖从Y≈.31444抬到水面.35，30呼吸样本max误差8.34e-8m。普通步行.7m/s和其他原速度保持；颈头对齐不修改共享RigMap。
+- Space改为P06新charge_lunge/surface_charge_lunge：单次自动.3s蓄力张嘴→突进咬合→恢复，总约1.1s。地面1m，水中1.3m/跃高.45m；数据唯一p06_attack_profile.tres，clip时长/窗口由它派生。2个MCP原地片v11，Motor唯一做真实运动/整身碰撞/空中取消后落地；水线高度补偿在跃起期间冻结，落回渐进恢复，未接伤害/抓捕/触觉或真实水体。
+- 29新检查+27原运动/63合同/40动作/25姿态回归通过；390骨点max.224mm、骨root不漂。实测地面1.0000005m/水中1.3003519m/根峰值.4502266m，嘴尖高于水面峰值≈.610m。墙阻清窗口/未来位移、空中受伤落地、重置身份与去重、派生源字典只读均通过；旧姿态测试按用户澄清改验body基底/嘴尖，不再要求抬高后的head仍等于tail高度。
+- 新3稳定ID/2公式，精确种子PROPOSED/正式UNKNOWN；原P04及旧短咬时序不改。初次自有.gd备份携class_name误被导入，exit0带错误不算通过，改.gd.txt后import/12帧0；证书告警保留。F6看普通游泳仅抬头，Space蓄力/地面突进/水中跃起，X/H/K/R中断/恢复；视觉/网格/GPU/真实水岸/硬件UNVERIFIED。全文件/命令/失败：`logs/agent_workflow/p06_attack/summary.json`。本轮停止。
+
+- 上轮步行修订保持：仅P06 Ground普通前/后步行4.5/3→0.7m/s，实测步频约1.905Hz；Shift短冲14.286m/s、游泳4.5m/s及其他状态意向/转向原速度保持。Lab在规范化意向中限步行，P05默认移动/生产参数不变；本轮Motor仅新增P06动作端口。前后肢连接平面校平，四脚目标同高。
+- 上轮body表面摆放保持：按当tick校正前头尾轴放平、原参考y=.325；最新颈头校正允许实际head抬高，不能再把旧head/tail同高当现验收。模拟水面y=.35且无碰撞/浮力；上轮CPU蒙皮三姿态结论是历史，不代替当前抬头/跃起全周期视觉。水态/速度/转向权重按原.3s平滑，循环相位连续。
+- 左右转向重烘P06 v10/60fps，六骨分布曲率及逐骨层级更新，已测上身头轴左12.7°/右14.6°；原bite/直游v7与原P04资产不变。v8/v9未达明显弯身阈值记录保留；当前v10仅自动/离线验证，视觉待验。
+- 最新证据：25姿态+35相关反馈+40动作回归通过，import/12帧0；步行前后连接高差<1e-6m、脚目标误差约1.067e-6m，390新转向骨点误差max.586mm。新增5稳定ID/1公式，更新既有派生覆盖/支撑公式历史；数值状态PROPOSED/正式UNKNOWN。详见`logs/agent_workflow/p06_posture/summary.json`。F6核慢走、前后肢/网格脚底、Shift和游泳速度、静动衔接、水线及弯身；本轮到此停止。
+
+- 上一轮历史：用户当时要求保留移速并动态匹配步幅/步频，4.5m/s约10.696Hz；最新已仅降低步行，且以肢体连接平面替代原四脚平面摆放。透视/支撑世界锚/原短冲与未验收的高速品质范围保持。
+- P06独立`mother_p06_v1.tres`继承原P04、只覆五片：Blender MCP重烘bite和4个游泳片段v7/60fps；咬合恢复不再张嘴，淡出不回0；胸颈/脊柱游动与左右转向大幅摆尾已接入速度/转向树。原P04资源/旧资产未变；自动审批拒绝共享资源写入后采用隔离方案，无剩余审批阻碍。水仍SIM。
+- 当前证据：35定向+40动作回归通过，import/12帧0；前进80帧115支撑比较最大滑移0.000533mm、目标误差0.001072mm；975骨点对照最大0.586mm；咬合41点单次闭合。v6误差1.795mm失败和首轮IK/解析错误保留。Blender Python3.13语法检查通过，3.11未运行；证书告警保留。命令/退出码/全部文件与原资源hash见`logs/agent_workflow/p06_feedback/summary.json`。
+- 参数/接口：新增6个AnimationSettings支撑种子+1个派生覆盖ID/1新公式；旧ID数值不改、原正式状态不变。GroundingSolver.configure/advance_motion/sample只操作展示/骨；AnimationDriver同物理相位，visual_action_time_s独立保留淡出采样。AnimationSet.resolved可选合并且不写共享资源；Inspector入口及详情见presentation DESIGN。本轮视觉UNVERIFIED，请F6核透视距离、W/S起停/步幅与脚底、A/D/Shift、Space单咬、SIM游泳左右摆尾。P06整体不标通过。
+
+- 历史正交视角补调（已被当前透视修订取代）：曾自动取景/跟随，9项旧相机检查通过；不作为当前透视验收。该轮参数登记误吞3旧条目后已精确恢复、校验无ID丢失/重复；失败保留`logs/agent_workflow/p06_camera/summary.json`。
+
+- 2026-11-18：本轮仅P06。独立`scenes/tests/animal_animation_lab.tscn`双母体，P04真实30片/骨修正+P05 Motor；原Main、生产控制器、P05入口不改。P04/P05已通过状态保持；Git由人类管理，无分支/commit/push。
+- 主要文件：`skeletal_animation_driver.gd`、`animation_graph.gd`、`action_clock.gd`、`animation_lab.gd`、`tests/animal_animation_test.gd`；其他文件/哈希/精确命令和失败见`logs/agent_workflow/p06/summary.json`。累计记录：[TASK_HISTORY.md](TASK_HISTORY.md#p061)。
+- 图：Base(Ground子树Idle/Starting/Move/Stop/Turn，水态/离地/Bank/Dead)→Action全身→Hurt/Look/Jaw过滤层。每实例图/参数/playback独立；AnimationPlayer不自主播放；只在状态边沿切换。Starting避开引擎保留Start名称。
+- 接口：Actor可选AnimationDriver.prepare(actor,intent,dt)在Motor前推进唯一动作钟；返回false时只Motor.stop，正常P05代理路径不变。snapshot仍为实际速度/位移/接地/tick；driver.parameters输出E规范名，未实现Look/坡姿参数为0。request(alias,force)、clear、clock.events/query_open/swept_active/displacement_m仅实验诊断，绝无伤害消费者。
+- 动作：按同逻辑秒seek；0.15/0.33/0.78s咬合marker复用P04，跨越去重/整窗口低帧扫掠请求/普通取消门禁/强制中断/死亡关窗口及末姿态保持。身份含actor_id/generation/attack_id/action_sequence；reset保留单调ID，旧generation失效。实际动作位移仍0，P08前不虚构攻击结算。
+- 参数：唯一新增入口`resources/animal/p06_animation_settings.tres`→AnimalAnimationSettings导出默认，含E混合时长/转步阈值/预览相机灯光；14新ID、4旧ID追加消费记录、1公式。旧P04片段/速度/窗口/运动参数不变；正式UNKNOWN/提案PROPOSED。presentation数值视图已生成；无参数配置集中化。
+- 自动：Godot4.7.2 import及修正后12帧启动exit0；最终40动画检查/63 P01合同/27 P05运动均0失败。首次图构建错误、1.5s未覆盖1.6s起停的测试错误、闭颌与idle误比、idle误选chest、公式缺字段均保留历史；不能以初次exit0算通过。系统证书错误保留，未改机器设置；测试总计低于5分钟。
+- 人工入口F6该场景：W/S进退+A/D转、Shift短冲、Space咬、H重伤/J局部伤、K死亡/R重置、X取消、P冻结、TAB切母体。连续起停/倒退/步态滑脚/咬合首帧/中断/死亡保持及实际尺度均UNVERIFIED；键盘路径可演示。硬件/GPU/触觉未测。水态按钮明确SIM，只验动画状态，不算P07水体通过。
+- P06.2剩余：豹/蜥完整动作映射；独立Stalk/Crawl子树；左右局部伤/Look/Jaw实际控制及抓捕抑制；潜浮/双向Bank完整过渡；缺片兼容姿态回退；连续人工视觉及脚底/高速品质验收。母体平地动态支撑相位和水中速度/左右转向混合本轮已补；不能标P06整体COMPLETE。
+- 当前修订到此停止。后续须单独指令续P06.2；不执行P07/P08/P14。Blender仅离线导出P06派生动画，未下载/改导入原素材。
+
 ## 当前 P05（含P05.1／P05.2／P05.3）— COMPLETE / USER_CONFIRMED
 
 - 2026-11-18用户明确“将P05记为通过”：P05整体记COMPLETE/USER_CONFIRMED，各补批及修复纳入本编号完成记录。此前WAITING_MANUAL及失败记录保留为历史，以本条为当前验收结论。此为用户汇总确认，不新增Agent实机测试、逐项设备/触觉/GPU或数值批准证据；既有27+63自动检查与其验证范围保持。仅登记通过后停止，不执行P06/P14。

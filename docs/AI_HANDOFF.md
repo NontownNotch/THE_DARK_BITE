@@ -1,12 +1,12 @@
-﻿# AI_HANDOFF
-- 2026-11-18用户明确“将P05记为通过”：P05整体及P05.1/.2/.3记COMPLETE/USER_CONFIRMED；仅登记验收，未执行P06/P14，P04 COMPLETE保持。
-- local_avoidance.gd extends生产Mother，原advance/_steer/_navigate/_find_bypass/_release_corner/_safe_fraction/MotherBurst直接执行，两个生产源码diff0。
-- 隐藏虚拟Mother仅计算位姿，Motor唯一提交真实根/CharacterBody；整身头躯干尾接触/候选朝向/扫掠/终点/中间yaw检查，角落释放后才合法的yaw不提前写到原地。
-- 默认Legacy，保留原side独立turn；W/S+A/D、Shift原冲刺、Q原急转；相机选项也转换成同一主游戏协议。中断保留burst冷却，显式reset才清冷却。
-- 当前速度/转向/绕行数值直接继承Mother导出默认，main_movement_overrides={}仅显式Resource覆盖；21个旧实验a/b/半径/避障属性保留但不消费，前进3×1.5=4.5m/s、松键原停步。
-- 1新复合ID/47旧ID证据更新/1新公式，原正式状态不变；世界/母体设计说明同步。尺寸/重力/坡度/snap/代理步态/地面NoiseEvent仍用原实验资源，未改P04/生产Map。
-- 当前27项生产轨迹/短动作/整身几何/中断检查+63场景合同通过，修复后import/12帧0；旧48/22与停止距离只作历史，测试原文保存在日志.txt。
-- 证据含初始动态属性类型解析失败(exit0非通过)、静态体未同步与岔口外误确认导致2测试失败；更正后通过。实际引擎运行累计低于5min，未跑GPU/硬件。
-- F6 animal_lab：默认Legacy；Visible Collision Shapes看整身净空。已测长墙绕行、头可过躯干不可过口拒绝、窄渠受限转向可倒退、进入已确认岔口后转支路。
-- P05用户汇总确认不等于Agent新增逐条件/设备/触觉/GPU实测或正式数值批准；独立证据范围不变，不能保证物理放不下的通路或在岔口外原地转90°。
-- STATUS/TASK_HISTORY/world设计/模块目录已登记通过；logs/agent_workflow/p05_complete/summary.json含本轮文档检查；旧实现证据保留，无Git提交，本轮停止，下一编号须单独指令。
+# AI_HANDOFF
+- 2026-11-18 P06嘴尖/蓄力突进/水中跃起修订实施与自动检查完成；整体P06 PARTIAL，视觉UNVERIFIED；不自动P07/P08/P14。
+- 普通游泳保持原水位.35和body/back/tail摆放，只转颈头把校准皮肤嘴尖Y≈.31444→.35；30呼吸样本max误差8.34e-8m，父级/躯干尾参考点不变。原RigMap不改。
+- F6 scenes/tests/animal_animation_lab.tscn；Space自动.3s蓄力张嘴→突咬→恢复，总≈1.1s；Ground1m，SurfaceSwim1.3m+跃高.25m（原.45）；下降节点.14m。释放不取消，X/H/K/R/失焦/墙阻中断。
+- p06_attack_profile.tres唯一提供阶段和归一化累计路径；AnimationSet派生时长/张闭口/窗口，离线MCP读取同源；新增2原地clip v11，原P04/旧短咬.15/.33/.78和其他P06片段不动。
+- ActionMotion每实例保存锁向/actor_id/generation/attack_id和tick位移段，跨节点不漏顶点；Actor互斥调Motor动作/原移动/下落/stop，Motor唯一写根，全身原碰撞体不缩小。
+- 空中取消继续重力落地；窗口/待执行段取消即清；reset旧身份失效，ID单调。水中攻击冻结原模型局部水线摆放，避免抵消真实跃起，落回渐进恢复颈头水线；仍SIM，无伤害/抓捕/触觉。
+- 当前降跃高29项/import/12帧通过：实测Ground1.0000005m、Surface1.3002455m、根峰值.2500877m；只改水中轨迹2个Y，不重烘动画。旧27/63/40/25及骨点证据为历史，未因本次小调值重复。
+- 初次自有备份.gd携class_name导致导入冲突（exit0仍失败），已改.gd.txt，不碰缓存；修后import/12帧0，证书告警保留。Python新离线模块在Blender3.13语法通过，3.11未运行。
+- 新3稳定ID/2公式：头部坐标/角限+AttackProfile；旧数值和原正式状态不变，精确种子PROPOSED/正式UNKNOWN，参数diff/validate/docs_sync同步。
+- 原步行.7m/s/~1.9Hz、其他速度与透视控制保持；人工核只抬头/嘴尖水线、蓄力张口/地面突进/水跃、碰墙与空中H/X后落回；GPU/网格/真实水体/设备仍UNVERIFIED。
+- 本次参数历史/数值视图/world与presentation DESIGN、STATUS/历史已同步；日志logs/agent_workflow/p06_jump_lower/summary.json，原实现p06_attack日志保留。P06仍PARTIAL/视觉UNVERIFIED，未Git提交，本轮停止。

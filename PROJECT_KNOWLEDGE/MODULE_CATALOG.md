@@ -1,5 +1,13 @@
 # 游戏系统与真实模块清单
 
+2026-11-18 P06蓄力/跃起修订：`surface_head_alignment.gd`仅转颈头对准校准嘴尖水线，原body/back/tail高度不改；`action_motion.gd`按同钟Profile采样锁向/身份化轨迹，Actor互斥调Motor新动作/下落入口，Motor唯一写根。P06新profile与2片v11仅实验启用，Space自动蓄力突咬/水中跃起；原P04/生产/短咬兼容路径保持。29新项+27运动/63合同/40动作/25姿态通过，含派生源资源只读；GPU/伤害/真实水体/硬件未验。接口见world IMPLEMENTATION，设计见world/presentation DESIGN，完整证据p06_attack日志。
+
+2026-11-18 P06最新修订：Lab.apply_walk_policy仅Ground常规步行限0.7m/s，原Motor及其他状态速度保持；AdaptiveGait校平前后肢连接平面并按动画头尾轴平滑水平水面姿态；AnimationDriver对游泳速度/转向权重渐进。P06 turn_L/R派生v10六骨连续曲率，原P04与其余P06片段不变。25姿态+35反馈+40动作通过；SIM水面是无碰撞的展示片，非P07。当前视觉/全周期网格/GPU/硬件待验，详见STATUS/presentation DESIGN最新段落。
+
+2026-11-18 P06用户反馈：`adaptive_gait.gd`在Tree后只校正四肢支撑并提供同钟动态步幅/步频，不写根；`perspective_preview_camera.gd`隔离透视控制；AnimationSet支持可选base_set/metadata_overrides，P06独立派生五片v7、P04共享资源/旧资产不改。35定向+40动作回归通过；平地前进支撑验证，组合视觉/完整地形/硬件未验收。详见presentation DESIGN当前修订与STATUS。
+
+2026-11-18 P06.1：新增独立`animal_animation_lab.tscn`双母体入口；`skeletal_animation_driver.gd`独占Tree参数、`animation_graph.gd`创建每实例图、`animation_clip_loader.gd`复用P04骨静止姿态修正、`action_clock.gd`推进身份化诊断marker。AnimalActor仅可选prepare钩子，P05代理驱动不走新分支。40动画/63合同/27运动通过，整体P06 PARTIAL；足相位/Look/Jaw/其他物种及人工组合视觉待补，水仅SIM，无伤害/硬件或生产迁移。
+
 2026-11-18验收更新：用户明确将P05记为通过，当前P05为COMPLETE/USER_CONFIRMED（含P05.1/.2/.3）；以下WAITING_MANUAL为旧交接历史。汇总验收不新增逐设备/触觉/GPU独立实测或正式数值批准；未自动执行P06/P14。
 
 2026-11-18 P05.3当前：实验LocalAvoidance直接继承M05 Mother，使用原advance/steer/navigate/bypass/corner/MotherBurst，仅适配整身几何；虚拟策略位姿不控制真实根，Motor唯一提交。旧P05.2近似规划器已替换，当前27项主游戏对照/几何+63合同通过；旧48/22结果仅历史。详见world IMPLEMENTATION，生产源码/Main不改，P05 WAITING_MANUAL。

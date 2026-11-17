@@ -1,5 +1,15 @@
 # 洪泛地图、遮蔽与路线
 
+## P06独立实验：蓄力突进与水中跃起（2026-11-18）
+
+最新数值增量：用户要求降低跃高，水中路径峰值.45→.25m，下降节点.25→.14m；前冲1.3m、动作时序/地面路径与普通游泳摆放不变。实测峰值.2500877m、前冲1.3002455m，29项定向检查通过；下方原.45m描述为初始实现记录。唯一配置仍为p06_attack_profile.tres，同一Parameter ID历史保留，具体种子PROPOSED/正式UNKNOWN；视觉UNVERIFIED。证据：`logs/agent_workflow/p06_jump_lower/summary.json`。
+
+用户要求攻击有明显蓄力张嘴、突进咬合，水中还要跃起。P06实验按一次Space自动蓄力约.3秒，再突进咬合并恢复，完整约1.1秒；地面前冲1m，水中前冲1.3m/跃高.45m后落回。按键释放不会取消已接受的这次蓄力；X/受伤/死亡/失焦/重置或墙阻可以中断。以上为PROPOSED实验种子，不改生产攻击或批准新平衡。
+
+所有真实位移仍由Motor执行。动作时间、阶段与路径来自单一AttackProfile资源，动画保持原地并跟随同一物理时钟；不能只让模型滑到角色前面。角色朝向在动作接受时固定，整身原碰撞体沿路径扫掠，不缩身体、不穿墙；低帧跨过多个路径关键点时仍逐段求碰撞，不能省略跃起顶点。碰墙关闭诊断查询与后续动作位移；空中取消会由Motor继续下落，重置使旧动作身份失效，单调攻击ID保留。
+
+普通步行.7m/s、游泳/Shift/急转等原速度和P05/生产策略不变；新端口只由P06派生资源启用。水面仍为SIM展示片，跃起相对实验地面根基线，不是真实浮力/水深探针；没有伤害、抓捕、触觉或P08/P14接线。定向29项及27移动/63合同回归通过，视觉、真实水岸及硬件仍UNVERIFIED；完整证据见`logs/agent_workflow/p06_attack/summary.json`。
+
 2026-11-18验收更新：用户明确“将P05记为通过”，P05及其补批记COMPLETE/USER_CONFIRMED；下方等待人工与失败记录保留为当时证据。此为用户对当前P05的汇总验收，不把它扩展为Agent独立设备/触觉/GPU测试或数值正式批准；实现、参数、运行入口和已知物理净空限制均未改变。本轮仅登记通过，不执行后续编号。
 
 ## 2026-11-18 P05.3：按用户要求直接使用主游戏移动策略（当前）
@@ -221,6 +231,7 @@ flowchart LR
 | <a id="par-world-gameplay_zones-zone_priority-7ece8dc8d8"></a>**PAR-WORLD-GAMEPLAY_ZONES-ZONE_PRIORITY-7ECE8DC8D8**<br>重叠区域优先级<br>配置重叠区域优先级；适用对象与分支见来源、使用条件和关联公式。 | 10 → 40 | UNVERIFIED | UNKNOWN<br>UNKNOWN | ↑按该属性分量改变摆放/形状/显示；方向取决于轴和对象，不能一概当作更强。<br>↓反向改变对应分量；会间接影响通行、视线或构图，需人工核对。 | UNKNOWN / OVERRIDDEN |
 | <a id="par-world-gameplay_zones-zone_priority-be5c81ee27"></a>**PAR-WORLD-GAMEPLAY_ZONES-ZONE_PRIORITY-BE5C81EE27**<br>重叠区域优先级<br>配置重叠区域优先级；适用对象与分支见来源、使用条件和关联公式。 | 10 → 10 | UNVERIFIED | UNKNOWN<br>UNKNOWN | ↑按该属性分量改变摆放/形状/显示；方向取决于轴和对象，不能一概当作更强。<br>↓反向改变对应分量；会间接影响通行、视线或构图，需人工核对。 | UNKNOWN / OVERRIDDEN |
 | <a id="par-world-gameplay_zones-zone_priority-dc0f5e3946"></a>**PAR-WORLD-GAMEPLAY_ZONES-ZONE_PRIORITY-DC0F5E3946**<br>重叠区域优先级<br>配置重叠区域优先级；适用对象与分支见来源、使用条件和关联公式。 | 10 → 20 | UNVERIFIED | UNKNOWN<br>UNKNOWN | ↑按该属性分量改变摆放/形状/显示；方向取决于轴和对象，不能一概当作更强。<br>↓反向改变对应分量；会间接影响通行、视线或构图，需人工核对。 | UNKNOWN / OVERRIDDEN |
+| <a id="par-world-p06-attack-motion"></a>**PAR-WORLD-P06-ATTACK-MOTION**<br>P06嘴尖/蓄力突咬 p06_attack_motion<br>P06按次自动蓄力突咬；地面1m/水中1.3m和.45m跃起，Motor碰撞约束，阶段/轨迹唯一Resource来源；无伤害结算。 | N/A; single P06 Resource values, class defaults empty → {"action_id":"\u0026\"charge_lunge\"","water_action_id":"\u0026\"surface_charge_lunge\"","phases_seconds":"PackedFloat32Array(0.3, 0.2, 0.6)","trajectory_phases":"PackedFloat32Arra…（完整值见注册表） | Current29 checksPASS:waterRootpeak.2500877m,forward1.3002455m;ground1.0000005m,timingmarkersunchanged;tippeak.4097mabovesurface;landing/cancel/wall/readonlypassed. | s / normalized phase / metres<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
 | <a id="par-world-semantic_zone-cover_multiplier"></a>**PAR-WORLD-SEMANTIC_ZONE-COVER_MULTIPLIER**<br>区域视觉怀疑倍率<br>配置区域视觉怀疑倍率；适用对象与分支见来源、使用条件和关联公式。 | 1.0 → 1.0 | Main/GameplayZones/NestZone=1.0; Main/GameplayZones/RootChannelZone=0.55; Main/GameplayZones/OpenWaterZone=1.2; Main/GameplayZones/AmbushZone=0.75; Main/GameplayZones/ThreatBankZone=1.0; Main/GameplayZones/JaguarBankZone=1.0; Main/GameplayZones/LeafRefugeZone=0.6 | 无量纲（含比例/权重/门槛，非全部0–1）<br>0.05…2.0 | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / OVERRIDDEN |
 | <a id="par-world-semantic_zone-noise_multiplier"></a>**PAR-WORLD-SEMANTIC_ZONE-NOISE_MULTIPLIER**<br>区域水声半径倍率<br>配置区域水声半径倍率；适用对象与分支见来源、使用条件和关联公式。 | 1.0 → 1.0 | Main/GameplayZones/NestZone=1.0; Main/GameplayZones/RootChannelZone=0.65; Main/GameplayZones/OpenWaterZone=1.35; Main/GameplayZones/AmbushZone=0.85; Main/GameplayZones/ThreatBankZone=1.0; Main/GameplayZones/JaguarBankZone=1.0; Main/GameplayZones/LeafRefugeZone=0.6 | 无量纲（含比例/权重/门槛，非全部0–1）<br>0.05…2.0 | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / OVERRIDDEN |
 | <a id="par-world-semantic_zone-zone_priority"></a>**PAR-WORLD-SEMANTIC_ZONE-ZONE_PRIORITY**<br>重叠区域优先级<br>配置重叠区域优先级；适用对象与分支见来源、使用条件和关联公式。 | 10 → 10 | Main/GameplayZones/NestZone=40; Main/GameplayZones/RootChannelZone=10; Main/GameplayZones/OpenWaterZone=10; Main/GameplayZones/AmbushZone=20; Main/GameplayZones/ThreatBankZone=30; Main/GameplayZones/JaguarBankZone=30; Main/GameplayZones/LeafRefugeZone=30 | UNKNOWN<br>UNKNOWN | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / OVERRIDDEN |
@@ -437,6 +448,20 @@ No copied steer/navigate/bypass/corner/burst algorithm: subclass inherits exact 
 输入参数ID：PAR-WORLD-ANIMAL_LAB-PROFILE-MAIN_MOVEMENT_OVERRIDES、PAR-WORLD-ANIMAL_LAB-PROFILE-BODY_SIZE_M、PAR-WORLD-ANIMAL_LAB-PROFILE-HEAD_EXTENT_M、PAR-WORLD-ANIMAL_LAB-PROFILE-TAIL_LENGTH_M、PAR-WORLD-ANIMAL_LAB-PROFILE-MAX_SLOPE_RAD、PAR-WORLD-ANIMAL_LAB-PROFILE-ROTATION_SWEEP_STEP_M。输出是上述表达式的结果；不是另一个独立维护的配置值。
 
 代码来源：scripts/behavior/mother.gd; mother_burst.gd; scripts/animal/local_avoidance.gd; animal_motor.gd。公式状态：PROPOSED；27 main-strategy checks +63 scene contract PASS; visual/hardware UNVERIFIED。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
+
+#### F-P06-CHARGED-MOTION — P06同钟蓄力突进与水中跃起
+
+阶段/轨迹唯一源p06_attack_profile.tres,动画原地;Actor每tick只选一个Motor路径。
+
+计算顺序：duration=sum(phases_seconds);u=clamp((time-windup)/(duration-windup),0,1);pos=lerp(path[i],path[i+1],smoothstep(knot_i,knot_next,u));Motion emitslockedbasis*(posnext-posprev)splitatallcrossedknots;Motor nativecompound move_and_collide,walkable remainder slide,wallcancel;ground gravity usesexistingprofile;watercancel usesfall;identity/generation/attackid validated beforemotion
+
+取整：PackedFloat32 profilearrays,Godotfloats;strictmarker crossing;phase1endY0;collisionmargin2xthreshold determinesairboundstate;no Inspectorboundclaim。限制：SIM waterplane andfloor-supported experimental launch,notbuoyancy/P07;noHP/interaction/P08Damage;visual/mesh/hardwarepending。条件：Only opted-inP06AnimationSet.attack_profile;emptyoldProfiles keepoldpath。
+
+例子：Windup.3s,1.1stotal;ground1m;water1.3m,peak.25m,descendingknot.14m.Measuredground1.0000005m/water1.3002455m/rootpeak.2500877m;wallcancel/airfallunchanged.
+
+输入参数ID：PAR-WORLD-P06-ATTACK-MOTION、PAR-PRESENTATION-P06-MOTHER-ANIMATION-OVERRIDES、PAR-WORLD-ANIMAL_LAB-PROFILE-GRAVITY_MPS2、PAR-WORLD-ANIMAL_LAB-PROFILE-COLLISION_MARGIN_M。输出是上述表达式的结果；不是另一个独立维护的配置值。
+
+代码来源：attack_profile.gd;action_clock.gd;action_motion.gd;animal_actor.gd;animal_motor.gd;skeletal_animation_driver.gd;adaptive_gait.gd。公式状态：PROPOSED；Current29 lowerheight checksPASS;old27/63/40/25notrerun;visualUNVERIFIED。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
 
 ### 改数值之前
 

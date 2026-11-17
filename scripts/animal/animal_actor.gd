@@ -24,14 +24,27 @@ func advance(delta: float, tick: int) -> void:
 	if intent.motion_paused:
 		release_control()
 	last_rejection = &""
-	if intent.action != &"None":
+	var animation = $AnimationDriver
+	var owns_clock: bool = animation.has_method("prepare")
+	var can_move := true
+	if owns_clock:
+		can_move = animation.prepare(self, intent, delta)
+	elif intent.action != &"None":
 		last_rejection = &"action_pending"
 	# Intent -> capability/interruption -> authoritative time -> Motor -> sampling
-	if state.action != &"None" and state.life == &"Alive":
+	if not owns_clock and state.action != &"None" and state.life == &"Alive":
 		state.action_time_s += delta
-	motor.advance(self, intent, profile, tick, delta)
+	if animation.has_method("has_action_motion") and animation.has_action_motion():
+		if motor.advance_action(self, animation.motion, profile, tick, delta):
+			animation.cancel_motion(motor.last_rejection)
+	elif can_move:
+		motor.advance(self, intent, profile, tick, delta)
+	elif motor.action_airborne:
+		motor.advance_fall(self, profile, tick, delta)
+	else:
+		motor.stop(self)
 	var motion := {"actual_velocity_mps": motor.actual_velocity_mps,
-		"distance_m": motor.distance_m, "grounded": is_on_floor(), "tick": tick}
+		"distance_m": motor.distance_m, "grounded": motor.grounded(self), "tick": tick}
 	$AnimationDriver.snapshot = motion.duplicate()
 	$EventBridge.snapshot = motion.duplicate()
 	$WaterProbe.sample(self, delta)

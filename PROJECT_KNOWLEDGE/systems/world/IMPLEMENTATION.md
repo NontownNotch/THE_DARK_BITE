@@ -1,5 +1,17 @@
 # 世界与导航技术实现
 
+## P06可选动作位移端口（2026-11-18）
+
+`resources/animal/p06_attack_profile.tres`唯一持有新攻击的windup/active/recovery时长、蓄力后归一化轨迹节点和地面/水中累计位移。AnimationSet.resolved合并显式新增clips，并从profile派生duration/charge/close/marker，离线烘焙读取同一资源；新增字典/数组深拷贝后再派生，原P06源字典和P04共享资源均不写入，专门断言已覆盖。空的旧AttackProfile不启用该端口。
+
+`AnimationDriver.prepare`仍只推进一次动作时钟；`ActionMotion`保存每实例锁定朝向、actor_id/spawn_generation/attack_id、原点高度与本tick世界位移段，跨节点时分段，按smoothstep采样。`AnimalActor.advance`互斥选择Motor.advance_action、原advance、advance_fall或stop，再采动画/支撑/事件；不会叠加原Mother位移。`Motor.advance_action(actor,motion,profile,tick,dt)`验证身份、使用原CharacterBody整身move_and_collide及可步行接触余量滑动，非地面阻挡返回取消；落地/中断重力复用既有gravity/max_slope/collision_margin。Motor的统一tick断言约束各入口，多个内部碰撞求解仍是同一次推进。
+
+`Motor.grounded`在动作端口使用自身airborne状态（move_and_collide不刷新CharacterBody.is_on_floor）；普通路径仍返回原is_on_floor。`advance_fall`负责空中硬直/死亡时下落，正常控制恢复后原advance继续重力，落地清airborne。stop保留必要下落状态，显式reset清状态；ActionMotion.cancel清待执行段，Clock.cancel清窗口。原M05/MotherBurst代码与原27项生产策略轨迹不改，默认旧实验63项合同保持。
+
+P06普通水中摆放先执行原body/back/tail水线计算，随后SurfaceHeadAlignment只旋转neck_01，使用校准皮肤嘴尖坐标绑定head骨，不改父级/模型位姿。水中攻击接受时捕获已有模型局部摆放，攻击/取消下落中冻结高度补偿，避免把Motor真实跃起抵消；结束后渐进恢复常规水线与颈头校正。动画骨root保持原地，只有Motor写角色根；新攻击有效窗仅身份化诊断，CombatAdapter仍惰性，无伤害结算。
+
+验证：29头部/蓄力/轨迹/墙阻/落地/重置/源资源只读检查、27原运动、63实验合同、40旧动作、25姿态回归通过。当前普通水面只抬头、地面突进1m/水中1.3m和约.45m峰值均有实测；GPU/网格观感/真实水体与设备UNVERIFIED。初次备份.gd携带class_name导致导入冲突（exit0不代表通过），改自有备份扩展名.gd.txt后正常，未手改.godot缓存。精确日志：`logs/agent_workflow/p06_attack/summary.json`。
+
 ## P05.3生产策略直接复用（2026-11-18，当前）
 
 local_avoidance.gd现在extends生产mother.gd，不覆盖advance/_steer/_navigate/_find_bypass/_release_corner/_safe_fraction，也直接使用其MotherBurst。只覆盖_ready（实验场不建立生产路网）、_is_clear_from/_contact_tangent（整身物理后端）并暴露state/release_used_m只读诊断。基类及MotherBurst源码diff=0，原默认值仍唯一来源；profile.main_movement_overrides空字典可显式覆盖，21个旧实验属性保留但不再控制运动。26个生产Parameter ID仅增继承消费证据，旧默认/正式设计不变。

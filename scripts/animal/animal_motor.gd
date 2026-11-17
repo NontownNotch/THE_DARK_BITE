@@ -9,6 +9,9 @@ var distance_m: float = 0.0
 var burst_remaining_s: float = 0.0
 var _last_tick: int = -1
 var _dash_held := false
+var action_airborne := false
+var _action_driven := false
+var _action_vertical_speed: float = 0.0
 var avoidance = preload("res://scripts/animal/local_avoidance.gd").new()
 
 func configure(actor: CharacterBody3D, p: AnimalProfile) -> void:
@@ -31,6 +34,7 @@ func configure(actor: CharacterBody3D, p: AnimalProfile) -> void:
 func advance(actor: CharacterBody3D, intent: AnimalIntent, p: AnimalProfile, tick: int, dt: float) -> void:
 	assert(tick > _last_tick, "Actor advanced twice in one physical tick")
 	_last_tick = tick
+	_action_driven = false
 	last_rejection = &""
 	if intent.motion_paused or actor.state.life != &"Alive":
 		actor.release_control()
@@ -66,10 +70,11 @@ func advance(actor: CharacterBody3D, intent: AnimalIntent, p: AnimalProfile, tic
 		actor.global_basis = proposed_basis
 	actor.velocity.x = desired_velocity_mps.x
 	actor.velocity.z = desired_velocity_mps.z
-	actor.velocity.y = minf(actor.velocity.y, 0) if actor.is_on_floor() else actor.velocity.y - p.gravity_mps2 * dt
+	actor.velocity.y = minf(actor.velocity.y, 0) if actor.is_on_floor() and not action_airborne else actor.velocity.y - p.gravity_mps2 * dt
 	var ray := PhysicsRayQueryParameters3D.create(before + proposed, before + proposed - Vector3.UP * (p.body_size_m.y / 2 + p.floor_snap_m), actor.collision_mask, [actor.get_rid()])
 	actor.floor_snap_length = p.floor_snap_m if not actor.get_world_3d().direct_space_state.intersect_ray(ray).is_empty() else 0.0
 	actor.move_and_slide()
+	action_airborne = action_airborne and not actor.is_on_floor()
 	if not turn_first:
 		avoidance.sync_pose()
 		if avoidance._is_clear_from(proposed_yaw, Vector3.ZERO, Vector3.ZERO):
@@ -83,11 +88,76 @@ func advance(actor: CharacterBody3D, intent: AnimalIntent, p: AnimalProfile, tic
 	last_rejection = &"main_blocked" if avoidance.motion_state == avoidance.Motion.BLOCKED else &""
 	burst_remaining_s = avoidance._burst._remaining / (avoidance.dash_distance / avoidance.dash_seconds) if avoidance.is_dashing() else 0.0
 
+func advance_action(actor: CharacterBody3D, motion, p: AnimalProfile, tick: int, dt: float) -> bool:
+	assert(tick > _last_tick, "Duplicate Motor action tick")
+	_last_tick = tick
+	if not actor.accepts_identity(motion.identity) or motion.identity.attack_id != actor.state.attack_id:
+		stop(actor)
+		last_rejection = &"stale_action"
+		return true
+	if not _action_driven:
+		avoidance.clear()
+		_action_vertical_speed = 0.0
+		_dash_held = false
+	_action_driven = true
+	burst_remaining_s = 0.0
+	var before := actor.global_position
+	var blocked := false
+	var floor_hit := false
+	for index in range(motion.segments.size()):
+		var segment: Vector3 = motion.segments[index]
+		if not motion.water and index == motion.segments.size() - 1:
+			_action_vertical_speed -= p.gravity_mps2 * dt
+			segment.y += _action_vertical_speed * dt
+		var collision := actor.move_and_collide(segment)
+		if collision:
+			floor_hit = collision.get_normal().dot(Vector3.UP) >= cos(p.max_slope_rad)
+			if not floor_hit:
+				blocked = true
+				break
+			_action_vertical_speed = 0.0
+			var remainder := collision.get_remainder().slide(collision.get_normal())
+			if not remainder.is_zero_approx():
+				var second := actor.move_and_collide(remainder)
+				if second and second.get_normal().dot(Vector3.UP) < cos(p.max_slope_rad):
+					blocked = true
+					break
+	action_airborne = actor.global_position.y > motion.origin_y + p.collision_margin_m * 2 if motion.water else not floor_hit
+	actual_velocity_mps = (actor.global_position - before) / dt
+	desired_velocity_mps = actual_velocity_mps
+	actor.velocity = actual_velocity_mps
+	distance_m = Vector2(actual_velocity_mps.x, actual_velocity_mps.z).length() * dt
+	angular_velocity_radps = 0.0
+	actor.state.locomotion = &"Airborne" if action_airborne else &"Ground"
+	last_rejection = &"action_blocked" if blocked else &""
+	return blocked
+
+func advance_fall(actor: CharacterBody3D, p: AnimalProfile, tick: int, dt: float) -> void:
+	assert(tick > _last_tick, "Duplicate Motor fall tick")
+	_last_tick = tick
+	_action_driven = true
+	var before := actor.global_position
+	_action_vertical_speed = minf(_action_vertical_speed, 0.0) - p.gravity_mps2 * dt
+	var collision := actor.move_and_collide(Vector3.UP * _action_vertical_speed * dt)
+	if collision and collision.get_normal().dot(Vector3.UP) >= cos(p.max_slope_rad):
+		action_airborne = false
+		_action_vertical_speed = 0.0
+	actual_velocity_mps = (actor.global_position - before) / dt
+	actor.velocity = actual_velocity_mps
+	desired_velocity_mps = Vector3.ZERO
+	distance_m = 0.0
+	actor.state.locomotion = &"Airborne" if action_airborne else &"Ground"
+
+func grounded(actor: CharacterBody3D) -> bool:
+	return not action_airborne if _action_driven else actor.is_on_floor()
+
 func set_branch_context(confirmed: bool, left_yaw: float = 0, right_yaw: float = 0) -> void:
 	avoidance.set_branch_context(confirmed, left_yaw, right_yaw)
 
 func stop(actor: CharacterBody3D) -> void:
+	var fall_speed := minf(actor.velocity.y, 0.0) if action_airborne else 0.0
 	actor.velocity = Vector3.ZERO
+	actor.velocity.y = fall_speed
 	desired_velocity_mps = Vector3.ZERO
 	actual_velocity_mps = Vector3.ZERO
 	angular_velocity_radps = 0.0
@@ -98,6 +168,9 @@ func stop(actor: CharacterBody3D) -> void:
 		avoidance.clear()
 
 func reset_pose(actor: CharacterBody3D, spawn_pose: Transform3D) -> void:
+	action_airborne = false
+	_action_driven = false
+	_action_vertical_speed = 0.0
 	actor.transform = spawn_pose
 	stop(actor)
 	if avoidance.is_inside_tree():

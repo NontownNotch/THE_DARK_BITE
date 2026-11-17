@@ -12,6 +12,7 @@ from mathutils import Matrix, Vector
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from caiman_action_poses import apply as apply_secondary_pose
+from caiman_attack_poses import apply as apply_attack_pose
 
 ROOT = Path(__file__).resolve().parents[2]
 TAU = math.tau
@@ -64,9 +65,14 @@ def pose(rig, clip, t, settings, rests):
     pelvis = rig.pose.bones['pelvis']
     pelvis.location.z = settings['body_bob_m'] * (1-math.cos(TAU*p))
     bpy.context.view_layer.update()
-    apply_secondary_pose(rig, settings, p, rotate)
+    def rotate_coherent(*args):
+        rotate(*args)
+        bpy.context.view_layer.update()
+    apply_secondary_pose(rig, settings, p, rotate_coherent if settings.get('coherent_hierarchy', False) else rotate)
     bpy.context.view_layer.update()
     mode = settings['mode']
+    if mode == 'charged_bite':
+        return apply_attack_pose(rig, t, settings, rests, rotate, limb)
     if mode in ('swim', 'float'):
         for i in range(1, 13):
             rotate(rig, f'tail_{i:02}', 'Z', settings['tail_rad']*math.sin(TAU*p-i*.32))
@@ -79,7 +85,7 @@ def pose(rig, clip, t, settings, rests):
     if mode == 'bite':
         # Already-open readiness pose: closure begins at t=0, not a hidden windup.
         closed = min(t/settings['close_s'], 1.0)
-        reopen = max(0, (t-settings['recover_open_s'])/(settings['duration_s']-settings['recover_open_s']))
+        reopen = max(0, (t-settings['recover_open_s'])/(settings['duration_s']-settings['recover_open_s'])) if settings.get('reopen_after_bite', True) else 0
         rotate(rig, 'jaw', 'X', -settings['jaw_open_rad']*(1-closed+reopen))
     if mode == 'alert':
         rotate(rig, 'neck_01', 'X', settings['head_lift_rad']*(.8+.2*math.cos(TAU*p)))
@@ -111,8 +117,8 @@ def pose(rig, clip, t, settings, rests):
     return max(errors, default=0)
 
 
-def bake(role, clip, version='v1'):
-    config = metadata(role)
+def bake(role, clip, version='v1', config_override=None):
+    config = metadata(role) if config_override is None else config_override
     settings = config['clips'][clip]
     output = ROOT / f'assets/models/animals/animations/p04/{role}_{clip}_{version}.glb'
     blend = ROOT / f'tools/animal_assets/rig_sources/p04_{role}_{clip}_{version}.blend'

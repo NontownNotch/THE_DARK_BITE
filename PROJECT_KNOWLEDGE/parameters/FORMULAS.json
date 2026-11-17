@@ -1849,5 +1849,244 @@
     "version":  "P05_MAIN_STRATEGY_2026-11-18",
     "design_status":  "PROPOSED",
     "runtime_status":  "27 main-strategy checks +63 scene contract PASS; visual/hardware UNVERIFIED"
+},
+{
+    "formula_id":  "F-P06-ANIMATION-CLOCK",
+    "system":  "presentation",
+    "title":  "P06.1单动作钟与实际速度步态",
+    "explanation":  "动作固定逻辑时钟，Tree按同钟seek；移动按实际速度，环境循环另有展示钟。",
+    "expression":  "action_time fixed physical clock;generic active_start/end withlegacy fallback;newcharge clip times/markers derived fromAttackProfile.phases_seconds;Motion samples same previous/time,includes crossed trajectoryknots;Motor sole root writer;cancel clears clock windows andMotion segments,airbornefall continues;visual fade holds last time",
+    "sources":  "scripts/animal/action_clock.gd; scripts/animal/skeletal_animation_driver.gd",
+    "parameter_ids":  [
+                          "PAR-PRESENTATION-P04-MOTHER-ANIMATION-METADATA",
+                          "PAR-WORLD-ANIMAL_LAB-PROFILE-GAIT_MIN_RATE",
+                          "PAR-WORLD-ANIMAL_LAB-PROFILE-GAIT_MAX_RATE",
+                          "PAR-WORLD-ANIMAL_LAB-PROFILE-MOTION_IDLE_SPEED_MPS",
+                          "PAR-PRESENTATION-P06-ANIMATION-START_BLEND_S",
+                          "PAR-PRESENTATION-P06-ANIMATION-GAIT_BLEND_S",
+                          "PAR-PRESENTATION-P06-ANIMATION-STOP_BLEND_S",
+                          "PAR-PRESENTATION-P06-ANIMATION-TURN_BLEND_S",
+                          "PAR-PRESENTATION-P06-ANIMATION-WADE_BLEND_S",
+                          "PAR-PRESENTATION-P06-ANIMATION-SWIM_BLEND_S",
+                          "PAR-PRESENTATION-P06-ANIMATION-DIVE_BLEND_S",
+                          "PAR-PRESENTATION-P06-ANIMATION-ACTION_BLEND_S",
+                          "PAR-PRESENTATION-P06-ANIMATION-HURT_BLEND_S",
+                          "PAR-PRESENTATION-P06-ANIMATION-DEATH_BLEND_S",
+                          "PAR-PRESENTATION-P06-ANIMATION-BANK_BLEND_S",
+                          "PAR-PRESENTATION-P06-ANIMATION-TURN_IDLE_THRESHOLD_RADPS",
+                          "PAR-PRESENTATION-P06-ANIMATION-PREVIEW_CAMERA_POSITION_M",
+                          "PAR-PRESENTATION-P06-ANIMATION-PREVIEW_SUN_DEGREES"
+                      ],
+    "rounding":  "Float seconds/radians; gait cycle floor, phase positive modulo; seek clamped for nonloops",
+    "limits":  "No damage consumer; P06 support phase now authoritative for corrected legs, old source clip phases retained. Water still simulated.",
+    "example":  "Newprofile.3windup+.2active+.6recovery=1.1s;oldbite.15/.33/.78remain;bothsample sameclock.",
+    "design_status":  "PROPOSED",
+    "runtime_status":  "29 charge/head+27 movement+63 contracts+40 action+25 posture PASS;visual/hardwareUNVERIFIED",
+    "version":  "P06_CHARGED_2026-11-18",
+    "operations":  [
+                       "Advance action exactly once before Motor; animation follows fixed logical seconds",
+                       "Cross markers by previous\u003cmarker\u003c=time; per-action seen set; generation and monotonic sequence retained",
+                       "Clamp movement playback to existing min/max; use actual resolved velocity; modulo common phase without resetting on gait switch",
+                       "Cancel clears diagnostics/window/displacement; death overrides layers and holds nonloop end"
+                   ],
+    "use_conditions":  "P06.1 standalone two-mother scene only; no damage consumer, no actual water probe; phase alignment/Look/Jaw and other species remain P06.2",
+    "history":  [
+                    {
+                        "date":  "2026-11-18",
+                        "previous_expression":  "action_time=min(previous+dt,duration); emit once if previous\u003cmarker\u003c=time; query=start\u003c=time\u003cend; swept=previous\u003cend \u0026\u0026 time\u003e=start; cancel=\u003equery=false,displacement=0; rate=clamp(actual_speed/clip_reference,min_rate,max_rate); phase=fposmod(phase+dt*rate/clip_duration,1); clip_seek=phase*duration",
+                        "reason":  "P06 user feedback changes ground phase mapping and perspective camera; retains old evidence",
+                        "approval":  "PROPOSED; official values not approved"
+                    },
+                    {
+                        "date":  "2026-11-18",
+                        "previous_expression":  "action_time=min(previous+dt,duration); once if previous\u003cmarker\u003c=time; query=start\u003c=time\u003cend; cancel clears query/displacement; visual_action_time holds last sampled action time during fade; P06 ground phase=adaptive support.phase_total modulo1, no proxy rate clamp; old gait min/max apply only to P05 proxy",
+                        "previous_example":  "0→.4s bite crosses .15/.33 markers once: swept=true/query=false; death closes window and holds last pose.",
+                        "reason":  "Head-only userclarification andnewchargeMotion;retainoldshortbite/defaultbodyreference",
+                        "approval":  "PROPOSED"
+                    }
+                ]
+},
+{
+    "formula_id":  "F-P06-CAMERA-FRAMING",
+    "system":  "presentation",
+    "title":  "P06当前母体观察取景",
+    "explanation":  "骨架静止包络决定构图，不使用未求值蒙皮原始AABB；视角跟随角色根平移，不跟随每帧头骨抖动。",
+    "expression":  "rest_rig_bounds determines framed_span; perspective_distance=framed_span/min(viewport_aspect,1)/(2*tan(fov_rad/2)); seed offset gives azimuth/elevation; follow selected root translation preserving zoom/pan; F side/TAB refit",
+    "parameter_ids":  [
+                          "PAR-PRESENTATION-P06-ANIMATION-PREVIEW_CAMERA_POSITION_M",
+                          "PAR-WORLD-ANIMAL_LAB-PROFILE-BODY_SIZE_M",
+                          "PAR-WORLD-ANIMAL_LAB-CONFIG-CAMERA_FOV_DEGREES"
+                      ],
+    "sources":  "scripts/animal/animation_lab.gd; tools/animal_assets/preview_orbit_camera.gd",
+    "operations":  [
+                       "P06 camera uses isolated perspective subclass; existing P04 orthographic script/defaults unchanged",
+                       "Existing lab camera_fov_degrees reused; zoom changes true distance, size is framing span",
+                       "Rest bone bounds are an inspection heuristic, not a deformed mesh proof"
+                   ],
+    "rounding":  "Godot float metres and radians; orthographic size in metres; no gameplay changes",
+    "limits":  "Frustum pass covers rest bones only, not all deformed mesh vertices/actions; visual UNVERIFIED. Original orbit defaults unchanged, existing unmapped controls are not newly registered defaults.",
+    "use_conditions":  "P06 standalone lab only",
+    "example":  "Perspective projection;60deg existing FOV; low side-front seed(4,1.5,3); selected actor framing/follow.",
+    "design_status":  "PROPOSED",
+    "runtime_status":  "35 feedback and40 action checks PASS; final import/12frames0; perspective, visual UNVERIFIED",
+    "version":  "P06_FEEDBACK_2026-11-18",
+    "history":  [
+                    {
+                        "date":  "2026-11-18",
+                        "previous_expression":  "bounds=union(skeleton.global_transform * bone_global_rest.origin); focus=bounds.center; ortho_span=max(bounds.size.xyz)+profile.body_size_m.y; azimuth=atan2(offset.z,offset.x); elevation=atan2(offset.y,length(offset.xz)); follow_shift=current_actor_root-previous_actor_root; focus+=shift; home_focus+=shift",
+                        "reason":  "P06 user feedback changes ground phase mapping and perspective camera; retains old evidence",
+                        "approval":  "PROPOSED; official values not approved"
+                    }
+                ]
+},
+{
+    "formula_id":  "F-P06-ADAPTIVE-SUPPORT",
+    "system":  "presentation",
+    "title":  "P06动态步幅/步频与支撑脚",
+    "explanation":  "原Motor移速不变，步幅和频率共同匹配实际速度，Tree后只改腿骨；P06派生clip解决重张嘴/游泳表现。",
+    "expression":  "land_normal=across_limb_attachments cross(front_minus_rear_attachments);target ankles share support-height; max_stride from4 limb reaches; preferred=walk_cadence ifGround andspeed\u003c=walk_speed (including float approximate equality),else originalpreferred; cadence=max(preferred,effective_speed/max_stride);stride=effective_speed/cadence;world planted anchors and2-bone IK afterTree unchanged;surface model pitch follows current head-tail axis and head-axis sitswater_level-axis_depth",
+    "parameter_ids":  [
+                          "PAR-PRESENTATION-P06-ANIMATION-GAIT_PREFERRED_CADENCE_HZ",
+                          "PAR-PRESENTATION-P06-ANIMATION-GAIT_SUPPORT_FRACTION",
+                          "PAR-PRESENTATION-P06-ANIMATION-GAIT_REACH_RATIO",
+                          "PAR-PRESENTATION-P06-ANIMATION-GAIT_FOOT_LIFT_M",
+                          "PAR-PRESENTATION-P06-ANIMATION-FOOT_SOLE_CLEARANCE_M",
+                          "PAR-PRESENTATION-P06-ANIMATION-FOOT_PROBE_DISTANCE_M",
+                          "PAR-PRESENTATION-P06-MOTHER-ANIMATION-OVERRIDES",
+                          "PAR-PRESENTATION-P04-MOTHER-ANIMATION-METADATA",
+                          "PAR-WORLD-ANIMAL_LAB-PROFILE-BODY_SIZE_M",
+                          "PAR-WORLD-ANIMAL_LAB-PROFILE-MOTION_IDLE_SPEED_MPS"
+                      ],
+    "sources":  "scripts/animal/adaptive_gait.gd; skeletal_animation_driver.gd; animation_graph.gd; resources/animal/mother_p06_v1.tres",
+    "operations":  [
+                       "Retain production move_speed3*forward multiplier1.5=4.5m/s and original bursts; no runtime speed override",
+                       "Choose cadence\u003e=preferred and fit stride to all four measured limb reaches; squared ratio in stride budget reserves body animation excursion; IK retains single ratio limit",
+                       "Cycle/phase uses actual physical tick, camera/animation never writes actor root; foot anchors cleared on interrupt/water/death",
+                       "Single bite asset closes once, visual fade holds final sampled time; hit timings remain0.15/.33/.78s",
+                       "P06 overlay overrides only bite and4 swim clips; merged transient per-lab set; original P04 defaults/assets unchanged; five current versionsv7 at60fps"
+                   ],
+    "rounding":  "Float m/s,Hz,m,rad; floor cycle ID and positive modulo; technicalEPS1e-6 guards division/IK acos domain",
+    "limits":  "Flat lab support only; no full terrain/slope IK, mesh sole contact or realism/GPU/hardware proof. At4.5m/s small rig requires10.696Hz cadence; high-rate short-burst appearance must be reviewed. WaterSIM only.",
+    "use_conditions":  "P06 standalone selected mother; support applied after same-tick Tree and before final event processing, disabled for swim/death/heavy hurt",
+    "example":  "Current .7m/s walk=.3674642m*1.904954Hz;normal Shift shortburst5/.35m/s unchanged; SurfaceSwim4.5m/s preserved. Old10.696Hz@4.5 is prior walk policy.",
+    "design_status":  "PROPOSED",
+    "runtime_status":  "25 posture+35 feedback+40 action regressions PASS;visual/hardware UNVERIFIED",
+    "version":  "P06_POSTURE_2026-11-18",
+    "history":  [
+                    {
+                        "date":  "2026-11-18",
+                        "previous_expression":  "normal=normalize(across_feet cross front_minus_rear); align visual normal toUP; max_stride=min_legs(2*(sqrt((leg_length*reach_ratio^2)^2-lateral_offset^2-height_offset^2)-abs(forward_offset))/support_fraction); effective_speed=max(horizontal_resolved_speed,abs(yaw_rate)*paw_radius); cadence=max(preferred_cadence,effective_speed/max_stride); stride=effective_speed/cadence; phase_total+=dt*cadence; support phase anchors paw WORLD position; swing uses smooth return and sin lift; two-bone IK clamps distance\u003c=leg_length*reach_ratio; raycast floor+sole_clearance",
+                        "reason":  "User walk-only lower speed, attachment leveling and surface posture supersede prior all-speed/paw-plane policy",
+                        "approval":  "PROPOSED"
+                    }
+                ]
+},
+{
+    "formula_id":  "F-P06-WALK-SURFACE",
+    "system":  "presentation",
+    "title":  "P06步行独立降速与水平游泳姿态",
+    "explanation":  "用户最新要求覆盖上一轮全部保留速度；仅Ground普通步行降速，其他状态原速度；游泳在可见模拟平面匹配头背尾。",
+    "expression":  "Ground \u0026\u0026 !sprint \u0026\u0026 !quick_turn =\u003eforward*=min(1,walk_speed/(move_speed*(forward\u003e=0?forward_multiplier:1))); preferredwalk frequency separate; limb_attachment_normal aligns fore/hind attachment planes;surfaceNormal=RIGHT cross(animatedHead-animatedTail);basis=slerp(land_basis,flattened_surface_basis,water_weight);surfaceHeight=water_level-actor_root_y-transformed_head_y-axis_depth;water_weight/speed_weight/turn_weight=move_toward(previous,target,dt/swim_blend_s);afterUNCHANGEDsurface bodyplacement,onlyneckrotation aligns calibratedskin snout towater;freeze baseline bodyplacement duringactualsurfaceleap andfall soheightcompensationdoesnotcancelMotor motion",
+    "parameter_ids":  [
+                          "PAR-PRESENTATION-P06-ANIMATION-WALK_SPEED_MPS",
+                          "PAR-PRESENTATION-P06-ANIMATION-WALK_CADENCE_HZ",
+                          "PAR-PRESENTATION-P06-ANIMATION-SWIM_WATER_LEVEL_M",
+                          "PAR-PRESENTATION-P06-ANIMATION-SWIM_AXIS_DEPTH_M",
+                          "PAR-PRESENTATION-P06-ANIMATION-SWIM_SURFACE_COLOR",
+                          "PAR-PRESENTATION-P06-ANIMATION-SWIM_BLEND_S",
+                          "PAR-PRESENTATION-P06-MOTHER-ANIMATION-OVERRIDES",
+                          "PAR-PRESENTATION-P06-ANIMATION-GAIT_PREFERRED_CADENCE_HZ",
+                          "PAR-WORLD-ANIMAL_LAB-PROFILE-BODY_SIZE_M"
+                      ],
+    "sources":  "scripts/animal/animation_lab.gd;adaptive_gait.gd;skeletal_animation_driver.gd;resources/animal/mother_p06_v1.tres;author_caiman_actions.py",
+    "operations":  [
+                       "Walk-only normalized intent scaling; production Motor parameters andotherstate requests unchanged",
+                       "Level front/rear attachments,notraw unequal pawrest heights; IK still grounds paws",
+                       "Current animated head-tail axis flattened each tick and head depth compensated for breathing/bend;water patch isdisplayonly",
+                       "Speed/turn/root display blend across existing swim_blend_s; no phase reset;moving physics remains original",
+                       "Turn clips coherent_hierarchy updates evaluated chain perbone;6 distributed directional biases; originalP04 data untouched"
+                   ],
+    "rounding":  "Float m/s,Hz,m,rad. is_equal_approx avoids.700006m/s measured speed selecting old cadence branch; no Inspector range or strict cap inferred.",
+    "limits":  "Blender CPU mesh check only3 isolatedphase.25 poses,notwhole-cycleGodotGPU; no realbuoyancy/P07 probe. Directional pose goals approved, exactvalues PROPOSED. Higher speed support retains earlier limits.",
+    "use_conditions":  "P06 standalone lab only;simulated SurfaceSwim and Ground walking",
+    "example":  "Walk.7m/s/~1.905Hz retained;bodyrawreferenceatwater-.025,postnecksnoutatwater.35;actualhead canlift whileback/tail/modelplacement remainunchanged.",
+    "design_status":  "PROPOSED",
+    "runtime_status":  "29 charge/head+27 movement+63 contracts+40 action+25 posture PASS;visual/hardwareUNVERIFIED",
+    "version":  "P06_CHARGED_2026-11-18",
+    "history":  [
+                    null,
+                    {
+                        "date":  "2026-11-18",
+                        "previous_expression":  "Ground \u0026\u0026 !sprint \u0026\u0026 !quick_turn =\u003eforward*=min(1,walk_speed/(move_speed*(forward\u003e=0?forward_multiplier:1))); preferredwalk frequency separate; limb_attachment_normal aligns fore/hind attachment planes;surfaceNormal=RIGHT cross(animatedHead-animatedTail);basis=slerp(land_basis,flattened_surface_basis,water_weight);surfaceHeight=water_level-actor_root_y-transformed_head_y-axis_depth;water_weight/speed_weight/turn_weight=move_toward(previous,target,dt/swim_blend_s)",
+                        "previous_example":  "Walk .7m/s/~1.905Hz;Shift14.2857m/s,swim4.5 retained;water .35m,head/tail reference .325m;tested turnhead axisL.2215/R-.2546rad",
+                        "reason":  "Head-only userclarification andnewchargeMotion;retainoldshortbite/defaultbodyreference",
+                        "approval":  "PROPOSED"
+                    }
+                ]
+},
+{
+    "formula_id":  "F-P06-CHARGED-MOTION",
+    "system":  "world",
+    "title":  "P06同钟蓄力突进与水中跃起",
+    "explanation":  "阶段/轨迹唯一源p06_attack_profile.tres,动画原地;Actor每tick只选一个Motor路径。",
+    "expression":  "duration=sum(phases_seconds);u=clamp((time-windup)/(duration-windup),0,1);pos=lerp(path[i],path[i+1],smoothstep(knot_i,knot_next,u));Motion emitslockedbasis*(posnext-posprev)splitatallcrossedknots;Motor nativecompound move_and_collide,walkable remainder slide,wallcancel;ground gravity usesexistingprofile;watercancel usesfall;identity/generation/attackid validated beforemotion",
+    "parameter_ids":  [
+                          "PAR-WORLD-P06-ATTACK-MOTION",
+                          "PAR-PRESENTATION-P06-MOTHER-ANIMATION-OVERRIDES",
+                          "PAR-WORLD-ANIMAL_LAB-PROFILE-GRAVITY_MPS2",
+                          "PAR-WORLD-ANIMAL_LAB-PROFILE-COLLISION_MARGIN_M"
+                      ],
+    "sources":  "attack_profile.gd;action_clock.gd;action_motion.gd;animal_actor.gd;animal_motor.gd;skeletal_animation_driver.gd;adaptive_gait.gd",
+    "operations":  [
+                       "Accept once thenallocateID andlockbasis;tapreleasecommitted;no repeatedplay/travel",
+                       "Profile derivesnewclips duration/charge/close/markers forruntimeandoffline;no duplicate timing defaults inmetadata",
+                       "Motor only root writer,exactlyoneadvance peractor tick;boundedinternalsegments preventcoarseframe skippingapex",
+                       "Wall/hurt/death/reset/focusloss clearclockwindow/pendingsegments;resetIDsmonotonic;cancelledairleap falls safely",
+                       "Surface bodyheightcompensation frozen tolocal captured baseline duringattack/airfall;recovery blendsback;normalheadalign disabledthroughaction",
+                       "Newtimings onlyP06 aliases;oldshortbite/productionCombat unchanged,nodamage/hitsettlement",
+                       "Resolved metadata deep-copies new dictionaries/arrays before derivedtiming;sharedsource/base remainreadonly"
+                   ],
+    "rounding":  "PackedFloat32 profilearrays,Godotfloats;strictmarker crossing;phase1endY0;collisionmargin2xthreshold determinesairboundstate;no Inspectorboundclaim",
+    "limits":  "SIM waterplane andfloor-supported experimental launch,notbuoyancy/P07;noHP/interaction/P08Damage;visual/mesh/hardwarepending",
+    "use_conditions":  "Only opted-inP06AnimationSet.attack_profile;emptyoldProfiles keepoldpath",
+    "example":  "Windup.3s,1.1stotal;ground1m;water1.3m,peak.25m,descendingknot.14m.Measuredground1.0000005m/water1.3002455m/rootpeak.2500877m;wallcancel/airfallunchanged.",
+    "design_status":  "PROPOSED",
+    "runtime_status":  "Current29 lowerheight checksPASS;old27/63/40/25notrerun;visualUNVERIFIED",
+    "version":  "P06_CHARGED_2026-11-18",
+    "history":  [
+                    {
+                        "date":  "2026-11-18",
+                        "previous_example":  "Windup.3s;ground+1m;water+1.3m,peak.45m,1.1stotal.Measured1.0000005/1.3003519m,rootpeak.4502266;wallblocked\u003c.4m",
+                        "reason":  "OnlywatertrajectoryYlowered,formula/order/unitsunchanged",
+                        "approval":  "PROPOSED,officialUNKNOWN"
+                    }
+                ]
+},
+{
+    "formula_id":  "F-P06-SURFACE-HEAD",
+    "system":  "presentation",
+    "title":  "P06只抬颈头对准嘴尖水面",
+    "explanation":  "保留既有body/back/tail/modeltransform,以源网格鼻尖绑定head骨localpoint,只旋转neck_01。",
+    "expression":  "localTip=inverse(modelInv*skWorld*headRest)*measuredModelSkinPoint;worldTip=skWorld*headPose*localTip;pivot=skWorld*neckPose.origin;delta=tip-pivot;r=length(delta);theta=asin(clamp((waterY-pivotY)/r,-1,1))-atan2(delta.y,length(delta.xz));theta=clamp(theta,+/-maxpitch)*surface/recoveryweight;neck.basis=Quat(horizontal_tip crossUP,theta)*neck.basis",
+    "parameter_ids":  [
+                          "PAR-PRESENTATION-P06-ANIMATION-SWIM_SNOUT_TIP_MODEL_M",
+                          "PAR-PRESENTATION-P06-ANIMATION-SWIM_HEAD_MAX_PITCH_RAD",
+                          "PAR-PRESENTATION-P06-ANIMATION-SWIM_WATER_LEVEL_M",
+                          "PAR-PRESENTATION-P06-ANIMATION-SWIM_AXIS_DEPTH_M"
+                      ],
+    "sources":  "surface_head_alignment.gd;adaptive_gait.gd;animation_settings.gd;sourcecaiman_tripo_v2.blend",
+    "operations":  [
+                       "Offline maximumforwarddominantheadskin vertex calibratedinmodelmetres;headbonerest converts tobonelocal,sharedRigMap unchanged",
+                       "Run afterTreeandunchangedsurfacebodyplacement;onlyneckglobalbasis changes descendants",
+                       "No ordinarysurfacebody/back/tailheight change;skip during attack/fall andallowrealMotorleap",
+                       "Headangleclamped andnumericdomain guarded;partialwaterentry/recovery blend weight preserved"
+                   ],
+    "rounding":  "floatmetres/radians,1e-6radiusguard;asinclamp;maxangle.35rad",
+    "limits":  "Onecalibratedsnoutskinpoint,notfullmouthmesh/contact/hitproof;visualGPU/realwaterUNVERIFIED",
+    "use_conditions":  "AliveP06SurfaceSwim withnoaction;P04/defaultdriversunchanged",
+    "example":  "RawtipY.3144367=\u003e.35000005;30breathing samples max8.34465e-8m;model/chest/pelvis/tailpointspreserved",
+    "design_status":  "PROPOSED",
+    "runtime_status":  "Head-onlydirected checksPASS,noactualGPUmeshproof",
+    "version":  "P06_CHARGED_2026-11-18"
 }
 ]

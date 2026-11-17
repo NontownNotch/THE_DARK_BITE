@@ -1,0 +1,290 @@
+[gd_resource type="Resource" script_class="AnimalAnimationSet" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/animal/animation_set.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/animal/mother_p04_v1.tres" id="2"]
+
+[ext_resource type="Resource" path="res://resources/animal/p06_attack_profile.tres" id="3"]
+
+[resource]
+script = ExtResource("1")
+base_set = ExtResource("2")
+attack_profile = ExtResource("3")
+clips = Dictionary[StringName, StringName]({&"charge_lunge": &"charge_lunge", &"surface_charge_lunge": &"surface_charge_lunge"})
+metadata_overrides = {
+    "clips":  {
+                  "bite_snap":  {
+                                    "output_version":  "v7",
+                                    "visual_status":  "UNVERIFIED_P06_USER_FEEDBACK_REVISION",
+                                    "technical_status":  "VERIFIED_P06_975_BONE_SAMPLES_MAX_0.586MM_SINGLE_CLOSE",
+                                    "quality":  "PROCEDURAL_REVISION_WAITING_VISUAL",
+                                    "source":  "P06 feedback revision through Blender MCP; original free authoring; old v4/v5 retained",
+                                    "reopen_after_bite":  false,
+                                    "readiness":  "One open readiness-to-close movement; stays closed through recovery; timing unchanged"
+                                },
+                  "swim_slow":  {
+                                    "output_version":  "v7",
+                                    "visual_status":  "UNVERIFIED_P06_USER_FEEDBACK_REVISION",
+                                    "technical_status":  "VERIFIED_P06_975_BONE_SAMPLES_MAX_0.586MM_SINGLE_CLOSE",
+                                    "quality":  "PROCEDURAL_REVISION_WAITING_VISUAL",
+                                    "source":  "P06 feedback revision through Blender MCP; original free authoring; old v4/v5 retained",
+                                    "body_bob_m":  0.008,
+                                    "tail_rad":  0.055,
+                                    "bone_curves":  {
+                                                        "spine_01":  {
+                                                                         "axis":  "Z",
+                                                                         "amplitude_rad":  0.025,
+                                                                         "curve":  "sin"
+                                                                     },
+                                                        "spine_02":  {
+                                                                         "axis":  "Z",
+                                                                         "amplitude_rad":  0.045,
+                                                                         "curve":  "sin",
+                                                                         "phase_rad":  0.35
+                                                                     },
+                                                        "chest":  {
+                                                                      "axis":  "Z",
+                                                                      "amplitude_rad":  0.08,
+                                                                      "curve":  "sin",
+                                                                      "phase_rad":  0.7,
+                                                                      "bias_rad":  0.0
+                                                                  },
+                                                        "neck_01":  {
+                                                                        "axis":  "Z",
+                                                                        "amplitude_rad":  0.04,
+                                                                        "curve":  "sin",
+                                                                        "phase_rad":  1.05
+                                                                    },
+                                                        "tail_01":  {
+                                                                        "axis":  "Z",
+                                                                        "amplitude_rad":  0.0,
+                                                                        "curve":  "sin",
+                                                                        "bias_rad":  0.0
+                                                                    }
+                                                    }
+                                },
+                  "swim_fast":  {
+                                    "output_version":  "v7",
+                                    "visual_status":  "UNVERIFIED_P06_USER_FEEDBACK_REVISION",
+                                    "technical_status":  "VERIFIED_P06_975_BONE_SAMPLES_MAX_0.586MM_SINGLE_CLOSE",
+                                    "quality":  "PROCEDURAL_REVISION_WAITING_VISUAL",
+                                    "source":  "P06 feedback revision through Blender MCP; original free authoring; old v4/v5 retained",
+                                    "body_bob_m":  0.012,
+                                    "tail_rad":  0.085,
+                                    "bone_curves":  {
+                                                        "spine_01":  {
+                                                                         "axis":  "Z",
+                                                                         "amplitude_rad":  0.025,
+                                                                         "curve":  "sin"
+                                                                     },
+                                                        "spine_02":  {
+                                                                         "axis":  "Z",
+                                                                         "amplitude_rad":  0.045,
+                                                                         "curve":  "sin",
+                                                                         "phase_rad":  0.35
+                                                                     },
+                                                        "chest":  {
+                                                                      "axis":  "Z",
+                                                                      "amplitude_rad":  0.12,
+                                                                      "curve":  "sin",
+                                                                      "phase_rad":  0.7,
+                                                                      "bias_rad":  0.0
+                                                                  },
+                                                        "neck_01":  {
+                                                                        "axis":  "Z",
+                                                                        "amplitude_rad":  0.04,
+                                                                        "curve":  "sin",
+                                                                        "phase_rad":  1.05
+                                                                    },
+                                                        "tail_01":  {
+                                                                        "axis":  "Z",
+                                                                        "amplitude_rad":  0.0,
+                                                                        "curve":  "sin",
+                                                                        "bias_rad":  0.0
+                                                                    }
+                                                    }
+                                },
+                  "swim_turn_L":  {
+                                      "output_version":  "v10",
+                                      "visual_status":  "UNVERIFIED_P06_V10_WATERLINE_AND_BEND",
+                                      "technical_status":  "VERIFIED_V10_390_BONE_SAMPLES_MAX_0.586MM_DIRECTIONAL_BEND",
+                                      "quality":  "PROCEDURAL_REVISION_WAITING_VISUAL",
+                                      "source":  "P06 feedback revision through Blender MCP; original free authoring; old v4/v5 retained",
+                                      "body_bob_m":  0.008,
+                                      "tail_rad":  0.12,
+                                      "bone_curves":  {
+                                                          "spine_01":  {
+                                                                           "axis":  "Z",
+                                                                           "amplitude_rad":  0.025,
+                                                                           "curve":  "sin",
+                                                                           "bias_rad":  0.18
+                                                                       },
+                                                          "spine_02":  {
+                                                                           "axis":  "Z",
+                                                                           "amplitude_rad":  0.045,
+                                                                           "curve":  "sin",
+                                                                           "phase_rad":  0.35,
+                                                                           "bias_rad":  0.18
+                                                                       },
+                                                          "chest":  {
+                                                                        "axis":  "Z",
+                                                                        "amplitude_rad":  0.14,
+                                                                        "curve":  "sin",
+                                                                        "phase_rad":  0.7,
+                                                                        "bias_rad":  0.14
+                                                                    },
+                                                          "neck_01":  {
+                                                                          "axis":  "Z",
+                                                                          "amplitude_rad":  0.065,
+                                                                          "curve":  "sin",
+                                                                          "phase_rad":  1.05,
+                                                                          "bias_rad":  0.08
+                                                                      },
+                                                          "tail_01":  {
+                                                                          "axis":  "Z",
+                                                                          "amplitude_rad":  0.04,
+                                                                          "curve":  "sin",
+                                                                          "bias_rad":  -0.045
+                                                                      },
+                                                          "spine_03":  {
+                                                                           "axis":  "Z",
+                                                                           "curve":  "sin",
+                                                                           "amplitude_rad":  0.0,
+                                                                           "bias_rad":  0.14
+                                                                       },
+                                                          "spine_04":  {
+                                                                           "axis":  "Z",
+                                                                           "curve":  "sin",
+                                                                           "amplitude_rad":  0.0,
+                                                                           "bias_rad":  0.1
+                                                                       }
+                                                      },
+                                      "coherent_hierarchy":  true
+                                  },
+                  "swim_turn_R":  {
+                                      "output_version":  "v10",
+                                      "visual_status":  "UNVERIFIED_P06_V10_WATERLINE_AND_BEND",
+                                      "technical_status":  "VERIFIED_V10_390_BONE_SAMPLES_MAX_0.586MM_DIRECTIONAL_BEND",
+                                      "quality":  "PROCEDURAL_REVISION_WAITING_VISUAL",
+                                      "source":  "P06 feedback revision through Blender MCP; original free authoring; old v4/v5 retained",
+                                      "body_bob_m":  0.008,
+                                      "tail_rad":  0.12,
+                                      "bone_curves":  {
+                                                          "spine_01":  {
+                                                                           "axis":  "Z",
+                                                                           "amplitude_rad":  0.025,
+                                                                           "curve":  "sin",
+                                                                           "bias_rad":  -0.18
+                                                                       },
+                                                          "spine_02":  {
+                                                                           "axis":  "Z",
+                                                                           "amplitude_rad":  0.045,
+                                                                           "curve":  "sin",
+                                                                           "phase_rad":  0.35,
+                                                                           "bias_rad":  -0.18
+                                                                       },
+                                                          "chest":  {
+                                                                        "axis":  "Z",
+                                                                        "amplitude_rad":  0.14,
+                                                                        "curve":  "sin",
+                                                                        "phase_rad":  0.7,
+                                                                        "bias_rad":  -0.14
+                                                                    },
+                                                          "neck_01":  {
+                                                                          "axis":  "Z",
+                                                                          "amplitude_rad":  0.065,
+                                                                          "curve":  "sin",
+                                                                          "phase_rad":  1.05,
+                                                                          "bias_rad":  -0.08
+                                                                      },
+                                                          "tail_01":  {
+                                                                          "axis":  "Z",
+                                                                          "amplitude_rad":  0.04,
+                                                                          "curve":  "sin",
+                                                                          "bias_rad":  0.045
+                                                                      },
+                                                          "spine_03":  {
+                                                                           "axis":  "Z",
+                                                                           "curve":  "sin",
+                                                                           "amplitude_rad":  0.0,
+                                                                           "bias_rad":  -0.14
+                                                                       },
+                                                          "spine_04":  {
+                                                                           "axis":  "Z",
+                                                                           "curve":  "sin",
+                                                                           "amplitude_rad":  0.0,
+                                                                           "bias_rad":  -0.1
+                                                                       }
+                                                      },
+                                      "coherent_hierarchy":  true
+                                  },
+                  "charge_lunge":  {
+                                       "output_version":  "v11",
+                                       "loop":  false,
+                                       "root_motion":  "in_place",
+                                       "reference_speed_mps":  0,
+                                       "stride_m":  0,
+                                       "body_bob_m":  0,
+                                       "mode":  "charged_bite",
+                                       "timing_source":  "res://resources/animal/p06_attack_profile.tres",
+                                       "cancel_phase":  [
+
+                                                        ],
+                                       "surface_attack":  false,
+                                       "allowed_states":  [
+                                                              "Alive",
+                                                              "Ground"
+                                                          ],
+                                       "mask":  [
+                                                    "all_deform"
+                                                ],
+                                       "jaw_open_rad":  0.7,
+                                       "charge_retract_m":  0.045,
+                                       "charge_crouch_m":  0.025,
+                                       "ready_neck_pitch_rad":  0,
+                                       "charge_neck_pitch_rad":  0.1,
+                                       "strike_neck_pitch_rad":  -0.08,
+                                       "strike_chest_pitch_rad":  0.06,
+                                       "tuck_rad":  0,
+                                       "tail_rad":  0.015,
+                                       "source":  "P06 original BlenderMCP charged-pose authoring;Motor-only root path;no paid assets",
+                                       "technical_status":  "VERIFIED_V11_390_BONE_SAMPLES_MAX_0.224MM_MOTOR_TRAJECTORY",
+                                       "visual_status":  "UNVERIFIED_P06_CHARGED_LUNGE",
+                                       "quality":  "WAITING_VISUAL"
+                                   },
+                  "surface_charge_lunge":  {
+                                               "output_version":  "v11",
+                                               "loop":  false,
+                                               "root_motion":  "in_place",
+                                               "reference_speed_mps":  0,
+                                               "stride_m":  0,
+                                               "body_bob_m":  0,
+                                               "mode":  "charged_bite",
+                                               "timing_source":  "res://resources/animal/p06_attack_profile.tres",
+                                               "cancel_phase":  [
+
+                                                                ],
+                                               "surface_attack":  true,
+                                               "allowed_states":  [
+                                                                      "Alive",
+                                                                      "SurfaceSwim"
+                                                                  ],
+                                               "mask":  [
+                                                            "all_deform"
+                                                        ],
+                                               "jaw_open_rad":  0.7,
+                                               "charge_retract_m":  0.045,
+                                               "charge_crouch_m":  0.012,
+                                               "ready_neck_pitch_rad":  0.07,
+                                               "charge_neck_pitch_rad":  0.1,
+                                               "strike_neck_pitch_rad":  0.1,
+                                               "strike_chest_pitch_rad":  0.18,
+                                               "tuck_rad":  0.45,
+                                               "tail_rad":  0.015,
+                                               "source":  "P06 original BlenderMCP charged-pose authoring;Motor-only root path;no paid assets",
+                                               "technical_status":  "VERIFIED_V11_390_BONE_SAMPLES_MAX_0.224MM_MOTOR_TRAJECTORY",
+                                               "visual_status":  "UNVERIFIED_P06_CHARGED_LUNGE",
+                                               "quality":  "WAITING_VISUAL"
+                                           }
+              },
+    "fps":  60
+}
