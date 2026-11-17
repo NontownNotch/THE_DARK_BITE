@@ -1,5 +1,49 @@
 # 世界与导航技术实现
 
+## P05.3生产策略直接复用（2026-11-18，当前）
+
+local_avoidance.gd现在extends生产mother.gd，不覆盖advance/_steer/_navigate/_find_bypass/_release_corner/_safe_fraction，也直接使用其MotherBurst。只覆盖_ready（实验场不建立生产路网）、_is_clear_from/_contact_tangent（整身物理后端）并暴露state/release_used_m只读诊断。基类及MotherBurst源码diff=0，原默认值仍唯一来源；profile.main_movement_overrides空字典可显式覆盖，21个旧实验属性保留但不再控制运动。26个生产Parameter ID仅增继承消费证据，旧默认/正式设计不变。
+
+虚拟Mother隐藏且无实体碰撞，Motor每tick同步真实位置→调用原advance→取得XZ位移/目标yaw→整身验证后提交CharacterBody物理移动。若yaw只在角落释放后合法，先以旧朝向扫掠移动，再在实际终点验证yaw，避免先装转角导致穿透恢复。所有接触法线都检查，walkable地面接触不能掩盖后续躯干/尾壁接触；候选姿态/实际扫掠/终点均查，实际零位移旋转额外采样中间yaw。保留原side与turn独立通道、quick_turn_pressed，Q实验键发送急转边沿，Shift仍由原MotherBurst执行；P05不接攻击结算或生产返回图。
+
+中断调用原clear_motion以保留burst cooldown；显式reset才调用原reset_actor清冷却。Actor动作/身份/反馈链保持，旧proxy动画/NoiseEvent仍消费实际位移。tests/animal_main_movement_test.gd是当前权威检查，旧motor/integration两个入口转发该suite；原48/22测试全文保存在logs/agent_workflow/p05_main_strategy/*.gd.txt，不删除历史、不声称旧参数假设仍适用。
+
+最终27检查通过：空场前进/倒退/组合转向/松键位置差<2mm、yaw差<1e-4rad，dash/quickturn与原Mother对照；1m头可过/躯干不可过开口被整身拒绝；20m正面墙绕行；2m窄渠受限转向后可倒退退出；4m已确认岔口从其内部驶入右支；中断/重置/冷却与反馈合同保持。P01 63通过，修复后import/12帧0。初始3个动态属性类型推导Parse Error（exit0不算通过）明确类型修复；初版几何测试未等静态体同步、又在岔口外错误确认分支导致2失败，更正测试前提后通过，原失败保留。测试引擎执行累计远低于5分钟，不扩展画面/硬件/全关卡回归。详见logs/agent_workflow/p05_main_strategy/summary.json。
+
+## P05.2实现与自动验收（2026-11-18，当前）
+
+local_avoidance.gd按Mother._find_bypass/_release_corner适配：保留goal/候选heading/选侧，探测距离max(look_ahead,abs(drive)*speed*anticipation)，明确转向先试请求侧；候选扇形、转弯速度折扣、身体保持原朝向的安全侧移、预算角落释放。CharacterBody.test_move查询整组凸盒；可步行坡法线不当侧障碍。旋转仍Motor.rotate_safely，新增offset/apply=false用于纯虚拟移位后的中间yaw验空，不写根。角落速度另受剩余距离/dt硬上限，预算按实际水平距离消耗。只做局部通行，不迁移territory/返回/关卡路径图或水陆AI。
+
+Motor仍每tick单次move_and_slide，Legacy默认/进退转向及旧数值保持。avoidance_enabled可关闭策略；48项body/inertia测试复制配置并关闭策略以固定墙前停止等前提，另22项策略开启联动测试含三物种前绕、母体倒绕、封闭死角、角落提案限速/预算/纯查询不改位姿。未将旧受阻断言改为绕行以掩盖碰撞退化。
+
+motion_animation_driver.gd替换实验空端口，生成只写四肢rotation的proxy_walk库，MANUAL模式由Actor物理tick推进。实际水平速度/参考速度→clamp(min_rate,max_rate)，负身体向速度逆播；离地/近零停播复位。无根轨道/AnimationTree/攻击钟。motion_event_bridge.gd复用NoiseEvent.create生成ground_movement/ENVIRONMENT_DISTURBANCE，限频/强度来自Resource；Lab连接noise_emitted消费并展示。clock/count重置不清，缓存/步态在release/reset/失焦清理；不是音频播放器或硬件反馈。
+
+新增16个Resource字段/稳定ID，默认源AnimalProfile，唯一实验配置lab_config.tres；避障种子参考Mother，噪声8m/.4s沿原Emitter种子，代理步态为提案。4旧ID增消费/历史，新增F-P05-LOCAL-AVOIDANCE/F-P05-MOTION-FEEDBACK，正式UNKNOWN/PROPOSED保持。参数JSON按不可变原文从左到右组装，先解析/查重再写，旧注册证据保留。
+
+import0、运动48/48、联动22/22、P01合同63/63、实验12帧0。三物种前绕终点分别(2.036,.276,−9.028)/(2.391,.351,−10.985)/(2.107,.151,−10.867)，母体倒绕(56.431,.275,16.126)；旧dt停止距离不变。游戏检查00:52:09—00:55:07约3分钟；最后预算上限增量后只重跑关联22项。证书/user settings拒写告警保留；画面/脚接触/设备/GPU性能UNVERIFIED。命令/退出码/清单见logs/agent_workflow/p05_2/summary.json。
+
+## P05.1增量（2026-11-18，优先于P01历史）
+
+Legacy默认及移动转向修复：LabInputGateway.legacy_mode默认true，UI实时显示当前模式，按钮Legacy / Camera。旧Motor以turn×braking_angle伪作朝向差，满转向且有速度时触发大角差omega=0门禁；现该门禁仅native，Legacy直接omega_target=−turn×turn_limit，参照Mother._steer的轴语义，转向反向先按turn_brake降到0再反向加速，前后进退保持独立。既有角加减速/高速限转/碰撞全部保留，无参数调值/生产替换。48项运动检查含前进/倒退×左/右四组合、默认Legacy、显式Camera回归，旧实现6失败、修后0失败；P01合同63项0失败，导入/12帧0。详见logs/agent_workflow/p05_legacy/summary.json，视觉/设备仍UNVERIFIED。
+
+坡道正面不可上修复：原build_fixtures对Ramp设置rotation.z=.3，沿+X可爬升，但从出生区沿−Z接近会撞立侧面。改为rotation.x=.3，坡道沿−Z上升；唯一Resource默认fixture_positions_m中Ramp.y由.65改.399973m，按floor_top+depth/2*sin(angle)-thickness/2*cos(angle)让低端表面接地（误差<1微米）。尺寸5×.4×4m、角度.3rad、Motor.max_slope_rad/逻辑碰撞均不变。新增入口Label3D。运行源码只改animal_lab.gd/lab_config.gd，不改Main/生产/Motor。
+
+定向证据：旧+X方向接近测试38项通过（maxY1.85784m），按用户确认的正面−Z接近复现38项中2项失败（终点z≈−.799499、maxY=.28m）。修后38/38通过，终点(−10,.275943,−11.15865)，过程有坡面支撑且maxY1.460244m；import/实验12帧exit0。旧36项碰撞/脱困/停止距离回归保持。仅覆盖母体代理的该路线，不扩大为三物种/视觉接地/硬件验收。命令/失败/哈希见logs/agent_workflow/p05_ramp/summary.json。
+
+碰撞卡死修复：对照`mother.gd:259–332`的保留接触意向/贴墙切向/受阻时允许倒退。原native模式只沿heading给速度，转向失败时朝向差又令drive=0，导致贴墙改向和退离死锁。现rotation_blocked后进入_releasing_turn，target=limit_length(request)*min(requested_speed_mps,contact_release_speed_mps)，在朝向差低于原braking_angle或无输入/legacy/reset时清除；避免逐tick转向通过/拒绝交替令退让中断。短冲在退让时取消，惯性仍a/b*dt，平移仍只一次move_and_slide。Legacy全转向不再清signed forward。新contact_release_speed_mps默认.8m/s参考现有Mother.corner_release_speed，但独立新ID且正式UNKNOWN/PROPOSED；旧速度/阈值不变。
+
+新增3项：贴墙斜向仍滑动、滑动头部不穿墙、原生退离输入解除转身死锁。旧实现36项中2项失败，修后36/36通过；导入/实验12帧exit0，停止距离不变。初始备份误用.gd导致同名全局类被扫描，已保留为.gd.txt并重新导入；失败日志不删。首轮退离测试未过，增加接触释放状态后通过。用户要求自动避障沿主游戏基线完善；当前仅适配接触原则，完整_find_bypass/_release_corner候选策略未迁移，不能称完整自动绕障。证据`logs/agent_workflow/p05_unstick/summary.json`。
+
+AnimalMotor.advance(actor,intent,profile,tick,dt)每物理tick一次，configure建立torso/head/tail凸盒和坡度/safe_margin。速度以m/s经a/b*dt趋近目标，角速度独立加减速；大角差先制动，高速降低转角上限。短冲由run能力、上升沿、duration/recovery约束，与平移共用一次move_and_slide，不直接改位置。重置/出生允许Motor直接写Transform；stop/release清运动/短冲缓存，不清单调ID。
+
+rotate_safely按最大鼻尾半径细分yaw；每段候选盒在XZ按弧长扩张，保守覆盖中间姿态，Y仅剔除safe_margin接触容差；排除自身RID，只查身体不查Area。失败保留最近安全姿态。层矩阵沿用world6/actor7/target8。前方中心支撑射线缺失时snap=0，施重力进入Airborne；根保持直立，无骨骼支撑姿态或step-up。旧Collision按钮仍仅预览torso；头尾盒用编辑器Visible Collision Shapes检查。
+
+AnimalIntent增加move_world/look_delta、legacy/turn/forward、sprint/motion_paused与attack边沿。IntentAdapter.from_legacy(Dictionary,owner)只读取原网关输出，get默认取值，turn缺失回退side，unfocused当暂停并丢弃运动/攻击。LabInputGateway可注入legacy_gateway，默认纯键盘不启动设备；生产未接。TAB切角色、右键绕Y观察、Shift短冲、Camera / Legacy切模式。攻击仍action_pending，不新增伤害。可选动作字段不是完整P06调度器。
+
+Motor之后将actual_velocity_mps/distance_m/grounded/tick送AnimationDriver/EventBridge.snapshot；available仍false，不播骨动画、不发NoiseEvent或触觉。P05.2需要真实消费者和人工闭环，不能将字典当作声音/步态已完成。水/战斗/交互端口仍未实现。
+
+最终33项物理检查通过；P01合同63项通过（短冲增量前），最终import/实验12帧exit0。30/60/120Hz停止距离1.557334/1.582223/1.594668m。覆盖起停、180°、墙转、平移/短冲撞墙、窄渠倒退、坡面、台阶受阻、离地、角色/Area和暂停失焦。失败与修正保留日志；游戏检查00:06:47—00:10:46，未超过5分钟。系统证书/用户设置拒写告警不代表GPU或硬件通过。完整清单/命令/退出码见`logs/agent_workflow/p05/summary.json`。
+
 ## P01接口与实验入口（2026-11-17）
 
 入口 `scenes/tests/animal_lab.tscn`，配置 `resources/animal/lab_config.tres`，`scripts/animal/` 下 Resource 导出为唯一默认源，tres 只覆盖豹/蜥形体及物种能力。AnimalProfile 包含 RigMap/AnimationSet/AttackProfile/InteractionProfile；空骨映射、动作阶段与交互规则表示不可用。Dimensions、LandMotion、WaterMotion、Turn、Animation、Combat、Interaction、Debug 分组；body_radius_m/body_length_m只从body_size_m派生。能力列表为将来配置，不表示已实现。

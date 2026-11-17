@@ -17,7 +17,7 @@ func build(profile: AnimalProfile) -> void:
 	collision_preview.material_override.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	collision_preview.visible = false
 	var label := Label3D.new()
-	label.text = "%s PLACEHOLDER\n0 bones / no clips" % profile.species_id
+	label.text = "%s PLACEHOLDER\nP05 motion gait / 0 bones" % profile.species_id
 	label.position.y = body.y + profile.limb_size_m.y
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	add_child(label)

@@ -1386,26 +1386,72 @@
         "formula_id":  "F-P01-PROXY-DIMENSIONS"
     },
     {
-        "rounding":  "浮点不取整；层矩阵为整数按位或",
-        "example":  "(1,1)先归一化再×3 -\u003e (2.12132,0,2.12132)m/s，模3；实际0且motor_pending，非动物运行速度。",
-        "sources":  "scripts/animal/animal_profile.gd; placeholder_visual.gd; animal_motor.gd; animal_lab.gd",
-        "version":  "P01_UNCOMMITTED_2026-11-17",
-        "limits":  "意向向量limit_length到1；无其他运行clamp",
-        "design_status":  "PROPOSED",
-        "explanation":  "独立实验数据合同，不批准生产平衡",
-        "title":  "实验意向期望速度（Motor未实施）",
-        "expression":  "v_expected=(limit_length(intent.movement).x,0,limit_length(intent.movement).y)*requested_speed_mps; v_actual=0 (P01 stub)",
-        "system":  "world",
-        "operations":  [
-                           "v_expected=(limit_length(intent.movement).x,0,limit_length(intent.movement).y)*requested_speed_mps; v_actual=0 (P01 stub)"
-                       ],
-        "runtime_status":  "63项定向合同通过；资源完整导出值、视觉/硬件UNVERIFIED",
-        "parameter_ids":  [
-                              "PAR-WORLD-ANIMAL_LAB-PROFILE-REQUESTED_SPEED_MPS"
-                          ],
-        "use_conditions":  "P01独立实验场",
-        "formula_id":  "F-P01-INTENT-VELOCITY"
-    },
+    "rounding":  "浮点不取整；层矩阵为整数按位或",
+    "example":  "From 3m/s with b=2.8m/s²: analytic v²/(2b)=1.60714m; observed30/60/120Hz semi-implicit stops1.557334/1.582223/1.594668m. Legacy reverse first brakes existing forward velocity.",
+    "sources":  "scripts/animal/animal_motor.gd; intent_adapter.gd; lab_input_gateway.gd; animal_profile.gd; resources/animal/lab_config.tres",
+    "version":  "P05_WORKSPACE_2026-11-18",
+    "limits":  "Positive Resource seeds required; world input length capped1; no automatic step-up. Sparse physics support/primitive shapes do not prove visual feet/continuous mesh contact.",
+    "design_status":  "PROPOSED",
+    "explanation":  "独立实验数据合同，不批准生产平衡",
+    "title":  "P05惯性运动与实际位移采样",
+    "expression":  "heading=-basis.z; error=signed_angle(heading,world_direction); large-angle brakes; omega_limit=omega0/(1+speed/(omega0*radius)) above pivot speed; omega=move_toward(omega,clamp(error/dt),angular_accel_or_brake*dt); target=heading*speed*max(0,cos(error)) or signed legacy forward; burst target=heading*burst_speed for duration with recovery and rising-edge guard; v=move_toward(v,target,a_or_b*dt); velocity m/s -\u003e move_and_slide once; actual=(position_after-position_before)/dt; horizontal_distance=length(actual.xz)*dt; native blocked-yaw release target and latch follow F-P05-CONTACT-RELEASE; large-angle drive=0 applies to native mode only; LEGACY OVERRIDE: omega_target=-turn*turn_limit (analog), native large-angle omega=0 gate excluded; angular reversal move_toward(omega,0,turn_brake*dt) before accelerating toward opposite target; forward/back drive and yaw axis independent; lab defaults Legacy",
+    "system":  "world",
+    "operations":  [
+                       "Choose exactly one native/legacy source after original gateway normalization",
+                       "Brake above angle threshold before pivot; independent angular acceleration/brake; collision rejection clears angular speed",
+                       "Burst has duration/recovery and uses same velocity/collision integration; no action-clock/animation event authority",
+                       "Project support ray ahead; cancel snap without support, apply gravity; maximum floor slope unchanged by step handling",
+                       "Sample actual displacement for animation/noise ports; no actual playback/sound/haptics implemented"
+                   ],
+    "runtime_status":  "SUPERSEDED by explicit user strategy replacement; historical pass evidence does not validate current policy",
+    "parameter_ids":  [
+                          "PAR-WORLD-ANIMAL_LAB-PROFILE-REQUESTED_SPEED_MPS",
+                          "PAR-WORLD-ANIMAL_LAB-PROFILE-ACCELERATION_MPS2",
+                          "PAR-WORLD-ANIMAL_LAB-PROFILE-BRAKING_MPS2",
+                          "PAR-WORLD-ANIMAL_LAB-PROFILE-BURST_SPEED_MPS",
+                          "PAR-WORLD-ANIMAL_LAB-PROFILE-BURST_DURATION_S",
+                          "PAR-WORLD-ANIMAL_LAB-PROFILE-BURST_RECOVERY_S",
+                          "PAR-WORLD-ANIMAL_LAB-PROFILE-GRAVITY_MPS2",
+                          "PAR-WORLD-ANIMAL_LAB-PROFILE-MAX_SLOPE_RAD",
+                          "PAR-WORLD-ANIMAL_LAB-PROFILE-FLOOR_SNAP_M",
+                          "PAR-WORLD-ANIMAL_LAB-PROFILE-COLLISION_MARGIN_M",
+                          "PAR-WORLD-ANIMAL_LAB-PROFILE-ROTATION_SWEEP_STEP_M",
+                          "PAR-WORLD-ANIMAL_LAB-PROFILE-TURN_SPEED_RADPS",
+                          "PAR-WORLD-ANIMAL_LAB-PROFILE-TURN_ACCEL_RADPS2",
+                          "PAR-WORLD-ANIMAL_LAB-PROFILE-TURN_BRAKE_RADPS2",
+                          "PAR-WORLD-ANIMAL_LAB-PROFILE-MIN_TURN_RADIUS_M",
+                          "PAR-WORLD-ANIMAL_LAB-PROFILE-PIVOT_SPEED_MPS",
+                          "PAR-WORLD-ANIMAL_LAB-PROFILE-BRAKING_ANGLE_RAD",
+                          "PAR-WORLD-ANIMAL_LAB-CONFIG-CAMERA_ORBIT_RAD_PER_PX"
+                      ],
+    "use_conditions":  "HISTORICAL P05 approximate policy; replaced by direct production inheritance F-P05-PRODUCTION-MOVEMENT",
+    "formula_id":  "F-P01-INTENT-VELOCITY",
+    "history":  [
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "v_expected=(limit_length(intent.movement).x,0,limit_length(intent.movement).y)*requested_speed_mps; v_actual=0 (P01 stub)",
+                        "reason":  "P05 replaces P01 stub; old formula retained here",
+                        "approval":  "PROPOSED"
+                    },
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "heading=-basis.z; error=signed_angle(heading,world_direction); large-angle brakes; omega_limit=omega0/(1+speed/(omega0*radius)) above pivot speed; omega=move_toward(omega,clamp(error/dt),angular_accel_or_brake*dt); target=heading*speed*max(0,cos(error)) or signed legacy forward; burst target=heading*burst_speed for duration with recovery and rising-edge guard; v=move_toward(v,target,a_or_b*dt); velocity m/s -\u003e move_and_slide once; actual=(position_after-position_before)/dt; horizontal_distance=length(actual.xz)*dt",
+                        "reason":  "P05 contact recovery overrides target only after blocked native yaw; legacy full-turn must retain signed forward",
+                        "approval":  "PROPOSED; no old tuning changes"
+                    },
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "heading=-basis.z; error=signed_angle(heading,world_direction); large-angle brakes; omega_limit=omega0/(1+speed/(omega0*radius)) above pivot speed; omega=move_toward(omega,clamp(error/dt),angular_accel_or_brake*dt); target=heading*speed*max(0,cos(error)) or signed legacy forward; burst target=heading*burst_speed for duration with recovery and rising-edge guard; v=move_toward(v,target,a_or_b*dt); velocity m/s -\u003e move_and_slide once; actual=(position_after-position_before)/dt; horizontal_distance=length(actual.xz)*dt; native blocked-yaw release target and latch follow F-P05-CONTACT-RELEASE; large-angle drive=0 applies to native mode only",
+                        "reason":  "Default Legacy and simultaneous moving steering; follows Mother._steer semantics, no numeric values changed",
+                        "approval":  "User direction-mode request; balance values PROPOSED"
+                    },
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "heading=-basis.z; error=signed_angle(heading,world_direction); large-angle brakes; omega_limit=omega0/(1+speed/(omega0*radius)) above pivot speed; omega=move_toward(omega,clamp(error/dt),angular_accel_or_brake*dt); target=heading*speed*max(0,cos(error)) or signed legacy forward; burst target=heading*burst_speed for duration with recovery and rising-edge guard; v=move_toward(v,target,a_or_b*dt); velocity m/s -\u003e move_and_slide once; actual=(position_after-position_before)/dt; horizontal_distance=length(actual.xz)*dt; native blocked-yaw release target and latch follow F-P05-CONTACT-RELEASE; large-angle drive=0 applies to native mode only; LEGACY OVERRIDE: omega_target=-turn*turn_limit (analog), native large-angle omega=0 gate excluded; angular reversal move_toward(omega,0,turn_brake*dt) before accelerating toward opposite target; forward/back drive and yaw axis independent; lab defaults Legacy",
+                        "reason":  "User requires exact production Mother strategy; approximate policy retired, original evidence retained"
+                    }
+                ]
+},
     {
         "rounding":  "浮点不取整；层矩阵为整数按位或",
         "example":  "actor mask=32|64=96（第6/7层）；靶第8层仅预留查询，当前无攻击查询。Main第1/2/3/5层不改。",
@@ -1579,5 +1625,229 @@
     "version": "CURRENT_IMPLEMENTATION",
     "design_status": "PROPOSED",
     "runtime_status": "VERIFIED5phase head roundtrip per clip under1mm; new20visual UNVERIFIED"
+}
+,
+{
+    "formula_id":  "F-P05-ROTATION-BODY",
+    "system":  "world",
+    "title":  "P05固定身体凸盒与旋转包络",
+    "explanation":  "Torso plus head and tail boxes; logic shape independent of visual scale; ownRID excluded; query only bodies using isolated world/actor masks.",
+    "expression":  "Fixed torso/head/tail convexes unchanged; production Mother queries adapted through actor.test_move at candidate pose, sweep and endpoint; inspect all contacts, ignore only walkable floor normals; actual zero-motion yaw commits sample intermediate poses at ceil(abs(angle)*radius/rotation_sweep_step_m); Motor checks turn before move or after swept corner release, never installs a shifted-only-valid yaw at old pose",
+    "sources":  "scripts/animal/local_avoidance.gd:_probe/_is_clear_from; scripts/animal/animal_motor.gd",
+    "parameter_ids":  [
+                          "PAR-WORLD-ANIMAL_LAB-PROFILE-REQUESTED_SPEED_MPS",
+                          "PAR-WORLD-ANIMAL_LAB-PROFILE-TAIL_LENGTH_M",
+                          "PAR-WORLD-ANIMAL_LAB-PROFILE-BODY_SIZE_M",
+                          "PAR-WORLD-ANIMAL_LAB-PROFILE-HEAD_EXTENT_M",
+                          "PAR-WORLD-ANIMAL_LAB-PROFILE-ACCELERATION_MPS2",
+                          "PAR-WORLD-ANIMAL_LAB-PROFILE-BRAKING_MPS2",
+                          "PAR-WORLD-ANIMAL_LAB-PROFILE-BURST_SPEED_MPS",
+                          "PAR-WORLD-ANIMAL_LAB-PROFILE-BURST_DURATION_S",
+                          "PAR-WORLD-ANIMAL_LAB-PROFILE-BURST_RECOVERY_S",
+                          "PAR-WORLD-ANIMAL_LAB-PROFILE-GRAVITY_MPS2",
+                          "PAR-WORLD-ANIMAL_LAB-PROFILE-MAX_SLOPE_RAD",
+                          "PAR-WORLD-ANIMAL_LAB-PROFILE-FLOOR_SNAP_M",
+                          "PAR-WORLD-ANIMAL_LAB-PROFILE-COLLISION_MARGIN_M",
+                          "PAR-WORLD-ANIMAL_LAB-PROFILE-ROTATION_SWEEP_STEP_M",
+                          "PAR-WORLD-ANIMAL_LAB-PROFILE-TURN_SPEED_RADPS",
+                          "PAR-WORLD-ANIMAL_LAB-PROFILE-TURN_ACCEL_RADPS2",
+                          "PAR-WORLD-ANIMAL_LAB-PROFILE-TURN_BRAKE_RADPS2",
+                          "PAR-WORLD-ANIMAL_LAB-PROFILE-MIN_TURN_RADIUS_M",
+                          "PAR-WORLD-ANIMAL_LAB-PROFILE-PIVOT_SPEED_MPS",
+                          "PAR-WORLD-ANIMAL_LAB-PROFILE-BRAKING_ANGLE_RAD",
+                          "PAR-WORLD-ANIMAL_LAB-CONFIG-CAMERA_ORBIT_RAD_PER_PX"
+                      ],
+    "operations":  [
+                       "Fixed convex primitives cover torso/head/tail; bone hurtboxes remain Areas and never block",
+                       "Split yaw by angular arc length at maximum conservative radius",
+                       "XZ envelope covers intermediate arc, endpoint-only sweep not assumed; y shrink excludes floor contact margin",
+                       "Blocked candidate never writes root; previously accepted substeps retained; translation and burst use same move_and_slide"
+                   ],
+    "rounding":  "ceil substep count; floats otherwise",
+    "limits":  "Conservative near walls and ramps; Y query shrink by safe_margin excludes contact tolerance; no exact animated tail or stair stepping",
+    "use_conditions":  "isolated AnimalLab; no production layer changes",
+    "example":  "Caiman R=1.4+1.4+.8=3.6m; 180degrees with .025m sweep spacing needs453 substeps; coarse request still stops at wall before intermediate body overlap",
+    "version":  "P05_WORKSPACE_2026-11-18",
+    "design_status":  "PROPOSED",
+    "runtime_status":  "Current geometry adapter27 checks PASS; former inflated-box method retained in history",
+    "history":  [
+                    null,
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "torso.size=body_size; head.center.z=-(body.z+head.z)/2; tail.center.z=(body.z+tail_length)/2; tail.size=(body.x/3,body.y/2,tail_length); R=body.z/2+max(tail_length,head.z)+body.x/2; N=max(1,ceil(abs(yaw_delta)*R/sweep_step_m)); h=yaw_delta/N; per-shape candidate yaw: expandXZ by2*R*abs(h), shrinkY by min(2*safe_margin,height/2), intersect body mask excluding ownRID; stop at last accepted pose",
+                        "reason":  "User requires exact production Mother strategy; approximate policy retired, original evidence retained"
+                    }
+                ]
+}
+,
+{
+    "formula_id":  "F-P05-CONTACT-RELEASE",
+    "system":  "world",
+    "title":  "P05保留接触意向脱离转向死锁",
+    "explanation":  "Uses production Mother contact principle without importing old pose writer. No teleport or collision shape reduction.",
+    "expression":  "if yaw sweep blocked and native request nonzero: releasing=true; else clear when abs(error)\u003cbraking_angle or request=0 or legacy; while releasing: target=limit_length(request)*min(requested_speed,contact_release_speed), cancel burst; integrate velocity using existing a/b*dt then move_and_slide; legacy signed forward is not zeroed by full turn input",
+    "parameter_ids":  [
+                          "PAR-WORLD-ANIMAL_LAB-PROFILE-CONTACT_RELEASE_SPEED_MPS",
+                          "PAR-WORLD-ANIMAL_LAB-PROFILE-REQUESTED_SPEED_MPS",
+                          "PAR-WORLD-ANIMAL_LAB-PROFILE-BRAKING_ANGLE_RAD",
+                          "PAR-WORLD-ANIMAL_LAB-PROFILE-ACCELERATION_MPS2",
+                          "PAR-WORLD-ANIMAL_LAB-PROFILE-BRAKING_MPS2",
+                          "PAR-WORLD-ANIMAL_LAB-PROFILE-ROTATION_SWEEP_STEP_M"
+                      ],
+    "sources":  "scripts/animal/animal_motor.gd; animal_profile.gd; tests/animal_motor_test.gd",
+    "operations":  [
+                       "Free-space steering unchanged; retain native world intention only after swept yaw fails",
+                       "Latch across alternating rotation accept/reject ticks until large turn relieved; release input clears latch",
+                       "Short burst cancelled during recovery; no lateral burst",
+                       "Existing inertia brakes prior motion; target capped at .8m/s default; same single collision solve still blocks wall/body"
+                   ],
+    "rounding":  "floating point, no rounding",
+    "limits":  "No path planner, no guarantee of escape from physically sealed spaces; body envelope/step blocking unchanged",
+    "use_conditions":  "HISTORICAL P05 approximate policy; replaced by direct production inheritance F-P05-PRODUCTION-MOVEMENT",
+    "example":  "Facing -Z at head contact with wall: request(+X-Z)/sqrt2 yields target(.565685,0,-.565685)m/s; wall rejects inward component and keeps tangent. Request+Z triggers safe retreat while space for turn develops.",
+    "version":  "P05_UNSTICK_2026-11-18",
+    "design_status":  "PROPOSED",
+    "runtime_status":  "SUPERSEDED by explicit user strategy replacement; historical pass evidence does not validate current policy",
+    "history":  [
+                    null,
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "if yaw sweep blocked and native request nonzero: releasing=true; else clear when abs(error)\u003cbraking_angle or request=0 or legacy; while releasing: target=limit_length(request)*min(requested_speed,contact_release_speed), cancel burst; integrate velocity using existing a/b*dt then move_and_slide; legacy signed forward is not zeroed by full turn input",
+                        "reason":  "User requires exact production Mother strategy; approximate policy retired, original evidence retained"
+                    }
+                ]
+}
+,
+{
+    "formula_id":  "F-P05-RAMP-ENTRY",
+    "system":  "world",
+    "title":  "实验坡道入口与平地接缝",
+    "explanation":  "The old Z-axis rotation presented a vertical side to the spawn-side approach. Correct fixture geometry, not increasing floor_max_angle or adding step-up.",
+    "expression":  "ramp.rotation.x=angle; flat_top=flat.center.y+flat.size.y/2; ramp_low_top=ramp.center.y-ramp.size.z/2*sin(angle)+ramp.size.y/2*cos(angle); ramp.center.y proposal=flat_top+size.z/2*sin(angle)-size.y/2*cos(angle)",
+    "parameter_ids":  [
+                          "PAR-WORLD-ANIMAL_LAB-CONFIG-FIXTURE_POSITIONS_M",
+                          "PAR-WORLD-ANIMAL_LAB-CONFIG-FIXTURE_SIZES_M",
+                          "PAR-WORLD-ANIMAL_LAB-CONFIG-RAMP_ANGLE_RAD"
+                      ],
+    "operations":  [
+                       "Pitch about X, rising toward-Z; root identity yaw faces uphill",
+                       "Keep width5m/depth4m/thickness.4m/angle.3rad unchanged",
+                       "CenterY=.399973m keeps entry lip approximately0m; change only ramp member of positions array",
+                       "Motor remains collision-driven; step-up/teleport not added"
+                   ],
+    "sources":  "scripts/animal/animal_lab.gd:build_fixtures; scripts/animal/lab_config.gd:fixture_positions_m/ramp_angle_rad; tests/animal_motor_test.gd",
+    "rounding":  "Resource stores six decimals; low lip error \u003c1 micrometre against formula",
+    "limits":  "Fixed lab fixture; not procedural terrain alignment. Visual feet/support and all species slope traversal UNVERIFIED.",
+    "use_conditions":  "P05 standalone ramp from+Z, not main-game terrain migration",
+    "example":  "a=.3rad,L=4m,t=.4m,ground=0: cy=2*sin(.3)-.2*cos(.3)=.3999731155m; old.65m had a raised entry. After axis correction native-Z approach reaches z=-11.15865, actor maxY1.460244m.",
+    "version":  "P05_RAMP_FIX_2026-11-18",
+    "design_status":  "PROPOSED",
+    "runtime_status":  "38/38 targeted checks PASS; front approach fails2checks before fix, succeeds after; manual visual UNVERIFIED"
+}
+,
+{
+    "formula_id":  "F-P05-LOCAL-AVOIDANCE",
+    "system":  "world",
+    "title":  "P05主游戏局部避障策略适配",
+    "explanation":  "Mother candidate fan/side retention/turn preference/lateral stroke/corner-release budget applied to a multi-convex CharacterBody. Helper proposes, Motor alone writes pose.",
+    "expression":  "probe=max(look_ahead,abs(drive)*requested_speed*(turn?dt:anticipation)); candidates=retained_heading then goal+side*min(angle*step/(samples/2),pi/2); test current multi-shape body translation; choose preferred turn side before opposite side; omega clamp by current speed; speed_scale=lerp(1,min_ratio,min(abs(yaw_error)/(pi/2),1)); blocked yaw may lateral-stroke along swept-clear bypass; corner_step=min(release_speed*dt,max(0,release_budget-used)); choose backward or preferred side only if swept shift and ALL intermediate yaw poses at offset clear; cap actual velocity by remaining_budget/dt; used+=actual_horizontal_distance",
+    "parameter_ids":  [
+                          "PAR-WORLD-ANIMAL_LAB-PROFILE-AVOIDANCE_ENABLED",
+                          "PAR-WORLD-ANIMAL_LAB-PROFILE-LOOK_AHEAD_M",
+                          "PAR-WORLD-ANIMAL_LAB-PROFILE-ANTICIPATION_S",
+                          "PAR-WORLD-ANIMAL_LAB-PROFILE-AVOIDANCE_ANGLE_RAD",
+                          "PAR-WORLD-ANIMAL_LAB-PROFILE-AVOIDANCE_TURN_LIMIT_RAD",
+                          "PAR-WORLD-ANIMAL_LAB-PROFILE-AVOIDANCE_MIN_SPEED_RATIO",
+                          "PAR-WORLD-ANIMAL_LAB-PROFILE-AVOIDANCE_SAMPLES",
+                          "PAR-WORLD-ANIMAL_LAB-PROFILE-CORNER_RELEASE_DISTANCE_M",
+                          "PAR-WORLD-ANIMAL_LAB-PROFILE-REQUESTED_SPEED_MPS",
+                          "PAR-WORLD-ANIMAL_LAB-PROFILE-ROTATION_SWEEP_STEP_M",
+                          "PAR-WORLD-ANIMAL_LAB-PROFILE-MAX_SLOPE_RAD",
+                          "PAR-WORLD-ANIMAL_LAB-PROFILE-CONTACT_RELEASE_SPEED_MPS"
+                      ],
+    "sources":  "scripts/animal/local_avoidance.gd; animal_motor.gd; baseline scripts/behavior/mother.gd:225-400",
+    "operations":  [
+                       "No mutation by LocalAvoidance; pure virtual offset yaw query available via apply=false",
+                       "Native camera mode optional; Legacy default and explicit turn semantics preserved",
+                       "Walkable floor normals are not lateral blockers; actual move_and_slide still solves slope/step",
+                       "Dead end remains blocked; no forced teleport or guarantee of global route"
+                   ],
+    "rounding":  "integer candidate count, ceil rotation substeps; float integration",
+    "limits":  "Local geometric policy only, not graph/territory/AI-route migration. No stair climbing/water simulation. New seeds positive expected; no formal approval.",
+    "use_conditions":  "HISTORICAL P05 approximate policy; replaced by direct production inheritance F-P05-PRODUCTION-MOVEMENT",
+    "example":  "defaults lookahead1.5m/anticipation.9s/angle.8rad/8samples/minspeed.4/releasebudget.25m; forward three species bypass small wall, reverse mother bypass; closed corridor remains blocked",
+    "version":  "P05_2_2026-11-18",
+    "design_status":  "PROPOSED",
+    "runtime_status":  "SUPERSEDED by explicit user strategy replacement; historical pass evidence does not validate current policy",
+    "history":  [
+                    null,
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "probe=max(look_ahead,abs(drive)*requested_speed*(turn?dt:anticipation)); candidates=retained_heading then goal+side*min(angle*step/(samples/2),pi/2); test current multi-shape body translation; choose preferred turn side before opposite side; omega clamp by current speed; speed_scale=lerp(1,min_ratio,min(abs(yaw_error)/(pi/2),1)); blocked yaw may lateral-stroke along swept-clear bypass; corner_step=min(release_speed*dt,max(0,release_budget-used)); choose backward or preferred side only if swept shift and ALL intermediate yaw poses at offset clear; cap actual velocity by remaining_budget/dt; used+=actual_horizontal_distance",
+                        "reason":  "User requires exact production Mother strategy; approximate policy retired, original evidence retained"
+                    }
+                ]
+},
+{
+    "formula_id":  "F-P05-MOTION-FEEDBACK",
+    "system":  "world",
+    "title":  "实际位移驱动代理步态与地面噪声",
+    "explanation":  "P05 AnimationPlayer proxy limbs and shared NoiseEvent ground bus only; no production audio/haptics/action clock or AnimationTree.",
+    "expression":  "v_actual=(after-before)/dt; horizontal_speed=length(v_actual.xz); if !grounded or speed\u003cidle_threshold: Idle/stop proxy; else rate=clamp(speed/gait_reference,min_rate,max_rate), reverse if dot(v_actual,heading)\u003c0; manually advance AnimationPlayer by dt with signed rate. grounded movement above threshold emits ENVIRONMENT_DISTURBANCE at interval with intensity=min(1,speed/reference), loudness=radius*intensity; identity=actor_id+generation+monotonic_count; timestamp monotonic",
+    "parameter_ids":  [
+                          "PAR-WORLD-ANIMAL_LAB-PROFILE-GAIT_REFERENCE_SPEED_MPS",
+                          "PAR-WORLD-ANIMAL_LAB-PROFILE-GAIT_CYCLE_S",
+                          "PAR-WORLD-ANIMAL_LAB-PROFILE-GAIT_SWING_RAD",
+                          "PAR-WORLD-ANIMAL_LAB-PROFILE-GAIT_MIN_RATE",
+                          "PAR-WORLD-ANIMAL_LAB-PROFILE-GAIT_MAX_RATE",
+                          "PAR-WORLD-ANIMAL_LAB-PROFILE-MOTION_IDLE_SPEED_MPS",
+                          "PAR-WORLD-ANIMAL_LAB-PROFILE-MOVEMENT_NOISE_RADIUS_M",
+                          "PAR-WORLD-ANIMAL_LAB-PROFILE-MOVEMENT_NOISE_INTERVAL_S"
+                      ],
+    "sources":  "scripts/animal/motion_animation_driver.gd; motion_event_bridge.gd; level01/noise_event.gd; animal_actor.gd; animal_lab.gd",
+    "operations":  [
+                       "Actor calls Motor once before presentation/event sampling",
+                       "Proxy Animation tracks only Limb rotations; no root tracks or collision writes",
+                       "Blocked held intent/airborne emits no movement noise; optional camera look never drives gait",
+                       "Reset clears caches while event count/clock remain monotonic; lab signal consumer records shared event snapshot"
+                   ],
+    "rounding":  "float playback/time, integer monotonic event count",
+    "limits":  "No final-model foot-contact/GPU/real audible sound approval. Water/action clips deferred to their own tasks.",
+    "use_conditions":  "P05 partitioned visual placeholder; no asset/model replacement required",
+    "example":  "speed1.5m/s/reference1.5=1x; clamp.65-1.45. Wall resolved speed0 yields Idle and no new event even with held W; ground radius8m at intensity1 and interval.4s are proposals.",
+    "version":  "P05_2_2026-11-18",
+    "design_status":  "PROPOSED",
+    "runtime_status":  "22 integration including actual limb track/event bus and wall/reset controls PASS; visual UNVERIFIED"
+}
+,
+{
+    "formula_id":  "F-P05-PRODUCTION-MOVEMENT",
+    "system":  "world",
+    "title":  "P05直接复用生产Mother与MotherBurst",
+    "explanation":  "No copied steer/navigate/bypass/corner/burst algorithm: subclass inherits exact production methods. New backend only adapts whole body contact and Motor commits.",
+    "expression":  "strategy.advance(original legacy side/turn/forward and edge actions,dt) executes inherited Mother/MotherBurst on virtual pose; Motor receives proposed XZ displacement/yaw; prove yaw at old pose or after swept corner displacement, apply once through CharacterBody+gravity/slope/snap; actual_velocity=(after-before)/dt feeds existing proxy and canonical ground noise. Default forward speed follows F-MOVE-TRAVEL:3*1.5=4.5m/s; release follows production immediate horizontal stop; source steering/corner/burst defaults unchanged",
+    "parameter_ids":  [
+                          "PAR-WORLD-ANIMAL_LAB-PROFILE-MAIN_MOVEMENT_OVERRIDES",
+                          "PAR-WORLD-ANIMAL_LAB-PROFILE-BODY_SIZE_M",
+                          "PAR-WORLD-ANIMAL_LAB-PROFILE-HEAD_EXTENT_M",
+                          "PAR-WORLD-ANIMAL_LAB-PROFILE-TAIL_LENGTH_M",
+                          "PAR-WORLD-ANIMAL_LAB-PROFILE-MAX_SLOPE_RAD",
+                          "PAR-WORLD-ANIMAL_LAB-PROFILE-ROTATION_SWEEP_STEP_M"
+                      ],
+    "sources":  "scripts/behavior/mother.gd; mother_burst.gd; scripts/animal/local_avoidance.gd; animal_motor.gd",
+    "operations":  [
+                       "Canonical source defaults inherited without second seed table; explicit Resource overrides default empty",
+                       "Actual actor position written only by Motor; strategy virtual mesh invisible/noncolliding and route setup disabled in lab",
+                       "Compound motion query inspects all contact normals rather than trusting first head/floor hit",
+                       "Branch API requires confirmed junction context and original side channel; do not invent branch goals from arbitrary blockers",
+                       "No collision shape shrinking; physically unpassable openings remain blocked"
+                   ],
+    "rounding":  "Uses original production integration/binary safe-fraction rules; float physics adapter tolerance .002m for parity traces",
+    "limits":  "P05 full source movement semantics replace earlier prototype acceleration/radius/stop-distance assumptions. Same strategy is not proof of identical passage geometry: new body includes head/tail. Manual geometry and hardware pending; production map/return path graph/attack settlement not migrated.",
+    "use_conditions":  "Default Legacy; optional camera wish translated to same production legacy protocol, no second avoidance policy",
+    "example":  "27 checks: free forward/reverse/turn/release traces within2mm and yaw1e-4rad, dash/quickturn parity; head-only1m opening rejected for1.6m torso;20m wall bypass;2m corridor refused turn can reverse; confirmed4m junction entered from its interior crosses right branch",
+    "version":  "P05_MAIN_STRATEGY_2026-11-18",
+    "design_status":  "PROPOSED",
+    "runtime_status":  "27 main-strategy checks +63 scene contract PASS; visual/hardware UNVERIFIED"
 }
 ]

@@ -27,6 +27,11 @@ capabilities = PackedStringArray("walk", "run", "crawl", "swim", "dive", "bite",
 [sub_resource type="Resource" id="Jaguar"]
 script = ExtResource("2")
 species_id = &"jaguar"
+acceleration_mps2 = 6.0
+braking_mps2 = 8.0
+turn_speed_radps = 2.443461
+turn_accel_radps2 = 7.330383
+turn_brake_radps2 = 9.773844
 rig_map = SubResource("Rig")
 animation_set = SubResource("Animations")
 attack_profile = SubResource("Attack")
@@ -41,6 +46,11 @@ placeholder_color = Color(0.85, 0.22, 0.08, 1)
 [sub_resource type="Resource" id="Tegu"]
 script = ExtResource("2")
 species_id = &"tegu"
+acceleration_mps2 = 4.0
+braking_mps2 = 6.0
+turn_speed_radps = 2.967060
+turn_accel_radps2 = 8.901180
+turn_brake_radps2 = 11.868240
 rig_map = SubResource("Rig")
 animation_set = SubResource("Animations")
 attack_profile = SubResource("Attack")

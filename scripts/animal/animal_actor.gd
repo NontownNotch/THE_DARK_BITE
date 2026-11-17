@@ -13,8 +13,7 @@ var last_tick: int = -1
 func _ready() -> void:
 	actor_id = StringName(str(get_instance_id()))
 	spawn_pose = transform
-	$BodyCollision.shape = BoxShape3D.new()
-	$BodyCollision.shape.size = profile.body_size_m
+	motor.configure(self, profile)
 	$VisualRoot.build(profile)
 	reset_actor()
 
@@ -22,13 +21,19 @@ func advance(delta: float, tick: int) -> void:
 	assert(tick > last_tick, "Duplicate AnimalActor physical tick")
 	last_tick = tick
 	var intent: AnimalIntent = adapter.consume()
+	if intent.motion_paused:
+		release_control()
 	last_rejection = &""
 	if intent.action != &"None":
 		last_rejection = &"action_pending"
 	# Intent -> capability/interruption -> authoritative time -> Motor -> sampling
 	if state.action != &"None" and state.life == &"Alive":
 		state.action_time_s += delta
-	motor.advance(self, intent, profile, tick)
+	motor.advance(self, intent, profile, tick, delta)
+	var motion := {"actual_velocity_mps": motor.actual_velocity_mps,
+		"distance_m": motor.distance_m, "grounded": is_on_floor(), "tick": tick}
+	$AnimationDriver.snapshot = motion.duplicate()
+	$EventBridge.snapshot = motion.duplicate()
 	$WaterProbe.sample(self, delta)
 	$AnimationDriver.sample(self, delta)
 	$GroundingSolver.sample(self, delta)
@@ -42,7 +47,8 @@ func advance(delta: float, tick: int) -> void:
 func release_control() -> void:
 	adapter.clear()
 	state.release()
-	for port in [&"CombatAdapter", &"InteractionParticipant", &"EventBridge"]:
+	motor.stop(self)
+	for port in [&"CombatAdapter", &"InteractionParticipant", &"AnimationDriver", &"EventBridge"]:
 		get_node(NodePath(port)).clear()
 
 func reset_actor() -> void:

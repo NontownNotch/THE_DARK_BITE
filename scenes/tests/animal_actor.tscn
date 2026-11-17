@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scripts/animal/animal_actor.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/animal/animal_state.gd" id="2"]
@@ -6,6 +6,8 @@
 [ext_resource type="Script" path="res://scripts/animal/intent_adapter.gd" id="4"]
 [ext_resource type="Script" path="res://scripts/animal/animal_port.gd" id="5"]
 [ext_resource type="Script" path="res://scripts/animal/placeholder_visual.gd" id="6"]
+[ext_resource type="Script" path="res://scripts/animal/motion_animation_driver.gd" id="7"]
+[ext_resource type="Script" path="res://scripts/animal/motion_event_bridge.gd" id="8"]
 [sub_resource type="BoxShape3D" id="Body"]
 
 [node name="AnimalActor" type="CharacterBody3D"]
@@ -35,8 +37,8 @@ script = ExtResource("5")
 [node name="InteractionParticipant" type="Node" parent="."]
 script = ExtResource("5")
 [node name="AnimationDriver" type="Node" parent="."]
-script = ExtResource("5")
+script = ExtResource("7")
 [node name="GroundingSolver" type="Node" parent="."]
 script = ExtResource("5")
 [node name="EventBridge" type="Node" parent="."]
-script = ExtResource("5")
+script = ExtResource("8")

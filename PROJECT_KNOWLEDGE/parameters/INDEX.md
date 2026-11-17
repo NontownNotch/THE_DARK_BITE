@@ -850,6 +850,7 @@
 | PAR-WORLD-WAYPOINT_ROUTES-QUERY_MARGIN | 路径球体查询边距 | world/G | UNKNOWN | [Design](../systems/world/DESIGN.md#par-world-waypoint_routes-query_margin) |
 | PAR-WORLD-ANIMAL_LAB-CONFIG-ACTOR_LAYER | 动物实验场 actor_layer | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-animal_lab-config-actor_layer) |
 | PAR-WORLD-ANIMAL_LAB-CONFIG-CAMERA_FOV_DEGREES | 动物实验场 camera_fov_degrees | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-animal_lab-config-camera_fov_degrees) |
+| PAR-WORLD-ANIMAL_LAB-CONFIG-CAMERA_ORBIT_RAD_PER_PX | P05实验 camera_orbit_rad_per_px | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-animal_lab-config-camera_orbit_rad_per_px) |
 | PAR-WORLD-ANIMAL_LAB-CONFIG-CAMERA_POSITION_M | 动物实验场 camera_position_m | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-animal_lab-config-camera_position_m) |
 | PAR-WORLD-ANIMAL_LAB-CONFIG-CAMERA_TARGET_M | 动物实验场 camera_target_m | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-animal_lab-config-camera_target_m) |
 | PAR-WORLD-ANIMAL_LAB-CONFIG-ENABLED | 动物实验场 enabled | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-animal_lab-config-enabled) |
@@ -863,15 +864,49 @@
 | PAR-WORLD-ANIMAL_LAB-CONFIG-WATER_POSITIONS_M | 动物实验场 water_positions_m | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-animal_lab-config-water_positions_m) |
 | PAR-WORLD-ANIMAL_LAB-CONFIG-WATER_SIZES_M | 动物实验场 water_sizes_m | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-animal_lab-config-water_sizes_m) |
 | PAR-WORLD-ANIMAL_LAB-CONFIG-WORLD_LAYER | 动物实验场 world_layer | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-animal_lab-config-world_layer) |
+| PAR-WORLD-ANIMAL_LAB-PROFILE-ACCELERATION_MPS2 | P05实验 acceleration_mps2 | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-animal_lab-profile-acceleration_mps2) |
+| PAR-WORLD-ANIMAL_LAB-PROFILE-ANTICIPATION_S | P05.2实验 anticipation_s | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-animal_lab-profile-anticipation_s) |
+| PAR-WORLD-ANIMAL_LAB-PROFILE-AVOIDANCE_ANGLE_RAD | P05.2实验 avoidance_angle_rad | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-animal_lab-profile-avoidance_angle_rad) |
+| PAR-WORLD-ANIMAL_LAB-PROFILE-AVOIDANCE_ENABLED | P05.2实验 avoidance_enabled | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-animal_lab-profile-avoidance_enabled) |
+| PAR-WORLD-ANIMAL_LAB-PROFILE-AVOIDANCE_MIN_SPEED_RATIO | P05.2实验 avoidance_min_speed_ratio | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-animal_lab-profile-avoidance_min_speed_ratio) |
+| PAR-WORLD-ANIMAL_LAB-PROFILE-AVOIDANCE_SAMPLES | P05.2实验 avoidance_samples | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-animal_lab-profile-avoidance_samples) |
+| PAR-WORLD-ANIMAL_LAB-PROFILE-AVOIDANCE_TURN_LIMIT_RAD | P05.2实验 avoidance_turn_limit_rad | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-animal_lab-profile-avoidance_turn_limit_rad) |
 | PAR-WORLD-ANIMAL_LAB-PROFILE-BODY_SIZE_M | 动物实验场 body_size_m | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-animal_lab-profile-body_size_m) |
+| PAR-WORLD-ANIMAL_LAB-PROFILE-BRAKING_ANGLE_RAD | P05实验 braking_angle_rad | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-animal_lab-profile-braking_angle_rad) |
+| PAR-WORLD-ANIMAL_LAB-PROFILE-BRAKING_MPS2 | P05实验 braking_mps2 | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-animal_lab-profile-braking_mps2) |
+| PAR-WORLD-ANIMAL_LAB-PROFILE-BURST_DURATION_S | P05实验 burst_duration_s | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-animal_lab-profile-burst_duration_s) |
+| PAR-WORLD-ANIMAL_LAB-PROFILE-BURST_RECOVERY_S | P05实验 burst_recovery_s | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-animal_lab-profile-burst_recovery_s) |
+| PAR-WORLD-ANIMAL_LAB-PROFILE-BURST_SPEED_MPS | P05实验 burst_speed_mps | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-animal_lab-profile-burst_speed_mps) |
 | PAR-WORLD-ANIMAL_LAB-PROFILE-CAMERA_OFFSET_M | 动物实验场 camera_offset_m | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-animal_lab-profile-camera_offset_m) |
+| PAR-WORLD-ANIMAL_LAB-PROFILE-COLLISION_MARGIN_M | P05实验 collision_margin_m | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-animal_lab-profile-collision_margin_m) |
+| PAR-WORLD-ANIMAL_LAB-PROFILE-CONTACT_RELEASE_SPEED_MPS | 接触受阻时的意向退让速度 | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-animal_lab-profile-contact_release_speed_mps) |
+| PAR-WORLD-ANIMAL_LAB-PROFILE-CORNER_RELEASE_DISTANCE_M | P05.2实验 corner_release_distance_m | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-animal_lab-profile-corner_release_distance_m) |
 | PAR-WORLD-ANIMAL_LAB-PROFILE-FEET_MAX_REACH_M | 动物实验场 feet_max_reach_m | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-animal_lab-profile-feet_max_reach_m) |
+| PAR-WORLD-ANIMAL_LAB-PROFILE-FLOOR_SNAP_M | P05实验 floor_snap_m | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-animal_lab-profile-floor_snap_m) |
+| PAR-WORLD-ANIMAL_LAB-PROFILE-GAIT_CYCLE_S | P05.2实验 gait_cycle_s | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-animal_lab-profile-gait_cycle_s) |
+| PAR-WORLD-ANIMAL_LAB-PROFILE-GAIT_MAX_RATE | P05.2实验 gait_max_rate | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-animal_lab-profile-gait_max_rate) |
+| PAR-WORLD-ANIMAL_LAB-PROFILE-GAIT_MIN_RATE | P05.2实验 gait_min_rate | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-animal_lab-profile-gait_min_rate) |
+| PAR-WORLD-ANIMAL_LAB-PROFILE-GAIT_REFERENCE_SPEED_MPS | P05.2实验 gait_reference_speed_mps | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-animal_lab-profile-gait_reference_speed_mps) |
+| PAR-WORLD-ANIMAL_LAB-PROFILE-GAIT_SWING_RAD | P05.2实验 gait_swing_rad | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-animal_lab-profile-gait_swing_rad) |
+| PAR-WORLD-ANIMAL_LAB-PROFILE-GRAVITY_MPS2 | P05实验 gravity_mps2 | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-animal_lab-profile-gravity_mps2) |
 | PAR-WORLD-ANIMAL_LAB-PROFILE-HEAD_EXTENT_M | 动物实验场 head_extent_m | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-animal_lab-profile-head_extent_m) |
 | PAR-WORLD-ANIMAL_LAB-PROFILE-LIMB_SIZE_M | 动物实验场 limb_size_m | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-animal_lab-profile-limb_size_m) |
+| PAR-WORLD-ANIMAL_LAB-PROFILE-LOOK_AHEAD_M | P05.2实验 look_ahead_m | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-animal_lab-profile-look_ahead_m) |
+| PAR-WORLD-ANIMAL_LAB-PROFILE-MAIN_MOVEMENT_OVERRIDES | 主游戏移动导出属性显式覆盖 | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-animal_lab-profile-main_movement_overrides) |
+| PAR-WORLD-ANIMAL_LAB-PROFILE-MAX_SLOPE_RAD | P05实验 max_slope_rad | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-animal_lab-profile-max_slope_rad) |
+| PAR-WORLD-ANIMAL_LAB-PROFILE-MIN_TURN_RADIUS_M | P05实验 min_turn_radius_m | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-animal_lab-profile-min_turn_radius_m) |
+| PAR-WORLD-ANIMAL_LAB-PROFILE-MOTION_IDLE_SPEED_MPS | P05.2实验 motion_idle_speed_mps | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-animal_lab-profile-motion_idle_speed_mps) |
+| PAR-WORLD-ANIMAL_LAB-PROFILE-MOVEMENT_NOISE_INTERVAL_S | P05.2实验 movement_noise_interval_s | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-animal_lab-profile-movement_noise_interval_s) |
+| PAR-WORLD-ANIMAL_LAB-PROFILE-MOVEMENT_NOISE_RADIUS_M | P05.2实验 movement_noise_radius_m | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-animal_lab-profile-movement_noise_radius_m) |
 | PAR-WORLD-ANIMAL_LAB-PROFILE-NAVIGATION_CLEARANCE_M | 动物实验场 navigation_clearance_m | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-animal_lab-profile-navigation_clearance_m) |
+| PAR-WORLD-ANIMAL_LAB-PROFILE-PIVOT_SPEED_MPS | P05实验 pivot_speed_mps | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-animal_lab-profile-pivot_speed_mps) |
 | PAR-WORLD-ANIMAL_LAB-PROFILE-PLACEHOLDER_COLOR | 动物实验场 placeholder_color | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-animal_lab-profile-placeholder_color) |
 | PAR-WORLD-ANIMAL_LAB-PROFILE-REQUESTED_SPEED_MPS | 动物实验场 requested_speed_mps | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-animal_lab-profile-requested_speed_mps) |
+| PAR-WORLD-ANIMAL_LAB-PROFILE-ROTATION_SWEEP_STEP_M | P05实验 rotation_sweep_step_m | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-animal_lab-profile-rotation_sweep_step_m) |
 | PAR-WORLD-ANIMAL_LAB-PROFILE-TAIL_LENGTH_M | 动物实验场 tail_length_m | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-animal_lab-profile-tail_length_m) |
+| PAR-WORLD-ANIMAL_LAB-PROFILE-TURN_ACCEL_RADPS2 | P05实验 turn_accel_radps2 | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-animal_lab-profile-turn_accel_radps2) |
+| PAR-WORLD-ANIMAL_LAB-PROFILE-TURN_BRAKE_RADPS2 | P05实验 turn_brake_radps2 | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-animal_lab-profile-turn_brake_radps2) |
+| PAR-WORLD-ANIMAL_LAB-PROFILE-TURN_SPEED_RADPS | P05实验 turn_speed_radps | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-animal_lab-profile-turn_speed_radps) |
 | PAR-WORLD-GAMEPLAY_ZONES-ANCHOR_BOTTOM-FA60FBD245 | 场景属性：anchor_bottom | world/H | UNKNOWN | [Design](../systems/world/DESIGN.md#par-world-gameplay_zones-anchor_bottom-fa60fbd245) |
 | PAR-WORLD-GAMEPLAY_ZONES-ANCHOR_TOP-40EEF286E8 | 场景属性：anchor_top | world/H | UNKNOWN | [Design](../systems/world/DESIGN.md#par-world-gameplay_zones-anchor_top-40eef286e8) |
 | PAR-WORLD-GAMEPLAY_ZONES-ANCHORS_PRESET-6D5681B053 | 场景属性：anchors_preset | world/H | UNKNOWN | [Design](../systems/world/DESIGN.md#par-world-gameplay_zones-anchors_preset-6d5681b053) |

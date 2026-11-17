@@ -1,5 +1,11 @@
 # 游戏系统与真实模块清单
 
+2026-11-18验收更新：用户明确将P05记为通过，当前P05为COMPLETE/USER_CONFIRMED（含P05.1/.2/.3）；以下WAITING_MANUAL为旧交接历史。汇总验收不新增逐设备/触觉/GPU独立实测或正式数值批准；未自动执行P06/P14。
+
+2026-11-18 P05.3当前：实验LocalAvoidance直接继承M05 Mother，使用原advance/steer/navigate/bypass/corner/MotherBurst，仅适配整身几何；虚拟策略位姿不控制真实根，Motor唯一提交。旧P05.2近似规划器已替换，当前27项主游戏对照/几何+63合同通过；旧48/22结果仅历史。详见world IMPLEMENTATION，生产源码/Main不改，P05 WAITING_MANUAL。
+
+2026-11-18 P05.2：实验AnimalMotor保持单写者，LocalAvoidance只提案，沿Mother候选绕行/选侧/角落释放预算适配；MotionAnimationDriver手动采样分段代理步态，MotionEventBridge复用NoiseEvent地面语义并由Lab消费。默认Legacy，48运动+22联动+63合同通过；生产未迁移，P06骨动作树/水陆未实施；当前实现见world IMPLEMENTATION，P05整体WAITING_MANUAL。
+
 - Document ID: PK-MODULES
 - 标题：游戏系统与真实模块清单
 - 文档版本：1.0

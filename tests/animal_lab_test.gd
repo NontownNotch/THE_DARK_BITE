@@ -60,8 +60,8 @@ func run() -> void:
 	check(is_equal_approx(lab.actors[2].adapter.consume().movement.length(), 1), "normalized intent")
 	lab.gateway._keys[KEY_D] = true
 	lab._physics_process(0.1)
-	check(lab.actors[2].motor.desired_velocity_mps.x == lab.actors[2].profile.requested_speed_mps, "expected velocity from profile")
-	check(lab.actors[2].motor.actual_velocity_mps == Vector3.ZERO and lab.actors[2].last_rejection == &"motor_pending", "unsupported motor is explicit")
+	check(lab.actors[2].motor.desired_velocity_mps.length() <= lab.actors[2].profile.requested_speed_mps, "profile bounds expected velocity")
+	check(lab.actors[2].last_rejection != &"motor_pending", "P05 Motor replaces explicit stub")
 	for actor in lab.actors:
 		check(actor.last_tick == lab.tick, "exactly one authoritative tick per actor")
 	lab.toggle_owner()

@@ -66,3 +66,7 @@
 | 2026-11-16 | J08 SplashEscape由GameLoop动态组合，经InputGateway语义动作触发；JaguarDisruption由Encounter独占推进 | 复用J04定向遮挡命中与NoiseEmitter总线；水域用语义区加Routes实际表面采样；视觉干扰立即清确认，恢复连续观察后走既有确认/调查/冻结搜索；不改母体运动、Main场景、手柄映射或J09 |
 | 2026-11-16 | J09最小接收方案：JaguarActor转发既有CombatResolver语义命中给专属StealthHealth，Actor推进受伤门控，Encounter仍独占正常行为 | 复用真实距离/弧/遮挡/冷却及单调ID；首击冻结接触线索并加快搜索检查，退出近战距离且无真实视线后才能重新伏击；死亡仅发jaguar_killed，不提前实现J10/J11结算；角度/警觉倍数PROPOSED |
 | 2026-11-16 | J11新增最小JaguarIntegration，消费Actor守护快照/语义状态边沿，复用FeedbackManager配置与Mother.begin_return | 无完整Guardianship现成模块；巢穴危险按现有A体积，不把搜索当幼体危险。防御不累计追杀，放弃后持续外向追逐才计数；强敌结果已记录且无直接危险、离幼体过远即请求原返回，不改旧弱敌返回开关/母体运动/Main场景。 |
+
+| 2026-11-18 | P05实验Motor独占根位姿，头/躯干/尾固定凸盒、XZ保守旋转包络逐段验空；相机方向与LegacyAdapter互斥 | 生产控制器/硬件网关不替换；实际位移只输出采样接口，P06/P14负责后续消费；台阶不支持，水陆与脚探针属后续任务。 |
+| 2026-11-18 | P05.2沿Mother候选绕行/选侧保持/角落释放预算适配只读LocalAvoidance，由Motor执行位移；代理AnimationDriver和EventBridge消费实际运动 | 不增加第二根位姿写者；AnimationPlayer仅代理四肢手动采样，P06骨动画树不提前；NoiseEvent复用共享规范，地面事件不冒充游泳或真实音频/触觉。 |
+| 2026-11-18 | 用户要求完全按主游戏策略，取代P05.2简化规划器：LocalAvoidance直接继承生产Mother，调用其advance/_navigate/MotherBurst；隐藏虚拟位姿只用于策略计算，Motor唯一提交实际角色运动 | 仅覆盖整身物理查询/地形支持桥，不重写绕行/转向/短动作规则；生产源码不动。旧实验线性/角惯性参数保留但不再控制Legacy；正式数值不因修复获批，新增Resource覆盖表默认空，直接继承主游戏默认。 |

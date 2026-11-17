@@ -28,7 +28,7 @@
 | P04 | 鳄鱼完整动画库（含幼体基础展示） | COMPLETE | 母体30+幼体2片技术采样通过；用户先后确认全部视觉，见最终确认追加记录 |
 | P04.1 | 母体10基础片段/幼体idle与alert | COMPLETE（技术补测） | 2026-11-17用户确认既有视觉；修正导入节点作用域后12片对照通过，原失败保留 |
 | P04.2 | 后半20个母体动作 | COMPLETE | 制作/采样通过；2026-11-17用户明确确认新增20片视觉并要求记为完成 |
-| P05 | 惯性运动与身体碰撞 | NOT_STARTED | — |
+| P05 | 惯性运动与身体碰撞 | COMPLETE / USER_CONFIRMED | [用户通过记录](#p05-complete)；P05.1/.2/.3完成，旧策略/失败历史保留 |
 | P06 | AnimationTree及动作同步 | NOT_STARTED | — |
 | P07 | 水陆游泳与上岸 | NOT_STARTED | — |
 | P08 | 咬合命中与事件桥 | NOT_STARTED | — |
@@ -240,3 +240,74 @@
 - 自动验收复用p04_continue的32片/160组×39头位置<1mm、11非循环保持和import/12帧结果，不伪造新玩法或设备测试。本次只做记录解析/参数校验/元数据资源加载与定向启动检查，命令退出码见logs/agent_workflow/p04_complete/summary.json。
 - 用户视觉通过不等于独立全帧C1/网格物理接地、配对约束、真实水岸碰撞、GPU性能、硬件或Python3.11实测；这些范围仍按原边界标UNVERIFIED。生产Main/AI/输入/反馈不变，未提交/推送。
 - 本编号已完成并停止；下一编号P05未启动，本次不继续执行。
+
+<a id="p051"></a>
+### 2026-11-18 · P05.1 · 惯性Motor与身体碰撞（拆批/自动验收通过）
+
+- 只执行P05；读取合同/STATUS/BASELINE/设计A/B/F/G/K、P01目标源码与参数证据。工作区初始干净；单次git safe.directory读取，无分支/提交/推送/Main迁移。
+- Motor实现线性/角惯性、先制动再转、高速限转、头躯干尾凸盒、旋转中间包络；短冲有duration/recovery与上升沿约束，同普通移动共用move_and_slide；坡度/snap/重力、离地、角色/Area区分、台阶受阻。相机水平方向与Legacy互斥，原硬件网关/双扳机/MediaPipe/校准算法不改。
+- 旧三物种速度3及形体保持，17新ID PROPOSED/正式UNKNOWN；4旧ID增消费证据，F-P01-INTENT-VELOCITY保留历史并更新，新增F-P05-ROTATION-BODY；只生成world数值视图。实际位移送AnimationDriver/EventBridge.snapshot，真实播放率/NoiseEvent消费尚未完成，整体P05 PARTIAL。
+- 最终物理33项0失败，P01合同63项0失败（短冲增量前）；最终Godot4.7.2 import0/实验12帧0。30/60/120Hz停止距离1.557334/1.582223/1.594668m，最大差.037334m；覆盖起停/180°/墙转/短冲撞墙/窄渠倒退/坡面/台阶/离地/角色与Area/失焦暂停。
+- 失败保留：首轮expected类型推导解析失败，明确Vector3修复；低速omega<=v/r限幅突降改连续降幅；墙转断言从.3改.6rad以符合真实长盒接触。180°仍失败是邻近出生角色占据空间，隔离其他角色后28项通过，未取消角色阻挡。加短冲后30项通过；补地形33项时倒退1.5s窗口不够先制动再退，延至2s后全通过，未调游戏制动值。
+- 检查窗口00:06:47—00:10:46不足5分钟，通过后停止扩测。相对log-file被解释为user路径拒写，改工作区绝对路径；证书/editor_settings目录拒写环境告警保留。无Python改动，未要求Python语法检查；py报告无本机解释器，不影响本轮GDScript路径。
+- 运行与Inspector见STATUS；三物种固定拍、最终脚接地/头尾视觉、MediaPipe/USB双扳机/校准/触觉均UNVERIFIED。P05.2剩真实动画/噪声消费闭环及人工验收；脚探针/水陆未实现。本轮停止，不自动P06/P14。准确命令、退出码、哈希与完整文件清单见logs/agent_workflow/p05/summary.json。
+
+### 2026-11-18 · P05碰撞死锁修复 · 在主游戏接触逻辑基础上完善
+
+- 用户报告面对障碍经常卡死，并明确碰撞/自动避障等应以主游戏现有系统为基础。读取Mother接触滑动/角落释放/候选绕行相关段落，保留生产系统不改，以其保留行进意向与受阻仍可退离的原则适配新Motor；完整候选绕行/角落释放尚未迁移，不宣称完整自动绕障。
+- 最短复现：animal_lab原生模式前进到墙前，输入斜向贴墙或相反方向退离；旋转受长体碰撞拒绝，heading驱动又丢失世界切向/反向意向。新增回归旧实现36项中两项失败（斜向滑动/退离）。
+- 最小实现：rotation_blocked后用原意向生成限速目标并取消短冲，仍经原a/b惯性与唯一move_and_slide；接触释放状态保留至朝向差改善，防止单帧通过/拒绝交替打断退让；无意向/legacy/reset清状态。Legacy全转向不再令前进/倒退归零。身体尺寸/中间旋转包络/旧速度不变，没有直接传送。
+- 新contact_release_speed_mps=.8m/s取现有Mother.corner_release_speed作为实验种子，稳定新ID、正式UNKNOWN/设计PROPOSED，3旧ID增加消费与历史，F-P05-CONTACT-RELEASE新增，world生成视图同步。Bug修复不批准正式平衡。
+- 首轮备份放在ignored日志目录但扩展名为.gd，引擎仍扫描出同名AnimalMotor类；导入exit0同时存在Parse Error，测试无法完成并中止（exit1）。备份改.gd.txt后重新导入0；未手改缓存、未删除证据。首轮修复35/36，退离状态间歇中断；第二轮保留释放状态后36/36通过。原停止距离不变，实验场12帧exit0。证书/user设置目录拒写告警保留。
+- 修改运行源码仅animal_motor.gd/animal_profile.gd，另增量修改既有animal_motor_test.gd及参数/公式、world设计实现、STATUS/AI_HANDOFF/本历史；保留上一轮所有未提交改动。人工F6撞墙后斜向滑动、退离、窄渠/墙角仍UNVERIFIED，完整封闭空间不能保证逃离；硬件未测。整体P05仍PARTIAL，不执行其他编号，无Git提交/分支操作。
+- 本次准确命令/退出码/增量清单/哈希与测试范围：logs/agent_workflow/p05_unstick/summary.json。原P05.1历史与失败保留。
+
+### 2026-11-18 · P05实验坡道正面入口修复
+
+- 用户报告“没有上坡功能”，随后确认animal_lab从坡道正面接近。初测沿原+X坡向可攀爬（maxY1.85784m，38项通过），不能据此否定用户复现；改为从出生区侧沿−Z正面接近，角色停z≈−.799499、maxY=.28m，38项中爬坡/过顶2项失败。旧坡面测试仅空投接地，先前验收范围不足，保留该历史。
+- 根因为Ramp原绕Z倾斜，正面是立侧壁。最小修改animal_lab.gd旋转轴Z→X，使低端+Z/上坡−Z；lab_config.gd中唯一位置参数Ramp.y .65→.399973m，按floor_top+depth/2*sin(a)−thickness/2*cos(a)让低端与平地接合，尺寸/坡度/Motor不变；新增入口Label3D，不支持自动爬台阶。
+- 参数复用FIXTURE_POSITIONS_M/FIXTURE_SIZES_M/RAMP_ANGLE_RAD三旧ID，位置登记前后值及历史，新增F-P05-RAMP-ENTRY；仍PROPOSED/正式UNKNOWN，Bug修复不批准正式设计。world数值视图生成同步，未动生产地图或用户场景。
+- 修后38项全过：母体从平地进坡、获得支撑高度、越过坡顶，终点(−10,.275943,−11.15865)，maxY1.460244m；旧36项碰撞脱困/停止距离保持，Godot4.7.2 import/实验12帧exit0。证书/用户settings拒写告警保留；无Python改动，无需Python语法检查。
+- 仍UNVERIFIED：编辑器视觉/脚掌接触、三物种所有坡道路线、真实GPU与硬件。F6 animal_lab，从入口标识+Z一侧接近并向−Z上坡，核起坡/停坡/过顶后落地。整体P05 PARTIAL，自动绕障/动画噪声消费剩余不变；本次不执行其他编号，不commit/push/改分支。
+- 完整增量文件、参数前后值、精确命令/退出码与哈希：logs/agent_workflow/p05_ramp/summary.json。STATUS/AI_HANDOFF/world设计实现已同步，旧记录未覆盖。
+
+### 2026-11-18 · P05默认Legacy与进退同时转向
+
+- 用户明确运动采用Legacy，并要求前后移动时像主游戏一样转向。当前默认从相机方向改为Legacy；W/S身体进退，A/D转向，Camera为显式可选模式，UI显示当前模式。用户新方向要求优先于方案F默认相机模式。
+- 根因：Legacy turn×braking_angle被用作伪朝向差，满幅A/D且速度>pivot时误入大角差omega=0门禁。对照Mother._steer，Legacy改omega_target=−turn×turn_limit（保留模拟量），大角差停转仅native；反向转向先制动过零再加速，进退与角速度独立。未改旧运动/坡度/碰撞数值或生产代码。
+- 测试旧实现48项中6失败：默认模式、W语义与四个前进/倒退×左/右移动转向组合；修后48/48通过，原坡道/脱困/碰撞/30/60/120Hz停止距离回归保留。P01合同63/63通过；Godot4.7.2 import与实验12帧exit0。证书/user settings拒写告警保留，视觉/实体硬件仍UNVERIFIED。
+- 参数复用4个turn/braking既有ID，只增消费说明/历史/源码哈希，F-P01-INTENT-VELOCITY更新并保留旧表达式；无新数值或正式批准。首次参数写入工具出现局部JSON拼接错误，param_diff/validate退出2，未当作无变化；从本轮修改前snapshot恢复目标连续对象区间并应用更新，保持998ID/50公式，JSON解析与定向validate随后通过。完整失败/恢复证据见本地日志，不覆盖先前坡道/接触变更。
+- 运行源码3个文件：animal_motor.gd、lab_input_gateway.gd、animal_lab.gd；测试及world设计实现、参数、STATUS、AI_HANDOFF同步。人工F6默认Legacy，依次W+A/W+D/S+A/S+D、松开转向/反向转向、右键观察、贴墙进退转向；实际手感/设备待用户验收。整体P05 PARTIAL，不推进下一编号，无commit/push/分支操作。
+- 精确命令/退出码/增量清单/哈希：logs/agent_workflow/p05_legacy/summary.json。本次停止后不自动继续自动绕障或动画噪声剩余任务。
+
+<a id="p052"></a>
+### 2026-11-18 · P05.2 · 局部避障与实际位移反馈（实现/自动验收完成）
+
+- 延续用户Legacy默认与“以主游戏基础完善”要求，只执行P05剩余实现，不执行P06/P14。读取合同/当前状态/BASELINE/设计A/B/F/G/K及Mother绕行/角落释放、Actor/端口/代理/NoiseEvent目标来源；保留已有未提交改动和生产入口。
+- LocalAvoidance沿Mother候选扇形/保持选侧/请求侧优先/转弯折扣/安全侧移/角落释放预算适配，helper只做通路查询及提案；Motor唯一执行转向和平移，新增纯虚拟offset/apply=false查询中间yaw，前进/倒退共用几何策略。角落实际速度受剩余budget/dt上限，累计实际水平距离；封闭死角仍受阻。无全局路径图/territory/生产返回AI迁移。
+- 实际位移→分段代理AnimationPlayer四肢轨道，MANUAL物理tick采样Walk/Reverse，倍率clamp.65–1.45，近零/离地Idle；无根轨道、AnimationTree或P04资产更改，不伪装P06完整动作树/脚锁。EventBridge用共享NoiseEvent规范生成地面ENVIRONMENT_DISTURBANCE并由Lab消费，按实际速度限频/强度，停墙不继续发移动噪声；actor_id/generation/count身份与clock/count单调保留，release/reset/失焦清缓存。不是实际音频/硬件能力交付。
+- 参数16新ID（Mother相关种子、代理步态、地面噪声）、4旧ID增消费/历史、2新公式；唯一运行入口lab_config.tres及AnimalProfile默认，旧三物种速度/形体/加减速不变，新种子PROPOSED/正式UNKNOWN。参数写入用不可变原文从左到右组装并解析/查重，未复用上一轮偏移损坏流程；validate124静态/批准告警、0错误，param_diff/docs_sync成功，生成仅world视图/ID索引。
+- 自动：一次Godot4.7.2 import0；48运动回归关闭策略以验证固定身体/inertia合同，全通过；新联动初18项通过，补母体倒退/角落纯提案/预算后22项全过；P01合同63项全过，实验12帧0。最后角落余量速度硬上限补强只重跑关联22项，全过。检查00:52:09—00:55:07约3分钟，无失败修复循环；首份文档patch因目标标题未匹配原子拒绝，改正确标题后写入，与游戏测试无关。
+- 三物种前绕终点母(2.035841,.275942,−9.02759)、豹(2.39132,.350941,−10.98502)、蜥(2.107102,.150942,−10.86717)；母倒绕(56.43134,.275459,16.12617)。旧30/60/120Hz停止距离1.557334/1.582223/1.594668m保持。引擎证书/user settings拒写告警保留；headless不证明GPU/视觉/设备。
+- 运行F6 animal_lab，Legacy默认；面板新增avoid状态/角落释放距离/proxy片段与倍率/ground noise计数。三物种固定拍、绕行手感/脚接触、真实MediaPipe/双扳机/校准/失联均UNVERIFIED；坡度/坡边/头尾/角色阻挡与失焦请人工复看。水陆/骨骼支撑/真实音频不是本轮完成声明。
+- 当前P05实现与自动验收完成，整体WAITING_MANUAL，不能在用户确认前标整体COMPLETE；下一步只等本编号人工验收，不自动下项。STATUS/AI_HANDOFF/world设计实现/模块目录同步。完整文件/哈希/准确命令/退出码：logs/agent_workflow/p05_2/summary.json；无Git分支/提交/推送/Main覆盖。
+
+<a id="p053"></a>
+### 2026-11-18 · P05.3 · 用户要求完全按主游戏移动策略
+
+- 用户反馈头过躯干卡、狭窄转向卡、撞正墙不选侧、窄岔路转不进，并进一步明确“完全按照主游戏里的移动策略”。这次替换P05.2近似算法，不继续在其上叠加补丁；完整读取Mother/MotherBurst、相关场景导出与分支调用范围，生产两个源码与main.tscn未改。
+- local_avoidance.gd改extends生产Mother，直接调用原advance/steer/navigate/bypass/corner/safe_fraction和MotherBurst，不复制策略实现。隐藏虚拟MeshInstance3D只作策略位姿计算，无实体碰撞；Motor同步真实位姿、执行原策略、验证整身yaw/位移并提交一次CharacterBody运动。仅_ready实验路网边界、整身物理查询/墙法线适配；原生产返回图/地图/攻击结算留P14/相应任务。
+- 物理查询检查所有接触、候选姿态+扫掠+终点，忽略可步行地面法线而非只信首个头部/地面碰撞；实际转角采样中间姿态。若主策略角落释放先移位才能转，Motor先以旧朝向移动、到实际终点再验yaw，避免把只在新位置合法的转角先装旧位置引发穿透恢复。
+- Legacy输入保留side独立turn，quick_turn_pressed走原算法，实验Q边沿、Shift冲刺；中断调用原clear_motion保留冷却，显式reset调用原reset_actor清冷却。空main_movement_overrides Resource直接继承主游戏导出默认，无第二套种子；旧21个实验运动参数保留但不消费，原值未改，当前前进3×1.5=4.5m/s，松键原停步。26生产ID仅增继承消费证据；1新复合ID/1新公式，原设计批准/UNKNOWN保持。
+- 测试从“符合近似算法”切为“原Mother作基准”：tests/animal_main_movement_test.gd当前权威，旧motor/integration入口转发；旧48/22全文先保存为日志.gd.txt，历史记录不删、不宣称其制动假设仍有效。最终27项全通过：前进/倒退/组合转向/松键XZ误差<2mm、yaw<1e-4rad；dash/quickturn轨迹一致；保留side通道；1m口拒绝1.6m躯干；20m墙选侧绕开；2m窄渠转不动仍能倒退；已进入4m确认岔口后转右支；缓存、generation与冷却语义保持。P01合同63项通过，修复后import/12帧exit0。
+- 失败保留：初次动态属性proposed/basis/yaw推导失败，Godot import/startup虽exit0但有Parse Error，判无效；明确类型后通过。首版18检查2失败：开口测试新静态体未等physics同步；岔路在入口外过早确认分支，要求长体原地转90°。补同步、将确认点放在真实岔口内后18全过，后补短动作/窄渠/冷却/side至27全过。原失败日志保留，不改游戏数值掩盖测试。
+- 实际引擎命令累计运行远低于5分钟，定向检查完停止扩测；证书/editor settings拒写告警保留。有限测试不等于所有尺寸都能过：头宽能过不代表躯干可过；真实现场四个问题仍需用户F6复验，三物种/脚接触/设备/GPU UNVERIFIED。接口Motor.set_branch_context保留原确认岔路语义，不臆测未确认的路径元数据。
+- STATUS/AI_HANDOFF/world和mother设计/模块目录、对应数值视图同步，P05 WAITING_MANUAL而非整体COMPLETE；本轮停止，不自动P06/P14，无分支/提交/推送/用户场景覆盖。完整文件、哈希、命令、退出码及生产源码零diff证据：logs/agent_workflow/p05_main_strategy/summary.json。
+
+<a id="p05-complete"></a>
+### 2026-11-18 · P05 · 用户确认通过
+
+- 用户明确指令“将P05记为通过”，现将P05整体及P05.1/P05.2/P05.3补批记COMPLETE / USER_CONFIRMED。当前实现仍为生产Mother/MotherBurst直接复用策略，原P05.2近似算法被替换的事实不变。
+- 仅登记用户汇总验收；保留旧失败、修正、拆批、WAITING_MANUAL及27项主策略/几何与63项合同自动证据，不删除或回写历史结论。不据此生成Agent新硬件/触觉/GPU实测、逐物种逐条件采样或数值正式批准。
+- 修改5份文档：STATUS、TASK_HISTORY、AI_HANDOFF、world DESIGN与MODULE_CATALOG。无游戏/场景/运行配置/参数值变化，因此只检查状态字符串、交接行数、历史追加与diff格式，不启动游戏。
+- P05编号完成后停止，不自动执行P06/P14，无Git提交/推送/分支操作。文档检查命令、退出码和本轮哈希见logs/agent_workflow/p05_complete/summary.json。

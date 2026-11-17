@@ -1,12 +1,12 @@
-# AI_HANDOFF
-- 2026-11-17 P04续做：旧12片视觉用户确认；导入优化作用域修复后对照全通过；补齐20片，现母体30+幼体2，P04/P04.1/P04.2 COMPLETE；2026-11-17用户再次确认新增20视觉通过，32片全部USER_CONFIRMED。
-- 唯一参数resources/animal/{mother,juvenile}_p04_v1.tres；旧12 *_v4不覆盖，新20 mother_*_v5.glb/.json/.import及对应rig_sources/*.blend。
-- F6 scenes/tests/caiman_action_preview.tscn；左右clip（high_walk起新20），TAB母幼，SPACE暂停，R重播；右键环绕、中键/Shift右键平移、滚轮缩放、F侧面。
-- 根因：optimizer/enabled属于_subresources.nodes.PATH:AnimationPlayer；原错放animations.Animation未关闭优化。旧GLBhash不变，只改.import作用域；历史失败保留。
-- Godot4.7.2 import/12帧exit0；32片时长/循环端姿态/root/非静态通过，160组×39骨头对照最大0.530402mm<1mm；11个非循环结束/末姿态保持0失败。
-- author_caiman_actions.py+caiman_action_poses.py经Blender MCP制作，39骨、单片段新版本拒覆盖，四元数符号连续；新源腕踝目标误差<2.2e-7m非网格接地。
-- 用户先后确认全部32片与自由预览视觉；确认来源保留TASK_HISTORY/每片JSON。C1全帧/脚底接触/配对约束/GPU/硬件/Python3.11 UNVERIFIED。
-- 动画纯展示、不发伤害或警报、不写Motor根位姿；bite保留.78s旧Combat，lunge .85s提案未接结算；幼体仍仅idle/alert，生产接线留P14。
-- 2复合ID复用并加历史，1新公式/1旧公式增量；正式UNKNOWN/设计PROPOSED，技术VERIFIED仅采样范围；presentation视图已同步，无游戏平衡修改。
-- STATUS/TASK_HISTORY/表现DESIGN/工具README已同步；完整文件/哈希/准确命令/退出码见logs/agent_workflow/p04_continue/summary.json；Main/原模型/生产逻辑不变，无Git提交。
-- P04已完成；本轮只记验收后停止，P05未启动。确认日志logs/agent_workflow/p04_complete/summary.json；不将用户视觉确认扩大为硬件/物理独立实测。
+﻿# AI_HANDOFF
+- 2026-11-18用户明确“将P05记为通过”：P05整体及P05.1/.2/.3记COMPLETE/USER_CONFIRMED；仅登记验收，未执行P06/P14，P04 COMPLETE保持。
+- local_avoidance.gd extends生产Mother，原advance/_steer/_navigate/_find_bypass/_release_corner/_safe_fraction/MotherBurst直接执行，两个生产源码diff0。
+- 隐藏虚拟Mother仅计算位姿，Motor唯一提交真实根/CharacterBody；整身头躯干尾接触/候选朝向/扫掠/终点/中间yaw检查，角落释放后才合法的yaw不提前写到原地。
+- 默认Legacy，保留原side独立turn；W/S+A/D、Shift原冲刺、Q原急转；相机选项也转换成同一主游戏协议。中断保留burst冷却，显式reset才清冷却。
+- 当前速度/转向/绕行数值直接继承Mother导出默认，main_movement_overrides={}仅显式Resource覆盖；21个旧实验a/b/半径/避障属性保留但不消费，前进3×1.5=4.5m/s、松键原停步。
+- 1新复合ID/47旧ID证据更新/1新公式，原正式状态不变；世界/母体设计说明同步。尺寸/重力/坡度/snap/代理步态/地面NoiseEvent仍用原实验资源，未改P04/生产Map。
+- 当前27项生产轨迹/短动作/整身几何/中断检查+63场景合同通过，修复后import/12帧0；旧48/22与停止距离只作历史，测试原文保存在日志.txt。
+- 证据含初始动态属性类型解析失败(exit0非通过)、静态体未同步与岔口外误确认导致2测试失败；更正后通过。实际引擎运行累计低于5min，未跑GPU/硬件。
+- F6 animal_lab：默认Legacy；Visible Collision Shapes看整身净空。已测长墙绕行、头可过躯干不可过口拒绝、窄渠受限转向可倒退、进入已确认岔口后转支路。
+- P05用户汇总确认不等于Agent新增逐条件/设备/触觉/GPU实测或正式数值批准；独立证据范围不变，不能保证物理放不下的通路或在岔口外原地转90°。
+- STATUS/TASK_HISTORY/world设计/模块目录已登记通过；logs/agent_workflow/p05_complete/summary.json含本轮文档检查；旧实现证据保留，无Git提交，本轮停止，下一编号须单独指令。

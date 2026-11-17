@@ -7,6 +7,8 @@ var paused := false
 var tick: int = 0
 var collision_debug := false
 var panel := Label.new()
+var noise_count: int = 0
+var last_noise: Dictionary = {}
 @onready var gateway = $LabInputGateway
 
 func _ready() -> void:
@@ -26,6 +28,7 @@ func _ready() -> void:
 	camera.look_at(config.camera_target_m)
 	camera.fov = config.camera_fov_degrees
 	camera.current = true
+	gateway.camera = camera
 	update_panel()
 
 func spawn_actor(index: int) -> void:
@@ -36,6 +39,7 @@ func spawn_actor(index: int) -> void:
 	actor.collision_layer = config.actor_layer
 	actor.collision_mask = config.world_layer | config.actor_layer
 	add_child(actor)
+	actor.get_node("EventBridge").noise_emitted.connect(_on_motion_noise)
 	if index == actors.size():
 		actors.append(actor)
 	else:
@@ -86,6 +90,8 @@ func respawn_selected() -> void:
 
 func toggle_pause() -> void:
 	gateway.release_input()
+	for actor in actors:
+		actor.release_control()
 	paused = not paused
 
 func toggle_debug() -> void:
@@ -98,6 +104,23 @@ func _notification(what: int) -> void:
 		gateway.release_input()
 		for actor in actors:
 			actor.release_control()
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_TAB:
+		select_actor(selected + 1)
+	if event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) and is_instance_valid(gateway.camera):
+		var camera: Camera3D = gateway.camera
+		camera.position = config.camera_target_m + (camera.position - config.camera_target_m).rotated(Vector3.UP, -event.relative.x * config.camera_orbit_rad_per_px)
+		camera.look_at(config.camera_target_m)
+
+func toggle_legacy() -> void:
+	gateway.release_input()
+	actors[selected].release_control()
+	gateway.legacy_mode = not gateway.legacy_mode
+
+func _on_motion_noise(event: Dictionary) -> void:
+	noise_count += 1
+	last_noise = event.duplicate(true)
 
 func _physics_process(delta: float) -> void:
 	if not paused:
@@ -119,8 +142,15 @@ func build_fixtures() -> void:
 		add_child(body)
 		body.position = config.fixture_positions_m[index]
 		if body.name == &"Ramp":
-			body.rotation.z = config.ramp_angle_rad
+			# Approach from the spawn side (+Z); rise toward -Z.
+			body.rotation.x = config.ramp_angle_rad
 		add_box(body, config.fixture_sizes_m[index], Color(0.12, 0.2, 0.22), true)
+		if body.name == &"Ramp":
+			var label := Label3D.new()
+			label.text = "RAMP: entry +Z / uphill -Z"
+			label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+			label.position = Vector3(0, config.fixture_sizes_m[index].y, config.fixture_sizes_m[index].z / 2)
+			body.add_child(label)
 	for index in range(config.water_sizes_m.size()):
 		var water := Node3D.new()
 		water.name = "ShallowWater" if index == 0 else "DeepWater"
@@ -158,7 +188,7 @@ func build_ui() -> void:
 	stack.add_child(controls)
 	var buttons := {"Next actor/species": func(): select_actor(selected + 1), "Player / AI": toggle_owner,
 		"Reset selected": reset_selected, "Respawn selected": respawn_selected,
-		"Pause": toggle_pause, "Collision": toggle_debug}
+		"Pause": toggle_pause, "Collision": toggle_debug, "Legacy / Camera": toggle_legacy}
 	for caption in buttons:
 		var button := Button.new()
 		button.text = caption
@@ -168,11 +198,12 @@ func build_ui() -> void:
 	stack.add_child(panel)
 
 func update_panel() -> void:
-	var lines := PackedStringArray(["P01 PLACEHOLDER | WASD normalized intent | Motor/AI behavior/water/combat/animation pending",
+	var lines := PackedStringArray(["P05 | Mode: %s | W/S forward/reverse + A/D turn (Legacy default) | water/combat/animation pending" % ("Legacy" if gateway.legacy_mode else "Camera"),
 		"Tick %s / paused %s | Layers world=6 actor=7 target=8 | Collision toggle shows logical boxes" % [tick, paused]])
 	for index in range(actors.size()):
 		var a := actors[index]
 		lines.append("%s %s %s [%s] id=%s gen=%s attack=%s interaction=%s peer=%s" % [">" if index == selected else " ", index, a.profile.species_id, a.adapter.owner_mode, a.actor_id, a.spawn_generation, a.state.attack_id, a.state.interaction_id, a.state.interaction_peer])
 		lines.append("desired=%s actual=%s yaw=%.2f life=%s locomotion=%s action=%s time=%.3fs reject=%s" % [a.motor.desired_velocity_mps, a.motor.actual_velocity_mps, a.rotation.y, a.state.life, a.state.locomotion, a.state.action, a.state.action_time_s, a.last_rejection])
-	lines.append("Skeleton=0 PLACEHOLDER / clip=none / grounded=UNVERIFIED / immersion=UNVERIFIED / collision=profile.body_size_m")
+		lines.append("avoid=%s release=%.3fm | proxy=%s rate=%.2f | ground noise=%s" % [a.motor.avoidance.state, a.motor.avoidance.release_used_m, a.get_node("AnimationDriver").clip, a.get_node("AnimationDriver").playback_rate, a.get_node("EventBridge").emitted_count])
+	lines.append("Ground noise bus=%s | Skeleton=0 proxy / water UNVERIFIED / torso+head+tail / steps unsupported" % noise_count)
 	panel.text = "\n".join(lines)

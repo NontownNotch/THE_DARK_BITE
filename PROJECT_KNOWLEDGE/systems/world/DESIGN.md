@@ -1,5 +1,43 @@
 # 洪泛地图、遮蔽与路线
 
+2026-11-18验收更新：用户明确“将P05记为通过”，P05及其补批记COMPLETE/USER_CONFIRMED；下方等待人工与失败记录保留为当时证据。此为用户对当前P05的汇总验收，不把它扩展为Agent独立设备/触觉/GPU测试或数值正式批准；实现、参数、运行入口和已知物理净空限制均未改变。本轮仅登记通过，不执行后续编号。
+
+## 2026-11-18 P05.3：按用户要求直接使用主游戏移动策略（当前）
+
+用户反馈头能过而躯干卡住、窄处转向卡住、正面墙不绕行和岔路转不进，并要求完全按主游戏策略。本轮取代下方P05.2近似算法：LocalAvoidance直接继承生产mother.gd，执行同一advance/_steer/_navigate/_find_bypass/_release_corner/_safe_fraction和MotherBurst；不再复制或简化候选规则。默认移动、前进倍率、转向响应、贴墙滑动、冲刺/急转、冷却均继承主游戏原值。
+
+唯一适配是新身体的物理接口：查询整组头/躯干/尾凸体的候选朝向、扫掠与终点，检查所有接触，不让首个地面/头部接触遮住躯干侧壁。真实转向仍验证中间姿态，角落释放后才成立的转角不能提前装到旧位置。隐藏虚拟Mother只计算策略位姿，Motor是唯一真实角色位姿写者，并保留坡度、重力、floor snap和实际位移反馈。
+
+旧P05实验a/b、转弯半径、避障种子保留为历史值，当前不消费；不要再用它们调当前运动。main_movement_overrides默认空字典，直接继承已注册生产Mother导出默认，仅显式实验覆盖放入此Resource属性，无第二份默认表。前进现按主游戏3×1.5=4.5m/s，松开水平移动按主游戏停止，而不是沿旧实验制动距离滑行。相机方向选项也转换成同一主游戏输入协议，不运行第二套避障。
+
+27项生产轨迹/短动作/整身几何/中断检查和63项合同通过，视觉/实体设备仍UNVERIFIED。头宽能过不代表1.6m躯干可过；放不下整身的开口保持受阻。窄岔路需在已确认的岔口上下文中选择路径，不能把尚未进入岔口的位置强行当作可原地转90°。真实现场四类问题仍需用户F6复验，不据有限测试承诺任意尺寸通行。下方48/22及旧停止距离为已替代策略历史。
+
+## 2026-11-18 P05.2：主游戏局部避障与实际运动反馈
+
+实验角色现在沿主游戏Mother的方式提前探测通路、按细角度搜索绕行方向、保持选侧，并优先响应玩家指定转向。前进和倒退均使用相同局部策略；长身体转不动时，可尝试有空间证明的侧向移动或短距离角落释放。释放有速度和距离预算，封闭死角仍受阻；不会缩小身体或传送。LocalAvoidance只给方向/速度建议，Motor仍唯一执行位移和中间姿态碰撞检查。默认Legacy，原三物种速度、尺寸、加减速值保持；新增种子均PROPOSED/正式UNKNOWN。
+
+碰撞后的实际水平速度现在驱动分段代理四肢的AnimationPlayer：有支撑时播放Walk/Reverse，倍率按参考速度限制在0.65–1.45，近零或离地切Idle。没有根运动轨道，不写AnimationTree，不改P04资产；这是P05运动反馈，不代表P06完整动作树、脚锁或最终网格动画已完成。
+
+地面移动通过共享NoiseEvent规范发出ENVIRONMENT_DISTURBANCE，并由实验场总线接收/展示；半径和强度来自实际速度，撞墙静止即停止移动噪声。事件带actor_id、spawn_generation和单调序号，重置不复用旧ID。不将地面事件冒充水声，不宣称真实音频或触觉已输出。
+
+P05.2实现/自动验收完成：48运动、22避障/反馈联动、63合同检查通过。整体P05进入WAITING_MANUAL，三物种固定视角/路线手感和真实MediaPipe/双扳机/校准仍UNVERIFIED；headless不证明GPU/视觉/硬件。F6 animal_lab观察avoid状态、release累计距离、proxy片段/倍率与ground noise计数；暂停/失焦应清展示和动作缓存。本节优先于下方P05.1未实现描述，历史保留。
+
+## 2026-11-18 P05.1：惯性运动与身体阻挡
+
+2026-11-18用户最新方向要求：实验场默认Legacy身体相对运动，W/S前进/倒退，A/D转向，前进和倒退过程中均可同时转向，沿用主游戏转向输入语义；不因倒退反转转向轴。相机观察不改变身体运动方向。Camera模式保留为显式切换的实验选项，下方旧“默认相机方向”描述降为历史。转向具有角惯性，反向先制动过零，身体仍受长体旋转与平移碰撞约束。
+
+实验坡道入口修正：从出生区一侧（+Z）进入，向−Z上坡，坡脚接平地，新增入口文字标识。旧坡道绕Z倾斜，玩家正面接近时实际撞到立侧面，不能据此认定Motor没有上坡能力。现在只修实验地形的朝向/接缝，不提高坡度阈值、不自动爬阶。新增从平地步行爬坡并过顶的自动验收，替代此前仅将角色放到坡上证明接地的不足；最终画面与脚接触仍待人工验证。
+
+2026-11-18用户要求碰撞、自动避障等在主游戏现有系统基础上完善。后续以`mother.gd`的绕行、角落释放和保留接触意向为行为基线，按新身体接口适配，避免另起互相冲突的控制规则。当前修复已适配其接触原则：朝向被障碍限制时保留玩家世界方向，沿墙滑动或低速退离，为长身体腾出转向空间；全转向的Legacy输入也不能吞掉进退。该退让是临时接触模式，空场仍先转身，松开意向停止退让，不自动传送或缩小身体。原地朝封闭障碍持续输入不保证能绕过，当前尚未完整接入主游戏的候选绕行/角落释放预算。
+
+动物在独立实验场逐渐起步、制动和转身。WASD请求相机水平朝向；右键拖动只绕场地观察，静止观察不旋转动物。Camera / Legacy按钮切换后，A/D变成身体转向，W/S进退，窄渠中先制动再倒退。Shift请求有时长与恢复预算的短冲，持续按住不永续重启，所有运动共用碰撞求解。参数均PROPOSED，三物种旧尺寸与requested_speed_mps保留，不改变生产母体的意向控制和自主回归。
+
+头、躯干和尾由固定凸盒阻挡，旋转用保守包络检查中间姿态，墙边可能提前限转。角色互相阻挡，Area受击区不阻挡；低台阶明确受阻，不自动爬阶。坡度上限及前方支撑采样控制floor snap，离开支撑进入Airborne；根保持直立。骨骼脚探针、视觉坡面姿态、真实水体/浮力未实施，不把实验水色当水体模拟。
+
+Motor唯一写根位姿；碰撞后的actual_velocity_mps/distance_m/grounded/tick送入AnimationDriver/EventBridge.snapshot。端口尚无真实动画播放率或声音消费，不能宣告脚步/噪声闭环。旧MediaPipe、双扳机和校准仍经原InputGateway归一化，再由单向适配读取，生产控制器未替换。暂停冻结tick并清缓存，motion_paused/失焦清动作与速度。
+
+P05.1实现与33项物理检查完成，P01合同63项通过；整体P05仍PARTIAL，P05.2需补实际动画/噪声消费者及三物种固定拍/硬件验收。F6 `scenes/tests/animal_lab.tscn`；参数唯一入口仍为`resources/animal/lab_config.tres`，未覆盖值继承Resource默认。命令及失败记录见`logs/agent_workflow/p05/summary.json`。下方P01为历史。
+
 ## 2026-11-17 P01：独立动物实验场
 
 实验场让开发者在平地、坡面、墙角、窄渠、低台阶、浅深水岸和可见/遮挡靶旁检查动物接口，不改变生产地图。鳄、豹、蜥各两个实例，共享物种配置但各自持有状态、控制权与出生代号。代理均有头、躯干、四肢和尾，明确标为 PLACEHOLDER；不是最终模型或已完成的动物动作。
@@ -76,10 +114,11 @@ flowchart LR
 |---|---|---|---|---|---|
 | <a id="par-world-animal_lab-config-actor_layer"></a>**PAR-WORLD-ANIMAL_LAB-CONFIG-ACTOR_LAYER**<br>动物实验场 actor_layer<br>独立实验场接口/形体/布局配置；不覆盖生产。 | 64 → 64 | UNVERIFIED（仅定向合同测试覆盖部分消费；未采集完整导出值） | dimensionless<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
 | <a id="par-world-animal_lab-config-camera_fov_degrees"></a>**PAR-WORLD-ANIMAL_LAB-CONFIG-CAMERA_FOV_DEGREES**<br>动物实验场 camera_fov_degrees<br>独立实验场接口/形体/布局配置；不覆盖生产。 | 60.0 → 60.0 | UNVERIFIED（仅定向合同测试覆盖部分消费；未采集完整导出值） | degree<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
+| <a id="par-world-animal_lab-config-camera_orbit_rad_per_px"></a>**PAR-WORLD-ANIMAL_LAB-CONFIG-CAMERA_ORBIT_RAD_PER_PX**<br>P05实验 camera_orbit_rad_per_px<br>P05独立惯性运动/身体空间种子，不覆盖生产数值，不构成正式批准。 | 0.003 → 0.003 | UNVERIFIED完整默认采样；定向33项物理行为通过，非硬件/视觉验收 | rad/pixel<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
 | <a id="par-world-animal_lab-config-camera_position_m"></a>**PAR-WORLD-ANIMAL_LAB-CONFIG-CAMERA_POSITION_M**<br>动物实验场 camera_position_m<br>独立实验场接口/形体/布局配置；不覆盖生产。 | Vector3(22, 25, 29) → Vector3(22, 25, 29) | UNVERIFIED（仅定向合同测试覆盖部分消费；未采集完整导出值） | m<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
 | <a id="par-world-animal_lab-config-camera_target_m"></a>**PAR-WORLD-ANIMAL_LAB-CONFIG-CAMERA_TARGET_M**<br>动物实验场 camera_target_m<br>独立实验场接口/形体/布局配置；不覆盖生产。 | Vector3.ZERO → Vector3.ZERO | UNVERIFIED（仅定向合同测试覆盖部分消费；未采集完整导出值） | m<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
 | <a id="par-world-animal_lab-config-enabled"></a>**PAR-WORLD-ANIMAL_LAB-CONFIG-ENABLED**<br>动物实验场 enabled<br>独立实验场接口/形体/布局配置；不覆盖生产。 | true → true | UNVERIFIED（仅定向合同测试覆盖部分消费；未采集完整导出值） | dimensionless<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
-| <a id="par-world-animal_lab-config-fixture_positions_m"></a>**PAR-WORLD-ANIMAL_LAB-CONFIG-FIXTURE_POSITIONS_M**<br>动物实验场 fixture_positions_m<br>独立实验场接口/形体/布局配置；不覆盖生产。 | [Vector3(0, -0.2, 0), Vector3(-10, 0.65, -5), Vector3(-4, 1, -7), Vector3(-2, 1, -9), Vector3(3, 0.5, -5), Vector3(7.2, 0.5, -5), Vector3(-7…（完整值见注册表） → [Vector3(0, -0.2, 0), Vector3(-10, 0.65, -5), Vector3(-4, 1, -7), Vector3(-2, 1, -9), Vector3(3, 0.5, -5), Vector3(7.2, 0.5, -5), Vector3(-7, 0.1, -1), Vector3(10, 0.15, -4), Vecto…（完整值见注册表） | UNVERIFIED（仅定向合同测试覆盖部分消费；未采集完整导出值） | m<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
+| <a id="par-world-animal_lab-config-fixture_positions_m"></a>**PAR-WORLD-ANIMAL_LAB-CONFIG-FIXTURE_POSITIONS_M**<br>动物实验场 fixture_positions_m<br>独立实验场接口/形体/布局配置；不覆盖生产。 | [Vector3(0, -0.2, 0), Vector3(-10, 0.399973, -5), Vector3(-4, 1, -7), Vector3(-2, 1, -9), Vector3(3, 0.5, -5), Vector3(7.2, 0.5, -5), Vector…（完整值见注册表） → [Vector3(0, -0.2, 0), Vector3(-10, 0.399973, -5), Vector3(-4, 1, -7), Vector3(-2, 1, -9), Vector3(3, 0.5, -5), Vector3(7.2, 0.5, -5), Vector3(-7, 0.1, -1), Vector3(10, 0.15, -4), V…（完整值见注册表） | UNVERIFIED（仅定向合同测试覆盖部分消费；未采集完整导出值） | m<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
 | <a id="par-world-animal_lab-config-fixture_sizes_m"></a>**PAR-WORLD-ANIMAL_LAB-CONFIG-FIXTURE_SIZES_M**<br>动物实验场 fixture_sizes_m<br>独立实验场接口/形体/布局配置；不覆盖生产。 | [Vector3(36, 0.4, 24), Vector3(5, 0.4, 4), Vector3(0.4, 2, 4), Vector3(4, 2, 0.4), Vector3(0.4, 1, 6), Vector3(0.4, 1, 6), Vector3(3, 0.2, 2…（完整值见注册表） → [Vector3(36, 0.4, 24), Vector3(5, 0.4, 4), Vector3(0.4, 2, 4), Vector3(4, 2, 0.4), Vector3(0.4, 1, 6), Vector3(0.4, 1, 6), Vector3(3, 0.2, 2), Vector3(5, 0.4, 5), Vector3(5, 0.4, 5…（完整值见注册表） | UNVERIFIED（仅定向合同测试覆盖部分消费；未采集完整导出值） | m<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
 | <a id="par-world-animal_lab-config-ramp_angle_rad"></a>**PAR-WORLD-ANIMAL_LAB-CONFIG-RAMP_ANGLE_RAD**<br>动物实验场 ramp_angle_rad<br>独立实验场接口/形体/布局配置；不覆盖生产。 | 0.3 → 0.3 | UNVERIFIED（仅定向合同测试覆盖部分消费；未采集完整导出值） | rad<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
 | <a id="par-world-animal_lab-config-spawn_points_m"></a>**PAR-WORLD-ANIMAL_LAB-CONFIG-SPAWN_POINTS_M**<br>动物实验场 spawn_points_m<br>独立实验场接口/形体/布局配置；不覆盖生产。 | [Vector3(-6, 0.6, 5), Vector3(-2, 0.6, 5), Vector3(3, 0.6, 5), Vector3(7, 0.6, 5), Vector3(10, 0.6, 5), Vector3(13, 0.6, 5)] → [Vector3(-6, 0.6, 5), Vector3(-2, 0.6, 5), Vector3(3, 0.6, 5), Vector3(7, 0.6, 5), Vector3(10, 0.6, 5), Vector3(13, 0.6, 5)] | UNVERIFIED（仅定向合同测试覆盖部分消费；未采集完整导出值） | m<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
@@ -89,15 +128,49 @@ flowchart LR
 | <a id="par-world-animal_lab-config-water_positions_m"></a>**PAR-WORLD-ANIMAL_LAB-CONFIG-WATER_POSITIONS_M**<br>动物实验场 water_positions_m<br>独立实验场接口/形体/布局配置；不覆盖生产。 | [Vector3(10, 0.45, -4), Vector3(15, 1.05, -4)] → [Vector3(10, 0.45, -4), Vector3(15, 1.05, -4)] | UNVERIFIED（仅定向合同测试覆盖部分消费；未采集完整导出值） | m<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
 | <a id="par-world-animal_lab-config-water_sizes_m"></a>**PAR-WORLD-ANIMAL_LAB-CONFIG-WATER_SIZES_M**<br>动物实验场 water_sizes_m<br>独立实验场接口/形体/布局配置；不覆盖生产。 | [Vector3(5, 0.05, 5), Vector3(5, 0.05, 5)] → [Vector3(5, 0.05, 5), Vector3(5, 0.05, 5)] | UNVERIFIED（仅定向合同测试覆盖部分消费；未采集完整导出值） | m<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
 | <a id="par-world-animal_lab-config-world_layer"></a>**PAR-WORLD-ANIMAL_LAB-CONFIG-WORLD_LAYER**<br>动物实验场 world_layer<br>独立实验场接口/形体/布局配置；不覆盖生产。 | 32 → 32 | UNVERIFIED（仅定向合同测试覆盖部分消费；未采集完整导出值） | dimensionless<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
+| <a id="par-world-animal_lab-profile-acceleration_mps2"></a>**PAR-WORLD-ANIMAL_LAB-PROFILE-ACCELERATION_MPS2**<br>P05实验 acceleration_mps2<br>P05独立惯性运动/身体空间种子，不覆盖生产数值，不构成正式批准。 | 1.8 → 1.8 | N/A historical experiment setting, not consumed by current main strategy | m/s²<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
+| <a id="par-world-animal_lab-profile-anticipation_s"></a>**PAR-WORLD-ANIMAL_LAB-PROFILE-ANTICIPATION_S**<br>P05.2实验 anticipation_s<br>P05局部避障沿主游戏Mother策略适配，独立实验资源种子，不覆盖生产。 | 0.9 → 0.9 | N/A historical experiment setting, not consumed by current main strategy | s<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
+| <a id="par-world-animal_lab-profile-avoidance_angle_rad"></a>**PAR-WORLD-ANIMAL_LAB-PROFILE-AVOIDANCE_ANGLE_RAD**<br>P05.2实验 avoidance_angle_rad<br>P05局部避障沿主游戏Mother策略适配，独立实验资源种子，不覆盖生产。 | 0.8 → 0.8 | N/A historical experiment setting, not consumed by current main strategy | rad<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
+| <a id="par-world-animal_lab-profile-avoidance_enabled"></a>**PAR-WORLD-ANIMAL_LAB-PROFILE-AVOIDANCE_ENABLED**<br>P05.2实验 avoidance_enabled<br>P05局部避障沿主游戏Mother策略适配，独立实验资源种子，不覆盖生产。 | true → true | N/A historical experiment setting, not consumed by current main strategy | dimensionless<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
+| <a id="par-world-animal_lab-profile-avoidance_min_speed_ratio"></a>**PAR-WORLD-ANIMAL_LAB-PROFILE-AVOIDANCE_MIN_SPEED_RATIO**<br>P05.2实验 avoidance_min_speed_ratio<br>P05局部避障沿主游戏Mother策略适配，独立实验资源种子，不覆盖生产。 | 0.4 → 0.4 | N/A historical experiment setting, not consumed by current main strategy | dimensionless<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
+| <a id="par-world-animal_lab-profile-avoidance_samples"></a>**PAR-WORLD-ANIMAL_LAB-PROFILE-AVOIDANCE_SAMPLES**<br>P05.2实验 avoidance_samples<br>P05局部避障沿主游戏Mother策略适配，独立实验资源种子，不覆盖生产。 | 8 → 8 | N/A historical experiment setting, not consumed by current main strategy | dimensionless<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
+| <a id="par-world-animal_lab-profile-avoidance_turn_limit_rad"></a>**PAR-WORLD-ANIMAL_LAB-PROFILE-AVOIDANCE_TURN_LIMIT_RAD**<br>P05.2实验 avoidance_turn_limit_rad<br>P05局部避障沿主游戏Mother策略适配，独立实验资源种子，不覆盖生产。 | 0.8 → 0.8 | N/A historical experiment setting, not consumed by current main strategy | rad<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
 | <a id="par-world-animal_lab-profile-body_size_m"></a>**PAR-WORLD-ANIMAL_LAB-PROFILE-BODY_SIZE_M**<br>动物实验场 body_size_m<br>独立实验场接口/形体/布局配置；不覆盖生产。 | Vector3(1.6, 0.55, 2.8) → Vector3(1.6, 0.55, 2.8) | UNVERIFIED（仅定向合同测试覆盖部分消费；未采集完整导出值） | m<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
+| <a id="par-world-animal_lab-profile-braking_angle_rad"></a>**PAR-WORLD-ANIMAL_LAB-PROFILE-BRAKING_ANGLE_RAD**<br>P05实验 braking_angle_rad<br>P05独立惯性运动/身体空间种子，不覆盖生产数值，不构成正式批准。 | 1.570796 → 1.570796 | N/A historical experiment setting, not consumed by current main strategy | rad<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
+| <a id="par-world-animal_lab-profile-braking_mps2"></a>**PAR-WORLD-ANIMAL_LAB-PROFILE-BRAKING_MPS2**<br>P05实验 braking_mps2<br>P05独立惯性运动/身体空间种子，不覆盖生产数值，不构成正式批准。 | 2.8 → 2.8 | N/A historical experiment setting, not consumed by current main strategy | m/s²<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
+| <a id="par-world-animal_lab-profile-burst_duration_s"></a>**PAR-WORLD-ANIMAL_LAB-PROFILE-BURST_DURATION_S**<br>P05实验 burst_duration_s<br>P05独立惯性运动/身体空间种子，不覆盖生产数值，不构成正式批准。 | 0.6 → 0.6 | N/A historical experiment setting, not consumed by current main strategy | s<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
+| <a id="par-world-animal_lab-profile-burst_recovery_s"></a>**PAR-WORLD-ANIMAL_LAB-PROFILE-BURST_RECOVERY_S**<br>P05实验 burst_recovery_s<br>P05独立惯性运动/身体空间种子，不覆盖生产数值，不构成正式批准。 | 1.2 → 1.2 | N/A historical experiment setting, not consumed by current main strategy | s<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
+| <a id="par-world-animal_lab-profile-burst_speed_mps"></a>**PAR-WORLD-ANIMAL_LAB-PROFILE-BURST_SPEED_MPS**<br>P05实验 burst_speed_mps<br>P05独立惯性运动/身体空间种子，不覆盖生产数值，不构成正式批准。 | 4.5 → 4.5 | N/A historical experiment setting, not consumed by current main strategy | m/s<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
 | <a id="par-world-animal_lab-profile-camera_offset_m"></a>**PAR-WORLD-ANIMAL_LAB-PROFILE-CAMERA_OFFSET_M**<br>动物实验场 camera_offset_m<br>独立实验场接口/形体/布局配置；不覆盖生产。 | Vector3.ZERO → Vector3.ZERO | UNVERIFIED（仅定向合同测试覆盖部分消费；未采集完整导出值） | m<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
+| <a id="par-world-animal_lab-profile-collision_margin_m"></a>**PAR-WORLD-ANIMAL_LAB-PROFILE-COLLISION_MARGIN_M**<br>P05实验 collision_margin_m<br>P05独立惯性运动/身体空间种子，不覆盖生产数值，不构成正式批准。 | 0.001 → 0.001 | UNVERIFIED完整默认采样；定向33项物理行为通过，非硬件/视觉验收 | m<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
+| <a id="par-world-animal_lab-profile-contact_release_speed_mps"></a>**PAR-WORLD-ANIMAL_LAB-PROFILE-CONTACT_RELEASE_SPEED_MPS**<br>接触受阻时的意向退让速度<br>防止相机意向先转身与长体旋转拒绝形成墙边死锁；仅接触退让，非自由横移。 | 0.8 → 0.8 | N/A historical experiment setting, not consumed by current main strategy | m/s<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
+| <a id="par-world-animal_lab-profile-corner_release_distance_m"></a>**PAR-WORLD-ANIMAL_LAB-PROFILE-CORNER_RELEASE_DISTANCE_M**<br>P05.2实验 corner_release_distance_m<br>P05局部避障沿主游戏Mother策略适配，独立实验资源种子，不覆盖生产。 | 0.25 → 0.25 | N/A historical experiment setting, not consumed by current main strategy | m<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
 | <a id="par-world-animal_lab-profile-feet_max_reach_m"></a>**PAR-WORLD-ANIMAL_LAB-PROFILE-FEET_MAX_REACH_M**<br>动物实验场 feet_max_reach_m<br>独立实验场接口/形体/布局配置；不覆盖生产。 | 0.0 → 0.0 | UNVERIFIED（仅定向合同测试覆盖部分消费；未采集完整导出值） | m<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
+| <a id="par-world-animal_lab-profile-floor_snap_m"></a>**PAR-WORLD-ANIMAL_LAB-PROFILE-FLOOR_SNAP_M**<br>P05实验 floor_snap_m<br>P05独立惯性运动/身体空间种子，不覆盖生产数值，不构成正式批准。 | 0.15 → 0.15 | UNVERIFIED完整默认采样；定向33项物理行为通过，非硬件/视觉验收 | m<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
+| <a id="par-world-animal_lab-profile-gait_cycle_s"></a>**PAR-WORLD-ANIMAL_LAB-PROFILE-GAIT_CYCLE_S**<br>P05.2实验 gait_cycle_s<br>P05分段代理AnimationPlayer/实际地面NoiseEvent消费种子，非P06骨动画/真实音频。 | 1.0 → 1.0 | UNVERIFIED independent scalar capture; integration22 and Motor48 behavior PASS using default Resource; no hardware/visual approval. | s<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
+| <a id="par-world-animal_lab-profile-gait_max_rate"></a>**PAR-WORLD-ANIMAL_LAB-PROFILE-GAIT_MAX_RATE**<br>P05.2实验 gait_max_rate<br>P05分段代理AnimationPlayer/实际地面NoiseEvent消费种子，非P06骨动画/真实音频。 | 1.45 → 1.45 | UNVERIFIED independent scalar capture; integration22 and Motor48 behavior PASS using default Resource; no hardware/visual approval. | dimensionless<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
+| <a id="par-world-animal_lab-profile-gait_min_rate"></a>**PAR-WORLD-ANIMAL_LAB-PROFILE-GAIT_MIN_RATE**<br>P05.2实验 gait_min_rate<br>P05分段代理AnimationPlayer/实际地面NoiseEvent消费种子，非P06骨动画/真实音频。 | 0.65 → 0.65 | UNVERIFIED independent scalar capture; integration22 and Motor48 behavior PASS using default Resource; no hardware/visual approval. | dimensionless<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
+| <a id="par-world-animal_lab-profile-gait_reference_speed_mps"></a>**PAR-WORLD-ANIMAL_LAB-PROFILE-GAIT_REFERENCE_SPEED_MPS**<br>P05.2实验 gait_reference_speed_mps<br>P05分段代理AnimationPlayer/实际地面NoiseEvent消费种子，非P06骨动画/真实音频。 | 1.5 → 1.5 | UNVERIFIED independent scalar capture; integration22 and Motor48 behavior PASS using default Resource; no hardware/visual approval. | m/s<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
+| <a id="par-world-animal_lab-profile-gait_swing_rad"></a>**PAR-WORLD-ANIMAL_LAB-PROFILE-GAIT_SWING_RAD**<br>P05.2实验 gait_swing_rad<br>P05分段代理AnimationPlayer/实际地面NoiseEvent消费种子，非P06骨动画/真实音频。 | 0.35 → 0.35 | UNVERIFIED independent scalar capture; integration22 and Motor48 behavior PASS using default Resource; no hardware/visual approval. | rad<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
+| <a id="par-world-animal_lab-profile-gravity_mps2"></a>**PAR-WORLD-ANIMAL_LAB-PROFILE-GRAVITY_MPS2**<br>P05实验 gravity_mps2<br>P05独立惯性运动/身体空间种子，不覆盖生产数值，不构成正式批准。 | 9.8 → 9.8 | UNVERIFIED完整默认采样；定向33项物理行为通过，非硬件/视觉验收 | m/s²<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
 | <a id="par-world-animal_lab-profile-head_extent_m"></a>**PAR-WORLD-ANIMAL_LAB-PROFILE-HEAD_EXTENT_M**<br>动物实验场 head_extent_m<br>独立实验场接口/形体/布局配置；不覆盖生产。 | Vector3(0.7, 0.3, 0.8) → Vector3(0.7, 0.3, 0.8) | UNVERIFIED（仅定向合同测试覆盖部分消费；未采集完整导出值） | m<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
 | <a id="par-world-animal_lab-profile-limb_size_m"></a>**PAR-WORLD-ANIMAL_LAB-PROFILE-LIMB_SIZE_M**<br>动物实验场 limb_size_m<br>独立实验场接口/形体/布局配置；不覆盖生产。 | Vector3(0.25, 0.3, 0.5) → Vector3(0.25, 0.3, 0.5) | UNVERIFIED（仅定向合同测试覆盖部分消费；未采集完整导出值） | m<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
+| <a id="par-world-animal_lab-profile-look_ahead_m"></a>**PAR-WORLD-ANIMAL_LAB-PROFILE-LOOK_AHEAD_M**<br>P05.2实验 look_ahead_m<br>P05局部避障沿主游戏Mother策略适配，独立实验资源种子，不覆盖生产。 | 1.5 → 1.5 | N/A historical experiment setting, not consumed by current main strategy | m<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
+| <a id="par-world-animal_lab-profile-main_movement_overrides"></a>**PAR-WORLD-ANIMAL_LAB-PROFILE-MAIN_MOVEMENT_OVERRIDES**<br>主游戏移动导出属性显式覆盖<br>Empty Resource dictionary inherits actual production Mother defaults. Only explicit experiment overrides belong here; no duplicate defaults …（完整值见注册表） | {} → {} | Empty overrides consumed in27 tests; independent full inherited-property scalar capture UNVERIFIED | per source export<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
+| <a id="par-world-animal_lab-profile-max_slope_rad"></a>**PAR-WORLD-ANIMAL_LAB-PROFILE-MAX_SLOPE_RAD**<br>P05实验 max_slope_rad<br>P05独立惯性运动/身体空间种子，不覆盖生产数值，不构成正式批准。 | 0.785398 → 0.785398 | UNVERIFIED完整默认采样；定向33项物理行为通过，非硬件/视觉验收 | rad<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
+| <a id="par-world-animal_lab-profile-min_turn_radius_m"></a>**PAR-WORLD-ANIMAL_LAB-PROFILE-MIN_TURN_RADIUS_M**<br>P05实验 min_turn_radius_m<br>P05独立惯性运动/身体空间种子，不覆盖生产数值，不构成正式批准。 | 2.5 → 2.5 | N/A historical experiment setting, not consumed by current main strategy | m<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
+| <a id="par-world-animal_lab-profile-motion_idle_speed_mps"></a>**PAR-WORLD-ANIMAL_LAB-PROFILE-MOTION_IDLE_SPEED_MPS**<br>P05.2实验 motion_idle_speed_mps<br>P05分段代理AnimationPlayer/实际地面NoiseEvent消费种子，非P06骨动画/真实音频。 | 0.1 → 0.1 | UNVERIFIED independent scalar capture; integration22 and Motor48 behavior PASS using default Resource; no hardware/visual approval. | m/s<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
+| <a id="par-world-animal_lab-profile-movement_noise_interval_s"></a>**PAR-WORLD-ANIMAL_LAB-PROFILE-MOVEMENT_NOISE_INTERVAL_S**<br>P05.2实验 movement_noise_interval_s<br>P05分段代理AnimationPlayer/实际地面NoiseEvent消费种子，非P06骨动画/真实音频。 | 0.4 → 0.4 | UNVERIFIED independent scalar capture; integration22 and Motor48 behavior PASS using default Resource; no hardware/visual approval. | s<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
+| <a id="par-world-animal_lab-profile-movement_noise_radius_m"></a>**PAR-WORLD-ANIMAL_LAB-PROFILE-MOVEMENT_NOISE_RADIUS_M**<br>P05.2实验 movement_noise_radius_m<br>P05分段代理AnimationPlayer/实际地面NoiseEvent消费种子，非P06骨动画/真实音频。 | 8.0 → 8.0 | UNVERIFIED independent scalar capture; integration22 and Motor48 behavior PASS using default Resource; no hardware/visual approval. | m<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
 | <a id="par-world-animal_lab-profile-navigation_clearance_m"></a>**PAR-WORLD-ANIMAL_LAB-PROFILE-NAVIGATION_CLEARANCE_M**<br>动物实验场 navigation_clearance_m<br>独立实验场接口/形体/布局配置；不覆盖生产。 | 0.0 → 0.0 | UNVERIFIED（仅定向合同测试覆盖部分消费；未采集完整导出值） | m<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
+| <a id="par-world-animal_lab-profile-pivot_speed_mps"></a>**PAR-WORLD-ANIMAL_LAB-PROFILE-PIVOT_SPEED_MPS**<br>P05实验 pivot_speed_mps<br>P05独立惯性运动/身体空间种子，不覆盖生产数值，不构成正式批准。 | 0.15 → 0.15 | N/A historical experiment setting, not consumed by current main strategy | m/s<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
 | <a id="par-world-animal_lab-profile-placeholder_color"></a>**PAR-WORLD-ANIMAL_LAB-PROFILE-PLACEHOLDER_COLOR**<br>动物实验场 placeholder_color<br>独立实验场接口/形体/布局配置；不覆盖生产。 | Color(0.03, 0.28, 0.34) → Color(0.03, 0.28, 0.34) | UNVERIFIED（仅定向合同测试覆盖部分消费；未采集完整导出值） | dimensionless<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
-| <a id="par-world-animal_lab-profile-requested_speed_mps"></a>**PAR-WORLD-ANIMAL_LAB-PROFILE-REQUESTED_SPEED_MPS**<br>动物实验场 requested_speed_mps<br>独立实验场接口/形体/布局配置；不覆盖生产。 | 3.0 → 3.0 | UNVERIFIED（仅定向合同测试覆盖部分消费；未采集完整导出值） | m/s<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
+| <a id="par-world-animal_lab-profile-requested_speed_mps"></a>**PAR-WORLD-ANIMAL_LAB-PROFILE-REQUESTED_SPEED_MPS**<br>动物实验场 requested_speed_mps<br>独立实验场接口/形体/布局配置；不覆盖生产。 | 3.0 → 3.0 | N/A historical experiment setting, not consumed by current main strategy | m/s<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
+| <a id="par-world-animal_lab-profile-rotation_sweep_step_m"></a>**PAR-WORLD-ANIMAL_LAB-PROFILE-ROTATION_SWEEP_STEP_M**<br>P05实验 rotation_sweep_step_m<br>P05独立惯性运动/身体空间种子，不覆盖生产数值，不构成正式批准。 | 0.025 → 0.025 | UNVERIFIED完整默认采样；定向33项物理行为通过，非硬件/视觉验收 | m<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
 | <a id="par-world-animal_lab-profile-tail_length_m"></a>**PAR-WORLD-ANIMAL_LAB-PROFILE-TAIL_LENGTH_M**<br>动物实验场 tail_length_m<br>独立实验场接口/形体/布局配置；不覆盖生产。 | 1.4 → 1.4 | UNVERIFIED（仅定向合同测试覆盖部分消费；未采集完整导出值） | m<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
+| <a id="par-world-animal_lab-profile-turn_accel_radps2"></a>**PAR-WORLD-ANIMAL_LAB-PROFILE-TURN_ACCEL_RADPS2**<br>P05实验 turn_accel_radps2<br>P05独立惯性运动/身体空间种子，不覆盖生产数值，不构成正式批准。 | 3.403392 → 3.403392 | N/A historical experiment setting, not consumed by current main strategy | rad/s²<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
+| <a id="par-world-animal_lab-profile-turn_brake_radps2"></a>**PAR-WORLD-ANIMAL_LAB-PROFILE-TURN_BRAKE_RADPS2**<br>P05实验 turn_brake_radps2<br>P05独立惯性运动/身体空间种子，不覆盖生产数值，不构成正式批准。 | 4.537856 → 4.537856 | N/A historical experiment setting, not consumed by current main strategy | rad/s²<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
+| <a id="par-world-animal_lab-profile-turn_speed_radps"></a>**PAR-WORLD-ANIMAL_LAB-PROFILE-TURN_SPEED_RADPS**<br>P05实验 turn_speed_radps<br>P05独立惯性运动/身体空间种子，不覆盖生产数值，不构成正式批准。 | 1.134464 → 1.134464 | N/A historical experiment setting, not consumed by current main strategy | rad/s<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
 | <a id="par-world-gameplay_zones-anchor_bottom-fa60fbd245"></a>**PAR-WORLD-GAMEPLAY_ZONES-ANCHOR_BOTTOM-FA60FBD245**<br>场景属性：anchor_bottom<br>配置ZoneDebug/Status的anchor_bottom；位置/形状/光色等归场景，不自动等同玩法平衡。 | UNKNOWN（场景显式值不是引擎默认；若绑定脚本可追源ID） → 1.0 | UNVERIFIED | UNKNOWN<br>UNKNOWN | ↑按该属性分量改变摆放/形状/显示；方向取决于轴和对象，不能一概当作更强。<br>↓反向改变对应分量；会间接影响通行、视线或构图，需人工核对。 | UNKNOWN / IMPLEMENTED |
 | <a id="par-world-gameplay_zones-anchor_top-40eef286e8"></a>**PAR-WORLD-GAMEPLAY_ZONES-ANCHOR_TOP-40EEF286E8**<br>场景属性：anchor_top<br>配置ZoneDebug/Status的anchor_top；位置/形状/光色等归场景，不自动等同玩法平衡。 | UNKNOWN（场景显式值不是引擎默认；若绑定脚本可追源ID） → 1.0 | UNVERIFIED | UNKNOWN<br>UNKNOWN | ↑按该属性分量改变摆放/形状/显示；方向取决于轴和对象，不能一概当作更强。<br>↓反向改变对应分量；会间接影响通行、视线或构图，需人工核对。 | UNKNOWN / IMPLEMENTED |
 | <a id="par-world-gameplay_zones-anchors_preset-6d5681b053"></a>**PAR-WORLD-GAMEPLAY_ZONES-ANCHORS_PRESET-6D5681B053**<br>场景属性：anchors_preset<br>配置ZoneDebug/Status的anchors_preset；位置/形状/光色等归场景，不自动等同玩法平衡。 | UNKNOWN（场景显式值不是引擎默认；若绑定脚本可追源ID） → 2 | UNVERIFIED | UNKNOWN<br>UNKNOWN | ↑按该属性分量改变摆放/形状/显示；方向取决于轴和对象，不能一概当作更强。<br>↓反向改变对应分量；会间接影响通行、视线或构图，需人工核对。 | UNKNOWN / IMPLEMENTED |
@@ -253,19 +326,19 @@ flowchart LR
 
 代码来源：scripts/animal/animal_profile.gd; placeholder_visual.gd; animal_motor.gd; animal_lab.gd。公式状态：PROPOSED；63项定向合同通过；资源完整导出值、视觉/硬件UNVERIFIED。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
 
-#### F-P01-INTENT-VELOCITY — 实验意向期望速度（Motor未实施）
+#### F-P01-INTENT-VELOCITY — P05惯性运动与实际位移采样
 
 独立实验数据合同，不批准生产平衡
 
-计算顺序：v_expected=(limit_length(intent.movement).x,0,limit_length(intent.movement).y)*requested_speed_mps; v_actual=0 (P01 stub)
+计算顺序：heading=-basis.z; error=signed_angle(heading,world_direction); large-angle brakes; omega_limit=omega0/(1+speed/(omega0*radius)) above pivot speed; omega=move_toward(omega,clamp(error/dt),angular_accel_or_brake*dt); target=heading*speed*max(0,cos(error)) or signed legacy forward; burst target=heading*burst_speed for duration with recovery and rising-edge guard; v=move_toward(v,target,a_or_b*dt); velocity m/s -> move_and_slide once; actual=(position_after-position_before)/dt; horizontal_distance=length(actual.xz)*dt; native blocked-yaw release target and latch follow F-P05-CONTACT-RELEASE; large-angle drive=0 applies to native mode only; LEGACY OVERRIDE: omega_target=-turn*turn_limit (analog), native large-angle omega=0 gate excluded; angular reversal move_toward(omega,0,turn_brake*dt) before accelerating toward opposite target; forward/back drive and yaw axis independent; lab defaults Legacy
 
-取整：浮点不取整；层矩阵为整数按位或。限制：意向向量limit_length到1；无其他运行clamp。条件：P01独立实验场。
+取整：浮点不取整；层矩阵为整数按位或。限制：Positive Resource seeds required; world input length capped1; no automatic step-up. Sparse physics support/primitive shapes do not prove visual feet/continuous mesh contact.。条件：HISTORICAL P05 approximate policy; replaced by direct production inheritance F-P05-PRODUCTION-MOVEMENT。
 
-例子：(1,1)先归一化再×3 -> (2.12132,0,2.12132)m/s，模3；实际0且motor_pending，非动物运行速度。
+例子：From 3m/s with b=2.8m/s²: analytic v²/(2b)=1.60714m; observed30/60/120Hz semi-implicit stops1.557334/1.582223/1.594668m. Legacy reverse first brakes existing forward velocity.
 
-输入参数ID：PAR-WORLD-ANIMAL_LAB-PROFILE-REQUESTED_SPEED_MPS。输出是上述表达式的结果；不是另一个独立维护的配置值。
+输入参数ID：PAR-WORLD-ANIMAL_LAB-PROFILE-REQUESTED_SPEED_MPS、PAR-WORLD-ANIMAL_LAB-PROFILE-ACCELERATION_MPS2、PAR-WORLD-ANIMAL_LAB-PROFILE-BRAKING_MPS2、PAR-WORLD-ANIMAL_LAB-PROFILE-BURST_SPEED_MPS、PAR-WORLD-ANIMAL_LAB-PROFILE-BURST_DURATION_S、PAR-WORLD-ANIMAL_LAB-PROFILE-BURST_RECOVERY_S、PAR-WORLD-ANIMAL_LAB-PROFILE-GRAVITY_MPS2、PAR-WORLD-ANIMAL_LAB-PROFILE-MAX_SLOPE_RAD、PAR-WORLD-ANIMAL_LAB-PROFILE-FLOOR_SNAP_M、PAR-WORLD-ANIMAL_LAB-PROFILE-COLLISION_MARGIN_M、PAR-WORLD-ANIMAL_LAB-PROFILE-ROTATION_SWEEP_STEP_M、PAR-WORLD-ANIMAL_LAB-PROFILE-TURN_SPEED_RADPS、PAR-WORLD-ANIMAL_LAB-PROFILE-TURN_ACCEL_RADPS2、PAR-WORLD-ANIMAL_LAB-PROFILE-TURN_BRAKE_RADPS2、PAR-WORLD-ANIMAL_LAB-PROFILE-MIN_TURN_RADIUS_M、PAR-WORLD-ANIMAL_LAB-PROFILE-PIVOT_SPEED_MPS、PAR-WORLD-ANIMAL_LAB-PROFILE-BRAKING_ANGLE_RAD、PAR-WORLD-ANIMAL_LAB-CONFIG-CAMERA_ORBIT_RAD_PER_PX。输出是上述表达式的结果；不是另一个独立维护的配置值。
 
-代码来源：scripts/animal/animal_profile.gd; placeholder_visual.gd; animal_motor.gd; animal_lab.gd。公式状态：PROPOSED；63项定向合同通过；资源完整导出值、视觉/硬件UNVERIFIED。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
+代码来源：scripts/animal/animal_motor.gd; intent_adapter.gd; lab_input_gateway.gd; animal_profile.gd; resources/animal/lab_config.tres。公式状态：PROPOSED；SUPERSEDED by explicit user strategy replacement; historical pass evidence does not validate current policy。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
 
 #### F-P01-COLLISION-MATRIX — 实验层矩阵
 
@@ -280,6 +353,90 @@ flowchart LR
 输入参数ID：PAR-WORLD-ANIMAL_LAB-CONFIG-WORLD_LAYER、PAR-WORLD-ANIMAL_LAB-CONFIG-ACTOR_LAYER、PAR-WORLD-ANIMAL_LAB-CONFIG-TARGET_LAYER。输出是上述表达式的结果；不是另一个独立维护的配置值。
 
 代码来源：scripts/animal/animal_profile.gd; placeholder_visual.gd; animal_motor.gd; animal_lab.gd。公式状态：PROPOSED；63项定向合同通过；资源完整导出值、视觉/硬件UNVERIFIED。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
+
+#### F-P05-ROTATION-BODY — P05固定身体凸盒与旋转包络
+
+Torso plus head and tail boxes; logic shape independent of visual scale; ownRID excluded; query only bodies using isolated world/actor masks.
+
+计算顺序：Fixed torso/head/tail convexes unchanged; production Mother queries adapted through actor.test_move at candidate pose, sweep and endpoint; inspect all contacts, ignore only walkable floor normals; actual zero-motion yaw commits sample intermediate poses at ceil(abs(angle)*radius/rotation_sweep_step_m); Motor checks turn before move or after swept corner release, never installs a shifted-only-valid yaw at old pose
+
+取整：ceil substep count; floats otherwise。限制：Conservative near walls and ramps; Y query shrink by safe_margin excludes contact tolerance; no exact animated tail or stair stepping。条件：isolated AnimalLab; no production layer changes。
+
+例子：Caiman R=1.4+1.4+.8=3.6m; 180degrees with .025m sweep spacing needs453 substeps; coarse request still stops at wall before intermediate body overlap
+
+输入参数ID：PAR-WORLD-ANIMAL_LAB-PROFILE-REQUESTED_SPEED_MPS、PAR-WORLD-ANIMAL_LAB-PROFILE-TAIL_LENGTH_M、PAR-WORLD-ANIMAL_LAB-PROFILE-BODY_SIZE_M、PAR-WORLD-ANIMAL_LAB-PROFILE-HEAD_EXTENT_M、PAR-WORLD-ANIMAL_LAB-PROFILE-ACCELERATION_MPS2、PAR-WORLD-ANIMAL_LAB-PROFILE-BRAKING_MPS2、PAR-WORLD-ANIMAL_LAB-PROFILE-BURST_SPEED_MPS、PAR-WORLD-ANIMAL_LAB-PROFILE-BURST_DURATION_S、PAR-WORLD-ANIMAL_LAB-PROFILE-BURST_RECOVERY_S、PAR-WORLD-ANIMAL_LAB-PROFILE-GRAVITY_MPS2、PAR-WORLD-ANIMAL_LAB-PROFILE-MAX_SLOPE_RAD、PAR-WORLD-ANIMAL_LAB-PROFILE-FLOOR_SNAP_M、PAR-WORLD-ANIMAL_LAB-PROFILE-COLLISION_MARGIN_M、PAR-WORLD-ANIMAL_LAB-PROFILE-ROTATION_SWEEP_STEP_M、PAR-WORLD-ANIMAL_LAB-PROFILE-TURN_SPEED_RADPS、PAR-WORLD-ANIMAL_LAB-PROFILE-TURN_ACCEL_RADPS2、PAR-WORLD-ANIMAL_LAB-PROFILE-TURN_BRAKE_RADPS2、PAR-WORLD-ANIMAL_LAB-PROFILE-MIN_TURN_RADIUS_M、PAR-WORLD-ANIMAL_LAB-PROFILE-PIVOT_SPEED_MPS、PAR-WORLD-ANIMAL_LAB-PROFILE-BRAKING_ANGLE_RAD、PAR-WORLD-ANIMAL_LAB-CONFIG-CAMERA_ORBIT_RAD_PER_PX。输出是上述表达式的结果；不是另一个独立维护的配置值。
+
+代码来源：scripts/animal/local_avoidance.gd:_probe/_is_clear_from; scripts/animal/animal_motor.gd。公式状态：PROPOSED；Current geometry adapter27 checks PASS; former inflated-box method retained in history。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
+
+#### F-P05-CONTACT-RELEASE — P05保留接触意向脱离转向死锁
+
+Uses production Mother contact principle without importing old pose writer. No teleport or collision shape reduction.
+
+计算顺序：if yaw sweep blocked and native request nonzero: releasing=true; else clear when abs(error)<braking_angle or request=0 or legacy; while releasing: target=limit_length(request)*min(requested_speed,contact_release_speed), cancel burst; integrate velocity using existing a/b*dt then move_and_slide; legacy signed forward is not zeroed by full turn input
+
+取整：floating point, no rounding。限制：No path planner, no guarantee of escape from physically sealed spaces; body envelope/step blocking unchanged。条件：HISTORICAL P05 approximate policy; replaced by direct production inheritance F-P05-PRODUCTION-MOVEMENT。
+
+例子：Facing -Z at head contact with wall: request(+X-Z)/sqrt2 yields target(.565685,0,-.565685)m/s; wall rejects inward component and keeps tangent. Request+Z triggers safe retreat while space for turn develops.
+
+输入参数ID：PAR-WORLD-ANIMAL_LAB-PROFILE-CONTACT_RELEASE_SPEED_MPS、PAR-WORLD-ANIMAL_LAB-PROFILE-REQUESTED_SPEED_MPS、PAR-WORLD-ANIMAL_LAB-PROFILE-BRAKING_ANGLE_RAD、PAR-WORLD-ANIMAL_LAB-PROFILE-ACCELERATION_MPS2、PAR-WORLD-ANIMAL_LAB-PROFILE-BRAKING_MPS2、PAR-WORLD-ANIMAL_LAB-PROFILE-ROTATION_SWEEP_STEP_M。输出是上述表达式的结果；不是另一个独立维护的配置值。
+
+代码来源：scripts/animal/animal_motor.gd; animal_profile.gd; tests/animal_motor_test.gd。公式状态：PROPOSED；SUPERSEDED by explicit user strategy replacement; historical pass evidence does not validate current policy。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
+
+#### F-P05-RAMP-ENTRY — 实验坡道入口与平地接缝
+
+The old Z-axis rotation presented a vertical side to the spawn-side approach. Correct fixture geometry, not increasing floor_max_angle or adding step-up.
+
+计算顺序：ramp.rotation.x=angle; flat_top=flat.center.y+flat.size.y/2; ramp_low_top=ramp.center.y-ramp.size.z/2*sin(angle)+ramp.size.y/2*cos(angle); ramp.center.y proposal=flat_top+size.z/2*sin(angle)-size.y/2*cos(angle)
+
+取整：Resource stores six decimals; low lip error <1 micrometre against formula。限制：Fixed lab fixture; not procedural terrain alignment. Visual feet/support and all species slope traversal UNVERIFIED.。条件：P05 standalone ramp from+Z, not main-game terrain migration。
+
+例子：a=.3rad,L=4m,t=.4m,ground=0: cy=2*sin(.3)-.2*cos(.3)=.3999731155m; old.65m had a raised entry. After axis correction native-Z approach reaches z=-11.15865, actor maxY1.460244m.
+
+输入参数ID：PAR-WORLD-ANIMAL_LAB-CONFIG-FIXTURE_POSITIONS_M、PAR-WORLD-ANIMAL_LAB-CONFIG-FIXTURE_SIZES_M、PAR-WORLD-ANIMAL_LAB-CONFIG-RAMP_ANGLE_RAD。输出是上述表达式的结果；不是另一个独立维护的配置值。
+
+代码来源：scripts/animal/animal_lab.gd:build_fixtures; scripts/animal/lab_config.gd:fixture_positions_m/ramp_angle_rad; tests/animal_motor_test.gd。公式状态：PROPOSED；38/38 targeted checks PASS; front approach fails2checks before fix, succeeds after; manual visual UNVERIFIED。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
+
+#### F-P05-LOCAL-AVOIDANCE — P05主游戏局部避障策略适配
+
+Mother candidate fan/side retention/turn preference/lateral stroke/corner-release budget applied to a multi-convex CharacterBody. Helper proposes, Motor alone writes pose.
+
+计算顺序：probe=max(look_ahead,abs(drive)*requested_speed*(turn?dt:anticipation)); candidates=retained_heading then goal+side*min(angle*step/(samples/2),pi/2); test current multi-shape body translation; choose preferred turn side before opposite side; omega clamp by current speed; speed_scale=lerp(1,min_ratio,min(abs(yaw_error)/(pi/2),1)); blocked yaw may lateral-stroke along swept-clear bypass; corner_step=min(release_speed*dt,max(0,release_budget-used)); choose backward or preferred side only if swept shift and ALL intermediate yaw poses at offset clear; cap actual velocity by remaining_budget/dt; used+=actual_horizontal_distance
+
+取整：integer candidate count, ceil rotation substeps; float integration。限制：Local geometric policy only, not graph/territory/AI-route migration. No stair climbing/water simulation. New seeds positive expected; no formal approval.。条件：HISTORICAL P05 approximate policy; replaced by direct production inheritance F-P05-PRODUCTION-MOVEMENT。
+
+例子：defaults lookahead1.5m/anticipation.9s/angle.8rad/8samples/minspeed.4/releasebudget.25m; forward three species bypass small wall, reverse mother bypass; closed corridor remains blocked
+
+输入参数ID：PAR-WORLD-ANIMAL_LAB-PROFILE-AVOIDANCE_ENABLED、PAR-WORLD-ANIMAL_LAB-PROFILE-LOOK_AHEAD_M、PAR-WORLD-ANIMAL_LAB-PROFILE-ANTICIPATION_S、PAR-WORLD-ANIMAL_LAB-PROFILE-AVOIDANCE_ANGLE_RAD、PAR-WORLD-ANIMAL_LAB-PROFILE-AVOIDANCE_TURN_LIMIT_RAD、PAR-WORLD-ANIMAL_LAB-PROFILE-AVOIDANCE_MIN_SPEED_RATIO、PAR-WORLD-ANIMAL_LAB-PROFILE-AVOIDANCE_SAMPLES、PAR-WORLD-ANIMAL_LAB-PROFILE-CORNER_RELEASE_DISTANCE_M、PAR-WORLD-ANIMAL_LAB-PROFILE-REQUESTED_SPEED_MPS、PAR-WORLD-ANIMAL_LAB-PROFILE-ROTATION_SWEEP_STEP_M、PAR-WORLD-ANIMAL_LAB-PROFILE-MAX_SLOPE_RAD、PAR-WORLD-ANIMAL_LAB-PROFILE-CONTACT_RELEASE_SPEED_MPS。输出是上述表达式的结果；不是另一个独立维护的配置值。
+
+代码来源：scripts/animal/local_avoidance.gd; animal_motor.gd; baseline scripts/behavior/mother.gd:225-400。公式状态：PROPOSED；SUPERSEDED by explicit user strategy replacement; historical pass evidence does not validate current policy。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
+
+#### F-P05-MOTION-FEEDBACK — 实际位移驱动代理步态与地面噪声
+
+P05 AnimationPlayer proxy limbs and shared NoiseEvent ground bus only; no production audio/haptics/action clock or AnimationTree.
+
+计算顺序：v_actual=(after-before)/dt; horizontal_speed=length(v_actual.xz); if !grounded or speed<idle_threshold: Idle/stop proxy; else rate=clamp(speed/gait_reference,min_rate,max_rate), reverse if dot(v_actual,heading)<0; manually advance AnimationPlayer by dt with signed rate. grounded movement above threshold emits ENVIRONMENT_DISTURBANCE at interval with intensity=min(1,speed/reference), loudness=radius*intensity; identity=actor_id+generation+monotonic_count; timestamp monotonic
+
+取整：float playback/time, integer monotonic event count。限制：No final-model foot-contact/GPU/real audible sound approval. Water/action clips deferred to their own tasks.。条件：P05 partitioned visual placeholder; no asset/model replacement required。
+
+例子：speed1.5m/s/reference1.5=1x; clamp.65-1.45. Wall resolved speed0 yields Idle and no new event even with held W; ground radius8m at intensity1 and interval.4s are proposals.
+
+输入参数ID：PAR-WORLD-ANIMAL_LAB-PROFILE-GAIT_REFERENCE_SPEED_MPS、PAR-WORLD-ANIMAL_LAB-PROFILE-GAIT_CYCLE_S、PAR-WORLD-ANIMAL_LAB-PROFILE-GAIT_SWING_RAD、PAR-WORLD-ANIMAL_LAB-PROFILE-GAIT_MIN_RATE、PAR-WORLD-ANIMAL_LAB-PROFILE-GAIT_MAX_RATE、PAR-WORLD-ANIMAL_LAB-PROFILE-MOTION_IDLE_SPEED_MPS、PAR-WORLD-ANIMAL_LAB-PROFILE-MOVEMENT_NOISE_RADIUS_M、PAR-WORLD-ANIMAL_LAB-PROFILE-MOVEMENT_NOISE_INTERVAL_S。输出是上述表达式的结果；不是另一个独立维护的配置值。
+
+代码来源：scripts/animal/motion_animation_driver.gd; motion_event_bridge.gd; level01/noise_event.gd; animal_actor.gd; animal_lab.gd。公式状态：PROPOSED；22 integration including actual limb track/event bus and wall/reset controls PASS; visual UNVERIFIED。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
+
+#### F-P05-PRODUCTION-MOVEMENT — P05直接复用生产Mother与MotherBurst
+
+No copied steer/navigate/bypass/corner/burst algorithm: subclass inherits exact production methods. New backend only adapts whole body contact and Motor commits.
+
+计算顺序：strategy.advance(original legacy side/turn/forward and edge actions,dt) executes inherited Mother/MotherBurst on virtual pose; Motor receives proposed XZ displacement/yaw; prove yaw at old pose or after swept corner displacement, apply once through CharacterBody+gravity/slope/snap; actual_velocity=(after-before)/dt feeds existing proxy and canonical ground noise. Default forward speed follows F-MOVE-TRAVEL:3*1.5=4.5m/s; release follows production immediate horizontal stop; source steering/corner/burst defaults unchanged
+
+取整：Uses original production integration/binary safe-fraction rules; float physics adapter tolerance .002m for parity traces。限制：P05 full source movement semantics replace earlier prototype acceleration/radius/stop-distance assumptions. Same strategy is not proof of identical passage geometry: new body includes head/tail. Manual geometry and hardware pending; production map/return path graph/attack settlement not migrated.。条件：Default Legacy; optional camera wish translated to same production legacy protocol, no second avoidance policy。
+
+例子：27 checks: free forward/reverse/turn/release traces within2mm and yaw1e-4rad, dash/quickturn parity; head-only1m opening rejected for1.6m torso;20m wall bypass;2m corridor refused turn can reverse; confirmed4m junction entered from its interior crosses right branch
+
+输入参数ID：PAR-WORLD-ANIMAL_LAB-PROFILE-MAIN_MOVEMENT_OVERRIDES、PAR-WORLD-ANIMAL_LAB-PROFILE-BODY_SIZE_M、PAR-WORLD-ANIMAL_LAB-PROFILE-HEAD_EXTENT_M、PAR-WORLD-ANIMAL_LAB-PROFILE-TAIL_LENGTH_M、PAR-WORLD-ANIMAL_LAB-PROFILE-MAX_SLOPE_RAD、PAR-WORLD-ANIMAL_LAB-PROFILE-ROTATION_SWEEP_STEP_M。输出是上述表达式的结果；不是另一个独立维护的配置值。
+
+代码来源：scripts/behavior/mother.gd; mother_burst.gd; scripts/animal/local_avoidance.gd; animal_motor.gd。公式状态：PROPOSED；27 main-strategy checks +63 scene contract PASS; visual/hardware UNVERIFIED。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
 
 ### 改数值之前
 
