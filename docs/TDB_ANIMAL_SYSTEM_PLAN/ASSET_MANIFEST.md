@@ -1,6 +1,24 @@
-﻿# P02 资产筛选、导入与剩余验收
+# P02 资产筛选、导入与剩余验收
 
-## 当前结论：P02.3技术交付完成，最终验收WAITING_VISUAL（2026-11-17）
+## P03.4 当前资产：实际Tripo内腔已取得并回接（2026-11-17）
+
+用户提供`tripo_incoming/{mother,juvenile}/candidate_01.glb`，两份原档保留。母16605676 bytes/501308三角，SHA256 `db93bd17f65de42600e74dad7fc09af68a2de360e19e2cba4ee6a7c3f8fd8986`；幼16831156 bytes/501530三角，SHA256 `00cfdd89ee4b18789c24a3c1512a4dcf69c7f8af06f3b6c1f790a2ed34920285`。各1mesh/无skin/3张2K内嵌图，generator为Tripo；receipt缺失，实际模型版本/收费UNKNOWN，不冒称免费H2.5实证。本轮未调用生成/消耗积分/购买/新增依赖。
+
+分别提取174820/123239个真实口腔三角及原UV/PBR，拟合到各自v4切口并head/jaw混合绑定。当前`rigged/{caiman,juvenile}_tripo_v2.glb/.rig.tres/.report.json`与`rig_sources/*_tripo_v2.blend`；各1Scene/39骨/4图/无clip，母2mesh、幼43mesh（含原42块扫描体表）。原体表/UV/前爪保留；母体只复制皮肤材质降低反光，原候选及v4哈希不变。源/输出/工具完整hash在JSON和report。
+
+实施/自动检查完成，最终WAITING_USER_VISUAL：口缘色差、牙齿/嘴角接缝、幼体原扫描残留和脚缘未批准；GPU性能/硬件未测。F6骨架预览默认新候选，TAB/SPACE/V查看；旧v4可选landmarks配置。此前v1多Scene/Cube导出判失败已归档，v2限定活动Scene通过。下方P03.3资料准备/缺资产为历史；当前以本段及JSON `tripo_integration`为准。
+
+## P03.3当前视觉结论与Tripo准备（2026-11-17）
+
+用户否定v4嘴部真实感，P03整体PARTIAL；v4骨架/前爪技术证据保留。当前只准备`tools/animal_assets/tripo_kit`的两张独立AI参考图、备用文字提示词、免费流程/收据/回接工具，**未生成或取得任何Tripo网格**。参考图仅作概念输入，不是已批准游戏资产或生物学实证。实际GLB将放tripo_incoming，后续核实来源/hash并在新实验版本拟合；原GLB/ZIP、v4和Main不改。
+
+## P03.2派生rig实现历史（2026-11-17）
+
+母幼源文件和P02 v3静态副本保持原hash；当前绑定为`rigged/{caiman,juvenile}_rig_v4.glb/.rig.tres/.report.json`，对应制作blend在tools/animal_assets/rig_sources/.gdignore隔离目录。旧v1不覆盖。修复幼体前爪尖端误归头颌权重；在各自扫描皮肤切缝后分别自建内壁/牙龈/舌面/牙齿（53/45个网格），未取得第三方模型/新依赖，新增口腔全部原创，免费条件保持。
+
+39骨/8插槽/4被动区域及真实抬肢、导出皮肤、Godot导入/12帧检查通过；不能将技术通过当作视觉通过。F6 caiman_rig_preview→TAB母幼→SPACE九姿态含25/45°张口→V口部近景；原扫描薄片/粗糙口缘、简化内壁、牙齿闭合穿插及年龄/比例仍WAITING_USER_VISUAL。当前完整证据logs/agent_workflow/p03_2/summary.json，来源JSON的p03指向新派生；下述P02 source统计仍描述原静态文件，并非新rig不存在。
+
+## P02当前结论：P02.3技术交付完成，最终验收WAITING_VISUAL（2026-11-17）
 
 本段优先于下方历史。幼体文件已由用户加入：`assets/models/animals/black_caiman_child/model_32_-_cuviers_dwarf_caiman.glb`，151628944 bytes、4791776三角、0skin/0骨/0clip，4096×4096纹理。内嵌作者DigitalLife3D、原模型URL/CC-BY-NC-4.0保留；按用户要求不作许可审核前置。作者页面称Juvenile，真实源物种Paleosuchus palpebrosus；角色ID仍black_caiman_juvenile，不声称它是黑凯门鳄。年龄/外观由用户在母幼对照中最终确认，现已不再MISSING。
 

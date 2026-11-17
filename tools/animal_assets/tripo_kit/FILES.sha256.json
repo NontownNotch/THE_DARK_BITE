@@ -1,0 +1,62 @@
+[
+    {
+        "path":  "START_HERE.md",
+        "sha256":  "c371ca42f44a81d47c7cf83fe37eb4c07dcde5a5b48f7b7a0f0b08e6453bb796",
+        "bytes":  12088
+    },
+    {
+        "path":  "prepare_workspace.py",
+        "sha256":  "797eaff1850dbb0d777546f3af1bebe2a0b5a8d960873e581a311eb20693bba4",
+        "bytes":  4410
+    },
+    {
+        "path":  "finalize_parts.py",
+        "sha256":  "56716cbaad8ff641e08fd6a2bf5963285ea3d674e1187b35751bce69451c9451",
+        "bytes":  6712
+    },
+    {
+        "path":  "kit_manifest.json",
+        "sha256":  "1a3f5f99140b766f824d92d5c58daf9a1a424e9e0f6ccd1e9af13d715479acb1",
+        "bytes":  4253
+    },
+    {
+        "path":  ".gdignore",
+        "sha256":  "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes":  0
+    },
+    {
+        "path":  "prompts/juvenile_imagegen_source.txt",
+        "sha256":  "3cee859cea93a2e9c8e1b8b711a25be0845c255dd576de421987d7d67954b435",
+        "bytes":  1594
+    },
+    {
+        "path":  "prompts/juvenile_text_to_3d.txt",
+        "sha256":  "33993ab3301606a4011a2d43b914be3fef76fa8b951c32f6497700413edd8998",
+        "bytes":  660
+    },
+    {
+        "path":  "prompts/mother_imagegen_source.txt",
+        "sha256":  "90361e622866aeafd6bcba8f35fec68afdf5df14cc3a65f264f5a12a74ab2979",
+        "bytes":  1729
+    },
+    {
+        "path":  "prompts/mother_text_to_3d.txt",
+        "sha256":  "bdd7eb045f347760d6457a78efefa0a8bf18e98197751d20620656ad4661f822",
+        "bytes":  651
+    },
+    {
+        "path":  "references/juvenile_input.png",
+        "sha256":  "d7ca6c86cfea9fcc99cdfb4d2ecb35ce48c0a87c9e0647a6f28be29a32ca8221",
+        "bytes":  2317054
+    },
+    {
+        "path":  "references/mother_input.png",
+        "sha256":  "d53c7b4b596c3ce9333968c86efb2caa8cfb75329830b0121e24311e46d96f25",
+        "bytes":  2159502
+    },
+    {
+        "path":  "receipts/candidate.template.json",
+        "sha256":  "b8495d2735f1f61f7fc9a0c9ba67ac5d5d982e4114b6606fc4721405bcc21c79",
+        "bytes":  592
+    }
+]

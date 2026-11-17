@@ -1,4 +1,43 @@
-﻿{
+{
+    "tripo_preparation":  {
+                              "date":  "2026-11-17",
+                              "status":  "PREPARATION_ONLY_WAITING_REAL_TRIPO_ASSETS",
+                              "v4_mouth_visual":  "USER_REJECTED_REALISM",
+                              "guide":  "tools/animal_assets/tripo_kit/START_HERE.md",
+                              "manifest":  "tools/animal_assets/tripo_kit/kit_manifest.json",
+                              "references":  [
+                                                 "tools/animal_assets/tripo_kit/references/mother_input.png",
+                                                 "tools/animal_assets/tripo_kit/references/juvenile_input.png"
+                                             ],
+                              "reference_type":  "Built-in imagegen AI concepts, not anatomical truth or approved runtime assets",
+                              "incoming":  "assets/models/animals/tripo_incoming/{mother,juvenile}/candidate_01.glb",
+                              "actual_tripo_models_acquired":  0,
+                              "actual_tripo_calls":  0,
+                              "current_runtime_asset":  "v4 unchanged; oral art not accepted",
+                              "evidence":  "logs/agent_workflow/p03_tripo/summary.json",
+                              "historical_note":  "P03.3 preparation snapshot; superseded current acquisition and outputs in tripo_integration"
+                          },
+    "p03":  {
+                "date":  "2026-11-17",
+                "status":  "P03_4_TECHNICAL_COMPLETE_WAITING_USER_VISUAL",
+                "source_files_unchanged":  true,
+                "original_v1_preserved":  true,
+                "current_rigs":  [
+                                     "assets/models/animals/rigged/caiman_tripo_v2.glb",
+                                     "assets/models/animals/rigged/juvenile_tripo_v2.glb"
+                                 ],
+                "authoring":  "tools/animal_assets/rig_sources/*_rig_v4.blend",
+                "evidence":  "logs/agent_workflow/p03_2/summary.json",
+                "oral_geometry":  "Original authored roof/floor/gums/bound tongue/teeth using actual scan incision; no new external asset or dependency",
+                "juvenile_fix":  "2663 anterior paw vertices previously assigned head/jaw; v3 explicit distal hand regions",
+                "acceptance":  "Real skin/posed hands/Godot mapping pass; manual Godot age/proportions/scan edges/mouth appearance WAITING_VISUAL",
+                "previous_v4_rigs":  [
+                                         "assets/models/animals/rigged/caiman_rig_v4.glb",
+                                         "assets/models/animals/rigged/juvenile_rig_v4.glb"
+                                     ],
+                "current_evidence":  "logs/agent_workflow/p03_tripo_fit/summary.json",
+                "historical_fields_note":  "Other P03.2 measurements retained as v4 history; current Tripo details and hashes are in tripo_integration"
+            },
     "date":  "2026-11-17",
     "status":  "P02 TECHNICAL_COMPLETE; WAITING_USER_VISUAL (not total COMPLETE)",
     "evidence":  "logs/agent_workflow/p02/audit.json",
@@ -150,7 +189,7 @@
                        "original_archive":  "assets/models/animals/black_caiman/black-caiman-nhmw-zoo-hs-31559.zip",
                        "original_archive_sha256":  "a073757464a0d9566770fe8ea98f0121fbdb903ff9da193650a638be1f07ca6c",
                        "species":  "Melanosuchus niger (source/user label)",
-                       "status":  "USER_SUPPLIED_ADULT_ROLE_STATIC; P03_RIG_PENDING",
+                       "status":  "USER_SUPPLIED_ADULT_ROLE_STATIC; P03_RIG_V4_TECHNICAL_VERIFIED_WAITING_VISUAL",
                        "source_url":  "https://sketchfab.com/3d-models/black-caiman-nhmw-zoo-hs-31559-60234b94b7d34c538dad2a9ac6ca03ae",
                        "author":  "NHMWien / Natural History Museum Vienna (source label; not embedded in OBJ)",
                        "original_path":  "assets/models/animals/black_caiman/derived/black_caiman_nhmw.glb",
@@ -17303,5 +17342,69 @@
                              "logs/agent_workflow/p02_3/final-contact.png",
                              "logs/agent_workflow/p02_3/pair-contact.png",
                              "scenes/tests/animal_asset_preview.tscn"
-                         ]
+                         ],
+    "tripo_integration":  {
+                              "date":  "2026-11-17",
+                              "status":  "P03_4_TECHNICAL_COMPLETE_WAITING_USER_VISUAL",
+                              "current_preview_config":  "tools/animal_assets/tripo_fitted_preview.json",
+                              "actual_tripo_models_acquired":  2,
+                              "generation_calls_this_task":  0,
+                              "receipt_status":  "MISSING: version/free-credit/fee evidence UNKNOWN",
+                              "assets":  [
+                                             {
+                                                 "role":  "mother",
+                                                 "candidate":  "assets/models/animals/tripo_incoming/mother/candidate_01.glb",
+                                                 "candidate_sha256":  "db93bd17f65de42600e74dad7fc09af68a2de360e19e2cba4ee6a7c3f8fd8986",
+                                                 "candidate_bytes":  16605676,
+                                                 "receipt":  "MISSING",
+                                                 "generator":  "Tripo",
+                                                 "model_version":  "UNKNOWN",
+                                                 "fees":  "UNKNOWN user supplied",
+                                                 "source_units":  "UNKNOWN normalized",
+                                                 "extracted_faces":  174820,
+                                                 "mixed_vertices":  3684,
+                                                 "output_stem":  "assets/models/animals/rigged/caiman_tripo_v2",
+                                                 "authoring_scene":  "TDB_Fitted_mother.001",
+                                                 "scenes":  1,
+                                                 "skin_bones":  39,
+                                                 "meshes":  2,
+                                                 "images":  4,
+                                                 "animations":  0,
+                                                 "source_v4_sha256":  "f8e2e13b8c67b6c1a51cf42919dc66e95570f71f05d8f39a9529ae54ebbcd438",
+                                                 "status":  "TECHNICAL_COMPLETE_WAITING_USER_VISUAL"
+                                             },
+                                             {
+                                                 "role":  "juvenile",
+                                                 "candidate":  "assets/models/animals/tripo_incoming/juvenile/candidate_01.glb",
+                                                 "candidate_sha256":  "00cfdd89ee4b18789c24a3c1512a4dcf69c7f8af06f3b6c1f790a2ed34920285",
+                                                 "candidate_bytes":  16831156,
+                                                 "receipt":  "MISSING",
+                                                 "generator":  "Tripo",
+                                                 "model_version":  "UNKNOWN",
+                                                 "fees":  "UNKNOWN user supplied",
+                                                 "source_units":  "UNKNOWN normalized",
+                                                 "extracted_faces":  123239,
+                                                 "mixed_vertices":  1622,
+                                                 "output_stem":  "assets/models/animals/rigged/juvenile_tripo_v2",
+                                                 "authoring_scene":  "TDB_Fitted_juvenile.001",
+                                                 "scenes":  1,
+                                                 "skin_bones":  39,
+                                                 "meshes":  43,
+                                                 "images":  4,
+                                                 "animations":  0,
+                                                 "source_v4_sha256":  "0d96c2293c6231469b1f79cfdb297c2e1f3e4032eadb30ae5c3e3100a06f2154",
+                                                 "status":  "TECHNICAL_COMPLETE_WAITING_USER_VISUAL"
+                                             }
+                                         ],
+                              "output_hashes":  {
+                                                    "tools/animal_assets/rig_sources/caiman_tripo_v2.blend":  "85e539003fe0da96c6f1f58d9b96c8e2f26936c353eaec36e41e52664b1cf709",
+                                                    "assets/models/animals/rigged/caiman_tripo_v2.glb":  "d003453b6b07c27799cbfb7158d7d2807e015960187f2b25f4d1674f3afc6fe2",
+                                                    "assets/models/animals/rigged/caiman_tripo_v2.rig.tres":  "24933f453e92bfc6dc291769f8450d3f947fdd3bf5048c9623bd88b9c7f4c810",
+                                                    "tools/animal_assets/rig_sources/juvenile_tripo_v2.blend":  "59600ee08ea896f6146460b1ebb53af229b8c9f3a86b9738059469b9288ca71d",
+                                                    "assets/models/animals/rigged/juvenile_tripo_v2.glb":  "2642b241a49764279bf7fd1e40816b37ca85c314874faef72ba7f60627982d68",
+                                                    "assets/models/animals/rigged/juvenile_tripo_v2.rig.tres":  "d0b67d0f45db153f5cb738a7e421c3c5ab3064e662368bcdf56b3d3537575e24"
+                                                },
+                              "originals_unchanged":  true,
+                              "evidence":  "logs/agent_workflow/p03_tripo_fit/summary.json"
+                          }
 }

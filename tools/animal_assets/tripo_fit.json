@@ -1,0 +1,73 @@
+{
+    "schema":  1,
+    "status":  "PROPOSED_OFFLINE_FIT_NOT_APPROVED_DESIGN",
+    "extraction":  {
+                       "profile_samples":  96,
+                       "max_ray_hits":  12,
+                       "ray_epsilon_ratio":  5E-05,
+                       "minimum_gap_ratio":  0.025,
+                       "minimum_profile_stations":  12,
+                       "surface_margin_ratio":  0.1,
+                       "visibility_tolerance_ratio":  0.0015,
+                       "tooth_min_red":  0.38,
+                       "tooth_green_ratio":  0.75,
+                       "tooth_blue_ratio":  0.45,
+                       "tooth_growth_steps":  8,
+                       "minimum_faces":  1000,
+                       "width_samples":  64,
+                       "minimum_width_ratio":  0.03,
+                       "normal_view_forward_ratio":  0.05,
+                       "tooth_upper_margin_ratio":  0.015,
+                       "tooth_lower_margin_ratio":  0.07,
+                       "tissue_min_red":  0.4,
+                       "tissue_green_max_ratio":  0.8,
+                       "tissue_blue_min_ratio":  0.4,
+                       "minimum_component_faces":  128,
+                       "upper_surface_margin_ratio":  0.035
+                   },
+    "roles":  {
+                  "mother":  {
+                                 "asset_id":  "black_caiman_nhmw",
+                                 "candidate":  "assets/models/animals/tripo_incoming/mother/candidate_01.glb",
+                                 "candidate_sha256":  "db93bd17f65de42600e74dad7fc09af68a2de360e19e2cba4ee6a7c3f8fd8986",
+                                 "output_stem":  "assets/models/animals/rigged/caiman_tripo_v2",
+                                 "gap_m":  0.006,
+                                 "palate_arch_m":  0.014,
+                                 "floor_bowl_m":  0.008,
+                                 "lower_width_ratio":  0.96,
+                                 "tip_inset_ratio":  0.02,
+                                 "blend_lower_fraction":  0.35,
+                                 "blend_upper_fraction":  0.65,
+                                 "max_width_fraction":  1.04,
+                                 "derived_skin_pbr":  {
+                                                          "roughness":  0.65,
+                                                          "specular_ior":  0.25,
+                                                          "specular_tint_rgba":  [
+                                                                                     1,
+                                                                                     1,
+                                                                                     1,
+                                                                                     1
+                                                                                 ]
+                                                      },
+                                 "outside_fraction_scale":  0.1,
+                                 "upper_width_ratio":  0.95
+                             },
+                  "juvenile":  {
+                                   "asset_id":  "black_caiman_juvenile",
+                                   "candidate":  "assets/models/animals/tripo_incoming/juvenile/candidate_01.glb",
+                                   "candidate_sha256":  "00cfdd89ee4b18789c24a3c1512a4dcf69c7f8af06f3b6c1f790a2ed34920285",
+                                   "output_stem":  "assets/models/animals/rigged/juvenile_tripo_v2",
+                                   "gap_m":  0.0018,
+                                   "palate_arch_m":  0.004,
+                                   "floor_bowl_m":  0.0025,
+                                   "lower_width_ratio":  0.95,
+                                   "tip_inset_ratio":  0.02,
+                                   "blend_lower_fraction":  0.35,
+                                   "blend_upper_fraction":  0.65,
+                                   "max_width_fraction":  1.04,
+                                   "derived_skin_pbr":  null,
+                                   "outside_fraction_scale":  0.1,
+                                   "upper_width_ratio":  0.9
+                               }
+              }
+}

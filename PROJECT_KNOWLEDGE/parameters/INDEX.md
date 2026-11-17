@@ -732,6 +732,19 @@
 | PAR-PRESENTATION-MAIN-COLLISION_MASK-3B6FAF94B4 | 相机障碍查询位标 | presentation/J | UNKNOWN | [Design](../systems/presentation/DESIGN.md#par-presentation-main-collision_mask-3b6faf94b4) |
 | PAR-PRESENTATION-MAIN-LAYERS-74A7243107 | 场景属性：layers | presentation/J | UNKNOWN | [Design](../systems/presentation/DESIGN.md#par-presentation-main-layers-74a7243107) |
 | PAR-PRESENTATION-MAIN-LAYERS-9823174C37 | 场景属性：layers | presentation/J | UNKNOWN | [Design](../systems/presentation/DESIGN.md#par-presentation-main-layers-9823174c37) |
+| PAR-PRESENTATION-P03-RIG-JUVENILE-DISTAL-REGIONS-M | P03 JUVENILE distal_regions_m 独立制作数据 | presentation/J | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p03-rig-juvenile-distal-regions-m) |
+| PAR-PRESENTATION-P03-RIG-JUVENILE-HURTBOX-SIZE-M | P03 JUVENILE hurtbox_size_m 暂定几何 | presentation/J | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p03-rig-juvenile-hurtbox-size-m) |
+| PAR-PRESENTATION-P03-RIG-JUVENILE-JAW-PLANE | P03 JUVENILE jaw_plane 暂定几何 | presentation/J | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p03-rig-juvenile-jaw-plane) |
+| PAR-PRESENTATION-P03-RIG-JUVENILE-MOUTH-GEOMETRY | P03 JUVENILE mouth_geometry 独立制作数据 | presentation/J | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p03-rig-juvenile-mouth-geometry) |
+| PAR-PRESENTATION-P03-RIG-JUVENILE-POINTS | P03 JUVENILE points 暂定几何 | presentation/J | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p03-rig-juvenile-points) |
+| PAR-PRESENTATION-P03-RIG-MOTHER-DISTAL-REGIONS-M | P03 MOTHER distal_regions_m 独立制作数据 | presentation/J | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p03-rig-mother-distal-regions-m) |
+| PAR-PRESENTATION-P03-RIG-MOTHER-HURTBOX-SIZE-M | P03 MOTHER hurtbox_size_m 暂定几何 | presentation/J | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p03-rig-mother-hurtbox-size-m) |
+| PAR-PRESENTATION-P03-RIG-MOTHER-JAW-PLANE | P03 MOTHER jaw_plane 暂定几何 | presentation/J | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p03-rig-mother-jaw-plane) |
+| PAR-PRESENTATION-P03-RIG-MOTHER-MOUTH-GEOMETRY | P03 MOTHER mouth_geometry 独立制作数据 | presentation/J | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p03-rig-mother-mouth-geometry) |
+| PAR-PRESENTATION-P03-RIG-MOTHER-POINTS | P03 MOTHER points 暂定几何 | presentation/J | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p03-rig-mother-points) |
+| PAR-PRESENTATION-TRIPO-CAVITY-EXTRACTION | Tripo口腔提取阈值 | presentation/J | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-tripo-cavity-extraction) |
+| PAR-PRESENTATION-TRIPO-CAVITY-JUVENILE-FIT | Tripo幼体口腔几何拟合 | presentation/J | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-tripo-cavity-juvenile-fit) |
+| PAR-PRESENTATION-TRIPO-CAVITY-MOTHER-FIT | Tripo母体口腔几何拟合 | presentation/J | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-tripo-cavity-mother-fit) |
 | PAR-PRESENTATION-CAMERA_RIG-OVERVIEW_POSITION | 全图调试镜头位置 | presentation/K | UNKNOWN | [Design](../systems/presentation/DESIGN.md#par-presentation-camera_rig-overview_position) |
 | PAR-PRESENTATION-CAMERA_RIG-OVERVIEW_SIZE | 全图调试镜头尺寸 | presentation/K | UNKNOWN | [Design](../systems/presentation/DESIGN.md#par-presentation-camera_rig-overview_size) |
 | PAR-TERRITORY-JAGUAR_ROUTINE-ACCELERATION | 移动加速度 | territory/E | PROPOSED | [Design](../systems/territory/DESIGN.md#par-territory-jaguar_routine-acceleration) |

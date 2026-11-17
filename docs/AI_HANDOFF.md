@@ -1,12 +1,12 @@
 ﻿# AI_HANDOFF
-- 2026-11-17 P02技术交付/自动验收完成，总状态WAITING_VISUAL；P00/P01完成，不自动P03，不标总COMPLETE。
-- 四单位根场景assets/models/animals/prepared/{caiman,jaguar,tegu,juvenile}_mapfit_v3.tscn；母/幼静态GLB，豹/蜥直接原GLB包装保留骨/clip，原档hash不变。
-- 幼体原GLB4791776三角/0skin骨clip/4K图，副本分离1785934底板三角，保留3005842；脚缘/年龄/外观待人工，不是成年缩放。
-- 用户要求地图游戏适配；显示包络长母2.8/豹1.416/蜥1.2/幼.7m为PROPOSED_MAP_FIT；不改地图/Main/碰撞/运行Resource/注册表。
-- F6 animal_asset_preview.tscn；TAB四资产、M母幼、1-3视图、A换原clip/R停；1m杆，X/Z错开仅预览。来源/标定工具见tools/animal_assets/README.md。
-- Godot导入0、最终骨/clip/纹理/单位根/配对检查0、配对12帧0；单原idle重采样和最终同配置复用0；精确命令/hash/失败logs/agent_workflow/p02_3/summary.json。
-- 旧豹AABB含隐藏Icosphere作废；native重导出静置姿态失败改原GLB包装；脚本/JSON/解析/早于导入的UID告警均保留；v1/v2只归档本轮生成文件，原资产不动。
-- 人工F6→M→1/2/3确认母幼比例/幼体脚缘与年龄外形，再TAB/A/R查原clip；解剖landmarks/极限姿态、Godot视觉/硬件/性能/Python3.11 UNVERIFIED。
-- 审阅图logs/agent_workflow/p02_3/final-contact.png、pair-contact.png；当前STATUS/TASK_HISTORY/ASSET_MANIFEST已同步，署名保留，不设许可审核前置且全部素材免费。
-- 原蜥正式选用，豹301骨1clip/蜥95骨3clip；新鳄/幼体无rig。缺动作/新rig归P03/P04/P09/P10，生产幼体警报/守护/返航接入仍留P14。
-- P01实验场仍六代理/单tick接口，真实Motor/AI/水/战斗未做；未改Main/旧运行源码/硬件，未切分支或Git提交，当前停止等待视觉验收。
+- 2026-11-17 P03.4：实际母幼Tripo口腔提取/分别拟合/绑定和自动检查完成；整体PARTIAL/WAITING_USER_VISUAL，不自动P04。
+- 当前rigged/{caiman,juvenile}_tripo_v2.glb/.rig.tres/.report.json；制作源tools/animal_assets/rig_sources/*_tripo_v2.blend。
+- F6 scenes/tests/caiman_rig_preview.tscn默认新模型；TAB母幼、SPACE九姿态、1/2/3视图、V嘴部近景；核闭口/25°/45°色差、牙齿和接缝。
+- 旧v4用--rig-config=res://tools/animal_assets/landmarks.json；39骨/8插槽/4被动区域、原前爪、体表顶点/UV及单位骨scale保留。
+- tripo_fit.json是唯一新增离线配置；tripo_cavity_extract/fit.py提取原UV内壁与牙齿，求45°混合head/jaw逆绑定；新版本输出拒覆盖。
+- 社区Blender MCP execute/look已实际连接建模；原未保存场景备份logs/agent_workflow/p03_tripo_fit/live_before.blend，原用户场景保留。
+- 实际GLB权重零漏绑/异侧/超过4影响；0/25/45°眼区/上颚稳定、混合蒙皮和双前爪矩阵通过；Godot映射/12帧exit0。
+- 母体派生皮肤降低异常反光；口缘色差/牙齿形状、幼体原扫描残留/脚缘人工待验；性能/GPU/硬件/Python3.11 UNVERIFIED。
+- 原候选/v4哈希保持；receipt缺失，Tripo版本/账户费用UNKNOWN；本轮未生成/花积分/安装依赖。
+- 3离线ID/1公式，正式UNKNOWN/设计PROPOSED；validate0错误7告警，presentation视图已生成；无游戏数值变更。
+- 完整文件/命令/退出码捕获范围/失败更正见logs/agent_workflow/p03_tripo_fit/summary.json；STATUS/历史/manifest/系统文档已同步，Main未改，无Git提交。

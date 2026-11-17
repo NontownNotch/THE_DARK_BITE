@@ -1,0 +1,73 @@
+{
+    "asset_id":  "black_caiman_nhmw",
+    "fingerprint":  "9c9dd798feee694a8203972878bd46971fd543a241b55a4e62753e03ed46632a38c1a10c129c5abef9c9d21deb15ee05cc3e83d12325724c1ceb68c3f3c55747",
+    "source_sha256":  "8915aa35345d8f55abf3d76609ed857bb4b381a2812baa058b2f745041521e28",
+    "original_sha256":  "c1c69c54e1567f28e82f93e8bd0721c6f117964204105fb89c6343c10eabe7f2",
+    "deform_bones":  39,
+    "authoring_controls":  5,
+    "meshes":  [
+                   {
+                       "vertices":  599862,
+                       "unweighted":  0,
+                       "over_four":  0,
+                       "normalization_max_error":  4.4408920985006262E-16,
+                       "group_vertex_counts":  {
+                                                   "root":  0,
+                                                   "pelvis":  142202,
+                                                   "spine_01":  124242,
+                                                   "spine_02":  95982,
+                                                   "spine_03":  98493,
+                                                   "spine_04":  95958,
+                                                   "chest":  72436,
+                                                   "neck_01":  65058,
+                                                   "neck_02":  46859,
+                                                   "head":  72135,
+                                                   "jaw":  48627,
+                                                   "tail_01":  90949,
+                                                   "tail_02":  77147,
+                                                   "tail_03":  69806,
+                                                   "tail_04":  74855,
+                                                   "tail_05":  66337,
+                                                   "tail_06":  64858,
+                                                   "tail_07":  62285,
+                                                   "tail_08":  55612,
+                                                   "tail_09":  53425,
+                                                   "tail_10":  37655,
+                                                   "tail_11":  24764,
+                                                   "tail_12":  14955,
+                                                   "scapula.L":  74357,
+                                                   "upperarm.L":  58194,
+                                                   "forearm.L":  38306,
+                                                   "hand.L":  16247,
+                                                   "thigh.L":  91240,
+                                                   "shin.L":  59877,
+                                                   "foot.L":  34440,
+                                                   "toe_base.L":  29686,
+                                                   "scapula.R":  33487,
+                                                   "upperarm.R":  22572,
+                                                   "forearm.R":  11975,
+                                                   "hand.R":  7295,
+                                                   "thigh.R":  81618,
+                                                   "shin.R":  39354,
+                                                   "foot.R":  28707,
+                                                   "toe_base.R":  25192
+                                               },
+                       "opposite_side_limb_influences":  0,
+                       "scope":  "Constructed weight invariants, not anatomical or deformation acceptance",
+                       "mandible":  "PROVISIONAL_PLANE_SPLIT; welded closed lip topology NOT VERIFIED"
+                   }
+               ],
+    "status":  "PARTIAL_MOUTH_POSE_FAIL",
+    "outputs":  {
+                    "tools/animal_assets/rig_sources/caiman_rig_v1.blend":  "cf2d3c07ed72185c472f32e8036ad7d3831cfcc8aba318da08038f494baee87c",
+                    "assets/models/animals/rigged/caiman_rig_v1.glb":  "540256e846434f3dc7f38f51db186f1a66f2820cff0850a5d6c94a3db1cceeee"
+                },
+    "visual_review":  {
+                          "date":  "2026-11-17",
+                          "mouth":  "FAIL: closed scan lip surface pulls into a block, no credible separate oral cavity",
+                          "other_poses":  "WAITING_USER_GODOT_VISUAL",
+                          "images":  24,
+                          "mapping":  "39 bones / 8 sockets / 4 passive head-neck-chest-hip regions",
+                          "evidence":  "logs/agent_workflow/p03/views-final/review.json"
+                      }
+}

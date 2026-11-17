@@ -1,0 +1,85 @@
+[gd_resource type="Resource" script_class="AnimalRigMap" format=3]
+
+[ext_resource type="Script" path="res://scripts/animal/rig_map.gd" id="1_7lb2y"]
+
+[resource]
+script = ExtResource("1_7lb2y")
+bones = Dictionary[StringName, StringName]({
+&"chest": &"chest",
+&"foot.L": &"foot.L",
+&"foot.R": &"foot.R",
+&"forearm.L": &"forearm.L",
+&"forearm.R": &"forearm.R",
+&"hand.L": &"hand.L",
+&"hand.R": &"hand.R",
+&"head": &"head",
+&"jaw": &"jaw",
+&"neck_01": &"neck_01",
+&"neck_02": &"neck_02",
+&"pelvis": &"pelvis",
+&"root": &"root",
+&"scapula.L": &"scapula.L",
+&"scapula.R": &"scapula.R",
+&"shin.L": &"shin.L",
+&"shin.R": &"shin.R",
+&"spine_01": &"spine_01",
+&"spine_02": &"spine_02",
+&"spine_03": &"spine_03",
+&"spine_04": &"spine_04",
+&"tail_01": &"tail_01",
+&"tail_02": &"tail_02",
+&"tail_03": &"tail_03",
+&"tail_04": &"tail_04",
+&"tail_05": &"tail_05",
+&"tail_06": &"tail_06",
+&"tail_07": &"tail_07",
+&"tail_08": &"tail_08",
+&"tail_09": &"tail_09",
+&"tail_10": &"tail_10",
+&"tail_11": &"tail_11",
+&"tail_12": &"tail_12",
+&"thigh.L": &"thigh.L",
+&"thigh.R": &"thigh.R",
+&"toe_base.L": &"toe_base.L",
+&"toe_base.R": &"toe_base.R",
+&"upperarm.L": &"upperarm.L",
+&"upperarm.R": &"upperarm.R"
+})
+socket_offsets = Dictionary[StringName, Transform3D]({
+&"BodyCenter": Transform3D(1, 0, 0, 0, 0.1520574, -0.98837173, 0, 0.98837173, 0.1520574, 0, 0, 1.4901161e-08),
+&"Grab": Transform3D(1, 0, 0, 0, 0.1351134, -0.9908304, 0, 0.9908305, 0.13511339, 0, 0.32325852, -0.016326353),
+&"JawTip": Transform3D(1, 0, 0, 0, 0.1351134, -0.9908304, 0, 0.9908305, 0.13511339, 0, 0.31346285, -0.032652542),
+&"Mouth": Transform3D(1, 0, 0, 0, 0.1351134, -0.9908304, 0, 0.9908305, 0.13511339, 0, 0.32325852, -0.016326353),
+&"back_contact.L": Transform3D(0.9765379, -0.015250248, -0.2148056, -0.21480574, -0.13962361, -0.9666252, -0.015250585, 0.9900874, -0.13962357, -8.940697e-08, 0.09310749, -1.4901161e-08),
+&"back_contact.R": Transform3D(0.97653747, 0.015250654, 0.21480574, 0.21480589, -0.13962361, -0.96662503, 0.01525036, 0.9900873, -0.13962363, -2.9802322e-08, 0.09310752, -7.450581e-09),
+&"front_contact.L": Transform3D(0.97793216, -0.03310183, -0.20628445, -0.20628428, -0.30942622, -0.92827946, -0.033102054, 0.9503472, -0.30942625, -1.4901161e-08, 0.09695363, -1.4901161e-07),
+&"front_contact.R": Transform3D(0.97793204, 0.033101887, 0.20628418, 0.20628424, -0.30942595, -0.92827964, 0.033101942, 0.95034766, -0.30942592, 0, 0.09695375, -2.9802322e-07)
+})
+socket_bones = Dictionary[StringName, StringName]({
+&"BodyCenter": &"pelvis",
+&"Grab": &"head",
+&"JawTip": &"head",
+&"Mouth": &"head",
+&"back_contact.L": &"toe_base.L",
+&"back_contact.R": &"toe_base.R",
+&"front_contact.L": &"hand.L",
+&"front_contact.R": &"hand.R"
+})
+hurtbox_bones = Dictionary[StringName, StringName]({
+&"chest": &"chest",
+&"head": &"head",
+&"hip": &"pelvis",
+&"neck": &"neck_01"
+})
+hurtbox_offsets = Dictionary[StringName, Transform3D]({
+&"chest": Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0),
+&"head": Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0),
+&"hip": Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0),
+&"neck": Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+})
+hurtbox_sizes_m = Dictionary[StringName, Vector3]({
+&"chest": Vector3(0.25, 0.22, 0.46),
+&"head": Vector3(0.17, 0.14, 0.25),
+&"hip": Vector3(0.24, 0.19, 0.24),
+&"neck": Vector3(0.17, 0.14, 0.25)
+})

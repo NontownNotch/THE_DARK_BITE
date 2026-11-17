@@ -1,4 +1,4 @@
-﻿# 镜头、动物展示与界面
+# 镜头、动物展示与界面
 
 - Document ID: PK-M15-16-DESIGN
 - 标题：镜头、动物展示与界面
@@ -16,6 +16,30 @@
 这些系统帮助玩家看清母体、通道与危险，但不替玩家决定敌人是否可见。深青蓝与橙红语汇是已确认方向；镜头具体参数与展示比例为当前实现，视觉品质由负责人在Godot验证。
 
 ## 当前表现
+
+### P03.4 当前Tripo口腔表现（2026-11-17）
+
+母体与幼体已分别接入用户提供的真实Tripo内口腔。张口可见带原纹理的立体内壁、牙龈、口底和牙齿；沿各自原切口轮廓拟合，嘴角组织混合跟随上下颚，上颚与眼部稳定。原体表和已修复前爪保留；母体派生皮肤减弱异常白色反光。独立预览默认新版本，生产Main未迁移。
+
+当前是美术候选，整体仍PARTIAL/WAITING_USER_VISUAL。口缘与牙龈色差、牙齿形状、幼体原扫描残留需Godot人工确认，不宣称解剖准确或美术通过。F6骨架预览，TAB母幼、SPACE姿态、V近景。原v4和下方准备阶段历史保留；新增离线制作参数不影响玩法尺寸、碰撞或伤害。
+
+### P03.3当前视觉决定与资料交接（2026-11-17）
+
+用户认为v4嘴部建模不够真实，故口部美术验收不通过；之前权重与骨架技术通过不代表外观已批准。现提供Tripo免费生成资料包：母幼独立参考图/提示词，用户下载候选后，只提取需要的内口腔并分别适配原骨架，保留修好的前爪和原体表。参考图为AI概念，实际候选/解剖与形状仍需验收，不把生成器输出当成成品。
+
+导入时先对齐45°张口工作姿态，再把上下部件转回各自骨的绑定空间，避免绑定后重复张口；生产Main和既有尺寸不动。本批只完成可复现资料/工具准备，真实Tripo资产未取得，P03仍PARTIAL，不启动P04。
+
+### P03.2前爪与口腔增量历史（2026-11-17，技术范围保留）
+
+母幼张口现在有分别制作的上下颚内壁、牙龈、牙齿和舌面；口缝由扫描皮肤切开，不再用拉伸封口表面表达张口。保留原有外观纹理，新增口腔不引入付费素材。预览提供闭口/25°/45°及口部近景，便于核查牙齿穿插、眼与上颌稳定和原扫描口缘。
+
+幼体前爪尖端必须随对应肢体运动。头颌区域用三维边界确定，不能只因顶点靠前就误收前爪；每只手的末端区域分别检查，重用母体语义骨名不代表复用成年偏移。P03.2的实际权重/抬肢/映射技术验收已通过，原FAIL保留在下面历史。口腔为简化内壁，扫描口缘仍有粗糙/薄片，最终审美及母幼年龄尺寸由用户在Godot确认，不提前批准数值或P04动画。
+
+### P03.1母幼绑定历史（2026-11-17，修复前）
+
+母体和幼体各自标定骨长、脚部与头颌插槽，复用语义名称但不复制成年偏移或缩放骨骼。独立预览可切换闭口、张口、左右抬前肢、转颈、尾弯并对照一米标尺；这些是验收姿态，不增加捕猎动作或幼体AI。原生产表现保持原入口，新的骨架只在实验场验收。
+
+P03.1目前只有初步绑定可用：权重格式和Godot映射通过，口部扫描仍牵拉成块状，张口验收FAIL；必须制作可分离口缝/口腔并重新检查下颌，不能以骨数或零未权重代替变形质量。肩胯、尾根和幼体脚缘仍需细化/人工验收，年龄/尺寸也未获P02最终视觉批准。几何提案的正式值UNKNOWN，数值视图由下方注册表生成。
 
 ### 2026-11-17最新资产决定（选用与实现分别记录）
 
@@ -43,13 +67,13 @@ Godot显示Python处理后的JPEG预览，不读取摄像头原始帧；预览�
 <!-- PARAMETER_REGISTRY_GENERATED_BEGIN -->
 ## 数值档案（单一注册表生成）
 
-整理日期：2026-11-16；源码基线296df9b；采集/隔离启动采样日期2026-11-15。
+整理日期：2026-11-16；历史调查基线296df9b（采样2026-11-15）。后续增量的实际commit、源码哈希、采样日期与验证范围以注册表及COVERAGE_AND_VALIDATION为准，不把调查基线当作所有条目的当前版本。
 
 镜头距离/响应、模型缩放、UI尺寸和导入编码各有用途。展示模型的缩放不改变Placeholder碰撞；相机可用观察角还受实际投影和基础俯角裁剪。
 
 本节仅由[PARAMETERS.json](../../parameters/PARAMETERS.json)生成，禁止在这里另改一份数值。完整27项以上字段（类型、最小/最大、步长、场景节点、行号、依赖、历史、来源、备注）均按Parameter ID查注册表。正式设计值UNKNOWN表示没有独立批准证据；实现值不能自行升级为正式值。
 
-实现状态VERIFIED仅覆盖明确的属性读取或资源头检查；运行时列仅是隔离键盘INTRO/独立J01数据采样，不代表完整动态流程、视觉或硬件。OVERRIDDEN表示某些实例有覆盖，须按上下文读，不能全局替换。
+实现状态VERIFIED仅覆盖条目明确记录的验证范围。运行时列汇集不同日期、对象和范围的证据，既有历史隔离INTRO/J01数据，也有后续Jaguar实验台及真实Main组合的隔离检查；必须结合每条runtime_effective_value的context、node、source与scope读取，不能混成单一当前值，也不代表整局动态流程、视觉或硬件通过。OVERRIDDEN表示某些实例有覆盖，须按上下文读，不能全局替换。
 
 ### 怎样读表
 
@@ -185,6 +209,19 @@ Godot显示Python处理后的JPEG预览，不读取摄像头原始帧；预览�
 | <a id="par-presentation-main-collision_mask-3b6faf94b4"></a>**PAR-PRESENTATION-MAIN-COLLISION_MASK-3B6FAF94B4**<br>相机障碍查询位标<br>配置相机障碍查询位标；适用对象与分支见来源、使用条件和关联公式。 | UNKNOWN（场景显式值不是引擎默认；若绑定脚本可追源ID） → 21 | UNVERIFIED | bitmask（位标）<br>N/A…N/A | ↑按该属性分量改变摆放/形状/显示；方向取决于轴和对象，不能一概当作更强。<br>↓反向改变对应分量；会间接影响通行、视线或构图，需人工核对。 | UNKNOWN / IMPLEMENTED |
 | <a id="par-presentation-main-layers-74a7243107"></a>**PAR-PRESENTATION-MAIN-LAYERS-74A7243107**<br>场景属性：layers<br>配置MotherPlaceholder的layers；位置/形状/光色等归场景，不自动等同玩法平衡。 | UNKNOWN（场景显式值不是引擎默认；若绑定脚本可追源ID） → 0 | UNVERIFIED | bitmask（位标）<br>N/A…N/A | ↑按该属性分量改变摆放/形状/显示；方向取决于轴和对象，不能一概当作更强。<br>↓反向改变对应分量；会间接影响通行、视线或构图，需人工核对。 | UNKNOWN / IMPLEMENTED |
 | <a id="par-presentation-main-layers-9823174c37"></a>**PAR-PRESENTATION-MAIN-LAYERS-9823174C37**<br>场景属性：layers<br>配置EnemyPlaceholder的layers；位置/形状/光色等归场景，不自动等同玩法平衡。 | UNKNOWN（场景显式值不是引擎默认；若绑定脚本可追源ID） → 0 | UNVERIFIED | bitmask（位标）<br>N/A…N/A | ↑按该属性分量改变摆放/形状/显示；方向取决于轴和对象，不能一概当作更强。<br>↓反向改变对应分量；会间接影响通行、视线或构图，需人工核对。 | UNKNOWN / IMPLEMENTED |
+| <a id="par-presentation-p03-rig-juvenile-distal-regions-m"></a>**PAR-PRESENTATION-P03-RIG-JUVENILE-DISTAL-REGIONS-M**<br>P03 JUVENILE distal_regions_m 独立制作数据<br>独立P03实验绑定/被动RigMap元数据，不接生产碰撞或伤害 | N/A offline explicit geometry → {"hand.L":[[-0.105,0,-0.295],[-0.035,0.07,-0.218]],"hand.R":[[0.045,0,-0.295],[0.11,0.07,-0.218]]} | Verified isolated exported skin/posed hand matrix; production UNVERIFIED | m (Godot XYZ)<br>UNKNOWN | ↑Geometry dependent; not a balance multiplier<br>↓Geometry dependent | PROPOSED / VERIFIED |
+| <a id="par-presentation-p03-rig-juvenile-hurtbox-size-m"></a>**PAR-PRESENTATION-P03-RIG-JUVENILE-HURTBOX-SIZE-M**<br>P03 JUVENILE hurtbox_size_m 暂定几何<br>独立P03实验绑定/被动RigMap元数据，不接生产碰撞或伤害 | N/A offline explicit geometry → {"neck":[0.064,0.047,0.074],"chest":[0.106,0.073,0.15],"hip":[0.092,0.059,0.068]} | Verified isolated exported skin/posed hand matrix; production UNVERIFIED | m (Godot XYZ)<br>UNKNOWN | ↑Geometry dependent; not a balance multiplier<br>↓Geometry dependent | PROPOSED / VERIFIED |
+| <a id="par-presentation-p03-rig-juvenile-jaw-plane"></a>**PAR-PRESENTATION-P03-RIG-JUVENILE-JAW-PLANE**<br>P03 JUVENILE jaw_plane 暂定几何<br>独立P03实验绑定/被动RigMap元数据，不接生产碰撞或伤害 | N/A offline explicit geometry → {"hinge_z_m":-0.263,"tip_z_m":-0.343,"hinge_y_m":0.123,"tip_y_m":0.153} | Verified isolated exported skin/posed hand matrix; production UNVERIFIED | m (Godot XYZ)<br>UNKNOWN | ↑Geometry dependent; not a balance multiplier<br>↓Geometry dependent | PROPOSED / VERIFIED |
+| <a id="par-presentation-p03-rig-juvenile-mouth-geometry"></a>**PAR-PRESENTATION-P03-RIG-JUVENILE-MOUTH-GEOMETRY**<br>P03 JUVENILE mouth_geometry 独立制作数据<br>独立P03实验绑定/被动RigMap元数据，不接生产碰撞或伤害 | N/A offline explicit geometry → {"head_center_x_m":0.022,"head_half_width_m":0.045,"head_min_y_m":0.085,"cut_epsilon_m":1E-06,"gum_inner_ratio":0.88,"cavity_depth_ratio":0.022,"teeth_per_side":10,"teeth_inset_rat…（完整值见注册表） | Verified isolated exported skin/posed hand matrix; production UNVERIFIED | m; dimensionless ratios; count; linear RGBA<br>UNKNOWN | ↑Geometry dependent; not a balance multiplier<br>↓Geometry dependent | PROPOSED / VERIFIED |
+| <a id="par-presentation-p03-rig-juvenile-points"></a>**PAR-PRESENTATION-P03-RIG-JUVENILE-POINTS**<br>P03 JUVENILE points 暂定几何<br>独立P03实验绑定/被动RigMap元数据，不接生产碰撞或伤害 | N/A offline explicit geometry → {"root":[0,0,0],"pelvis":[0.022,0.048,0.008],"spine_01":[0.022,0.058,-0.036],"spine_02":[0.022,0.066,-0.079],"spine_03":[0.022,0.071,-0.122],"spine_04":[0.022,0.073,-0.161],"chest"…（完整值见注册表） | Verified isolated exported skin/posed hand matrix; production UNVERIFIED | m (Godot XYZ)<br>UNKNOWN | ↑Geometry dependent; not a balance multiplier<br>↓Geometry dependent | PROPOSED / VERIFIED |
+| <a id="par-presentation-p03-rig-mother-distal-regions-m"></a>**PAR-PRESENTATION-P03-RIG-MOTHER-DISTAL-REGIONS-M**<br>P03 MOTHER distal_regions_m 独立制作数据<br>独立P03实验绑定/被动RigMap元数据，不接生产碰撞或伤害 | N/A offline explicit geometry → {"hand.L":[[-0.34,0.16,-0.94],[-0.22,0.235,-0.79]],"hand.R":[[0.12,0.16,-0.94],[0.24,0.235,-0.79]]} | Verified isolated exported skin/posed hand matrix; production UNVERIFIED | m (Godot XYZ)<br>UNKNOWN | ↑Geometry dependent; not a balance multiplier<br>↓Geometry dependent | PROPOSED / VERIFIED |
+| <a id="par-presentation-p03-rig-mother-hurtbox-size-m"></a>**PAR-PRESENTATION-P03-RIG-MOTHER-HURTBOX-SIZE-M**<br>P03 MOTHER hurtbox_size_m 暂定几何<br>独立P03实验绑定/被动RigMap元数据，不接生产碰撞或伤害 | N/A offline explicit geometry → {"neck":[0.17,0.14,0.25],"chest":[0.25,0.22,0.46],"hip":[0.24,0.19,0.24]} | Verified isolated exported skin/posed hand matrix; production UNVERIFIED | m (Godot XYZ)<br>UNKNOWN | ↑Geometry dependent; not a balance multiplier<br>↓Geometry dependent | PROPOSED / VERIFIED |
+| <a id="par-presentation-p03-rig-mother-jaw-plane"></a>**PAR-PRESENTATION-P03-RIG-MOTHER-JAW-PLANE**<br>P03 MOTHER jaw_plane 暂定几何<br>独立P03实验绑定/被动RigMap元数据，不接生产碰撞或伤害 | N/A offline explicit geometry → {"hinge_z_m":-1.055,"tip_z_m":-1.375,"hinge_y_m":0.32,"tip_y_m":0.385} | Verified isolated exported skin/posed hand matrix; production UNVERIFIED | m (Godot XYZ)<br>UNKNOWN | ↑Geometry dependent; not a balance multiplier<br>↓Geometry dependent | PROPOSED / VERIFIED |
+| <a id="par-presentation-p03-rig-mother-mouth-geometry"></a>**PAR-PRESENTATION-P03-RIG-MOTHER-MOUTH-GEOMETRY**<br>P03 MOTHER mouth_geometry 独立制作数据<br>独立P03实验绑定/被动RigMap元数据，不接生产碰撞或伤害 | N/A offline explicit geometry → {"head_center_x_m":-0.075,"head_half_width_m":0.115,"head_min_y_m":0.25,"cut_epsilon_m":1E-06,"gum_inner_ratio":0.88,"cavity_depth_ratio":0.022,"teeth_per_side":12,"teeth_inset_rat…（完整值见注册表） | Verified isolated exported skin/posed hand matrix; production UNVERIFIED | m; dimensionless ratios; count; linear RGBA<br>UNKNOWN | ↑Geometry dependent; not a balance multiplier<br>↓Geometry dependent | PROPOSED / VERIFIED |
+| <a id="par-presentation-p03-rig-mother-points"></a>**PAR-PRESENTATION-P03-RIG-MOTHER-POINTS**<br>P03 MOTHER points 暂定几何<br>独立P03实验绑定/被动RigMap元数据，不接生产碰撞或伤害 | N/A offline explicit geometry → {"root":[0,0,0],"pelvis":[-0.075,0.18,-0.16],"spine_01":[-0.075,0.20,-0.29],"spine_02":[-0.075,0.23,-0.43],"spine_03":[-0.075,0.25,-0.57],"spine_04":[-0.075,0.27,-0.69],"chest":[-0…（完整值见注册表） | Verified isolated exported skin/posed hand matrix; production UNVERIFIED | m (Godot XYZ)<br>UNKNOWN | ↑Geometry dependent; not a balance multiplier<br>↓Geometry dependent | PROPOSED / VERIFIED |
+| <a id="par-presentation-tripo-cavity-extraction"></a>**PAR-PRESENTATION-TRIPO-CAVITY-EXTRACTION**<br>Tripo口腔提取阈值<br>Offline Tripo oral extraction/geometry fit; original body, bones and gameplay remain unchanged | N/A offline explicit authoring configuration → {"profile_samples":96,"max_ray_hits":12,"ray_epsilon_ratio":5E-05,"minimum_gap_ratio":0.025,"minimum_profile_stations":12,"surface_margin_ratio":0.1,"visibility_tolerance_ratio":0.…（完整值见注册表） | N/A offline config; derived GLB skin and Godot mapping verified, user visual UNVERIFIED | target m; source normalized units UNKNOWN; dimensionless ratios/count/color/PBR<br>UNKNOWN | ↑Depends on field: higher cavity dimensions deepen geometry; weights controlled by normalized source fraction<br>↓Depends on field; do not change without inspecting source/target lip geometry | PROPOSED / VERIFIED |
+| <a id="par-presentation-tripo-cavity-juvenile-fit"></a>**PAR-PRESENTATION-TRIPO-CAVITY-JUVENILE-FIT**<br>Tripo幼体口腔几何拟合<br>Offline Tripo oral extraction/geometry fit; original body, bones and gameplay remain unchanged | N/A offline explicit authoring configuration → {"asset_id":"black_caiman_juvenile","candidate":"assets/models/animals/tripo_incoming/juvenile/candidate_01.glb","candidate_sha256":"00cfdd89ee4b18789c24a3c1512a4dcf69c7f8af06f3b6c…（完整值见注册表） | N/A offline config; derived GLB skin and Godot mapping verified, user visual UNVERIFIED | target m; source normalized units UNKNOWN; dimensionless ratios/count/color/PBR<br>UNKNOWN | ↑Depends on field: higher cavity dimensions deepen geometry; weights controlled by normalized source fraction<br>↓Depends on field; do not change without inspecting source/target lip geometry | PROPOSED / VERIFIED |
+| <a id="par-presentation-tripo-cavity-mother-fit"></a>**PAR-PRESENTATION-TRIPO-CAVITY-MOTHER-FIT**<br>Tripo母体口腔几何拟合<br>Offline Tripo oral extraction/geometry fit; original body, bones and gameplay remain unchanged | N/A offline explicit authoring configuration → {"asset_id":"black_caiman_nhmw","candidate":"assets/models/animals/tripo_incoming/mother/candidate_01.glb","candidate_sha256":"db93bd17f65de42600e74dad7fc09af68a2de360e19e2cba4ee6a…（完整值见注册表） | N/A offline config; derived GLB skin and Godot mapping verified, user visual UNVERIFIED | target m; source normalized units UNKNOWN; dimensionless ratios/count/color/PBR<br>UNKNOWN | ↑Depends on field: higher cavity dimensions deepen geometry; weights controlled by normalized source fraction<br>↓Depends on field; do not change without inspecting source/target lip geometry | PROPOSED / VERIFIED |
 
 ### 类别 K
 
@@ -238,6 +275,48 @@ Godot显示Python处理后的JPEG预览，不读取摄像头原始帧；预览�
 输入参数ID：PAR-PRESENTATION-ANIMAL_VISUAL-MODEL_SCALE、PAR-PRESENTATION-ANIMAL_VISUAL-HEIGHT_OFFSET、PAR-PRESENTATION-ANIMAL_VISUAL-HORIZONTAL_OFFSET、PAR-PRESENTATION-ANIMAL_VISUAL-YAW_DEGREES、PAR-PRESENTATION-MAIN-SIZE-2D12A37312、PAR-PRESENTATION-MAIN-SIZE-85172D6707。输出是上述表达式的结果；不是另一个独立维护的配置值。
 
 代码来源：scripts/behavior/animal_visual.gd:_apply；enemy.gd:_ready；mother.gd:_ready。公式状态：UNKNOWN；UNVERIFIED（除另列启动采样值外）。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
+
+#### F-P03-ROSTRUM-PARTITION — 头颌空间分区与爪尖归属
+
+只按z切头会误收幼体前爪。头区须同时满足前向、最低高度与头部横向窗口；切缝后面邻接符号选择上下颌，独立爪尖盒覆盖为对应hand。
+
+计算顺序：head=(z<hinge_z)&&(y>head_min_y)&&abs(x-head_center_x)<head_half_width; jaw=head&&split_surface_tag==1; upper=head&&!jaw; distal_box overrides to hand.side=1
+
+取整：Floating point; 1e-6m bisection tolerance from source config; no integer coordinate rounding。限制：No production collision/query; no opposite side limb influence; max4 weights; no axis-only head classification。条件：P03 v3 authoring and isolated preview。
+
+例子：Juvenile v1 2663 low anterior paw vertices assigned jaw/head; v4 distal 32401L/35960R follow corresponding hand matrices within3.8e-8m
+
+输入参数ID：PAR-PRESENTATION-P03-RIG-MOTHER-POINTS、PAR-PRESENTATION-P03-RIG-MOTHER-JAW-PLANE、PAR-PRESENTATION-P03-RIG-MOTHER-HURTBOX-SIZE-M、PAR-PRESENTATION-P03-RIG-JUVENILE-POINTS、PAR-PRESENTATION-P03-RIG-JUVENILE-JAW-PLANE、PAR-PRESENTATION-P03-RIG-JUVENILE-HURTBOX-SIZE-M、PAR-PRESENTATION-P03-RIG-MOTHER-MOUTH-GEOMETRY、PAR-PRESENTATION-P03-RIG-MOTHER-DISTAL-REGIONS-M、PAR-PRESENTATION-P03-RIG-JUVENILE-MOUTH-GEOMETRY、PAR-PRESENTATION-P03-RIG-JUVENILE-DISTAL-REGIONS-M。输出是上述表达式的结果；不是另一个独立维护的配置值。
+
+代码来源：tools/animal_assets/rig_weights.py;mouth_geometry.py;landmarks.json。公式状态：PROPOSED；VERIFIED isolated skin/matrix; user visuals WAITING_VISUAL。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
+
+#### F-P03-ORAL-SECTION — 切缝截面驱动自建口腔
+
+实际皮肤与口平面交线构成口腔轮廓，生成牙龈、上下颚内壁、舌面和牙齿。不是外部下载资产或AABB口部占位。
+
+计算顺序：L=abs(tip_z-hinge_z); slope=(tip_y-hinge_y)/(tip_z-hinge_z); plane_y(z)=hinge_y+slope*(z-hinge_z); inner=C+(contour-C)*gum_inner_ratio; oral_y=plane_y +/- L*cavity_depth_ratio; tooth_radius=L*radius_ratio; tooth_height=L*height_ratio
+
+取整：Floating point coordinates; teeth count integer, 8 sides per tooth mesh diagnostic topology。限制：Source/UV retained; authored oral palette is a proposal; physiological/visual accuracy not automatically inferred。条件：P03 original oral geometry; no new P04 clip or gameplay。
+
+例子：At25degrees source upper oral error0; juvenile lower palate moves0.038684m; actual jaw/mouth appearance requires user review
+
+输入参数ID：PAR-PRESENTATION-P03-RIG-MOTHER-POINTS、PAR-PRESENTATION-P03-RIG-MOTHER-JAW-PLANE、PAR-PRESENTATION-P03-RIG-MOTHER-HURTBOX-SIZE-M、PAR-PRESENTATION-P03-RIG-JUVENILE-POINTS、PAR-PRESENTATION-P03-RIG-JUVENILE-JAW-PLANE、PAR-PRESENTATION-P03-RIG-JUVENILE-HURTBOX-SIZE-M、PAR-PRESENTATION-P03-RIG-MOTHER-MOUTH-GEOMETRY、PAR-PRESENTATION-P03-RIG-MOTHER-DISTAL-REGIONS-M、PAR-PRESENTATION-P03-RIG-JUVENILE-MOUTH-GEOMETRY、PAR-PRESENTATION-P03-RIG-JUVENILE-DISTAL-REGIONS-M。输出是上述表达式的结果；不是另一个独立维护的配置值。
+
+代码来源：tools/animal_assets/mouth_geometry.py;landmarks.json。公式状态：PROPOSED；VERIFIED isolated bound meshes; WAITING_USER_VISUAL。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
+
+#### F-P03-TRIPO-CAVITY-FIT — 实际Tripo内腔提取与双骨逆绑定
+
+保留内向可见组织/连通牙齿及原UV；分别映射母幼真实v4切口截面，不使用骨缩放。
+
+计算顺序：t=clamp((sourceX-x0)/(x1-x0),0,1); u=clamp(-sourceY/sourceHalfWidth,-maxWidth,maxWidth); f=clamp((sourceZ-floor)/(roof-floor),-.2,1.2); arch=max(0,1-u*u)*sin(pi*t); w=smoothstep(blendLower,blendUpper,f); P=fCompressed*H*upper+(1-fCompressed)*J*lower; bind=(w*H3+(1-w)*J3)^-1*(P-w*Ht-(1-w)*Jt); recess X using 1-(1-upperWidth)*w
+
+取整：Integer samples/counts; float geometry, no position quantization。限制：Positive profile spans/widths/gaps and blendUpper>blendLower; invertible mixed matrix. No runtime clamp implied.。条件：Only these two hash-checked candidates and v4 contours; offline generation, no production migration。
+
+例子：Mother gap.006m/arch.014m/floor.008m; juvenile.0018/.004/.0025m; blend fractions.35/.65. Mixed skin evaluated0/25/45deg max error<3e-7m; source units not metres.
+
+输入参数ID：PAR-PRESENTATION-TRIPO-CAVITY-EXTRACTION、PAR-PRESENTATION-TRIPO-CAVITY-MOTHER-FIT、PAR-PRESENTATION-TRIPO-CAVITY-JUVENILE-FIT、PAR-PRESENTATION-P03-RIG-MOTHER-MOUTH-GEOMETRY、PAR-PRESENTATION-P03-RIG-JUVENILE-MOUTH-GEOMETRY。输出是上述表达式的结果；不是另一个独立维护的配置值。
+
+代码来源：tools/animal_assets/tripo_cavity_extract.py:extract; tripo_cavity_fit.py:fit; tripo_fit.json。公式状态：PROPOSED；VERIFIED isolated actual skin/mapping; user visual and performance UNVERIFIED。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
 
 ### 改数值之前
 

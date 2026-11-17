@@ -1,0 +1,17 @@
+{
+  "asset": "mother OR juvenile",
+  "candidate_number": 1,
+  "model_version": "H2.5",
+  "route": "single_image OR text",
+  "model_url": null,
+  "generation_id": null,
+  "generated_at": null,
+  "quoted_credits_before_click": null,
+  "credits_actually_used": null,
+  "remaining_free_credits": null,
+  "export_format": "GLB",
+  "downloaded_filename": null,
+  "export_was_free": null,
+  "source_reference": "references/mother_input.png OR references/juvenile_input.png",
+  "notes": "Record actual UI values. No account password, token or API key. Retain vendor-provided attribution/metadata."
+}

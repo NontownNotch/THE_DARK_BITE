@@ -1,4 +1,4 @@
-﻿# 动物系统任务累计记录
+# 动物系统任务累计记录
 
 本文件保存 P00–P15 的任务列表与历次完成记录，后续持续追加，不用当前任务覆盖上一任务。
 
@@ -20,7 +20,11 @@
 | P01 | 实验场与数据接口 | COMPLETE（接口骨架） | [记录](#p01)；自动通过，新实验视觉/硬件UNVERIFIED |
 | P02 | 资产筛选与导入 | COMPLETE（技术完成） | P02.1/.2历史保留；P02.3四资产/地图标定/配对预览与自动验收完成，待人工 |
 | P02.3 | 幼体接收、地图标定与预览验收 | COMPLETE（技术完成） | 见本次追加记录，不覆盖旧P02.1/.2结论 |
-| P03 | 黑凯门鳄骨架与蒙皮（含幼体） | NOT_STARTED | — |
+| P03 | 黑凯门鳄骨架与蒙皮（含幼体） | COMPLETE | P03.4实际Tripo口腔已分别拟合绑定，自动检查完成，人工待验 |
+| P03.1 | 母幼独立骨架、初始蒙皮与诊断姿态 | COMPLETE（拆批范围） | 39变形骨/5控制骨各一份；不代表完整P03通过 |
+| P03.2 | 幼体前爪修复与母幼口腔建模 | COMPLETE（实施/自动验收） | v4保留v1；实际抬肢、皮肤、口腔与映射检查通过，人工WAITING_VISUAL |
+| P03.3 | Tripo免费流程、参考与回接资料包 | COMPLETE（资料/工具准备） | 实际Tripo候选未生成/取得，口腔优化未完成 |
+| P03.4 | 实际Tripo内腔提取、拟合和绑定 | COMPLETE（实施/自动检查） | 独立v2；当前口缘/牙齿/接缝与Godot画面待人工验收 |
 | P04 | 鳄鱼完整动画库（含幼体基础展示） | NOT_STARTED | — |
 | P05 | 惯性运动与身体碰撞 | NOT_STARTED | — |
 | P06 | AnimationTree及动作同步 | NOT_STARTED | — |
@@ -132,3 +136,64 @@
 - 参数证据：param_lookup/repo_changed/impact_check只定向读取既有mother_query_size/body_size_m/width_b；源/覆盖未变。工具FULL建议对应原值未批准，不等于本轮改碰撞；无参数更改，跳过param_diff/validate/docs_sync写入，不重生成数值档案。一次词法查询无匹配记错误，不作无变化证据。
 - 人工：四资产与母幼原/派生三视图已CPU渲染，Agent检查方向/静置/明显底板；用户Godot外观、母幼比例、年龄/脚缘/脚底与原clip质量仍WAITING_VISUAL。肩高/鼻尾解剖标记未伪装成包络测量，极限姿态属后续造骨验收。硬件/性能/Python3.11本轮未测；环境证书/editor_settings/Blender扩展缓存错误保留。
 - 当前结论：P02实现/自动验收范围完成，最终WAITING_VISUAL，不标总COMPLETE；按AGENTS人工视觉规则等待用户F6→M→1/2/3及TAB/A/R确认。P03不自动开始；Main/旧源码/原资产/硬件不改，无分支切换/commit/push。新原生rig制作与动作不能因P02技术完成而当已完成。
+
+### 2026-11-17 · P03.1 · 母幼独立初始绑定（拆批交付，P03整体PARTIAL）
+
+- FULL级，仅P03：母幼从P02 v3单位根副本分别标记关节/尾曲线，原/派生hash锁定；保留2.8/.7m地图拟合提案，不再套真实体长。幼体独立坐标/肢长/颌轴/脚接触点，源物种不改称黑凯门鳄。P02年龄/比例/脚缘人工状态仍WAITING_VISUAL。
+- 实际文件：tools/animal_assets/landmarks.json、rig_caiman.py、rig_review.py、rig_preview.gd；两份rig_sources/*.blend（.gdignore隔离），rigged目录两份GLB/report/RigMap及导入纹理；scenes/tests/caiman_rig_preview.tscn。完整清单/命令/退出码在logs/agent_workflow/p03/summary.json，不在此粘全部日志。
+- 初步实现：各39变形骨，root/pelvis/4脊柱/chest/2颈/head/jaw/12尾/四肢16骨，5个独立非变形控制骨；导出副本烘焙静置约束，只导出39骨，无动作片段。每顶点最多4权重，初始距离权重加异侧肢体排除、尾区限制、头/颌平面分区；不声称完成精细权重。
+- 接口：AnimalRigMap保留旧字典，新增socket_bones、hurtbox_bones/offsets/sizes_m。Godot真实rest反算8插槽骨局部偏移，4处头/颈/胸/盆被动数据；头区暂沿用颈包络，不假装解剖验收。不创建刚体/Area/命中查询，不接生产AnimalProfile或后续AI/战斗。
+- 可运行入口/Inspector：F6 caiman_rig_preview，TAB母幼、SPACE八诊断姿态、1/2/3三视图、白杆1m；Skeleton骨链与两份.rig.tres字典可检查。制作由landmarks单向生成；已有输出hash不匹配拒覆盖，新版本另名。原P01空映射不填。
+- 自动验收：Godot4.7.2导入exit0；最终39骨/骨scale1/8插槽/4区域映射exit0且具语义成功标记；预览12帧exit0；GLB真实权重0未绑定/0异侧/无WEIGHTS_1且归一误差<1e-5；重复构建hash复用exit0。最终48张CPU图（各8姿态×3视角）。Python工具由Blender内置Python运行，3.11本身UNVERIFIED。
+- 参数：初始param_lookup rig_map无匹配exit1（工具JSON exit_code2），未当无变化。登记6个PAR-PRESENTATION-P03-RIG母幼几何复合ID；旧值MISSING→暂定数据，正式UNKNOWN、PROPOSED/PARTIAL。repo_changed/lookup/impact/diff/validate/docs_sync与应用均exit0，FULL建议、0错误/12告警；仅生成presentation视图，未改生产参数或既有批准值。
+- 失败与更正：首次解除父级未保留标定变换，全母体权重错落头颌；build exit0仍判FAIL。只将本轮报告hash匹配的产物归档failed-transform，修为world矩阵应用到网格并设单位变换后重建。初版张口方向向上/母体顶视裁切已修正，旧图保留；最初3区域映射留superseded-maps，最终补齐头/颈4区。文档补丁首次受BOM匹配失败，未产生部分修改，改锚点后应用。
+- **视觉未通过：张口FAIL**。最终CPU图封口扫描表面仍块状牵拉，没有可信上下颌/口腔；平面分权不能代替修口拓扑。肩胯/尾根与幼体脚缘仍是初始状态；其余极限姿态/左右脚向/眼部不受牵拉须人工Godot检视。CPU截图不证明用户视觉或Godot画面通过，不能把降级标最终完成。
+- 未验证/限制：Python3.11、硬件、性能、Godot实际画面UNVERIFIED；高面数扫描保留，无减面/性能优化；证书/editor_settings/Blender扩展与缩略图缓存错误保留。硬件不涉及，不增加许可审核前置，不下载/新增付费依赖。
+- 剩余P03.2：修母幼可分离口缝/口腔及下颌权重，细化肩胯/尾根，单独确认幼体脚缘/比例及骨长，再出完整姿态/权重/插槽/标尺验收；若拆批继续保留母幼两份要求。P04/P14未启动，Main/旧逻辑/原档/标定不改，未切分支/commit/push。
+
+### 2026-11-17 · P03.2 · 幼体双前爪修复与母幼口腔建模（实施/自动验收完成，最终WAITING_USER_VISUAL）
+
+- 用户明确反馈：幼体两前肢尖端不随骨骼运动，母幼口腔可能需自行建模，授权继续完成并可寻找第三方工具。范围仍P03，没有执行P04动画/幼体AI/生产迁移。
+- 最短复现：v1预览TAB幼体→SPACE左右抬前肢，爪尖仍随头/颌；直接查原.blend发现2663个前爪低位顶点误赋head/jaw。它们有合法权重，旧“0未权重”不证明归属正确。根因为bind仅用z<hinge_z覆盖全部头颌，误收比吻轴靠前的爪尖。
+- 修根因：rig_weights.py采用前向/高度/横向联合头区，末端区域分别给匹配hand=1；母幼按真实扫描截面分别校准前肢高度/颌轴/躯干中心。landmarks.json保留原/派生hash，不改地图比例/骨scale；母体前爪原估计高度过低也同步纠正，不复用成年偏移。
+- 口腔：使用已安装免费Blender5.3内置BMesh，查官方API后直接bisect/split扫描口缝，保留源UV/体表。邻接面符号区分重复边界顶点的head/jaw；真实切面轮廓自建牙龈、上下颚内壁、束缚舌面与牙齿，分别53/45小网格。新增内容原创，无第三方素材下载/新依赖/驱动。内部凸截面及简化内壁不宣称解剖精确。
+- 实际文件：landmarks/rig_caiman/rig_weights/mouth_geometry/rig_review/rig_mouth_review/rig_preview及工具README；两份rigged/*_rig_v3 GLB/RigMap/report、rig_sources/*_rig_v3.blend和导入纹理；参数注册/公式/生成视图、manifest、STATUS/AI_HANDOFF/本累计记录、presentation设计/实现。完整本轮清单在logs/agent_workflow/p03_2/summary.json。
+- 运行/Inspector：F6 caiman_rig_preview，TAB母幼、SPACE九姿态（25°/45°张口）、1/2/3正侧俯、V切口腔近景；白杆1米。39变形/5制作控制骨不变，RigMap还是39语义骨/8插槽/4头颈胸盆被动区域，偏移米制；头区包络暂沿用颈区，不新增活动Area/刚体/命中查询。唯一离线几何在landmarks，制作不覆盖已有文件。
+- 自动：最终GLB逐顶点0未权重/0异侧/无WEIGHTS_1且归一误差<1e-5；幼体32401L/35960R末端顶点抬肢后与对应手骨矩阵误差<3.8e-8m，母体5742L/6837R误差<1.23e-7m。25°张口上颚口腔位移误差0，下颚内壁实际移动母.147199/幼.038684m；前端皮肤三角无混合head/jaw跨刚性面（0）。
+- Godot4.7.2最终导入exit0，母幼各39骨/骨scale1/8插槽/4区域映射exit0，预览12帧exit0；重复制作hash复用exit0、原source与v1保护hash通过。Blender执行覆盖Python语法/实际运行，不虚称Python3.11测试。最终48张全身姿态三视图+18张0/25/45°正侧斜口部近景供审阅，均为CPU QA。
+- 参数：6旧ID按同ID更新实现/来源/历史，新增母幼MOUTH-GEOMETRY与DISTAL-REGIONS-M共4ID，合计10；新增F-P03-ROSTRUM-PARTITION和F-P03-ORAL-SECTION，记录先后顺序、单位、非零分母、容差/取整与约束。正式UNKNOWN/设计PROPOSED保留，VERIFIED仅指隔离技术范围。repo_changed/lookup/impact/diff/validate/docs_sync预览/应用全0，validate0错误/22告警；只生成presentation数值视图。
+- 失败/更正保留：v2母体低位末端盒没有任何顶点，定向变形检查退出1；按扫描实际前爪.17~.23m高度与位置修正，而不是删测试。v2幼体有顶点接近旋转轴，最小位移0.000030m导致“所有点必须移动”的断言误判；改为所有点匹配手骨矩阵+区域整体确有位移，保留原失败证据。v2输出/诊断图先核hash后归档superseded-v2，原v1不动。最后v3检查通过后未重复整套回归。
+- 视觉：Agent检查最终口部近景已能张开并显示内壁/牙齿/舌面、上颌稳定，未再把封口拉伸当张口。原扫描口缘粗糙/薄片、简化内壁与牙齿闭合穿插仍需用户审美确认，不称最终美术通过；肩胯/尾根/左右脚方向/母幼年龄尺寸也以Godot人工为准。建议V近景分别核闭口/25/45°与眼部，再回全身抬左右前肢核每根爪尖。
+- 限制/环境：Godot实际画面/GPU、性能、设备和Python3.11 UNVERIFIED；证书/editor_settings/Blender缓存告警仍保留。未修改原GLB/ZIP/P02派生/calibration/Main/地图/逻辑碰撞/输入硬件协议，未切分支/commit/push。当前P03技术完成、最终WAITING_USER_VISUAL；停止等待本编号人工验收，不启动P04/P14。
+
+#### P03.2末次定向补测/更正：v4（同日，保留上方v3当时结论）
+
+- 上方v3通过项只覆盖口腔新网格的上颚稳定，不应扩写成原扫描眼区也已测。追加原扫描上半吻部皮肤检查时退出1：幼体Object_41有一个顶点在口平面上方约0.000076m、靠近颌轴，邻接面平均符号误归jaw。不是靠阈值放宽掩盖；mouth_geometry改为平面容差外优先顶点实际有符号距离，仅缝线上重复点使用邻接面符号。
+- 当前交付改为*_rig_v4，源/原v1仍不改；v2/v3只对本轮生成且报告hash匹配的输出归档superseded-v2/-v3，归档hash日志保留。数值未再次调值，仅工具分类次序修正和输出版本变化；注册表配置hash/调用链及公式顺序已同步，原v3历史/失败不删除。
+- v4最终实际GLB权重、母幼双前爪逐点手骨变换、原扫描上颚/眼区及自建上颚稳定（误差0）、下颚运动均通过；48张全身图在v4-views、18张口部图在v4-mouth，重新检查近景后仍将扫描薄片/粗糙口缘/简化内壁列为人工视觉限制。
+- v4 Godot导入0、39骨/8插槽/4区域映射0、12帧启动0，最终工具同hash复用0；准确命令和完整退出码见summary.json。最终仍WAITING_USER_VISUAL，不以CPU或headless通过当美术批准。停止当前编号，未启动P04。
+
+### 2026-11-17 · P03.3 · Tripo免费流程与文件包（准备完成，口腔仍PARTIAL）
+
+- 用户当前要求是完整免费生成流程、准备所需文件及生成后回接项目；之前明确认为v4嘴部不够真实。因此P03总体PARTIAL，v4旧技术检查仍有效但不代表口部美术通过；未取得Tripo候选，不虚称口腔优化完成。
+- 核对官方Studio定价/H2.5权限/图生与文字路线/导出说明：Free200积分/月、普通H2.5生成15积分、免费H2.5导出25次/月，以账号实际界面为准。流程先一份母体验证可下载，再幼体；每角色最多3候选、最多90基础积分，额外后处理关闭，余额不足降次数，无付费/新依赖/API调用。
+- 交付tools/animal_assets/tripo_kit/START_HERE.md、两张母幼独立内置imagegen概念参考PNG、备用英文文字提示词与图像源提示、receipt模板、kit_manifest（受保护v4 hash与来源）、prepare_workspace/finalize_parts脚本；原始接收区tripo_incoming有.gdignore。打包deliverables/Tripo_Mouth_Free_Kit_2026-11-17.zip，不包括庞大基线/测试工作副本；脚本在本项目目录结构中使用。
+- 参考图根据各自v4外表编辑内口腔，母体黑凯门鳄、幼体实际源Paleosuchus palpebrosus分别处理；AI概念不作生物学或外形批准证据。使用内置imagegen，原prompt随包保留，选中输出已从Codex generated_images复制进项目，未留作唯一外部引用。
+- 回接协议：先人工下载真GLB/纹理/receipt，候选工作副本在45°张口基线下手工提取和对齐；明确TRIPO_HEAD_*/TRIPO_JAW_*才导出。助手先把pose空间逆变换回骨bind空间，再赋head/jaw并闭口，保留原皮肤与39骨，旧程序口腔/整颗候选头不导出；新GLB/blend/RigMap/report/preview.json另名，拒覆盖。没有自动分割/拟合未知网格的假承诺。
+- rig_preview.gd增加可选--rig-config路径，默认仍原landmarks，Main不改。新模型只进入独立实验preview；F6/TAB/九姿态/1-3/V及39骨8插槽4被动区域保持，不增加玩法或幼体AI。
+- 定向验证：本地两个立方体GLB合成候选导入工作副本，人工模拟分件/对齐后导出；逆姿态闭口质心误差head约9.22e-8/jaw3.73e-8m、39骨、仅3个应选网格、原v4 hash不变，通过。缺少明确部件命名时Blender退出1且不产生交付（预期拒绝）。幼体无候选工作副本通过。Godot一次导入0、配置分支39骨映射0、默认12帧0；脚本由Blender内置Python执行覆盖语法/实际路径，不虚称Python3.11本身。
+- 验收边界：实际Tripo账号余额/生成/免费下载、实际候选几何/贴图/分件/接缝/闭合牙齿和Godot视觉/性能全部UNVERIFIED，不能以合成夹具代替。原口腔真实感仍未通过；工具包是准备范围COMPLETE，实际资产WAITING_ASSET。
+- 文档/接口事实已同步STATUS/AI_HANDOFF/manifest/本累计历史与presentation设计/实现。无游戏数值更改，跳过参数注册/生成；额度为外部服务预算，45°沿用现有诊断，不当新正式玩法值。证书/editor_settings/Blender缩略图缓存告警保留。
+- 详细命令、真实退出码、完整本轮文件、图像/包哈希与检查在logs/agent_workflow/p03_tripo/summary.json；原v4/原档/P02标定、Main、地图、碰撞、旧AI/输入/反馈/硬件均不改，未切分支/commit/push。下一步等待用户按指南1–5生成并放回GLB/receipt，再仅做P03拟合验收，不自动P04/P14。
+
+### 2026-11-17 · P03.4 · 实际Tripo口腔提取/拟合/绑定（技术完成，WAITING_USER_VISUAL）
+
+- 用户已提供母幼两份candidate_01.glb，并授权社区Blender MCP辅助建模。初次MCP握手失败，后来execute_blender_code/look实际成功；未安装额外工具/依赖，未调用生成服务或支付/花积分。原未保存Blender场景先备份live_before.blend，保留原Scene，独立Scene制作。receipt缺失，实际生成版本/额度/费用UNKNOWN，不能以旧免费指南冒充证据。
+- 原母16605676bytes/501308三角，幼16831156bytes/501530三角，各3张2K图、无skin。保留原档和hash，从实际内部组织/可见面/连通牙齿提取174820/123239三角，保留逐角UV/PBR；按各自v4真实切口截面拟合弧形上腭和口底，源尺寸不宣称米制。嘴角head/jaw混合，在45°姿态逆解回闭口绑定；不缩骨或复制成年偏移。
+- 当前资产rigged/{caiman,juvenile}_tripo_v2.glb/.rig.tres/.report.json和rig_sources/*_tripo_v2.blend；原体表顶点/UV/前爪权重及原v4hash保留。母体复制皮肤材质roughness0→.65、specular.25和白色tint减少原白色反光，原文件不动。GLB母2mesh/幼43mesh（42块原扫描+口腔），各1Scene/39deform骨/4图/0动画；blend保留5控制骨和约束，RigMap仍39骨/8插槽/4被动区域。
+- 新配置tripo_fit.json、提取/拟合脚本与独立preview配置；默认F6 caiman_rig_preview已切新候选，TAB母幼、SPACE九姿态、1/2/3视图、V近景。旧v4加--rig-config=res://tools/animal_assets/landmarks.json。输出存在会拒覆盖；后续必须新版本，不覆盖用户原档。
+- 实际GLB零未权重/异侧/超过4影响；混合蒙皮0/25/45°误差母≤2.085e-7m/幼≤7.62e-8m，上颚/眼区稳定，双前爪逐点匹配手骨矩阵。Godot4.7.2映射与12帧exit0；导入日志完成。Blender检查和18张最终近景有完成标记，但该批工具输出截断后未保留进程退出码，记UNVERIFIED；不伪造exit0，MCP成功OS退出码N/A。准确命令/捕获范围见summary.json。
+- 失败/修正保留：提取早期有孔/口外碎片，保留原型并加入组织色/连通片和内收规则；首份母体导出未限定活动Scene，含Cube及6Scene，虽MCP成功仍判语义FAIL。只核hash归档本轮v1至failed-multiscene，限定use_active_scene后v2检查通过。注册辅助脚本首次PowerShell嵌套数组错误，尚未写文件；纠正枚举后第二次成功，不抹原日志。
+- 新增3复合离线ID（提取/母拟合/幼拟合）和F-P03-TRIPO-CAVITY-FIT，唯一配置不重复注册旧landmarks；原10ID当前值/历史不改。正式UNKNOWN/设计PROPOSED，VERIFIED仅技术范围。repo_changed/lookup/impact/diff/validate/docs_sync预览/应用均0，validate7告警0错误，只生成presentation数值视图，未改游戏平衡/物理参数。
+- Agent实际查看原候选及最终闭口/25°/45°CPU近景和MCP画面；新立体纹理口腔已接入，但最终美术未通过人工。口缘色差、牙齿形状/嘴角接缝、幼体原扫描残留/脚缘仍需Godot人工验收。先V近景核嘴/眼，再回全身抬左右前爪、颈尾、比例/年龄与1m标尺。性能/GPU/设备/Python3.11 UNVERIFIED；证书/user日志/editor_settings、Blender空库场景与采样器告警保留。
+- STATUS/AI_HANDOFF/manifest/系统设计实现和工具README已同步；完整27个修改文件（不含用户原始导入及既有改动）、hash/数据/命令/日志见logs/agent_workflow/p03_tripo_fit/summary.json。Main/原候选/v4/landmarks/地图/碰撞/AI/输入反馈未改，无分支操作/commit/push。整体P03仍PARTIAL/WAITING_USER_VISUAL；本轮停止，不执行P04/P14。

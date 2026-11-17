@@ -1,0 +1,60 @@
+{
+    "schema":  1,
+    "date":  "2026-11-17",
+    "task":  "P03.Tripo kit preparation only",
+    "baselines":  {
+                      "mother":  {
+                                     "asset_id":  "black_caiman_nhmw",
+                                     "blend":  "tools/animal_assets/rig_sources/caiman_rig_v4.blend",
+                                     "blend_sha256":  "f8e2e13b8c67b6c1a51cf42919dc66e95570f71f05d8f39a9529ae54ebbcd438",
+                                     "rig_map":  "assets/models/animals/rigged/caiman_rig_v4.rig.tres",
+                                     "glb":  "assets/models/animals/rigged/caiman_rig_v4.glb"
+                                 },
+                      "juvenile":  {
+                                       "asset_id":  "black_caiman_juvenile",
+                                       "blend":  "tools/animal_assets/rig_sources/juvenile_rig_v4.blend",
+                                       "blend_sha256":  "0d96c2293c6231469b1f79cfdb297c2e1f3e4032eadb30ae5c3e3100a06f2154",
+                                       "rig_map":  "assets/models/animals/rigged/juvenile_rig_v4.rig.tres",
+                                       "glb":  "assets/models/animals/rigged/juvenile_rig_v4.glb"
+                                   }
+                  },
+    "references":  {
+                       "mother":  {
+                                      "sha256":  "d53c7b4b596c3ce9333968c86efb2caa8cfb75329830b0121e24311e46d96f25",
+                                      "source_v4":  "Preserved exterior identity; interior redesigned",
+                                      "path":  "references/mother_input.png",
+                                      "prompt":  "prompts/mother_imagegen_source.txt",
+                                      "status":  "AI_CONCEPT_NOT_ANATOMICAL_GROUND_TRUTH",
+                                      "origin":  "Built-in imagegen precise-object-edit of source v4 mouth45 oblique"
+                                  },
+                       "juvenile":  {
+                                        "sha256":  "d7ca6c86cfea9fcc99cdfb4d2ecb35ce48c0a87c9e0647a6f28be29a32ca8221",
+                                        "source_v4":  "Preserved exterior identity; interior redesigned",
+                                        "path":  "references/juvenile_input.png",
+                                        "prompt":  "prompts/juvenile_imagegen_source.txt",
+                                        "status":  "AI_CONCEPT_NOT_ANATOMICAL_GROUND_TRUTH",
+                                        "origin":  "Built-in imagegen precise-object-edit of source v4 mouth45 oblique"
+                                    }
+                   },
+    "free_workflow":  {
+                          "actual_ui_quote":  "Check before every Generate; stop if subscription or charge required",
+                          "official_standard_generation_credits":  15,
+                          "new_tripo_calls_made":  0,
+                          "official_free_exports_per_month":  25,
+                          "official_monthly_credits":  200,
+                          "actual_account_balance":  "UNVERIFIED",
+                          "model":  "H2.5",
+                          "maximum_candidates_per_role":  3,
+                          "product":  "Tripo Studio website, not API",
+                          "maximum_base_generation_budget":  90
+                      },
+    "sources":  {
+                    "image_to_3d":  "https://www.tripo3d.ai/product-doc/model-generation/image-to-3d",
+                    "text_to_3d":  "https://www.tripo3d.ai/product-doc/model-generation/text-to-3d",
+                    "h_series":  "https://www.tripo3d.ai/product-doc/ai-3d-models/h-series-hd-model",
+                    "export":  "https://www.tripo3d.ai/product-doc/export-and-integration/export-dcc",
+                    "pricing":  "https://www.tripo3d.ai/product-doc/getting-started/pricing-credits",
+                    "anatomy":  "https://pmc.ncbi.nlm.nih.gov/articles/PMC12239700/"
+                },
+    "integration":  "Manual isolate/fitting before helper export. Real Tripo geometry not acquired; acceptance UNVERIFIED. v4 and Main remain active."
+}
