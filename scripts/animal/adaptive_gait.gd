@@ -115,7 +115,8 @@ func sample(actor: AnimalActor, dt: float) -> Dictionary:
 	var driver = actor.get_node("AnimationDriver")
 	var land: bool = driver.simulated_water in [&"Ground", &"Wade"]
 	var surface: bool = driver.simulated_water == &"SurfaceSwim"
-	water_weight = move_toward(water_weight, 1.0 if surface else 0.0, dt / _settings.swim_blend_s)
+	var transition: bool = driver._base_name in ["Dive", "BankTransition"]
+	water_weight = move_toward(water_weight, driver.context.surface_fraction(driver), dt / _settings.swim_blend_s)
 	if surface and driver.motion.water and (driver.motion.active or actor.motor.action_airborne):
 		_model.transform = _attack_surface_pose
 		clear()
@@ -127,14 +128,14 @@ func sample(actor: AnimalActor, dt: float) -> Dictionary:
 		swim_normal = -swim_normal
 	_swim_basis = Basis(Quaternion(swim_normal, Vector3.UP)) * _neutral_basis
 	_swim_axis_height = (_swim_basis * head).y
-	_model.basis = _land_basis.slerp(_swim_basis, water_weight) if land or surface else _neutral_basis
+	_model.basis = _land_basis.slerp(_swim_basis, water_weight) if land or surface or transition else _neutral_basis
 	var surface_height := _settings.swim_water_level_m - actor.global_position.y - _swim_axis_height - _settings.swim_axis_depth_m
-	_model.position.y = lerpf(_land_height, surface_height, water_weight) if land or surface else -actor.profile.body_size_m.y / 2
+	_model.position.y = lerpf(_land_height, surface_height, water_weight) if land or surface or transition else -actor.profile.body_size_m.y / 2
 	_surface_recovery = move_toward(_surface_recovery, 0.0, dt / _settings.swim_blend_s)
 	if surface and _surface_recovery > 0:
 		_model.basis = _model.basis.slerp(_attack_surface_pose.basis, _surface_recovery)
 		_model.position.y = lerpf(_model.position.y, _attack_surface_pose.origin.y, _surface_recovery)
-	if surface and driver.clock.alias == &"" and actor.state.life == &"Alive":
+	if surface and not transition and driver.clock.alias == &"" and actor.state.life == &"Alive":
 		head_alignment.sample(_settings.swim_water_level_m, water_weight * (1 - _surface_recovery))
 	if not land or actor.state.life != &"Alive" or driver.motion.active or driver.clock.alias in [&"hurt_L", &"hurt_R", &"roll"] or not actor.motor.grounded(actor):
 		clear()

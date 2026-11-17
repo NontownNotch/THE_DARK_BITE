@@ -1,5 +1,19 @@
 # 镜头、模型与UI技术实现
 
+2026-11-18最终用户确认：P06及P06.1/P06.2全部已交付内容COMPLETE / USER_CONFIRMED，下方新画面待验说明为确认前历史。沿用128项检查/import/12帧结果，本次只登记验收，不新增GPU/硬件实测或真实水体/抓捕功能声明；不更改代码、参数或继续下一编号。累计记录见docs/TDB_ANIMAL_SYSTEM_PLAN/TASK_HISTORY.md的p06-complete。
+
+## P06.2 局部控制与SIM过渡（2026-11-18）
+
+`animation_context.gd`保存实例crouch/look/jaw、hurt_direction和Dive/Bank阶段；Driver.prepare消费规范化意向，sample独占Tree参数写入。`local_pose_graph.gd`建图时生成实例AnimationLibrary控制pose，用父骨全局rest逆矩阵转换轴向，不写共享节点/资源。look_delta在实验中解释为归一化姿态请求，jaw_open钳制0..1；硬件/生产网关不改。
+
+Ground/Low Idle/Move分别静止采样crawl0与连续gait_phase。Hurt/HurtRight用hurt_L/R并过滤胸颈及对应scapula；Look仅写neck_01（头继承），Jaw仅写jaw，当前母体无tongue骨。动作及其淡出、局部伤、死亡时关闭闲置Look/Jaw；有效state.interaction_peer抑制两层，仅接口fixture，不创建抓捕玩法。
+
+Dive Enter/Loop/Surface及Bank Enter/Exit按物理采样阶段钟推进，时长复用AnimationSet；只在边沿start/travel。simulate_bank(to_water)选目标，cancel_bank恢复原SIM态，重伤/释放也取消Bank。surface_fraction供AdaptiveGait平滑展示摆放，不写根或真实Locomotion权威，不算P07水岸验证。
+
+Loader深复制兼容集；缺必需别名/元数据/文件插入实例rest动画，保留missing列表/报警，Driver拒绝missing动作。缺mask/path或兼容基础元数据时不可用；新嵌套playback/局部路径加入启动校验。豹/蜥资产归P09/P10，当前不声称其完整映射完成。
+
+34新增+40动作+29蓄力/嘴尖+25姿态通过，最终import/12帧0；新画面待人工，旧P06.1已用户确认。准确命令/失败/范围见`logs/agent_workflow/p06_remaining/summary.json`。
+
 ## P03.4 实际Tripo内腔提取、拟合和绑定（2026-11-17）
 
 社区Blender MCP execute/look实际连接；先备份原未保存场景，新增独立Scene制作。两份用户GLB各约50万三角/无skin；BVH截面/内向可见面与组织色保留真实口内组织，再扩展相邻牙齿、去零散岛。提取母174820/幼123239三角，保留原逐角UV与PBR图，不使用整个生成头覆盖扫描身体。原始尺寸未知，按各自v4真实切口米制截面拟合弧形上腭和口底。

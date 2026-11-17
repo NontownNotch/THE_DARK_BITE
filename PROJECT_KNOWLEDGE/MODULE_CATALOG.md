@@ -1,5 +1,7 @@
 # 游戏系统与真实模块清单
 
+2026-11-18 P06.2：animation_context.gd负责局部控制/潜浮和双向Bank SIM阶段；local_pose_graph.gd生成实例颈头/下颌pose；Graph低姿态Low子树、左右伤mask和Loader缺片兼容rest回退补齐。34新+94回归通过；P06.1用户确认，新画面待验。豹/蜥完整映射按原计划P09/P10；不实施水物理/抓捕。详见presentation DESIGN/IMPLEMENTATION及p06_remaining日志。
+
 2026-11-18 P06蓄力/跃起修订：`surface_head_alignment.gd`仅转颈头对准校准嘴尖水线，原body/back/tail高度不改；`action_motion.gd`按同钟Profile采样锁向/身份化轨迹，Actor互斥调Motor新动作/下落入口，Motor唯一写根。P06新profile与2片v11仅实验启用，Space自动蓄力突咬/水中跃起；原P04/生产/短咬兼容路径保持。29新项+27运动/63合同/40动作/25姿态通过，含派生源资源只读；GPU/伤害/真实水体/硬件未验。接口见world IMPLEMENTATION，设计见world/presentation DESIGN，完整证据p06_attack日志。
 
 2026-11-18 P06最新修订：Lab.apply_walk_policy仅Ground常规步行限0.7m/s，原Motor及其他状态速度保持；AdaptiveGait校平前后肢连接平面并按动画头尾轴平滑水平水面姿态；AnimationDriver对游泳速度/转向权重渐进。P06 turn_L/R派生v10六骨连续曲率，原P04与其余P06片段不变。25姿态+35反馈+40动作通过；SIM水面是无碰撞的展示片，非P07。当前视觉/全周期网格/GPU/硬件待验，详见STATUS/presentation DESIGN最新段落。

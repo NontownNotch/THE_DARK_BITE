@@ -31,12 +31,28 @@ var swim_turn_weight: float = 0.0
 var _built := false
 var simulated_water: StringName = &"Ground"
 var light_hurt_time_s: float = -1.0
+var context = preload("res://scripts/animal/animation_context.gd").new()
+var animation_set: AnimalAnimationSet
+var _seen_generation: int = -1
+
+func local_hurt(direction: String) -> void:
+	context.hurt_direction = "R" if direction == "R" else "L"
+	light_hurt_time_s = 0
+
+func simulate_bank(to_water: bool) -> void:
+	context.bank_destination = "SurfaceSwim" if to_water else "Ground"
+	simulated_water = &"BankTransition"
+
+func cancel_bank() -> void:
+	if simulated_water == &"BankTransition":
+		simulated_water = StringName(context.bank_origin)
 
 func build(actor: AnimalActor) -> void:
 	_built = true
 	_actor = actor
 	var visual := actor.get_node("VisualRoot")
-	if not loader.build(visual, actor.profile.animation_set):
+	animation_set = loader.compatible_set(actor.profile.animation_set)
+	if not loader.errors.is_empty() or not loader.build(visual, animation_set):
 		errors.append_array(loader.errors)
 		return
 	for child in visual.get_children():
@@ -51,7 +67,7 @@ func build(actor: AnimalActor) -> void:
 	loader.model.add_child(tree)
 	tree.anim_player = tree.get_path_to(loader.player)
 	tree.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
-	tree.tree_root = graph.build(actor.profile.animation_set, settings, loader.skeleton, loader.model)
+	tree.tree_root = graph.build(animation_set, settings, loader.skeleton, loader.model, loader.player)
 	errors.append_array(graph.errors)
 	tree.active = true
 	var paths: Dictionary = {}
@@ -63,10 +79,15 @@ func build(actor: AnimalActor) -> void:
 	for path in ["parameters/Base/playback", "parameters/Base/Ground/playback", "parameters/Actions/playback", "parameters/Action/blend_amount", "parameters/Hurt/blend_amount", "parameters/Look/blend_amount", "parameters/Jaw/blend_amount", "parameters/Base/Ground/Move/blend_position"]:
 		if not paths.has(path):
 			errors.append("missing parameter " + path)
+	for path in ["parameters/Base/Ground/Low/playback", "parameters/Base/Dive/playback", "parameters/Base/BankTransition/playback", "parameters/HurtRight/blend_amount", "parameters/LookPose/blend_position"]:
+		if not paths.has(path):
+			errors.append("missing parameter " + path)
 	base = tree.get("parameters/Base/playback")
 	ground = tree.get("parameters/Base/Ground/playback")
 	actions = tree.get("parameters/Actions/playback")
 	available = errors.is_empty()
+	if not loader.missing.is_empty():
+		push_warning("P06 %s visual INCOMPLETE; rest fallbacks: %s" % [actor.profile.species_id, loader.missing])
 	if actor.profile.attack_profile != null and actor.profile.attack_profile.action_id != &"None":
 		available = available and actor.profile.attack_profile.valid()
 	if not available:
@@ -76,7 +97,7 @@ func build(actor: AnimalActor) -> void:
 	actions.start(&"idle_breathe")
 
 func request(alias: StringName, force := false) -> bool:
-	if not available or _actor.state.life != &"Alive" or not _actor.profile.animation_set.clips.has(alias):
+	if not available or _actor.state.life != &"Alive" or not loader.has_clip(alias):
 		return false
 	if not force and (clock.alias != &"" or not clock.ordinary_cancel_allowed()):
 		return false
@@ -84,7 +105,9 @@ func request(alias: StringName, force := false) -> bool:
 	var moves: bool = attack != null and alias in [attack.action_id, attack.water_action_id]
 	if moves and _actor.motor.action_airborne:
 		return false
-	clock.begin(alias, _actor.profile.animation_set.gait_metadata.clips[str(alias)], _actor.identity())
+	if force and alias in [&"hurt_L", &"hurt_R"]:
+		cancel_bank()
+	clock.begin(alias, animation_set.gait_metadata.clips[str(alias)], _actor.identity())
 	if alias in [&"bite_snap", &"lunge_bite"] or moves:
 		_actor.state.attack_id += 1
 	clock.identity["attack_id"] = _actor.state.attack_id
@@ -113,6 +136,14 @@ func prepare(actor: AnimalActor, intent: AnimalIntent, delta: float) -> bool:
 		build(actor)
 	if not available:
 		return true
+	if _seen_generation != actor.spawn_generation:
+		_seen_generation = actor.spawn_generation
+		_death_time_s = 0.0
+		_action_weight = 0.0
+		visual_action_time_s = 0.0
+		_base_name = ""
+		_ground_name = ""
+	context.intent(self, intent)
 	if actor.state.life != &"Alive":
 		clock.cancel()
 		motion.cancel()
@@ -147,7 +178,7 @@ func sample(actor: AnimalActor, delta: float) -> Dictionary:
 	var speed := Vector2(velocity.x, velocity.z).length()
 	var signed_speed := velocity.dot(-actor.global_basis.z)
 	var moving: bool = speed >= actor.profile.motion_idle_speed_mps and snapshot.get("grounded", false)
-	var spec: Dictionary = actor.profile.animation_set.gait_metadata.clips
+	var spec: Dictionary = animation_set.gait_metadata.clips
 	var gait := "reverse" if signed_speed < 0 else "low_walk"
 	var nominal_speed: float = actor.motor.avoidance.move_speed * actor.motor.avoidance.forward_speed_multiplier
 	if signed_speed >= 0:
@@ -158,11 +189,7 @@ func sample(actor: AnimalActor, delta: float) -> Dictionary:
 	var previous_phase := gait_phase
 	gait_cycle_id = floori(support.phase_total)
 	gait_phase = fposmod(support.phase_total, 1.0)
-	var target_base := str(simulated_water)
-	if actor.state.life != &"Alive":
-		target_base = "Dead"
-	elif target_base == "Dive" and not "dive" in actor.profile.capabilities:
-		target_base = "Ground"
+	var target_base: String = context.mode(self, spec, delta)
 	if _base_name != target_base:
 		base.travel(StringName(target_base))
 		_base_name = target_base
@@ -178,6 +205,12 @@ func sample(actor: AnimalActor, delta: float) -> Dictionary:
 		target = "Stop"
 	elif absf(actor.motor.angular_velocity_radps) > settings.turn_idle_threshold_radps:
 		target = "TurnL" if actor.motor.angular_velocity_radps > 0 else "TurnR"
+	if context.crouch and target_base == "Ground":
+		target = "Low"
+		var low: AnimationNodeStateMachinePlayback = tree.get("parameters/Base/Ground/Low/playback")
+		var low_state: StringName = &"Move" if moving else &"Idle"
+		if low.get_current_node() != low_state:
+			low.start(low_state)
 	if target != _ground_name:
 		ground.travel(StringName(target))
 		_ground_name = target
@@ -189,7 +222,8 @@ func sample(actor: AnimalActor, delta: float) -> Dictionary:
 		blend = clampf(speed / nominal_speed, 0.0, 1.0) * 2
 	_move_blend = move_toward(_move_blend, blend, delta / settings.gait_blend_s)
 	tree.set("parameters/Base/Ground/Move/blend_position", _move_blend)
-	var swim_speed := clampf(speed / float(spec.swim_fast.reference_speed_mps), 0.0, 1.0)
+	var swim_reference: float = spec.swim_fast.reference_speed_mps
+	var swim_speed := clampf(speed / swim_reference, 0.0, 1.0) if swim_reference > 0 else 0.0
 	var swim_turn := clampf(actor.motor.angular_velocity_radps / actor.motor.avoidance.turn_speed, -1.0, 1.0)
 	swim_speed_weight = move_toward(swim_speed_weight, swim_speed, delta / settings.swim_blend_s)
 	swim_turn_weight = move_toward(swim_turn_weight, swim_turn, delta / settings.swim_blend_s)
@@ -204,9 +238,7 @@ func sample(actor: AnimalActor, delta: float) -> Dictionary:
 		light_hurt_time_s += delta
 		if light_hurt_time_s >= float(spec.hurt_L.duration_s):
 			light_hurt_time_s = -1.0
-	tree.set("parameters/Hurt/blend_amount", 1.0 if alive and light_hurt_time_s >= 0 and clock.alias == &"" else 0.0)
-	tree.set("parameters/Look/blend_amount", 0.0)
-	tree.set("parameters/Jaw/blend_amount", 0.0)
+	context.local_layers(self, alive)
 	if clock.alias != &"":
 		visual_action_time_s = clock.time_s
 	for path: String in graph.seeks:
@@ -215,23 +247,30 @@ func sample(actor: AnimalActor, delta: float) -> Dictionary:
 		var time := fposmod(_ambient_time_s, float(meta.duration_s)) if meta.loop else minf(_ground_time_s, float(meta.duration_s))
 		if path.begins_with("parameters/Base/Ground/Move/"):
 			time = gait_phase * float(meta.duration_s)
+		elif path.begins_with("parameters/Base/Ground/Low/"):
+			time = gait_phase * float(meta.duration_s) if path.contains("/Move/") else 0.0
+		elif path.begins_with("parameters/Base/Dive/") or path.begins_with("parameters/Base/BankTransition/"):
+			time = fposmod(context.stage_time_s, float(meta.duration_s)) if meta.loop else minf(context.stage_time_s, float(meta.duration_s))
 		if path.begins_with("parameters/Actions/"):
 			time = visual_action_time_s
 		elif path.begins_with("parameters/Base/SurfaceSwim/"):
 			time = fposmod(_ambient_time_s / float(spec.swim_slow.duration_s), 1.0) * float(meta.duration_s)
 		elif alias == "death":
 			time = minf(_death_time_s, float(meta.duration_s))
-		elif path.begins_with("parameters/HurtPose"):
+		elif path.begins_with("parameters/HurtPose") or path.begins_with("parameters/HurtRightPose"):
 			time = maxf(light_hurt_time_s, 0.0)
 		tree.set(path, time)
 	tree.advance(delta)
-	parameters = {"actual_speed": speed, "signed_forward_speed": signed_speed, "turn_rate": actor.motor.angular_velocity_radps, "gait_phase": gait_phase, "previous_phase": previous_phase, "water_weight": 0.0 if simulated_water == &"Ground" else 1.0, "submerge": 0.0, "slope_pitch": 0.0, "slope_roll": 0.0, "look_yaw": 0.0, "look_pitch": 0.0, "action_kind": clock.alias, "action_time": clock.time_s, "hurt_direction": "L", "alive": alive}
+	parameters = {"actual_speed": speed, "signed_forward_speed": signed_speed, "turn_rate": actor.motor.angular_velocity_radps, "gait_phase": gait_phase, "previous_phase": previous_phase, "water_weight": 0.0 if simulated_water == &"Ground" else 1.0, "submerge": 0.0, "slope_pitch": 0.0, "slope_roll": 0.0, "look_yaw": context.look.x * settings.look_yaw_limit_rad, "look_pitch": context.look.y * settings.look_pitch_limit_rad, "action_kind": clock.alias, "action_time": clock.time_s, "hurt_direction": context.hurt_direction, "alive": alive}
 	return snapshot
 
 func clear() -> void:
 	clock.cancel()
 	motion.cancel()
+	cancel_bank()
+	context.clear()
 	light_hurt_time_s = -1.0
 	if is_instance_valid(_actor) and _actor.state.life == &"Alive":
 		_death_time_s = 0.0
 		_ground_name = ""
+		_base_name = ""

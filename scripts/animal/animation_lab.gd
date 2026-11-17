@@ -78,6 +78,12 @@ func _ready() -> void:
 		button.focus_mode = Control.FOCUS_NONE
 		button.pressed.connect(func(): driver().simulated_water = StringName(caption))
 		row.add_child(button)
+	for destination in [false, true]:
+		var button := Button.new()
+		button.text = "Bank to water (SIM)" if destination else "Bank to land (SIM)"
+		button.focus_mode = Control.FOCUS_NONE
+		button.pressed.connect(func(): driver().simulate_bank(destination))
+		row.add_child(button)
 	stack.add_child(label)
 
 func driver():
@@ -135,11 +141,13 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			gateway.release_input()
 			frame_selected()
 		KEY_H: driver().request(&"hurt_L", true)
-		KEY_J: driver().light_hurt_time_s = 0.0
+		KEY_J: driver().local_hurt("R" if event.shift_pressed else "L")
 		KEY_K: actors[selected].state.life = &"Dead"
 		KEY_R: actors[selected].reset_actor()
 		KEY_P: paused = not paused
-		KEY_X: actors[selected].release_control()
+		KEY_X:
+			driver().cancel_bank()
+			actors[selected].release_control()
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
@@ -157,6 +165,12 @@ func _physics_process(delta: float) -> void:
 			var intent: AnimalIntent = gateway.read_intent() if index == selected else AnimalIntent.create(Vector2.ZERO, &"AI")
 			intent.attack_pressed = _bite if index == selected else false
 			intent.attack_released = _released if index == selected else false
+			if index == selected:
+				intent.crouch = Input.is_physical_key_pressed(KEY_CTRL)
+				intent.dive = Input.is_physical_key_pressed(KEY_C)
+				intent.surface = Input.is_physical_key_pressed(KEY_E)
+				intent.look_delta = Vector2(float(Input.is_physical_key_pressed(KEY_RIGHT)) - float(Input.is_physical_key_pressed(KEY_LEFT)), float(Input.is_physical_key_pressed(KEY_UP)) - float(Input.is_physical_key_pressed(KEY_DOWN)))
+				intent.jaw_open = float(Input.is_physical_key_pressed(KEY_O))
 			apply_walk_policy(actor, intent)
 			actor.adapter.submit(intent)
 			actor.advance(delta, tick)
@@ -167,6 +181,7 @@ func _physics_process(delta: float) -> void:
 	label.text = "P06.1 Mother %s | TAB switch + frame | WASD Legacy | Shift burst | SPACE charge + lunge\nRMB orbit / MMB or Shift+RMB pan / wheel zoom / F side + recenter\nH heavy hurt / J local hurt / K death / R reset / X force cancel / P freeze\nWater buttons SIMULATE only; P07 NOT VERIFIED. Surface attack leaps. No damage/haptics.\nbase=%s ground=%s clip=%s rate=%.2f phase=%.3f cycle=%s\naction=%s time=%.3f query=%s markers=%s valid=%s\n%s" % [selected, d._base_name, d._ground_name, d.clip, d.playback_rate, d.gait_phase, d.gait_cycle_id, d.clock.alias, d.clock.time_s, d.clock.query_open, d.clock.events.size(), d.available, d.errors]
 	var support = actors[selected].get_node("GroundingSolver")
 	label.text += "\nPerspective | stride=%.3fm cadence=%.2fHz support=%s" % [support.stride_m, support.cadence_hz, support.last_rejection]
+	label.text += "\nCtrl crawl / arrows look / O jaw / J or Shift+J local L/R / C dive / E surface (SIM) | stage=" + d.context.stage
 	water_surface.position = Vector3(actors[selected].global_position.x, d.settings.swim_water_level_m, actors[selected].global_position.z)
 	water_surface.visible = support.water_weight > 0
 	var water_color: Color = d.settings.swim_surface_color

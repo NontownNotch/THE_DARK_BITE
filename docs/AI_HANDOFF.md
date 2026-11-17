@@ -1,12 +1,12 @@
 # AI_HANDOFF
-- 2026-11-18 P06嘴尖/蓄力突进/水中跃起修订实施与自动检查完成；整体P06 PARTIAL，视觉UNVERIFIED；不自动P07/P08/P14。
-- 普通游泳保持原水位.35和body/back/tail摆放，只转颈头把校准皮肤嘴尖Y≈.31444→.35；30呼吸样本max误差8.34e-8m，父级/躯干尾参考点不变。原RigMap不改。
-- F6 scenes/tests/animal_animation_lab.tscn；Space自动.3s蓄力张嘴→突咬→恢复，总≈1.1s；Ground1m，SurfaceSwim1.3m+跃高.25m（原.45）；下降节点.14m。释放不取消，X/H/K/R/失焦/墙阻中断。
-- p06_attack_profile.tres唯一提供阶段和归一化累计路径；AnimationSet派生时长/张闭口/窗口，离线MCP读取同源；新增2原地clip v11，原P04/旧短咬.15/.33/.78和其他P06片段不动。
-- ActionMotion每实例保存锁向/actor_id/generation/attack_id和tick位移段，跨节点不漏顶点；Actor互斥调Motor动作/原移动/下落/stop，Motor唯一写根，全身原碰撞体不缩小。
-- 空中取消继续重力落地；窗口/待执行段取消即清；reset旧身份失效，ID单调。水中攻击冻结原模型局部水线摆放，避免抵消真实跃起，落回渐进恢复颈头水线；仍SIM，无伤害/抓捕/触觉。
-- 当前降跃高29项/import/12帧通过：实测Ground1.0000005m、Surface1.3002455m、根峰值.2500877m；只改水中轨迹2个Y，不重烘动画。旧27/63/40/25及骨点证据为历史，未因本次小调值重复。
-- 初次自有备份.gd携class_name导致导入冲突（exit0仍失败），已改.gd.txt，不碰缓存；修后import/12帧0，证书告警保留。Python新离线模块在Blender3.13语法通过，3.11未运行。
-- 新3稳定ID/2公式：头部坐标/角限+AttackProfile；旧数值和原正式状态不变，精确种子PROPOSED/正式UNKNOWN，参数diff/validate/docs_sync同步。
-- 原步行.7m/s/~1.9Hz、其他速度与透视控制保持；人工核只抬头/嘴尖水线、蓄力张口/地面突进/水跃、碰墙与空中H/X后落回；GPU/网格/真实水体/设备仍UNVERIFIED。
-- 本次参数历史/数值视图/world与presentation DESIGN、STATUS/历史已同步；日志logs/agent_workflow/p06_jump_lower/summary.json，原实现p06_attack日志保留。P06仍PARTIAL/视觉UNVERIFIED，未Git提交，本轮停止。
+- 2026-11-18用户明确“将P06标记为通过”：P06整体及P06.1/P06.2 COMPLETE/USER_CONFIRMED，覆盖全部已交付修订；不新增设备实测或数值批准。
+- 本次仅登记用户验收，保留原待验/失败历史，不重跑游戏检查。P07未启动；当前编号停止，不自动执行后续任务。
+- F6 scenes/tests/animal_animation_lab.tscn；原透视/慢走.7m/s/动态步幅步频、其他速度、Ground突进1m/水中1.3m+跃高.25m保持。
+- Ctrl独立Ground/Low Idle/Move；J与Shift+J左右轻伤；方向键Look、O下颌。实例局部pose/Tree独立，无共享资源写入。
+- 动作/淡出/局部伤/死亡抑制闲置层；有效state.interaction_peer抑制Look/Jaw，仅接口fixture，无P08抓捕玩法。
+- C/E及SIM面板驱动Dive Enter/Loop/Surface；Bank to land/water选择上下岸，复用clip时长，X/H取消回安全SIM态。
+- 缺映射/元数据/文件报警+兼容rest回退，缺片动作拒绝；骨mask/路径错误仍失败，missing列表保持视觉INCOMPLETE。
+- 资产记录把豹/蜥语义链/完整动作明确留P09/P10；旧P06剩余清单范围更正在STATUS/历史，不制造假映射。
+- 34新+40动作+29蓄力/头部+25姿态共128项通过；最终import/12帧0，无脚本错误；原证书/editor设置写入告警保留。
+- 新3稳定ID/1公式及3混合ID消费记录同步，精确角度PROPOSED/正式UNKNOWN；原运动/攻击Resource不改。
+- 新低姿态/看向/下颌/左右伤/潜浮上下岸纳入用户汇总确认；真实水体/捕获/GPU/设备独立实测仍UNVERIFIED。见STATUS/TASK_HISTORY最终确认及p06_remaining日志。

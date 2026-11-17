@@ -2088,5 +2088,36 @@
     "design_status":  "PROPOSED",
     "runtime_status":  "Head-onlydirected checksPASS,noactualGPUmeshproof",
     "version":  "P06_CHARGED_2026-11-18"
+},
+{
+    "formula_id":  "F-P06-LOCAL-TRANSITIONS",
+    "system":  "presentation",
+    "title":  "P06局部叠层与SIM潜浮/上下岸过渡",
+    "explanation":  "低姿态独立子树共享脚相位；看向/下颌按意向限制且服从动作/交互/死亡优先级。潜浮上下岸仅推进动画，不推进真实水体物理。",
+    "expression":  "look=clamp(input,-1,1)/max(1,abs(x)+abs(y));Q=Yaw(-x*yawLimit)*Pitch(y*pitchLimit);localRot=parentGlobalRest^-1*Q*boneGlobalRest;Jaw=Pitch(-clamp(open,0,1)*jawLimit);Dive:Enter-\u003eLoop after enter.duration;Surface-\u003eSurfaceSwim after surface.duration;Bank Enter-\u003eGround or Exit-\u003eSurfaceSwim after clip.duration;surfaceFraction=clamp(stageTime/duration,0,1) or1-phase;waterWeight=move_toward(previous,surfaceFraction,dt/swimBlend)",
+    "parameter_ids":  [
+                          "PAR-PRESENTATION-P06-ANIMATION-LOOK_YAW_LIMIT_RAD",
+                          "PAR-PRESENTATION-P06-ANIMATION-LOOK_PITCH_LIMIT_RAD",
+                          "PAR-PRESENTATION-P06-ANIMATION-IDLE_JAW_OPEN_RAD",
+                          "PAR-PRESENTATION-P06-ANIMATION-SWIM_BLEND_S",
+                          "PAR-PRESENTATION-P06-ANIMATION-BANK_BLEND_S",
+                          "PAR-PRESENTATION-P06-ANIMATION-DIVE_BLEND_S",
+                          "PAR-PRESENTATION-P06-MOTHER-ANIMATION-OVERRIDES"
+                      ],
+    "sources":  "scripts/animal/animation_settings.gd;scripts/animal/local_pose_graph.gd;scripts/animal/animation_context.gd;scripts/animal/animation_graph.gd;scripts/animal/skeletal_animation_driver.gd;scripts/animal/animation_clip_loader.gd;scripts/animal/adaptive_gait.gd;scripts/animal/animal_intent.gd;scripts/animal/animation_lab.gd;tests/animal_animation_remaining_test.gd",
+    "operations":  [
+                       "No root writes; no shared resource mutation",
+                       "Local masks constrain neck descendants, jaw, side scapula/chest/neck for hurt; valid interaction_peer suppresses look and jaw; no capture coordinator added",
+                       "Low Idle holds crawl sample0; Low Move uses existing continuous gait phase; capability rejects unsupported crawl/dive/swim",
+                       "Dive/Bank stage clocks reset on edges only; cancellation returns prior safe SIM state; no water probe/depth/collision completion claim",
+                       "Missing file/alias gets per-instance rest pose and warning; missing action request rejected; visual remains INCOMPLETE"
+                   ],
+    "rounding":  "Float radians/seconds; phase clamped0..1, no integer timing quantization. Stage completion sampled once per physical tick.",
+    "limits":  "Known compatible Mother skeleton only; mandatory mask mismatch is an error; Jaguar/tegu rig/clip authoring belongs P09/P10; no GPU visual, capture gameplay, real water or hardware proof.",
+    "use_conditions":  "P06 standalone lab, keyboard optional local controls and explicit SIM buttons",
+    "example":  "Yaw1=\u003e.45rad, pitch1=\u003e.25rad; diagonal1,1 normalized to.5,.5. Jaw1=\u003e-.35rad skeleton-world X; bank timings reuse existing resource clip durations.",
+    "design_status":  "PROPOSED",
+    "runtime_status":  "34 remaining+94 regression checks PASS; generation reset restarts death clock",
+    "version":  "P06_REMAINING_2026-11-18"
 }
 ]

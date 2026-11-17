@@ -86415,7 +86415,11 @@
                              "resources/animal/mother_p06_v1.tres",
                              "tools/animal_assets/author_caiman_actions.py",
                              "tests/animal_posture_test.gd",
-                             "tests/animal_animation_feedback_test.gd"
+                             "tests/animal_animation_feedback_test.gd",
+                             "scripts/animal/local_pose_graph.gd",
+                             "scripts/animal/animation_context.gd",
+                             "scripts/animal/animal_intent.gd",
+                             "tests/animal_animation_remaining_test.gd"
                          ],
     "data_source":  "AnimalAnimationSettings @export defaults; .tres stores script only, no duplicate defaults",
     "file_path":  "scripts/animal/animation_settings.gd",
@@ -86439,6 +86443,13 @@
                         "after":  "Numerical values unchanged;new conditional consumer",
                         "reason":  "P06 walk lower preferred cadence only; swim speed/turn weights and surface posture use existing swim_blend_s; leveling attachments replaces old paw-plane tilt",
                         "approval":  "Exact seed values PROPOSED; official status unchanged"
+                    },
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "0.30",
+                        "reason":  "P06 enter/loop/surface and bidirectional Bank SIM animation subtree; durations from existing clip metadata, blending values unchanged",
+                        "approval":  "No balance approval changed",
+                        "after":  "0.30"
                     }
                 ],
     "design_status":  "PROPOSED",
@@ -86459,25 +86470,30 @@
                   ],
     "formula_ids":  [
                         "F-P06-ANIMATION-CLOCK",
-                        "F-P06-WALK-SURFACE"
+                        "F-P06-WALK-SURFACE",
+                        "F-P06-LOCAL-TRANSITIONS"
                     ],
     "increase_effect":  "按单位改变请求/几何/布局；无通用单调平衡结论",
     "decrease_effect":  "同上；不可据展示推导实际碰撞或正式设计",
     "source_hashes":  {
                           "resources/animal/p06_animation_settings.tres":  "4757b429a9f3412a2943a5db55878acb29856b4bc9ad26151f6e1d44fef0cbbd",
-                          "scripts/animal/action_clock.gd":  "a40a0a712c6b42950e25488c9cc059a3eea74e717bef3fe7fba6b4eb6a16f288",
-                          "scripts/animal/animation_graph.gd":  "191321d10a6c74ad6d820bde0a495d1e29c45ef06523f8faed6e29d6734b817b",
-                          "scripts/animal/animation_clip_loader.gd":  "a8c013306c45035e0124244143f768fc2a4ffad5182cd067109e348c675f0e66",
-                          "scripts/animal/animal_actor.gd":  "0bc52ec31ba1cf11cf38e16e45ba8d1c382fb9b78328bd993f4d1d569a92b47a",
+                          "scripts/animal/action_clock.gd":  "354c2038209311c8732da5439d35b4f318a55be91e0a1c39b91e4ff7466f7f4c",
+                          "scripts/animal/animation_graph.gd":  "61f68a8b0d8daa77ac0a6679891bea563048c98c3e9c5ca97a05057bc5736520",
+                          "scripts/animal/animation_clip_loader.gd":  "7596f7e4ac9f0496083d28c96f89f93444767cc6c9b968ff4f6778a8844068b7",
+                          "scripts/animal/animal_actor.gd":  "7f0bf4bd2ba5d543ab06c697e1552cc1412f2cdc590ab9bb14ce638adeab65c3",
                           "tests/animal_animation_test.gd":  "d0e7cab82ec85c34818fd2585c94d19db170f4ff5f0c1d023b4f1b604264cfe2",
-                          "scripts/animal/animation_settings.gd":  "b5e60ab1f71cf2613f1a1b637b2e0655375231074a8f6aa67a1cbb85cb2ea7e3",
-                          "scripts/animal/animation_lab.gd":  "6da31ee2cbd156355f99a01fdc3236f345239a482f4cb6052234760debdb0f30",
-                          "scripts/animal/adaptive_gait.gd":  "4882de5b1899a9f1fad6d17e7e4f2e0ee95feae4a44a30ce5842d1fceeb093c6",
-                          "scripts/animal/skeletal_animation_driver.gd":  "ab8aef501f07e62af87bb3b36640a8c349e5c1fc04f72519c19084c4f500e217",
-                          "resources/animal/mother_p06_v1.tres":  "2ba3bf616192c7156ff57c1ea8414c5fb6421bf3727b09f6e36f620ac7c96c55",
-                          "tools/animal_assets/author_caiman_actions.py":  "e1293e76325643835c49d0c025f30987851c3218fbed41ab709be4e850f4fe8a",
-                          "tests/animal_posture_test.gd":  "9ee4e5baed42e3ed87ce43e1887e31498ba6a366cf25f9478dae69c0c041a159",
-                          "tests/animal_animation_feedback_test.gd":  "305ae465cb26327218d11268185cce2d7423c16de9c966e16b1373246361367c"
+                          "scripts/animal/animation_settings.gd":  "2f681098954a8a43f8c9b960b84215085ba4a8fd5a3dde7d17c36e9a264de833",
+                          "scripts/animal/animation_lab.gd":  "deef1dd32d9f5059e5a81742fa4aebf0f7b36b4c62739302910b6d95ec307ec7",
+                          "scripts/animal/adaptive_gait.gd":  "f573b72d4446f9a15acf35f66358888b7f77eea7377a24683e4fd73d75b23fbe",
+                          "scripts/animal/skeletal_animation_driver.gd":  "b3e9eeb5eb9867b85ac705433ea910165edf3520abdb59b2dcbb256bdfe7b91f",
+                          "resources/animal/mother_p06_v1.tres":  "2d92ef7c270d98e028991487990d1371ef2420d76d246089e0814ce8b2867bb4",
+                          "tools/animal_assets/author_caiman_actions.py":  "877df4b4cb5e7facb7a8fcd8dce957734102b178e672d3e5d3493689770e0c96",
+                          "tests/animal_posture_test.gd":  "19d71722f3c6061f7041b0ee90284d3161ca3bc8256e2570162668af65f9b0ad",
+                          "tests/animal_animation_feedback_test.gd":  "305ae465cb26327218d11268185cce2d7423c16de9c966e16b1373246361367c",
+                          "scripts/animal/local_pose_graph.gd":  "4b1c42141854ce2dd897880eeebb0fcffdde444b316458e0fb932ae7350fbef2",
+                          "scripts/animal/animation_context.gd":  "aa69f22f61df33d5ade5f047328cbdf59be9271b0e27c59808a00bf2f6681aca",
+                          "scripts/animal/animal_intent.gd":  "063c6a180e11f1064685312cc5fe2efb0f03206e9821690f92ac8f421b72d544",
+                          "tests/animal_animation_remaining_test.gd":  "e23e103a336281ccd59e2b11a2f063e6e925a64333dca67a1afdc2945afe8398"
                       },
     "verification_scope":  "40 animation checks incl two instances/actual skeletal sample/markers/interruption/death;63 legacy scene contracts. Visual/water/hardware UNVERIFIED."
 },
@@ -86512,7 +86528,12 @@
                              "scripts/animal/animation_clip_loader.gd",
                              "scripts/animal/animation_lab.gd",
                              "scripts/animal/animal_actor.gd",
-                             "tests/animal_animation_test.gd"
+                             "tests/animal_animation_test.gd",
+                             "scripts/animal/local_pose_graph.gd",
+                             "scripts/animal/animation_context.gd",
+                             "scripts/animal/adaptive_gait.gd",
+                             "scripts/animal/animal_intent.gd",
+                             "tests/animal_animation_remaining_test.gd"
                          ],
     "data_source":  "AnimalAnimationSettings @export defaults; .tres stores script only, no duplicate defaults",
     "file_path":  "scripts/animal/animation_settings.gd",
@@ -86529,6 +86550,13 @@
                         "after":  "0.25",
                         "reason":  "P06.1 unique Resource settings; E transition proposals; turn threshold and preview layout are experiment seeds",
                         "approval":  "PROPOSED; official UNKNOWN"
+                    },
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "0.25",
+                        "reason":  "P06 enter/loop/surface and bidirectional Bank SIM animation subtree; durations from existing clip metadata, blending values unchanged",
+                        "approval":  "No balance approval changed",
+                        "after":  "0.25"
                     }
                 ],
     "design_status":  "PROPOSED",
@@ -86547,20 +86575,26 @@
 
                   ],
     "formula_ids":  [
-                        "F-P06-ANIMATION-CLOCK"
+                        "F-P06-ANIMATION-CLOCK",
+                        "F-P06-LOCAL-TRANSITIONS"
                     ],
     "increase_effect":  "按单位改变请求/几何/布局；无通用单调平衡结论",
     "decrease_effect":  "同上；不可据展示推导实际碰撞或正式设计",
     "source_hashes":  {
-                          "scripts/animal/animation_settings.gd":  "19c1af3f5cd11fdb59f399d1cf9b4dafaa190aed71e7e166ba87566d2d9db7f4",
+                          "scripts/animal/animation_settings.gd":  "2f681098954a8a43f8c9b960b84215085ba4a8fd5a3dde7d17c36e9a264de833",
                           "resources/animal/p06_animation_settings.tres":  "4757b429a9f3412a2943a5db55878acb29856b4bc9ad26151f6e1d44fef0cbbd",
-                          "scripts/animal/skeletal_animation_driver.gd":  "d3204945cb35a31d34bbf7a95297896b1e77b2c1d204a180b739a7c85da6cdcb",
-                          "scripts/animal/action_clock.gd":  "a40a0a712c6b42950e25488c9cc059a3eea74e717bef3fe7fba6b4eb6a16f288",
-                          "scripts/animal/animation_graph.gd":  "191321d10a6c74ad6d820bde0a495d1e29c45ef06523f8faed6e29d6734b817b",
-                          "scripts/animal/animation_clip_loader.gd":  "a8c013306c45035e0124244143f768fc2a4ffad5182cd067109e348c675f0e66",
-                          "scripts/animal/animation_lab.gd":  "f16abe5884b0ad09b32bce806ed914f1371647a349e216472a5e5622dca022b6",
-                          "scripts/animal/animal_actor.gd":  "0bc52ec31ba1cf11cf38e16e45ba8d1c382fb9b78328bd993f4d1d569a92b47a",
-                          "tests/animal_animation_test.gd":  "d0e7cab82ec85c34818fd2585c94d19db170f4ff5f0c1d023b4f1b604264cfe2"
+                          "scripts/animal/skeletal_animation_driver.gd":  "b3e9eeb5eb9867b85ac705433ea910165edf3520abdb59b2dcbb256bdfe7b91f",
+                          "scripts/animal/action_clock.gd":  "354c2038209311c8732da5439d35b4f318a55be91e0a1c39b91e4ff7466f7f4c",
+                          "scripts/animal/animation_graph.gd":  "61f68a8b0d8daa77ac0a6679891bea563048c98c3e9c5ca97a05057bc5736520",
+                          "scripts/animal/animation_clip_loader.gd":  "7596f7e4ac9f0496083d28c96f89f93444767cc6c9b968ff4f6778a8844068b7",
+                          "scripts/animal/animation_lab.gd":  "deef1dd32d9f5059e5a81742fa4aebf0f7b36b4c62739302910b6d95ec307ec7",
+                          "scripts/animal/animal_actor.gd":  "7f0bf4bd2ba5d543ab06c697e1552cc1412f2cdc590ab9bb14ce638adeab65c3",
+                          "tests/animal_animation_test.gd":  "d0e7cab82ec85c34818fd2585c94d19db170f4ff5f0c1d023b4f1b604264cfe2",
+                          "scripts/animal/local_pose_graph.gd":  "4b1c42141854ce2dd897880eeebb0fcffdde444b316458e0fb932ae7350fbef2",
+                          "scripts/animal/animation_context.gd":  "aa69f22f61df33d5ade5f047328cbdf59be9271b0e27c59808a00bf2f6681aca",
+                          "scripts/animal/adaptive_gait.gd":  "f573b72d4446f9a15acf35f66358888b7f77eea7377a24683e4fd73d75b23fbe",
+                          "scripts/animal/animal_intent.gd":  "063c6a180e11f1064685312cc5fe2efb0f03206e9821690f92ac8f421b72d544",
+                          "tests/animal_animation_remaining_test.gd":  "e23e103a336281ccd59e2b11a2f063e6e925a64333dca67a1afdc2945afe8398"
                       },
     "verification_scope":  "40 animation checks incl two instances/actual skeletal sample/markers/interruption/death;63 legacy scene contracts. Visual/water/hardware UNVERIFIED."
 },
@@ -86844,7 +86878,12 @@
                              "scripts/animal/animation_clip_loader.gd",
                              "scripts/animal/animation_lab.gd",
                              "scripts/animal/animal_actor.gd",
-                             "tests/animal_animation_test.gd"
+                             "tests/animal_animation_test.gd",
+                             "scripts/animal/local_pose_graph.gd",
+                             "scripts/animal/animation_context.gd",
+                             "scripts/animal/adaptive_gait.gd",
+                             "scripts/animal/animal_intent.gd",
+                             "tests/animal_animation_remaining_test.gd"
                          ],
     "data_source":  "AnimalAnimationSettings @export defaults; .tres stores script only, no duplicate defaults",
     "file_path":  "scripts/animal/animation_settings.gd",
@@ -86861,6 +86900,13 @@
                         "after":  "0.20",
                         "reason":  "P06.1 unique Resource settings; E transition proposals; turn threshold and preview layout are experiment seeds",
                         "approval":  "PROPOSED; official UNKNOWN"
+                    },
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "0.20",
+                        "reason":  "P06 enter/loop/surface and bidirectional Bank SIM animation subtree; durations from existing clip metadata, blending values unchanged",
+                        "approval":  "No balance approval changed",
+                        "after":  "0.20"
                     }
                 ],
     "design_status":  "PROPOSED",
@@ -86879,20 +86925,26 @@
 
                   ],
     "formula_ids":  [
-                        "F-P06-ANIMATION-CLOCK"
+                        "F-P06-ANIMATION-CLOCK",
+                        "F-P06-LOCAL-TRANSITIONS"
                     ],
     "increase_effect":  "按单位改变请求/几何/布局；无通用单调平衡结论",
     "decrease_effect":  "同上；不可据展示推导实际碰撞或正式设计",
     "source_hashes":  {
-                          "scripts/animal/animation_settings.gd":  "19c1af3f5cd11fdb59f399d1cf9b4dafaa190aed71e7e166ba87566d2d9db7f4",
+                          "scripts/animal/animation_settings.gd":  "2f681098954a8a43f8c9b960b84215085ba4a8fd5a3dde7d17c36e9a264de833",
                           "resources/animal/p06_animation_settings.tres":  "4757b429a9f3412a2943a5db55878acb29856b4bc9ad26151f6e1d44fef0cbbd",
-                          "scripts/animal/skeletal_animation_driver.gd":  "d3204945cb35a31d34bbf7a95297896b1e77b2c1d204a180b739a7c85da6cdcb",
-                          "scripts/animal/action_clock.gd":  "a40a0a712c6b42950e25488c9cc059a3eea74e717bef3fe7fba6b4eb6a16f288",
-                          "scripts/animal/animation_graph.gd":  "191321d10a6c74ad6d820bde0a495d1e29c45ef06523f8faed6e29d6734b817b",
-                          "scripts/animal/animation_clip_loader.gd":  "a8c013306c45035e0124244143f768fc2a4ffad5182cd067109e348c675f0e66",
-                          "scripts/animal/animation_lab.gd":  "f16abe5884b0ad09b32bce806ed914f1371647a349e216472a5e5622dca022b6",
-                          "scripts/animal/animal_actor.gd":  "0bc52ec31ba1cf11cf38e16e45ba8d1c382fb9b78328bd993f4d1d569a92b47a",
-                          "tests/animal_animation_test.gd":  "d0e7cab82ec85c34818fd2585c94d19db170f4ff5f0c1d023b4f1b604264cfe2"
+                          "scripts/animal/skeletal_animation_driver.gd":  "b3e9eeb5eb9867b85ac705433ea910165edf3520abdb59b2dcbb256bdfe7b91f",
+                          "scripts/animal/action_clock.gd":  "354c2038209311c8732da5439d35b4f318a55be91e0a1c39b91e4ff7466f7f4c",
+                          "scripts/animal/animation_graph.gd":  "61f68a8b0d8daa77ac0a6679891bea563048c98c3e9c5ca97a05057bc5736520",
+                          "scripts/animal/animation_clip_loader.gd":  "7596f7e4ac9f0496083d28c96f89f93444767cc6c9b968ff4f6778a8844068b7",
+                          "scripts/animal/animation_lab.gd":  "deef1dd32d9f5059e5a81742fa4aebf0f7b36b4c62739302910b6d95ec307ec7",
+                          "scripts/animal/animal_actor.gd":  "7f0bf4bd2ba5d543ab06c697e1552cc1412f2cdc590ab9bb14ce638adeab65c3",
+                          "tests/animal_animation_test.gd":  "d0e7cab82ec85c34818fd2585c94d19db170f4ff5f0c1d023b4f1b604264cfe2",
+                          "scripts/animal/local_pose_graph.gd":  "4b1c42141854ce2dd897880eeebb0fcffdde444b316458e0fb932ae7350fbef2",
+                          "scripts/animal/animation_context.gd":  "aa69f22f61df33d5ade5f047328cbdf59be9271b0e27c59808a00bf2f6681aca",
+                          "scripts/animal/adaptive_gait.gd":  "f573b72d4446f9a15acf35f66358888b7f77eea7377a24683e4fd73d75b23fbe",
+                          "scripts/animal/animal_intent.gd":  "063c6a180e11f1064685312cc5fe2efb0f03206e9821690f92ac8f421b72d544",
+                          "tests/animal_animation_remaining_test.gd":  "e23e103a336281ccd59e2b11a2f063e6e925a64333dca67a1afdc2945afe8398"
                       },
     "verification_scope":  "40 animation checks incl two instances/actual skeletal sample/markers/interruption/death;63 legacy scene contracts. Visual/water/hardware UNVERIFIED."
 },
@@ -88884,5 +88936,269 @@
                           "tests/animal_charged_attack_test.gd":  "25bf31ec387d2154d12c0047519acc9c267f923634ab1fac1bc1b1cfbe9e54da"
                       },
     "verification_scope":  "29 charged attack/head tests rerun atlowerheight;import and12frame0. Prior27/63/40/25remain historical,notrerun forheight-onlytune. Visual/hardwareUNVERIFIED."
+},
+{
+    "parameter_id":  "PAR-PRESENTATION-P06-ANIMATION-LOOK_YAW_LIMIT_RAD",
+    "chinese_name":  "P06局部叠层 look_yaw_limit_rad",
+    "english_name":  "look_yaw_limit_rad",
+    "system":  "presentation",
+    "category":  "H",
+    "purpose":  "P06实验局部看向/下颌幅度上限；只影响颈头/下颌骨，不改变根位姿、移动或攻击数据。",
+    "official_design_value":  "UNKNOWN",
+    "current_implementation_value":  "0.45",
+    "runtime_effective_value":  "34 remaining tests PASS:actual neck/jaw poses change; captured peer/attack/death suppress local controls; UI and GPU visual UNVERIFIED.",
+    "unit":  "rad",
+    "data_type":  "float",
+    "default_value":  "0.45",
+    "minimum":  "UNKNOWN",
+    "maximum":  "UNKNOWN",
+    "range_scope":  "Intent clamped componentwise +/-1, then normalized by max(1,abs(x)+abs(y)); jaw clamped0..1. Resource limits are proposed positive radians, not Inspector-enforced bounds.",
+    "step":  "N/A",
+    "formula":  "F-P06-LOCAL-TRANSITIONS",
+    "calculation_dependencies":  [
+                                     "PAR-PRESENTATION-P06-ANIMATION-DIVE_BLEND_S",
+                                     "PAR-PRESENTATION-P06-ANIMATION-SWIM_BLEND_S",
+                                     "PAR-PRESENTATION-P06-MOTHER-ANIMATION-OVERRIDES"
+                                 ],
+    "use_conditions":  "P06 Mother lab only; free Alive actor; no active/fading action, local hurt or valid interaction_peer. Death disables all idle layers. Interaction is a fixture interface, not P08 capture gameplay.",
+    "affected_modules":  [
+                             "scripts/animal/animation_settings.gd",
+                             "scripts/animal/local_pose_graph.gd",
+                             "scripts/animal/animation_context.gd",
+                             "scripts/animal/animation_graph.gd",
+                             "scripts/animal/skeletal_animation_driver.gd",
+                             "scripts/animal/animation_clip_loader.gd",
+                             "scripts/animal/adaptive_gait.gd",
+                             "scripts/animal/animal_intent.gd",
+                             "scripts/animal/animation_lab.gd",
+                             "tests/animal_animation_remaining_test.gd"
+                         ],
+    "data_source":  "AnimalAnimationSettings @export defaults; .tres stores script only, no duplicate defaults",
+    "file_path":  "scripts/animal/animation_settings.gd",
+    "scene_name":  "animal_animation_lab.tscn",
+    "node_path":  "AnimalActor/AnimationDriver or GroundingSolver, opt-in P06 only",
+    "script_or_resource_property":  "look_yaw_limit_rad",
+    "source_line":  36,
+    "git_commit":  "b413d880800c300b481e4121aca69a52d842248f + P06 remaining workspace",
+    "last_verified":  "2026-11-18",
+    "history":  [
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "NOT_PRESENT",
+                        "after":  "0.45",
+                        "reason":  "Complete P06 local controls and SIM animation transitions",
+                        "approval":  "Current previous P06.1 accepted by user; new exact amplitudes PROPOSED, formal UNKNOWN; no implicit new visual approval."
+                    }
+                ],
+    "design_status":  "PROPOSED",
+    "implementation_status":  "IMPLEMENTED",
+    "notes":  [
+                  "Generated control poses are per-instance AnimationLibrary resources. No raw asset or shared AnimationNode writes.",
+                  "P06.1 USER_CONFIRMED does not preapprove these new controls.",
+                  "logs/agent_workflow/p06_remaining/summary.json"
+              ],
+    "scene_overrides":  [
+
+                        ],
+    "runtime_assignments":  [
+
+                            ],
+    "use_sites":  [
+
+                  ],
+    "formula_ids":  [
+                        "F-P06-LOCAL-TRANSITIONS"
+                    ],
+    "increase_effect":  "按单位改变请求/几何/布局；无通用单调平衡结论",
+    "decrease_effect":  "同上；不可据展示推导实际碰撞或正式设计",
+    "source_hashes":  {
+                          "scripts/animal/animation_settings.gd":  "2f681098954a8a43f8c9b960b84215085ba4a8fd5a3dde7d17c36e9a264de833",
+                          "scripts/animal/local_pose_graph.gd":  "4b1c42141854ce2dd897880eeebb0fcffdde444b316458e0fb932ae7350fbef2",
+                          "scripts/animal/animation_context.gd":  "aa69f22f61df33d5ade5f047328cbdf59be9271b0e27c59808a00bf2f6681aca",
+                          "scripts/animal/animation_graph.gd":  "61f68a8b0d8daa77ac0a6679891bea563048c98c3e9c5ca97a05057bc5736520",
+                          "scripts/animal/skeletal_animation_driver.gd":  "b3e9eeb5eb9867b85ac705433ea910165edf3520abdb59b2dcbb256bdfe7b91f",
+                          "scripts/animal/animation_clip_loader.gd":  "7596f7e4ac9f0496083d28c96f89f93444767cc6c9b968ff4f6778a8844068b7",
+                          "scripts/animal/adaptive_gait.gd":  "f573b72d4446f9a15acf35f66358888b7f77eea7377a24683e4fd73d75b23fbe",
+                          "scripts/animal/animal_intent.gd":  "063c6a180e11f1064685312cc5fe2efb0f03206e9821690f92ac8f421b72d544",
+                          "scripts/animal/animation_lab.gd":  "deef1dd32d9f5059e5a81742fa4aebf0f7b36b4c62739302910b6d95ec307ec7",
+                          "tests/animal_animation_remaining_test.gd":  "e23e103a336281ccd59e2b11a2f063e6e925a64333dca67a1afdc2945afe8398"
+                      },
+    "verification_scope":  "34 new+40 action+29 charged+25 posture tests PASS; startup/import checked separately. Species assets P09/P10; visual new controls UNVERIFIED."
+},
+{
+    "parameter_id":  "PAR-PRESENTATION-P06-ANIMATION-LOOK_PITCH_LIMIT_RAD",
+    "chinese_name":  "P06局部叠层 look_pitch_limit_rad",
+    "english_name":  "look_pitch_limit_rad",
+    "system":  "presentation",
+    "category":  "H",
+    "purpose":  "P06实验局部看向/下颌幅度上限；只影响颈头/下颌骨，不改变根位姿、移动或攻击数据。",
+    "official_design_value":  "UNKNOWN",
+    "current_implementation_value":  "0.25",
+    "runtime_effective_value":  "34 remaining tests PASS:actual neck/jaw poses change; captured peer/attack/death suppress local controls; UI and GPU visual UNVERIFIED.",
+    "unit":  "rad",
+    "data_type":  "float",
+    "default_value":  "0.25",
+    "minimum":  "UNKNOWN",
+    "maximum":  "UNKNOWN",
+    "range_scope":  "Intent clamped componentwise +/-1, then normalized by max(1,abs(x)+abs(y)); jaw clamped0..1. Resource limits are proposed positive radians, not Inspector-enforced bounds.",
+    "step":  "N/A",
+    "formula":  "F-P06-LOCAL-TRANSITIONS",
+    "calculation_dependencies":  [
+                                     "PAR-PRESENTATION-P06-ANIMATION-DIVE_BLEND_S",
+                                     "PAR-PRESENTATION-P06-ANIMATION-SWIM_BLEND_S",
+                                     "PAR-PRESENTATION-P06-MOTHER-ANIMATION-OVERRIDES"
+                                 ],
+    "use_conditions":  "P06 Mother lab only; free Alive actor; no active/fading action, local hurt or valid interaction_peer. Death disables all idle layers. Interaction is a fixture interface, not P08 capture gameplay.",
+    "affected_modules":  [
+                             "scripts/animal/animation_settings.gd",
+                             "scripts/animal/local_pose_graph.gd",
+                             "scripts/animal/animation_context.gd",
+                             "scripts/animal/animation_graph.gd",
+                             "scripts/animal/skeletal_animation_driver.gd",
+                             "scripts/animal/animation_clip_loader.gd",
+                             "scripts/animal/adaptive_gait.gd",
+                             "scripts/animal/animal_intent.gd",
+                             "scripts/animal/animation_lab.gd",
+                             "tests/animal_animation_remaining_test.gd"
+                         ],
+    "data_source":  "AnimalAnimationSettings @export defaults; .tres stores script only, no duplicate defaults",
+    "file_path":  "scripts/animal/animation_settings.gd",
+    "scene_name":  "animal_animation_lab.tscn",
+    "node_path":  "AnimalActor/AnimationDriver or GroundingSolver, opt-in P06 only",
+    "script_or_resource_property":  "look_pitch_limit_rad",
+    "source_line":  37,
+    "git_commit":  "b413d880800c300b481e4121aca69a52d842248f + P06 remaining workspace",
+    "last_verified":  "2026-11-18",
+    "history":  [
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "NOT_PRESENT",
+                        "after":  "0.25",
+                        "reason":  "Complete P06 local controls and SIM animation transitions",
+                        "approval":  "Current previous P06.1 accepted by user; new exact amplitudes PROPOSED, formal UNKNOWN; no implicit new visual approval."
+                    }
+                ],
+    "design_status":  "PROPOSED",
+    "implementation_status":  "IMPLEMENTED",
+    "notes":  [
+                  "Generated control poses are per-instance AnimationLibrary resources. No raw asset or shared AnimationNode writes.",
+                  "P06.1 USER_CONFIRMED does not preapprove these new controls.",
+                  "logs/agent_workflow/p06_remaining/summary.json"
+              ],
+    "scene_overrides":  [
+
+                        ],
+    "runtime_assignments":  [
+
+                            ],
+    "use_sites":  [
+
+                  ],
+    "formula_ids":  [
+                        "F-P06-LOCAL-TRANSITIONS"
+                    ],
+    "increase_effect":  "按单位改变请求/几何/布局；无通用单调平衡结论",
+    "decrease_effect":  "同上；不可据展示推导实际碰撞或正式设计",
+    "source_hashes":  {
+                          "scripts/animal/animation_settings.gd":  "2f681098954a8a43f8c9b960b84215085ba4a8fd5a3dde7d17c36e9a264de833",
+                          "scripts/animal/local_pose_graph.gd":  "4b1c42141854ce2dd897880eeebb0fcffdde444b316458e0fb932ae7350fbef2",
+                          "scripts/animal/animation_context.gd":  "aa69f22f61df33d5ade5f047328cbdf59be9271b0e27c59808a00bf2f6681aca",
+                          "scripts/animal/animation_graph.gd":  "61f68a8b0d8daa77ac0a6679891bea563048c98c3e9c5ca97a05057bc5736520",
+                          "scripts/animal/skeletal_animation_driver.gd":  "b3e9eeb5eb9867b85ac705433ea910165edf3520abdb59b2dcbb256bdfe7b91f",
+                          "scripts/animal/animation_clip_loader.gd":  "7596f7e4ac9f0496083d28c96f89f93444767cc6c9b968ff4f6778a8844068b7",
+                          "scripts/animal/adaptive_gait.gd":  "f573b72d4446f9a15acf35f66358888b7f77eea7377a24683e4fd73d75b23fbe",
+                          "scripts/animal/animal_intent.gd":  "063c6a180e11f1064685312cc5fe2efb0f03206e9821690f92ac8f421b72d544",
+                          "scripts/animal/animation_lab.gd":  "deef1dd32d9f5059e5a81742fa4aebf0f7b36b4c62739302910b6d95ec307ec7",
+                          "tests/animal_animation_remaining_test.gd":  "e23e103a336281ccd59e2b11a2f063e6e925a64333dca67a1afdc2945afe8398"
+                      },
+    "verification_scope":  "34 new+40 action+29 charged+25 posture tests PASS; startup/import checked separately. Species assets P09/P10; visual new controls UNVERIFIED."
+},
+{
+    "parameter_id":  "PAR-PRESENTATION-P06-ANIMATION-IDLE_JAW_OPEN_RAD",
+    "chinese_name":  "P06局部叠层 idle_jaw_open_rad",
+    "english_name":  "idle_jaw_open_rad",
+    "system":  "presentation",
+    "category":  "H",
+    "purpose":  "P06实验局部看向/下颌幅度上限；只影响颈头/下颌骨，不改变根位姿、移动或攻击数据。",
+    "official_design_value":  "UNKNOWN",
+    "current_implementation_value":  "0.35",
+    "runtime_effective_value":  "34 remaining tests PASS:actual neck/jaw poses change; captured peer/attack/death suppress local controls; UI and GPU visual UNVERIFIED.",
+    "unit":  "rad",
+    "data_type":  "float",
+    "default_value":  "0.35",
+    "minimum":  "UNKNOWN",
+    "maximum":  "UNKNOWN",
+    "range_scope":  "Intent clamped componentwise +/-1, then normalized by max(1,abs(x)+abs(y)); jaw clamped0..1. Resource limits are proposed positive radians, not Inspector-enforced bounds.",
+    "step":  "N/A",
+    "formula":  "F-P06-LOCAL-TRANSITIONS",
+    "calculation_dependencies":  [
+                                     "PAR-PRESENTATION-P06-ANIMATION-DIVE_BLEND_S",
+                                     "PAR-PRESENTATION-P06-ANIMATION-SWIM_BLEND_S",
+                                     "PAR-PRESENTATION-P06-MOTHER-ANIMATION-OVERRIDES"
+                                 ],
+    "use_conditions":  "P06 Mother lab only; free Alive actor; no active/fading action, local hurt or valid interaction_peer. Death disables all idle layers. Interaction is a fixture interface, not P08 capture gameplay.",
+    "affected_modules":  [
+                             "scripts/animal/animation_settings.gd",
+                             "scripts/animal/local_pose_graph.gd",
+                             "scripts/animal/animation_context.gd",
+                             "scripts/animal/animation_graph.gd",
+                             "scripts/animal/skeletal_animation_driver.gd",
+                             "scripts/animal/animation_clip_loader.gd",
+                             "scripts/animal/adaptive_gait.gd",
+                             "scripts/animal/animal_intent.gd",
+                             "scripts/animal/animation_lab.gd",
+                             "tests/animal_animation_remaining_test.gd"
+                         ],
+    "data_source":  "AnimalAnimationSettings @export defaults; .tres stores script only, no duplicate defaults",
+    "file_path":  "scripts/animal/animation_settings.gd",
+    "scene_name":  "animal_animation_lab.tscn",
+    "node_path":  "AnimalActor/AnimationDriver or GroundingSolver, opt-in P06 only",
+    "script_or_resource_property":  "idle_jaw_open_rad",
+    "source_line":  38,
+    "git_commit":  "b413d880800c300b481e4121aca69a52d842248f + P06 remaining workspace",
+    "last_verified":  "2026-11-18",
+    "history":  [
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "NOT_PRESENT",
+                        "after":  "0.35",
+                        "reason":  "Complete P06 local controls and SIM animation transitions",
+                        "approval":  "Current previous P06.1 accepted by user; new exact amplitudes PROPOSED, formal UNKNOWN; no implicit new visual approval."
+                    }
+                ],
+    "design_status":  "PROPOSED",
+    "implementation_status":  "IMPLEMENTED",
+    "notes":  [
+                  "Generated control poses are per-instance AnimationLibrary resources. No raw asset or shared AnimationNode writes.",
+                  "P06.1 USER_CONFIRMED does not preapprove these new controls.",
+                  "logs/agent_workflow/p06_remaining/summary.json"
+              ],
+    "scene_overrides":  [
+
+                        ],
+    "runtime_assignments":  [
+
+                            ],
+    "use_sites":  [
+
+                  ],
+    "formula_ids":  [
+                        "F-P06-LOCAL-TRANSITIONS"
+                    ],
+    "increase_effect":  "按单位改变请求/几何/布局；无通用单调平衡结论",
+    "decrease_effect":  "同上；不可据展示推导实际碰撞或正式设计",
+    "source_hashes":  {
+                          "scripts/animal/animation_settings.gd":  "2f681098954a8a43f8c9b960b84215085ba4a8fd5a3dde7d17c36e9a264de833",
+                          "scripts/animal/local_pose_graph.gd":  "4b1c42141854ce2dd897880eeebb0fcffdde444b316458e0fb932ae7350fbef2",
+                          "scripts/animal/animation_context.gd":  "aa69f22f61df33d5ade5f047328cbdf59be9271b0e27c59808a00bf2f6681aca",
+                          "scripts/animal/animation_graph.gd":  "61f68a8b0d8daa77ac0a6679891bea563048c98c3e9c5ca97a05057bc5736520",
+                          "scripts/animal/skeletal_animation_driver.gd":  "b3e9eeb5eb9867b85ac705433ea910165edf3520abdb59b2dcbb256bdfe7b91f",
+                          "scripts/animal/animation_clip_loader.gd":  "7596f7e4ac9f0496083d28c96f89f93444767cc6c9b968ff4f6778a8844068b7",
+                          "scripts/animal/adaptive_gait.gd":  "f573b72d4446f9a15acf35f66358888b7f77eea7377a24683e4fd73d75b23fbe",
+                          "scripts/animal/animal_intent.gd":  "063c6a180e11f1064685312cc5fe2efb0f03206e9821690f92ac8f421b72d544",
+                          "scripts/animal/animation_lab.gd":  "deef1dd32d9f5059e5a81742fa4aebf0f7b36b4c62739302910b6d95ec307ec7",
+                          "tests/animal_animation_remaining_test.gd":  "e23e103a336281ccd59e2b11a2f063e6e925a64333dca67a1afdc2945afe8398"
+                      },
+    "verification_scope":  "34 new+40 action+29 charged+25 posture tests PASS; startup/import checked separately. Species assets P09/P10; visual new controls UNVERIFIED."
 }
 ]

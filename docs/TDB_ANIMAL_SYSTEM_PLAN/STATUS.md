@@ -1,6 +1,16 @@
 # 动物系统任务交接
 
-## 当前 P06 — PARTIAL；P06.1实施/自动验收完成，视觉UNVERIFIED
+## 当前 P06（含P06.1／P06.2）— COMPLETE / USER_CONFIRMED
+
+- 2026-11-18用户明确“将P06标记为通过”：P06整体及P06.1/P06.2全部已交付范围记COMPLETE / USER_CONFIRMED，包含最新低姿态、左右局部伤、Look/Jaw、潜浮/双向Bank动画、缺片回退及重生后死亡计时修复。此前WAITING_NEW_VISUAL及失败记录保留为历史，以本条为当前验收结论。沿用128项自动检查/import/12帧证据，本次仅登记确认，不复测或新增GPU/实体硬件/触觉实测，不批准具体数值；水仍SIM、交互仍接口fixture，豹/蜥完整资产按原计划归P09/P10。本轮停止，不启动P07或其他编号。累计记录：[TASK_HISTORY.md](TASK_HISTORY.md#p06-complete)。
+
+- 2026-11-18用户明确“将目前已完成的P06标记为通过，继续完成P06剩下部分”：此前已交付的母体树/动作钟、透视、动态步幅步频/慢走、四肢支撑、游泳水线/弯身、只抬头和蓄力突进/降低水跃高度，汇总记P06.1 COMPLETE / USER_CONFIRMED。保留旧失败与当时UNVERIFIED记录；不新增设备实测或正式数值批准。
+- 本轮P06.2补齐：Ground/Low独立Idle/Move（Ctrl，实际速度/连续脚相位）；J/Shift+J左右局部受击；方向键颈头看向、O下颌控制。骨mask生效，攻击及淡出/受伤/死亡不被闲置层覆盖，有效interaction_peer抑制Look/Jaw；仅接口验证，未实施P08抓捕。
+- Dive Enter→Loop、Surface→SurfaceSwim；双向Bank Enter→Ground / Exit→SurfaceSwim，原clip时长驱动并平滑展示水线权重。面板明确SIM，C/E潜浮，Bank两按钮上下岸，X/重伤取消回先前安全SIM态；无真实水深/浮力/上岸轨迹或水碰撞验收。
+- 缺映射/元数据/文件时仅该实例使用兼容rest姿态并报警，missing列表保留；缺片动作拒绝请求，视觉标INCOMPLETE。强制骨mask/参数路径缺失仍失败，不猜测豹/蜥骨名；AnimationPlayer手动，控制pose及Tree每实例独立，原烘焙资产不改。
+- 范围更正：旧“豹/蜥完整动作映射”列为P06剩余过宽；ASSET_MANIFEST明确其语义链/动作制作归P09/P10，当前原片1/3个不等于完整动作库。该资产依赖保留在后续编号，P06不伪造映射、不提前实施。旧清单以下保留为历史。
+- 自动34新增+40动作+29蓄力/头部+25姿态共128项0失败；最终import/实验12帧exit0，无脚本错误。新增3稳定ID/1公式，复用潜浮/水态/Bank混合值，旧移动/攻击数值不变；参数diff/validate/docs_sync通过。首次类型推导错误与测试错误基线保留日志。
+- F6 `scenes/tests/animal_animation_lab.tscn`：慢走→Ctrl低姿→松开，J/Shift+J、方向键/O→Space，SIM潜浮/上下岸及X/H/K/R，TAB核实例独立。新视觉WAITING_NEW_VISUAL；GPU/真实水体/硬件UNVERIFIED。已无本批待写功能，整体不预批新增视觉；详情`logs/agent_workflow/p06_remaining/summary.json`。本轮停止，不执行下一编号。
 
 - 最新降跃高：按用户要求，仅water_trajectory_meters的Y峰值.45→.25m、下降节点.25→.14m；XZ前冲/地面路径/1.1s阶段与普通游泳高度不变。实测根峰值.2500877m、前冲1.3002455m；29项攻击回归/import/12帧0。复用原Parameter ID并追加历史、数值视图同步，未重烘动画；具体值PROPOSED/正式UNKNOWN，视觉待验。日志`logs/agent_workflow/p06_jump_lower/summary.json`；下方.45m/旧测试数值为历史。本轮停止。
 

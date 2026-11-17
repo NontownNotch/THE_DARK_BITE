@@ -35,7 +35,7 @@ func connect_states(machine: AnimationNodeStateMachine, names: Array, blend_s: f
 				edge.xfade_time = {"Wade": _settings.wade_blend_s, "SurfaceSwim": _settings.swim_blend_s, "Dive": _settings.dive_blend_s, "Dead": _settings.death_blend_s, "BankTransition": _settings.bank_blend_s}[to]
 			machine.add_transition(from, to, edge)
 
-func build(set_resource: AnimalAnimationSet, settings: AnimalAnimationSettings, skeleton: Skeleton3D, model: Node3D) -> AnimationNodeBlendTree:
+func build(set_resource: AnimalAnimationSet, settings: AnimalAnimationSettings, skeleton: Skeleton3D, model: Node3D, player: AnimationPlayer) -> AnimationNodeBlendTree:
 	_set = set_resource
 	_settings = settings
 	var root := AnimationNodeBlendTree.new()
@@ -50,12 +50,25 @@ func build(set_resource: AnimalAnimationSet, settings: AnimalAnimationSettings, 
 		var alias: String = ["reverse", "low_walk", "high_walk", "burst"][index]
 		move.add_blend_point(clip(alias, "parameters/Base/Ground/Move/" + alias), float(index - 1), -1, StringName(alias))
 	ground.add_node(&"Move", move)
-	connect_states(ground, ["Idle", "Starting", "Move", "Stop", "TurnL", "TurnR"], settings.gait_blend_s)
+	var low := AnimationNodeStateMachine.new()
+	low.add_node(&"Idle", clip("crawl", "parameters/Base/Ground/Low/Idle"))
+	low.add_node(&"Move", clip("crawl", "parameters/Base/Ground/Low/Move"))
+	connect_states(low, ["Idle", "Move"], settings.gait_blend_s)
+	ground.add_node(&"Low", low)
+	connect_states(ground, ["Idle", "Starting", "Move", "Stop", "TurnL", "TurnR", "Low"], settings.gait_blend_s)
 	base.add_node(&"Ground", ground)
 	var base_names := ["Ground"]
-	for pair in [["Wade", "low_walk"], ["Dive", "dive_loop"], ["Airborne", "float_idle"], ["BankTransition", "bank_enter"], ["Dead", "death"]]:
+	for pair in [["Wade", "low_walk"], ["Airborne", "float_idle"], ["Dead", "death"]]:
 		base.add_node(pair[0], clip(pair[1], "parameters/Base/" + pair[0]))
 		base_names.append(pair[0])
+	for branch: String in ["Dive", "BankTransition"]:
+		var machine := AnimationNodeStateMachine.new()
+		var mapping := {"Enter": "dive_enter", "Loop": "dive_loop", "Surface": "surface"} if branch == "Dive" else {"Enter": "bank_enter", "Exit": "bank_exit"}
+		for state: String in mapping:
+			machine.add_node(StringName(state), clip(mapping[state], "parameters/Base/" + branch + "/" + state))
+		connect_states(machine, mapping.keys(), settings.dive_blend_s if branch == "Dive" else settings.bank_blend_s)
+		base.add_node(StringName(branch), machine)
+		base_names.append(branch)
 	var swim := AnimationNodeBlendTree.new()
 	var speed := AnimationNodeBlendSpace1D.new()
 	for alias: String in ["float_idle", "swim_slow", "swim_fast"]:
@@ -87,7 +100,9 @@ func build(set_resource: AnimalAnimationSet, settings: AnimalAnimationSettings, 
 	root.connect_node(&"Action", 0, &"Base")
 	root.connect_node(&"Action", 1, &"Actions")
 	var previous := &"Action"
-	var masks := {"Hurt": ["chest", "neck_01"], "Look": ["neck_01", "neck_02", "head"], "Jaw": ["jaw"]}
+	var masks := {"Hurt": ["chest", "neck_01", "scapula.L"], "HurtRight": ["chest", "neck_01", "scapula.R"], "Look": ["neck_01"], "Jaw": ["jaw"]}
+	var local_poses = preload("res://scripts/animal/local_pose_graph.gd").new()
+	var look_pose := local_poses.build(player, skeleton, model, settings)
 	for layer: String in masks:
 		var blend := AnimationNodeBlend2.new()
 		blend.filter_enabled = true
@@ -95,7 +110,16 @@ func build(set_resource: AnimalAnimationSet, settings: AnimalAnimationSettings, 
 			if skeleton.find_bone(bone) < 0:
 				errors.append("missing mask bone " + layer + ":" + bone)
 			blend.set_filter_path(NodePath(str(model.get_path_to(skeleton)) + ":" + bone), true)
-		root.add_node(StringName(layer + "Pose"), clip("hurt_L" if layer == "Hurt" else "idle_breathe", "parameters/" + layer + "Pose"))
+		var pose: AnimationNode
+		if layer == "Look":
+			pose = look_pose
+		elif layer == "Jaw":
+			var jaw := AnimationNodeAnimation.new()
+			jaw.animation = &"P06Local/Jaw"
+			pose = jaw
+		else:
+			pose = clip("hurt_L" if layer == "Hurt" else "hurt_R", "parameters/" + layer + "Pose")
+		root.add_node(StringName(layer + "Pose"), pose)
 		root.add_node(StringName(layer), blend)
 		root.connect_node(StringName(layer), 0, previous)
 		root.connect_node(StringName(layer), 1, StringName(layer + "Pose"))

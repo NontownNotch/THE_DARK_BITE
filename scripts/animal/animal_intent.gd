@@ -15,6 +15,11 @@ var motion_paused := false
 var attack_pressed := false
 var attack_released := false
 var quick_turn_pressed := false
+var crouch := false
+var dive := false
+var surface := false
+## Normalized optional local pose request (0..1); hardware remains outside driver.
+var jaw_open: float = 0.0
 
 static func create(direction := Vector2.ZERO, owner: StringName = &"none") -> AnimalIntent:
 	var intent := AnimalIntent.new()

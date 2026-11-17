@@ -29,8 +29,9 @@
 | P04.1 | 母体10基础片段/幼体idle与alert | COMPLETE（技术补测） | 2026-11-17用户确认既有视觉；修正导入节点作用域后12片对照通过，原失败保留 |
 | P04.2 | 后半20个母体动作 | COMPLETE | 制作/采样通过；2026-11-17用户明确确认新增20片视觉并要求记为完成 |
 | P05 | 惯性运动与身体碰撞 | COMPLETE / USER_CONFIRMED | [用户通过记录](#p05-complete)；P05.1/.2/.3完成，旧策略/失败历史保留 |
-| P06 | AnimationTree及动作同步 | PARTIAL | 最新29蓄力/跃起/头部/只读+27移动/63合同/40动作/25姿态通过；只抬头对嘴尖水线、新Space蓄力突进/水跃已补，其他物种/层/Bank与视觉待补 |
-| P06.1 | 母体树、动作钟及独立实验入口 | COMPLETE（实施/自动子范围） | [记录](#p061)；整体P06仍PARTIAL，人工视觉/硬件UNVERIFIED |
+| P06 | AnimationTree及动作同步 | COMPLETE / USER_CONFIRMED | [最终确认](#p06-complete)；128项自动检查及P06.1/P06.2全部交付范围由用户确认；水为SIM，豹/蜥资产归P09/P10 |
+| P06.1 | 母体树、动作钟及独立实验入口 | COMPLETE / USER_CONFIRMED | 用户确认此前全部已交付修订，含慢走/支撑/游泳/只抬头/突进与降跃高；旧失败及设备边界保留 |
+| P06.2 | 低姿态、局部控制及SIM动画过渡补齐 | COMPLETE / USER_CONFIRMED | 34新增+94回归通过；本次用户确认通过，旧待验/失败记录保留；未接P07/P08/P14 |
 | P07 | 水陆游泳与上岸 | NOT_STARTED | — |
 | P08 | 咬合命中与事件桥 | NOT_STARTED | — |
 | P09 | 美洲豹角色及AI适配 | NOT_STARTED | — |
@@ -394,3 +395,23 @@ SurfaceSwim用每tick动画头尾轴校平，并将头参考压到水平面下.0
 当前29项攻击回归通过，含粗tick顶点、真跃起/落地、墙阻/空中取消、只抬头/源资源只读；实测Ground1.0000005m、Surface1.3002455m、根峰值.2500877m，嘴尖峰值高于水面.40970m。import和关联场景12帧exit0，证书告警保留；未重跑旧27/63/40/25或全玩法。视觉仍UNVERIFIED，F6 SurfaceSwim→Space检查较低跃起与落回观感。
 
 参数同步脚本先写完注册表后因公式此前没有history属性而失败；用Add-Member追加并续做未完成部分，未重复追加注册表历史。外部PowerShell传Apply开关一次类型转换失败，改显式-Apply后docs_sync0；repo_changed/param_diff均使用本轮工作区快照，validate0，错误保留日志，不以缺输出当通过。注册表无旧ID丢失/重复。本次更新STATUS/AI_HANDOFF/两系统设计数值视图，完整文件/hash/命令/退出码见logs/agent_workflow/p06_jump_lower/summary.json。P06仍PARTIAL，无Git提交/下一编号，本轮停止。
+
+## P06.1用户验收通过与P06.2补齐（2026-11-18）
+
+- 用户明确要求“将目前已完成的P06标记为通过，继续完成P06剩下部分”。此前已交付树/钟、透视、动态步幅步频/慢走/支撑、游泳水线和弯身、只抬头、蓄力突进及降跃高记COMPLETE/USER_CONFIRMED；原失败和当时UNVERIFIED记录保留。此为汇总确认，不新增设备/硬件实测或正式数值批准。
+- 本轮P06.2补Ground/Low Idle/Move、左右局部伤、实际Look/Jaw及动作/交互/死亡抑制、Dive进入/循环/上浮、双向Bank动画阶段/取消，缺映射/元数据/文件兼容rest回退和缺片动作拒绝。深复制动画集、控制pose及Tree每实例独立，AnimationPlayer不自主播放；不动Motor、原烘焙资产或Main。
+- 源资产记录明确豹/蜥语义链和完整动作制作归P09/P10；此前P06剩余清单将其列入过宽，现追加更正并保留旧清单。原1/3片段不能伪造完整映射；不越号制作，也不声称通用骨mask已适配。
+- 主要scripts/animal/{animation_graph,skeletal_animation_driver,animation_clip_loader,animation_context,local_pose_graph,animation_lab,animation_settings,adaptive_gait,animal_intent}.gd及tests/animal_animation_remaining_test.gd；参数/公式和presentation DESIGN/IMPLEMENTATION、模块目录、STATUS/交接同步。完整文件/哈希/命令见logs/agent_workflow/p06_remaining/summary.json。
+- 34新增+40动作+29蓄力/嘴尖+25姿态共128检查0失败，最终import/实验12帧0且无脚本错误。地面1.0000005m、水中1.3002455m/跃高.2500877m保持。首轮import exit0但含类型推导错误不算通过，补显式bool后通过；首轮新增suite33中1失败，因根基线放在前续移动前，修正为停稳后快照，再33/33。证书/editor设置写入环境告警保留；本地PowerShell结果收集解析错误已修，不冒称当次已运行游戏。
+- 新3稳定Parameter ID：LOOK_YAW_LIMIT_RAD、LOOK_PITCH_LIMIT_RAD、IDLE_JAW_OPEN_RAD；新增F-P06-LOCAL-TRANSITIONS并复用3旧混合ID，全部精确种子PROPOSED/正式UNKNOWN，旧速度/攻击/片段时长不变。参数diff/validate/docs_sync通过，未重跑采集。
+- 人工F6 animal_animation_lab：Ctrl低姿起停/松开，J/Shift+J，方向键/O与Space抑制，C/E及双向Bank、X/H/K/R中断和TAB实例。新姿态/过渡WAITING_NEW_VISUAL；抓捕仅interaction_peer fixture，水全SIM；真实水体/完整岸碰撞、GPU/实体设备UNVERIFIED。P06.2实施/自动完成，整体等待新增视觉；当前编号停止，不自动下一项，无Git提交/分支操作。
+
+- 本批补充：重生generation变化时清死亡时钟/残留动作权重与状态名，修复再次死亡沿用旧末姿态时间；新增1回归，最终34新+94回归=128项。
+
+<a id="p06-complete"></a>
+## P06整体最终确认通过（2026-11-18）
+
+- 用户明确“将P06标记为通过”：P06整体、P06.1和P06.2均记COMPLETE / USER_CONFIRMED，覆盖全部已交付母体动画树/动作钟与历次修订，含最新低姿态、左右局部受击、Look/Jaw及优先级、潜浮/双向Bank模拟动画、缺片回退和重生后死亡计时修复。
+- 此为用户汇总验收，确认前WAITING_NEW_VISUAL及失败记录原样保留。128项自动检查、Godot导入及12帧启动结果沿用原日志logs/agent_workflow/p06_remaining/summary.json；本次没有重跑或新增Agent视觉/GPU/实体硬件/触觉测试，也不把具体数值升为正式批准。
+- 实际仅更新docs/TDB_ANIMAL_SYSTEM_PLAN/STATUS.md、TASK_HISTORY.md、docs/AI_HANDOFF.md及PROJECT_KNOWLEDGE/systems/presentation/{DESIGN,IMPLEMENTATION}.md五个文档；定向检查确认任务表/状态/交接一致、交接不超过12行、历史保留和diff格式通过。准确命令/结果见logs/agent_workflow/p06_acceptance/summary.json。
+- 当前水态仍SIM、抓捕仅peer接口fixture，豹/蜥完整动作仍按原计划归P09/P10；不将其标为已实现。后续可由用户单独指定P07，本轮仅登记通过后停止，不执行后续编号，无Git提交/推送/分支操作。

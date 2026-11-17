@@ -32,3 +32,7 @@ extends Resource
 ## P06 skin-rest nose tip calibrated offline; head-only surface alignment.
 @export var swim_snout_tip_model_m := Vector3(-0.07709823, 0.39817619, -1.4000001)
 @export var swim_head_max_pitch_rad: float = 0.35
+@export_group("Local pose limits (radians)")
+@export var look_yaw_limit_rad: float = 0.45
+@export var look_pitch_limit_rad: float = 0.25
+@export var idle_jaw_open_rad: float = 0.35

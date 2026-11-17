@@ -17,6 +17,20 @@
 
 ## 当前表现
 
+2026-11-18最终验收增量：用户明确“将P06标记为通过”，P06（含P06.1/P06.2）全部已交付范围COMPLETE / USER_CONFIRMED，最新局部层/低姿态/潜浮上下岸动画也纳入确认。以下WAITING_NEW_VISUAL/UNVERIFIED视觉描述保留为当时历史，以本条为当前验收状态；不扩展为真实水体、抓捕玩法、GPU或硬件独立实测，不改变数值批准。128项原自动证据保留，本次仅文档登记，停止于P06。
+
+### P06.2 低姿态、局部控制与SIM过渡（2026-11-18）
+
+用户确认此前交付的P06.1整体通过，包含慢走/四肢支撑、游泳弯身和水线、只抬头、突进及降低水跃高度。本次新增画面另记WAITING_NEW_VISUAL。
+
+Ctrl进入独立Ground/Low子树：静止保持crawl起始姿态，移动按实际速度推进同一脚接触相位，松开回正常步态。方向键看向只旋转颈及其头部后代，O控制闲置下颌；J/Shift+J使用左右受击片段及对应侧肩/胸颈mask。攻击及其淡出、局部伤和死亡优先；有效交互对象存在时关闭闲置Look/Jaw，未实现抓捕玩法。
+
+SIM潜水播放进入→循环，上浮先播放surface再进入浮游；上下岸分别播放bank_enter/exit，按原片段时长完成后进入目标SIM态。展示水线权重随阶段连续变化，取消回原安全SIM态，不代表真实水深/浮力或岸坡运动。已验收的移动和攻击参数保持。
+
+缺映射/元数据/文件时警告并用兼容rest姿态保持展示；缺片动作禁止请求且视觉INCOMPLETE。缺mask/参数路径仍阻止驱动器启用。豹/蜥真实RigMap和完整动作按原计划P09/P10制作，不伪造别名。
+
+唯一Inspector入口仍为`p06_animation_settings.tres`，新增看向/下颌角限，精确种子PROPOSED；公式及生成数值视图见下方。34新增+94回归通过。F6核Ctrl、J/Shift+J、方向键/O→Space、C/E和双向Bank；新视觉/GPU/真实水体/硬件UNVERIFIED。日志`logs/agent_workflow/p06_remaining/summary.json`。
+
 ### P06.1 双母体动作同步实验（2026-11-18，整体P06 PARTIAL）
 
 最新降跃高：P06水中攻击现在约.25m（原.45m），下降路径同步.25→.14m，前冲、张闭口/蓄力与恢复时长、普通水面嘴尖/躯干摆放不改。只调Motor轨迹Resource，无需重烘原地动画。29项攻击回归及import/12帧通过，实测根峰值.2500877m；下方.45m与.610m嘴尖峰值均是原版本记录，本版嘴尖峰值约.410m。F6人工核整体跃起观感，视觉仍UNVERIFIED，具体数值仍PROPOSED；证据见`logs/agent_workflow/p06_jump_lower/summary.json`。
@@ -166,6 +180,9 @@ Godot显示Python处理后的JPEG预览，不读取摄像头原始帧；预览�
 | <a id="par-presentation-p06-animation-gait_reach_ratio"></a>**PAR-PRESENTATION-P06-ANIMATION-GAIT_REACH_RATIO**<br>P06反馈修订 gait_reach_ratio<br>保留原Motor移速；步幅/步频自适应、支撑脚锁定与P06独立片段修订，非生产平衡或完整坡地IK。 | 0.94 → 0.94 | 35 feedback checks PASS; real forward4.5m/s; stride0.08/0.24/0.4207166m at0.2/0.6/1.2+m/s; cadence2.5..10.696Hz through4.5m/s; support max slip5.3312e-7m; raw975 bone samples max5.8567e-4m. | dimensionless<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
 | <a id="par-presentation-p06-animation-gait_support_fraction"></a>**PAR-PRESENTATION-P06-ANIMATION-GAIT_SUPPORT_FRACTION**<br>P06反馈修订 gait_support_fraction<br>保留原Motor移速；步幅/步频自适应、支撑脚锁定与P06独立片段修订，非生产平衡或完整坡地IK。 | 0.55 → 0.55 | 35 feedback checks PASS; real forward4.5m/s; stride0.08/0.24/0.4207166m at0.2/0.6/1.2+m/s; cadence2.5..10.696Hz through4.5m/s; support max slip5.3312e-7m; raw975 bone samples max5.8567e-4m. | dimensionless<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
 | <a id="par-presentation-p06-animation-hurt_blend_s"></a>**PAR-PRESENTATION-P06-ANIMATION-HURT_BLEND_S**<br>P06实验动画 hurt_blend_s<br>P06.1母体AnimationTree混合/实验显示；不改变战斗、运动或生命规则。 | 0.06 → 0.06 | Behavior uses Resource defaults:40 targeted checks PASS; independent scalar capture UNVERIFIED. | s<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
+| <a id="par-presentation-p06-animation-idle_jaw_open_rad"></a>**PAR-PRESENTATION-P06-ANIMATION-IDLE_JAW_OPEN_RAD**<br>P06局部叠层 idle_jaw_open_rad<br>P06实验局部看向/下颌幅度上限；只影响颈头/下颌骨，不改变根位姿、移动或攻击数据。 | 0.35 → 0.35 | 34 remaining tests PASS:actual neck/jaw poses change; captured peer/attack/death suppress local controls; UI and GPU visual UNVERIFIED. | rad<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
+| <a id="par-presentation-p06-animation-look_pitch_limit_rad"></a>**PAR-PRESENTATION-P06-ANIMATION-LOOK_PITCH_LIMIT_RAD**<br>P06局部叠层 look_pitch_limit_rad<br>P06实验局部看向/下颌幅度上限；只影响颈头/下颌骨，不改变根位姿、移动或攻击数据。 | 0.25 → 0.25 | 34 remaining tests PASS:actual neck/jaw poses change; captured peer/attack/death suppress local controls; UI and GPU visual UNVERIFIED. | rad<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
+| <a id="par-presentation-p06-animation-look_yaw_limit_rad"></a>**PAR-PRESENTATION-P06-ANIMATION-LOOK_YAW_LIMIT_RAD**<br>P06局部叠层 look_yaw_limit_rad<br>P06实验局部看向/下颌幅度上限；只影响颈头/下颌骨，不改变根位姿、移动或攻击数据。 | 0.45 → 0.45 | 34 remaining tests PASS:actual neck/jaw poses change; captured peer/attack/death suppress local controls; UI and GPU visual UNVERIFIED. | rad<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
 | <a id="par-presentation-p06-animation-preview_camera_position_m"></a>**PAR-PRESENTATION-P06-ANIMATION-PREVIEW_CAMERA_POSITION_M**<br>P06实验动画 preview_camera_position_m<br>P06初始低侧前方取景方向种子；实际正交跨度由当前母体静止骨架包络+既有身体厚度生成；不再是世界固定相机位置。 | Vector3(4, 1.5, 3) → Vector3(4, 1.5, 3) | 9 camera checks PASS: low oblique, all rest bones in frustum, follow, zoom/orbit/pan, TAB framing/F reset. GPU/visual UNVERIFIED. | m<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
 | <a id="par-presentation-p06-animation-preview_sun_degrees"></a>**PAR-PRESENTATION-P06-ANIMATION-PREVIEW_SUN_DEGREES**<br>P06实验动画 preview_sun_degrees<br>P06.1母体AnimationTree混合/实验显示；不改变战斗、运动或生命规则。 | Vector3(-55, -25, 0) → Vector3(-55, -25, 0) | Behavior uses Resource defaults:40 targeted checks PASS; independent scalar capture UNVERIFIED. | degrees<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
 | <a id="par-presentation-p06-animation-start_blend_s"></a>**PAR-PRESENTATION-P06-ANIMATION-START_BLEND_S**<br>P06实验动画 start_blend_s<br>P06.1母体AnimationTree混合/实验显示；不改变战斗、运动或生命规则。 | 0.12 → 0.12 | Behavior uses Resource defaults:40 targeted checks PASS; independent scalar capture UNVERIFIED. | s<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
@@ -507,6 +524,20 @@ Offline pose authoring only. Curve amplitudes/axes/timings in mother AnimationSe
 输入参数ID：PAR-PRESENTATION-P06-ANIMATION-SWIM_SNOUT_TIP_MODEL_M、PAR-PRESENTATION-P06-ANIMATION-SWIM_HEAD_MAX_PITCH_RAD、PAR-PRESENTATION-P06-ANIMATION-SWIM_WATER_LEVEL_M、PAR-PRESENTATION-P06-ANIMATION-SWIM_AXIS_DEPTH_M。输出是上述表达式的结果；不是另一个独立维护的配置值。
 
 代码来源：surface_head_alignment.gd;adaptive_gait.gd;animation_settings.gd;sourcecaiman_tripo_v2.blend。公式状态：PROPOSED；Head-onlydirected checksPASS,noactualGPUmeshproof。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
+
+#### F-P06-LOCAL-TRANSITIONS — P06局部叠层与SIM潜浮/上下岸过渡
+
+低姿态独立子树共享脚相位；看向/下颌按意向限制且服从动作/交互/死亡优先级。潜浮上下岸仅推进动画，不推进真实水体物理。
+
+计算顺序：look=clamp(input,-1,1)/max(1,abs(x)+abs(y));Q=Yaw(-x*yawLimit)*Pitch(y*pitchLimit);localRot=parentGlobalRest^-1*Q*boneGlobalRest;Jaw=Pitch(-clamp(open,0,1)*jawLimit);Dive:Enter->Loop after enter.duration;Surface->SurfaceSwim after surface.duration;Bank Enter->Ground or Exit->SurfaceSwim after clip.duration;surfaceFraction=clamp(stageTime/duration,0,1) or1-phase;waterWeight=move_toward(previous,surfaceFraction,dt/swimBlend)
+
+取整：Float radians/seconds; phase clamped0..1, no integer timing quantization. Stage completion sampled once per physical tick.。限制：Known compatible Mother skeleton only; mandatory mask mismatch is an error; Jaguar/tegu rig/clip authoring belongs P09/P10; no GPU visual, capture gameplay, real water or hardware proof.。条件：P06 standalone lab, keyboard optional local controls and explicit SIM buttons。
+
+例子：Yaw1=>.45rad, pitch1=>.25rad; diagonal1,1 normalized to.5,.5. Jaw1=>-.35rad skeleton-world X; bank timings reuse existing resource clip durations.
+
+输入参数ID：PAR-PRESENTATION-P06-ANIMATION-LOOK_YAW_LIMIT_RAD、PAR-PRESENTATION-P06-ANIMATION-LOOK_PITCH_LIMIT_RAD、PAR-PRESENTATION-P06-ANIMATION-IDLE_JAW_OPEN_RAD、PAR-PRESENTATION-P06-ANIMATION-SWIM_BLEND_S、PAR-PRESENTATION-P06-ANIMATION-BANK_BLEND_S、PAR-PRESENTATION-P06-ANIMATION-DIVE_BLEND_S、PAR-PRESENTATION-P06-MOTHER-ANIMATION-OVERRIDES。输出是上述表达式的结果；不是另一个独立维护的配置值。
+
+代码来源：scripts/animal/animation_settings.gd;scripts/animal/local_pose_graph.gd;scripts/animal/animation_context.gd;scripts/animal/animation_graph.gd;scripts/animal/skeletal_animation_driver.gd;scripts/animal/animation_clip_loader.gd;scripts/animal/adaptive_gait.gd;scripts/animal/animal_intent.gd;scripts/animal/animation_lab.gd;tests/animal_animation_remaining_test.gd。公式状态：PROPOSED；34 remaining+94 regression checks PASS; generation reset restarts death clock。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
 
 ### 改数值之前
 

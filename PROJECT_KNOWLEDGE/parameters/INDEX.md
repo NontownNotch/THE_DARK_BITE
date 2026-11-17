@@ -637,6 +637,9 @@
 | PAR-PRESENTATION-P06-ANIMATION-GAIT_REACH_RATIO | P06反馈修订 gait_reach_ratio | presentation/H | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p06-animation-gait_reach_ratio) |
 | PAR-PRESENTATION-P06-ANIMATION-GAIT_SUPPORT_FRACTION | P06反馈修订 gait_support_fraction | presentation/H | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p06-animation-gait_support_fraction) |
 | PAR-PRESENTATION-P06-ANIMATION-HURT_BLEND_S | P06实验动画 hurt_blend_s | presentation/H | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p06-animation-hurt_blend_s) |
+| PAR-PRESENTATION-P06-ANIMATION-IDLE_JAW_OPEN_RAD | P06局部叠层 idle_jaw_open_rad | presentation/H | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p06-animation-idle_jaw_open_rad) |
+| PAR-PRESENTATION-P06-ANIMATION-LOOK_PITCH_LIMIT_RAD | P06局部叠层 look_pitch_limit_rad | presentation/H | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p06-animation-look_pitch_limit_rad) |
+| PAR-PRESENTATION-P06-ANIMATION-LOOK_YAW_LIMIT_RAD | P06局部叠层 look_yaw_limit_rad | presentation/H | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p06-animation-look_yaw_limit_rad) |
 | PAR-PRESENTATION-P06-ANIMATION-PREVIEW_CAMERA_POSITION_M | P06实验动画 preview_camera_position_m | presentation/H | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p06-animation-preview_camera_position_m) |
 | PAR-PRESENTATION-P06-ANIMATION-PREVIEW_SUN_DEGREES | P06实验动画 preview_sun_degrees | presentation/H | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p06-animation-preview_sun_degrees) |
 | PAR-PRESENTATION-P06-ANIMATION-START_BLEND_S | P06实验动画 start_blend_s | presentation/H | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p06-animation-start_blend_s) |

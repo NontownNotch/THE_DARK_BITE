@@ -4,6 +4,26 @@ var errors: PackedStringArray = []
 var skeleton: Skeleton3D
 var model: Node3D
 var player: AnimationPlayer
+var missing: PackedStringArray = []
+
+func compatible_set(source: AnimalAnimationSet) -> AnimalAnimationSet:
+	var result := source.duplicate(true) as AnimalAnimationSet
+	if not result.gait_metadata.get("clips", {}).has("idle_breathe"):
+		errors.append("missing compatible base metadata idle_breathe")
+		return result
+	for alias: String in ["idle_breathe", "start", "stop", "turn_L", "turn_R", "reverse", "low_walk", "high_walk", "burst", "crawl", "float_idle", "swim_slow", "swim_fast", "swim_turn_L", "swim_turn_R", "dive_enter", "dive_loop", "surface", "bank_enter", "bank_exit", "death", "hurt_L", "hurt_R"]:
+		if not result.clips.has(StringName(alias)):
+			result.clips[StringName(alias)] = &"MISSING"
+			missing.append(alias)
+	for alias in result.clips:
+		if not result.gait_metadata.clips.has(str(alias)):
+			result.gait_metadata.clips[str(alias)] = result.gait_metadata.clips.idle_breathe.duplicate(true)
+			if not str(alias) in missing:
+				missing.append(str(alias))
+	return result
+
+func has_clip(alias: StringName) -> bool:
+	return player != null and player.has_animation(alias) and not str(alias) in missing
 
 func find_type(node: Node, type: String) -> Node:
 	if node.is_class(type):
@@ -30,8 +50,10 @@ func build(visual: Node3D, set_resource: AnimalAnimationSet) -> bool:
 		var spec: Dictionary = metadata.clips[String(alias)]
 		var version: String = spec.get("output_version", metadata.output_version)
 		var path := "res://assets/models/animals/animations/p04/%s_%s_%s.glb" % [metadata.role, alias, version]
-		if not ResourceLoader.exists(path):
-			errors.append("missing clip " + path)
+		if str(alias) in missing or not ResourceLoader.exists(path):
+			if not str(alias) in missing:
+				missing.append(str(alias))
+			push_warning("P06 missing usable mapping/metadata/clip %s; compatible rest fallback, action unavailable" % path)
 			continue
 		var source := (load(path) as PackedScene).instantiate()
 		var source_player := find_type(source, "AnimationPlayer") as AnimationPlayer
@@ -57,5 +79,19 @@ func build(visual: Node3D, set_resource: AnimalAnimationSet) -> bool:
 		clip.loop_mode = Animation.LOOP_LINEAR if spec.loop else Animation.LOOP_NONE
 		library.add_animation(alias, clip)
 		source.free()
+	# Per-instance rest pose fallback, never substitute an attack and claim it valid.
+	for alias in missing:
+		var fallback := Animation.new()
+		fallback.length = float(metadata.clips[alias].duration_s)
+		for bone in skeleton.get_bone_count():
+			var path := NodePath(str(model.get_path_to(skeleton)) + ":" + skeleton.get_bone_name(bone))
+			var rest := skeleton.get_bone_rest(bone)
+			var track := fallback.add_track(Animation.TYPE_ROTATION_3D)
+			fallback.track_set_path(track, path)
+			fallback.track_insert_key(track, 0, rest.basis.get_rotation_quaternion())
+			track = fallback.add_track(Animation.TYPE_POSITION_3D)
+			fallback.track_set_path(track, path)
+			fallback.track_insert_key(track, 0, rest.origin)
+		library.add_animation(alias, fallback)
 	player.add_animation_library(&"", library)
 	return errors.is_empty()
