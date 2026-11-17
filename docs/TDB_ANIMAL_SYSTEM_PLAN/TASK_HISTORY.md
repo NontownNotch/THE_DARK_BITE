@@ -25,7 +25,9 @@
 | P03.2 | 幼体前爪修复与母幼口腔建模 | COMPLETE（实施/自动验收） | v4保留v1；实际抬肢、皮肤、口腔与映射检查通过，人工WAITING_VISUAL |
 | P03.3 | Tripo免费流程、参考与回接资料包 | COMPLETE（资料/工具准备） | 实际Tripo候选未生成/取得，口腔优化未完成 |
 | P03.4 | 实际Tripo内腔提取、拟合和绑定 | COMPLETE（实施/自动检查） | 独立v2；当前口缘/牙齿/接缝与Godot画面待人工验收 |
-| P04 | 鳄鱼完整动画库（含幼体基础展示） | NOT_STARTED | — |
+| P04 | 鳄鱼完整动画库（含幼体基础展示） | COMPLETE | 母体30+幼体2片技术采样通过；用户先后确认全部视觉，见最终确认追加记录 |
+| P04.1 | 母体10基础片段/幼体idle与alert | COMPLETE（技术补测） | 2026-11-17用户确认既有视觉；修正导入节点作用域后12片对照通过，原失败保留 |
+| P04.2 | 后半20个母体动作 | COMPLETE | 制作/采样通过；2026-11-17用户明确确认新增20片视觉并要求记为完成 |
 | P05 | 惯性运动与身体碰撞 | NOT_STARTED | — |
 | P06 | AnimationTree及动作同步 | NOT_STARTED | — |
 | P07 | 水陆游泳与上岸 | NOT_STARTED | — |
@@ -197,3 +199,44 @@
 - 新增3复合离线ID（提取/母拟合/幼拟合）和F-P03-TRIPO-CAVITY-FIT，唯一配置不重复注册旧landmarks；原10ID当前值/历史不改。正式UNKNOWN/设计PROPOSED，VERIFIED仅技术范围。repo_changed/lookup/impact/diff/validate/docs_sync预览/应用均0，validate7告警0错误，只生成presentation数值视图，未改游戏平衡/物理参数。
 - Agent实际查看原候选及最终闭口/25°/45°CPU近景和MCP画面；新立体纹理口腔已接入，但最终美术未通过人工。口缘色差、牙齿形状/嘴角接缝、幼体原扫描残留/脚缘仍需Godot人工验收。先V近景核嘴/眼，再回全身抬左右前爪、颈尾、比例/年龄与1m标尺。性能/GPU/设备/Python3.11 UNVERIFIED；证书/user日志/editor_settings、Blender空库场景与采样器告警保留。
 - STATUS/AI_HANDOFF/manifest/系统设计实现和工具README已同步；完整27个修改文件（不含用户原始导入及既有改动）、hash/数据/命令/日志见logs/agent_workflow/p03_tripo_fit/summary.json。Main/原候选/v4/landmarks/地图/碰撞/AI/输入反馈未改，无分支操作/commit/push。整体P03仍PARTIAL/WAITING_USER_VISUAL；本轮停止，不执行P04/P14。
+
+## P04.1 — 2026-11-17 基础动画拆批 / PARTIAL / ROUNDTRIP_FAIL
+
+- 用户明确执行P04，P03当前资产/视觉限制保留。通过Blender MCP离线原创建帧，未购买、下载或增加依赖；原活动Scene及Cube/Camera/Light保留，未保存/替换用户场景。
+- 实际12片：母体idle_breathe/low_walk/start/stop/turn_L/R/bite_snap/float_idle/swim_slow/fast；幼体独立idle/alert。唯一制作资源resources/animal/{mother,juvenile}_p04_v1.tres；每clip *_v4.glb/.json/.import和独立rig_sources/p04_*_v4.blend，39变形骨。author_caiman_actions.py支持单clip新版本拒覆盖，预览action_preview.gd/caiman_action_preview.tscn。完整清单及哈希见logs/agent_workflow/p04_1/summary.json。
+- 源四脚错相、支撑后行/摆动抬脚，解析IK目标残差<2e-7m；立方回摆匹配支撑端斜率，仅数学/源目标，不等于网格脚底或运行速度通过。普通root无漂移；bite从25°准备态即闭颌，.78s映射现有Combat .15/.18/.45，与D的.50s提案差异明确保留，衔接留P06。动画不发伤害；幼体idle/alert独立制作，无移动/攻击/死亡失败新增，未来只消费已确认警告，P14未接线。
+- 自动基础通过：Godot4.7.2 import24.19s/exit0，预览12帧exit0；12片时长/循环端姿态/非静态/根无漂移检查通过。Python语法在Blender3.13.13通过，3.11未安装UNVERIFIED。引擎证书/editor_settings写入错误保留，不能称无错误。
+- 验收失败：60组×39骨前后对照，11片超过1mm阈值；最大14.5386mm尾链，bite约0.0004mm通过。第一次assert失败时Godot仍exit0，旧测量也exit0，仅是诊断成功；最终明确P04_BASIC_CHECK_OK count12 + P04_ROUNDTRIP_FAILED clips11，exit1。两次最小修复：禁用不可变轨道裁剪/优化（保留117轨道）与rest补偿，仍未解尾链。Blender回导idle尾点吻合，进一步Godot映射/播放定位未完成；按预算/中断规则停止，不自动扩展排查。
+- 初期低步行IK因依赖图未及时更新有约5cm误差，更新每级求值后<2e-7m；早期回摆端速度不连续改立方。v3仍带5制作控制骨，派生v4仅39骨；旧v1/v2/v3及源blend均移ignored drafts保留。一次MCP结果错误用了list，实际导出已发生，后查文件且不覆盖，未伪造工具/进程退出码。
+- F6固定侧面：TAB母幼、左右逐片、SPACE暂停、R重播；人工需分验脚底/摆动、闭口、循环速度、幼体idle与alert。最终画面/参考视频校正/GPU/硬件UNVERIFIED，未宣称任何触觉能力。无自动渲染或人工视觉通过记录。
+- 参数：2新复合ID+F-P04-SUPPORT-GAIT，正式UNKNOWN/设计PROPOSED/实现PARTIAL；已有Combat值未改。参数工作流完成，只生成presentation视图/INDEX。一次命令把两ID逗号串误当单ID报exit2，改PowerShell数组后通过；不是无变化证据。
+- 下一步仍P04.1：修roundtrip并补视觉；P04.2剩20片high_walk/reverse/crawl/burst/lunge_bite/hold/drag/release/struggle/roll/hurt_L/R/death/swim_turn_L/R/dive_enter/dive_loop/surface/bank_enter/exit。P04完整库未完成，不让P06假通过，不自动P05/P06/P14。原模型/Main/生产AI/运动/输入/反馈未改，无commit/push/分支操作。
+
+## P04预览增量 — 2026-11-17 自由视角控制
+
+- 用户单独要求“为预览添加更自由的视角控制”。仅实现该项，不重启P04动画排查或后半片段制作。新增tools/animal_assets/preview_orbit_camera.gd/.uid，挂到caiman_action_preview.tscn的OrbitCamera，action_preview.gd复用相机并更新屏幕提示。
+- 操作：右键环绕，中键或Shift+右键平移，滚轮缩放，F恢复侧面；切母幼自动重取景，切clip保留视角。俯仰/缩放有界限，拖动依事件button_mask不持有锁定状态，不捕获鼠标。场景Inspector导出灵敏度rad/pixel、角度上限deg、缩放倍率/相对范围及平移倍率，均仅预览；无生产平衡/移动/输入协议参数变化，无注册表更新。
+- 验证：Godot4.7.2 headless import及12帧启动exit0；经Viewport.push_input注入事件，母幼两角色共25项检查全部通过（旋转、俯仰上限/有限矩阵、中键与Shift右键平移、放大缩小边界、F复位取景/缩放、模型及动画时间不变、角色切换取景）。最后input-final-command.json exit0，有PREVIEW_CAMERA_CHECK_DONE failures=0标记；准确命令、耗时、文件清单/哈希在logs/agent_workflow/preview_camera/summary.json。
+- 首轮失败保留：泛型InputEvent分支的pan变量类型无法推导，显式bool/float后修复；测试用pause令current_animation为空，改为与真实暂停相同的speed_scale=0。首轮脚本失败未自动quit，旧测试通过exec会话Ctrl+C停止（会话exit1）；CIM查询拒绝未获得进程列表，不推断进程身份/结束其他Godot。中间重跑input因日志文件占用未启动，即使LASTEXITCODE沿用0也不算通过；最终独立日志实跑通过。首次import退出0仍有脚本错误，不作解析通过，最终import日志无该脚本错误。系统证书/editor_settings写入错误沿用，未宣称日志全清洁。
+- 手工：F6该场景，确认右键全身环绕、放大口部、中键平移、F复位，TAB幼体重复，切clip保留视角。实际鼠标手感/GPU画面UNVERIFIED。既有P04.1的11片roundtrip失败与视觉未验状态不变，不用相机检查推翻历史结果。
+- 同步STATUS、12行AI_HANDOFF、表现DESIGN和工具README；本次共9文件含相机UID和5文档，未改Main、模型、动画数据、原生产镜头、硬件、依赖、Git分支/提交；完成此项后停止。
+
+## P04.1补测 / P04.2 — 2026-11-17 旧视觉确认、导入根因修复与完整表补齐
+
+- 用户明确“视觉验收可以通过，继续后续任务”。记录此前已展示的12片和自由预览为USER_CONFIRMED，不将确认扩展到未制作20片、GPU/硬件或正式数值。先继续P04未完成部分，未跳到P05。
+- P04.1补测通过：原GLB每旋转通道73键，Godot导入后9键，查官方resource_importer_scene.cpp确认optimizer属于AnimationPlayer节点。将.import优化/压缩关闭放在_subresources.nodes.PATH:AnimationPlayer，原错放animations.Animation不生效。纠正12个.import后，旧GLB字节hash不变，原最大14.5386mm降至<0.0009mm。首次续做定位/修复即通过，不改阈值/幅度/骨架，不重复上一轮无效rest修复；旧失败/误判exit0/两次未解记录原样保留。
+- P04.2实际补20片（母体完整表30、幼体仍2）：high_walk/reverse/crawl/burst/lunge_bite/hold/drag/release/struggle/roll/hurt_L/R/death/swim_turn_L/R/dive_enter/dive_loop/surface/bank_enter/exit。Blender MCP原创、免费、无下载/购买/依赖新增。新版本v5每clip独立GLB/JSON/.import和rig_sources/p04_mother_*_v5.blend，39骨，不覆盖旧v4；源缓存仅复用本工具刚加载的只读模板，原用户活动Scene不变。
+- 复用母体AnimationSet增加逐片版本与完整单位/loop/参考速度/步幅/接触计划/marker/mask/取消窗口/源/质量元数据；幼体只更新验收状态。author_caiman_actions.py加反向行程、pulse步态、连续四元数符号、正确节点导入预设；caiman_action_poses.py依Resource生成曲线。原地root，骨盆偏移只展示；现有Combat .15/.18/.45不动，lunge .85s是设计提案展示时长，动画不结算攻击。hold/drag/roll无真实配对约束，bank无碰撞或水体采样，死亡只播放并保持末姿态，不创建失败逻辑。
+- Godot4.7.2 import/12帧exit0；32片时长、循环端姿态、root固定、非静态全通过，160组×39骨头位置最大0.530401478mm<原1mm阈值；新11个非循环动作结束和末姿态保持0失败。最大误差在1.75s游泳转弯，分数帧/30fps采样范围，未声称全时刻精确。源新步态腕踝IK残差<2.2e-7m；这不证明网格脚底/C1全帧速度。Python两脚本Blender3.13语法检查，3.11仍UNVERIFIED；证书/editor_settings告警保留。
+- 预览保留自由相机，左右切新clip，high_walk起为新增20；新增逐clip版本回退、非循环完成后时间显示保护，避免无current_animation报错。自动验证含非循环结束显示和死亡保持。未动生产Main/模型/镜头/AI/输入/反馈，未新增硬件能力，无Git分支/提交/推送。
+- 参数：复用2个复合ID，追加前后值/历史/来源hash/验证范围；F-P04-SUPPORT-GAIT增量加入direction和pulse，新增F-P04-ACTION-CURVES。正式UNKNOWN、设计PROPOSED不变，技术VERIFIED仅采样范围；新20视觉UNVERIFIED。参数工具及presentation数值视图同步。工作流驱动首次foreach直接管道语法失败、未执行写入，括号化结果后成功；失败不当作无变化。原始采集未重跑。
+- 交付入口/Inspector/操作/来源与限制见STATUS和工具README；完整文件/哈希/准确命令/退出码/样本范围见logs/agent_workflow/p04_continue/summary.json。旧12视觉确认不因技术补测被抹去，修复后尾部可复看；新20需分别核脚接触/起停/反向/腹部高度、颌与松口、翻滚360°、死亡末姿态、潜浮及上下岸。参考视频校正/GPU/硬件仍UNVERIFIED。
+- 当前P04.1技术完成，P04.2制作/采样通过、WAITING_VISUAL；P04整体PARTIAL/WAITING_NEW_VISUAL。没有剩余未制作别名，但不能把视觉草稿当完整验收；本轮停止，先验新20视觉，再按前置条件进入P05，不自动P06/P14。
+
+## P04最终确认 — 2026-11-17 COMPLETE / USER_CONFIRMED
+
+- 用户明确“视觉验收通过，将这些记为完成”。在此前12片及自由相机已确认基础上，新增20个母体片段视觉现记USER_CONFIRMED；P04/P04.1/P04.2均COMPLETE，母体30+幼体独立idle/alert共32片。历史PARTIAL/失败/待验结论保留，以本次增量为当前状态。
+- 同步STATUS/12行AI_HANDOFF/表现DESIGN/README，以及母体AnimationSet中20片quality/visual_status、对应20份JSON验收记录和同一Parameter ID当前元数据/历史。仅状态字段，全部动作时长、幅度、clip映射、旧GLB和原数值批准状态不变；官方数值UNKNOWN/设计PROPOSED继续保留。
+- 自动验收复用p04_continue的32片/160组×39头位置<1mm、11非循环保持和import/12帧结果，不伪造新玩法或设备测试。本次只做记录解析/参数校验/元数据资源加载与定向启动检查，命令退出码见logs/agent_workflow/p04_complete/summary.json。
+- 用户视觉通过不等于独立全帧C1/网格物理接地、配对约束、真实水岸碰撞、GPU性能、硬件或Python3.11实测；这些范围仍按原边界标UNVERIFIED。生产Main/AI/输入/反馈不变，未提交/推送。
+- 本编号已完成并停止；下一编号P05未启动，本次不继续执行。

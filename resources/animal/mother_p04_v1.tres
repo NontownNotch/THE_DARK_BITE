@@ -1,0 +1,1696 @@
+[gd_resource type="Resource" script_class="AnimalAnimationSet" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/animal/animation_set.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+clips = Dictionary[StringName, StringName]({&"idle_breathe": &"idle_breathe", &"low_walk": &"low_walk", &"start": &"start", &"stop": &"stop", &"turn_L": &"turn_L", &"turn_R": &"turn_R", &"bite_snap": &"bite_snap", &"float_idle": &"float_idle", &"swim_slow": &"swim_slow", &"swim_fast": &"swim_fast", &"high_walk": &"high_walk", &"reverse": &"reverse", &"crawl": &"crawl", &"burst": &"burst", &"lunge_bite": &"lunge_bite", &"hold": &"hold", &"drag": &"drag", &"release": &"release", &"struggle": &"struggle", &"roll": &"roll", &"hurt_L": &"hurt_L", &"hurt_R": &"hurt_R", &"death": &"death", &"swim_turn_L": &"swim_turn_L", &"swim_turn_R": &"swim_turn_R", &"dive_enter": &"dive_enter", &"dive_loop": &"dive_loop", &"surface": &"surface", &"bank_enter": &"bank_enter", &"bank_exit": &"bank_exit"})
+gait_metadata = {
+  "role": "mother",
+  "source_blend": "tools/animal_assets/rig_sources/caiman_tripo_v2.blend",
+  "model": "assets/models/animals/rigged/caiman_tripo_v2.glb",
+  "fps": 30,
+  "output_version": "v4",
+  "clips": {
+    "idle_breathe": {
+      "duration_s": 2.4,
+      "loop": true,
+      "root_motion": "in_place",
+      "reference_speed_mps": 0,
+      "stride_m": 0,
+      "body_bob_m": 0.003,
+      "tail_rad": 0.005,
+      "mode": "idle",
+      "contact_phase": {},
+      "markers_s": {},
+      "allowed_states": [
+        "Alive"
+      ],
+      "cancel_phase": [
+        [
+          0,
+          1
+        ]
+      ],
+      "mask": [
+        "all_deform"
+      ],
+      "quality": "USER_CONFIRMED_VISUAL_SAMPLED_TECHNICAL_PASS",
+      "source": "P04 original offline bpy authoring v1; free; no external clips",
+      "technical_status": "VERIFIED_5_PHASE_HEADS_TIMING_ROOT_LOOP_POSE_NONSTATIC",
+      "visual_status": "USER_CONFIRMED_2026_11_17_EXISTING_PREVIEW"
+    },
+    "low_walk": {
+      "duration_s": 1.6,
+      "loop": true,
+      "root_motion": "in_place",
+      "reference_speed_mps": 0.0868055556,
+      "stride_m": 0.1,
+      "body_bob_m": 0.004,
+      "tail_rad": 0.008,
+      "mode": "walk",
+      "contact_phase": {
+        "hand.L": [
+          [
+            0,
+            0.72
+          ]
+        ],
+        "hand.R": [
+          [
+            0.5,
+            1
+          ],
+          [
+            0,
+            0.21999999999999997
+          ]
+        ],
+        "foot.L": [
+          [
+            0.25,
+            0.97
+          ]
+        ],
+        "foot.R": [
+          [
+            0.75,
+            1
+          ],
+          [
+            0,
+            0.47
+          ]
+        ]
+      },
+      "markers_s": {},
+      "allowed_states": [
+        "Alive"
+      ],
+      "cancel_phase": [
+        [
+          0,
+          1
+        ]
+      ],
+      "mask": [
+        "all_deform"
+      ],
+      "quality": "USER_CONFIRMED_VISUAL_SAMPLED_TECHNICAL_PASS",
+      "source": "P04 original offline bpy authoring v1; free; no external clips",
+      "lift_m": 0.025,
+      "stance_fraction": 0.72,
+      "foot_phase": {
+        "hand.L": 0,
+        "hand.R": 0.5,
+        "foot.L": 0.75,
+        "foot.R": 0.25
+      },
+      "stride_distance_m": 0.1388888888888889,
+      "technical_status": "VERIFIED_5_PHASE_HEADS_TIMING_ROOT_LOOP_POSE_NONSTATIC",
+      "visual_status": "USER_CONFIRMED_2026_11_17_EXISTING_PREVIEW"
+    },
+    "start": {
+      "duration_s": 1.6,
+      "loop": false,
+      "root_motion": "in_place",
+      "reference_speed_mps": 0.0868055556,
+      "stride_m": 0.1,
+      "body_bob_m": 0.004,
+      "tail_rad": 0.008,
+      "mode": "walk",
+      "contact_phase": {
+        "hand.L": [
+          [
+            0,
+            0.72
+          ]
+        ],
+        "hand.R": [
+          [
+            0.5,
+            1
+          ],
+          [
+            0,
+            0.21999999999999997
+          ]
+        ],
+        "foot.L": [
+          [
+            0.25,
+            0.97
+          ]
+        ],
+        "foot.R": [
+          [
+            0.75,
+            1
+          ],
+          [
+            0,
+            0.47
+          ]
+        ]
+      },
+      "markers_s": {},
+      "allowed_states": [
+        "Alive"
+      ],
+      "cancel_phase": [
+        [
+          0,
+          1
+        ]
+      ],
+      "mask": [
+        "all_deform"
+      ],
+      "quality": "USER_CONFIRMED_VISUAL_SAMPLED_TECHNICAL_PASS",
+      "source": "P04 original offline bpy authoring v1; free; no external clips",
+      "lift_m": 0.025,
+      "stance_fraction": 0.72,
+      "foot_phase": {
+        "hand.L": 0,
+        "hand.R": 0.5,
+        "foot.L": 0.75,
+        "foot.R": 0.25
+      },
+      "ramp": "start",
+      "stride_distance_m": 0.1388888888888889,
+      "technical_status": "VERIFIED_5_PHASE_HEADS_TIMING_ROOT_LOOP_POSE_NONSTATIC",
+      "visual_status": "USER_CONFIRMED_2026_11_17_EXISTING_PREVIEW"
+    },
+    "stop": {
+      "duration_s": 1.6,
+      "loop": false,
+      "root_motion": "in_place",
+      "reference_speed_mps": 0.0868055556,
+      "stride_m": 0.1,
+      "body_bob_m": 0.004,
+      "tail_rad": 0.008,
+      "mode": "walk",
+      "contact_phase": {
+        "hand.L": [
+          [
+            0,
+            0.72
+          ]
+        ],
+        "hand.R": [
+          [
+            0.5,
+            1
+          ],
+          [
+            0,
+            0.21999999999999997
+          ]
+        ],
+        "foot.L": [
+          [
+            0.25,
+            0.97
+          ]
+        ],
+        "foot.R": [
+          [
+            0.75,
+            1
+          ],
+          [
+            0,
+            0.47
+          ]
+        ]
+      },
+      "markers_s": {},
+      "allowed_states": [
+        "Alive"
+      ],
+      "cancel_phase": [
+        [
+          0,
+          1
+        ]
+      ],
+      "mask": [
+        "all_deform"
+      ],
+      "quality": "USER_CONFIRMED_VISUAL_SAMPLED_TECHNICAL_PASS",
+      "source": "P04 original offline bpy authoring v1; free; no external clips",
+      "lift_m": 0.025,
+      "stance_fraction": 0.72,
+      "foot_phase": {
+        "hand.L": 0,
+        "hand.R": 0.5,
+        "foot.L": 0.75,
+        "foot.R": 0.25
+      },
+      "ramp": "stop",
+      "stride_distance_m": 0.1388888888888889,
+      "technical_status": "VERIFIED_5_PHASE_HEADS_TIMING_ROOT_LOOP_POSE_NONSTATIC",
+      "visual_status": "USER_CONFIRMED_2026_11_17_EXISTING_PREVIEW"
+    },
+    "turn_L": {
+      "duration_s": 1.6,
+      "loop": true,
+      "root_motion": "in_place",
+      "reference_speed_mps": 0.0868055556,
+      "stride_m": 0.1,
+      "body_bob_m": 0.004,
+      "tail_rad": 0.008,
+      "mode": "walk",
+      "contact_phase": {
+        "hand.L": [
+          [
+            0,
+            0.72
+          ]
+        ],
+        "hand.R": [
+          [
+            0.5,
+            1
+          ],
+          [
+            0,
+            0.21999999999999997
+          ]
+        ],
+        "foot.L": [
+          [
+            0.25,
+            0.97
+          ]
+        ],
+        "foot.R": [
+          [
+            0.75,
+            1
+          ],
+          [
+            0,
+            0.47
+          ]
+        ]
+      },
+      "markers_s": {},
+      "allowed_states": [
+        "Alive"
+      ],
+      "cancel_phase": [
+        [
+          0,
+          1
+        ]
+      ],
+      "mask": [
+        "all_deform"
+      ],
+      "quality": "USER_CONFIRMED_VISUAL_SAMPLED_TECHNICAL_PASS",
+      "source": "P04 original offline bpy authoring v1; free; no external clips",
+      "lift_m": 0.025,
+      "stance_fraction": 0.72,
+      "foot_phase": {
+        "hand.L": 0,
+        "hand.R": 0.5,
+        "foot.L": 0.75,
+        "foot.R": 0.25
+      },
+      "left_stride_ratio": 0.45,
+      "right_stride_ratio": 1,
+      "stride_distance_m": 0.1388888888888889,
+      "technical_status": "VERIFIED_5_PHASE_HEADS_TIMING_ROOT_LOOP_POSE_NONSTATIC",
+      "visual_status": "USER_CONFIRMED_2026_11_17_EXISTING_PREVIEW"
+    },
+    "turn_R": {
+      "duration_s": 1.6,
+      "loop": true,
+      "root_motion": "in_place",
+      "reference_speed_mps": 0.0868055556,
+      "stride_m": 0.1,
+      "body_bob_m": 0.004,
+      "tail_rad": 0.008,
+      "mode": "walk",
+      "contact_phase": {
+        "hand.L": [
+          [
+            0,
+            0.72
+          ]
+        ],
+        "hand.R": [
+          [
+            0.5,
+            1
+          ],
+          [
+            0,
+            0.21999999999999997
+          ]
+        ],
+        "foot.L": [
+          [
+            0.25,
+            0.97
+          ]
+        ],
+        "foot.R": [
+          [
+            0.75,
+            1
+          ],
+          [
+            0,
+            0.47
+          ]
+        ]
+      },
+      "markers_s": {},
+      "allowed_states": [
+        "Alive"
+      ],
+      "cancel_phase": [
+        [
+          0,
+          1
+        ]
+      ],
+      "mask": [
+        "all_deform"
+      ],
+      "quality": "USER_CONFIRMED_VISUAL_SAMPLED_TECHNICAL_PASS",
+      "source": "P04 original offline bpy authoring v1; free; no external clips",
+      "lift_m": 0.025,
+      "stance_fraction": 0.72,
+      "foot_phase": {
+        "hand.L": 0,
+        "hand.R": 0.5,
+        "foot.L": 0.75,
+        "foot.R": 0.25
+      },
+      "left_stride_ratio": 1,
+      "right_stride_ratio": 0.45,
+      "stride_distance_m": 0.1388888888888889,
+      "technical_status": "VERIFIED_5_PHASE_HEADS_TIMING_ROOT_LOOP_POSE_NONSTATIC",
+      "visual_status": "USER_CONFIRMED_2026_11_17_EXISTING_PREVIEW"
+    },
+    "bite_snap": {
+      "duration_s": 0.78,
+      "loop": false,
+      "root_motion": "in_place",
+      "reference_speed_mps": 0,
+      "stride_m": 0,
+      "body_bob_m": 0,
+      "tail_rad": 0,
+      "mode": "bite",
+      "contact_phase": {},
+      "markers_s": {
+        "legacy_active": 0.15,
+        "legacy_active_end": 0.33,
+        "recovery_end": 0.78
+      },
+      "allowed_states": [
+        "Alive",
+        "Bite"
+      ],
+      "cancel_phase": [
+        [
+          0,
+          0.1923076923
+        ]
+      ],
+      "mask": [
+        "all_deform"
+      ],
+      "quality": "USER_CONFIRMED_VISUAL_SAMPLED_TECHNICAL_PASS",
+      "source": "P04 original offline bpy authoring v1; free; no external clips",
+      "jaw_open_rad": 0.436332313,
+      "close_s": 0.15,
+      "recover_open_s": 0.6,
+      "readiness": "Starts at25deg open; external pose transition required in P06; no damage tracks",
+      "technical_status": "VERIFIED_5_PHASE_HEADS_TIMING_ROOT_LOOP_POSE_NONSTATIC",
+      "visual_status": "USER_CONFIRMED_2026_11_17_EXISTING_PREVIEW"
+    },
+    "float_idle": {
+      "duration_s": 3.2,
+      "loop": true,
+      "root_motion": "in_place",
+      "reference_speed_mps": 0,
+      "stride_m": 0,
+      "body_bob_m": 0.008,
+      "tail_rad": 0.008,
+      "mode": "float",
+      "contact_phase": {},
+      "markers_s": {},
+      "allowed_states": [
+        "Alive"
+      ],
+      "cancel_phase": [
+        [
+          0,
+          1
+        ]
+      ],
+      "mask": [
+        "all_deform"
+      ],
+      "quality": "USER_CONFIRMED_VISUAL_SAMPLED_TECHNICAL_PASS",
+      "source": "P04 original offline bpy authoring v1; free; no external clips",
+      "tuck_rad": 0.12,
+      "technical_status": "VERIFIED_5_PHASE_HEADS_TIMING_ROOT_LOOP_POSE_NONSTATIC",
+      "visual_status": "USER_CONFIRMED_2026_11_17_EXISTING_PREVIEW"
+    },
+    "swim_slow": {
+      "duration_s": 2,
+      "loop": true,
+      "root_motion": "in_place",
+      "reference_speed_mps": 0.35,
+      "stride_m": 0,
+      "body_bob_m": 0.005,
+      "tail_rad": 0.035,
+      "mode": "swim",
+      "contact_phase": {},
+      "markers_s": {},
+      "allowed_states": [
+        "Alive"
+      ],
+      "cancel_phase": [
+        [
+          0,
+          1
+        ]
+      ],
+      "mask": [
+        "all_deform"
+      ],
+      "quality": "USER_CONFIRMED_VISUAL_SAMPLED_TECHNICAL_PASS",
+      "source": "P04 original offline bpy authoring v1; free; no external clips",
+      "tuck_rad": 0.32,
+      "technical_status": "VERIFIED_5_PHASE_HEADS_TIMING_ROOT_LOOP_POSE_NONSTATIC",
+      "visual_status": "USER_CONFIRMED_2026_11_17_EXISTING_PREVIEW"
+    },
+    "swim_fast": {
+      "duration_s": 1.2,
+      "loop": true,
+      "root_motion": "in_place",
+      "reference_speed_mps": 0.8,
+      "stride_m": 0,
+      "body_bob_m": 0.004,
+      "tail_rad": 0.065,
+      "mode": "swim",
+      "contact_phase": {},
+      "markers_s": {},
+      "allowed_states": [
+        "Alive"
+      ],
+      "cancel_phase": [
+        [
+          0,
+          1
+        ]
+      ],
+      "mask": [
+        "all_deform"
+      ],
+      "quality": "USER_CONFIRMED_VISUAL_SAMPLED_TECHNICAL_PASS",
+      "source": "P04 original offline bpy authoring v1; free; no external clips",
+      "tuck_rad": 0.42,
+      "technical_status": "VERIFIED_5_PHASE_HEADS_TIMING_ROOT_LOOP_POSE_NONSTATIC",
+      "visual_status": "USER_CONFIRMED_2026_11_17_EXISTING_PREVIEW"
+    },
+    "high_walk": {
+      "duration_s": 1.2,
+      "loop": true,
+      "root_motion": "in_place",
+      "reference_speed_mps": 0.12731481481481483,
+      "stride_m": 0.11,
+      "body_bob_m": 0.006,
+      "tail_rad": 0.008,
+      "mode": "walk",
+      "contact_phase": {
+        "hand.L": [
+          [
+            0,
+            0.72
+          ]
+        ],
+        "hand.R": [
+          [
+            0.5,
+            1
+          ],
+          [
+            0,
+            0.21999999999999997
+          ]
+        ],
+        "foot.L": [
+          [
+            0.25,
+            0.97
+          ]
+        ],
+        "foot.R": [
+          [
+            0.75,
+            1
+          ],
+          [
+            0,
+            0.47
+          ]
+        ]
+      },
+      "markers_s": {},
+      "allowed_states": [
+        "Alive"
+      ],
+      "cancel_phase": [
+        [
+          0,
+          1
+        ]
+      ],
+      "mask": [
+        "all_deform"
+      ],
+      "quality": "USER_CONFIRMED_VISUAL_SAMPLED_TECHNICAL_PASS",
+      "source": "P04.2 original offline bpy authoring v5; free; no external clips",
+      "lift_m": 0.035,
+      "stance_fraction": 0.72,
+      "foot_phase": {
+        "hand.L": 0,
+        "hand.R": 0.5,
+        "foot.L": 0.75,
+        "foot.R": 0.25
+      },
+      "stride_distance_m": 0.1527777777777778,
+      "height_offset_m": 0.025,
+      "output_version": "v5",
+      "visual_status": "USER_CONFIRMED_2026_11_17",
+      "technical_status": "VERIFIED_5_PHASE_HEADS_TIMING_ROOT_LOOP_POSE_NONSTATIC",
+      "integration": "Display only; no collision, damage, interaction constraints or Motor motion"
+    },
+    "reverse": {
+      "duration_s": 2,
+      "loop": true,
+      "root_motion": "in_place",
+      "reference_speed_mps": 0.05555555555555556,
+      "stride_m": 0.08,
+      "body_bob_m": 0.004,
+      "tail_rad": 0.008,
+      "mode": "walk",
+      "contact_phase": {
+        "hand.L": [
+          [
+            0,
+            0.72
+          ]
+        ],
+        "hand.R": [
+          [
+            0.5,
+            1
+          ],
+          [
+            0,
+            0.21999999999999997
+          ]
+        ],
+        "foot.L": [
+          [
+            0.25,
+            0.97
+          ]
+        ],
+        "foot.R": [
+          [
+            0.75,
+            1
+          ],
+          [
+            0,
+            0.47
+          ]
+        ]
+      },
+      "markers_s": {},
+      "allowed_states": [
+        "Alive"
+      ],
+      "cancel_phase": [
+        [
+          0,
+          1
+        ]
+      ],
+      "mask": [
+        "all_deform"
+      ],
+      "quality": "USER_CONFIRMED_VISUAL_SAMPLED_TECHNICAL_PASS",
+      "source": "P04.2 original offline bpy authoring v5; free; no external clips",
+      "lift_m": 0.018,
+      "stance_fraction": 0.72,
+      "foot_phase": {
+        "hand.L": 0,
+        "hand.R": 0.5,
+        "foot.L": 0.75,
+        "foot.R": 0.25
+      },
+      "stride_distance_m": 0.11111111111111112,
+      "direction_sign": -1,
+      "output_version": "v5",
+      "visual_status": "USER_CONFIRMED_2026_11_17",
+      "technical_status": "VERIFIED_5_PHASE_HEADS_TIMING_ROOT_LOOP_POSE_NONSTATIC",
+      "integration": "Display only; no collision, damage, interaction constraints or Motor motion"
+    },
+    "crawl": {
+      "duration_s": 2.2,
+      "loop": true,
+      "root_motion": "in_place",
+      "reference_speed_mps": 0.04419191919191919,
+      "stride_m": 0.07,
+      "body_bob_m": 0.002,
+      "tail_rad": 0.008,
+      "mode": "walk",
+      "contact_phase": {
+        "hand.L": [
+          [
+            0,
+            0.72
+          ]
+        ],
+        "hand.R": [
+          [
+            0.5,
+            1
+          ],
+          [
+            0,
+            0.21999999999999997
+          ]
+        ],
+        "foot.L": [
+          [
+            0.25,
+            0.97
+          ]
+        ],
+        "foot.R": [
+          [
+            0.75,
+            1
+          ],
+          [
+            0,
+            0.47
+          ]
+        ]
+      },
+      "markers_s": {},
+      "allowed_states": [
+        "Alive"
+      ],
+      "cancel_phase": [
+        [
+          0,
+          1
+        ]
+      ],
+      "mask": [
+        "all_deform"
+      ],
+      "quality": "USER_CONFIRMED_VISUAL_SAMPLED_TECHNICAL_PASS",
+      "source": "P04.2 original offline bpy authoring v5; free; no external clips",
+      "lift_m": 0.012,
+      "stance_fraction": 0.72,
+      "foot_phase": {
+        "hand.L": 0,
+        "hand.R": 0.5,
+        "foot.L": 0.75,
+        "foot.R": 0.25
+      },
+      "stride_distance_m": 0.09722222222222224,
+      "height_offset_m": -0.022,
+      "output_version": "v5",
+      "visual_status": "USER_CONFIRMED_2026_11_17",
+      "technical_status": "VERIFIED_5_PHASE_HEADS_TIMING_ROOT_LOOP_POSE_NONSTATIC",
+      "integration": "Display only; no collision, damage, interaction constraints or Motor motion"
+    },
+    "burst": {
+      "duration_s": 0.9,
+      "loop": false,
+      "root_motion": "in_place",
+      "reference_speed_mps": 0.23297491039426524,
+      "stride_m": 0.13,
+      "body_bob_m": 0.012,
+      "tail_rad": 0.018,
+      "mode": "walk",
+      "contact_phase": {
+        "hand.L": [
+          [
+            0,
+            0.62
+          ]
+        ],
+        "hand.R": [
+          [
+            0.5,
+            1
+          ],
+          [
+            0,
+            0.1200000000000001
+          ]
+        ],
+        "foot.L": [
+          [
+            0.5,
+            1
+          ],
+          [
+            0,
+            0.1200000000000001
+          ]
+        ],
+        "foot.R": [
+          [
+            0,
+            0.62
+          ]
+        ]
+      },
+      "markers_s": {
+        "burst_peak": 0.45
+      },
+      "allowed_states": [
+        "Alive",
+        "Ground",
+        "Burst"
+      ],
+      "cancel_phase": [
+        [
+          0,
+          1
+        ]
+      ],
+      "mask": [
+        "all_deform"
+      ],
+      "quality": "USER_CONFIRMED_VISUAL_SAMPLED_TECHNICAL_PASS",
+      "source": "P04.2 original offline bpy authoring v5; free; no external clips",
+      "lift_m": 0.04,
+      "stance_fraction": 0.62,
+      "foot_phase": {
+        "hand.L": 0,
+        "hand.R": 0.5,
+        "foot.L": 0.5,
+        "foot.R": 0
+      },
+      "stride_distance_m": 0.20967741935483872,
+      "ramp": "pulse",
+      "output_version": "v5",
+      "visual_status": "USER_CONFIRMED_2026_11_17",
+      "technical_status": "VERIFIED_5_PHASE_HEADS_TIMING_ROOT_LOOP_POSE_NONSTATIC",
+      "integration": "Display only; no collision, damage, interaction constraints or Motor motion"
+    },
+    "lunge_bite": {
+      "duration_s": 0.85,
+      "loop": false,
+      "root_motion": "in_place",
+      "reference_speed_mps": 0,
+      "stride_m": 0,
+      "body_bob_m": 0,
+      "tail_rad": 0,
+      "mode": "bite",
+      "contact_phase": {},
+      "markers_s": {
+        "proposed_active_start": 0.15,
+        "proposed_active_end": 0.3,
+        "recovery_end": 0.85
+      },
+      "allowed_states": [
+        "Alive",
+        "Lunge"
+      ],
+      "cancel_phase": [
+        [
+          0,
+          0.176470588
+        ]
+      ],
+      "mask": [
+        "all_deform"
+      ],
+      "quality": "USER_CONFIRMED_VISUAL_SAMPLED_TECHNICAL_PASS",
+      "source": "P04.2 original offline bpy authoring v5; free; no external clips",
+      "jaw_open_rad": 0.436332313,
+      "close_s": 0.15,
+      "recover_open_s": 0.65,
+      "readiness": "Starts at25deg open; external pose transition required in P06; no damage tracks",
+      "bone_curves": {
+        "chest": {
+          "axis": "X",
+          "amplitude_rad": -0.06,
+          "curve": "pulse"
+        },
+        "neck_01": {
+          "axis": "X",
+          "amplitude_rad": 0.12,
+          "curve": "pulse"
+        }
+      },
+      "height_offset_m": 0.015,
+      "height_curve": "pulse",
+      "output_version": "v5",
+      "visual_status": "USER_CONFIRMED_2026_11_17",
+      "technical_status": "VERIFIED_5_PHASE_HEADS_TIMING_ROOT_LOOP_POSE_NONSTATIC",
+      "integration": "Display only; no collision, damage, interaction constraints or Motor motion"
+    },
+    "hold": {
+      "duration_s": 1.8,
+      "loop": true,
+      "root_motion": "in_place",
+      "reference_speed_mps": 0,
+      "stride_m": 0,
+      "body_bob_m": 0.002,
+      "tail_rad": 0.004,
+      "mode": "idle",
+      "contact_phase": {},
+      "markers_s": {},
+      "allowed_states": [
+        "Alive",
+        "Grab"
+      ],
+      "cancel_phase": [
+        [
+          0,
+          1
+        ]
+      ],
+      "mask": [
+        "all_deform"
+      ],
+      "quality": "USER_CONFIRMED_VISUAL_SAMPLED_TECHNICAL_PASS",
+      "source": "P04.2 original offline bpy authoring v5; free; no external clips",
+      "bone_curves": {
+        "jaw": {
+          "axis": "X",
+          "amplitude_rad": -0.14,
+          "curve": "constant"
+        },
+        "neck_02": {
+          "axis": "Z",
+          "amplitude_rad": 0.015,
+          "curve": "sin"
+        }
+      },
+      "output_version": "v5",
+      "visual_status": "USER_CONFIRMED_2026_11_17",
+      "technical_status": "VERIFIED_5_PHASE_HEADS_TIMING_ROOT_LOOP_POSE_NONSTATIC",
+      "integration": "Display only; no collision, damage, interaction constraints or Motor motion"
+    },
+    "drag": {
+      "duration_s": 1.9,
+      "loop": true,
+      "root_motion": "in_place",
+      "reference_speed_mps": 0.058479532163742694,
+      "stride_m": 0.08,
+      "body_bob_m": 0.004,
+      "tail_rad": 0.008,
+      "mode": "walk",
+      "contact_phase": {
+        "hand.L": [
+          [
+            0,
+            0.72
+          ]
+        ],
+        "hand.R": [
+          [
+            0.5,
+            1
+          ],
+          [
+            0,
+            0.21999999999999997
+          ]
+        ],
+        "foot.L": [
+          [
+            0.25,
+            0.97
+          ]
+        ],
+        "foot.R": [
+          [
+            0.75,
+            1
+          ],
+          [
+            0,
+            0.47
+          ]
+        ]
+      },
+      "markers_s": {},
+      "allowed_states": [
+        "Alive",
+        "Drag"
+      ],
+      "cancel_phase": [
+        [
+          0,
+          1
+        ]
+      ],
+      "mask": [
+        "all_deform"
+      ],
+      "quality": "USER_CONFIRMED_VISUAL_SAMPLED_TECHNICAL_PASS",
+      "source": "P04.2 original offline bpy authoring v5; free; no external clips",
+      "lift_m": 0.016,
+      "stance_fraction": 0.72,
+      "foot_phase": {
+        "hand.L": 0,
+        "hand.R": 0.5,
+        "foot.L": 0.75,
+        "foot.R": 0.25
+      },
+      "stride_distance_m": 0.11111111111111112,
+      "direction_sign": -1,
+      "bone_curves": {
+        "jaw": {
+          "axis": "X",
+          "amplitude_rad": -0.14,
+          "curve": "constant"
+        },
+        "neck_01": {
+          "axis": "X",
+          "amplitude_rad": -0.035,
+          "curve": "sin"
+        }
+      },
+      "output_version": "v5",
+      "visual_status": "USER_CONFIRMED_2026_11_17",
+      "technical_status": "VERIFIED_5_PHASE_HEADS_TIMING_ROOT_LOOP_POSE_NONSTATIC",
+      "integration": "Display only; no collision, damage, interaction constraints or Motor motion"
+    },
+    "release": {
+      "duration_s": 0.65,
+      "loop": false,
+      "root_motion": "in_place",
+      "reference_speed_mps": 0,
+      "stride_m": 0,
+      "body_bob_m": 0,
+      "tail_rad": 0,
+      "mode": "idle",
+      "contact_phase": {},
+      "markers_s": {
+        "visual_release": 0.2
+      },
+      "allowed_states": [
+        "Alive",
+        "Recover"
+      ],
+      "cancel_phase": [
+        [
+          0,
+          1
+        ]
+      ],
+      "mask": [
+        "all_deform"
+      ],
+      "quality": "USER_CONFIRMED_VISUAL_SAMPLED_TECHNICAL_PASS",
+      "source": "P04.2 original offline bpy authoring v5; free; no external clips",
+      "bone_curves": {
+        "jaw": {
+          "axis": "X",
+          "amplitude_rad": -0.3,
+          "curve": "ease",
+          "bias_rad": -0.14
+        },
+        "neck_01": {
+          "axis": "X",
+          "amplitude_rad": 0.07,
+          "curve": "pulse"
+        }
+      },
+      "output_version": "v5",
+      "visual_status": "USER_CONFIRMED_2026_11_17",
+      "technical_status": "VERIFIED_5_PHASE_HEADS_TIMING_ROOT_LOOP_POSE_NONSTATIC",
+      "integration": "Display only; no collision, damage, interaction constraints or Motor motion"
+    },
+    "struggle": {
+      "duration_s": 1.1,
+      "loop": true,
+      "root_motion": "in_place",
+      "reference_speed_mps": 0,
+      "stride_m": 0,
+      "body_bob_m": 0.006,
+      "tail_rad": 0.025,
+      "mode": "idle",
+      "contact_phase": {},
+      "markers_s": {},
+      "allowed_states": [
+        "Alive",
+        "Struggle"
+      ],
+      "cancel_phase": [
+        [
+          0,
+          1
+        ]
+      ],
+      "mask": [
+        "all_deform"
+      ],
+      "quality": "USER_CONFIRMED_VISUAL_SAMPLED_TECHNICAL_PASS",
+      "source": "P04.2 original offline bpy authoring v5; free; no external clips",
+      "bone_curves": {
+        "pelvis": {
+          "axis": "Y",
+          "amplitude_rad": 0.12,
+          "curve": "sin"
+        },
+        "chest": {
+          "axis": "Z",
+          "amplitude_rad": 0.1,
+          "curve": "sin"
+        },
+        "neck_01": {
+          "axis": "Z",
+          "amplitude_rad": -0.12,
+          "curve": "sin"
+        },
+        "jaw": {
+          "axis": "X",
+          "amplitude_rad": -0.18,
+          "curve": "constant"
+        },
+        "upperarm.L": {
+          "axis": "X",
+          "amplitude_rad": 0.16,
+          "curve": "sin",
+          "phase_rad": 0
+        },
+        "thigh.L": {
+          "axis": "X",
+          "amplitude_rad": -0.12,
+          "curve": "sin",
+          "phase_rad": 0
+        },
+        "upperarm.R": {
+          "axis": "X",
+          "amplitude_rad": 0.16,
+          "curve": "sin",
+          "phase_rad": 3.141592653589793
+        },
+        "thigh.R": {
+          "axis": "X",
+          "amplitude_rad": -0.12,
+          "curve": "sin",
+          "phase_rad": 3.141592653589793
+        }
+      },
+      "output_version": "v5",
+      "visual_status": "USER_CONFIRMED_2026_11_17",
+      "technical_status": "VERIFIED_5_PHASE_HEADS_TIMING_ROOT_LOOP_POSE_NONSTATIC",
+      "integration": "Display only; no collision, damage, interaction constraints or Motor motion"
+    },
+    "roll": {
+      "duration_s": 1.6,
+      "loop": false,
+      "root_motion": "in_place",
+      "reference_speed_mps": 0,
+      "stride_m": 0,
+      "body_bob_m": 0,
+      "tail_rad": 0,
+      "mode": "idle",
+      "contact_phase": {},
+      "markers_s": {
+        "visual_roll_half": 0.8,
+        "visual_roll_end": 1.6
+      },
+      "allowed_states": [
+        "Alive",
+        "Roll"
+      ],
+      "cancel_phase": [
+        [
+          0,
+          1
+        ]
+      ],
+      "mask": [
+        "all_deform"
+      ],
+      "quality": "USER_CONFIRMED_VISUAL_SAMPLED_TECHNICAL_PASS",
+      "source": "P04.2 original offline bpy authoring v5; free; no external clips",
+      "bone_curves": {
+        "pelvis": {
+          "axis": "Y",
+          "amplitude_rad": 6.283185307179586,
+          "curve": "ease"
+        },
+        "jaw": {
+          "axis": "X",
+          "amplitude_rad": -0.14,
+          "curve": "constant"
+        }
+      },
+      "output_version": "v5",
+      "visual_status": "USER_CONFIRMED_2026_11_17",
+      "technical_status": "VERIFIED_5_PHASE_HEADS_TIMING_ROOT_LOOP_POSE_NONSTATIC",
+      "integration": "Display only; no collision, damage, interaction constraints or Motor motion"
+    },
+    "hurt_L": {
+      "duration_s": 0.65,
+      "loop": false,
+      "root_motion": "in_place",
+      "reference_speed_mps": 0,
+      "stride_m": 0,
+      "body_bob_m": 0,
+      "tail_rad": 0,
+      "mode": "idle",
+      "contact_phase": {},
+      "markers_s": {},
+      "allowed_states": [
+        "Alive",
+        "Hurt"
+      ],
+      "cancel_phase": [
+        [
+          0,
+          1
+        ]
+      ],
+      "mask": [
+        "all_deform"
+      ],
+      "quality": "USER_CONFIRMED_VISUAL_SAMPLED_TECHNICAL_PASS",
+      "source": "P04.2 original offline bpy authoring v5; free; no external clips",
+      "bone_curves": {
+        "chest": {
+          "axis": "Z",
+          "amplitude_rad": 0.13,
+          "curve": "pulse"
+        },
+        "neck_01": {
+          "axis": "Z",
+          "amplitude_rad": -0.16,
+          "curve": "pulse"
+        },
+        "upperarm.L": {
+          "axis": "X",
+          "amplitude_rad": 0.1,
+          "curve": "pulse"
+        }
+      },
+      "output_version": "v5",
+      "visual_status": "USER_CONFIRMED_2026_11_17",
+      "technical_status": "VERIFIED_5_PHASE_HEADS_TIMING_ROOT_LOOP_POSE_NONSTATIC",
+      "integration": "Display only; no collision, damage, interaction constraints or Motor motion"
+    },
+    "hurt_R": {
+      "duration_s": 0.7,
+      "loop": false,
+      "root_motion": "in_place",
+      "reference_speed_mps": 0,
+      "stride_m": 0,
+      "body_bob_m": 0,
+      "tail_rad": 0,
+      "mode": "idle",
+      "contact_phase": {},
+      "markers_s": {},
+      "allowed_states": [
+        "Alive",
+        "Hurt"
+      ],
+      "cancel_phase": [
+        [
+          0,
+          1
+        ]
+      ],
+      "mask": [
+        "all_deform"
+      ],
+      "quality": "USER_CONFIRMED_VISUAL_SAMPLED_TECHNICAL_PASS",
+      "source": "P04.2 original offline bpy authoring v5; free; no external clips",
+      "bone_curves": {
+        "chest": {
+          "axis": "Z",
+          "amplitude_rad": -0.13,
+          "curve": "pulse"
+        },
+        "neck_01": {
+          "axis": "Z",
+          "amplitude_rad": 0.16,
+          "curve": "pulse"
+        },
+        "upperarm.R": {
+          "axis": "X",
+          "amplitude_rad": 0.1,
+          "curve": "pulse"
+        }
+      },
+      "output_version": "v5",
+      "visual_status": "USER_CONFIRMED_2026_11_17",
+      "technical_status": "VERIFIED_5_PHASE_HEADS_TIMING_ROOT_LOOP_POSE_NONSTATIC",
+      "integration": "Display only; no collision, damage, interaction constraints or Motor motion"
+    },
+    "death": {
+      "duration_s": 2.2,
+      "loop": false,
+      "root_motion": "in_place",
+      "reference_speed_mps": 0,
+      "stride_m": 0,
+      "body_bob_m": 0,
+      "tail_rad": 0,
+      "mode": "idle",
+      "contact_phase": {},
+      "markers_s": {
+        "visual_dead_pose": 2.2
+      },
+      "allowed_states": [
+        "Dying",
+        "Dead"
+      ],
+      "cancel_phase": [],
+      "mask": [
+        "all_deform"
+      ],
+      "quality": "USER_CONFIRMED_VISUAL_SAMPLED_TECHNICAL_PASS",
+      "source": "P04.2 original offline bpy authoring v5; free; no external clips",
+      "height_offset_m": -0.045,
+      "height_curve": "ease",
+      "bone_curves": {
+        "pelvis": {
+          "axis": "Y",
+          "amplitude_rad": 0.85,
+          "curve": "ease"
+        },
+        "neck_01": {
+          "axis": "X",
+          "amplitude_rad": -0.18,
+          "curve": "ease"
+        },
+        "jaw": {
+          "axis": "X",
+          "amplitude_rad": -0.22,
+          "curve": "ease"
+        }
+      },
+      "output_version": "v5",
+      "visual_status": "USER_CONFIRMED_2026_11_17",
+      "technical_status": "VERIFIED_5_PHASE_HEADS_TIMING_ROOT_LOOP_POSE_NONSTATIC",
+      "integration": "Display only; no collision, damage, interaction constraints or Motor motion"
+    },
+    "swim_turn_L": {
+      "duration_s": 1.75,
+      "loop": true,
+      "root_motion": "in_place",
+      "reference_speed_mps": 0.35,
+      "stride_m": 0,
+      "body_bob_m": 0.005,
+      "tail_rad": 0.035,
+      "mode": "swim",
+      "contact_phase": {},
+      "markers_s": {},
+      "allowed_states": [
+        "Alive"
+      ],
+      "cancel_phase": [
+        [
+          0,
+          1
+        ]
+      ],
+      "mask": [
+        "all_deform"
+      ],
+      "quality": "USER_CONFIRMED_VISUAL_SAMPLED_TECHNICAL_PASS",
+      "source": "P04.2 original offline bpy authoring v5; free; no external clips",
+      "tuck_rad": 0.32,
+      "bone_curves": {
+        "pelvis": {
+          "axis": "Z",
+          "amplitude_rad": 0.04,
+          "curve": "constant"
+        },
+        "neck_01": {
+          "axis": "Z",
+          "amplitude_rad": 0.04,
+          "curve": "constant"
+        }
+      },
+      "output_version": "v5",
+      "visual_status": "USER_CONFIRMED_2026_11_17",
+      "technical_status": "VERIFIED_5_PHASE_HEADS_TIMING_ROOT_LOOP_POSE_NONSTATIC",
+      "integration": "Display only; no collision, damage, interaction constraints or Motor motion"
+    },
+    "swim_turn_R": {
+      "duration_s": 1.75,
+      "loop": true,
+      "root_motion": "in_place",
+      "reference_speed_mps": 0.35,
+      "stride_m": 0,
+      "body_bob_m": 0.005,
+      "tail_rad": 0.035,
+      "mode": "swim",
+      "contact_phase": {},
+      "markers_s": {},
+      "allowed_states": [
+        "Alive"
+      ],
+      "cancel_phase": [
+        [
+          0,
+          1
+        ]
+      ],
+      "mask": [
+        "all_deform"
+      ],
+      "quality": "USER_CONFIRMED_VISUAL_SAMPLED_TECHNICAL_PASS",
+      "source": "P04.2 original offline bpy authoring v5; free; no external clips",
+      "tuck_rad": 0.32,
+      "bone_curves": {
+        "pelvis": {
+          "axis": "Z",
+          "amplitude_rad": -0.04,
+          "curve": "constant"
+        },
+        "neck_01": {
+          "axis": "Z",
+          "amplitude_rad": -0.04,
+          "curve": "constant"
+        }
+      },
+      "output_version": "v5",
+      "visual_status": "USER_CONFIRMED_2026_11_17",
+      "technical_status": "VERIFIED_5_PHASE_HEADS_TIMING_ROOT_LOOP_POSE_NONSTATIC",
+      "integration": "Display only; no collision, damage, interaction constraints or Motor motion"
+    },
+    "dive_enter": {
+      "duration_s": 1.2,
+      "loop": false,
+      "root_motion": "in_place",
+      "reference_speed_mps": 0.35,
+      "stride_m": 0,
+      "body_bob_m": 0.005,
+      "tail_rad": 0.035,
+      "mode": "swim",
+      "contact_phase": {},
+      "markers_s": {
+        "visual_submerged": 1.2
+      },
+      "allowed_states": [
+        "Alive",
+        "Dive"
+      ],
+      "cancel_phase": [
+        [
+          0,
+          1
+        ]
+      ],
+      "mask": [
+        "all_deform"
+      ],
+      "quality": "USER_CONFIRMED_VISUAL_SAMPLED_TECHNICAL_PASS",
+      "source": "P04.2 original offline bpy authoring v5; free; no external clips",
+      "tuck_rad": 0.32,
+      "height_offset_m": -0.05,
+      "height_curve": "ease",
+      "bone_curves": {
+        "pelvis": {
+          "axis": "X",
+          "amplitude_rad": -0.25,
+          "curve": "ease"
+        }
+      },
+      "output_version": "v5",
+      "visual_status": "USER_CONFIRMED_2026_11_17",
+      "technical_status": "VERIFIED_5_PHASE_HEADS_TIMING_ROOT_LOOP_POSE_NONSTATIC",
+      "integration": "Display only; no collision, damage, interaction constraints or Motor motion"
+    },
+    "dive_loop": {
+      "duration_s": 2.1,
+      "loop": true,
+      "root_motion": "in_place",
+      "reference_speed_mps": 0.35,
+      "stride_m": 0,
+      "body_bob_m": 0.005,
+      "tail_rad": 0.035,
+      "mode": "swim",
+      "contact_phase": {},
+      "markers_s": {},
+      "allowed_states": [
+        "Alive",
+        "Dive"
+      ],
+      "cancel_phase": [
+        [
+          0,
+          1
+        ]
+      ],
+      "mask": [
+        "all_deform"
+      ],
+      "quality": "USER_CONFIRMED_VISUAL_SAMPLED_TECHNICAL_PASS",
+      "source": "P04.2 original offline bpy authoring v5; free; no external clips",
+      "tuck_rad": 0.32,
+      "height_offset_m": -0.05,
+      "bone_curves": {
+        "pelvis": {
+          "axis": "X",
+          "amplitude_rad": -0.25,
+          "curve": "constant"
+        }
+      },
+      "output_version": "v5",
+      "visual_status": "USER_CONFIRMED_2026_11_17",
+      "technical_status": "VERIFIED_5_PHASE_HEADS_TIMING_ROOT_LOOP_POSE_NONSTATIC",
+      "integration": "Display only; no collision, damage, interaction constraints or Motor motion"
+    },
+    "surface": {
+      "duration_s": 1.4,
+      "loop": false,
+      "root_motion": "in_place",
+      "reference_speed_mps": 0.35,
+      "stride_m": 0,
+      "body_bob_m": 0.005,
+      "tail_rad": 0.035,
+      "mode": "swim",
+      "contact_phase": {},
+      "markers_s": {
+        "visual_surface": 1.4
+      },
+      "allowed_states": [
+        "Alive",
+        "SurfaceSwim"
+      ],
+      "cancel_phase": [
+        [
+          0,
+          1
+        ]
+      ],
+      "mask": [
+        "all_deform"
+      ],
+      "quality": "USER_CONFIRMED_VISUAL_SAMPLED_TECHNICAL_PASS",
+      "source": "P04.2 original offline bpy authoring v5; free; no external clips",
+      "tuck_rad": 0.32,
+      "height_offset_m": -0.05,
+      "height_curve": "release",
+      "bone_curves": {
+        "pelvis": {
+          "axis": "X",
+          "amplitude_rad": -0.25,
+          "curve": "release"
+        }
+      },
+      "output_version": "v5",
+      "visual_status": "USER_CONFIRMED_2026_11_17",
+      "technical_status": "VERIFIED_5_PHASE_HEADS_TIMING_ROOT_LOOP_POSE_NONSTATIC",
+      "integration": "Display only; no collision, damage, interaction constraints or Motor motion"
+    },
+    "bank_enter": {
+      "duration_s": 1.8,
+      "loop": false,
+      "root_motion": "in_place",
+      "reference_speed_mps": 0.05401234567901235,
+      "stride_m": 0.07,
+      "body_bob_m": 0.004,
+      "tail_rad": 0.008,
+      "mode": "walk",
+      "contact_phase": {
+        "hand.L": [
+          [
+            0,
+            0.72
+          ]
+        ],
+        "hand.R": [
+          [
+            0.5,
+            1
+          ],
+          [
+            0,
+            0.21999999999999997
+          ]
+        ],
+        "foot.L": [
+          [
+            0.25,
+            0.97
+          ]
+        ],
+        "foot.R": [
+          [
+            0.75,
+            1
+          ],
+          [
+            0,
+            0.47
+          ]
+        ]
+      },
+      "markers_s": {
+        "visual_bank_mid": 0.9
+      },
+      "allowed_states": [
+        "Alive",
+        "BankTransition"
+      ],
+      "cancel_phase": [
+        [
+          0,
+          1
+        ]
+      ],
+      "mask": [
+        "all_deform"
+      ],
+      "quality": "USER_CONFIRMED_VISUAL_SAMPLED_TECHNICAL_PASS",
+      "source": "P04.2 original offline bpy authoring v5; free; no external clips",
+      "lift_m": 0.03,
+      "stance_fraction": 0.72,
+      "foot_phase": {
+        "hand.L": 0,
+        "hand.R": 0.5,
+        "foot.L": 0.75,
+        "foot.R": 0.25
+      },
+      "stride_distance_m": 0.09722222222222224,
+      "ramp": "start",
+      "height_offset_m": 0.03,
+      "height_curve": "pulse",
+      "bone_curves": {
+        "pelvis": {
+          "axis": "X",
+          "amplitude_rad": 0.12,
+          "curve": "pulse"
+        }
+      },
+      "output_version": "v5",
+      "visual_status": "USER_CONFIRMED_2026_11_17",
+      "technical_status": "VERIFIED_5_PHASE_HEADS_TIMING_ROOT_LOOP_POSE_NONSTATIC",
+      "integration": "Display only; no collision, damage, interaction constraints or Motor motion"
+    },
+    "bank_exit": {
+      "duration_s": 1.7,
+      "loop": false,
+      "root_motion": "in_place",
+      "reference_speed_mps": 0.05718954248366014,
+      "stride_m": 0.07,
+      "body_bob_m": 0.004,
+      "tail_rad": 0.008,
+      "mode": "walk",
+      "contact_phase": {
+        "hand.L": [
+          [
+            0,
+            0.72
+          ]
+        ],
+        "hand.R": [
+          [
+            0.5,
+            1
+          ],
+          [
+            0,
+            0.21999999999999997
+          ]
+        ],
+        "foot.L": [
+          [
+            0.25,
+            0.97
+          ]
+        ],
+        "foot.R": [
+          [
+            0.75,
+            1
+          ],
+          [
+            0,
+            0.47
+          ]
+        ]
+      },
+      "markers_s": {
+        "visual_bank_mid": 0.85
+      },
+      "allowed_states": [
+        "Alive",
+        "BankTransition"
+      ],
+      "cancel_phase": [
+        [
+          0,
+          1
+        ]
+      ],
+      "mask": [
+        "all_deform"
+      ],
+      "quality": "USER_CONFIRMED_VISUAL_SAMPLED_TECHNICAL_PASS",
+      "source": "P04.2 original offline bpy authoring v5; free; no external clips",
+      "lift_m": 0.025,
+      "stance_fraction": 0.72,
+      "foot_phase": {
+        "hand.L": 0,
+        "hand.R": 0.5,
+        "foot.L": 0.75,
+        "foot.R": 0.25
+      },
+      "stride_distance_m": 0.09722222222222224,
+      "ramp": "stop",
+      "height_offset_m": 0.02,
+      "height_curve": "pulse",
+      "bone_curves": {
+        "pelvis": {
+          "axis": "X",
+          "amplitude_rad": -0.12,
+          "curve": "pulse"
+        }
+      },
+      "output_version": "v5",
+      "visual_status": "USER_CONFIRMED_2026_11_17",
+      "technical_status": "VERIFIED_5_PHASE_HEADS_TIMING_ROOT_LOOP_POSE_NONSTATIC",
+      "integration": "Display only; no collision, damage, interaction constraints or Motor motion"
+    }
+  }
+}

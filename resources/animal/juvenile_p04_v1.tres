@@ -1,0 +1,76 @@
+[gd_resource type="Resource" script_class="AnimalAnimationSet" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/animal/animation_set.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+clips = Dictionary[StringName, StringName]({&"idle": &"idle", &"alert": &"alert"})
+gait_metadata = {
+  "role": "juvenile",
+  "source_blend": "tools/animal_assets/rig_sources/juvenile_tripo_v2.blend",
+  "model": "assets/models/animals/rigged/juvenile_tripo_v2.glb",
+  "fps": 30,
+  "output_version": "v4",
+  "clips": {
+    "idle": {
+      "duration_s": 1.9,
+      "loop": true,
+      "root_motion": "in_place",
+      "reference_speed_mps": 0.0,
+      "stride_m": 0.0,
+      "body_bob_m": 0.0008,
+      "tail_rad": 0.008,
+      "mode": "idle",
+      "contact_phase": {},
+      "markers_s": {},
+      "allowed_states": [
+        "Alive"
+      ],
+      "cancel_phase": [
+        [
+          0,
+          1
+        ]
+      ],
+      "mask": [
+        "all_deform"
+      ],
+      "quality": "USER_CONFIRMED_VISUAL_SAMPLED_TECHNICAL_PASS",
+      "source": "P04 original offline bpy authoring v1; free; no external clips",
+      "technical_status": "VERIFIED_5_PHASE_HEADS_TIMING_ROOT_LOOP_POSE_NONSTATIC",
+      "visual_status": "USER_CONFIRMED_2026_11_17_EXISTING_PREVIEW"
+    },
+    "alert": {
+      "duration_s": 1.4,
+      "loop": true,
+      "root_motion": "in_place",
+      "reference_speed_mps": 0.0,
+      "stride_m": 0.0,
+      "body_bob_m": 0.0012,
+      "tail_rad": 0.014,
+      "mode": "alert",
+      "contact_phase": {},
+      "markers_s": {},
+      "allowed_states": [
+        "Alive",
+        "confirmed_alarm"
+      ],
+      "cancel_phase": [
+        [
+          0,
+          1
+        ]
+      ],
+      "mask": [
+        "all_deform"
+      ],
+      "quality": "USER_CONFIRMED_VISUAL_SAMPLED_TECHNICAL_PASS",
+      "source": "P04 original offline bpy authoring v1; free; no external clips",
+      "head_lift_rad": 0.035,
+      "look_rad": 0.045,
+      "readiness": "Display-only; caller supplies confirmed alarm; no alarm/damage generation",
+      "technical_status": "VERIFIED_5_PHASE_HEADS_TIMING_ROOT_LOOP_POSE_NONSTATIC",
+      "visual_status": "USER_CONFIRMED_2026_11_17_EXISTING_PREVIEW"
+    }
+  }
+}

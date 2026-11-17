@@ -1,5 +1,30 @@
 # 离线动物资产工具（P02.1）
 
+## P04 当前动画入口（COMPLETE：32片技术采样通过 / 视觉USER_CONFIRMED）
+
+F6 `scenes/tests/caiman_action_preview.tscn`，右键拖动环绕、中键或Shift+右键拖动平移、滚轮缩放、F默认侧面；TAB母幼，左右clip保留视角，SPACE暂停，R重播。母体30片完整表+幼体独立idle/alert；用户先后确认原12片及新增20片视觉全部通过，P04记为完成；新增20片从high_walk开始。死亡/受伤/上下岸等非循环片段播放结束保持末姿态；它们不改变生命、Motor或交互状态。
+
+新20片：high_walk、reverse、crawl、burst、lunge_bite、hold、drag、release、struggle、roll、hurt_L/R、death、swim_turn_L/R、dive_enter、dive_loop、surface、bank_enter/exit。新GLB仅39骨动画载体和技术三角形，不显示该三角形，预览复用原母幼网格。动画不新增伤害/警报/双角色约束/水岸碰撞，幼体不新增移动或捕猎能力。生产接线留后续任务。
+
+唯一制作参数 `resources/animal/{mother,juvenile}_p04_v1.tres` 的gait_metadata。旧12片全局output_version=v4，新20片各自clips[alias].output_version=v5。改某一片时指定新唯一版本并只改该alias的版本覆盖，其他片段不覆盖；旧GLB、原资产与源blend均保留。新曲线参数有高度m、幅度/相位rad、时长s、周期数，轴为Blender制作坐标；bone_curves的sin/pulse/ease/release/constant只生成局部骨姿，根固定。
+
+```python
+# 通过Blender MCP执行；已存在输出拒绝覆盖。实际版本须选尚未使用的新名称。
+import importlib.util
+spec = importlib.util.spec_from_file_location('p04', 'C:/KAIXIN/the-dark-bite/tools/animal_assets/author_caiman_actions.py')
+module = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(module)
+result = module.bake('mother', 'roll', 'new_unique_version')
+```
+
+author_caiman_actions.py负责解析IK/采样/四元数符号连续/单片段导出，caiman_action_poses.py负责资源曲线。每片对应独立rig_sources/p04_*版本.blend及GLB旁JSON：原始制作settings、来源/输出hash、腕踝目标误差、5组参考骨头坐标、当前Godot采样/视觉状态和历史失败。`stride_m`是支撑脚后向行程，`stride_distance_m=stride_m/stance_fraction`，参考速度为其除以duration；reverse/drag的direction_sign=-1。不把参考速度当作Motor运行速度。
+
+先前尾链误差已修复：Godot的optimizer/enabled属于AnimationPlayer节点，而非单个Animation。必须使用 `_subresources.nodes["PATH:AnimationPlayer"]` 配置 `optimizer/enabled=false`、`compression/enabled=false`；保留不可变轨道。此前错放animations.Animation，实际73键被简化到9键；纠正后旧GLB不变，12片头位置误差<0.0009mm。[Godot官方导入器实现](https://github.com/godotengine/godot/blob/master/editor/import/3d/resource_importer_scene.cpp)提供节点作用域依据，实际4.7.2效果已本地验证。不要手改.godot缓存。
+
+验收命令：`Godot_v4.7.2-stable_win64_console.exe --headless --path . res://scenes/tests/caiman_action_preview.tscn --quit-after 12 -- --action-check`。当前32片时长/循环端姿态/root/非静态通过，160组×39头位置对照最大0.530402mm<1mm，exit0；11非循环结束/末姿态保持也通过。该对照不是网格接地、C1全帧速度、配对交互、GPU/硬件或Python3.11实测。新增20片的这些视觉项目已获用户确认；以后改动可复查脚底、方向、腹部高度、颌/松口、360°翻滚、死亡、潜浮和上下岸。用户确认不覆盖上面列出的独立实测边界。
+
+完整清单/哈希/准确命令/退出码与旧失败更正：`logs/agent_workflow/p04_continue/summary.json`；P04.1失败日志仍在原目录。P04现已完成；本次确认记录见logs/agent_workflow/p04_complete/summary.json，不自动执行P05/P06/P14。
+
 ## P03.4 当前入口：实际Tripo口腔已回接
 
 F6 `scenes/tests/caiman_rig_preview.tscn`默认`tripo_fitted_preview.json`中的母幼`*_tripo_v2`；TAB切换、SPACE九姿态、1/2/3视图、V近景。旧v4加`--rig-config=res://tools/animal_assets/landmarks.json`。当前技术检查通过，色差、牙齿/嘴角接缝及原扫描残留仍WAITING_USER_VISUAL；下方P03.3“尚未取得”是历史。

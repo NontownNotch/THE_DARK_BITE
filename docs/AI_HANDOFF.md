@@ -1,12 +1,12 @@
-﻿# AI_HANDOFF
-- 2026-11-17 P03.4：实际母幼Tripo口腔提取/分别拟合/绑定和自动检查完成；整体PARTIAL/WAITING_USER_VISUAL，不自动P04。
-- 当前rigged/{caiman,juvenile}_tripo_v2.glb/.rig.tres/.report.json；制作源tools/animal_assets/rig_sources/*_tripo_v2.blend。
-- F6 scenes/tests/caiman_rig_preview.tscn默认新模型；TAB母幼、SPACE九姿态、1/2/3视图、V嘴部近景；核闭口/25°/45°色差、牙齿和接缝。
-- 旧v4用--rig-config=res://tools/animal_assets/landmarks.json；39骨/8插槽/4被动区域、原前爪、体表顶点/UV及单位骨scale保留。
-- tripo_fit.json是唯一新增离线配置；tripo_cavity_extract/fit.py提取原UV内壁与牙齿，求45°混合head/jaw逆绑定；新版本输出拒覆盖。
-- 社区Blender MCP execute/look已实际连接建模；原未保存场景备份logs/agent_workflow/p03_tripo_fit/live_before.blend，原用户场景保留。
-- 实际GLB权重零漏绑/异侧/超过4影响；0/25/45°眼区/上颚稳定、混合蒙皮和双前爪矩阵通过；Godot映射/12帧exit0。
-- 母体派生皮肤降低异常反光；口缘色差/牙齿形状、幼体原扫描残留/脚缘人工待验；性能/GPU/硬件/Python3.11 UNVERIFIED。
-- 原候选/v4哈希保持；receipt缺失，Tripo版本/账户费用UNKNOWN；本轮未生成/花积分/安装依赖。
-- 3离线ID/1公式，正式UNKNOWN/设计PROPOSED；validate0错误7告警，presentation视图已生成；无游戏数值变更。
-- 完整文件/命令/退出码捕获范围/失败更正见logs/agent_workflow/p03_tripo_fit/summary.json；STATUS/历史/manifest/系统文档已同步，Main未改，无Git提交。
+# AI_HANDOFF
+- 2026-11-17 P04续做：旧12片视觉用户确认；导入优化作用域修复后对照全通过；补齐20片，现母体30+幼体2，P04/P04.1/P04.2 COMPLETE；2026-11-17用户再次确认新增20视觉通过，32片全部USER_CONFIRMED。
+- 唯一参数resources/animal/{mother,juvenile}_p04_v1.tres；旧12 *_v4不覆盖，新20 mother_*_v5.glb/.json/.import及对应rig_sources/*.blend。
+- F6 scenes/tests/caiman_action_preview.tscn；左右clip（high_walk起新20），TAB母幼，SPACE暂停，R重播；右键环绕、中键/Shift右键平移、滚轮缩放、F侧面。
+- 根因：optimizer/enabled属于_subresources.nodes.PATH:AnimationPlayer；原错放animations.Animation未关闭优化。旧GLBhash不变，只改.import作用域；历史失败保留。
+- Godot4.7.2 import/12帧exit0；32片时长/循环端姿态/root/非静态通过，160组×39骨头对照最大0.530402mm<1mm；11个非循环结束/末姿态保持0失败。
+- author_caiman_actions.py+caiman_action_poses.py经Blender MCP制作，39骨、单片段新版本拒覆盖，四元数符号连续；新源腕踝目标误差<2.2e-7m非网格接地。
+- 用户先后确认全部32片与自由预览视觉；确认来源保留TASK_HISTORY/每片JSON。C1全帧/脚底接触/配对约束/GPU/硬件/Python3.11 UNVERIFIED。
+- 动画纯展示、不发伤害或警报、不写Motor根位姿；bite保留.78s旧Combat，lunge .85s提案未接结算；幼体仍仅idle/alert，生产接线留P14。
+- 2复合ID复用并加历史，1新公式/1旧公式增量；正式UNKNOWN/设计PROPOSED，技术VERIFIED仅采样范围；presentation视图已同步，无游戏平衡修改。
+- STATUS/TASK_HISTORY/表现DESIGN/工具README已同步；完整文件/哈希/准确命令/退出码见logs/agent_workflow/p04_continue/summary.json；Main/原模型/生产逻辑不变，无Git提交。
+- P04已完成；本轮只记验收后停止，P05未启动。确认日志logs/agent_workflow/p04_complete/summary.json；不将用户视觉确认扩大为硬件/物理独立实测。

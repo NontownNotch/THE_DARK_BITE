@@ -17,6 +17,18 @@
 
 ## 当前表现
 
+### P04完整动作展示库（2026-11-17，COMPLETE / USER_CONFIRMED）
+
+母体完整表30个动作已制作：在呼吸、低位步行、启停、转步、短咬、漂浮与两档游泳以外，补齐高位行走、倒退、爬行、爆发、突进咬、夹持、拖拽、松口、挣扎、翻滚、左右受伤、死亡、水中转向、下潜/潜游/浮出及上下岸展示。幼体保留独立idle与alert，不照搬成年能力。这些是原地展示动画，仍不授予角色对应的运动、抓捕或伤害能力。
+
+步态以四脚错相支撑和抬脚回摆制作，高低位分别调整骨盆展示高度；倒退/拖动使用反向行程，爆发带渐强渐弱。捕猎反应和潜浮动作由AnimationSet中的有单位曲线控制颌、胸颈、骨盆与肢体。翻滚用同半球四元数关键帧保持360°连续路径；死亡为非循环片段，末姿态保持，不能自行切回idle。所有动画只提供视觉marker，不产生警报、伤害或双角色约束。
+
+用户先确认了此前12片及自由相机视觉，随后明确“视觉验收通过，将这些记为完成”，现新增20片也记USER_CONFIRMED，P04完整32片验收完成。确认由用户提供，不冒充Agent新增实测。旧片尾链偏差的根因是优化开关误放在单动画配置：改为AnimationPlayer节点导入选项后，原GLB不变，12片对照误差降至微米级。新32片的160组×39骨头采样均小于1mm，最大0.530402mm；该证据不等于所有帧、脚底接触、C1速度、GPU或实际交互通过。历史失败保留任务记录。
+
+F6动画预览可用右键环绕、中键或Shift+右键平移、滚轮缩放、F回默认侧面；TAB母幼、左右切clip保留视角、SPACE暂停、R重播。先前相机输入检查通过，用户视觉已确认；切角色自动取景。新片从high_walk开始；这些视觉项目已由用户确认通过，今后改动相关片段时可复查脚底/腹部高度、方向、咬合/松口、翻滚、死亡保持及潜浮/岸沿姿态。
+
+母幼AnimalAnimationSet仍是唯一制作参数源，旧片v4保留，新20片逐clip指定v5，可单独重烘新版本。bite保留旧Combat的0.78秒，lunge的0.85秒仅为设计提案视觉时长，均不改生产战斗。P04现为制作/采样技术通过且完整视觉USER_CONFIRMED，任务COMPLETE；生产Main未迁移，P05/P06/P14未执行。正式数值UNKNOWN/设计PROPOSED，不能用视觉批准替代平衡值批准。
+
 ### P03.4 当前Tripo口腔表现（2026-11-17）
 
 母体与幼体已分别接入用户提供的真实Tripo内口腔。张口可见带原纹理的立体内壁、牙龈、口底和牙齿；沿各自原切口轮廓拟合，嘴角组织混合跟随上下颚，上颚与眼部稳定。原体表和已修复前爪保留；母体派生皮肤减弱异常白色反光。独立预览默认新版本，生产Main未迁移。
@@ -219,6 +231,8 @@ Godot显示Python处理后的JPEG预览，不读取摄像头原始帧；预览�
 | <a id="par-presentation-p03-rig-mother-jaw-plane"></a>**PAR-PRESENTATION-P03-RIG-MOTHER-JAW-PLANE**<br>P03 MOTHER jaw_plane 暂定几何<br>独立P03实验绑定/被动RigMap元数据，不接生产碰撞或伤害 | N/A offline explicit geometry → {"hinge_z_m":-1.055,"tip_z_m":-1.375,"hinge_y_m":0.32,"tip_y_m":0.385} | Verified isolated exported skin/posed hand matrix; production UNVERIFIED | m (Godot XYZ)<br>UNKNOWN | ↑Geometry dependent; not a balance multiplier<br>↓Geometry dependent | PROPOSED / VERIFIED |
 | <a id="par-presentation-p03-rig-mother-mouth-geometry"></a>**PAR-PRESENTATION-P03-RIG-MOTHER-MOUTH-GEOMETRY**<br>P03 MOTHER mouth_geometry 独立制作数据<br>独立P03实验绑定/被动RigMap元数据，不接生产碰撞或伤害 | N/A offline explicit geometry → {"head_center_x_m":-0.075,"head_half_width_m":0.115,"head_min_y_m":0.25,"cut_epsilon_m":1E-06,"gum_inner_ratio":0.88,"cavity_depth_ratio":0.022,"teeth_per_side":12,"teeth_inset_rat…（完整值见注册表） | Verified isolated exported skin/posed hand matrix; production UNVERIFIED | m; dimensionless ratios; count; linear RGBA<br>UNKNOWN | ↑Geometry dependent; not a balance multiplier<br>↓Geometry dependent | PROPOSED / VERIFIED |
 | <a id="par-presentation-p03-rig-mother-points"></a>**PAR-PRESENTATION-P03-RIG-MOTHER-POINTS**<br>P03 MOTHER points 暂定几何<br>独立P03实验绑定/被动RigMap元数据，不接生产碰撞或伤害 | N/A offline explicit geometry → {"root":[0,0,0],"pelvis":[-0.075,0.18,-0.16],"spine_01":[-0.075,0.20,-0.29],"spine_02":[-0.075,0.23,-0.43],"spine_03":[-0.075,0.25,-0.57],"spine_04":[-0.075,0.27,-0.69],"chest":[-0…（完整值见注册表） | Verified isolated exported skin/posed hand matrix; production UNVERIFIED | m (Godot XYZ)<br>UNKNOWN | ↑Geometry dependent; not a balance multiplier<br>↓Geometry dependent | PROPOSED / VERIFIED |
+| <a id="par-presentation-p04-juvenile-animation-metadata"></a>**PAR-PRESENTATION-P04-JUVENILE-ANIMATION-METADATA**<br>P04 juvenile 动画制作与片段元数据<br>Offline clip generation and isolated inspection only; no production behavior changes | N/A; authoritative authoring Resource only → {"role":"juvenile","source_blend":"tools/animal_assets/rig_sources/juvenile_tripo_v2.blend","model":"assets/models/animals/rigged/juvenile_tripo_v2.glb","fps":30,"output_version":"…（完整值见注册表） | Isolated Godot preview: 2 clips sampled at5 phases/39heads; PASS1mm; no production animation integration | Composite: s, m, m/s, rad, dimensionless normalized phases; named fields explicit<br>UNKNOWN | ↑Depends on dictionary field; no global tuning interpretation<br>↓Depends on dictionary field | PROPOSED / VERIFIED |
+| <a id="par-presentation-p04-mother-animation-metadata"></a>**PAR-PRESENTATION-P04-MOTHER-ANIMATION-METADATA**<br>P04 mother 动画制作与片段元数据<br>Offline clip generation and isolated inspection only; no production behavior changes | N/A; authoritative authoring Resource only → {"role":"mother","source_blend":"tools/animal_assets/rig_sources/caiman_tripo_v2.blend","model":"assets/models/animals/rigged/caiman_tripo_v2.glb","fps":30,"output_version":"v4","c…（完整值见注册表） | Isolated Godot preview: 30 clips sampled at5 phases/39heads; PASS1mm; no production animation integration | Composite: s, m, m/s, rad, dimensionless normalized phases; named fields explicit<br>UNKNOWN | ↑Depends on dictionary field; no global tuning interpretation<br>↓Depends on dictionary field | PROPOSED / VERIFIED |
 | <a id="par-presentation-tripo-cavity-extraction"></a>**PAR-PRESENTATION-TRIPO-CAVITY-EXTRACTION**<br>Tripo口腔提取阈值<br>Offline Tripo oral extraction/geometry fit; original body, bones and gameplay remain unchanged | N/A offline explicit authoring configuration → {"profile_samples":96,"max_ray_hits":12,"ray_epsilon_ratio":5E-05,"minimum_gap_ratio":0.025,"minimum_profile_stations":12,"surface_margin_ratio":0.1,"visibility_tolerance_ratio":0.…（完整值见注册表） | N/A offline config; derived GLB skin and Godot mapping verified, user visual UNVERIFIED | target m; source normalized units UNKNOWN; dimensionless ratios/count/color/PBR<br>UNKNOWN | ↑Depends on field: higher cavity dimensions deepen geometry; weights controlled by normalized source fraction<br>↓Depends on field; do not change without inspecting source/target lip geometry | PROPOSED / VERIFIED |
 | <a id="par-presentation-tripo-cavity-juvenile-fit"></a>**PAR-PRESENTATION-TRIPO-CAVITY-JUVENILE-FIT**<br>Tripo幼体口腔几何拟合<br>Offline Tripo oral extraction/geometry fit; original body, bones and gameplay remain unchanged | N/A offline explicit authoring configuration → {"asset_id":"black_caiman_juvenile","candidate":"assets/models/animals/tripo_incoming/juvenile/candidate_01.glb","candidate_sha256":"00cfdd89ee4b18789c24a3c1512a4dcf69c7f8af06f3b6c…（完整值见注册表） | N/A offline config; derived GLB skin and Godot mapping verified, user visual UNVERIFIED | target m; source normalized units UNKNOWN; dimensionless ratios/count/color/PBR<br>UNKNOWN | ↑Depends on field: higher cavity dimensions deepen geometry; weights controlled by normalized source fraction<br>↓Depends on field; do not change without inspecting source/target lip geometry | PROPOSED / VERIFIED |
 | <a id="par-presentation-tripo-cavity-mother-fit"></a>**PAR-PRESENTATION-TRIPO-CAVITY-MOTHER-FIT**<br>Tripo母体口腔几何拟合<br>Offline Tripo oral extraction/geometry fit; original body, bones and gameplay remain unchanged | N/A offline explicit authoring configuration → {"asset_id":"black_caiman_nhmw","candidate":"assets/models/animals/tripo_incoming/mother/candidate_01.glb","candidate_sha256":"db93bd17f65de42600e74dad7fc09af68a2de360e19e2cba4ee6a…（完整值见注册表） | N/A offline config; derived GLB skin and Godot mapping verified, user visual UNVERIFIED | target m; source normalized units UNKNOWN; dimensionless ratios/count/color/PBR<br>UNKNOWN | ↑Depends on field: higher cavity dimensions deepen geometry; weights controlled by normalized source fraction<br>↓Depends on field; do not change without inspecting source/target lip geometry | PROPOSED / VERIFIED |
@@ -317,6 +331,34 @@ Godot显示Python处理后的JPEG预览，不读取摄像头原始帧；预览�
 输入参数ID：PAR-PRESENTATION-TRIPO-CAVITY-EXTRACTION、PAR-PRESENTATION-TRIPO-CAVITY-MOTHER-FIT、PAR-PRESENTATION-TRIPO-CAVITY-JUVENILE-FIT、PAR-PRESENTATION-P03-RIG-MOTHER-MOUTH-GEOMETRY、PAR-PRESENTATION-P03-RIG-JUVENILE-MOUTH-GEOMETRY。输出是上述表达式的结果；不是另一个独立维护的配置值。
 
 代码来源：tools/animal_assets/tripo_cavity_extract.py:extract; tripo_cavity_fit.py:fit; tripo_fit.json。公式状态：PROPOSED；VERIFIED isolated actual skin/mapping; user visual and performance UNVERIFIED。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
+
+#### F-P04-SUPPORT-GAIT — P04原地支撑和连续回摆
+
+Offline wrist/ankle targets only; no guarantee of skin contact or production Motor behavior
+
+计算顺序：p=(time/duration+foot_phase)%1; support travel=.5-p/duty; swing u=(p-duty)/(1-duty), m=-(1-duty)/duty, travel=-.5+3u^2-2u^3+m*(2u^3-3u^2+u); lift=lift_m*sin(pi*u)^2; support_speed=stride_m/(duty*duration_s); stride_distance_m=stride_m/duty; longitudinal_offset=stride_m*travel*envelope*side_ratio*direction_sign; envelope=pulse?sin(pi*p)^2:start?smoothstep(p):stop?1-smoothstep(p):1
+
+取整：Sample count round(duration_s*fps); fractional final frame retains .78s; float matrices。限制：0<stance_fraction<1 and duration>0 required. Current resources satisfy; no runtime gameplay clamp. Reference speed proposal is visual support velocity, not production movement。条件：Only mode=walk in offline P04 clips; juvenile idle/alert do not evaluate support formula。
+
+例子：low_walk .10/(.72*1.6)=.08680556m/s; high_walk .11/(.72*1.2)=.12731481m/s. Reverse and drag direction_sign=-1; no Motor speed changes.
+
+输入参数ID：PAR-PRESENTATION-P04-MOTHER-ANIMATION-METADATA、PAR-PRESENTATION-P04-JUVENILE-ANIMATION-METADATA。输出是上述表达式的结果；不是另一个独立维护的配置值。
+
+代码来源：tools/animal_assets/author_caiman_actions.py:pose/limb; resources/animal/{mother,juvenile}_p04_v1.tres。公式状态：PROPOSED；VERIFIED sampled32clips including new walk variants; source IK <2.2e-7m; mesh contact and C1 runtime velocity UNVERIFIED。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
+
+#### F-P04-ACTION-CURVES — P04捕猎反应/水陆展示曲线
+
+Offline pose authoring only. Curve amplitudes/axes/timings in mother AnimationSet; no gameplay displacement, hits or partner constraints.
+
+计算顺序：p=t/duration; S=p^2*(3-2*p); sin=sin(2*pi*cycles*p+phase_rad); pulse=sin(pi*p)^2; ease=S; release=1-S; constant=1; angle_rad=bias_rad+amplitude_rad*curve; visual_pelvis_height_m=height_offset_m*curve; quaternion key sign flips if dot(previous,current)<0
+
+取整：Frames round(duration*30); fractional end frame retained; float matrices/quaternions。限制：Current duration>0 and duty in(0,1); no production parameter clamping. Curves do not establish mesh-ground, water or paired interaction alignment.。条件：20 new mother display clips only; juvenile no new locomotion/action abilities。
+
+例子：roll1.6s at p=.5: S=.5, pelvis Y rotation=2*pi*.5=pi; root translation zero. Death2.2s ends at pelvis .85rad / -.045m visual offset and holds; no gameplay death.
+
+输入参数ID：PAR-PRESENTATION-P04-MOTHER-ANIMATION-METADATA。输出是上述表达式的结果；不是另一个独立维护的配置值。
+
+代码来源：tools/animal_assets/caiman_action_poses.py:apply/curve; author_caiman_actions.py:bake; mother_p04_v1.tres。公式状态：PROPOSED；VERIFIED5phase head roundtrip per clip under1mm; new20visual UNVERIFIED。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
 
 ### 改数值之前
 

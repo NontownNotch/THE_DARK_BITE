@@ -1522,5 +1522,62 @@
         "version":  "P03.4_TRIPO_V2",
         "design_status":  "PROPOSED",
         "runtime_status":  "VERIFIED isolated actual skin/mapping; user visual and performance UNVERIFIED"
-    }
+    },
+{
+    "formula_id": "F-P04-SUPPORT-GAIT",
+    "system": "presentation",
+    "title": "P04原地支撑和连续回摆",
+    "explanation": "Offline wrist/ankle targets only; no guarantee of skin contact or production Motor behavior",
+    "expression": "p=(time/duration+foot_phase)%1; support travel=.5-p/duty; swing u=(p-duty)/(1-duty), m=-(1-duty)/duty, travel=-.5+3u^2-2u^3+m*(2u^3-3u^2+u); lift=lift_m*sin(pi*u)^2; support_speed=stride_m/(duty*duration_s); stride_distance_m=stride_m/duty; longitudinal_offset=stride_m*travel*envelope*side_ratio*direction_sign; envelope=pulse?sin(pi*p)^2:start?smoothstep(p):stop?1-smoothstep(p):1",
+    "sources": "tools/animal_assets/author_caiman_actions.py:pose/limb; resources/animal/{mother,juvenile}_p04_v1.tres",
+    "parameter_ids": [
+        "PAR-PRESENTATION-P04-MOTHER-ANIMATION-METADATA",
+        "PAR-PRESENTATION-P04-JUVENILE-ANIMATION-METADATA"
+    ],
+    "operations": [
+        "Normalize time then offset each foot before modulo; stance branch then swing branch",
+        "Use metres and seconds; start/stop smoothstep amplitude; turn ratios affect each side independently",
+        "Solve two-bone triangle with reach clamp; paw orientation follows rest; source target residual reported",
+        "Split wrapped contact intervals; no track emits gameplay events"
+    ],
+    "rounding": "Sample count round(duration_s*fps); fractional final frame retains .78s; float matrices",
+    "limits": "0<stance_fraction<1 and duration>0 required. Current resources satisfy; no runtime gameplay clamp. Reference speed proposal is visual support velocity, not production movement",
+    "use_conditions": "Only mode=walk in offline P04 clips; juvenile idle/alert do not evaluate support formula",
+    "example": "low_walk .10/(.72*1.6)=.08680556m/s; high_walk .11/(.72*1.2)=.12731481m/s. Reverse and drag direction_sign=-1; no Motor speed changes.",
+    "version": "CURRENT_IMPLEMENTATION",
+    "design_status": "PROPOSED",
+    "runtime_status": "VERIFIED sampled32clips including new walk variants; source IK <2.2e-7m; mesh contact and C1 runtime velocity UNVERIFIED",
+    "history": [
+        {
+            "date": "2026-11-17",
+            "before": "p=(time/duration+foot_phase)%1; support travel=.5-p/duty; swing u=(p-duty)/(1-duty), m=-(1-duty)/duty, travel=-.5+3u^2-2u^3+m*(2u^3-3u^2+u); lift=lift_m*sin(pi*u)^2; support_speed=stride_m/(duty*duration_s); stride_distance_m=stride_m/duty",
+            "reason": "Reverse/drag direction and pulse envelope added for new P04.2 clips",
+            "approval": "PROPOSED"
+        }
+    ]
+},
+{
+    "formula_id": "F-P04-ACTION-CURVES",
+    "system": "presentation",
+    "title": "P04捕猎反应/水陆展示曲线",
+    "explanation": "Offline pose authoring only. Curve amplitudes/axes/timings in mother AnimationSet; no gameplay displacement, hits or partner constraints.",
+    "expression": "p=t/duration; S=p^2*(3-2*p); sin=sin(2*pi*cycles*p+phase_rad); pulse=sin(pi*p)^2; ease=S; release=1-S; constant=1; angle_rad=bias_rad+amplitude_rad*curve; visual_pelvis_height_m=height_offset_m*curve; quaternion key sign flips if dot(previous,current)<0",
+    "sources": "tools/animal_assets/caiman_action_poses.py:apply/curve; author_caiman_actions.py:bake; mother_p04_v1.tres",
+    "parameter_ids": [
+        "PAR-PRESENTATION-P04-MOTHER-ANIMATION-METADATA"
+    ],
+    "operations": [
+        "Use normalized time, then evaluate selected curve with explicit units",
+        "Rotate anatomical pelvis/chest/neck/jaw/limbs; root unchanged; walk IK afterwards",
+        "Keep adjacent quaternion signs in same hemisphere for full360degree roll",
+        "Record visual markers only; do not call damage/alarm or constraint APIs"
+    ],
+    "rounding": "Frames round(duration*30); fractional end frame retained; float matrices/quaternions",
+    "limits": "Current duration>0 and duty in(0,1); no production parameter clamping. Curves do not establish mesh-ground, water or paired interaction alignment.",
+    "use_conditions": "20 new mother display clips only; juvenile no new locomotion/action abilities",
+    "example": "roll1.6s at p=.5: S=.5, pelvis Y rotation=2*pi*.5=pi; root translation zero. Death2.2s ends at pelvis .85rad / -.045m visual offset and holds; no gameplay death.",
+    "version": "CURRENT_IMPLEMENTATION",
+    "design_status": "PROPOSED",
+    "runtime_status": "VERIFIED5phase head roundtrip per clip under1mm; new20visual UNVERIFIED"
+}
 ]

@@ -742,6 +742,8 @@
 | PAR-PRESENTATION-P03-RIG-MOTHER-JAW-PLANE | P03 MOTHER jaw_plane 暂定几何 | presentation/J | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p03-rig-mother-jaw-plane) |
 | PAR-PRESENTATION-P03-RIG-MOTHER-MOUTH-GEOMETRY | P03 MOTHER mouth_geometry 独立制作数据 | presentation/J | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p03-rig-mother-mouth-geometry) |
 | PAR-PRESENTATION-P03-RIG-MOTHER-POINTS | P03 MOTHER points 暂定几何 | presentation/J | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p03-rig-mother-points) |
+| PAR-PRESENTATION-P04-JUVENILE-ANIMATION-METADATA | P04 juvenile 动画制作与片段元数据 | presentation/J | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p04-juvenile-animation-metadata) |
+| PAR-PRESENTATION-P04-MOTHER-ANIMATION-METADATA | P04 mother 动画制作与片段元数据 | presentation/J | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p04-mother-animation-metadata) |
 | PAR-PRESENTATION-TRIPO-CAVITY-EXTRACTION | Tripo口腔提取阈值 | presentation/J | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-tripo-cavity-extraction) |
 | PAR-PRESENTATION-TRIPO-CAVITY-JUVENILE-FIT | Tripo幼体口腔几何拟合 | presentation/J | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-tripo-cavity-juvenile-fit) |
 | PAR-PRESENTATION-TRIPO-CAVITY-MOTHER-FIT | Tripo母体口腔几何拟合 | presentation/J | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-tripo-cavity-mother-fit) |
