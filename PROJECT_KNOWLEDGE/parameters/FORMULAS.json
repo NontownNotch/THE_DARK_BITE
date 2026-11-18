@@ -1,4 +1,90 @@
 [
+{
+    "version":  "1",
+    "limits":  "No new production numeric approval. No static pose advertised as a clip; diving unavailable. Full map traversal/visual/hardware UNVERIFIED.",
+    "sources":  [
+                    "scripts/animal/action_motion.gd",
+                    "scripts/animal/attack_profile.gd",
+                    "scripts/animal/animal_motor.gd",
+                    "scripts/animal/native_gait_support.gd",
+                    "scripts/animal/jaguar_motion_adapter.gd",
+                    "scripts/animal/pounce_preflight.gd",
+                    "tools/animal_assets/author_jaguar_actions.py",
+                    "scripts/animal/jaguar_encounter_lab.gd",
+                    "scripts/animal/water_motor.gd",
+                    "scripts/animal/skeletal_animation_driver.gd",
+                    "resources/animal/jaguar_p09_v1.tres",
+                    "tools/animal_assets/jaguar_action_poses.py"
+                ],
+    "rounding":  "PackedFloat32 profile arrays; exact fractional author frame endpoints; phase clamp [0,1]; gait playback uses existing .65-1.45 limits; loop contact wrap intervals split",
+    "title":  "豹同钟动作、逻辑轨迹与原AI许可",
+    "use_conditions":  "Independent P09 lab and P07 Jaguar presentation only; Main unchanged",
+    "operations":  [
+                       "Clock first; prescriptive arc height only for explicit flag; old gravity path unchanged",
+                       "Whole-action single-target contact through existing resolver; blocked/dead/reset cancel",
+                       "Original planner keeps routes and Territory permissions; Motor tests projected midpoint and destination permission, then actual compound collision",
+                       "Author IK clamp is diagnostic; current maximum .000766 armature units, terrain IK not claimed",
+                       "Reverse only if signed forward speed crosses existing idle threshold; Wade chooses the authored wade clip",
+                       "P09 surface motor uses swim reference speed on local settings copy; bank and swim steps retain Territory permission",
+                       "While swimming, use original projected navigation heights only in challenge path queries and retain actual pose for combat",
+                       "Native forward and turn strokes share normalized phase; independent static-limb float",
+                       "Scale the encounter model only, preserve ground display anchor and float line",
+                       "Only the legacy resolver applies damage; new visual layer maps accepted attacks to bite, masking aquatic limbs",
+                       "Bake positive neck_01 pitch into the four water clips only. Retain neck_01 from swim base while blending EncounterBite.",
+                       "Preserve the same smoothed forward blend for foot phase and pose. Scale stride by visual scale. Use distinct pivot and sharp moving turn states.",
+                       "Grounded Encounter bite plays whole-body load and reach. SurfaceSwim overlays chest, head, jaw and forelegs. Neck base, tail and rear legs remain in the physical swim state.",
+                       "Project both navigation endpoints onto the route surface when the opt-in P09 body is swimming or transitioning. All territory path callers keep original permit checks."
+                   ],
+    "formula_id":  "F-P09-JAGUAR-MOTION",
+    "parameter_ids":  [
+                          "PAR-PRESENTATION-P09-JAGUAR-ANIMATION-METADATA",
+                          "PAR-WORLD-P09-POUNCE-PROFILE",
+                          "PAR-PRESENTATION-P09-JAGUAR-RIG-GEOMETRY",
+                          "PAR-ENCOUNTERS-P09-BITE-MOUTH_OFFSET_M",
+                          "PAR-WORLD-P07-WATER-SPEED_MPS",
+                          "PAR-PRESENTATION-P09-ENCOUNTER-LENGTH_MATCH",
+                          "PAR-ENCOUNTERS-JAGUAR-ATTACK_WINDUP",
+                          "PAR-PRESENTATION-P09-SWIM_HEAD_PITCH_RAD",
+                          "PAR-PRESENTATION-P09-TURN_STEP_METADATA",
+                          "PAR-PRESENTATION-P09-BITE_LOAD_METADATA"
+                      ],
+    "history":  [
+                    {
+                        "change":  "P09 initial formula; no formal approval",
+                        "date":  "2026-11-18"
+                    },
+                    {
+                        "change":  "P09 terrain bug fix and gait calculation evidence, no new formal approval",
+                        "date":  "2026-11-18"
+                    },
+                    {
+                        "change":  "P09 swim pursuit normalization and actual-speed swim stroke rate; no new approved values",
+                        "date":  "2026-11-18"
+                    },
+                    {
+                        "change":  "Derived encounter model length and resolver-controlled visual bite timing",
+                        "date":  "2026-11-18"
+                    },
+                    {
+                        "change":  "Requested half scale and added authored swim neck lift",
+                        "date":  "2026-11-18"
+                    },
+                    {
+                        "change":  "P09 angular-foot phase, visual stride scaling and full-body bite; approved ranges and timers untouched",
+                        "date":  "2026-11-18"
+                    },
+                    {
+                        "change":  "P09 patrol replans from buoyancy-adjusted poses; independent swim bite overlay retains shared resolver timing, no formal parameter approval",
+                        "date":  "2026-11-18"
+                    }
+                ],
+    "runtime_status":  "IMPLEMENTED_TARGETED_CHECKS",
+    "explanation":  "Authoritative AttackProfile timings; native metadata/GLB timing must agree. Actual-speed phase drives distinct foot patterns; Motor alone moves root; original Territory.allowed is mandatory for real-route binding.",
+    "design_status":  "PROPOSED",
+    "system":  "world",
+    "example":  "Pounce .25+.4+.45=1.1 s; knots (0,0,0), (0,.6,-.7), (0,.35,-1.5), (0,0,-2) m; mouth local y .388516426-.7/2=.038516426 m; trot 1.312 m/s / 0.9184 m per cycle = 1.42857 Hz; visible Jaguar length 0.5 * 7.189309 = 3.594655 m; at rest in tested water, mouth 0.082445 m above surface; live swim bite from sampled load to impact: .55936 m chest and .35836 m forepaw progression relative to root",
+    "expression":  "duration=sum(phases_seconds); phase=clamp((t-windup)/(duration-windup),0,1); cumulative=smoothstep(knots,phase); step=locked_basis*(sample(t)-sample(previous)); cycle_stride=reference_speed_mps*duration_s; stance_displacement=cycle_stride*support_fraction; gait_hz=abs(actual_velocity dot forward)/(lerp(adjacent_strides, reference_speed_weight)*display_scale); swim_cycles_per_s=clamp(max(planar_mps,abs(yaw_radps)*body_radius_m)/swim_reference_mps,0,1)/swim_duration_s; display_scale=encounter_mother_length_ratio*visible_mother_local_z_extent/jaguar_reference_blender_y_extent; bite_clip_time=remap(resolver_elapsed, [0,windup,duration], [0,close_marker,clip_duration]); turn_phase_step=abs(actual_yaw_radps)*dt/abs(authored_turn_radians_per_cycle); swim_chest_forward=strike_reach_m*strike-charge_shift_m*load; swim_paw_depth=lift_m*4*strike*(1-strike)"
+},
     {
         "formula_id":  "F-MOVE-TRAVEL",
         "system":  "mother",

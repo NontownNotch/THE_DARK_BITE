@@ -1,3 +1,11 @@
+## P09共享Motor与原AI权限端口（2026-11-18）
+
+AnimalMotor新增实例`motion_constraint:Callable`，默认空保持旧路径。只有当前AI适配器绑定时检查普通提议位姿、每个动作子段；不许可则停步或取消。`JaguarMotionAdapter.bind(real_actor, ai_proxy, routes=null, nest=ZERO, allowed=Callable())`：真实路线必须绑定原`Territory.allowed`，缺许可时拒绝；经原routes.request_path和in_bounds验证，绕行成本不等于允许当前直走。原地图/禁水/路线阈值不改。空routes仅用于显式平地fixture，不代表生产许可。
+
+`walk(speed,dt)`仅提交AI意向，`record_feedback`消费真实移动/受阻，`sync_proxy`让旧AI姿态与真实根一致；路线高度与身体中心差由原jaguar_height推导。Routine只在存在actual_progress_squared端口时用真实进展判停；原Motion保持旧分支。代理姿态允许旧AI转向，真实根仍只有Motor写。重置失效旧路径，所有ID去重基线保持。
+
+`pounce_preflight.check_space`检查逻辑形体沿所有轨迹段的碰撞、落点各形体中心/四角支撑与原AI许可；共享AnimationDriver的force调用也不能绕过。Profile.hit_rules显式高度所有权仅作用新pounce；原P06 29项通过。P09尚未把完整生产JaguarActor接入新Motor，主场景替换P14；已验证真实Routine请求fixture，完整地图遍历/AI观感仍人工UNVERIFIED。
+
 ## P08.2只读动作路径接口（2026-11-18）
 
 AnimalMotor新增action_path:Array[Transform3D]和action_path_tick，仅在advance_action记录实际move_and_collide/slide后的根位姿；reset_pose清空并使tick=-1。CombatAdapter只消费与actor.last_tick一致的路径，不推进Motor、不写根或读取渲染帧骨骼。低帧跳过整条水面轨迹时仍保留中间弧线。82项定向中包含完整陆地位移、弧线命中但首尾直线无候选和reset/取消；原运动参数不变，视觉UNVERIFIED。

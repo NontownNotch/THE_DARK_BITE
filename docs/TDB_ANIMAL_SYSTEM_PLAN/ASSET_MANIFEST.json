@@ -1,4 +1,168 @@
 {
+  "p09_current": {
+    "status":  "WAITING_VISUAL",
+    "model":  "assets/models/animals/jaguar/p09/jaguar_native_review_v3.glb",
+    "model_sha256":  "159c0743e4e252bf3d34b4619fa8357d2b40a713f15abfcefe132e3f43e4b11a",
+    "rig_map":  "assets/models/animals/jaguar/p09/jaguar_native_review_v3.rig.tres",
+    "rig_map_sha256":  "7f42195d57b4264af491d93d50b27e14df27696032325ea61f40b57a037870fb",
+    "animation_set":  "resources/animal/jaguar_p09_v1.tres",
+    "animation_set_sha256":  "fd86e746c9b1a61e514b54108cb64d414ff1ec1176de8a0dc1d1a14f8afcb808",
+    "clips":  32,
+    "encounter_scene":  "scenes/tests/jaguar_encounter_lab.tscn",
+    "production_migrated":  false,
+    "swim_v2":  [
+                    {
+                        "sha256":  "683f8907d7d8299d9a2d275a1ac83452c1f1a400c7906c2f8bc68c2494566e19",
+                        "path":  "assets/models/animals/animations/p09/jaguar_swim_v2.glb"
+                    },
+                    {
+                        "sha256":  "caa2cbbcd8ccace4b16b6b1ef7105531163f478d2b808e7d0ab4f0dcfc8cb0fb",
+                        "path":  "assets/models/animals/animations/p09/jaguar_swim_turn_L_v2.glb"
+                    },
+                    {
+                        "sha256":  "f511dde79a6fd8fc48089028d4e42cb1ccb1a8b70bf85e801d66cf78036e3754",
+                        "path":  "assets/models/animals/animations/p09/jaguar_swim_turn_R_v2.glb"
+                    },
+                    {
+                        "sha256":  "1e94f8d33e0eba7bbf898a63bbaae72c525854be11eb5cf991206a96a912cb6f",
+                        "path":  "assets/models/animals/animations/p09/jaguar_float_idle_v2.glb"
+                    }
+                ],
+    "swim_v3":  [
+                    {
+                        "sha256":  "55be0e1f8c3bdb533d552baf714387048d555a6d24296717e41f08e365a7dabd",
+                        "path":  "assets/models/animals/animations/p09/jaguar_swim_v3.glb"
+                    },
+                    {
+                        "sha256":  "1ca26fef7222d51bf8d5f680e30e0ac956479d6993b20f5fc076273a540e5967",
+                        "path":  "assets/models/animals/animations/p09/jaguar_swim_turn_L_v3.glb"
+                    },
+                    {
+                        "sha256":  "8c2cc52299976dd4015858d534784612fbd7a66e9353e04407964dc8080b46b1",
+                        "path":  "assets/models/animals/animations/p09/jaguar_swim_turn_R_v3.glb"
+                    },
+                    {
+                        "sha256":  "247dae085ee22a7d9b81f1993049eb7171c106e69730dec78c1c9da1047dae0a",
+                        "path":  "assets/models/animals/animations/p09/jaguar_float_idle_v3.glb"
+                    }
+                ],
+    "gait_charge":  [
+                        {
+                            "sha256":  "9906078a6d33abc6c7598b5ee5b4e9811e548d9865f5376bdd7043fe1e01721b",
+                            "path":  "assets/models/animals/animations/p09/jaguar_start_v2.glb"
+                        },
+                        {
+                            "sha256":  "09c2b22367d97b83ce179cbed13ad44224e2e93a43817cb70dd901c68190b0ec",
+                            "path":  "assets/models/animals/animations/p09/jaguar_stop_v2.glb"
+                        },
+                        {
+                            "sha256":  "3f0e8c1b38a6ce303ba31e18a47ffb66d06b7ff99071b87140dfe463ebe0605c",
+                            "path":  "assets/models/animals/animations/p09/jaguar_pivot_L_v2.glb"
+                        },
+                        {
+                            "sha256":  "7d82df0a8cb5e24fac726f90158d7f8a08ffbb4eb08beb9109e98e58d6d48d78",
+                            "path":  "assets/models/animals/animations/p09/jaguar_pivot_R_v2.glb"
+                        },
+                        {
+                            "sha256":  "e2e2b10eb9f86a5c746269120549aa0e27db9ba7853242cb45d85446cd4c1d4e",
+                            "path":  "assets/models/animals/animations/p09/jaguar_turn_walk_L_v1.glb"
+                        },
+                        {
+                            "sha256":  "4fa8242dd273cba89eb201078c791d87e6994bdd3db690833990a729a73903ca",
+                            "path":  "assets/models/animals/animations/p09/jaguar_turn_walk_R_v1.glb"
+                        },
+                        {
+                            "sha256":  "55d8e3777356b658defeb1a7c1c672e51edd094049b7a026e865c0c4a1dabe6f",
+                            "path":  "assets/models/animals/animations/p09/jaguar_bite_v2.glb"
+                        }
+                    ],
+    "swim_bite":  {
+                      "path":  "assets/models/animals/animations/p09/jaguar_swim_bite_v1.glb",
+                      "sha256":  "00ff1c722a8749b9f33f4cb7a89d4d62b0e9acaeaae932775486af9129727646",
+                      "report":  "assets/models/animals/animations/p09/jaguar_swim_bite_v1.report.json"
+                  }
+},
+  "p09_native_review": {
+    "date":  "2026-11-18",
+    "status":  "PARTIAL_DIAGNOSTIC_ONLY",
+    "source":  "assets/models/animals/jaguar/jaguar.glb",
+    "source_sha256":  "4faffba64ae49651b05a265e7f8070b1e9c17f595bc6437173e5a53b63cbfd42",
+    "original_metadata":  {
+                              "asset":  {
+                                            "extras":  {
+                                                           "author":  "Ear.Rodriguez (https://sketchfab.com/Ear.Rodriguez)",
+                                                           "license":  "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+                                                           "source":  "https://sketchfab.com/3d-models/jaguar-91c61c329d2a4668816f81f08dfcd492",
+                                                           "title":  "jaguar"
+                                                       },
+                                            "generator":  "Sketchfab-13.49.0",
+                                            "version":  "2.0"
+                                        },
+                              "animation_names":  [
+                                                      "skeleton #1|skeleton #1|skeleton #1|All Animations_skeleton #1"
+                                                  ]
+                          },
+    "derived":  "assets/models/animals/jaguar/p09/jaguar_native_review_v2.glb",
+    "derived_sha256":  "2a296839c597af83794d341a8825254c096b0c89db386b1d008660d682c7e115",
+    "report":  "assets/models/animals/jaguar/p09/jaguar_native_review_v2.report.json",
+    "rig_map":  "assets/models/animals/jaguar/p09/jaguar_native_review_v2.rig.tres",
+    "rig_map_sha256":  "a777d9ff3ef5039e9dab19372963a0518ff87c13365b9dea7475cdd548eb48b5",
+    "source_blend":  "tools/animal_assets/rig_sources/jaguar_native_review_v2.blend",
+    "entry":  "scenes/tests/jaguar_rig_preview.tscn",
+    "bones":  301,
+    "semantic_bones":  38,
+    "passive_sockets":  9,
+    "diagnostic_poses":  11,
+    "production_migrated":  false,
+    "full_animation_library":  false,
+    "verification":  {
+                         "godot_rig_checks":  3439,
+                         "failures":  0,
+                         "headless_import_exit":  0,
+                         "headless_preview_12_frames_exit":  0,
+                         "raw_source_unchanged":  true,
+                         "roundtrip_vertices":  14958,
+                         "source_influence_budget_pass":  true,
+                         "jaw_max_eye_mesh_displacement_m":  0,
+                         "jaw_max_tongue_mesh_displacement_m":  0,
+                         "visual_status":  "WAITING_USER_VISUAL",
+                         "known_limitations":  [
+                                                   "45-degree jaw extreme stretches lower jaw/throat skin; needs visual correction review",
+                                                   "Tongue is parented to head and stationary during jaw-only diagnostic; production bite requires coherent tongue/jaw pose",
+                                                   "Paw markers use native bone pivots, not approved sole contacts",
+                                                   "Diagnostic holds are not gameplay clips; no AnimationSet, AttackProfile or AI migration"
+                                               ]
+                     },
+    "remaining_actions":  [
+                              "idle",
+                              "alert",
+                              "walk",
+                              "trot",
+                              "run",
+                              "stalk",
+                              "start",
+                              "stop",
+                              "pivot_L",
+                              "pivot_R",
+                              "reverse",
+                              "pounce_takeoff",
+                              "pounce_air",
+                              "pounce_land",
+                              "bite",
+                              "pin_hold",
+                              "release",
+                              "struggle",
+                              "hurt_L",
+                              "hurt_R",
+                              "death",
+                              "wade",
+                              "swim",
+                              "swim_turn_L",
+                              "swim_turn_R",
+                              "bank_enter",
+                              "bank_exit"
+                          ]
+},
     "tripo_preparation":  {
                               "date":  "2026-11-17",
                               "status":  "PREPARATION_ONLY_WAITING_REAL_TRIPO_ASSETS",

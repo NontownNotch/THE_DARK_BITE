@@ -27,7 +27,12 @@ func advance(actor: CharacterBody3D, intent: AnimalIntent, p: AnimalProfile, tic
 		forward = minf(wish.length(), 1) * maxf(0, (-actor.global_basis.z).dot(wish.normalized()))
 	if probe.mode in [&"Wade", &"SurfaceSwim"] and probe.snapshot.wet and not is_zero_approx(forward) and not intent.motion_paused and actor.state.life == &"Alive" and "swim" in p.capabilities:
 		if bank.request(actor, settings, forward):
-			probe.transition_to(&"BankTransition")
+			var landing_pose := actor.global_transform
+			landing_pose.origin = bank.target
+			if not motion_constraint.is_valid() or motion_constraint.call(actor.global_transform, landing_pose):
+				probe.transition_to(&"BankTransition")
+			else:
+				bank.cancel("route_not_permitted")
 	var water: bool = probe.mode in [&"SurfaceSwim", &"BankTransition"]
 	if not water or not "swim" in p.capabilities:
 		if bank.active:
@@ -82,6 +87,16 @@ func advance(actor: CharacterBody3D, intent: AnimalIntent, p: AnimalProfile, tic
 			var goal: float = probe.snapshot.surface_m + p.body_size_m.y * (0.5 - settings.float_fraction)
 			acceleration = settings.spring_per_s2 * (goal - actor.global_position.y) - settings.vertical_damping_per_s * actor.velocity.y
 		actor.velocity.y = clampf(actor.velocity.y + acceleration * dt, -settings.vertical_limit_mps, settings.vertical_limit_mps)
+	var next_pose := actor.global_transform
+	next_pose.origin += actor.velocity.slide(Vector3.UP) * dt
+	if motion_constraint.is_valid() and not motion_constraint.call(actor.global_transform, next_pose):
+		actor.velocity.x = 0.0
+		actor.velocity.z = 0.0
+		last_rejection = &"route_not_permitted"
+		if bank.active:
+			bank.cancel("route_not_permitted")
+			probe.transition_to(&"SurfaceSwim")
+			actor.velocity.y = 0.0
 	desired_velocity_mps = actor.velocity
 	actor.floor_snap_length = p.floor_snap_m if landing else 0.0
 	actor.move_and_slide()

@@ -134,7 +134,7 @@ func advance(delta: float) -> void:
 			_stop()
 	var busy: bool = resolver.stage != resolver.Stage.READY
 	if busy:
-		var path: Dictionary = routine.territory.request_path(routine.actor.global_position, last_seen) if visible else {"ok": false}
+		var path := _path_to(last_seen) if visible else {"ok": false}
 		# Loss/block cancels impact, but retains the full remaining cooldown.
 		resolver.advance(delta, routine.actor, [receiver] if visible and path.ok else [], visible and path.ok)
 		_stop()
@@ -168,7 +168,7 @@ func advance(delta: float) -> void:
 	var distance := offset.length()
 	if distance <= maxf(0, resolver.attack_radius):
 		_stop()
-		var path: Dictionary = routine.territory.request_path(routine.actor.global_position, last_seen)
+		var path := _path_to(last_seen)
 		if not path.ok:
 			state = "STALK_MOTHER"
 			reason = "unreachable_mother"
@@ -187,7 +187,7 @@ func advance(delta: float) -> void:
 	_repath -= delta
 	if _repath <= 0 or routine.motion.points.is_empty():
 		_repath = maxf(0.01, repath_seconds)
-		var path: Dictionary = routine.territory.request_path(routine.actor.global_position, last_seen)
+		var path := _path_to(last_seen)
 		if not path.ok:
 			_stop()
 			reason = "unreachable_mother"
@@ -200,3 +200,6 @@ func advance(delta: float) -> void:
 	routine.motion.walk(routine.speed, delta)
 	routine.actor.rotation.y = rotate_toward(yaw, routine.actor.rotation.y, maxf(0.01, routine.turn_speed) * delta)
 	reason = routine.motion.reason
+
+func _path_to(target: Vector3) -> Dictionary:
+	return routine.territory.request_path(routine.actor.global_position, target)

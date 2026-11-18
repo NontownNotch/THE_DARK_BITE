@@ -1,3 +1,21 @@
+# P09豹适配实验（2026-11-18）
+
+地面 `bite` 使用全身蓄力与前探。浮游 `swim_bite` 从收胸收爪过渡到前肢扫水、胸肩带头前扑，并保留颈根抬起和后肢泳姿。两者都在原Resolver结算帧闭颌。前冲是相对Motor根的骨架表现，沿用原攻击范围、冷却及单次命中。
+
+实验关卡原Encounter攻击时钟向AnimationDriver提供展示时间。真正受理的前摇开启上半身bite，Resolver命中时刻对应资源的close标记。取消的前摇无对应结果，收起展示。受伤、死态、重置优先，原碰撞、范围、单次命中与领地行为保持。水中实测一次命中与下颌闭合对齐。
+
+浮游时，旧规划器读取实际根高会拒绝路径端点附着。P09实验实例在领地查询入口使用原导航表面，因此日常巡逻选点、活动锚点、追逐和搜索使用同一个高度规则。视线、距离、伤害和Motor使用实际根位姿。领地与巢穴许可仍由原路径及实际步进验证。回归在实地图浮游位置结束观察后选到C区并恢复位移，并继续验证水中CHASE。
+
+水岸补修由原地图水面几何绑定P07水陆组件。原领地继续规划路径，逐步许可按原地图高度取样检查中点及终点，实际复合形体由Motor求解。水中前进和上岸均走同一许可端口。HUD显示实际水陆状态、地面速度与拦截理由。25项组合包含F到E岸线跨越与落水恢复。
+
+开场移动测试使用F区已有观察与嗅探锚点，初始朝向沿其方向，R重播。适配器用水平位置确认路点，仍沿用既有容差判最终到达。实体在身体半径内越过中间路点时可推进索引，下一步仍由共享Motor检查许可与碰撞。20项组合检查覆盖真实实体完成该路线。较长巡逻仍可能收到route_not_permitted。
+
+`jaguar_encounter_lab.tscn`实例化真实关卡，实验调度驱动旧豹决策代理和共享Motor实体。每帧通过JaguarMotionAdapter转交路径及原地转向意向，Motor求解后同步实际姿态，沿用原Territory权限。原StealthHealth成功信号驱动已接入的受伤/死亡动画，颈/胸/髋由RigMap挂接实验Area。旧CombatResolver仍使用原接收器，实验扑击在`jaguar_animation_lab.tscn`走P09 Profile。17项组合与788项动作回归通过，真实地图全程和人工视觉UNVERIFIED。
+
+`jaguar_lab_combat.gd`仅组合原bite_adapter/CombatResolver及确认语义桥；SPACE和完整pounce预览入口均先检查空间，动作/Resolver/ActionMotion身份同步。`p09_pounce_profile.tres`拥有阶段与累计位移；新mouth_offset=(-.004741446,.038516426,-.581660509)m，源于v3牙齿中心减保留的.7m身体中心高度。未修改P08球域/扇区/遮挡或生产攻击/StealthHealth规则，不分强弱；无实际硬件输出。
+
+`JaguarMotionAdapter`对原Routine._travel请求的实验已覆盖真实到达、许可受阻及重置；生产完整Encounter组合未替换。旧Perception43/Search27/StealthHealth41定向回归通过，原J09 evidence既有来源hash/历史核验字段保留并追加P09回归事实；不把这些受控回归当作真实关卡路线人工验收。P09动作788项含撞墙/落空/一次确认、死亡定格和force不能绕过许可。所有数值提案/正式批准分离，日志p09_continue。
+
 # P08 接触适配接口（2026-11-18）
 
 - **P08.4当前**：mouth_radius_m=.4、assist_range_m=1.9、assist_arc_degrees=90；新增mouth_rear_tolerance_m=.25。mouth_sweep._within_rear_limit在扇区采样和sphere接触处共同检查 `dot(targetCenter - sampledMouth, horizontalForward) >= -rearTolerance`，不把球形重叠当绕过后缘限制的理由。使用本次路径位姿，不剪掉实际经过的历史轨迹。86/86、导入/12帧exit0；9参数validate0错误/19告警。原时间/结果/World接口保持，人工视觉/手感UNVERIFIED；下方较大数值均历史。

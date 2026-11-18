@@ -148,6 +148,7 @@
 | PAR-ENCOUNTERS-COMBAT_RESOLVER-OBSTACLE_MASK | 实体障碍查询位标 | encounters/J | UNKNOWN | [Design](../systems/encounters/DESIGN.md#par-encounters-combat_resolver-obstacle_mask) |
 | PAR-ENCOUNTERS-ENEMY-OBSTACLE_MASK | 实体障碍查询位标 | encounters/J | UNKNOWN | [Design](../systems/encounters/DESIGN.md#par-encounters-enemy-obstacle_mask) |
 | PAR-ENCOUNTERS-NOISE_EMITTER-SWIM_INTERVAL | 移动水声发送间隔 | encounters/J | UNKNOWN | [Design](../systems/encounters/DESIGN.md#par-encounters-noise_emitter-swim_interval) |
+| PAR-ENCOUNTERS-P09-BITE-MOUTH_OFFSET_M | mouth_offset_m（P09实验） | encounters/J | PROPOSED | [Design](../systems/encounters/DESIGN.md#par-encounters-p09-bite-mouth_offset_m) |
 | PAR-ENCOUNTERS-PERCEPTION_COMPONENT-OCCLUDER_MASK | 视线遮挡查询位标 | encounters/J | UNKNOWN | [Design](../systems/encounters/DESIGN.md#par-encounters-perception_component-occluder_mask) |
 | PAR-ENCOUNTERS-PERCEPTION_TEST-COLLISION_LAYER-17852B2DE3 | 场景属性：collision_layer | encounters/J | UNKNOWN | [Design](../systems/encounters/DESIGN.md#par-encounters-perception_test-collision_layer-17852b2de3) |
 | PAR-ENCOUNTERS-PERCEPTION_TEST-COLLISION_MASK-01D5CBFB80 | 相机障碍查询位标 | encounters/J | UNKNOWN | [Design](../systems/encounters/DESIGN.md#par-encounters-perception_test-collision_mask-01d5cbfb80) |
@@ -784,6 +785,12 @@
 | PAR-PRESENTATION-P03-RIG-MOTHER-POINTS | P03 MOTHER points 暂定几何 | presentation/J | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p03-rig-mother-points) |
 | PAR-PRESENTATION-P04-JUVENILE-ANIMATION-METADATA | P04 juvenile 动画制作与片段元数据 | presentation/J | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p04-juvenile-animation-metadata) |
 | PAR-PRESENTATION-P04-MOTHER-ANIMATION-METADATA | P04 mother 动画制作与片段元数据 | presentation/J | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p04-mother-animation-metadata) |
+| PAR-PRESENTATION-P09-BITE_LOAD_METADATA | 美洲豹咬击蓄力参数 | presentation/J | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p09-bite_load_metadata) |
+| PAR-PRESENTATION-P09-ENCOUNTER-LENGTH_MATCH | 关卡实验豹对齐母鳄展示长度 | presentation/J | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p09-encounter-length_match) |
+| PAR-PRESENTATION-P09-JAGUAR-ANIMATION-METADATA | 美洲豹原rig动作元数据（P09实验） | presentation/J | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p09-jaguar-animation-metadata) |
+| PAR-PRESENTATION-P09-JAGUAR-RIG-GEOMETRY | bones;socket_bones;socket_offsets（P09实验） | presentation/J | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p09-jaguar-rig-geometry) |
+| PAR-PRESENTATION-P09-SWIM_HEAD_PITCH_RAD | 豹游泳抬头俯仰角 | presentation/J | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p09-swim_head_pitch_rad) |
+| PAR-PRESENTATION-P09-TURN_STEP_METADATA | 美洲豹转向迈步参数 | presentation/J | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p09-turn_step_metadata) |
 | PAR-PRESENTATION-TRIPO-CAVITY-EXTRACTION | Tripo口腔提取阈值 | presentation/J | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-tripo-cavity-extraction) |
 | PAR-PRESENTATION-TRIPO-CAVITY-JUVENILE-FIT | Tripo幼体口腔几何拟合 | presentation/J | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-tripo-cavity-juvenile-fit) |
 | PAR-PRESENTATION-TRIPO-CAVITY-MOTHER-FIT | Tripo母体口腔几何拟合 | presentation/J | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-tripo-cavity-mother-fit) |
@@ -1077,6 +1084,7 @@
 | PAR-WORLD-GAMEPLAY_ZONES-LAYER-6B867ED42B | 场景属性：layer | world/J | UNKNOWN | [Design](../systems/world/DESIGN.md#par-world-gameplay_zones-layer-6b867ed42b) |
 | PAR-WORLD-GAMEPLAY_ZONES-OCCLUDER_MASK | 视线遮挡查询位标 | world/J | UNKNOWN | [Design](../systems/world/DESIGN.md#par-world-gameplay_zones-occluder_mask) |
 | PAR-WORLD-GAMEPLAY_ZONES-PROBE_LAYER | 母体区域探针层位标 | world/J | UNKNOWN | [Design](../systems/world/DESIGN.md#par-world-gameplay_zones-probe_layer) |
+| PAR-WORLD-P09-POUNCE-PROFILE | phases_seconds;trajectory_phases;trajectory_meters;water_trajectory_meters;hit_rules;cancel_rules（P09实验） | world/J | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-p09-pounce-profile) |
 | PAR-WORLD-PROJECT-CONFIG_VERSION-8B85978CF4 | 技术常量：config_version | world/J | UNKNOWN | [Design](../systems/world/DESIGN.md#par-world-project-config_version-8b85978cf4) |
 | PAR-WORLD-WAYPOINT_ROUTES-OBSTACLE_MASK | 实体障碍查询位标 | world/J | UNKNOWN | [Design](../systems/world/DESIGN.md#par-world-waypoint_routes-obstacle_mask) |
 | PAR-WORLD-DUALSENSE_TEST-ANCHOR_BOTTOM-244274FEC5 | 场景属性：anchor_bottom | world/K | UNKNOWN | [Design](../systems/world/DESIGN.md#par-world-dualsense_test-anchor_bottom-244274fec5) |

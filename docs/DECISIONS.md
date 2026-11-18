@@ -85,3 +85,10 @@
 - P08.1用户更正：所有当前实验攻击复用P06更新后的AttackProfile（陆地charge_lunge、水面surface_charge_lunge），取消短咬旁路和强弱输入。P08时序从现有Profile读取；统一强度复用Resolver现有strong_strength数值来源，以normal兼容载荷传递，不新增第二个强度参数。原生产迁移边界保持。
 
 - CombatResolver新增默认空的contact_candidates，只在独立实验适配器启用；权威结算、旧字段、原impact/冷却/强弱保留。嘴部使用同物理钟的根局部逻辑代理，不读取上一渲染帧骨姿；旋转分段与平移cast、Area初始重叠产出候选，统一排序后单目标提交。旧整数ID由实验桥跨实例单调映射，generation在桥内失效检查。生产迁移仍归P14；连续窗口和抓捕未启用。
+
+# P09 实验适配边界（2026-11-18）
+- 关卡实验为领地路径请求绑定浮游高度投影，巡逻、追逐和搜索共用原规划器。感知代理仍保留实测位姿，生产领地实例使用原路径输入。
+- 关卡实验按母鳄可见头尾长度缩放豹VisualRoot内的模型，Motor实体保留已有碰撞规格。Encounter既有攻击时钟驱动豹上半身咬击层，伤害仍由同一个Resolver结算。
+- 原豹rig在新派生版本烘焙参考rest、修正舌链与后喉权重；共享AnimationDriver经显式RigMap适配，不改生产Jaguar。动作元数据Resource是制作/运行唯一数值源。
+- 实验扑击由AttackProfile同钟轨迹驱动，显式trajectory_owns_height仅让该轨迹拥有高度，Motor仍是唯一根写者；起跳/航迹/落点预检查与运行中碰撞分别拒绝/取消。旧Profile缺省路径不变。
+- 实验JaguarMotionAdapter消费既有AI执行层请求；AI使用独立代理姿态，真实角色只由共享Motor推进。Routine只增加可选真实移动反馈端口，默认空保持原行为。主场景迁移仍P14。

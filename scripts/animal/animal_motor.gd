@@ -15,6 +15,8 @@ var _action_vertical_speed: float = 0.0
 ## Read-only executed path for same-tick combat sweeps, including water arc knots.
 var action_path: Array[Transform3D] = []
 var action_path_tick := -1
+## Optional local AI permission policy; no target/perception information.
+var motion_constraint: Callable
 var avoidance = preload("res://scripts/animal/local_avoidance.gd").new()
 
 func configure(actor: CharacterBody3D, p: AnimalProfile) -> void:
@@ -64,6 +66,10 @@ func advance(actor: CharacterBody3D, intent: AnimalIntent, p: AnimalProfile, tic
 	var proposed: Vector3 = avoidance.global_position - before
 	var proposed_basis: Basis = avoidance.global_basis
 	var proposed_yaw: float = avoidance.rotation.y
+	if motion_constraint.is_valid() and not motion_constraint.call(actor.global_transform, Transform3D(proposed_basis, before + proposed)):
+		stop(actor)
+		last_rejection = &"route_not_permitted"
+		return
 	desired_velocity_mps = proposed / dt
 	# Corner release may only make a yaw legal AFTER its swept shift.
 	# Never install that yaw at the old position and rely on penetration recovery.
@@ -109,9 +115,15 @@ func advance_action(actor: CharacterBody3D, motion, p: AnimalProfile, tick: int,
 	var before := actor.global_position
 	var blocked := false
 	var floor_hit := false
+	var prescribed_height: bool = motion.profile.hit_rules.get("trajectory_owns_height", false)
 	for index in range(motion.segments.size()):
 		var segment: Vector3 = motion.segments[index]
-		if not motion.water and index == motion.segments.size() - 1:
+		var next_pose := actor.global_transform
+		next_pose.origin += segment
+		if motion_constraint.is_valid() and not motion_constraint.call(actor.global_transform, next_pose):
+			blocked = true
+			break
+		if not motion.water and not prescribed_height and index == motion.segments.size() - 1:
 			_action_vertical_speed -= p.gravity_mps2 * dt
 			segment.y += _action_vertical_speed * dt
 		var collision := actor.move_and_collide(segment)
@@ -129,6 +141,8 @@ func advance_action(actor: CharacterBody3D, motion, p: AnimalProfile, tick: int,
 					break
 		action_path.append(actor.global_transform)
 	action_airborne = actor.global_position.y > motion.origin_y + p.collision_margin_m * 2 if motion.water else not floor_hit
+	if prescribed_height and not motion.water:
+		action_airborne = not floor_hit and actor.global_position.y > motion.origin_y + p.collision_margin_m * 2
 	actual_velocity_mps = (actor.global_position - before) / dt
 	desired_velocity_mps = actual_velocity_mps
 	actor.velocity = actual_velocity_mps

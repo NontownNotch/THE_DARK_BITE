@@ -144,7 +144,8 @@ func _travel(delta: float, speed_override: float = -1.0) -> void:
 	speed = move_toward(speed, maxf(0.01, desired) * ratio, maxf(0.01, acceleration) * delta)
 	var arrived: bool = motion.walk(speed, delta)
 	actor.rotation.y = rotate_toward(yaw, actor.rotation.y, maxf(0.01, turn_speed) * delta)
-	_stalled = _stalled + delta if before.distance_squared_to(actor.global_position) < 0.00000001 else 0.0
+	var progress_sq: float = motion.actual_progress_squared() if motion.has_method("actual_progress_squared") else before.distance_squared_to(actor.global_position)
+	_stalled = _stalled + delta if progress_sq < 0.00000001 else 0.0
 	if arrived:
 		if not _clue:
 			director.record_visit(zone_id)

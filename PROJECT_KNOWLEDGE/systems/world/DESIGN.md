@@ -1,5 +1,9 @@
 # 洪泛地图、遮蔽与路线
 
+P09关卡实验中，豹落水后浮游，已验证从F区岸边进入水道。实验沿用地图现有水面及领地规则。水陆过渡由共享Motor和Probe计算，全部上岸点和长程巡逻仍需人工走查。
+
+P09独立豹实验保留P01逻辑身体尺寸，不随新展示模型暗改碰撞。扑击先检起跳航迹和落点各身体逻辑区域支撑；接受后锁定方向，由共享Motor执行分段轨迹，途中新障碍仍会取消，落空正常恢复。只对显式trajectory_owns_height使用给定弧线高度，蓄力未离地不误报Airborne；旧母体重力路径保持。
+
 P08.2为覆盖全动作期间嘴部经过的范围，Motor只读导出每次advance_action中实际碰撞求解后的根位姿节点及tick，reset使其失效。P08直接消费这些节点扫掠，低帧水面跃起保留中间弧线；不改变运动、碰撞参数或根写者。82项含弧线内/首尾直线外靶检查通过，画面待人工。
 
 P08.1实验接回P06 AttackProfile原陆地突进和水面跃起，资源的阶段与两条轨迹均未改。Motor仍唯一写根；其motion.identity与Resolver映射ID对齐，避免有效攻击被误当旧动作取消。靶点高度从既有地面顶面、角色半高和嘴偏移推导，未改碰撞尺寸。完整陆地轨迹与水面动作/取消自动通过，视觉未验。
@@ -340,6 +344,7 @@ flowchart LR
 | <a id="par-world-gameplay_zones-layer-6b867ed42b"></a>**PAR-WORLD-GAMEPLAY_ZONES-LAYER-6B867ED42B**<br>场景属性：layer<br>配置ZoneDebug的layer；位置/形状/光色等归场景，不自动等同玩法平衡。 | UNKNOWN（场景显式值不是引擎默认；若绑定脚本可追源ID） → 10 | UNVERIFIED | bitmask（位标）<br>N/A…N/A | ↑按该属性分量改变摆放/形状/显示；方向取决于轴和对象，不能一概当作更强。<br>↓反向改变对应分量；会间接影响通行、视线或构图，需人工核对。 | UNKNOWN / IMPLEMENTED |
 | <a id="par-world-gameplay_zones-occluder_mask"></a>**PAR-WORLD-GAMEPLAY_ZONES-OCCLUDER_MASK**<br>视线遮挡查询位标<br>配置视线遮挡查询位标；适用对象与分支见来源、使用条件和关联公式。 | 4 → 4 | Main/GameplayZones=4 | bitmask（位标）<br>N/A…N/A | ↑N/A（编码/选择值，不能按大或小调平衡）<br>↓N/A（编码/选择值，不能按大或小调平衡） | UNKNOWN / VERIFIED |
 | <a id="par-world-gameplay_zones-probe_layer"></a>**PAR-WORLD-GAMEPLAY_ZONES-PROBE_LAYER**<br>母体区域探针层位标<br>配置母体区域探针层位标；适用对象与分支见来源、使用条件和关联公式。 | 2 → 2 | Main/GameplayZones=2 | bitmask（位标）<br>N/A…N/A | ↑N/A（编码/选择值，不能按大或小调平衡）<br>↓N/A（编码/选择值，不能按大或小调平衡） | UNKNOWN / VERIFIED |
+| <a id="par-world-p09-pounce-profile"></a>**PAR-WORLD-P09-POUNCE-PROFILE**<br>phases_seconds;trajectory_phases;trajectory_meters;water_trajectory_meters;hit_rules;cancel_rules（P0…（完整值见注册表）<br>Experimental P09 only; existing production movement/perception/water permissions unchanged | N/A; isolated Resource definition/override only → [gd_resource type="Resource" script_class="AnimalAttackProfile" load_steps=2 format=3]  [ext_resource type="Script" path="res://scripts/animal/attack_profile.gd" id="1"]  [resource…（完整值见注册表） | Pounce wall/preflight/landing/miss/single confirmed contact/reset and route refusal passed; no production migration | s / m / normalized phase / flags<br>N/A mixed units…N/A mixed units | ↑Depends on the selected field; no monotonic difficulty claim<br>↓Depends on the selected field; no monotonic difficulty claim | PROPOSED / IMPLEMENTED |
 | <a id="par-world-project-config_version-8b85978cf4"></a>**PAR-WORLD-PROJECT-CONFIG_VERSION-8B85978CF4**<br>技术常量：config_version<br>源码中固定的技术/复合常量；完整表达式和实际使用位置保留，未推断负责人意图。 | 5 → 5 | UNVERIFIED | UNKNOWN<br>UNKNOWN | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / IMPLEMENTED |
 | <a id="par-world-waypoint_routes-obstacle_mask"></a>**PAR-WORLD-WAYPOINT_ROUTES-OBSTACLE_MASK**<br>实体障碍查询位标<br>配置实体障碍查询位标；适用对象与分支见来源、使用条件和关联公式。 | 1 → 1 | Main/MotherPlaceholder/Waypoints=1 | bitmask（位标）<br>N/A…N/A | ↑N/A（编码/选择值，不能按大或小调平衡）<br>↓N/A（编码/选择值，不能按大或小调平衡） | UNKNOWN / VERIFIED |
 
@@ -363,6 +368,20 @@ flowchart LR
 ### 本系统公式与计算案例
 
 下列例子是说明运算步骤，不是新批准的设计值。每个公式的参数依赖由FORMULAS.json中的Parameter ID关联；同一参数修改后必须复核所有引用它的公式。
+
+#### F-P09-JAGUAR-MOTION — 豹同钟动作、逻辑轨迹与原AI许可
+
+Authoritative AttackProfile timings; native metadata/GLB timing must agree. Actual-speed phase drives distinct foot patterns; Motor alone moves root; original Territory.allowed is mandatory for real-route binding.
+
+计算顺序：duration=sum(phases_seconds); phase=clamp((t-windup)/(duration-windup),0,1); cumulative=smoothstep(knots,phase); step=locked_basis*(sample(t)-sample(previous)); cycle_stride=reference_speed_mps*duration_s; stance_displacement=cycle_stride*support_fraction; gait_hz=abs(actual_velocity dot forward)/(lerp(adjacent_strides, reference_speed_weight)*display_scale); swim_cycles_per_s=clamp(max(planar_mps,abs(yaw_radps)*body_radius_m)/swim_reference_mps,0,1)/swim_duration_s; display_scale=encounter_mother_length_ratio*visible_mother_local_z_extent/jaguar_reference_blender_y_extent; bite_clip_time=remap(resolver_elapsed, [0,windup,duration], [0,close_marker,clip_duration]); turn_phase_step=abs(actual_yaw_radps)*dt/abs(authored_turn_radians_per_cycle); swim_chest_forward=strike_reach_m*strike-charge_shift_m*load; swim_paw_depth=lift_m*4*strike*(1-strike)
+
+取整：PackedFloat32 profile arrays; exact fractional author frame endpoints; phase clamp [0,1]; gait playback uses existing .65-1.45 limits; loop contact wrap intervals split。限制：No new production numeric approval. No static pose advertised as a clip; diving unavailable. Full map traversal/visual/hardware UNVERIFIED.。条件：Independent P09 lab and P07 Jaguar presentation only; Main unchanged。
+
+例子：Pounce .25+.4+.45=1.1 s; knots (0,0,0), (0,.6,-.7), (0,.35,-1.5), (0,0,-2) m; mouth local y .388516426-.7/2=.038516426 m; trot 1.312 m/s / 0.9184 m per cycle = 1.42857 Hz; visible Jaguar length 0.5 * 7.189309 = 3.594655 m; at rest in tested water, mouth 0.082445 m above surface; live swim bite from sampled load to impact: .55936 m chest and .35836 m forepaw progression relative to root
+
+输入参数ID：PAR-PRESENTATION-P09-JAGUAR-ANIMATION-METADATA、PAR-WORLD-P09-POUNCE-PROFILE、PAR-PRESENTATION-P09-JAGUAR-RIG-GEOMETRY、PAR-ENCOUNTERS-P09-BITE-MOUTH_OFFSET_M、PAR-WORLD-P07-WATER-SPEED_MPS、PAR-PRESENTATION-P09-ENCOUNTER-LENGTH_MATCH、PAR-ENCOUNTERS-JAGUAR-ATTACK_WINDUP、PAR-PRESENTATION-P09-SWIM_HEAD_PITCH_RAD、PAR-PRESENTATION-P09-TURN_STEP_METADATA、PAR-PRESENTATION-P09-BITE_LOAD_METADATA。输出是上述表达式的结果；不是另一个独立维护的配置值。
+
+代码来源：scripts/animal/action_motion.gd scripts/animal/attack_profile.gd scripts/animal/animal_motor.gd scripts/animal/native_gait_support.gd scripts/animal/jaguar_motion_adapter.gd scripts/animal/pounce_preflight.gd tools/animal_assets/author_jaguar_actions.py scripts/animal/jaguar_encounter_lab.gd scripts/animal/water_motor.gd scripts/animal/skeletal_animation_driver.gd resources/animal/jaguar_p09_v1.tres tools/animal_assets/jaguar_action_poses.py。公式状态：PROPOSED；IMPLEMENTED_TARGETED_CHECKS。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
 
 #### F-WORLD-NAV — 路点通行采样与体型限制
 

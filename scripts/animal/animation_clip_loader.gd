@@ -5,25 +5,39 @@ var skeleton: Skeleton3D
 var model: Node3D
 var player: AnimationPlayer
 var missing: PackedStringArray = []
+var unsupported: PackedStringArray = []
 
 func compatible_set(source: AnimalAnimationSet) -> AnimalAnimationSet:
 	var result := source.duplicate(true) as AnimalAnimationSet
+	unsupported = PackedStringArray(result.gait_metadata.get("unsupported_aliases", []))
+	# P09 native aliases share one authoring spec; resolve into instance metadata.
+	if result.gait_metadata.has("native_clips"):
+		result.gait_metadata["clips"] = {}
+		for alias in result.clips:
+			var native: String = str(result.clips[alias])
+			if not result.gait_metadata.native_clips.has(native):
+				errors.append("missing native specification " + native)
+				continue
+			result.gait_metadata.clips[str(alias)] = result.gait_metadata.native_clips[native].duplicate(true)
+		if result.attack_profile != null:
+			result.attack_profile.apply_timing(result.gait_metadata)
 	if not result.gait_metadata.get("clips", {}).has("idle_breathe"):
 		errors.append("missing compatible base metadata idle_breathe")
 		return result
 	for alias: String in ["idle_breathe", "start", "stop", "turn_L", "turn_R", "reverse", "low_walk", "high_walk", "burst", "crawl", "float_idle", "swim_slow", "swim_fast", "swim_turn_L", "swim_turn_R", "dive_enter", "dive_loop", "surface", "bank_enter", "bank_exit", "death", "hurt_L", "hurt_R"]:
 		if not result.clips.has(StringName(alias)):
 			result.clips[StringName(alias)] = &"MISSING"
-			missing.append(alias)
+			if not alias in unsupported:
+				missing.append(alias)
 	for alias in result.clips:
 		if not result.gait_metadata.clips.has(str(alias)):
 			result.gait_metadata.clips[str(alias)] = result.gait_metadata.clips.idle_breathe.duplicate(true)
-			if not str(alias) in missing:
+			if not str(alias) in missing and not str(alias) in unsupported:
 				missing.append(str(alias))
 	return result
 
 func has_clip(alias: StringName) -> bool:
-	return player != null and player.has_animation(alias) and not str(alias) in missing
+	return player != null and player.has_animation(alias) and not str(alias) in missing and not str(alias) in unsupported
 
 func find_type(node: Node, type: String) -> Node:
 	if node.is_class(type):
@@ -50,6 +64,10 @@ func build(visual: Node3D, set_resource: AnimalAnimationSet) -> bool:
 		var spec: Dictionary = metadata.clips[String(alias)]
 		var version: String = spec.get("output_version", metadata.output_version)
 		var path := "res://assets/models/animals/animations/p04/%s_%s_%s.glb" % [metadata.role, alias, version]
+		if spec.has("source_path"):
+			path = "res://" + str(spec.source_path)
+		if str(alias) in unsupported:
+			continue # Compatibility graph node only; cannot be requested or advertised.
 		if str(alias) in missing or not ResourceLoader.exists(path):
 			if not str(alias) in missing:
 				missing.append(str(alias))
@@ -80,7 +98,7 @@ func build(visual: Node3D, set_resource: AnimalAnimationSet) -> bool:
 		library.add_animation(alias, clip)
 		source.free()
 	# Per-instance rest pose fallback, never substitute an attack and claim it valid.
-	for alias in missing:
+	for alias in missing + unsupported:
 		var fallback := Animation.new()
 		fallback.length = float(metadata.clips[alias].duration_s)
 		for bone in skeleton.get_bone_count():

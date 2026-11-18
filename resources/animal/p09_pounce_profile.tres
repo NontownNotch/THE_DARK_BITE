@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="AnimalAttackProfile" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/animal/attack_profile.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+action_id = &"pounce"
+phases_seconds = PackedFloat32Array(0.25, 0.4, 0.45)
+trajectory_phases = PackedFloat32Array(0, 0.35, 0.7, 1)
+trajectory_meters = PackedVector3Array(0, 0, 0, 0, 0.6, -0.7, 0, 0.35, -1.5, 0, 0, -2)
+water_trajectory_meters = PackedVector3Array(0, 0, 0, 0, 0.6, -0.7, 0, 0.35, -1.5, 0, 0, -2)
+hit_rules = {"trajectory_owns_height": true, "requires_landing": true}
+cancel_rules = PackedStringArray("blocked", "dead", "reset", "despawn", "focus_lost")

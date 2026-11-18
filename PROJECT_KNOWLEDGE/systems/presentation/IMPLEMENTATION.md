@@ -1,5 +1,29 @@
 # 镜头、模型与UI技术实现
 
+P09 `swim_bite` 经 Blender MCP 烘焙，由 AnimationSet 接入动作预览和真实关卡。浮游时 AnimationTree 覆盖胸、前肢、上颈、头与颌，保留颈根、后腿和尾巴的基础泳姿。实际咬合帧的胸、前爪相对角色根前探约0.56和0.36m；口部仍在水面上。独立扑击的 AttackProfile 和 P07 的基础游泳继续复用原配置，完整观感待人工验收。
+
+P09新起停与转向由Blender MCP重烘至AnimationSet。角位移按原地或行进转片每周期的角度累加相位，前向混合以同一平滑权重计算显示步幅和骨姿。步频纳入模型展示倍率。起步完整结束时续接走路相位零，换向快于地面直进时选择行进转片。咬击v2由原Resolver把命中映射至闭颌标记，地面全身加载并前探，其他介质用水上遮罩保留颈根及四肢。无新增物理位移或伤害入口。
+
+当前P09豹展示倍率2.537653，长3.594655m。AnimationSet集中定义半长倍率与+0.38 rad抬颈角，Blender MCP由原骨架重烘四个v3水面动作。EncounterBite遮罩保留neck_01的水面姿态。静浮口部挂点高出实测水面0.082445m，水中实际咬击回归仍在水面上。下方等长数据是历史。
+
+P09关卡实例的展示倍率是母鳄局部Z可见网格包络除以v3豹原参考报告Blender Y包络。当前7.189309m / 1.416527m，倍率5.075306。展示根在陆地补偿足底，浮游按现有浮力比保留显示水线。EncounterBite使用原bite轨道和RigMap胸颈头颌遮罩，原Resolver前摇与命中后时序分别映射到咬合标记前后。命中、失效与重置仍由原逻辑负责，视觉层无伤害副作用。35项关卡含实际水中闭颌/一次受击测试通过。
+
+P09游泳v2由Blender MCP使用同一原骨架烘焙四片。原泳片陆地支撑与站立足朝向改为连续推水/回收和足部俯仰。实际平面速度和转弯速度折算到共用划水相位，直游和转向取同一相位，静浮使用独立放松姿态。AnimationSet一次切换关卡、动作实验与P07入口。830项动作及77项水陆回归通过，人工视觉待验。
+
+2026-11-18 P09续批：当前`jaguar_native_review_v3`保留301骨/4网格，参考rest冻结误差1.89e-7局部单位；三条舌根转为颌子级、150个后喉顶点将颌权重交还已有主影响。足底参考来自实际远端权重网格最低5%顶点，嘴参考来自牙齿包络。当前RigMap38语义骨/9插槽，3443定向通过；口部/肩胯变形和Godot画面仍UNVERIFIED，v2静舌/pivot限制为历史。
+
+`jaguar_p09_v1.tres`的native_clips为制作/运行唯一动作规格；39个别名仅引用28个原生规格（D表27+完整pounce）。walk/trot当前v2、run v3、stalk v2，其余v1；早期输出保留但不被选择。`author_jaguar_actions.py`对扑击从唯一AttackProfile读阶段，导出分段代理skin；`jaguar_action_poses.py`按原弯曲平面求解脚、控制脊柱/肩胛，所有幅度在Resource。明确不支持的3个潜水别名仅供旧图占位，不能请求/不列为缺失动画。
+
+共享Loader支持显式source_path并实例化native规格；Graph/LocalPose按RigMap解析骨名，旧鳄路径与接口保持。`native_gait_support.gd`仅从真实速度推进烘焙脚相位，不写骨/根、不冒充P12地形IK。`jaguar_animation_lab.tscn`和P07 `animal_water_lab`的豹均消费新资源；P05基础Motor实验仍为形体代理，P06/P08为母体入口，不替换其资源，生产Jaguar/Main归P14。
+
+最终788动作/扑击/AI与3443骨架检查通过；鳄40+29、感知43/搜索27/潜行41、水陆77通过，两个实验12帧exit0。首次死亡定格检查取样过早的失败保留，正常物理tick推进后通过。候选脚接触窗为解析支撑约定，仍需人工足底/滑步复核；静态截图不是完整循环视觉验收。日志`logs/agent_workflow/p09_continue`，四参数ID/公式均PROPOSED，正式UNKNOWN。
+
+2026-11-18 P09.1 PARTIAL：`scenes/tests/jaguar_rig_preview.tscn` → `tools/animal_assets/jaguar_rig_preview.gd`，手动采样`jaguar/p09/jaguar_native_review_v2.glb`的唯一诊断时间轴。预览以report的pose/time_s为唯一映射，保留原骨姿补偿；不调用reset_bone_poses。`review_jaguar_native.py`仅通过Blender MCP制作独立场景，保留原文件和其他Blender场景，active_scene导出、单场景制作源归档、拒覆盖输出。v1误导出多Scene失败归档，v2为1scene/1skin/301joint/4mesh。
+
+`jaguar_native_review_v2.rig.tres`含38语义骨及9被动插槽参考；原链为3 Spine+Chest、3 Neck、11 Tail，不为凑5脊柱强行重绑。口部由JawEnd/Nose骨标记估算，脚参考是骨pivot，贴合/足底仍UNVERIFIED；没有hurtbox尺寸或活动碰撞。3439检查验证导入骨姿、层级、诊断采样及已保存RigMap；14,958顶点的四网格源权重最多4影响，重导入有限值通过。45°颌极限皮肤及静止舌需修核；人工Godot/硬件未验。
+
+未接入路径：P09后续需制作27动作、共享Motor/AnimationDriver/Tree/AttackProfile及语义反馈全部同步、真实AI请求/受阻到达与扑击验收；当前原asset_preview保留原复合片段，不伪造新动作别名，P06/P07/P08仍使用既有资源。生产Main/JaguarActor替换为P14，既有Encounter/Perception/Territory/Search/StealthHealth和事件接口没有改动。原始来源元数据及SHA256在report保留；未下载依赖/素材或新增正式数值批准。
+
 2026-11-18用户确认P08完成（覆盖P08/.1–.4）。后续攻击及其他动作动画更新，须在同一任务同步当前边界内全部已接入消费者：资源/AnimationSet/Tree映射、预览和实际执行入口，以及有关动作时钟、Motor轨迹、命中窗口、取消/重置、过渡和语义反馈；不得只更新预览或保留硬编码旧片段/旧时序。攻击沿用P06更新动作与统一档位，其他动作同样及时同步。每次以最新已选用资源和配套元数据做定向验证并交接；未接入或人控场景路径明确归属待同步任务，不能擅自覆盖Main/提前迁移。执行合同见docs/TDB_ANIMAL_SYSTEM_PLAN/01_AGENT_CONTRACT.md第14条。此次仅记录任务级确认/后续规则，无新增画面/设备实测，旧记录保留。
 
 2026-11-18 P07.2：真实水陆实验场的母体使用P06 AnimationTree和AdaptiveGait。AnimationContext优先读取WaterProbe最终状态，Bank片段以物理上岸时钟采样。浸没率、物理水面和支撑权重进入动画及足IK。游泳不采陆地脚支撑，复用原根位移由Motor提供。P06 SIM入口仍可独立使用。豹/蜥代理与母体骨架自动验证通过，画面UNVERIFIED。

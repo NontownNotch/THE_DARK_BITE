@@ -13,6 +13,7 @@ const SWIM := 4
 @export var land_surface_height := 0.05
 @export var nest_exclusion_radius := 18.0
 var routes: Node3D
+var path_projection: Callable
 var semantic_zones: Node3D
 var terrain: Node3D
 var home := Vector3.ZERO
@@ -129,6 +130,9 @@ func _allowed(point: Vector3, areas: Array[Dictionary]) -> bool:
 func request_path(from: Vector3, to: Vector3) -> Dictionary:
 	if not is_instance_valid(routes):
 		return _failure("navigation_not_bound")
+	if path_projection.is_valid():
+		from = path_projection.call(from)
+		to = path_projection.call(to)
 	var areas := _batch_areas if _batch else _areas()
 	if not _allowed(from, areas) or not _allowed(to, areas):
 		return _failure("outside_configured_movement_or_nest_exclusion")

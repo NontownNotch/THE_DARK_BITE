@@ -1,41 +1,31 @@
 {
-    "context":  "J03_ISOLATED_REAL_TERRAIN_NOT_MAIN",
-    "defaults":  {
-                     "acceleration":  4.0,
-                     "blocked_seconds":  3.0,
-                     "glance_angle":  0.45,
-                     "glance_interval":  2.0,
-                     "minimum_speed_ratio":  0.25,
-                     "observe_seconds":  [
-                                             3.0,
-                                             6.0
-                                         ],
-                     "random_seed":  0,
-                     "rest_seconds":  [
-                                          6.0,
-                                          12.0
-                                      ],
-                     "scent_seconds":  [
-                                           2.0,
-                                           4.0
-                                       ],
-                     "slowdown_distance":  2.0,
-                     "stalk_speed":  1.2,
-                     "travel_speed":  3.0,
-                     "turn_speed":  2.0,
-                     "water_seconds":  [
-                                           4.0,
-                                           7.0
-                                       ]
-                 },
-    "date":  "2026-11-16",
-    "checks":  52,
-    "failures":  0,
-    "scope":  "14 defaults; real-terrain continuous motion, bounded turn, four timed activities, completion reselection, static/dynamic blockers, no-goal retry, explicit-clue stalk, autonomous multi-cycle. Main integration, visual quality, natural rhythm and hardware UNVERIFIED.",
-    "source_sha256":  {
-                          "tests/jaguar_routine_test.gd":  "4FA777CB1A62659FFBA71845FD8AB411FD378038CB7EEC471870A437A8964915",
-                          "scenes/tests/jaguar_routine_test.tscn":  "9EDF8E64269CA2A7A4EDFCA61C5238BB6456479614150EDA60A49E149A8AC510",
-                          "scripts/level01/jaguar_routine_test.gd":  "AC55B1BBC2C961339B731DA7096FCC9EFD568F4DAB6B0B494491DA7158F2EE33",
-                          "scripts/level01/jaguar_routine.gd":  "592354AB026BC7FA46FF928BB3A587D1E199246CC0318B3717CA6DEDD1D8C326"
-                      }
+  "context": "J03_ISOLATED_REAL_TERRAIN_NOT_MAIN",
+  "defaults": {
+    "acceleration": 4.0,
+    "blocked_seconds": 3.0,
+    "glance_angle": 0.45,
+    "glance_interval": 2.0,
+    "minimum_speed_ratio": 0.25,
+    "observe_seconds": [
+      3.0,
+      6.0
+    ],
+    "random_seed": 0,
+    "rest_seconds": [
+      6.0,
+      12.0
+    ],
+    "scent_seconds": [
+      2.0,
+      4.0
+    ],
+    "slowdown_distance": 2.0,
+    "stalk_speed": 1.2,
+    "travel_speed": 3.0,
+    "turn_speed": 2.0,
+    "water_seconds": [
+      4.0,
+      7.0
+    ]
+  }
 }

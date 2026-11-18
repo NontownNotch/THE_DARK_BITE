@@ -1,0 +1,7 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/animal/bite_settings.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+mouth_offset_m = Vector3(-0.004741446, 0.038516426, -0.581660509)

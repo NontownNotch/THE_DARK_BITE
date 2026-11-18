@@ -1,5 +1,21 @@
 # P02 资产筛选、导入与剩余验收
 
+## P09 当前豹实验资产（2026-11-18）
+
+当前32个原生动作。新增浮游扑咬 `jaguar_swim_bite_v1.glb`，与地面咬击共用Resolver时间轴，动作实验可直接预览。JSON记录哈希和制作报告。较早的新版起停、转身及陆地咬击继续沿用，Godot画面待人工验收。
+
+当前直游、左右转向和静浮为v3，烘焙同一抬颈角，保留v2。关卡、动作实验与P07共用动画集。关卡展示头尾缩到上一版一半，逻辑形体沿用原值。JSON附v3哈希。
+
+泳片补修新增独立静浮并重烘直游、左右转各一片。当前共29个原生动作，关卡、动画与P07实验统一读取同一AnimationSet。四份v2资源哈希见JSON，旧片保留，视觉待验。
+
+v3保留301骨及原网格，修正舌根、后喉权重、足底和嘴部标定。当前动画集为`resources/animal/jaguar_p09_v1.tres`，含27个目标动作及整段扑击。关卡AI实验、扑击实验与P07水陆实验都使用该模型和动画集。原文件来源/署名见下方v2记录，当前资产哈希见JSON及续批日志。Godot人工视觉待验。
+
+## P09.1 美洲豹原rig诊断派生（2026-11-18，PARTIAL）
+
+保留已选用`jaguar/jaguar.glb`原hash/材质/来源与301骨，复用P02 `jaguar_mapfit_v3.tscn`展示标定；新增`jaguar/p09/jaguar_native_review_v2.glb/.rig.tres/.report.json`及`tools/animal_assets/rig_sources/jaguar_native_review_v2.blend`。仅1scene/1skin/4mesh/301joint与11姿态诊断时间轴，**不是27动作完成或生产替换**。四网格14958顶点权重≤4，无未加权，Godot3439检查/导入12帧通过；v1多Scene错误保存在ignored日志，不作为候选。
+
+F6 `scenes/tests/jaguar_rig_preview.tscn`：SPACE/R/1–3。45°颌极限皮肤形变、静止舌与未标定足底参考待修核；人工Godot画面/硬件UNVERIFIED。全部剩余动作/AI/扑击仍P09，Main属P14；原资产选择不变。原作者/许可字符串仅按已有metadata保留，不新增授权结论；没有下载/付费素材/新增依赖。详情见report与`logs/agent_workflow/p09_1`、TASK_HISTORY。
+
 ## P03.4 当前资产：实际Tripo内腔已取得并回接（2026-11-17）
 
 用户提供`tripo_incoming/{mother,juvenile}/candidate_01.glb`，两份原档保留。母16605676 bytes/501308三角，SHA256 `db93bd17f65de42600e74dad7fc09af68a2de360e19e2cba4ee6a7c3f8fd8986`；幼16831156 bytes/501530三角，SHA256 `00cfdd89ee4b18789c24a3c1512a4dcf69c7f8af06f3b6c1f790a2ed34920285`。各1mesh/无skin/3张2K内嵌图，generator为Tripo；receipt缺失，实际模型版本/收费UNKNOWN，不冒称免费H2.5实证。本轮未调用生成/消耗积分/购买/新增依赖。

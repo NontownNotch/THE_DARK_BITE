@@ -29,18 +29,19 @@ func connect_states(machine: AnimationNodeStateMachine, names: Array, blend_s: f
 				edge.xfade_time = _settings.start_blend_s
 			elif to == "Stop":
 				edge.xfade_time = _settings.stop_blend_s
-			elif to in ["TurnL", "TurnR"]:
+			elif to in ["TurnL", "TurnR", "ArcL", "ArcR"]:
 				edge.xfade_time = _settings.turn_blend_s
 			elif to in ["Wade", "SurfaceSwim", "Dive", "Dead", "BankTransition"]:
 				edge.xfade_time = {"Wade": _settings.wade_blend_s, "SurfaceSwim": _settings.swim_blend_s, "Dive": _settings.dive_blend_s, "Dead": _settings.death_blend_s, "BankTransition": _settings.bank_blend_s}[to]
 			machine.add_transition(from, to, edge)
 
-func build(set_resource: AnimalAnimationSet, settings: AnimalAnimationSettings, skeleton: Skeleton3D, model: Node3D, player: AnimationPlayer) -> AnimationNodeBlendTree:
+func build(set_resource: AnimalAnimationSet, settings: AnimalAnimationSettings, skeleton: Skeleton3D, model: Node3D, player: AnimationPlayer, rig: AnimalRigMap = null) -> AnimationNodeBlendTree:
 	_set = set_resource
 	_settings = settings
 	var root := AnimationNodeBlendTree.new()
 	var base := AnimationNodeStateMachine.new()
 	var ground := AnimationNodeStateMachine.new()
+	var native := set_resource.gait_metadata.has("native_clips")
 	for pair in [["Idle", "idle_breathe"], ["Starting", "start"], ["Stop", "stop"], ["TurnL", "turn_L"], ["TurnR", "turn_R"]]:
 		ground.add_node(pair[0], clip(pair[1], "parameters/Base/Ground/" + pair[0]))
 	var move := AnimationNodeBlendSpace1D.new()
@@ -55,10 +56,15 @@ func build(set_resource: AnimalAnimationSet, settings: AnimalAnimationSettings, 
 	low.add_node(&"Move", clip("crawl", "parameters/Base/Ground/Low/Move"))
 	connect_states(low, ["Idle", "Move"], settings.gait_blend_s)
 	ground.add_node(&"Low", low)
-	connect_states(ground, ["Idle", "Starting", "Move", "Stop", "TurnL", "TurnR", "Low"], settings.gait_blend_s)
+	var ground_states := ["Idle", "Starting", "Move", "Stop", "TurnL", "TurnR", "Low"]
+	if native and set_resource.clips.has(&"turn_walk_L") and set_resource.clips.has(&"turn_walk_R"):
+		for pair in [["ArcL", "turn_walk_L"], ["ArcR", "turn_walk_R"]]:
+			ground.add_node(pair[0], clip(pair[1], "parameters/Base/Ground/" + pair[0]))
+			ground_states.append(pair[0])
+	connect_states(ground, ground_states, settings.gait_blend_s)
 	base.add_node(&"Ground", ground)
 	var base_names := ["Ground"]
-	for pair in [["Wade", "low_walk"], ["Airborne", "float_idle"], ["Dead", "death"]]:
+	for pair in [["Wade", "wade" if native else "low_walk"], ["Airborne", "idle_breathe" if native else "float_idle"], ["Dead", "death"]]:
 		base.add_node(pair[0], clip(pair[1], "parameters/Base/" + pair[0]))
 		base_names.append(pair[0])
 	for branch: String in ["Dive", "BankTransition"]:
@@ -71,9 +77,10 @@ func build(set_resource: AnimalAnimationSet, settings: AnimalAnimationSettings, 
 		base_names.append(branch)
 	var swim := AnimationNodeBlendTree.new()
 	var speed := AnimationNodeBlendSpace1D.new()
-	for alias: String in ["float_idle", "swim_slow", "swim_fast"]:
-		var index: int = ["float_idle", "swim_slow", "swim_fast"].find(alias)
-		speed.add_blend_point(clip(alias, "parameters/Base/SurfaceSwim/Speed/" + alias), index / 2.0, -1, StringName(alias))
+	var speed_aliases := ["float_idle", "swim_fast"] if native else ["float_idle", "swim_slow", "swim_fast"]
+	for alias: String in speed_aliases:
+		var point := float(speed_aliases.find(alias)) / (speed_aliases.size() - 1)
+		speed.add_blend_point(clip(alias, "parameters/Base/SurfaceSwim/Speed/" + alias), point, -1, StringName(alias))
 	var turn := AnimationNodeBlendSpace1D.new()
 	turn.min_space = -1.0
 	for alias: String in ["swim_turn_L", "swim_slow", "swim_turn_R"]:
@@ -101,12 +108,20 @@ func build(set_resource: AnimalAnimationSet, settings: AnimalAnimationSettings, 
 	root.connect_node(&"Action", 1, &"Actions")
 	var previous := &"Action"
 	var masks := {"Hurt": ["chest", "neck_01", "scapula.L"], "HurtRight": ["chest", "neck_01", "scapula.R"], "Look": ["neck_01"], "Jaw": ["jaw"]}
+	if native and set_resource.clips.has(&"bite"):
+		# Retain the base of the neck so a bite cannot undo the swimming lift.
+		masks["EncounterBite"] = ["chest", "neck_02", "neck_03", "head", "jaw"]
+		masks["EncounterLandBite"] = []
+		if set_resource.clips.has(&"swim_bite"):
+			masks["EncounterSwimBite"] = masks["EncounterBite"] + ["scapula.L", "scapula.R",
+				"upperarm.L", "upperarm.R", "forearm.L", "forearm.R", "hand.L", "hand.R"]
 	var local_poses = preload("res://scripts/animal/local_pose_graph.gd").new()
-	var look_pose := local_poses.build(player, skeleton, model, settings)
+	var look_pose := local_poses.build(player, skeleton, model, settings, rig)
 	for layer: String in masks:
 		var blend := AnimationNodeBlend2.new()
-		blend.filter_enabled = true
+		blend.filter_enabled = not masks[layer].is_empty()
 		for bone: String in masks[layer]:
+			bone = str(rig.bones.get(StringName(bone), StringName(bone))) if rig != null else bone
 			if skeleton.find_bone(bone) < 0:
 				errors.append("missing mask bone " + layer + ":" + bone)
 			blend.set_filter_path(NodePath(str(model.get_path_to(skeleton)) + ":" + bone), true)
@@ -117,6 +132,10 @@ func build(set_resource: AnimalAnimationSet, settings: AnimalAnimationSettings, 
 			var jaw := AnimationNodeAnimation.new()
 			jaw.animation = &"P06Local/Jaw"
 			pose = jaw
+		elif layer in ["EncounterBite", "EncounterLandBite"]:
+			pose = clip("bite", "parameters/" + layer + "Pose")
+		elif layer == "EncounterSwimBite":
+			pose = clip("swim_bite", "parameters/EncounterSwimBitePose")
 		else:
 			pose = clip("hurt_L" if layer == "Hurt" else "hurt_R", "parameters/" + layer + "Pose")
 		root.add_node(StringName(layer + "Pose"), pose)

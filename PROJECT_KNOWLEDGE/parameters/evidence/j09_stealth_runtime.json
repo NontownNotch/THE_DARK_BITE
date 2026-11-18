@@ -1,4 +1,12 @@
 {
+  "p09_regression": {
+    "date":  "2026-11-18",
+    "task":  "P09",
+    "checks":  41,
+    "failures":  0,
+    "scope":  "Same controlled legacy J09 regression; no new visual/hardware confirmation",
+    "command_log":  "logs/agent_workflow/p09_continue/commands.log"
+},
   "checks": 41,
   "defaults": {
     "alert_check_scale": 0.5,

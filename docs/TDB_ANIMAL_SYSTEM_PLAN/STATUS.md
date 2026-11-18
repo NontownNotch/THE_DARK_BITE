@@ -1,6 +1,37 @@
 # 动物系统任务交接
 
-## 当前 P08 — COMPLETE / USER_CONFIRMED（2026-11-18）
+## 当前 P09 — COMPLETE / USER_CONFIRMED（2026-11-18）
+
+- 用户确认 P09 通过，覆盖 P09.1–P09.3 已交付的骨架、动作、扑击和独立关卡 AI 适配，包括浮游巡逻与扑咬修订。[确认记录](TASK_HISTORY.md#p09-complete)。
+- 汇总验收沿用既有自动验证。逐项画面、全地图巡逻及硬件没有新增实测记录。生产接入归 P14，P10 待单独授权。
+
+## 历史 P09 — 用户确认前的独立组合技术验收（2026-11-18）
+
+- 浮游巡逻与扑咬：原浮游位置结束观察时选点失败；实验Territory统一投影到原导航表面后选到C区并继续位移。新增 `native_clips.swim_bite` 胸肩收放和前爪划水，实际闭颌仍在Resolver结算帧。当前32片。40关卡、909动作、77水陆、52原巡逻、32原遭遇及三个场景12帧通过。F6关卡，等 `SCENT_CHECK` 后可按T进入水道，待观察结束检查巡逻恢复，再靠近看扑咬。全图巡逻和视觉待验，生产接入仍归P14。[记录](TASK_HISTORY.md#p09-patrol-water-bite)。
+- 此前迈步与陆地咬击更新包含起停、原地和行进左右转，以及压低后全身前探。脚步随展示步幅与实际转速。其完整步态和脚底贴合待验。[记录](TASK_HISTORY.md#p09-gait-charge)。
+- 尺寸与抬头调整：上一版可见长度7.19m→3.59m，保留碰撞、脚底和基础视觉水线。现用v3直游、转向及静浮四片。静浮嘴部高出水面约8.2cm，实地图水中咬击也保持在水面上。37关卡、830动画、77水陆、导入及三个入口12帧通过。画面待验。[记录](TASK_HISTORY.md#p09-half-head)。
+- 尺寸/攻击补修：实验关卡按母鳄当前可见7.19m头尾长度同比放大豹5.0753倍。脚底和水线框定，碰撞规则沿用原尺寸。AI攻击时原Resolver控制咬击时间，实际命中采样咬合标记，水中四肢保留泳姿。35关卡、830豹动画、77水陆、40共享动画、导入和12帧均通过。人工核比例、贴合和攻击观感。[记录](TASK_HISTORY.md#p09-size-bite)。
+- 水中追逐补修：原CHASE因实际浮游高度无法附着旧导航；浮游/上岸寻路端点按原导航表面投影，实体、视线及攻击距离继续用实际姿态。v2连续四肢划水分直游与左右转，独立静浮，划水随实际位移/转速。27关卡、830豹动画、77水陆、32旧Encounter通过。动画观感与完整水道人工待验。[记录](TASK_HISTORY.md#p09-swim-chase)。
+- 水岸补修：当前豹在原地图水面浮游，沿E路线通过先前岸边受阻段。地面按前后实速、各步态参考速度与混合步幅同步，侧滑不会触发倒走。F6关卡实验，R重置后等SCENT_CHECK，T请求E路线，观察TRAVEL和SurfaceSwim。完整巡逻与Godot视觉待验。[记录](TASK_HISTORY.md#p09-water-gait)。
+- 移动补测：关卡实验原出生碰撞受阻，现用F已有观察点朝嗅探点开场，R重播。Motor实体约0.99m后进入SCENT_CHECK，20项组合和788项动作检查通过。修改实验场和适配器，F区原许可不变。长程巡逻仍可受地形/许可阻断，画面UNVERIFIED。[记录](TASK_HISTORY.md#p09-opening-walk)。
+- F6 `scenes/tests/jaguar_encounter_lab.tscn`。WASD移动母体，Space攻击，R重置。在真实地图实例中，原Encounter、Perception、Territory、Search、StealthHealth与共享Motor、v3骨架、AnimationTree组合。母体攻击走原结算，豹的实验扑击仍在独立动作场测试。
+- 新场景用原Territory许可、实际移动反馈和单tick调度。颈/胸/髋Area随RigMap骨骼，沿用实验受击层与既有身体尺寸派生。新Area可查询，现有潜行结算仍以旧接收接口为准。无新数值入口或正式批准。
+- 17项组合检查、788项动作回归、Godot导入与12帧启动通过。确认/失视在净空夹具验证，伏击/硬直/冻结线索和重置在真实地图验证。完整巡逻、视觉与硬件UNVERIFIED。Main未改，未执行P10。
+- [续批记录](TASK_HISTORY.md#p09-encounter)及 `logs/agent_workflow/p09_encounter/{summary.json,commands.log}`。
+
+## 历史 P09 — 动作与扑击实验续批
+
+- P09.1技术修正+P09.2动作候选+P09.3独立扑击/原Routine适配已实现并定向验证；完整关卡AI组合/被击区域仍需续核。没有执行P10；Main未改、未建分支或提交。
+- v3保留301骨/4网格，参考rest烘焙最大误差1.89e-7局部单位；3舌根随颌、150后喉顶点修正、4足底来自实际网格。v2和原GLB保留，颌眼位移0、舌45°样本约.099m；人工形变待验。
+- `jaguar_p09_v1.tres`：27目标动作+完整pounce，39别名仅指向28原生规格；走/快走v2、跑v3、潜行v2，其余v1。最大足目标残差约.000766制作骨架单位；早期候选/失败保留，不当最终视觉批准。
+- F6 `scenes/tests/jaguar_animation_lab.tscn`：WASD、Shift跑、Ctrl潜行、Space自动扑击、TAB/Enter选片、H受伤、K死亡、R重置、V基础游泳SIM、N真实Routine平地fixture。实际共享Motor/AnimationTree；P07水陆场豹也同步新资源。原rig诊断入口仍可SPACE/1–3。
+- 扑击唯一Profile阶段.25/.4/.45s，累计前移2m/弧高.6m，提案非生产覆盖；预检查起跳/航迹/落点，运行中撞墙取消，落空恢复，接触前不吸附。沿用P08全动作一次结算/normal与World遮挡，嘴偏移由v3牙齿中心减现有身体中心得到。
+- JaguarMotionAdapter只发Intent、消费真实到达/受阻/重置；真实routes必须给原Territory.allowed，缺许可拒绝，绕行不授权直走。旧Routine可选反馈分支，原确认/搜索/潜行和路线/阈值/禁水许可未改。当前仅原Routine fixture接新角色，未声称完整Encounter已迁移。
+- 3443骨架+788动作/扑击/AI通过；鳄动画40/原攻击29、豹感知43/搜索27/潜行41、水陆77通过。import及两个实验12帧exit0，4Python源经Blender compile通过；证书/水陆退出RID告警保留。首次死亡定格取样过早失败及两轮步幅修正均留档。
+- 4新Parameter ID、1关联公式；实现与正式分离，PROPOSED/正式UNKNOWN。唯一Resource入口；P01豹逻辑尺寸仍保留，不随模型暗改。数值视图只生成直接受影响presentation/world/encounters，其余旧参数复用原证据。
+- **未完成验收/后续仍P09**：Godot全部动作循环/接缝、肩胯/颌舌/足滑与范围手感人工UNVERIFIED；完整Encounter/Perception/Territory/Search/StealthHealth的新Motor组合与受击区域映射需续核，现有接口回归不冒充新组合全验。地形足IK归P12、生产替换P14、硬件未验。
+- Inspector：AnimationSet.native_clips与AttackProfile、CombatAdapter.settings；模型RigMap被动插槽仍待人工贴合。日志/全文件/哈希/命令/截图见`logs/agent_workflow/p09_continue/summary.json`、commands.log；[累计记录](TASK_HISTORY.md#p09-continue)。到此停止，不执行下一编号。
+## 历史 P08 — COMPLETE / USER_CONFIRMED（2026-11-18）
 
 - 用户明确要求记录P08完成，覆盖P08及P08.1–P08.4最终交付；当前以P08.4为实现基线。沿用86/86定向、导入/12帧及9参数校验零错误证据。本次仅登记用户任务级确认，不新增逐画面/硬件实测或数值批准；历史待验/失败记录保留。见[完成确认](TASK_HISTORY.md#p08-complete)。
 - 后续攻击及其他动作动画更新，须在同一任务内同步当前范围已接入的实验/预览与实际执行消费者、资源映射、时序/位移/命中/取消/反馈；不得回接旧动画或只更新预览。要求已写入01_AGENT_CONTRACT.md第14条与presentation接口交接；受边界限制的入口列明待同步任务，不擅改Main。

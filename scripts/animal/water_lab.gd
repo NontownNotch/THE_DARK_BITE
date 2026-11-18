@@ -29,12 +29,21 @@ func spawn_actor(index: int) -> void:
 		actor.profile.rig_map = load("res://assets/models/animals/rigged/caiman_tripo_v2.rig.tres")
 		actor.get_node("AnimationDriver").set_script(preload("res://scripts/animal/skeletal_animation_driver.gd"))
 		actor.get_node("GroundingSolver").set_script(preload("res://scripts/animal/adaptive_gait.gd"))
+	elif actor.profile.species_id == &"jaguar":
+		actor.profile = actor.profile.duplicate()
+		actor.profile.animation_set = load("res://resources/animal/jaguar_p09_v1.tres")
+		actor.profile.attack_profile = actor.profile.animation_set.attack_profile
+		actor.profile.rig_map = load("res://assets/models/animals/jaguar/p09/jaguar_native_review_v3.rig.tres")
+		actor.profile.capabilities = actor.profile.capabilities.duplicate()
+		actor.profile.capabilities.append("crawl")
+		actor.get_node("AnimationDriver").set_script(preload("res://scripts/animal/skeletal_animation_driver.gd"))
+		actor.get_node("GroundingSolver").set_script(preload("res://scripts/animal/native_gait_support.gd"))
 	actor.name = "WaterAnimal_%s" % index
 	actor.position = config.spawn_points_m[index]
 	actor.collision_layer = config.actor_layer
 	actor.collision_mask = config.world_layer | config.actor_layer
 	add_child(actor)
-	if actor.profile.species_id == &"caiman":
+	if actor.profile.species_id in [&"caiman", &"jaguar"]:
 		actor.get_node("AnimationDriver").build(actor)
 	for shape in actor.get_children():
 		if shape is CollisionShape3D:

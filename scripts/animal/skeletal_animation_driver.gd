@@ -28,6 +28,10 @@ var _move_blend: float = 0.0
 var visual_action_time_s: float = 0.0
 var swim_speed_weight: float = 0.0
 var swim_turn_weight: float = 0.0
+var swim_phase := 0.0
+var turn_phase := 0.0
+var encounter_bite_time_s := -1.0
+var encounter_bite_weight := 0.0
 var _built := false
 var simulated_water: StringName = &"Ground"
 var light_hurt_time_s: float = -1.0
@@ -69,7 +73,7 @@ func build(actor: AnimalActor) -> void:
 	loader.model.add_child(tree)
 	tree.anim_player = tree.get_path_to(loader.player)
 	tree.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
-	tree.tree_root = graph.build(animation_set, settings, loader.skeleton, loader.model, loader.player)
+	tree.tree_root = graph.build(animation_set, settings, loader.skeleton, loader.model, loader.player, actor.profile.rig_map)
 	errors.append_array(graph.errors)
 	tree.active = true
 	var paths: Dictionary = {}
@@ -110,6 +114,11 @@ func request(alias: StringName, force := false) -> bool:
 	var moves: bool = attack != null and alias in [attack.action_id, attack.water_action_id]
 	if moves and _actor.motor.action_airborne:
 		return false
+	if moves and attack.hit_rules.get("requires_landing", false):
+		var probe = preload("res://scripts/animal/pounce_preflight.gd").new()
+		if not probe.check_space(_actor, attack):
+			_actor.last_rejection = probe.reason
+			return false
 	if force and alias in [&"hurt_L", &"hurt_R"]:
 		cancel_bank()
 	clock.begin(alias, animation_set.gait_metadata.clips[str(alias)], _actor.identity())
@@ -128,6 +137,26 @@ func request(alias: StringName, force := false) -> bool:
 
 func has_action_motion() -> bool:
 	return motion.active
+
+func follow_encounter_bite(resolver) -> void:
+	encounter_bite_time_s = -1.0
+	if not available or not animation_set.gait_metadata.has("native_clips"):
+		return
+	if resolver.stage == resolver.Stage.READY:
+		return
+	# A cancelled windup has no result for this ID. A genuine miss still animates.
+	if resolver.stage != resolver.Stage.WINDUP and int(resolver.last_result.get("attack_id", -1)) != resolver.attack_id:
+		return
+	var bite: Dictionary = animation_set.gait_metadata.clips.bite
+	var elapsed: float = resolver._elapsed
+	var impact: float = maxf(0.0, resolver.windup_seconds)
+	var close := float(bite.markers_s.close)
+	var recovery: float = maxf(0.0, resolver.active_seconds + resolver.recovery_seconds)
+	if elapsed < impact:
+		encounter_bite_time_s = close * (elapsed / impact)
+	elif elapsed <= impact + recovery:
+		var phase := clampf((elapsed - impact) / recovery, 0.0, 1.0) if recovery > 0 else 1.0
+		encounter_bite_time_s = lerpf(close, float(bite.duration_s), phase)
 
 func cancel_motion(reason: StringName) -> void:
 	clock.cancel()
@@ -184,12 +213,18 @@ func sample(actor: AnimalActor, delta: float) -> Dictionary:
 	var signed_speed := velocity.dot(-actor.global_basis.z)
 	var moving: bool = speed >= actor.profile.motion_idle_speed_mps and snapshot.get("grounded", false)
 	var spec: Dictionary = animation_set.gait_metadata.clips
+	var native := animation_set.gait_metadata.has("native_clips")
 	var gait := "reverse" if signed_speed < 0 else "low_walk"
 	var nominal_speed: float = actor.motor.avoidance.move_speed * actor.motor.avoidance.forward_speed_multiplier
+	if native:
+		nominal_speed = float(spec.burst.reference_speed_mps)
+		moving = absf(signed_speed) >= actor.profile.motion_idle_speed_mps and snapshot.get("grounded", false)
 	if signed_speed >= 0:
 		gait = "burst" if speed >= nominal_speed else ("high_walk" if speed >= nominal_speed / 2 else "low_walk")
 	var support = actor.get_node("GroundingSolver")
 	support.advance_motion(speed, signed_speed, actor.motor.angular_velocity_radps, delta)
+	if native:
+		gait = support.active_clip
 	playback_rate = support.cadence_hz * float(spec[gait].duration_s)
 	var previous_phase := gait_phase
 	gait_cycle_id = floori(support.phase_total)
@@ -210,13 +245,28 @@ func sample(actor: AnimalActor, delta: float) -> Dictionary:
 		target = "Stop"
 	elif absf(actor.motor.angular_velocity_radps) > settings.turn_idle_threshold_radps:
 		target = "TurnL" if actor.motor.angular_velocity_radps > 0 else "TurnR"
-	if context.crouch and target_base == "Ground":
+	if native and target_base == "Ground":
+		var omega := actor.motor.angular_velocity_radps
+		if absf(omega) > settings.turn_idle_threshold_radps and moving and signed_speed > 0:
+			var corner_speed: float = absf(omega) * actor.profile.body_radius_m * loader.model.scale.z
+			if corner_speed >= signed_speed and spec.has("turn_walk_L") and spec.has("turn_walk_R"):
+				target = "ArcL" if omega > 0 else "ArcR"
+		var turn_alias := str({"TurnL": "turn_L", "TurnR": "turn_R", "ArcL": "turn_walk_L", "ArcR": "turn_walk_R"}.get(target, ""))
+		if not turn_alias.is_empty():
+			var angle := absf(float(spec[turn_alias].get("turn_radians_per_cycle", 0.0)))
+			if angle > 0.0:
+				turn_phase = fposmod(turn_phase + absf(omega) * delta / angle, 1.0)
+	if context.crouch and target_base == "Ground" and (not native or (gait != "reverse" and target in ["Idle", "Move", "Starting", "Stop"])):
 		target = "Low"
 		var low: AnimationNodeStateMachinePlayback = tree.get("parameters/Base/Ground/Low/playback")
 		var low_state: StringName = &"Move" if moving else &"Idle"
 		if low.get_current_node() != low_state:
 			low.start(low_state)
 	if target != _ground_name:
+		if native and _ground_name == "Starting" and target == "Move" and _ground_time_s >= float(spec.start.duration_s):
+			# The new start clip ends at walk phase zero.
+			support.phase_total = ceilf(support.phase_total)
+			gait_phase = 0.0
 		ground.travel(StringName(target))
 		_ground_name = target
 		_ground_time_s = 0.0
@@ -225,11 +275,19 @@ func sample(actor: AnimalActor, delta: float) -> Dictionary:
 	var blend := -1.0 if signed_speed < 0 else 0.0
 	if signed_speed >= 0:
 		blend = clampf(speed / nominal_speed, 0.0, 1.0) * 2
+	if native:
+		blend = support.blend_position
+		# Phase and blend use the same stride each tick.
+		_move_blend = blend
 	_move_blend = move_toward(_move_blend, blend, delta / settings.gait_blend_s)
 	tree.set("parameters/Base/Ground/Move/blend_position", _move_blend)
 	var swim_reference: float = spec.swim_fast.reference_speed_mps
 	var swim_speed := clampf(speed / swim_reference, 0.0, 1.0) if swim_reference > 0 else 0.0
 	var swim_turn := clampf(actor.motor.angular_velocity_radps / actor.motor.avoidance.turn_speed, -1.0, 1.0)
+	if native and target_base == "SurfaceSwim":
+		var turn_speed_at_body := absf(actor.motor.angular_velocity_radps) * actor.profile.body_radius_m
+		var stroke_rate := clampf(maxf(speed, turn_speed_at_body) / swim_reference, 0, 1) if swim_reference > 0 else 0.0
+		swim_phase = fposmod(swim_phase + stroke_rate * delta / float(spec.swim_fast.duration_s), 1.0)
 	swim_speed_weight = move_toward(swim_speed_weight, swim_speed, delta / settings.swim_blend_s)
 	swim_turn_weight = move_toward(swim_turn_weight, swim_turn, delta / settings.swim_blend_s)
 	tree.set("parameters/Base/SurfaceSwim/Speed/blend_position", swim_speed_weight)
@@ -239,6 +297,16 @@ func sample(actor: AnimalActor, delta: float) -> Dictionary:
 	_action_weight = move_toward(_action_weight, 1.0 if clock.alias != &"" else 0.0, delta / duration)
 	var alive := actor.state.life == &"Alive"
 	tree.set("parameters/Action/blend_amount", _action_weight if alive else 0.0)
+	if native and spec.has("bite"):
+		var biting: bool = alive and clock.alias == &"" and encounter_bite_time_s >= 0.0
+		var swimming_bite: bool = spec.has("swim_bite") and target_base == "SurfaceSwim"
+		encounter_bite_weight = move_toward(encounter_bite_weight, 1.0 if biting else 0.0, delta / settings.action_blend_s) if alive and clock.alias == &"" else 0.0
+		tree.set("parameters/EncounterLandBite/blend_amount", encounter_bite_weight if target_base == "Ground" else 0.0)
+		tree.set("parameters/EncounterBite/blend_amount", encounter_bite_weight if target_base != "Ground" and not swimming_bite else 0.0)
+		if spec.has("swim_bite"):
+			tree.set("parameters/EncounterSwimBite/blend_amount", encounter_bite_weight if swimming_bite else 0.0)
+		if biting:
+			clip = &"swim_bite" if swimming_bite else &"bite"
 	if light_hurt_time_s >= 0:
 		light_hurt_time_s += delta
 		if light_hurt_time_s >= float(spec.hurt_L.duration_s):
@@ -252,14 +320,23 @@ func sample(actor: AnimalActor, delta: float) -> Dictionary:
 		var time := fposmod(_ambient_time_s, float(meta.duration_s)) if meta.loop else minf(_ground_time_s, float(meta.duration_s))
 		if path.begins_with("parameters/Base/Ground/Move/"):
 			time = gait_phase * float(meta.duration_s)
+		elif native and path.begins_with("parameters/Base/Ground/") and meta.has("turn_radians_per_cycle"):
+			time = turn_phase * float(meta.duration_s)
+		elif native and path.begins_with("parameters/Base/Wade/"):
+			time = gait_phase * float(meta.duration_s)
 		elif path.begins_with("parameters/Base/Ground/Low/"):
 			time = gait_phase * float(meta.duration_s) if path.contains("/Move/") else 0.0
 		elif path.begins_with("parameters/Base/Dive/") or path.begins_with("parameters/Base/BankTransition/"):
 			time = fposmod(context.stage_time_s, float(meta.duration_s)) if meta.loop else minf(context.stage_time_s, float(meta.duration_s))
 		if path.begins_with("parameters/Actions/"):
 			time = visual_action_time_s
+		elif path.begins_with("parameters/Encounter"):
+			time = encounter_bite_time_s if encounter_bite_time_s >= 0.0 else float(meta.duration_s)
 		elif path.begins_with("parameters/Base/SurfaceSwim/"):
-			time = fposmod(_ambient_time_s / float(spec.swim_slow.duration_s), 1.0) * float(meta.duration_s)
+			if native and alias != "float_idle":
+				time = swim_phase * float(meta.duration_s)
+			elif not native:
+				time = fposmod(_ambient_time_s / float(spec.swim_slow.duration_s), 1.0) * float(meta.duration_s)
 		elif alias == "death":
 			time = minf(_death_time_s, float(meta.duration_s))
 		elif path.begins_with("parameters/HurtPose") or path.begins_with("parameters/HurtRightPose"):
@@ -275,6 +352,10 @@ func sample(actor: AnimalActor, delta: float) -> Dictionary:
 	return snapshot
 
 func clear() -> void:
+	turn_phase = 0.0
+	encounter_bite_time_s = -1.0
+	encounter_bite_weight = 0.0
+	swim_phase = 0.0
 	clock.cancel()
 	motion.cancel()
 	cancel_bank()

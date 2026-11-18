@@ -1,0 +1,587 @@
+{
+  "task": "P09.1",
+  "source": "assets/models/animals/jaguar/jaguar.glb",
+  "source_sha256": "4faffba64ae49651b05a265e7f8070b1e9c17f595bc6437173e5a53b63cbfd42",
+  "prepared_transform_source": "assets/models/animals/prepared/jaguar_mapfit_v3.tscn",
+  "prepared_sha256": "bd5e6d5d5910b8089535fa41c10a499361323f5224d2f3af1faaf8c5fe2cd5ec",
+  "output": "assets/models/animals/jaguar/p09/jaguar_native_review_v2.glb",
+  "output_sha256": "2a296839c597af83794d341a8825254c096b0c89db386b1d008660d682c7e115",
+  "tool_sha256": "97178e930689fcdec34a2f04cdb1d1040840c6e4e57216e2163baba4be37d6f0",
+  "blender": "5.3.0",
+  "bone_count": 301,
+  "semantic_bones": {
+    "pelvis": "Root_M_05",
+    "chest": "Chest_M_09",
+    "head": "Head_M_013",
+    "jaw": "Jaw_M_042",
+    "neck_01": "Neck_M_010",
+    "neck_02": "Neck1_M_011",
+    "neck_03": "Neck2_M_012",
+    "spine_01": "Spine1_M_06",
+    "spine_02": "Spine2_M_07",
+    "spine_03": "Spine3_M_08",
+    "root": "_rootJoint",
+    "scapula.L": "Scapula_L_0143",
+    "upperarm.L": "Shoulder_L_0144",
+    "forearm.L": "Elbow_L_0145",
+    "hand.L": "Wrist_L_0146",
+    "thigh.L": "Hip_L_0220",
+    "shin.L": "Knee_L_0221",
+    "foot.L": "Ankle_L_0222",
+    "toe_base.L": "Toes1_L_0223",
+    "scapula.R": "Scapula_R_0111",
+    "upperarm.R": "Shoulder_R_0112",
+    "forearm.R": "Elbow_R_0113",
+    "hand.R": "Wrist_R_0114",
+    "thigh.R": "Hip_R_0186",
+    "shin.R": "Knee_R_0187",
+    "foot.R": "Ankle_R_0188",
+    "toe_base.R": "Toes1_R_00",
+    "tail_01": "Tail0_M_0208",
+    "tail_02": "Tail7_M_0209",
+    "tail_03": "Tail8_M_0210",
+    "tail_04": "Tail9_M_0211",
+    "tail_05": "Tail10_M_0212",
+    "tail_06": "Tail11_M_0213",
+    "tail_07": "Tail12_M_0214",
+    "tail_08": "Tail13_M_0215",
+    "tail_09": "Tail14_M_0216",
+    "tail_10": "Tail15_M_0200",
+    "tail_11": "Tail16_M_0218"
+  },
+  "native_chain_note": "3 Spine + Chest, 3 Neck, 11 articulated Tail; preserve valid native rig, no fabricated 5-spine rebinding",
+  "weights": [
+    {
+      "mesh": "Object_308.002",
+      "vertices": 12656,
+      "unweighted": 0,
+      "max_influences": 4,
+      "over_four": 0,
+      "normalization_max_error": 1.2386590242385864e-07,
+      "materials": [
+        "aiStandardSurface.002"
+      ]
+    },
+    {
+      "mesh": "Object_310.002",
+      "vertices": 220,
+      "unweighted": 0,
+      "max_influences": 4,
+      "over_four": 0,
+      "normalization_max_error": 8.940696716308594e-08,
+      "materials": [
+        "Lengua.002"
+      ]
+    },
+    {
+      "mesh": "Object_312.002",
+      "vertices": 496,
+      "unweighted": 0,
+      "max_influences": 3,
+      "over_four": 0,
+      "normalization_max_error": 3.725290298461914e-08,
+      "materials": [
+        "Ojos.002"
+      ]
+    },
+    {
+      "mesh": "Object_314.002",
+      "vertices": 1586,
+      "unweighted": 0,
+      "max_influences": 2,
+      "over_four": 0,
+      "normalization_max_error": 2.9802322387695312e-08,
+      "materials": [
+        "dientes.002"
+      ]
+    }
+  ],
+  "diagnostic_samples": [
+    {
+      "pose": "reference",
+      "time_s": 0,
+      "blender_xyz_bounds_m": [
+        [
+          -0.17296086251735687,
+          0.17197729647159576
+        ],
+        [
+          -0.7092987895011902,
+          0.7072283029556274
+        ],
+        [
+          5.0238300900673494e-05,
+          0.6999985575675964
+        ]
+      ],
+      "max_vertex_displacement_m": 0.0,
+      "finite": true
+    },
+    {
+      "pose": "jaw_open",
+      "time_s": 1,
+      "blender_xyz_bounds_m": [
+        [
+          -0.17296086251735687,
+          0.17197729647159576
+        ],
+        [
+          -0.7092987895011902,
+          0.7072283029556274
+        ],
+        [
+          5.0238300900673494e-05,
+          0.6999985575675964
+        ]
+      ],
+      "max_vertex_displacement_m": 0.08048696433011779,
+      "finite": true
+    },
+    {
+      "pose": "jaw_max",
+      "time_s": 2,
+      "blender_xyz_bounds_m": [
+        [
+          -0.17296086251735687,
+          0.17197729647159576
+        ],
+        [
+          -0.7092987895011902,
+          0.7072283029556274
+        ],
+        [
+          5.0238300900673494e-05,
+          0.6999985575675964
+        ]
+      ],
+      "max_vertex_displacement_m": 0.14229951318420045,
+      "finite": true
+    },
+    {
+      "pose": "neck_L",
+      "time_s": 3,
+      "blender_xyz_bounds_m": [
+        [
+          -0.23474301397800446,
+          0.17197729647159576
+        ],
+        [
+          -0.7092987895011902,
+          0.6873433589935303
+        ],
+        [
+          5.0238300900673494e-05,
+          0.6999985575675964
+        ]
+      ],
+      "max_vertex_displacement_m": 0.16755764384950356,
+      "finite": true
+    },
+    {
+      "pose": "neck_R",
+      "time_s": 4,
+      "blender_xyz_bounds_m": [
+        [
+          -0.17296086251735687,
+          0.22817617654800415
+        ],
+        [
+          -0.7092987895011902,
+          0.6883413791656494
+        ],
+        [
+          5.0238300900673494e-05,
+          0.6999985575675964
+        ]
+      ],
+      "max_vertex_displacement_m": 0.16685737645969034,
+      "finite": true
+    },
+    {
+      "pose": "front_L",
+      "time_s": 5,
+      "blender_xyz_bounds_m": [
+        [
+          -0.17296086251735687,
+          0.17197729647159576
+        ],
+        [
+          -0.7092987895011902,
+          0.7072283029556274
+        ],
+        [
+          5.0238300900673494e-05,
+          0.6999985575675964
+        ]
+      ],
+      "max_vertex_displacement_m": 0.23357214508809937,
+      "finite": true
+    },
+    {
+      "pose": "front_R",
+      "time_s": 6,
+      "blender_xyz_bounds_m": [
+        [
+          -0.17296086251735687,
+          0.17197729647159576
+        ],
+        [
+          -0.7092987895011902,
+          0.7072283029556274
+        ],
+        [
+          5.0238300900673494e-05,
+          0.6999985575675964
+        ]
+      ],
+      "max_vertex_displacement_m": 0.22803007784332266,
+      "finite": true
+    },
+    {
+      "pose": "hind_L",
+      "time_s": 7,
+      "blender_xyz_bounds_m": [
+        [
+          -0.17295700311660767,
+          0.17197729647159576
+        ],
+        [
+          -0.7092987895011902,
+          0.7072283029556274
+        ],
+        [
+          -0.023006651550531387,
+          0.6999985575675964
+        ]
+      ],
+      "max_vertex_displacement_m": 0.12875786395635191,
+      "finite": true
+    },
+    {
+      "pose": "hind_R",
+      "time_s": 8,
+      "blender_xyz_bounds_m": [
+        [
+          -0.17296086251735687,
+          0.1719774454832077
+        ],
+        [
+          -0.7092987895011902,
+          0.7072283029556274
+        ],
+        [
+          -0.035628542304039,
+          0.6999985575675964
+        ]
+      ],
+      "max_vertex_displacement_m": 0.12977464956648732,
+      "finite": true
+    },
+    {
+      "pose": "tail_L",
+      "time_s": 9,
+      "blender_xyz_bounds_m": [
+        [
+          -0.17296086251735687,
+          0.17197729647159576
+        ],
+        [
+          -0.6623662114143372,
+          0.7072283029556274
+        ],
+        [
+          5.0238300900673494e-05,
+          0.6999985575675964
+        ]
+      ],
+      "max_vertex_displacement_m": 0.1622747468398707,
+      "finite": true
+    },
+    {
+      "pose": "tail_R",
+      "time_s": 10,
+      "blender_xyz_bounds_m": [
+        [
+          -0.17296086251735687,
+          0.17197729647159576
+        ],
+        [
+          -0.6663320064544678,
+          0.7072283029556274
+        ],
+        [
+          5.0238300900673494e-05,
+          0.6999985575675964
+        ]
+      ],
+      "max_vertex_displacement_m": 0.16029950166824836,
+      "finite": true
+    }
+  ],
+  "bone_positions_blender_m": {
+    "pelvis": [
+      -0.0036147218197584152,
+      -0.309082567691803,
+      0.6360257863998413
+    ],
+    "chest": [
+      -0.003888113424181938,
+      0.24214407801628113,
+      0.5899608731269836
+    ],
+    "head": [
+      -0.0040435586124658585,
+      0.488921582698822,
+      0.5672496557235718
+    ],
+    "jaw": [
+      -0.0038478909991681576,
+      0.5049318671226501,
+      0.4802881181240082
+    ],
+    "neck_01": [
+      -0.003930709324777126,
+      0.32785430550575256,
+      0.5851432085037231
+    ],
+    "neck_02": [
+      -0.003961021080613136,
+      0.38861697912216187,
+      0.5666128396987915
+    ],
+    "neck_03": [
+      -0.003987649455666542,
+      0.4439985752105713,
+      0.5668749809265137
+    ],
+    "spine_01": [
+      -0.00368428323417902,
+      -0.17003679275512695,
+      0.6408986449241638
+    ],
+    "spine_02": [
+      -0.0037520460318773985,
+      -0.03232279047369957,
+      0.6291784048080444
+    ],
+    "spine_03": [
+      -0.0038201017305254936,
+      0.10456051677465439,
+      0.607482373714447
+    ],
+    "root": [
+      -0.0037068845704197884,
+      -0.03278080001473427,
+      0.00750796590000391
+    ],
+    "scapula.L": [
+      -0.07496138662099838,
+      0.26771339774131775,
+      0.591900110244751
+    ],
+    "upperarm.L": [
+      -0.09980474412441254,
+      0.34066787362098694,
+      0.4809224605560303
+    ],
+    "forearm.L": [
+      -0.11651935428380966,
+      0.2565290033817291,
+      0.293921560049057
+    ],
+    "hand.L": [
+      -0.099700428545475,
+      0.3549879789352417,
+      0.09018974751234055
+    ],
+    "thigh.L": [
+      -0.08324674516916275,
+      -0.33732014894485474,
+      0.5350145697593689
+    ],
+    "shin.L": [
+      -0.10848398506641388,
+      -0.21983681619167328,
+      0.3657208979129791
+    ],
+    "foot.L": [
+      -0.1094578355550766,
+      -0.3753491938114166,
+      0.19635502994060516
+    ],
+    "toe_base.L": [
+      -0.11839501559734344,
+      -0.3424213230609894,
+      0.05362941697239876
+    ],
+    "scapula.R": [
+      0.07052838057279587,
+      0.2634804844856262,
+      0.5988363027572632
+    ],
+    "upperarm.R": [
+      0.09271080046892166,
+      0.31786444783210754,
+      0.47715696692466736
+    ],
+    "forearm.R": [
+      0.08791342377662659,
+      0.1987597793340683,
+      0.30946633219718933
+    ],
+    "hand.R": [
+      0.07609973847866058,
+      0.27227845788002014,
+      0.09512811154127121
+    ],
+    "thigh.R": [
+      0.07604517042636871,
+      -0.337240606546402,
+      0.5350133776664734
+    ],
+    "shin.R": [
+      0.10295086354017258,
+      -0.20298047363758087,
+      0.3789670467376709
+    ],
+    "foot.R": [
+      0.10679294168949127,
+      -0.33614304661750793,
+      0.1915571093559265
+    ],
+    "toe_base.R": [
+      0.11739189177751541,
+      -0.28717729449272156,
+      0.05362747237086296
+    ],
+    "tail_01": [
+      -0.003562171710655093,
+      -0.41617006063461304,
+      0.5980488061904907
+    ],
+    "tail_02": [
+      -0.00354344816878438,
+      -0.4550253748893738,
+      0.554491400718689
+    ],
+    "tail_03": [
+      -0.0035323703195899725,
+      -0.477395236492157,
+      0.5012089014053345
+    ],
+    "tail_04": [
+      -0.0035255998373031616,
+      -0.49012404680252075,
+      0.44392815232276917
+    ],
+    "tail_05": [
+      -0.00273231603205204,
+      -0.4993678033351898,
+      0.38668885827064514
+    ],
+    "tail_06": [
+      -0.0001794437412172556,
+      -0.5052661895751953,
+      0.3287835419178009
+    ],
+    "tail_07": [
+      0.004581363406032324,
+      -0.5137741565704346,
+      0.2713666260242462
+    ],
+    "tail_08": [
+      0.009363721124827862,
+      -0.5587093234062195,
+      0.2353917807340622
+    ],
+    "tail_09": [
+      0.010210031643509865,
+      -0.617645263671875,
+      0.22596347332000732
+    ],
+    "tail_10": [
+      0.007967827841639519,
+      -0.6679782271385193,
+      0.2520311176776886
+    ],
+    "tail_11": [
+      0.0009138954919762909,
+      -0.6945822834968567,
+      0.3065747916698456
+    ]
+  },
+  "status": "TECHNICAL_REVIEW_ONLY_WAITING_VISUAL",
+  "unverified": [
+    "anatomical bend quality",
+    "jaw isolation on upper skin",
+    "production clips",
+    "AI/Motor/pounce integration",
+    "hardware"
+  ],
+  "diagnostic_not_animation_library": true,
+  "original_metadata": {
+    "asset": {
+      "extras": {
+        "author": "Ear.Rodriguez (https://sketchfab.com/Ear.Rodriguez)",
+        "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+        "source": "https://sketchfab.com/3d-models/jaguar-91c61c329d2a4668816f81f08dfcd492",
+        "title": "jaguar"
+      },
+      "generator": "Sketchfab-13.49.0",
+      "version": "2.0"
+    },
+    "animation_names": [
+      "skeleton #1|skeleton #1|skeleton #1|All Animations_skeleton #1"
+    ]
+  },
+  "rig_map": "assets/models/animals/jaguar/p09/jaguar_native_review_v2.rig.tres",
+  "rig_map_sha256": "a777d9ff3ef5039e9dab19372963a0518ff87c13365b9dea7475cdd548eb48b5",
+  "rig_map_status": "PROPOSED_PASSIVE_ONLY: bone-landmark mouth/shoulder and paw pivots; contact sole offsets and visual fit UNVERIFIED",
+  "current_verification": {
+    "godot_rig_checks": 3439,
+    "failures": 0,
+    "headless_import_exit": 0,
+    "headless_preview_12_frames_exit": 0,
+    "raw_source_unchanged": true,
+    "roundtrip_vertices": 14958,
+    "source_influence_budget_pass": true,
+    "jaw_max_eye_mesh_displacement_m": 0,
+    "jaw_max_tongue_mesh_displacement_m": 0,
+    "visual_status": "WAITING_USER_VISUAL",
+    "known_limitations": [
+      "45-degree jaw extreme stretches lower jaw/throat skin; needs visual correction review",
+      "Tongue is parented to head and stationary during jaw-only diagnostic; production bite requires coherent tongue/jaw pose",
+      "Paw markers use native bone pivots, not approved sole contacts",
+      "Diagnostic holds are not gameplay clips; no AnimationSet, AttackProfile or AI migration"
+    ]
+  },
+  "remaining_gameplay_actions": [
+    "idle",
+    "alert",
+    "walk",
+    "trot",
+    "run",
+    "stalk",
+    "start",
+    "stop",
+    "pivot_L",
+    "pivot_R",
+    "reverse",
+    "pounce_takeoff",
+    "pounce_air",
+    "pounce_land",
+    "bite",
+    "pin_hold",
+    "release",
+    "struggle",
+    "hurt_L",
+    "hurt_R",
+    "death",
+    "wade",
+    "swim",
+    "swim_turn_L",
+    "swim_turn_R",
+    "bank_enter",
+    "bank_exit"
+  ]
+}

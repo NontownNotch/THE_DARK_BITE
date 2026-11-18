@@ -1,3 +1,9 @@
+# P09豹扑击与原AI实验（2026-11-18）
+
+关卡版实验可用键盘移动母体，观察新豹模型在原领地规则下确认、追踪和失视搜索。母体的有效伏击驱动豹的硬直和受伤动画，重置同时清理两侧状态。扑击的撞墙、挥空与一次命中在动作实验场单独复现。
+
+独立豹入口使用原确认/搜索/潜行接口，保留原AI参数和禁水许可。新扑击由共享结算器消费整段实际运动的嘴域，沿用单目标、一次结果、normal兼容载荷及World遮挡；预检查失败不分配攻击ID，途中撞墙、死亡、重置均关闭查询/位移。嘴偏移来自v3牙齿中心与现有身体中心的差，其他P08嘴域阈值不另调；不将实验靶诊断计数当母体HP或关卡结果。人工敌人观感和硬件仍待验。
+
 # P08.4 继续收紧前侧后命中（2026-11-18）
 
 按用户继续缩小前方、侧方、后方的要求：前方辅助距离2.2→1.9米，总角110→90°（左右各45°），嘴域半径0.55→0.4米，关联高度容差同步±0.4米。此外增加嘴后容差0.25米：扇区和球形扫掠都按各采样嘴位检查目标Area中心的纵向投影，超过嘴后0.25米拒绝；这样根中心起算的扇区不会继续覆盖嘴后大段区域。原靶体尺寸、整个P06动作及实际经过路径保持。
@@ -288,6 +294,7 @@ flowchart LR
 | <a id="par-encounters-combat_resolver-obstacle_mask"></a>**PAR-ENCOUNTERS-COMBAT_RESOLVER-OBSTACLE_MASK**<br>实体障碍查询位标<br>配置实体障碍查询位标；适用对象与分支见来源、使用条件和关联公式。 | 5 → 5 | Main/CombatResolver=5; J06_ISOLATED_REAL_TERRAIN_NOT_MAIN=5; MAIN_COMPOSED_J01_J07_REAL_TERRAIN_KEYBOARD_NO_HARDWARE=5 | bitmask（位标）<br>N/A…N/A | ↑N/A（编码/选择值，不能按大或小调平衡）<br>↓N/A（编码/选择值，不能按大或小调平衡） | UNKNOWN / VERIFIED |
 | <a id="par-encounters-enemy-obstacle_mask"></a>**PAR-ENCOUNTERS-ENEMY-OBSTACLE_MASK**<br>实体障碍查询位标<br>配置实体障碍查询位标；适用对象与分支见来源、使用条件和关联公式。 | 1 → 1 | Main/EnemyPlaceholder=1 | bitmask（位标）<br>N/A…N/A | ↑N/A（编码/选择值，不能按大或小调平衡）<br>↓N/A（编码/选择值，不能按大或小调平衡） | UNKNOWN / VERIFIED |
 | <a id="par-encounters-noise_emitter-swim_interval"></a>**PAR-ENCOUNTERS-NOISE_EMITTER-SWIM_INTERVAL**<br>移动水声发送间隔<br>配置移动水声发送间隔；适用对象与分支见来源、使用条件和关联公式。 | 0.4 → 0.4 | Main/NoiseEmitter=0.4 | bitmask（位标）<br>N/A…N/A | ↑N/A（编码/选择值，不能按大或小调平衡）<br>↓N/A（编码/选择值，不能按大或小调平衡） | UNKNOWN / VERIFIED |
+| <a id="par-encounters-p09-bite-mouth_offset_m"></a>**PAR-ENCOUNTERS-P09-BITE-MOUTH_OFFSET_M**<br>mouth_offset_m（P09实验）<br>Experimental P09 only; existing production movement/perception/water permissions unchanged | Inherited bite_settings.gd mouth_offset_m=Vector3(0,0,-1.3); this P09 Resource explicitly overrides it → Vector3(-0.004741446, 0.038516426, -0.581660509) | Shared Tree native aliases/28 clips + actual Motor/pounce exercised; visual/hardware UNVERIFIED | m (actor local)<br>N/A mixed units…N/A mixed units | ↑Depends on the selected field; no monotonic difficulty claim<br>↓Depends on the selected field; no monotonic difficulty claim | PROPOSED / IMPLEMENTED |
 | <a id="par-encounters-perception_component-occluder_mask"></a>**PAR-ENCOUNTERS-PERCEPTION_COMPONENT-OCCLUDER_MASK**<br>视线遮挡查询位标<br>配置视线遮挡查询位标；适用对象与分支见来源、使用条件和关联公式。 | 4 → 4 | Main/EnemyPlaceholder/PerceptionComponent=4; Main/Jaguar/PerceptionComponent=5 | bitmask（位标）<br>N/A…N/A | ↑N/A（编码/选择值，不能按大或小调平衡）<br>↓N/A（编码/选择值，不能按大或小调平衡） | UNKNOWN / OVERRIDDEN |
 | <a id="par-encounters-perception_test-collision_layer-17852b2de3"></a>**PAR-ENCOUNTERS-PERCEPTION_TEST-COLLISION_LAYER-17852B2DE3**<br>场景属性：collision_layer<br>配置Observer的collision_layer；位置/形状/光色等归场景，不自动等同玩法平衡。 | UNKNOWN（场景显式值不是引擎默认；若绑定脚本可追源ID） → 4 | UNVERIFIED | bitmask（位标）<br>N/A…N/A | ↑按该属性分量改变摆放/形状/显示；方向取决于轴和对象，不能一概当作更强。<br>↓反向改变对应分量；会间接影响通行、视线或构图，需人工核对。 | UNKNOWN / IMPLEMENTED |
 | <a id="par-encounters-perception_test-collision_mask-01d5cbfb80"></a>**PAR-ENCOUNTERS-PERCEPTION_TEST-COLLISION_MASK-01D5CBFB80**<br>相机障碍查询位标<br>配置相机障碍查询位标；适用对象与分支见来源、使用条件和关联公式。 | UNKNOWN（场景显式值不是引擎默认；若绑定脚本可追源ID） → 0 | UNVERIFIED | bitmask（位标）<br>N/A…N/A | ↑按该属性分量改变摆放/形状/显示；方向取决于轴和对象，不能一概当作更强。<br>↓反向改变对应分量；会间接影响通行、视线或构图，需人工核对。 | UNKNOWN / IMPLEMENTED |

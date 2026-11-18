@@ -1,4 +1,739 @@
 [
+{
+    "parameter_id":  "PAR-PRESENTATION-P09-TURN_STEP_METADATA",
+    "chinese_name":  "美洲豹转向迈步参数",
+    "english_name":  "native_clips.pivot_L/pivot_R/turn_walk_L/turn_walk_R",
+    "system":  "presentation",
+    "category":  "J",
+    "purpose":  "Use arcing planted paw paths and actual angular displacement. No change to physical turning.",
+    "official_design_value":  "UNKNOWN",
+    "current_implementation_value":  "Pivot ±0.58 rad/cycle with zero linear stride. Moving turns ±0.32 rad/cycle, stance travel 0.26 m.",
+    "runtime_effective_value":  "Godot headless tested; visible blend and full terrain UNVERIFIED",
+    "unit":  "s / m / rad / normalized phase",
+    "data_type":  "Dictionary",
+    "default_value":  "N/A; authored at the single AnimationSet source",
+    "minimum":  "N/A mixed units",
+    "maximum":  "N/A mixed units",
+    "range_scope":  "Authoring proposals; no runtime limit claim",
+    "step":  "N/A",
+    "formula":  "Per gait: stance displacement=stride_m; cycle world stride=reference_speed_mps*duration_s; animation follows actual-speed-derived phase",
+    "calculation_dependencies":  [
+                                     "PAR-PRESENTATION-P09-JAGUAR-ANIMATION-METADATA",
+                                     "PAR-PRESENTATION-P09-ENCOUNTER-LENGTH_MATCH"
+                                 ],
+    "use_conditions":  "Independent P09 lab only",
+    "affected_modules":  [
+                             "tools/animal_assets/author_jaguar_actions.py",
+                             "tools/animal_assets/jaguar_action_poses.py",
+                             "scripts/animal/animation_clip_loader.gd",
+                             "scripts/animal/skeletal_animation_driver.gd",
+                             "scripts/animal/animation_graph.gd",
+                             "scripts/animal/local_pose_graph.gd",
+                             "scripts/animal/native_gait_support.gd",
+                             "scripts/animal/jaguar_animation_lab.gd",
+                             "scripts/animal/water_lab.gd"
+                         ],
+    "data_source":  "P09 authorized procedural proposals; source rig measured; no numeric approval",
+    "file_path":  "resources/animal/jaguar_p09_v1.tres",
+    "scene_name":  "jaguar_animation_lab",
+    "node_path":  "JaguarAnimationLab/AnimalActor/AnimationDriver",
+    "script_or_resource_property":  "native_clips.pivot_L/pivot_R/turn_walk_L/turn_walk_R",
+    "source_line":  9,
+    "git_commit":  "working tree P09 continuation; no commit",
+    "last_verified":  "2026-11-18",
+    "history":  [
+                    {
+                        "git_commit":  "working tree",
+                        "after":  "Pivot ±0.58 rad/cycle with zero linear stride. Moving turns ±0.32 rad/cycle, stance travel 0.26 m.",
+                        "date":  "2026-11-18",
+                        "reason":  "Use arcing planted paw paths and actual angular displacement. No change to physical turning.",
+                        "before":  "Pivot used forward gait with 0.153 m stance travel",
+                        "approval":  "PROPOSED; formal UNKNOWN"
+                    }
+                ],
+    "design_status":  "PROPOSED",
+    "implementation_status":  "IMPLEMENTED",
+    "notes":  "Use arcing planted paw paths and actual angular displacement. No change to physical turning.",
+    "scene_overrides":  [
+
+                        ],
+    "runtime_assignments":  [
+
+                            ],
+    "use_sites":  [
+
+                  ],
+    "formula_ids":  [
+                        "F-P09-JAGUAR-MOTION"
+                    ],
+    "increase_effect":  "Depends on dictionary field; no global tuning interpretation",
+    "decrease_effect":  "Depends on dictionary field",
+    "source_hashes":  {
+                          "tools/animal_assets/jaguar_action_poses.py":  "396685b2dca18b629857fa68db3d28eceec8e42862275da646800998a0dcfc23",
+                          "scripts/animal/animation_graph.gd":  "c35b0d37867e62de61b4a5d907e5417f155f3304fcf9a9674fbcf4bfac027fd1",
+                          "scripts/animal/skeletal_animation_driver.gd":  "6436c40ab5ed2ffa3aa5610867f8bc769711ba0ad846b50a115c00e43cd10069",
+                          "scripts/animal/native_gait_support.gd":  "f1847e6f07bf76f71e4ad50104a93b1f6b22c2c77fb0ed2a997ee844321cb7de",
+                          "resources/animal/jaguar_p09_v1.tres":  "47e9ed3b95a2b2ce8274100455939f06eb52c31d9af1af4df59328336d1b9128"
+                      },
+    "verification_scope":  "P09 rig3443/animation788 targeted; legacy animation40/charged29/perception43/search27/stealth41/water77. Controlled fixtures only; visual/hardware/full level traversal UNVERIFIED. P09 797 animation and 25 real-map fixture checks. Human appearance UNVERIFIED. P09 swim pursuit on real map, 830 animation checks and 77 water checks; four procedural v2 clips. Human appearance UNVERIFIED. Real water Encounter jaw pose changes on accepted actual impact and reset clears layer. Visual UNVERIFIED. P09 v3 four water clips checked in Godot, mouth 0.082445 m above water at rest and above water at an actual bite. P09 903 clip/phase/pose checks and 37 real-map queued encounter checks. Full visual cycle/ground contact UNVERIFIED.",
+    "evidence":  [
+                     "logs/agent_workflow/p09_gait_charge/summary.json"
+                 ]
+},
+{
+    "parameter_id":  "PAR-PRESENTATION-P09-BITE_LOAD_METADATA",
+    "chinese_name":  "美洲豹咬击蓄力参数",
+    "english_name":  "native_clips.bite / swim_bite",
+    "system":  "presentation",
+    "category":  "J",
+    "purpose":  "Visual load and strike fitted to existing Resolver. No root displacement, hit range or cooldown change.",
+    "official_design_value":  "UNKNOWN",
+    "current_implementation_value":  "1.0 s clip, load .50 s, close .68 s. Pelvis down .105 m/back .055 m, drives forward .11 m, forepaws reach .075 m, neck pitch .19 rad. Swim pose: same clock, chest back 0.045 m then forward 0.18 m and up 0.035 m; forepaws extend 0.095 m and sweep down 0.06 m; neck strike pitch 0.10 rad.",
+    "runtime_effective_value":  "Encounter laboratory: dedicated layer hit above water once; perceived motion UNVERIFIED",
+    "unit":  "s / m / rad / normalized phase",
+    "data_type":  "Dictionary",
+    "default_value":  "N/A; authored at the single AnimationSet source",
+    "minimum":  "N/A mixed units",
+    "maximum":  "N/A mixed units",
+    "range_scope":  "Authoring proposals; no runtime limit claim",
+    "step":  "N/A",
+    "formula":  "Chest forward delta = strike_reach_m*strike - charge_shift_m*load. In swim, paw down delta = lift_m*4*strike*(1-strike). Resolver remaps impact to the close marker.",
+    "calculation_dependencies":  [
+                                     "PAR-PRESENTATION-P09-JAGUAR-ANIMATION-METADATA",
+                                     "PAR-ENCOUNTERS-JAGUAR-ATTACK_WINDUP",
+                                     "PAR-PRESENTATION-P09-SWIM_HEAD_PITCH_RAD"
+                                 ],
+    "use_conditions":  "Independent P09 lab only",
+    "affected_modules":  [
+                             "tools/animal_assets/author_jaguar_actions.py",
+                             "tools/animal_assets/jaguar_action_poses.py",
+                             "scripts/animal/animation_clip_loader.gd",
+                             "scripts/animal/skeletal_animation_driver.gd",
+                             "scripts/animal/animation_graph.gd",
+                             "scripts/animal/local_pose_graph.gd",
+                             "scripts/animal/native_gait_support.gd",
+                             "scripts/animal/jaguar_animation_lab.gd",
+                             "scripts/animal/water_lab.gd",
+                             "scripts/animal/jaguar_encounter_lab.gd"
+                         ],
+    "data_source":  "P09 authorized procedural proposals; source rig measured; no numeric approval",
+    "file_path":  "resources/animal/jaguar_p09_v1.tres",
+    "scene_name":  "jaguar_animation_lab",
+    "node_path":  "JaguarAnimationLab/AnimalActor/AnimationDriver",
+    "script_or_resource_property":  "native_clips.bite / native_clips.swim_bite",
+    "source_line":  1038,
+    "git_commit":  "working tree P09 continuation; no commit",
+    "last_verified":  "2026-11-18",
+    "history":  [
+                    {
+                        "git_commit":  "working tree",
+                        "after":  "1.0 s clip, load .50 s, close .68 s. Pelvis down .105 m/back .055 m, drives forward .11 m, forepaws reach .075 m, neck pitch .19 rad.",
+                        "date":  "2026-11-18",
+                        "reason":  "Visual load and strike fitted to existing Resolver. No root displacement, hit range or cooldown change.",
+                        "before":  "0.55 s static-body bite; closure 0.121 s",
+                        "approval":  "PROPOSED; formal UNKNOWN"
+                    },
+                    {
+                        "git_commit":  "working tree",
+                        "after":  "1.0 s clip, load .50 s, close .68 s. Pelvis down .105 m/back .055 m, drives forward .11 m, forepaws reach .075 m, neck pitch .19 rad. Swim pose: same clock, chest back 0.045 m then forward 0.18 m and up 0.035 m; forepaws extend 0.095 m and sweep down 0.06 m; neck strike pitch 0.10 rad.",
+                        "date":  "2026-11-18",
+                        "reason":  "Swim pounce visibly loads, sweeps the forelegs and closes on impact",
+                        "before":  "Floating encounter used the land bite mask on chest/head only",
+                        "approval":  "PROPOSED exact values; no formal numeric approval"
+                    }
+                ],
+    "design_status":  "PROPOSED",
+    "implementation_status":  "IMPLEMENTED",
+    "notes":  "Visual load and strike fitted to existing Resolver. No root displacement, hit range or cooldown change.",
+    "scene_overrides":  [
+
+                        ],
+    "runtime_assignments":  [
+
+                            ],
+    "use_sites":  [
+
+                  ],
+    "formula_ids":  [
+                        "F-P09-JAGUAR-MOTION"
+                    ],
+    "increase_effect":  "Depends on dictionary field; no global tuning interpretation",
+    "decrease_effect":  "Depends on dictionary field",
+    "source_hashes":  {
+                          "scripts/animal/native_gait_support.gd":  "f1847e6f07bf76f71e4ad50104a93b1f6b22c2c77fb0ed2a997ee844321cb7de",
+                          "resources/animal/jaguar_p09_v1.tres":  "fd86e746c9b1a61e514b54108cb64d414ff1ec1176de8a0dc1d1a14f8afcb808",
+                          "tools/animal_assets/author_jaguar_actions.py":  "e2473a0465d9f3b7279fd3a7d2cbffd26996e4a5d51904faf6505340c5701bb6",
+                          "tools/animal_assets/jaguar_action_poses.py":  "637c4ed509d16271dcc8397cb01091d0e09568fdefddac191ade443a6ccd0c78",
+                          "scripts/animal/animation_graph.gd":  "8d73b9ee4b3e74116f14511567875c6c9139bd85f82facef61243944fb0999ed",
+                          "scripts/animal/skeletal_animation_driver.gd":  "9dc460d70f032fe808a64b9dc849b1f21f17439c0caf3ab78ab301c6f09589f5"
+                      },
+    "verification_scope":  "P09 rig3443/animation788 targeted; legacy animation40/charged29/perception43/search27/stealth41/water77. Controlled fixtures only; visual/hardware/full level traversal UNVERIFIED. P09 797 animation and 25 real-map fixture checks. Human appearance UNVERIFIED. P09 swim pursuit on real map, 830 animation checks and 77 water checks; four procedural v2 clips. Human appearance UNVERIFIED. Real water Encounter jaw pose changes on accepted actual impact and reset clears layer. Visual UNVERIFIED. P09 v3 four water clips checked in Godot, mouth 0.082445 m above water at rest and above water at an actual bite. P09 903 clip/phase/pose checks and 37 real-map queued encounter checks. Full visual cycle/ground contact UNVERIFIED. P09 float patrol and water bite: 909 native animation checks, 40 real-map encounter checks including .55936 m chest and .35836 m forepaw travel to real impact, 77 water checks. Human visual acceptance UNVERIFIED.",
+    "evidence":  [
+                     "logs/agent_workflow/p09_gait_charge/summary.json"
+                 ]
+},
+{
+    "parameter_id":  "PAR-PRESENTATION-P09-SWIM_HEAD_PITCH_RAD",
+    "chinese_name":  "豹游泳抬头俯仰角",
+    "english_name":  "swim_head_pitch_rad",
+    "system":  "presentation",
+    "category":  "J",
+    "purpose":  "Authoring angle about Blender +X at neck_01 on four water clips. No root or physical waterline change.",
+    "official_design_value":  "UNKNOWN",
+    "current_implementation_value":  "0.38 rad applied in four v3 clips",
+    "runtime_effective_value":  "Authored neck pitch sampled by shared water animation. Real float mouth clearance 0.082445 m.",
+    "unit":  "rad",
+    "data_type":  "float metadata",
+    "default_value":  "0.38 in current AnimationSet metadata",
+    "minimum":  "N/A mixed units",
+    "maximum":  "N/A mixed units",
+    "range_scope":  "Authoring proposals; no runtime limit claim",
+    "step":  "N/A",
+    "formula":  "neck_01 world-space authoring pitch, Blender +X",
+    "calculation_dependencies":  [
+                                     "PAR-PRESENTATION-P09-JAGUAR-ANIMATION-METADATA",
+                                     "PAR-PRESENTATION-P09-JAGUAR-RIG-GEOMETRY"
+                                 ],
+    "use_conditions":  "Independent P09 lab only",
+    "affected_modules":  [
+                             "tools/animal_assets/author_jaguar_actions.py",
+                             "tools/animal_assets/jaguar_action_poses.py",
+                             "scripts/animal/animation_graph.gd"
+                         ],
+    "data_source":  "P09 authorized procedural proposals; source rig measured; no numeric approval",
+    "file_path":  "resources/animal/jaguar_p09_v1.tres",
+    "scene_name":  "jaguar_encounter_lab",
+    "node_path":  "JaguarEncounterLab",
+    "script_or_resource_property":  "gait_metadata.swim_head_pitch_rad",
+    "source_line":  2012,
+    "git_commit":  "working tree P09 continuation; no commit",
+    "last_verified":  "2026-11-18",
+    "history":  [
+                    {
+                        "git_commit":  "working tree",
+                        "after":  "0.38 rad for v3",
+                        "date":  "2026-11-18",
+                        "reason":  "Raise head while swimming and biting",
+                        "before":  "No lift in v2",
+                        "approval":  "PROPOSED; exact value UNKNOWN"
+                    }
+                ],
+    "design_status":  "PROPOSED",
+    "implementation_status":  "IMPLEMENTED",
+    "notes":  "Supersedes v2 zero added pitch. Bite leaves neck_01 to Base. Wading/shore actions retain their own clips.",
+    "scene_overrides":  [
+
+                        ],
+    "runtime_assignments":  [
+
+                            ],
+    "use_sites":  [
+
+                  ],
+    "formula_ids":  [
+                        "F-P09-JAGUAR-MOTION"
+                    ],
+    "increase_effect":  "More raised neck pitch in water clips",
+    "decrease_effect":  "Less raised neck pitch in water clips",
+    "source_hashes":  {
+                          "tools/animal_assets/jaguar_action_poses.py":  "3eb6e6d990dbbac9e66952a639cd2b5620b8e0de6268e1ef3d09c9865099ae54",
+                          "scripts/animal/animation_graph.gd":  "4f9df02ea34e85a1f64e40ba14de1953533b9e68a26fe68607bd6812460aaeca",
+                          "tools/animal_assets/author_jaguar_actions.py":  "2053d8eecfab2e2bdb7c573b4acf215a6e87b37f29009813c4c996745251ab89",
+                          "resources/animal/jaguar_p09_v1.tres":  "4cbfe3b0f2ff4478cb2a7fb5b0e0d2f2149e75f6103ab7d8f2d068c0f2456792"
+                      },
+    "verification_scope":  "37 controlled real-map checks, including half length, ground anchor and underwater/waterline cases; visuals UNVERIFIED",
+    "evidence":  [
+                     "logs/agent_workflow/p09_half_head/summary.json"
+                 ]
+},
+{
+    "parameter_id":  "PAR-PRESENTATION-P09-ENCOUNTER-LENGTH_MATCH",
+    "chinese_name":  "关卡实验豹对齐母鳄展示长度",
+    "english_name":  "jaguar_encounter_display_length_match",
+    "system":  "presentation",
+    "category":  "J",
+    "purpose":  "Uniform presentation size derived from actual visible mother length and v3 Jaguar reference bounds. Logical shape is independent.",
+    "official_design_value":  "UNKNOWN",
+    "current_implementation_value":  "0.5 * 7.18930904015761 m / 1.4165270924568176 m = 2.53765320777893 on current map, giving 3.59465452007881 m",
+    "runtime_effective_value":  "Godot measured 3.59465452007881 m visible Jaguar length; body shape and sole anchor retained",
+    "unit":  "dimensionless scale",
+    "data_type":  "derived float",
+    "default_value":  "1.0 fallback if a visible mother mesh or positive length is unavailable",
+    "minimum":  "N/A mixed units",
+    "maximum":  "N/A mixed units",
+    "range_scope":  "Authoring proposals; no runtime limit claim",
+    "step":  "N/A",
+    "formula":  "encounter_mother_length_ratio * visible_mother_local_z_length / jaguar_reference_blender_y_length",
+    "calculation_dependencies":  [
+                                     "PAR-PRESENTATION-MAIN-MODEL_SCALE-78EEA70E5A",
+                                     "PAR-PRESENTATION-P09-JAGUAR-RIG-GEOMETRY"
+                                 ],
+    "use_conditions":  "Independent P09 lab only",
+    "affected_modules":  [
+                             "scripts/animal/jaguar_encounter_lab.gd",
+                             "scripts/animal/jaguar_hurt_regions.gd"
+                         ],
+    "data_source":  "P09 authorized procedural proposals; source rig measured; no numeric approval",
+    "file_path":  "scripts/animal/jaguar_encounter_lab.gd",
+    "scene_name":  "jaguar_encounter_lab",
+    "node_path":  "JaguarEncounterLab",
+    "script_or_resource_property":  "jaguar_display_scale",
+    "source_line":  85,
+    "git_commit":  "working tree P09 continuation; no commit",
+    "last_verified":  "2026-11-18",
+    "history":  [
+                    {
+                        "git_commit":  "working tree",
+                        "after":  "7.18930904015761 m / 1.4165270924568176 m = 5.07530641555786 on current real map asset",
+                        "date":  "2026-11-18",
+                        "reason":  "User requested match to level caiman size, interpreted as nose-to-tail extent",
+                        "before":  "Native visual 1.0 x (1.416527 m)",
+                        "approval":  "Length-matching requested; numeric design UNKNOWN, runtime result derived"
+                    },
+                    {
+                        "git_commit":  "working tree",
+                        "after":  "0.5 * 7.18930904015761 m / 1.4165270924568176 m = 2.53765320777893 on current map, giving 3.59465452007881 m",
+                        "date":  "2026-11-18",
+                        "reason":  "User requested half the previous visible size",
+                        "before":  "1.0 x mother length, 7.189309 m, model scale 5.075306",
+                        "approval":  "Half-size request; dynamic calculation, no change to approved collision/attack geometry"
+                    }
+                ],
+    "design_status":  "PROPOSED",
+    "implementation_status":  "IMPLEMENTED",
+    "notes":  "Use model AABB transformed to mother-local space, and Jaguar rig report Blender Y bounds. On water preserve existing float-line pivot. No change to collision, nav, attack range or physical scale.",
+    "scene_overrides":  [
+
+                        ],
+    "runtime_assignments":  [
+                                {
+                                    "property":  "jaguar_display_scale",
+                                    "node":  "JaguarEncounterLab",
+                                    "file":  "scripts/animal/jaguar_encounter_lab.gd",
+                                    "value":  "encounter_mother_length_ratio * visible_mother_local_z_length / jaguar_reference_blender_y_length"
+                                }
+                            ],
+    "use_sites":  [
+
+                  ],
+    "formula_ids":  [
+                        "F-P09-JAGUAR-MOTION"
+                    ],
+    "increase_effect":  "Larger visible model only",
+    "decrease_effect":  "Smaller visible model only",
+    "source_hashes":  {
+                          "scenes/main.tscn":  "989ff2fd05aff8670e99e65476ecf33d7957b1cd5250d5928a351cdcbf859876",
+                          "assets/models/animals/jaguar/p09/jaguar_native_review_v3.report.json":  "e21ba026062a50d0f117c5379376aec00e042035e2510c73f3cb4a89922bd1f9",
+                          "resources/animal/jaguar_p09_v1.tres":  "4cbfe3b0f2ff4478cb2a7fb5b0e0d2f2149e75f6103ab7d8f2d068c0f2456792",
+                          "scripts/animal/jaguar_encounter_lab.gd":  "32ff219cff5f5639a742150271f6b7d9a451a235c409fb00ac0bf8719c43d61e"
+                      },
+    "verification_scope":  "37 controlled real-map checks, including half length, ground anchor and underwater/waterline cases; visuals UNVERIFIED",
+    "evidence":  [
+                     "logs/agent_workflow/p09_size_bite/summary.json",
+                     "logs/agent_workflow/p09_half_head/summary.json"
+                 ]
+},
+{
+    "parameter_id":  "PAR-PRESENTATION-P09-JAGUAR-ANIMATION-METADATA",
+    "chinese_name":  "美洲豹原rig动作元数据（P09实验）",
+    "english_name":  "jaguar_animation_metadata",
+    "system":  "presentation",
+    "category":  "J",
+    "purpose":  "唯一Resource同时驱动离线制作与共享AnimationDriver；不覆盖生产AI/攻击参数",
+    "official_design_value":  "UNKNOWN",
+    "current_implementation_value":  "{\"unsupported_aliases\":[\"dive_enter\",\"dive_loop\",\"surface\"],\"role\":\"jaguar\",\"model\":\"assets/models/animals/jaguar/p09/jaguar_native_review_v3.glb\",\"rig_report\":\"assets/models/animals/jaguar/p09/jaguar_native_review_v3.report.json\",\"output_version\":\"v1\",\"fps\":30,\"native_clips\":{\"idle\":{\"duration_s\":2.4,\"loop\":true,\"mode\":\"idle\",\"source_path\":\"assets/models/animals/animations/p09/jaguar_idle_v1.glb\",\"output_version\":\"v1\",\"root_motion\":\"in_place_Motor_only\",\"visual_status\":\"UNVERIFIED\",\"source\":\"Original native-rig procedural draft; no external animation dependency\",\"reference_speed_mps\":0.0,\"stride_m\":0.0,\"stride_distance_m\":0.0,\"support_fraction\":0.68,\"foot_phase\":{\"hand.L\":0.0,\"hand.R\":0.5,\"foot.L\":0.75,\"foot.R\":0.25},\"lift_m\":0.035,\"height_m\":0.0,\"bob_m\":0.003,\"spine_rad\":0.015,\"tail_rad\":0.06,\"look_rad\":0.0,\"jaw_rad\":0.0,\"scapula_slide_m\":0.0,\"tuck_m\":0.0,\"fold_rad\":0.65,\"roll_rad\":0.0,\"close_phase\":0.22,\"takeoff_s\":0.25,\"air_s\":0.4,\"land_s\":0.45,\"cancel_phase\":[[0,0.15]],\"markers_s\":{},\"allowed_states\":[\"Ground\"],\"bone_mask\":\"full_body\",\"foot_contact_phase\":{\"hand.L\":[[0,1]],\"hand.R\":[[0,1]],\"foot.L\":[[0,1]],\"foot.R\":[[0,1]]}},\"alert\":{\"duration_s\":1.4,\"loop\":true,\"mode\":\"idle\",\"source_path\":\"assets/models/animals/animations/p09/jaguar_alert_v1.glb\",\"output_version\":\"v1\",\"root_motion\":\"in_place_Motor_only\",\"visual_status\":\"UNVERIFIED\",\"source\":\"Original native-rig procedural draft; no external animation dependency\",\"reference_speed_mps\":0.0,\"stride_m\":0.0,\"stride_distance_m\":0.0,\"support_fraction\":0.68,\"foot_phase\":{\"hand.L\":0.0,\"hand.R\":0.5,\"foot.L\":0.75,\"foot.R\":0.25},\"lift_m\":0.035,\"height_m\":0.0,\"bob_m\":0.006,\"spine_rad\":0.015,\"tail_rad\":0.06,\"look_rad\":0.18,\"jaw_rad\":0.0,\"scapula_slide_m\":0.0,\"tuck_m\":0.0,\"fold_rad\":0.65,\"roll_rad\":0.0,\"close_phase\":0.22,\"takeoff_s\":0.25,\"air_s\":0.4,\"land_s\":0.45,\"cancel_phase\":[[0,0.15]],\"markers_s\":{},\"allowed_states\":[\"Ground\"],\"bone_mask\":\"full_body\",\"foot_contact_phase\":{\"hand.L\":[[0,1]],\"hand.R\":[[0,1]],\"foot.L\":[[0,1]],\"foot.R\":[[0,1]]}},\"walk\":{\"duration_s\":1.0,\"loop\":true,\"mode\":\"gait\",\"source_path\":\"assets/models/animals/animations/p09/jaguar_walk_v2.glb\",\"output_version\":\"v2\",\"root_motion\":\"in_place_Motor_only\",\"visual_status\":\"UNVERIFIED\",\"source\":\"Original native-rig procedural draft; no external animation dependency\",\"reference_speed_mps\":0.574,\"stride_m\":0.39031999999999994,\"stride_distance_m\":0.574,\"support_fraction\":0.68,\"foot_phase\":{\"hand.L\":0.0,\"hand.R\":0.5,\"foot.L\":0.75,\"foot.R\":0.25},\"lift_m\":0.045,\"height_m\":-0.045,\"bob_m\":0.005,\"spine_rad\":0.035,\"tail_rad\":0.06,\"look_rad\":0.0,\"jaw_rad\":0.0,\"scapula_slide_m\":0.012,\"tuck_m\":0.0,\"fold_rad\":0.65,\"roll_rad\":0.0,\"close_phase\":0.22,\"takeoff_s\":0.25,\"air_s\":0.4,\"land_s\":0.45,\"cancel_phase\":[[0,0.15]],\"markers_s\":{},\"allowed_states\":[\"Ground\"],\"bone_mask\":\"full_body\",\"foot_contact_phase\":{\"hand.L\":[[0.0,0.68]],\"hand.R\":[[0.5,1],[0,0.18000000000000005]],\"foot.L\":[[0.25,0.93]],\"foot.R\":[[0.75,1],[0,0.43000000000000005]]}},\"trot\":{\"duration_s\":0.7,\"loop\":true,\"mode\":\"gait\",\"source_path\":\"assets/models/animals/animations/p09/jaguar_trot_v2.glb\",\"output_version\":\"v2\",\"root_motion\":\"in_place_Motor_only\",\"visual_status\":\"UNVERIFIED\",\"source\":\"Original native-rig procedural draft; no external animation dependency\",\"reference_speed_mps\":1.312,\"stride_m\":0.4775679999999999,\"stride_distance_m\":0.9183999999999999,\"support_fraction\":0.52,\"foot_phase\":{\"hand.L\":0.0,\"hand.R\":0.5,\"foot.L\":0.5,\"foot.R\":0.0},\"lift_m\":0.045,\"height_m\":-0.045,\"bob_m\":0.005,\"spine_rad\":0.035,\"tail_rad\":0.06,\"look_rad\":0.0,\"jaw_rad\":0.0,\"scapula_slide_m\":0.025,\"tuck_m\":0.0,\"fold_rad\":0.65,\"roll_rad\":0.0,\"close_phase\":0.22,\"takeoff_s\":0.25,\"air_s\":0.4,\"land_s\":0.45,\"cancel_phase\":[[0,0.15]],\"markers_s\":{},\"allowed_states\":[\"Ground\"],\"bone_mask\":\"full_body\",\"foot_contact_phase\":{\"hand.L\":[[0.0,0.52]],\"hand.R\":[[0.5,1],[0,0.020000000000000018]],\"foot.L\":[[0.5,1],[0,0.020000000000000018]],\"foot.R\":[[0.0,0.52]]}},\"run\":{\"duration_s\":0.5,\"loop\":true,\"mode\":\"gait\",\"source_path\":\"assets/models/animals/animations/p09/jaguar_run_v3.glb\",\"output_version\":\"v3\",\"root_motion\":\"in_place_Motor_only\",\"visual_status\":\"UNVERIFIED\",\"source\":\"Original native-rig procedural draft; no external animation dependency\",\"reference_speed_mps\":2.296,\"stride_m\":0.39031999999999994,\"stride_distance_m\":1.148,\"support_fraction\":0.34,\"foot_phase\":{\"hand.L\":0.0,\"hand.R\":0.12,\"foot.L\":0.5,\"foot.R\":0.62},\"lift_m\":0.075,\"height_m\":-0.13,\"bob_m\":0.012,\"spine_rad\":0.22,\"tail_rad\":0.06,\"look_rad\":0.0,\"jaw_rad\":0.0,\"scapula_slide_m\":0.025,\"tuck_m\":0.0,\"fold_rad\":0.65,\"roll_rad\":0.0,\"close_phase\":0.22,\"takeoff_s\":0.25,\"air_s\":0.4,\"land_s\":0.45,\"cancel_phase\":[[0,0.15]],\"markers_s\":{},\"allowed_states\":[\"Ground\"],\"bone_mask\":\"full_body\",\"foot_contact_phase\":{\"hand.L\":[[0.0,0.34]],\"hand.R\":[[0.88,1],[0,0.22000000000000003]],\"foot.L\":[[0.5,0.8400000000000001]],\"foot.R\":[[0.38,0.72]]}},\"stalk\":{\"duration_s\":1.6,\"loop\":true,\"mode\":\"gait\",\"source_path\":\"assets/models/animals/animations/p09/jaguar_stalk_v2.glb\",\"output_version\":\"v2\",\"root_motion\":\"in_place_Motor_only\",\"visual_status\":\"UNVERIFIED\",\"source\":\"Original native-rig procedural draft; no external animation dependency\",\"reference_speed_mps\":0.4,\"stride_m\":0.4992000000000001,\"stride_distance_m\":0.6400000000000001,\"support_fraction\":0.78,\"foot_phase\":{\"hand.L\":0.0,\"hand.R\":0.5,\"foot.L\":0.75,\"foot.R\":0.25},\"lift_m\":0.025,\"height_m\":-0.16,\"bob_m\":0.005,\"spine_rad\":0.035,\"tail_rad\":0.06,\"look_rad\":0.0,\"jaw_rad\":0.0,\"scapula_slide_m\":0.012,\"tuck_m\":0.0,\"fold_rad\":0.65,\"roll_rad\":0.0,\"close_phase\":0.22,\"takeoff_s\":0.25,\"air_s\":0.4,\"land_s\":0.45,\"cancel_phase\":[[0,0.15]],\"markers_s\":{},\"allowed_states\":[\"Ground\"],\"bone_mask\":\"full_body\",\"foot_contact_phase\":{\"hand.L\":[[0.0,0.78]],\"hand.R\":[[0.5,1],[0,0.28]],\"foot.L\":[[0.25,1],[0,0.030000000000000027]],\"foot.R\":[[0.75,1],[0,0.53]]}},\"start\":{\"duration_s\":0.65,\"loop\":false,\"mode\":\"start\",\"source_path\":\"assets/models/animals/animations/p09/jaguar_start_v2.glb\",\"output_version\":\"v2\",\"root_motion\":\"in_place_Motor_only\",\"visual_status\":\"UNVERIFIED\",\"source\":\"P09 procedural native rig revision\",\"reference_speed_mps\":0.5,\"stride_m\":0.39031999999999994,\"stride_distance_m\":0.574,\"support_fraction\":0.68,\"foot_phase\":{\"hand.L\":0.0,\"hand.R\":0.5,\"foot.L\":0.75,\"foot.R\":0.25},\"lift_m\":0.045,\"height_m\":-0.045,\"bob_m\":0.005,\"spine_rad\":0.035,\"tail_rad\":0.06,\"look_rad\":0.0,\"jaw_rad\":0.0,\"scapula_slide_m\":0.012,\"tuck_m\":0.0,\"fold_rad\":0.65,\"roll_rad\":0.0,\"close_phase\":0.22,\"takeoff_s\":0.25,\"air_s\":0.4,\"land_s\":0.45,\"cancel_phase\":[[0,0.15]],\"markers_s\":{},\"allowed_states\":[\"Ground\"],\"bone_mask\":\"full_body\",\"foot_contact_phase\":{\"hand.L\":[[0.0,0.68]],\"hand.R\":[[0.5,1],[0,0.18000000000000005]],\"foot.L\":[[0.25,0.93]],\"foot.R\":[[0.75,1],[0,0.43000000000000005]]}},\"stop\":{\"duration_s\":0.55,\"loop\":false,\"mode\":\"stop\",\"source_path\":\"assets/models/animals/animations/p09/jaguar_stop_v2.glb\",\"output_version\":\"v2\",\"root_motion\":\"in_place_Motor_only\",\"visual_status\":\"UNVERIFIED\",\"source\":\"P09 procedural native rig revision\",\"reference_speed_mps\":0.5,\"stride_m\":0.39031999999999994,\"stride_distance_m\":0.574,\"support_fraction\":0.68,\"foot_phase\":{\"hand.L\":0.0,\"hand.R\":0.5,\"foot.L\":0.75,\"foot.R\":0.25},\"lift_m\":0.045,\"height_m\":-0.045,\"bob_m\":0.005,\"spine_rad\":0.035,\"tail_rad\":0.06,\"look_rad\":0.0,\"jaw_rad\":0.0,\"scapula_slide_m\":0.012,\"tuck_m\":0.0,\"fold_rad\":0.65,\"roll_rad\":0.0,\"close_phase\":0.22,\"takeoff_s\":0.25,\"air_s\":0.4,\"land_s\":0.45,\"cancel_phase\":[[0,0.15]],\"markers_s\":{},\"allowed_states\":[\"Ground\"],\"bone_mask\":\"full_body\",\"foot_contact_phase\":{\"hand.L\":[[0.0,0.68]],\"hand.R\":[[0.5,1],[0,0.18000000000000005]],\"foot.L\":[[0.25,0.93]],\"foot.R\":[[0.75,1],[0,0.43000000000000005]]}},\"pivot_L\":{\"duration_s\":0.9,\"loop\":true,\"mode\":\"turn\",\"source_path\":\"assets/models/animals/animations/p09/jaguar_pivot_L_v2.glb\",\"output_version\":\"v2\",\"root_motion\":\"in_place_Motor_only\",\"visual_status\":\"UNVERIFIED\",\"source\":\"P09 procedural native rig revision\",\"reference_speed_mps\":0.25,\"stride_m\":0.0,\"stride_distance_m\":0.0,\"support_fraction\":0.68,\"foot_phase\":{\"hand.L\":0.0,\"hand.R\":0.5,\"foot.L\":0.75,\"foot.R\":0.25},\"lift_m\":0.045,\"height_m\":-0.045,\"bob_m\":0.005,\"spine_rad\":0.035,\"tail_rad\":0.06,\"look_rad\":0.2,\"jaw_rad\":0.0,\"scapula_slide_m\":0.012,\"tuck_m\":0.0,\"fold_rad\":0.65,\"roll_rad\":0.0,\"close_phase\":0.22,\"takeoff_s\":0.25,\"air_s\":0.4,\"land_s\":0.45,\"cancel_phase\":[[0,0.15]],\"markers_s\":{},\"allowed_states\":[\"Ground\"],\"bone_mask\":\"full_body\",\"foot_contact_phase\":{\"hand.L\":[[0.0,0.68]],\"hand.R\":[[0.5,1],[0,0.18000000000000005]],\"foot.L\":[[0.25,0.93]],\"foot.R\":[[0.75,1],[0,0.43000000000000005]]},\"turn_radians_per_cycle\":0.58},\"pivot_R\":{\"duration_s\":0.9,\"loop\":true,\"mode\":\"turn\",\"source_path\":\"assets/models/animals/animations/p09/jaguar_pivot_R_v2.glb\",\"output_version\":\"v2\",\"root_motion\":\"in_place_Motor_only\",\"visual_status\":\"UNVERIFIED\",\"source\":\"P09 procedural native rig revision\",\"reference_speed_mps\":0.25,\"stride_m\":0.0,\"stride_distance_m\":0.0,\"support_fraction\":0.68,\"foot_phase\":{\"hand.L\":0.0,\"hand.R\":0.5,\"foot.L\":0.75,\"foot.R\":0.25},\"lift_m\":0.045,\"height_m\":-0.045,\"bob_m\":0.005,\"spine_rad\":0.035,\"tail_rad\":0.06,\"look_rad\":-0.2,\"jaw_rad\":0.0,\"scapula_slide_m\":0.012,\"tuck_m\":0.0,\"fold_rad\":0.65,\"roll_rad\":0.0,\"close_phase\":0.22,\"takeoff_s\":0.25,\"air_s\":0.4,\"land_s\":0.45,\"cancel_phase\":[[0,0.15]],\"markers_s\":{},\"allowed_states\":[\"Ground\"],\"bone_mask\":\"full_body\",\"foot_contact_phase\":{\"hand.L\":[[0.0,0.68]],\"hand.R\":[[0.5,1],[0,0.18000000000000005]],\"foot.L\":[[0.25,0.93]],\"foot.R\":[[0.75,1],[0,0.43000000000000005]]},\"turn_radians_per_cycle\":-0.58},\"reverse\":{\"duration_s\":1.1,\"loop\":true,\"mode\":\"gait\",\"source_path\":\"assets/models/animals/animations/p09/jaguar_reverse_v1.glb\",\"output_version\":\"v1\",\"root_motion\":\"in_place_Motor_only\",\"visual_status\":\"UNVERIFIED\",\"source\":\"Original native-rig procedural draft; no external animation dependency\",\"reference_speed_mps\":0.5,\"stride_m\":-0.37400000000000005,\"stride_distance_m\":0.55,\"support_fraction\":0.68,\"foot_phase\":{\"hand.L\":0.0,\"hand.R\":0.5,\"foot.L\":0.75,\"foot.R\":0.25},\"lift_m\":0.045,\"height_m\":-0.045,\"bob_m\":0.005,\"spine_rad\":0.035,\"tail_rad\":0.06,\"look_rad\":0.0,\"jaw_rad\":0.0,\"scapula_slide_m\":0.012,\"tuck_m\":0.0,\"fold_rad\":0.65,\"roll_rad\":0.0,\"close_phase\":0.22,\"takeoff_s\":0.25,\"air_s\":0.4,\"land_s\":0.45,\"cancel_phase\":[[0,0.15]],\"markers_s\":{},\"allowed_states\":[\"Ground\"],\"bone_mask\":\"full_body\",\"foot_contact_phase\":{\"hand.L\":[[0.0,0.68]],\"hand.R\":[[0.5,1],[0,0.18000000000000005]],\"foot.L\":[[0.25,0.93]],\"foot.R\":[[0.75,1],[0,0.43000000000000005]]}},\"pounce_takeoff\":{\"duration_s\":0.25,\"loop\":false,\"mode\":\"pounce_takeoff\",\"source_path\":\"assets/models/animals/animations/p09/jaguar_pounce_takeoff_v1.glb\",\"output_version\":\"v1\",\"root_motion\":\"in_place_Motor_only\",\"visual_status\":\"UNVERIFIED\",\"source\":\"Original native-rig procedural draft; no external animation dependency\",\"reference_speed_mps\":0.0,\"stride_m\":0.0,\"stride_distance_m\":0.0,\"support_fraction\":0.68,\"foot_phase\":{\"hand.L\":0.0,\"hand.R\":0.5,\"foot.L\":0.75,\"foot.R\":0.25},\"lift_m\":0.035,\"height_m\":-0.04,\"bob_m\":0.003,\"spine_rad\":0.015,\"tail_rad\":0.06,\"look_rad\":0.0,\"jaw_rad\":0.2,\"scapula_slide_m\":0.0,\"tuck_m\":0.0,\"fold_rad\":0.8,\"roll_rad\":0.0,\"close_phase\":0.22,\"takeoff_s\":0.25,\"air_s\":0.4,\"land_s\":0.45,\"cancel_phase\":[[0,0.15]],\"markers_s\":{\"end\":0.25},\"allowed_states\":[\"Ground\",\"Airborne\"],\"bone_mask\":\"full_body\",\"foot_contact_phase\":{}},\"pounce_air\":{\"duration_s\":0.4,\"loop\":true,\"mode\":\"pounce_air\",\"source_path\":\"assets/models/animals/animations/p09/jaguar_pounce_air_v1.glb\",\"output_version\":\"v1\",\"root_motion\":\"in_place_Motor_only\",\"visual_status\":\"UNVERIFIED\",\"source\":\"Original native-rig procedural draft; no external animation dependency\",\"reference_speed_mps\":0.0,\"stride_m\":0.0,\"stride_distance_m\":0.0,\"support_fraction\":0.68,\"foot_phase\":{\"hand.L\":0.0,\"hand.R\":0.5,\"foot.L\":0.75,\"foot.R\":0.25},\"lift_m\":0.035,\"height_m\":-0.04,\"bob_m\":0.003,\"spine_rad\":0.015,\"tail_rad\":0.06,\"look_rad\":0.0,\"jaw_rad\":0.2,\"scapula_slide_m\":0.0,\"tuck_m\":0.0,\"fold_rad\":0.8,\"roll_rad\":0.0,\"close_phase\":0.22,\"takeoff_s\":0.25,\"air_s\":0.4,\"land_s\":0.45,\"cancel_phase\":[[0,0.15]],\"markers_s\":{\"end\":0.4},\"allowed_states\":[\"Ground\",\"Airborne\"],\"bone_mask\":\"full_body\",\"foot_contact_phase\":{}},\"pounce_land\":{\"duration_s\":0.45,\"loop\":false,\"mode\":\"pounce_land\",\"source_path\":\"assets/models/animals/animations/p09/jaguar_pounce_land_v1.glb\",\"output_version\":\"v1\",\"root_motion\":\"in_place_Motor_only\",\"visual_status\":\"UNVERIFIED\",\"source\":\"Original native-rig procedural draft; no external animation dependency\",\"reference_speed_mps\":0.0,\"stride_m\":0.0,\"stride_distance_m\":0.0,\"support_fraction\":0.68,\"foot_phase\":{\"hand.L\":0.0,\"hand.R\":0.5,\"foot.L\":0.75,\"foot.R\":0.25},\"lift_m\":0.035,\"height_m\":-0.04,\"bob_m\":0.003,\"spine_rad\":0.015,\"tail_rad\":0.06,\"look_rad\":0.0,\"jaw_rad\":0.2,\"scapula_slide_m\":0.0,\"tuck_m\":0.0,\"fold_rad\":0.8,\"roll_rad\":0.0,\"close_phase\":0.22,\"takeoff_s\":0.25,\"air_s\":0.4,\"land_s\":0.45,\"cancel_phase\":[[0,0.15]],\"markers_s\":{\"end\":0.45},\"allowed_states\":[\"Ground\",\"Airborne\"],\"bone_mask\":\"full_body\",\"foot_contact_phase\":{}},\"bite\":{\"duration_s\":1.0,\"loop\":false,\"mode\":\"charge_bite\",\"source_path\":\"assets/models/animals/animations/p09/jaguar_bite_v2.glb\",\"output_version\":\"v2\",\"root_motion\":\"in_place_Motor_only\",\"visual_status\":\"UNVERIFIED\",\"source\":\"P09 procedural native rig revision\",\"reference_speed_mps\":0.0,\"stride_m\":0.0,\"stride_distance_m\":0.0,\"support_fraction\":0.68,\"foot_phase\":{\"hand.L\":0.0,\"hand.R\":0.5,\"foot.L\":0.75,\"foot.R\":0.25},\"lift_m\":0.035,\"height_m\":-0.105,\"bob_m\":0.003,\"spine_rad\":0.22,\"tail_rad\":0.06,\"look_rad\":0.0,\"jaw_rad\":0.55,\"scapula_slide_m\":0.0,\"tuck_m\":0.0,\"fold_rad\":0.65,\"roll_rad\":0.0,\"close_phase\":0.68,\"takeoff_s\":0.25,\"air_s\":0.4,\"land_s\":0.45,\"cancel_phase\":[[0,0.15]],\"markers_s\":{\"load\":0.5,\"close\":0.68,\"end\":1.0},\"allowed_states\":[\"Ground\"],\"bone_mask\":\"full_body\",\"foot_contact_phase\":{\"hand.L\":[[0,1]],\"hand.R\":[[0,1]],\"foot.L\":[[0,1]],\"foot.R\":[[0,1]]},\"load_phase\":0.5,\"charge_shift_m\":0.055,\"strike_reach_m\":0.11,\"forepaw_reach_m\":0.075,\"attack_pitch_rad\":0.19},\"swim_bite\":{\"duration_s\":1.0,\"loop\":false,\"mode\":\"swim_bite\",\"source_path\":\"assets/models/animals/animations/p09/jaguar_swim_bite_v1.glb\",\"output_version\":\"v1\",\"root_motion\":\"in_place_Motor_only\",\"visual_status\":\"UNVERIFIED\",\"source\":\"P09 procedural native rig revision\",\"reference_speed_mps\":0.0,\"stride_m\":0.0,\"stride_distance_m\":0.0,\"support_fraction\":0.68,\"foot_phase\":{\"hand.L\":0.0,\"hand.R\":0.5,\"foot.L\":0.75,\"foot.R\":0.25},\"lift_m\":0.06,\"height_m\":0.035,\"bob_m\":0.0,\"spine_rad\":0.0,\"tail_rad\":0.06,\"look_rad\":0.0,\"jaw_rad\":0.55,\"scapula_slide_m\":0.0,\"tuck_m\":0.13,\"fold_rad\":0.65,\"roll_rad\":0.0,\"close_phase\":0.68,\"takeoff_s\":0.25,\"air_s\":0.4,\"land_s\":0.45,\"cancel_phase\":[[0,0.15]],\"markers_s\":{\"load\":0.5,\"close\":0.68,\"end\":1.0},\"allowed_states\":[\"SurfaceSwim\"],\"bone_mask\":\"chest_head_forelimbs\",\"foot_contact_phase\":{},\"load_phase\":0.5,\"charge_shift_m\":0.045,\"strike_reach_m\":0.18,\"forepaw_reach_m\":0.095,\"attack_pitch_rad\":0.10},\"pin_hold\":{\"duration_s\":1.8,\"loop\":true,\"mode\":\"idle\",\"source_path\":\"assets/models/animals/animations/p09/jaguar_pin_hold_v1.glb\",\"output_version\":\"v1\",\"root_motion\":\"in_place_Motor_only\",\"visual_status\":\"UNVERIFIED\",\"source\":\"Original native-rig procedural draft; no external animation dependency\",\"reference_speed_mps\":0.0,\"stride_m\":0.0,\"stride_distance_m\":0.0,\"support_fraction\":0.68,\"foot_phase\":{\"hand.L\":0.0,\"hand.R\":0.5,\"foot.L\":0.75,\"foot.R\":0.25},\"lift_m\":0.035,\"height_m\":-0.08,\"bob_m\":0.003,\"spine_rad\":0.015,\"tail_rad\":0.06,\"look_rad\":0.02,\"jaw_rad\":0.1,\"scapula_slide_m\":0.0,\"tuck_m\":0.0,\"fold_rad\":0.65,\"roll_rad\":0.0,\"close_phase\":0.22,\"takeoff_s\":0.25,\"air_s\":0.4,\"land_s\":0.45,\"cancel_phase\":[[0,0.15]],\"markers_s\":{},\"allowed_states\":[\"Ground\"],\"bone_mask\":\"full_body\",\"foot_contact_phase\":{\"hand.L\":[[0,1]],\"hand.R\":[[0,1]],\"foot.L\":[[0,1]],\"foot.R\":[[0,1]]}},\"release\":{\"duration_s\":0.65,\"loop\":false,\"mode\":\"release\",\"source_path\":\"assets/models/animals/animations/p09/jaguar_release_v1.glb\",\"output_version\":\"v1\",\"root_motion\":\"in_place_Motor_only\",\"visual_status\":\"UNVERIFIED\",\"source\":\"Original native-rig procedural draft; no external animation dependency\",\"reference_speed_mps\":0.0,\"stride_m\":0.0,\"stride_distance_m\":0.0,\"support_fraction\":0.68,\"foot_phase\":{\"hand.L\":0.0,\"hand.R\":0.5,\"foot.L\":0.75,\"foot.R\":0.25},\"lift_m\":0.035,\"height_m\":0.0,\"bob_m\":0.003,\"spine_rad\":0.015,\"tail_rad\":0.06,\"look_rad\":0.0,\"jaw_rad\":0.55,\"scapula_slide_m\":0.0,\"tuck_m\":0.0,\"fold_rad\":0.65,\"roll_rad\":0.0,\"close_phase\":0.22,\"takeoff_s\":0.25,\"air_s\":0.4,\"land_s\":0.45,\"cancel_phase\":[[0,0.15]],\"markers_s\":{},\"allowed_states\":[\"Ground\"],\"bone_mask\":\"full_body\",\"foot_contact_phase\":{\"hand.L\":[[0,1]],\"hand.R\":[[0,1]],\"foot.L\":[[0,1]],\"foot.R\":[[0,1]]}},\"struggle\":{\"duration_s\":1.1,\"loop\":true,\"mode\":\"struggle\",\"source_path\":\"assets/models/animals/animations/p09/jaguar_struggle_v1.glb\",\"output_version\":\"v1\",\"root_motion\":\"in_place_Motor_only\",\"visual_status\":\"UNVERIFIED\",\"source\":\"Original native-rig procedural draft; no external animation dependency\",\"reference_speed_mps\":0.0,\"stride_m\":0.1,\"stride_distance_m\":0.0,\"support_fraction\":0.68,\"foot_phase\":{\"hand.L\":0.0,\"hand.R\":0.5,\"foot.L\":0.75,\"foot.R\":0.25},\"lift_m\":0.04,\"height_m\":-0.05,\"bob_m\":0.003,\"spine_rad\":0.015,\"tail_rad\":0.06,\"look_rad\":0.2,\"jaw_rad\":0.0,\"scapula_slide_m\":0.0,\"tuck_m\":0.0,\"fold_rad\":0.65,\"roll_rad\":0.15,\"close_phase\":0.22,\"takeoff_s\":0.25,\"air_s\":0.4,\"land_s\":0.45,\"cancel_phase\":[[0,0.15]],\"markers_s\":{},\"allowed_states\":[\"Ground\"],\"bone_mask\":\"full_body\",\"foot_contact_phase\":{\"hand.L\":[[0.0,0.68]],\"hand.R\":[[0.5,1],[0,0.18000000000000005]],\"foot.L\":[[0.25,0.93]],\"foot.R\":[[0.75,1],[0,0.43000000000000005]]}},\"hurt_L\":{\"duration_s\":0.6,\"loop\":false,\"mode\":\"hurt\",\"source_path\":\"assets/models/animals/animations/p09/jaguar_hurt_L_v1.glb\",\"output_version\":\"v1\",\"root_motion\":\"in_place_Motor_only\",\"visual_status\":\"UNVERIFIED\",\"source\":\"Original native-rig procedural draft; no external animation dependency\",\"reference_speed_mps\":0.0,\"stride_m\":0.0,\"stride_distance_m\":0.0,\"support_fraction\":0.68,\"foot_phase\":{\"hand.L\":0.0,\"hand.R\":0.5,\"foot.L\":0.75,\"foot.R\":0.25},\"lift_m\":0.035,\"height_m\":-0.04,\"bob_m\":0.003,\"spine_rad\":0.015,\"tail_rad\":0.06,\"look_rad\":0.0,\"jaw_rad\":0.0,\"scapula_slide_m\":0.0,\"tuck_m\":0.0,\"fold_rad\":0.65,\"roll_rad\":0.18,\"close_phase\":0.22,\"takeoff_s\":0.25,\"air_s\":0.4,\"land_s\":0.45,\"cancel_phase\":[[0,0.15]],\"markers_s\":{},\"allowed_states\":[\"Ground\"],\"bone_mask\":\"full_body\",\"foot_contact_phase\":{\"hand.L\":[[0,1]],\"hand.R\":[[0,1]],\"foot.L\":[[0,1]],\"foot.R\":[[0,1]]}},\"hurt_R\":{\"duration_s\":0.6,\"loop\":false,\"mode\":\"hurt\",\"source_path\":\"assets/models/animals/animations/p09/jaguar_hurt_R_v1.glb\",\"output_version\":\"v1\",\"root_motion\":\"in_place_Motor_only\",\"visual_status\":\"UNVERIFIED\",\"source\":\"Original native-rig procedural draft; no external animation dependency\",\"reference_speed_mps\":0.0,\"stride_m\":0.0,\"stride_distance_m\":0.0,\"support_fraction\":0.68,\"foot_phase\":{\"hand.L\":0.0,\"hand.R\":0.5,\"foot.L\":0.75,\"foot.R\":0.25},\"lift_m\":0.035,\"height_m\":-0.04,\"bob_m\":0.003,\"spine_rad\":0.015,\"tail_rad\":0.06,\"look_rad\":0.0,\"jaw_rad\":0.0,\"scapula_slide_m\":0.0,\"tuck_m\":0.0,\"fold_rad\":0.65,\"roll_rad\":-0.18,\"close_phase\":0.22,\"takeoff_s\":0.25,\"air_s\":0.4,\"land_s\":0.45,\"cancel_phase\":[[0,0.15]],\"markers_s\":{},\"allowed_states\":[\"Ground\"],\"bone_mask\":\"full_body\",\"foot_contact_phase\":{\"hand.L\":[[0,1]],\"hand.R\":[[0,1]],\"foot.L\":[[0,1]],\"foot.R\":[[0,1]]}},\"death\":{\"duration_s\":1.6,\"loop\":false,\"mode\":\"death\",\"source_path\":\"assets/models/animals/animations/p09/jaguar_death_v1.glb\",\"output_version\":\"v1\",\"root_motion\":\"in_place_Motor_only\",\"visual_status\":\"UNVERIFIED\",\"source\":\"Original native-rig procedural draft; no external animation dependency\",\"reference_speed_mps\":0.0,\"stride_m\":0.0,\"stride_distance_m\":0.0,\"support_fraction\":0.68,\"foot_phase\":{\"hand.L\":0.0,\"hand.R\":0.5,\"foot.L\":0.75,\"foot.R\":0.25},\"lift_m\":0.035,\"height_m\":-0.34,\"bob_m\":0.003,\"spine_rad\":0.015,\"tail_rad\":0.06,\"look_rad\":0.0,\"jaw_rad\":0.0,\"scapula_slide_m\":0.0,\"tuck_m\":0.0,\"fold_rad\":0.9,\"roll_rad\":1.25,\"close_phase\":0.22,\"takeoff_s\":0.25,\"air_s\":0.4,\"land_s\":0.45,\"cancel_phase\":[[0,0.15]],\"markers_s\":{\"death_end\":1.6},\"allowed_states\":[\"Ground\"],\"bone_mask\":\"full_body\",\"foot_contact_phase\":{}},\"wade\":{\"duration_s\":1.2,\"loop\":true,\"mode\":\"gait\",\"source_path\":\"assets/models/animals/animations/p09/jaguar_wade_v1.glb\",\"output_version\":\"v1\",\"root_motion\":\"in_place_Motor_only\",\"visual_status\":\"UNVERIFIED\",\"source\":\"Original native-rig procedural draft; no external animation dependency\",\"reference_speed_mps\":0.5,\"stride_m\":0.40800000000000003,\"stride_distance_m\":0.6,\"support_fraction\":0.68,\"foot_phase\":{\"hand.L\":0.0,\"hand.R\":0.5,\"foot.L\":0.75,\"foot.R\":0.25},\"lift_m\":0.045,\"height_m\":-0.045,\"bob_m\":0.005,\"spine_rad\":0.035,\"tail_rad\":0.06,\"look_rad\":0.0,\"jaw_rad\":0.0,\"scapula_slide_m\":0.012,\"tuck_m\":0.0,\"fold_rad\":0.65,\"roll_rad\":0.0,\"close_phase\":0.22,\"takeoff_s\":0.25,\"air_s\":0.4,\"land_s\":0.45,\"cancel_phase\":[[0,0.15]],\"markers_s\":{},\"allowed_states\":[\"Ground\"],\"bone_mask\":\"full_body\",\"foot_contact_phase\":{\"hand.L\":[[0.0,0.68]],\"hand.R\":[[0.5,1],[0,0.18000000000000005]],\"foot.L\":[[0.25,0.93]],\"foot.R\":[[0.75,1],[0,0.43000000000000005]]}},\"swim\":{\"duration_s\":1.0,\"loop\":true,\"mode\":\"swim\",\"source_path\":\"assets/models/animals/animations/p09/jaguar_swim_v3.glb\",\"output_version\":\"v3\",\"root_motion\":\"in_place_Motor_only\",\"visual_status\":\"UNVERIFIED\",\"source\":\"P09 native water stroke with raised neck\",\"reference_speed_mps\":1.4,\"stride_m\":0.18,\"stride_distance_m\":0.0,\"support_fraction\":0.68,\"foot_phase\":{\"hand.L\":0.0,\"hand.R\":0.5,\"foot.L\":0.25,\"foot.R\":0.75},\"lift_m\":0.055,\"height_m\":0.0,\"bob_m\":0.003,\"spine_rad\":0.025,\"tail_rad\":0.06,\"look_rad\":0.0,\"jaw_rad\":0.0,\"scapula_slide_m\":0.0,\"tuck_m\":0.13,\"fold_rad\":0.18,\"roll_rad\":0.0,\"close_phase\":0.22,\"takeoff_s\":0.25,\"air_s\":0.4,\"land_s\":0.45,\"cancel_phase\":[[0,0.15]],\"markers_s\":{},\"allowed_states\":[\"SurfaceSwim\"],\"bone_mask\":\"full_body\",\"foot_contact_phase\":{}},\"swim_turn_L\":{\"duration_s\":1.2,\"loop\":true,\"mode\":\"swim\",\"source_path\":\"assets/models/animals/animations/p09/jaguar_swim_turn_L_v3.glb\",\"output_version\":\"v3\",\"root_motion\":\"in_place_Motor_only\",\"visual_status\":\"UNVERIFIED\",\"source\":\"P09 native water stroke with raised neck\",\"reference_speed_mps\":1.4,\"stride_m\":0.18,\"stride_distance_m\":0.0,\"support_fraction\":0.68,\"foot_phase\":{\"hand.L\":0.0,\"hand.R\":0.5,\"foot.L\":0.25,\"foot.R\":0.75},\"lift_m\":0.055,\"height_m\":0.0,\"bob_m\":0.003,\"spine_rad\":0.025,\"tail_rad\":0.06,\"look_rad\":0.22,\"jaw_rad\":0.0,\"scapula_slide_m\":0.0,\"tuck_m\":0.13,\"fold_rad\":0.18,\"roll_rad\":0.0,\"close_phase\":0.22,\"takeoff_s\":0.25,\"air_s\":0.4,\"land_s\":0.45,\"cancel_phase\":[[0,0.15]],\"markers_s\":{},\"allowed_states\":[\"SurfaceSwim\"],\"bone_mask\":\"full_body\",\"foot_contact_phase\":{}},\"swim_turn_R\":{\"duration_s\":1.2,\"loop\":true,\"mode\":\"swim\",\"source_path\":\"assets/models/animals/animations/p09/jaguar_swim_turn_R_v3.glb\",\"output_version\":\"v3\",\"root_motion\":\"in_place_Motor_only\",\"visual_status\":\"UNVERIFIED\",\"source\":\"P09 native water stroke with raised neck\",\"reference_speed_mps\":1.4,\"stride_m\":0.18,\"stride_distance_m\":0.0,\"support_fraction\":0.68,\"foot_phase\":{\"hand.L\":0.0,\"hand.R\":0.5,\"foot.L\":0.25,\"foot.R\":0.75},\"lift_m\":0.055,\"height_m\":0.0,\"bob_m\":0.003,\"spine_rad\":0.025,\"tail_rad\":0.06,\"look_rad\":-0.22,\"jaw_rad\":0.0,\"scapula_slide_m\":0.0,\"tuck_m\":0.13,\"fold_rad\":0.18,\"roll_rad\":0.0,\"close_phase\":0.22,\"takeoff_s\":0.25,\"air_s\":0.4,\"land_s\":0.45,\"cancel_phase\":[[0,0.15]],\"markers_s\":{},\"allowed_states\":[\"SurfaceSwim\"],\"bone_mask\":\"full_body\",\"foot_contact_phase\":{}},\"bank_enter\":{\"duration_s\":1.3,\"loop\":false,\"mode\":\"bank\",\"source_path\":\"assets/models/animals/animations/p09/jaguar_bank_enter_v1.glb\",\"output_version\":\"v1\",\"root_motion\":\"in_place_Motor_only\",\"visual_status\":\"UNVERIFIED\",\"source\":\"Original native-rig procedural draft; no external animation dependency\",\"reference_speed_mps\":0.6,\"stride_m\":0.18,\"stride_distance_m\":0.0,\"support_fraction\":0.68,\"foot_phase\":{\"hand.L\":0.0,\"hand.R\":0.5,\"foot.L\":0.5,\"foot.R\":0.0},\"lift_m\":0.055,\"height_m\":0.0,\"bob_m\":0.003,\"spine_rad\":0.025,\"tail_rad\":0.06,\"look_rad\":0.0,\"jaw_rad\":0.0,\"scapula_slide_m\":0.0,\"tuck_m\":0.22,\"fold_rad\":0.65,\"roll_rad\":0.0,\"close_phase\":0.22,\"takeoff_s\":0.25,\"air_s\":0.4,\"land_s\":0.45,\"cancel_phase\":[[0,0.15]],\"markers_s\":{},\"allowed_states\":[\"BankTransition\"],\"bone_mask\":\"full_body\",\"foot_contact_phase\":{\"hand.L\":[[0.0,0.68]],\"hand.R\":[[0.5,1],[0,0.18000000000000005]],\"foot.L\":[[0.5,1],[0,0.18000000000000005]],\"foot.R\":[[0.0,0.68]]}},\"bank_exit\":{\"duration_s\":1.1,\"loop\":false,\"mode\":\"bank\",\"source_path\":\"assets/models/animals/animations/p09/jaguar_bank_exit_v1.glb\",\"output_version\":\"v1\",\"root_motion\":\"in_place_Motor_only\",\"visual_status\":\"UNVERIFIED\",\"source\":\"Original native-rig procedural draft; no external animation dependency\",\"reference_speed_mps\":0.6,\"stride_m\":0.18,\"stride_distance_m\":0.0,\"support_fraction\":0.68,\"foot_phase\":{\"hand.L\":0.0,\"hand.R\":0.5,\"foot.L\":0.5,\"foot.R\":0.0},\"lift_m\":0.055,\"height_m\":0.0,\"bob_m\":0.003,\"spine_rad\":0.025,\"tail_rad\":0.06,\"look_rad\":0.0,\"jaw_rad\":0.0,\"scapula_slide_m\":0.0,\"tuck_m\":0.22,\"fold_rad\":0.65,\"roll_rad\":0.0,\"close_phase\":0.22,\"takeoff_s\":0.25,\"air_s\":0.4,\"land_s\":0.45,\"cancel_phase\":[[0,0.15]],\"markers_s\":{},\"allowed_states\":[\"BankTransition\"],\"bone_mask\":\"full_body\",\"foot_contact_phase\":{\"hand.L\":[[0.0,0.68]],\"hand.R\":[[0.5,1],[0,0.18000000000000005]],\"foot.L\":[[0.5,1],[0,0.18000000000000005]],\"foot.R\":[[0.0,0.68]]}},\"pounce\":{\"duration_s\":1.1,\"loop\":false,\"mode\":\"pounce\",\"source_path\":\"assets/models/animals/animations/p09/jaguar_pounce_v1.glb\",\"output_version\":\"v1\",\"root_motion\":\"in_place_Motor_only\",\"visual_status\":\"UNVERIFIED\",\"source\":\"Original native-rig procedural draft; no external animation dependency\",\"reference_speed_mps\":0.0,\"stride_m\":0.0,\"stride_distance_m\":0.0,\"support_fraction\":0.68,\"foot_phase\":{\"hand.L\":0.0,\"hand.R\":0.5,\"foot.L\":0.75,\"foot.R\":0.25},\"lift_m\":0.035,\"height_m\":-0.04,\"bob_m\":0.003,\"spine_rad\":0.015,\"tail_rad\":0.06,\"look_rad\":0.0,\"jaw_rad\":0.2,\"scapula_slide_m\":0.0,\"tuck_m\":0.0,\"fold_rad\":0.8,\"roll_rad\":0.0,\"close_phase\":0.22,\"takeoff_s\":0.25,\"air_s\":0.4,\"land_s\":0.45,\"cancel_phase\":[[0,0.15]],\"markers_s\":{\"takeoff\":0.25,\"active_start\":0.25,\"active_end\":0.65,\"land\":0.65,\"recovery_end\":1.1},\"allowed_states\":[\"Ground\",\"Airborne\"],\"bone_mask\":\"full_body\",\"foot_contact_phase\":{}},\"float_idle\":{\"duration_s\":1.0,\"loop\":true,\"mode\":\"swim\",\"source_path\":\"assets/models/animals/animations/p09/jaguar_float_idle_v3.glb\",\"output_version\":\"v3\",\"root_motion\":\"in_place_Motor_only\",\"visual_status\":\"UNVERIFIED\",\"source\":\"P09 native water stroke with raised neck\",\"reference_speed_mps\":0.0,\"stride_m\":0.0,\"stride_distance_m\":0.0,\"support_fraction\":0.68,\"foot_phase\":{\"hand.L\":0.0,\"hand.R\":0.5,\"foot.L\":0.25,\"foot.R\":0.75},\"lift_m\":0.0,\"height_m\":0.0,\"bob_m\":0.003,\"spine_rad\":0.025,\"tail_rad\":0.06,\"look_rad\":0.0,\"jaw_rad\":0.0,\"scapula_slide_m\":0.0,\"tuck_m\":0.13,\"fold_rad\":0.0,\"roll_rad\":0.0,\"close_phase\":0.22,\"takeoff_s\":0.25,\"air_s\":0.4,\"land_s\":0.45,\"cancel_phase\":[[0,0.15]],\"markers_s\":{},\"allowed_states\":[\"SurfaceSwim\"],\"bone_mask\":\"full_body\",\"foot_contact_phase\":{}},\"turn_walk_L\":{\"duration_s\":1.0,\"loop\":true,\"mode\":\"turn\",\"source_path\":\"assets/models/animals/animations/p09/jaguar_turn_walk_L_v1.glb\",\"output_version\":\"v1\",\"root_motion\":\"in_place_Motor_only\",\"visual_status\":\"UNVERIFIED\",\"source\":\"P09 procedural native rig revision\",\"reference_speed_mps\":0.574,\"stride_m\":0.26,\"stride_distance_m\":0.38235294117647056,\"support_fraction\":0.68,\"foot_phase\":{\"hand.L\":0.0,\"hand.R\":0.5,\"foot.L\":0.75,\"foot.R\":0.25},\"lift_m\":0.045,\"height_m\":-0.045,\"bob_m\":0.005,\"spine_rad\":0.035,\"tail_rad\":0.06,\"look_rad\":0.16,\"jaw_rad\":0.0,\"scapula_slide_m\":0.012,\"tuck_m\":0.0,\"fold_rad\":0.65,\"roll_rad\":0.0,\"close_phase\":0.22,\"takeoff_s\":0.25,\"air_s\":0.4,\"land_s\":0.45,\"cancel_phase\":[[0,0.15]],\"markers_s\":{},\"allowed_states\":[\"Ground\"],\"bone_mask\":\"full_body\",\"foot_contact_phase\":{\"hand.L\":[[0.0,0.68]],\"hand.R\":[[0.5,1],[0,0.18000000000000005]],\"foot.L\":[[0.25,0.93]],\"foot.R\":[[0.75,1],[0,0.43000000000000005]]},\"turn_radians_per_cycle\":0.32},\"turn_walk_R\":{\"duration_s\":1.0,\"loop\":true,\"mode\":\"turn\",\"source_path\":\"assets/models/animals/animations/p09/jaguar_turn_walk_R_v1.glb\",\"output_version\":\"v1\",\"root_motion\":\"in_place_Motor_only\",\"visual_status\":\"UNVERIFIED\",\"source\":\"P09 procedural native rig revision\",\"reference_speed_mps\":0.574,\"stride_m\":0.26,\"stride_distance_m\":0.38235294117647056,\"support_fraction\":0.68,\"foot_phase\":{\"hand.L\":0.0,\"hand.R\":0.5,\"foot.L\":0.75,\"foot.R\":0.25},\"lift_m\":0.045,\"height_m\":-0.045,\"bob_m\":0.005,\"spine_rad\":0.035,\"tail_rad\":0.06,\"look_rad\":-0.16,\"jaw_rad\":0.0,\"scapula_slide_m\":0.012,\"tuck_m\":0.0,\"fold_rad\":0.65,\"roll_rad\":0.0,\"close_phase\":0.22,\"takeoff_s\":0.25,\"air_s\":0.4,\"land_s\":0.45,\"cancel_phase\":[[0,0.15]],\"markers_s\":{},\"allowed_states\":[\"Ground\"],\"bone_mask\":\"full_body\",\"foot_contact_phase\":{\"hand.L\":[[0.0,0.68]],\"hand.R\":[[0.5,1],[0,0.18000000000000005]],\"foot.L\":[[0.25,0.93]],\"foot.R\":[[0.75,1],[0,0.43000000000000005]]},\"turn_radians_per_cycle\":-0.32}},\"encounter_mother_length_ratio\":0.5,\"swim_head_pitch_rad\":0.38}",
+    "runtime_effective_value":  "Validated 32 clips and linked consumers headlessly; Godot visual UNVERIFIED",
+    "unit":  "Composite: s, m, m/s, rad, dimensionless normalized phases; named fields explicit",
+    "data_type":  "Dictionary",
+    "default_value":  "N/A; authoritative authoring Resource only",
+    "minimum":  "N/A mixed units",
+    "maximum":  "N/A mixed units",
+    "range_scope":  "Authoring proposals; no runtime limit claim",
+    "step":  "N/A",
+    "formula":  "Per gait: stance displacement=stride_m; cycle world stride=reference_speed_mps*duration_s; animation follows actual-speed-derived phase",
+    "calculation_dependencies":  [
+                                     "PAR-WORLD-P09-POUNCE-PROFILE",
+                                     "PAR-WORLD-P07-WATER-SPEED_MPS",
+                                     "PAR-ENCOUNTERS-JAGUAR-ATTACK_WINDUP"
+                                 ],
+    "use_conditions":  "Independent P09 lab only",
+    "affected_modules":  [
+                             "tools/animal_assets/author_jaguar_actions.py",
+                             "tools/animal_assets/jaguar_action_poses.py",
+                             "scripts/animal/animation_clip_loader.gd",
+                             "scripts/animal/skeletal_animation_driver.gd",
+                             "scripts/animal/animation_graph.gd",
+                             "scripts/animal/local_pose_graph.gd",
+                             "scripts/animal/native_gait_support.gd",
+                             "scripts/animal/jaguar_animation_lab.gd",
+                             "scripts/animal/water_lab.gd"
+                         ],
+    "data_source":  "P09 authorized procedural proposals; source rig measured; no numeric approval",
+    "file_path":  "resources/animal/jaguar_p09_v1.tres",
+    "scene_name":  "jaguar_animation_lab",
+    "node_path":  "JaguarAnimationLab/AnimalActor/AnimationDriver",
+    "script_or_resource_property":  "gait_metadata",
+    "source_line":  9,
+    "git_commit":  "working tree P09 continuation; no commit",
+    "last_verified":  "2026-11-18",
+    "history":  [
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "MISSING",
+                        "after":  "28 native clip specs, 39 mapping aliases in one Resource",
+                        "reason":  "P09 continuation animation authoring + consumer sync",
+                        "approval":  "PROPOSED; official UNKNOWN; visual UNVERIFIED"
+                    },
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "Initial walk/trot/run references .7/1.6/2.8, v1 reach error .011/.037/.047 armature units; run v2 residual .023",
+                        "reason":  "Two bounded authoring corrections; preserve old outputs; one source metadata + live consumers",
+                        "approval":  "PROPOSED, formal UNKNOWN; no visual acceptance",
+                        "after":  "Walk/trot/run .574/1.312/2.296; v2/v2/v3; run height -.13/bob .012, stalk -.16/v2; current max reach error .000766"
+                    },
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "P09 draft metadata/first targeted evidence",
+                        "reason":  "P09 continuation final consumer/evidence sync",
+                        "approval":  "No new formal numeric or visual approval",
+                        "after":  "Final selected clip paths, unsupported diving, stationary foot contact intervals, explicit profile-derived action clock and permissions"
+                    },
+                    {
+                        "git_commit":  "working tree",
+                        "after":  "Per-clip reference interpolation, longitudinal speed divided by blended stride, reverse only past existing idle threshold",
+                        "date":  "2026-11-18",
+                        "reason":  "Correct grounded native gait direction and cadence without changing clip defaults",
+                        "before":  "Uniform walk-to-run blend coordinate and signed drift selected reverse",
+                        "approval":  "PROPOSED; official UNKNOWN"
+                    },
+                    {
+                        "git_commit":  "working tree",
+                        "after":  "v2 swim/turns + independent float idle; continuous four-paw stroke, tuck .22 to .13 m, applied paw roll amplitude .18 rad; movement and turn synchronize playback",
+                        "date":  "2026-11-18",
+                        "reason":  "Correct planted-foot appearance and idle paddling",
+                        "before":  "v1 swim/turns reuse land stance; float aliases swim; ambient cadence",
+                        "approval":  "PROPOSED; official UNKNOWN"
+                    },
+                    {
+                        "git_commit":  "working tree",
+                        "after":  "Level Encounter resolver time drives bite close marker at impact and finishes with existing recovery",
+                        "date":  "2026-11-18",
+                        "reason":  "Use the tested native bite in actual AI attacks",
+                        "before":  "Native bite playable by preview only",
+                        "approval":  "No hit timing or range change"
+                    },
+                    {
+                        "git_commit":  "working tree",
+                        "after":  "v3 water clips use +0.38 rad baked at neck_01; bite mask leaves that joint to the base pose",
+                        "date":  "2026-11-18",
+                        "reason":  "User requested higher swimming head",
+                        "before":  "v2 water clips with no raised neck pitch",
+                        "approval":  "Direction requested, exact numeric design UNKNOWN"
+                    },
+                    {
+                        "git_commit":  "working tree",
+                        "after":  "31 clips: original pivots replaced, two moving turns added, start/stop ramps and charged bite v2",
+                        "date":  "2026-11-18",
+                        "reason":  "Smoother steps and turning; coordinated load, reach and closure",
+                        "before":  "29 clips, pivots used forward gait, inactive attack torso/forelegs",
+                        "approval":  "PROPOSED exact values; no hit timing, collision or locomotion approval"
+                    },
+                    {
+                        "git_commit":  "working tree",
+                        "after":  "32 clips, authored swim_bite drives chest, head and forelimbs over the swim base",
+                        "date":  "2026-11-18",
+                        "reason":  "Visible aquatic load, forepaw stroke and pounce",
+                        "before":  "31 clips, water Encounter used the land upper-body pose",
+                        "approval":  "PROPOSED exact values; no formal numeric approval"
+                    }
+                ],
+    "design_status":  "PROPOSED",
+    "implementation_status":  "IMPLEMENTED",
+    "notes":  "No paid assets; no production speed/perception/path/attack override. Alias specs resolved per instance from native_clips, no copied defaults.",
+    "scene_overrides":  [
+
+                        ],
+    "runtime_assignments":  [
+
+                            ],
+    "use_sites":  [
+
+                  ],
+    "formula_ids":  [
+                        "F-P09-JAGUAR-MOTION"
+                    ],
+    "increase_effect":  "Depends on dictionary field; no global tuning interpretation",
+    "decrease_effect":  "Depends on dictionary field",
+    "source_hashes":  {
+                          "scripts/animal/water_lab.gd":  "61012d30c0d12e5410977c795ff63b6f8f7474528a3f959ab1602908cab29400",
+                          "scripts/animal/animation_clip_loader.gd":  "5eb0a5291e5a960c16db1d42de4e4c8de1f5334f3cac2ebe5796aca9e011c5d4",
+                          "scripts/animal/jaguar_animation_lab.gd":  "9d369d220ef4b2282a3760ae53cbd9399fb3f870ced0c13a5e548363413d99ac",
+                          "scripts/animal/local_pose_graph.gd":  "a33d9db750b9e1cba82a245fa527106567963f849604fdf9d8328f897002b748",
+                          "scripts/animal/jaguar_motion_adapter.gd":  "1163c1fa7c426ce5cf47801aec05c40f34153df007f24a55703d0b35a67d7468",
+                          "scripts/animal/water_motor.gd":  "867e2f455516e2b9098e129b22b82e032cd9dcde20ceb3cd3905d0a43e29badd",
+                          "scripts/animal/jaguar_encounter_lab.gd":  "772315c73e1b4984a5d58028eaa08fc94ca704115dcae5508c63f63e3e43d8b3",
+                          "scripts/animal/native_gait_support.gd":  "f1847e6f07bf76f71e4ad50104a93b1f6b22c2c77fb0ed2a997ee844321cb7de",
+                          "resources/animal/jaguar_p09_v1.tres":  "fd86e746c9b1a61e514b54108cb64d414ff1ec1176de8a0dc1d1a14f8afcb808",
+                          "tools/animal_assets/author_jaguar_actions.py":  "e2473a0465d9f3b7279fd3a7d2cbffd26996e4a5d51904faf6505340c5701bb6",
+                          "tools/animal_assets/jaguar_action_poses.py":  "637c4ed509d16271dcc8397cb01091d0e09568fdefddac191ade443a6ccd0c78",
+                          "scripts/animal/animation_graph.gd":  "8d73b9ee4b3e74116f14511567875c6c9139bd85f82facef61243944fb0999ed",
+                          "scripts/animal/skeletal_animation_driver.gd":  "9dc460d70f032fe808a64b9dc849b1f21f17439c0caf3ab78ab301c6f09589f5"
+                      },
+    "verification_scope":  "P09 rig3443/animation788 targeted; legacy animation40/charged29/perception43/search27/stealth41/water77. Controlled fixtures only; visual/hardware/full level traversal UNVERIFIED. P09 797 animation and 25 real-map fixture checks. Human appearance UNVERIFIED. P09 swim pursuit on real map, 830 animation checks and 77 water checks; four procedural v2 clips. Human appearance UNVERIFIED. Real water Encounter jaw pose changes on accepted actual impact and reset clears layer. Visual UNVERIFIED. P09 v3 four water clips checked in Godot, mouth 0.082445 m above water at rest and above water at an actual bite. P09 903 clip/phase/pose checks and 37 real-map queued encounter checks. Full visual cycle/ground contact UNVERIFIED. P09 float patrol and water bite: 909 native animation checks, 40 real-map encounter checks including .55936 m chest and .35836 m forepaw travel to real impact, 77 water checks. Human visual acceptance UNVERIFIED.",
+    "evidence":  [
+                     "logs/agent_workflow/p09_continue/summary.json"
+                 ]
+},
+{
+    "parameter_id":  "PAR-WORLD-P09-POUNCE-PROFILE",
+    "chinese_name":  "phases_seconds;trajectory_phases;trajectory_meters;water_trajectory_meters;hit_rules;cancel_rules（P09实验）",
+    "english_name":  "phases_seconds;trajectory_phases;trajectory_meters;water_trajectory_meters;hit_rules;cancel_rules",
+    "system":  "world",
+    "category":  "J",
+    "purpose":  "Experimental P09 only; existing production movement/perception/water permissions unchanged",
+    "official_design_value":  "UNKNOWN",
+    "current_implementation_value":  "[gd_resource type=\"Resource\" script_class=\"AnimalAttackProfile\" load_steps=2 format=3]\n\n[ext_resource type=\"Script\" path=\"res://scripts/animal/attack_profile.gd\" id=\"1\"]\n\n[resource]\nscript = ExtResource(\"1\")\naction_id = \u0026\"pounce\"\nphases_seconds = PackedFloat32Array(0.25, 0.4, 0.45)\ntrajectory_phases = PackedFloat32Array(0, 0.35, 0.7, 1)\ntrajectory_meters = PackedVector3Array(0, 0, 0, 0, 0.6, -0.7, 0, 0.35, -1.5, 0, 0, -2)\nwater_trajectory_meters = PackedVector3Array(0, 0, 0, 0, 0.6, -0.7, 0, 0.35, -1.5, 0, 0, -2)\nhit_rules = {\"trajectory_owns_height\": true, \"requires_landing\": true}\ncancel_rules = PackedStringArray(\"blocked\", \"dead\", \"reset\", \"despawn\", \"focus_lost\")\n",
+    "runtime_effective_value":  "Pounce wall/preflight/landing/miss/single confirmed contact/reset and route refusal passed; no production migration",
+    "unit":  "s / m / normalized phase / flags",
+    "data_type":  "Resource metadata",
+    "default_value":  "N/A; isolated Resource definition/override only",
+    "minimum":  "N/A mixed units",
+    "maximum":  "N/A mixed units",
+    "range_scope":  "Authoring proposals; no runtime limit claim",
+    "step":  "N/A",
+    "formula":  "Per gait: stance displacement=stride_m; cycle world stride=reference_speed_mps*duration_s; animation follows actual-speed-derived phase",
+    "calculation_dependencies":  [
+                                     "PAR-PRESENTATION-P09-JAGUAR-ANIMATION-METADATA",
+                                     "PAR-WORLD-ANIMAL_LAB-PROFILE-COLLISION_MARGIN_M",
+                                     "PAR-WORLD-ANIMAL_LAB-PROFILE-GRAVITY_MPS2"
+                                 ],
+    "use_conditions":  "Independent P09 lab only",
+    "affected_modules":  [
+                             "scripts/animal/jaguar_animation_lab.gd",
+                             "scripts/animal/jaguar_lab_combat.gd",
+                             "scripts/animal/jaguar_motion_adapter.gd",
+                             "scripts/animal/pounce_preflight.gd",
+                             "scripts/animal/animal_motor.gd"
+                         ],
+    "data_source":  "P09 authorized procedural proposals; source rig measured; no numeric approval",
+    "file_path":  "resources/animal/p09_pounce_profile.tres",
+    "scene_name":  "jaguar_animation_lab",
+    "node_path":  "JaguarAnimationLab/AnimalActor/AnimationDriver",
+    "script_or_resource_property":  "phases_seconds;trajectory_phases;trajectory_meters;water_trajectory_meters;hit_rules;cancel_rules",
+    "source_line":  1,
+    "git_commit":  "working tree P09 continuation; no commit",
+    "last_verified":  "2026-11-18",
+    "history":  [
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "MISSING",
+                        "reason":  "P09 experimental native rig/motion integration",
+                        "approval":  "PROPOSED; formal UNKNOWN",
+                        "after":  "[gd_resource type=\"Resource\" script_class=\"AnimalAttackProfile\" load_steps=2 format=3]\n\n[ext_resource type=\"Script\" path=\"res://scripts/animal/attack_profile.gd\" id=\"1\"]\n\n[resource]\nscript = ExtResource(\"1\")\naction_id = \u0026\"pounce\"\nphases_seconds = PackedFloat32Array(0.25, 0.4, 0.45)\ntrajectory_phases = PackedFloat32Array(0, 0.35, 0.7, 1)\ntrajectory_meters = PackedVector3Array(0, 0, 0, 0, 0.6, -0.7, 0, 0.35, -1.5, 0, 0, -2)\nwater_trajectory_meters = PackedVector3Array(0, 0, 0, 0, 0.6, -0.7, 0, 0.35, -1.5, 0, 0, -2)\nhit_rules = {\"trajectory_owns_height\": true, \"requires_landing\": true}\ncancel_rules = PackedStringArray(\"blocked\", \"dead\", \"reset\", \"despawn\", \"focus_lost\")\n"
+                    },
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "P09 draft metadata/first targeted evidence",
+                        "reason":  "P09 continuation final consumer/evidence sync",
+                        "approval":  "No new formal numeric or visual approval",
+                        "after":  "Final selected clip paths, unsupported diving, stationary foot contact intervals, explicit profile-derived action clock and permissions"
+                    }
+                ],
+    "design_status":  "PROPOSED",
+    "implementation_status":  "IMPLEMENTED",
+    "notes":  "No paid assets; no production speed/perception/path/attack override. Alias specs resolved per instance from native_clips, no copied defaults.",
+    "scene_overrides":  [
+
+                        ],
+    "runtime_assignments":  [
+
+                            ],
+    "use_sites":  [
+
+                  ],
+    "formula_ids":  [
+                        "F-P09-JAGUAR-MOTION"
+                    ],
+    "increase_effect":  "Depends on the selected field; no monotonic difficulty claim",
+    "decrease_effect":  "Depends on the selected field; no monotonic difficulty claim",
+    "source_hashes":  {
+                          "resources/animal/p09_pounce_profile.tres":  "d64c98cb9b966f09bd3906628adc0495293cd75e2150d88fd5575199ba7e4c45",
+                          "scripts/animal/animal_motor.gd":  "cbe1bf1f3bfd4d2e01d48ae9f082f28b1232f03e99afb27fb27c71ce3020c863",
+                          "scripts/animal/jaguar_lab_combat.gd":  "611e654b9733264b6b2b10134b6bf46baaf11c3c8ca31b75c7934a942811a99d",
+                          "scripts/animal/jaguar_animation_lab.gd":  "9d369d220ef4b2282a3760ae53cbd9399fb3f870ced0c13a5e548363413d99ac",
+                          "scripts/animal/pounce_preflight.gd":  "d4ab2c7c731f20810fb7dec545814690bcb29e40851c3a04548d2a3f054fb27d",
+                          "scripts/animal/jaguar_motion_adapter.gd":  "3d4e3eb60f5605914046d4b54e68ccd9cb24d062364d93b13bdf53ab09a38c28"
+                      },
+    "verification_scope":  "P09 rig3443/animation788 targeted; legacy animation40/charged29/perception43/search27/stealth41/water77. Controlled fixtures only; visual/hardware/full level traversal UNVERIFIED.",
+    "evidence":  [
+                     "logs/agent_workflow/p09_continue/summary.json"
+                 ]
+},
+{
+    "parameter_id":  "PAR-PRESENTATION-P09-JAGUAR-RIG-GEOMETRY",
+    "chinese_name":  "bones;socket_bones;socket_offsets（P09实验）",
+    "english_name":  "bones;socket_bones;socket_offsets",
+    "system":  "presentation",
+    "category":  "J",
+    "purpose":  "Experimental P09 only; existing production movement/perception/water permissions unchanged",
+    "official_design_value":  "UNKNOWN",
+    "current_implementation_value":  "[gd_resource type=\"Resource\" script_class=\"AnimalRigMap\" format=3]\n\n[ext_resource type=\"Script\" path=\"res://scripts/animal/rig_map.gd\" id=\"1_vj0p1\"]\n\n[resource]\nscript = ExtResource(\"1_vj0p1\")\nbones = Dictionary[StringName, StringName]({\n\u0026\"chest\": \u0026\"Chest_M_09\",\n\u0026\"foot.L\": \u0026\"Ankle_L_0222\",\n\u0026\"foot.R\": \u0026\"Ankle_R_0188\",\n\u0026\"forearm.L\": \u0026\"Elbow_L_0145\",\n\u0026\"forearm.R\": \u0026\"Elbow_R_0113\",\n\u0026\"hand.L\": \u0026\"Wrist_L_0146\",\n\u0026\"hand.R\": \u0026\"Wrist_R_0114\",\n\u0026\"head\": \u0026\"Head_M_013\",\n\u0026\"jaw\": \u0026\"Jaw_M_042\",\n\u0026\"neck_01\": \u0026\"Neck_M_010\",\n\u0026\"neck_02\": \u0026\"Neck1_M_011\",\n\u0026\"neck_03\": \u0026\"Neck2_M_012\",\n\u0026\"pelvis\": \u0026\"Root_M_05\",\n\u0026\"root\": \u0026\"_rootJoint\",\n\u0026\"scapula.L\": \u0026\"Scapula_L_0143\",\n\u0026\"scapula.R\": \u0026\"Scapula_R_0111\",\n\u0026\"shin.L\": \u0026\"Knee_L_0221\",\n\u0026\"shin.R\": \u0026\"Knee_R_0187\",\n\u0026\"spine_01\": \u0026\"Spine1_M_06\",\n\u0026\"spine_02\": \u0026\"Spine2_M_07\",\n\u0026\"spine_03\": \u0026\"Spine3_M_08\",\n\u0026\"tail_01\": \u0026\"Tail0_M_0208\",\n\u0026\"tail_02\": \u0026\"Tail7_M_0209\",\n\u0026\"tail_03\": \u0026\"Tail8_M_0210\",\n\u0026\"tail_04\": \u0026\"Tail9_M_0211\",\n\u0026\"tail_05\": \u0026\"Tail10_M_0212\",\n\u0026\"tail_06\": \u0026\"Tail11_M_0213\",\n\u0026\"tail_07\": \u0026\"Tail12_M_0214\",\n\u0026\"tail_08\": \u0026\"Tail13_M_0215\",\n\u0026\"tail_09\": \u0026\"Tail14_M_0216\",\n\u0026\"tail_10\": \u0026\"Tail15_M_0200\",\n\u0026\"tail_11\": \u0026\"Tail16_M_0218\",\n\u0026\"thigh.L\": \u0026\"Hip_L_0220\",\n\u0026\"thigh.R\": \u0026\"Hip_R_0186\",\n\u0026\"toe_base.L\": \u0026\"Toes1_L_0223\",\n\u0026\"toe_base.R\": \u0026\"Toes1_R_00\",\n\u0026\"upperarm.L\": \u0026\"Shoulder_L_0144\",\n\u0026\"upperarm.R\": \u0026\"Shoulder_R_0112\"\n})\nsocket_offsets = Dictionary[StringName, Transform3D]({\n\u0026\"BodyCenter\": Transform3D(-0.49969023, -0.86548877, 0.035205226, -0.017598322, -0.030491082, -0.99938005, 0.86602503, -0.5, 4.9537043e-06, 0, 0, 0),\n\u0026\"Grab\": Transform3D(-0.46473092, -0.7935192, 0.39287716, -0.1995801, -0.3384102, -0.91959, 0.8626657, -0.50577265, -0.0011009865, 0.015926123, 0.21240935, 0.0015528791),\n\u0026\"JawTip\": Transform3D(0.86266553, -0.5057732, -0.0010998246, -0.22144094, -0.37574142, -0.8998788, 0.45472136, 0.77653855, -0.43613812, 0.008933179, 0.1454988, -0.05737549),\n\u0026\"Mouth\": Transform3D(-0.46473092, -0.7935192, 0.39287716, -0.1995801, -0.3384102, -0.91959, 0.8626657, -0.50577265, -0.0011009865, 0.015926123, 0.21240935, 0.0015528791),\n\u0026\"ShoulderSocket\": Transform3D(0.8660264, -0.49999714, 6.379555e-06, -0.4990869, -0.8644497, 0.0603258, -0.030157208, -0.05224704, -0.9981785, 0, 0, 0),\n\u0026\"back_contact.L\": Transform3D(0.8375163, -0.5464116, 0.00038243821, -0.5212186, -0.79911184, -0.29958576, 0.16400275, 0.25070876, -0.95406914, -0.015253313, 0.043085575, 0.043744504),\n\u0026\"back_contact.R\": Transform3D(-0.8919454, 0.45214236, 0.00038095587, -0.43147722, -0.8509267, -0.2995875, -0.13513187, -0.26738006, 0.95406914, -0.01870913, 0.04093255, -0.044484112),\n\u0026\"front_contact.L\": Transform3D(0.835297, -0.5415203, 0.09504557, -0.3435288, -0.6490321, -0.6787824, 0.42926195, 0.5343344, -0.7281625, -0.0043130517, 0.11671278, 0.01699838),\n\u0026\"front_contact.R\": Transform3D(-0.8153099, 0.575713, 0.06183274, -0.39453626, -0.4742001, -0.7870679, -0.4238041, -0.6661002, 0.61376, 0.0019395724, 0.11743277, -0.008261263)\n})\nsocket_bones = Dictionary[StringName, StringName]({\n\u0026\"BodyCenter\": \u0026\"Root_M_05\",\n\u0026\"Grab\": \u0026\"Head_M_013\",\n\u0026\"JawTip\": \u0026\"Jaw_M_042\",\n\u0026\"Mouth\": \u0026\"Head_M_013\",\n\u0026\"ShoulderSocket\": \u0026\"Chest_M_09\",\n\u0026\"back_contact.L\": \u0026\"Toes1_L_0223\",\n\u0026\"back_contact.R\": \u0026\"Toes1_R_00\",\n\u0026\"front_contact.L\": \u0026\"Wrist_L_0146\",\n\u0026\"front_contact.R\": \u0026\"Wrist_R_0114\"\n})\n",
+    "runtime_effective_value":  "3441 exported rig/pose/sole/roundtrip checks passed; visual fit UNVERIFIED",
+    "unit":  "bone-local m / basis",
+    "data_type":  "Resource metadata",
+    "default_value":  "N/A; isolated Resource definition/override only",
+    "minimum":  "N/A mixed units",
+    "maximum":  "N/A mixed units",
+    "range_scope":  "Authoring proposals; no runtime limit claim",
+    "step":  "N/A",
+    "formula":  "Per gait: stance displacement=stride_m; cycle world stride=reference_speed_mps*duration_s; animation follows actual-speed-derived phase",
+    "calculation_dependencies":  [
+
+                                 ],
+    "use_conditions":  "Independent P09 lab only",
+    "affected_modules":  [
+                             "tools/animal_assets/jaguar_rig_corrections.py",
+                             "tools/animal_assets/jaguar_rig_preview.gd",
+                             "tests/jaguar_native_rig_test.gd"
+                         ],
+    "data_source":  "P09 authorized procedural proposals; source rig measured; no numeric approval",
+    "file_path":  "assets/models/animals/jaguar/p09/jaguar_native_review_v3.rig.tres",
+    "scene_name":  "jaguar_animation_lab",
+    "node_path":  "JaguarAnimationLab/AnimalActor/AnimationDriver",
+    "script_or_resource_property":  "bones;socket_bones;socket_offsets",
+    "source_line":  1,
+    "git_commit":  "working tree P09 continuation; no commit",
+    "last_verified":  "2026-11-18",
+    "history":  [
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "MISSING",
+                        "reason":  "P09 experimental native rig/motion integration",
+                        "approval":  "PROPOSED; formal UNKNOWN",
+                        "after":  "[gd_resource type=\"Resource\" script_class=\"AnimalRigMap\" format=3]\n\n[ext_resource type=\"Script\" path=\"res://scripts/animal/rig_map.gd\" id=\"1_vj0p1\"]\n\n[resource]\nscript = ExtResource(\"1_vj0p1\")\nbones = Dictionary[StringName, StringName]({\n\u0026\"chest\": \u0026\"Chest_M_09\",\n\u0026\"foot.L\": \u0026\"Ankle_L_0222\",\n\u0026\"foot.R\": \u0026\"Ankle_R_0188\",\n\u0026\"forearm.L\": \u0026\"Elbow_L_0145\",\n\u0026\"forearm.R\": \u0026\"Elbow_R_0113\",\n\u0026\"hand.L\": \u0026\"Wrist_L_0146\",\n\u0026\"hand.R\": \u0026\"Wrist_R_0114\",\n\u0026\"head\": \u0026\"Head_M_013\",\n\u0026\"jaw\": \u0026\"Jaw_M_042\",\n\u0026\"neck_01\": \u0026\"Neck_M_010\",\n\u0026\"neck_02\": \u0026\"Neck1_M_011\",\n\u0026\"neck_03\": \u0026\"Neck2_M_012\",\n\u0026\"pelvis\": \u0026\"Root_M_05\",\n\u0026\"root\": \u0026\"_rootJoint\",\n\u0026\"scapula.L\": \u0026\"Scapula_L_0143\",\n\u0026\"scapula.R\": \u0026\"Scapula_R_0111\",\n\u0026\"shin.L\": \u0026\"Knee_L_0221\",\n\u0026\"shin.R\": \u0026\"Knee_R_0187\",\n\u0026\"spine_01\": \u0026\"Spine1_M_06\",\n\u0026\"spine_02\": \u0026\"Spine2_M_07\",\n\u0026\"spine_03\": \u0026\"Spine3_M_08\",\n\u0026\"tail_01\": \u0026\"Tail0_M_0208\",\n\u0026\"tail_02\": \u0026\"Tail7_M_0209\",\n\u0026\"tail_03\": \u0026\"Tail8_M_0210\",\n\u0026\"tail_04\": \u0026\"Tail9_M_0211\",\n\u0026\"tail_05\": \u0026\"Tail10_M_0212\",\n\u0026\"tail_06\": \u0026\"Tail11_M_0213\",\n\u0026\"tail_07\": \u0026\"Tail12_M_0214\",\n\u0026\"tail_08\": \u0026\"Tail13_M_0215\",\n\u0026\"tail_09\": \u0026\"Tail14_M_0216\",\n\u0026\"tail_10\": \u0026\"Tail15_M_0200\",\n\u0026\"tail_11\": \u0026\"Tail16_M_0218\",\n\u0026\"thigh.L\": \u0026\"Hip_L_0220\",\n\u0026\"thigh.R\": \u0026\"Hip_R_0186\",\n\u0026\"toe_base.L\": \u0026\"Toes1_L_0223\",\n\u0026\"toe_base.R\": \u0026\"Toes1_R_00\",\n\u0026\"upperarm.L\": \u0026\"Shoulder_L_0144\",\n\u0026\"upperarm.R\": \u0026\"Shoulder_R_0112\"\n})\nsocket_offsets = Dictionary[StringName, Transform3D]({\n\u0026\"BodyCenter\": Transform3D(-0.49969023, -0.86548877, 0.035205226, -0.017598322, -0.030491082, -0.99938005, 0.86602503, -0.5, 4.9537043e-06, 0, 0, 0),\n\u0026\"Grab\": Transform3D(-0.46473092, -0.7935192, 0.39287716, -0.1995801, -0.3384102, -0.91959, 0.8626657, -0.50577265, -0.0011009865, 0.015926123, 0.21240935, 0.0015528791),\n\u0026\"JawTip\": Transform3D(0.86266553, -0.5057732, -0.0010998246, -0.22144094, -0.37574142, -0.8998788, 0.45472136, 0.77653855, -0.43613812, 0.008933179, 0.1454988, -0.05737549),\n\u0026\"Mouth\": Transform3D(-0.46473092, -0.7935192, 0.39287716, -0.1995801, -0.3384102, -0.91959, 0.8626657, -0.50577265, -0.0011009865, 0.015926123, 0.21240935, 0.0015528791),\n\u0026\"ShoulderSocket\": Transform3D(0.8660264, -0.49999714, 6.379555e-06, -0.4990869, -0.8644497, 0.0603258, -0.030157208, -0.05224704, -0.9981785, 0, 0, 0),\n\u0026\"back_contact.L\": Transform3D(0.8375163, -0.5464116, 0.00038243821, -0.5212186, -0.79911184, -0.29958576, 0.16400275, 0.25070876, -0.95406914, -0.015253313, 0.043085575, 0.043744504),\n\u0026\"back_contact.R\": Transform3D(-0.8919454, 0.45214236, 0.00038095587, -0.43147722, -0.8509267, -0.2995875, -0.13513187, -0.26738006, 0.95406914, -0.01870913, 0.04093255, -0.044484112),\n\u0026\"front_contact.L\": Transform3D(0.835297, -0.5415203, 0.09504557, -0.3435288, -0.6490321, -0.6787824, 0.42926195, 0.5343344, -0.7281625, -0.0043130517, 0.11671278, 0.01699838),\n\u0026\"front_contact.R\": Transform3D(-0.8153099, 0.575713, 0.06183274, -0.39453626, -0.4742001, -0.7870679, -0.4238041, -0.6661002, 0.61376, 0.0019395724, 0.11743277, -0.008261263)\n})\nsocket_bones = Dictionary[StringName, StringName]({\n\u0026\"BodyCenter\": \u0026\"Root_M_05\",\n\u0026\"Grab\": \u0026\"Head_M_013\",\n\u0026\"JawTip\": \u0026\"Jaw_M_042\",\n\u0026\"Mouth\": \u0026\"Head_M_013\",\n\u0026\"ShoulderSocket\": \u0026\"Chest_M_09\",\n\u0026\"back_contact.L\": \u0026\"Toes1_L_0223\",\n\u0026\"back_contact.R\": \u0026\"Toes1_R_00\",\n\u0026\"front_contact.L\": \u0026\"Wrist_L_0146\",\n\u0026\"front_contact.R\": \u0026\"Wrist_R_0114\"\n})\n"
+                    },
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "P09 draft metadata/first targeted evidence",
+                        "reason":  "P09 continuation final consumer/evidence sync",
+                        "approval":  "No new formal numeric or visual approval",
+                        "after":  "Final selected clip paths, unsupported diving, stationary foot contact intervals, explicit profile-derived action clock and permissions"
+                    }
+                ],
+    "design_status":  "PROPOSED",
+    "implementation_status":  "IMPLEMENTED",
+    "notes":  "No paid assets; no production speed/perception/path/attack override. Alias specs resolved per instance from native_clips, no copied defaults.",
+    "scene_overrides":  [
+
+                        ],
+    "runtime_assignments":  [
+
+                            ],
+    "use_sites":  [
+
+                  ],
+    "formula_ids":  [
+                        "F-P09-JAGUAR-MOTION"
+                    ],
+    "increase_effect":  "Depends on the selected field; no monotonic difficulty claim",
+    "decrease_effect":  "Depends on the selected field; no monotonic difficulty claim",
+    "source_hashes":  {
+                          "tools/animal_assets/jaguar_rig_preview.gd":  "d349224a7ee47ee9465499a86dc65974d28d5a642dabfed1db3dc019e82eda60",
+                          "tools/animal_assets/jaguar_rig_corrections.py":  "0fb4a902bff0ec2edc40c4ade1605f8dbc810d773a7aa083a2de2537eff56eb1",
+                          "assets/models/animals/jaguar/p09/jaguar_native_review_v3.rig.tres":  "7f42195d57b4264af491d93d50b27e14df27696032325ea61f40b57a037870fb",
+                          "tests/jaguar_native_rig_test.gd":  "b7af145549921d0bdf847a71ecb8f6d5c7d37c21dfc8f009491279419bcf99f9"
+                      },
+    "verification_scope":  "P09 rig3443/animation788 targeted; legacy animation40/charged29/perception43/search27/stealth41/water77. Controlled fixtures only; visual/hardware/full level traversal UNVERIFIED.",
+    "evidence":  [
+                     "logs/agent_workflow/p09_continue/summary.json"
+                 ]
+},
+{
+    "parameter_id":  "PAR-ENCOUNTERS-P09-BITE-MOUTH_OFFSET_M",
+    "chinese_name":  "mouth_offset_m（P09实验）",
+    "english_name":  "mouth_offset_m",
+    "system":  "encounters",
+    "category":  "J",
+    "purpose":  "Experimental P09 only; existing production movement/perception/water permissions unchanged",
+    "official_design_value":  "UNKNOWN",
+    "current_implementation_value":  "Vector3(-0.004741446, 0.038516426, -0.581660509)",
+    "runtime_effective_value":  "Shared Tree native aliases/28 clips + actual Motor/pounce exercised; visual/hardware UNVERIFIED",
+    "unit":  "m (actor local)",
+    "data_type":  "Resource metadata",
+    "default_value":  "Inherited bite_settings.gd mouth_offset_m=Vector3(0,0,-1.3); this P09 Resource explicitly overrides it",
+    "minimum":  "N/A mixed units",
+    "maximum":  "N/A mixed units",
+    "range_scope":  "Authoring proposals; no runtime limit claim",
+    "step":  "N/A",
+    "formula":  "Per gait: stance displacement=stride_m; cycle world stride=reference_speed_mps*duration_s; animation follows actual-speed-derived phase",
+    "calculation_dependencies":  [
+                                     "PAR-PRESENTATION-P09-JAGUAR-RIG-GEOMETRY",
+                                     "PAR-WORLD-ANIMAL_LAB-PROFILE-BODY_SIZE_M"
+                                 ],
+    "use_conditions":  "Independent P09 lab only",
+    "affected_modules":  [
+                             "scripts/animal/jaguar_lab_combat.gd",
+                             "scripts/animal/bite_adapter.gd",
+                             "scripts/animal/mouth_sweep.gd"
+                         ],
+    "data_source":  "P09 authorized procedural proposals; source rig measured; no numeric approval",
+    "file_path":  "resources/animal/p09_bite_settings.tres",
+    "scene_name":  "jaguar_animation_lab",
+    "node_path":  "JaguarAnimationLab/AnimalActor/AnimationDriver",
+    "script_or_resource_property":  "mouth_offset_m",
+    "source_line":  1,
+    "git_commit":  "working tree P09 continuation; no commit",
+    "last_verified":  "2026-11-18",
+    "history":  [
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "MISSING",
+                        "reason":  "P09 experimental native rig/motion integration",
+                        "approval":  "PROPOSED; formal UNKNOWN",
+                        "after":  "Vector3(-0.004741446, 0.038516426, -0.581660509)"
+                    },
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "P09 draft metadata/first targeted evidence",
+                        "reason":  "P09 continuation final consumer/evidence sync",
+                        "approval":  "No new formal numeric or visual approval",
+                        "after":  "Final selected clip paths, unsupported diving, stationary foot contact intervals, explicit profile-derived action clock and permissions"
+                    }
+                ],
+    "design_status":  "PROPOSED",
+    "implementation_status":  "IMPLEMENTED",
+    "notes":  "Rig measured tooth bounds centre; y subtracts retained Jaguar body centre .7/2. Other bite defaults inherit existing P08 settings, no retuning/approval.",
+    "scene_overrides":  [
+                            {
+                                "context":  "P09 resource override of PAR-ENCOUNTERS-P08-BITE-MOUTH_OFFSET_M",
+                                "node":  "JaguarAnimationLab/AnimalActor/CombatAdapter/settings",
+                                "property":  "mouth_offset_m",
+                                "file":  "resources/animal/p09_bite_settings.tres",
+                                "value":  "Vector3(-0.004741446, 0.038516426, -0.581660509)"
+                            }
+                        ],
+    "runtime_assignments":  [
+
+                            ],
+    "use_sites":  [
+
+                  ],
+    "formula_ids":  [
+                        "F-P09-JAGUAR-MOTION"
+                    ],
+    "increase_effect":  "Depends on the selected field; no monotonic difficulty claim",
+    "decrease_effect":  "Depends on the selected field; no monotonic difficulty claim",
+    "source_hashes":  {
+                          "scripts/animal/jaguar_lab_combat.gd":  "611e654b9733264b6b2b10134b6bf46baaf11c3c8ca31b75c7934a942811a99d",
+                          "scripts/animal/mouth_sweep.gd":  "7c36194ee425909c5a9ef0282222e1d722dc2d3211deeddd1d03846128226c67",
+                          "scripts/animal/bite_adapter.gd":  "868ce59b26b58e7d6b26ead036670168aa5fbaec8e1dd8856ad60ccca659777c",
+                          "resources/animal/p09_bite_settings.tres":  "3dd3b2ddbb5ffab6c04591ec45c2079dd28670318e2a22fffb2d7b3da68a5d88"
+                      },
+    "verification_scope":  "P09 rig3443/animation788 targeted; legacy animation40/charged29/perception43/search27/stealth41/water77. Controlled fixtures only; visual/hardware/full level traversal UNVERIFIED.",
+    "evidence":  [
+                     "logs/agent_workflow/p09_continue/summary.json"
+                 ]
+},
     {
         "parameter_id":  "PAR-WORLD-BAKE-_WATER_FLOW_RECIPE_OFFSET-949956CA62",
         "chinese_name":  "源录音截取起点（/water_flow/recipe/offset）",
@@ -90283,6 +91018,14 @@
                         "reason":  "P07.5 bidirectional Bank and post-motion supported ground/wade classification; seed unchanged",
                         "approval":  "PROPOSED; official UNKNOWN",
                         "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace"
+                    },
+                    {
+                        "git_commit":  "working tree",
+                        "after":  "P09 real-map lab reads existing 1.4 m/s authored swim reference; P07 default stays 2.6 m/s",
+                        "date":  "2026-11-18",
+                        "reason":  "Bind the actual terrain water plane to P07 flotation and align swim intent normalization",
+                        "before":  "P09 real-map lab had no swim Motor; P07 default 2.6 m/s",
+                        "approval":  "PROPOSED; official UNKNOWN"
                     }
                 ],
     "design_status":  "PROPOSED",
@@ -90295,7 +91038,12 @@
 
                         ],
     "runtime_assignments":  [
-
+                                {
+                                    "node":  "JaguarEncounterLab/AnimalActor/AnimalMotor",
+                                    "property":  "settings.speed_mps",
+                                    "file":  "scripts/animal/jaguar_encounter_lab.gd",
+                                    "value":  "1.4 m/s from P09 swim.reference_speed_mps on an instance-local settings copy"
+                                }
                             ],
     "use_sites":  [
 
@@ -90313,15 +91061,19 @@
                           "scripts/animal/water_settings.gd":  "0c223e6eaac4e1c3a83d2ed11210c1f8995b12a0f2c56e73946c778045b31a94",
                           "scripts/animal/water_lab_config.gd":  "57fdf57d442372f5038519f116c1247e78def02acf2310e92143495f9d350d33",
                           "scripts/animal/animal_actor.gd":  "cec6d2e40e564ef23190466797bfff99b89a5325135dadc9efeb8847c97529e4",
-                          "scripts/animal/skeletal_animation_driver.gd":  "0348344cbd38edb201828262bedbea5655e2f6e6b8af9a020b98d3bed10d87cf",
                           "scripts/animal/animation_context.gd":  "1d2ccf57968c5a92476be746e4aedd4483052c76595fa01815a1d99171040b9d",
                           "scripts/animal/adaptive_gait.gd":  "fcebd30b9cd609d8aad09a8128da421c93e1d84cc143d831cfb62bacad92928d",
                           "scripts/animal/bank_transition.gd":  "a5db9e155274fa500c2e2c2f7c5624f1aa21c8e3ac51e475805fc078685dc009",
-                          "scripts/animal/water_motor.gd":  "754c229800da3af85d9af41b9f8e8884185049129e5efc64328664f3be86ff71",
                           "scripts/animal/water_probe.gd":  "0e7d062a63c7c3464b5a03e7083f29923f78da60ae3a1e64c24c915914fa2e85",
-                          "tests/animal_water_test.gd":  "1230f93bcad4ebf6eb882990f17ee88b0a590d4eaa895ae40265d3a3e48d6acd"
+                          "tests/animal_water_test.gd":  "1230f93bcad4ebf6eb882990f17ee88b0a590d4eaa895ae40265d3a3e48d6acd",
+                          "scripts/animal/jaguar_encounter_lab.gd":  "a5db605bd49bfcd12de7a353746706bb57c350ebadc061734ca4da08fb88aacb",
+                          "scripts/animal/skeletal_animation_driver.gd":  "896f4065bd585a3a6bbf880073540fdcd008318d4e112b7ecbf0c2eb41070e04",
+                          "scripts/animal/animation_graph.gd":  "3f06b755dca101d35276937de7ed1581fd109d7539d8b5481d8359c12be2f483",
+                          "scripts/animal/native_gait_support.gd":  "9353fb5e45a49e692075dceef910fbd6775e9ecec5212c99e07245e79e4f5433",
+                          "scripts/animal/jaguar_motion_adapter.gd":  "1163c1fa7c426ce5cf47801aec05c40f34153df007f24a55703d0b35a67d7468",
+                          "scripts/animal/water_motor.gd":  "867e2f455516e2b9098e129b22b82e032cd9dcde20ceb3cd3905d0a43e29badd"
                       },
-    "verification_scope":  "P07.5 Godot headless 77/77. Reverse shore: composite landing completes; Ground-\u003eWade lag 13-\u003e0 ticks. Visual UNVERIFIED."
+    "verification_scope":  "P07.5 Godot headless 77/77. Reverse shore: composite landing completes; Ground-\u003eWade lag 13-\u003e0 ticks. Visual UNVERIFIED. P09 actual map land-to-water, fall and float, swim graph, territory rejection verified headless. Visual UNVERIFIED."
 },
 {
     "parameter_id":  "PAR-WORLD-P07-WATER-TURN_SPEED_RADPS",
