@@ -1,5 +1,158 @@
 [
 {
+    "formula_id": "F-P13-SPLASH-POSE",
+    "system": "presentation",
+    "title": "激水花的蓄力、落点与回姿",
+    "expression": "phase=1-windup_remaining/windup_duration before release; phase=1 at actual release; phase=1+elapsed/particle_lifetime after release",
+    "operations": [
+        "蓄力由已受理的 SplashEscape 计时推进，按正弦抬头并逐步压身与蓄尾。",
+        "实际喷溅帧为动作压水点，粒子定位在配置水线。噪声仍取原角色世界位置。",
+        "回姿沿粒子寿命采样，在回姿区间以衰减余弦释放颈、胸及尾偏移。"
+    ],
+    "rounding": "每物理步取样，实际喷溅帧精确提交相位 1。",
+    "limits": "不合规请求和中断不保留姿态。Main 的旧模型用同一俯仰曲线，P13 的绑定骨用于胸、颈、尾。影响仅限展示。",
+    "use_conditions": "Main 激水花与 P13 母鳄水面实验。",
+    "example": "默认蓄力约 0.2 s，喷溅后在既有 0.6 s 粒子寿命内回到基准。",
+    "sources": [
+        "scripts/level01/splash_escape.gd",
+        "scripts/level01/splash_escape_effects.gd",
+        "scripts/level01/splash_escape_pose.gd",
+        "scripts/level01/splash_escape_pose_settings.gd"
+    ],
+    "parameter_ids": [
+        "PAR-ENCOUNTERS-SPLASH_ESCAPE-WINDUP_SECONDS",
+        "PAR-ENCOUNTERS-SPLASH_ESCAPE-WATER_HEIGHT",
+        "PAR-PRESENTATION-SPLASH-POSE-PITCH_RAD",
+        "PAR-PRESENTATION-SPLASH-POSE-TAIL_YAW_RAD",
+        "PAR-PRESENTATION-SPLASH-PARTICLE_LIFETIME_S"
+    ],
+    "design_status": "PROPOSED",
+    "runtime_status": "IMPLEMENTED_TARGETED_CHECKS"
+},
+{
+    "formula_id":  "F-P13-TERRAIN-SUPPORT",
+    "system":  "presentation",
+    "title":  "脚锁与胸盆倾角",
+    "expression":  "max_reach=max(length(authored_ankle-hip),(l1+l2)*reach); d=clamp(length(goal-hip),minimum,max(minimum,max_reach)); tilt=limit_length(atan2(average_support_normal),cap)",
+    "operations":  [
+                       "只在支撑窗口锁脚。混合步态取接触窗口交集；修正权重按原步态混合时长在落脚和抬脚边缘渐变，短支撑不强制达到满权重。",
+                       "两骨求解保留当前采样的弯曲平面，接近伸直时用绑定方向作为后备。摆动沿用原动作。支撑法线决定胸盆倾斜。"
+                   ],
+    "rounding":  "浮点求解。用物理 tick 采样，不作整数取整。",
+    "limits":  "IK 权重随游泳和离地渐变。短时被咬时清零。Motor 继续控制根。",
+    "use_conditions":  "P13 姿态实验场且对应层启用",
+    "example":  "总链长 0.40 m、伸长系数 0.94 时，基础修正上限为 0.376 m。原片段已伸到 0.39 m 时保留这个上限，求解仍不会把足推出 0.39 m。",
+    "sources":  [
+                    "scripts/animal/terrain_pose_settings.gd",
+                    "scripts/animal/terrain_pose.gd",
+                    "scripts/animal/terrain_leg.gd"
+                ],
+    "parameter_ids":  [
+                          "PAR-PRESENTATION-P13-MAX_BODY_TILT_RAD",
+                          "PAR-PRESENTATION-P06-ANIMATION-GAIT_REACH_RATIO",
+                          "PAR-PRESENTATION-P06-ANIMATION-FOOT_PROBE_DISTANCE_M",
+                          "PAR-PRESENTATION-P06-ANIMATION-GAIT_SUPPORT_FRACTION",
+                          "PAR-PRESENTATION-P06-ANIMATION-GAIT_BLEND_S",
+                          "PAR-PRESENTATION-P06-ANIMATION-SWIM_BLEND_S"
+                      ],
+    "design_status":  "PROPOSED",
+    "runtime_status":  "IMPLEMENTED_TARGETED_CHECKS",
+    "history": [
+        {
+            "date": "2026-11-19",
+            "before": "Apply IK during stance and swing, steer toward the look-ahead probe, solve against bind-pose bend and fixed reach ratio.",
+            "after": "Stance-only correction with contact-window fade; use sampled bend and preserve already authored reach.",
+            "reason": "Remove artificial forward pull and bend changes during P13 jaguar and tegu slope animation.",
+            "approval": "Implementation correction; formal design values unchanged."
+        }
+    ]
+},
+{
+    "formula_id":  "F-P13-TAIL",
+    "system":  "presentation",
+    "title":  "尾部避障采样与角度变化",
+    "expression":  "wish=clamp(-turn_rate*turn_blend,-cap,cap); step=rate*dt; period=far ? distant_period : every_tick",
+    "operations":  [
+                       "检查弯曲后各骨段射线，遮挡时查另一侧或回中，逐 tick 接近目标角。"
+                   ],
+    "rounding":  "浮点求解。用物理 tick 采样，不作整数取整。",
+    "limits":  "只降频尾部探测。出招及短时被咬禁用尾部修正。",
+    "use_conditions":  "P13 姿态实验场且对应层启用",
+    "example":  "0.12 s 的远距探测间隔在 60 Hz 下约每 8 tick 更新。",
+    "sources":  [
+                    "scripts/animal/terrain_pose_settings.gd",
+                    "scripts/animal/terrain_pose.gd"
+                ],
+    "parameter_ids":  [
+                          "PAR-PRESENTATION-P13-MAX_TAIL_BEND_RAD",
+                          "PAR-PRESENTATION-P13-TAIL_RATE_RADPS",
+                          "PAR-PRESENTATION-P13-DISTANT_TAIL_M",
+                         "PAR-PRESENTATION-P13-DISTANT_TAIL_PERIOD_S",
+                         "PAR-PRESENTATION-P06-ANIMATION-TURN_BLEND_S"
+                      ],
+    "design_status":  "PROPOSED",
+    "runtime_status":  "IMPLEMENTED_TARGETED_CHECKS"
+},
+{
+    "formula_id":  "F-P13-DEATH-PHYSICS",
+    "system":  "presentation",
+    "title":  "死亡物理骨约束",
+    "expression":  "v=limit_length(v,speed); omega=limit_length(omega,spin); swing_span=twist_span=joint_span",
+    "operations":  [
+                       "动画死亡末帧后为胸、盆、头启用物理骨，清零初速度并关闭原身体查询与核心阻挡。",
+                       "原片段的骨骼缩放在展示层恢复。渲染使用物理骨位置和方向，物理积分继续使用单位尺度。"
+                   ],
+    "rounding":  "浮点求解。用物理 tick 采样，不作整数取整。",
+    "limits":  "物理骨只查询世界地形，各骨互不碰撞。Reset 停模拟后恢复身体层与掩码。",
+    "use_conditions":  "P13 姿态实验场且对应层启用",
+    "example":  "已启用时，3 m/s 的线速度在摄影实验配置被限为 2.5 m/s。",
+    "sources":  [
+                    "scripts/animal/terrain_pose_settings.gd",
+                    "scripts/animal/death_pose.gd",
+                    "scripts/animal/death_physical_bone.gd"
+                ],
+    "parameter_ids":  [
+                          "PAR-PRESENTATION-P13-DEATH_JOINT_SPAN_DEG",
+                          "PAR-PRESENTATION-P13-DEATH_SPEED_MPS",
+                          "PAR-PRESENTATION-P13-DEATH_SPIN_RADPS"
+                      ],
+    "design_status":  "PROPOSED",
+    "runtime_status":  "IMPLEMENTED_TARGETED_CHECKS"
+},
+{
+    "formula_id": "F-P13-DEATH-BUOYANCY",
+    "system": "presentation",
+    "title": "死亡物理骨水面浮力",
+    "expression": "r=min(hull_extent)/2; immersion=clamp((surface-y+r)/(2*r),0,1); equilibrium=surface+r-2*r*float_fraction; a_up=-g_y*immersion/float_fraction+(equilibrium-y)*spring*immersion; damping=exp(-rate*immersion*dt)",
+    "operations": [
+        "物理 tick 查各物理骨水平位置的水位。浸没表示碰撞球直径被水面覆盖的比例。",
+        "复用原 P07 浮游配置。浮力随浸没程度修正重力，竖向施加弹簧，线速度及角速度按浸没系数阻尼。",
+        "按原死亡限速约束积分结果，陆地保留原重力流程。"
+    ],
+    "rounding": "浮点、秒及米制。在刚体物理步积分。",
+    "limits": "物理骨只与世界碰撞，使用显式水平水域。无水或露出水面时浸没为零。",
+    "use_conditions": "P13 死亡物理骨已启用且物理骨浸水。",
+    "example": "浸没等于浮游占比时，补偿竖直重力。骨中心位于由碰撞球半径和占比派生的平衡水位。",
+    "sources": [
+        "scripts/animal/death_pose.gd",
+        "scripts/animal/death_physical_bone.gd",
+        "scripts/animal/water_settings.gd"
+    ],
+    "parameter_ids": [
+        "PAR-WORLD-P07-WATER-FLOAT_FRACTION",
+        "PAR-WORLD-P07-WATER-SPRING_PER_S2",
+        "PAR-WORLD-P07-WATER-VERTICAL_DAMPING_PER_S",
+        "PAR-WORLD-P07-WATER-LATERAL_DAMPING_PER_S",
+        "PAR-PRESENTATION-P13-DEATH_SPEED_MPS",
+        "PAR-PRESENTATION-P13-DEATH_SPIN_RADPS",
+        "PAR-WORLD-P11-HULL-CAIMAN",
+        "PAR-WORLD-P11-HULL-JAGUAR",
+        "PAR-WORLD-P11-HULL-TEGU"
+    ],
+    "design_status": "PROPOSED",
+    "runtime_status": "IMPLEMENTED_TARGETED_CHECKS"
+},
+{
     "formula_id": "F-P12-JAGUAR-SURFACE-BITE",
     "system": "encounters",
     "title": "水面豹咬的片段时钟与根位移",
@@ -2250,9 +2403,10 @@
                           "PAR-PRESENTATION-P06-ANIMATION-GAIT_PREFERRED_CADENCE_HZ",
                           "PAR-WORLD-ANIMAL_LAB-PROFILE-BODY_SIZE_M"
                       ],
-    "sources":  "scripts/animal/animation_lab.gd;adaptive_gait.gd;skeletal_animation_driver.gd;resources/animal/mother_p06_v1.tres;author_caiman_actions.py",
+    "sources":  "scripts/animal/animation_lab.gd;scripts/animal/animal_intent.gd;scripts/animal/terrain_pose_lab.gd;adaptive_gait.gd;skeletal_animation_driver.gd;resources/animal/mother_p06_v1.tres;author_caiman_actions.py",
     "operations":  [
                        "Walk-only normalized intent scaling; production Motor parameters andotherstate requests unchanged",
+                       "P13 坡道鳄鱼复用同一限速。普通前进与后退携带限速标志，着地步频沿用 P06，斜坡实速由碰撞求解。已在执行的冲刺继续使用原分支。",
                        "Level front/rear attachments,notraw unequal pawrest heights; IK still grounds paws",
                        "Current animated head-tail axis flattened each tick and head depth compensated for breathing/bend;water patch isdisplayonly",
                        "Speed/turn/root display blend across existing swim_blend_s; no phase reset;moving physics remains original",
@@ -2260,7 +2414,7 @@
                    ],
     "rounding":  "Float m/s,Hz,m,rad. is_equal_approx avoids.700006m/s measured speed selecting old cadence branch; no Inspector range or strict cap inferred.",
     "limits":  "Blender CPU mesh check only3 isolatedphase.25 poses,notwhole-cycleGodotGPU; no realbuoyancy/P07 probe. Directional pose goals approved, exactvalues PROPOSED. Higher speed support retains earlier limits.",
-    "use_conditions":  "P06 standalone lab only;simulated SurfaceSwim and Ground walking",
+    "use_conditions":  "步行限速同时用于 P06 原实验场与 P13 鳄鱼坡道。此条游泳姿态证据来自 P06 模拟水面。",
     "example":  "Walk.7m/s/~1.905Hz retained;bodyrawreferenceatwater-.025,postnecksnoutatwater.35;actualhead canlift whileback/tail/modelplacement remainunchanged.",
     "design_status":  "PROPOSED",
     "runtime_status":  "29 charge/head+27 movement+63 contracts+40 action+25 posture PASS;visual/hardwareUNVERIFIED",

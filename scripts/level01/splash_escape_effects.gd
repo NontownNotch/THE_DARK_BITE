@@ -36,3 +36,6 @@ func play(point: Vector3, forward: Vector3) -> void:
 func reset() -> void:
 	_particles.emitting = false
 	_audio.stop()
+
+func pose_duration_s() -> float:
+	return _particles.lifetime

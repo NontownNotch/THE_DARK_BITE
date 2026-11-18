@@ -1,12 +1,11 @@
 # AI_HANDOFF
-- 2026-11-19 P12 COMPLETE / USER_CONFIRMED，含伏击与伤害规则、水面输入补修及水面豹→鳄。P12 25/25，J09/J10/J11 41/32/47 全过。旧弱敌比例断言 31/32，P11/P12 退出有既有资源泄漏诊断。
-- 新增水面豹→鳄。F6 `scenes/tests/animal_bite_damage_lab.tscn`，按 6 后按 Space，浮稳后豹沿原游泳咬击出招。母鳄一次受理、短时贴嘴松软并松口。水面 40/40、陆地 72/72、P12 25/25。画面与硬件 UNVERIFIED。日志 `logs/agent_workflow/p12_jaguar_water/`。
-- [P12 完成确认](TDB_ANIMAL_SYSTEM_PLAN/TASK_HISTORY.md#p12-complete)。P13 待授权，P14 再迁移生产配对。
-- 2026-11-19 P11 COMPLETE / USER_CONFIRMED，覆盖咬合、动态受击、碰撞拟合与脱困及水面预设。陆地 72/72、水面 23/23，导入及 12 帧通过。[确认记录](TDB_ANIMAL_SYSTEM_PLAN/TASK_HISTORY.md#p11-complete)。
-- 2026-11-19 P11 命中同帧起，受击模型跟随攻击者当前嘴位；按原上限封顶并查净空，松口渐回。末帧命中显示一帧，闭颌松软仍用原动作时钟。
-- P11 按三物种蒙皮重新拟合头、身、尾。地形使用完整碰撞形状，动物之间允许外层重合，靠对方 65% 水平躯干核心阻挡。参数集中在 `p11_collision_fit.tres`。
-- P11 合规目标挡停前冲，闭颌、命中窗口及松口继续走原时钟。豹起扑预检仍查墙和落地。
-- P11 实验实现及自动验收完成。母鳄可咬蜥和豹，豹只咬鳄。原 P06/P09 攻击自动闭颌与松口，正常命中短时触发贴嘴及松软骨姿。取消持续 Hold、拖拽、争夺、挣脱和 Roll。
-- F6 `scenes/tests/animal_bite_reaction_lab.tscn`，1/2/3 选三组，Space 出招，R 重摆。Inspector 调 `p11_bite_reaction.tres` 的反馈时长、展示范围和摆角。
-- `bite_reaction_coordinator.gd` 在双方同 tick 采样后处理受击。开始/释放事件含双方身份和 interaction_id；伤害仍由 Resolver 结算。Motor 只为展示偏移查询净空。
-- 全动作穿插、水面画面及硬件 UNVERIFIED。P10 保留用户确认及历史证据。
+- 2026-11-19 P13 COMPLETE / USER_CONFIRMED。沿用 P13 82/82、Main J08 41/41、导入及实验场 12 帧通过。
+- F6 `scenes/tests/animal_terrain_pose_lab.tscn`。数字 7/8/9 选三物种坡道，W/S 行进、A/D 转向，B 切基线，R 重走，Y 死亡，U + IJKL 看向。
+- 1–6 选既有配对，Space 自动闭颌、短时贴嘴松软、松口。豹只咬鳄，鳄可咬豹和蜥。致死先展示被咬，再进入死亡表现。
+- `pose_settings` 控脚、胸盆、Look、尾和死亡物理。TerrainPose 在结算后改展示骨，死亡三物理骨接管。Reset 恢复碰撞和骨姿。
+- 正式关卡水域按 Q，原母鳄模型蓄势、压水、回姿。P13 按 7、N，浮游后按 G，观察骨架母鳄胸、颈和尾。喷溅与动作相位同源。日志 `logs/agent_workflow/p13_splash/`。
+- 水中死亡演示。7/8/9 选物种，N 切水面，Y 等浮游后播放死亡并进入布娃娃，R 重演。泰加蜥死亡接管保留原骨骼尺度。复用 `water_settings`。日志 `logs/agent_workflow/p13_death_water/`。
+- 鳄坡道复用 P06 速度、步频，W/S 实测 0.684/0.706–0.707 m/s 且保持对应动作。豹、蜥摆动保留原动作，支撑脚锁渐变。补修日志 `logs/agent_workflow/p13_gait/`。
+- 画面及硬件 UNVERIFIED。人工检查同坡路线、边缘急转、入水、死亡与松口。尾部射线为中心线。键位日志 `logs/agent_workflow/p13_keys/`。
+- [P13 用户确认](TDB_ANIMAL_SYSTEM_PLAN/TASK_HISTORY.md#p13-complete) · [P13 验收](TDB_ANIMAL_SYSTEM_PLAN/TASK_HISTORY.md#p13-terrain-pose)
+- P14 待授权，接入生产前保留 Resolver、Coordinator、Motor 的所有权及现有角色能力。

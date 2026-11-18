@@ -22,6 +22,7 @@ var head_alignment = preload("res://scripts/animal/surface_head_alignment.gd").n
 var _attack_surface_pose := Transform3D.IDENTITY
 var _surface_recovery: float = 0.0
 var _moving := false
+var external_foot_ik := false
 var _direction: float = 1.0
 const EPS := 0.000001
 
@@ -105,7 +106,8 @@ func advance_motion(speed: float, signed_speed: float, angular_speed: float, dt:
 	var within_walk: bool = speed <= _settings.walk_speed_mps or is_equal_approx(speed, _settings.walk_speed_mps)
 	var driver = _actor.get_node("AnimationDriver")
 	var locomotion: StringName = _actor.state.locomotion if driver.physical_water != null else driver.simulated_water
-	var walking: bool = locomotion in [&"Ground", &"Wade"] and within_walk
+	var capped_walk: bool = driver.context.walk_speed_limited and not _actor.motor.avoidance.is_dashing()
+	var walking: bool = locomotion in [&"Ground", &"Wade"] and (within_walk or capped_walk)
 	var preferred := _settings.walk_cadence_hz if walking else _settings.gait_preferred_cadence_hz
 	cadence_hz = maxf(preferred, effective_speed / max_stride_m)
 	stride_m = effective_speed / cadence_hz
@@ -150,6 +152,9 @@ func sample(actor: AnimalActor, dt: float) -> Dictionary:
 		_model.position.y = lerpf(_model.position.y, _attack_surface_pose.origin.y, _surface_recovery)
 	if surface and not transition and driver.clock.alias == &"" and actor.state.life == &"Alive":
 		head_alignment.sample(surface_m, water_weight * (1 - _surface_recovery))
+	if external_foot_ik:
+		clear()
+		return contact
 	if not land or actor.state.life != &"Alive" or driver.motion.active or driver.clock.alias in [&"hurt_L", &"hurt_R", &"roll"] or not actor.motor.grounded(actor):
 		clear()
 		return contact

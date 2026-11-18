@@ -5,6 +5,7 @@ var camera: Camera3D
 var legacy_mode := true
 var legacy_gateway: Node
 var _quick_turn_edge := false
+var look_override := Vector2.ZERO
 const Adapter = preload("res://scripts/animal/intent_adapter.gd")
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -22,8 +23,11 @@ func read_intent() -> AnimalIntent:
 	if legacy_mode:
 		var quick_turn := _quick_turn_edge
 		_quick_turn_edge = false
-		return Adapter.from_legacy({"turn": x, "forward": -y, "dash_pressed": _keys.get(KEY_SHIFT, false), "quick_turn_pressed": quick_turn})
+		var legacy := Adapter.from_legacy({"turn": x, "forward": -y, "dash_pressed": _keys.get(KEY_SHIFT, false), "quick_turn_pressed": quick_turn})
+		legacy.look_delta = look_override
+		return legacy
 	result.sprint = bool(_keys.get(KEY_SHIFT, false))
+	result.look_delta = look_override
 	var forward := Vector3.FORWARD if not is_instance_valid(camera) else -camera.global_basis.z
 	forward.y = 0
 	forward = forward.normalized()
@@ -33,3 +37,4 @@ func read_intent() -> AnimalIntent:
 func release_input() -> void:
 	_keys.clear()
 	_quick_turn_edge = false
+	look_override = Vector2.ZERO

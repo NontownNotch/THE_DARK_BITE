@@ -203,7 +203,7 @@ func _physics_process(delta: float) -> void:
 				continue
 			var participant = pairs.participants[str(actor.actor_id)]
 			var locked := pairs.locked(participant)
-			var intent: AnimalIntent = gateway.read_intent() if actor.adapter.owner_mode == &"Player" and not locked else AnimalIntent.create(Vector2.ZERO, actor.adapter.owner_mode)
+			var intent := read_actor_intent(actor, locked)
 			actor.adapter.submit(intent)
 			actor.advance(delta, tick, locked)
 		_sync_targets()
@@ -211,8 +211,15 @@ func _physics_process(delta: float) -> void:
 			if is_instance_valid(port) and not port.actor.is_queued_for_deletion():
 				port.sample(port.actor, delta)
 		pairs.advance(tick, delta)
+		post_pose(delta)
 		_update_water_setup()
 	update_panel()
+
+func post_pose(_delta: float) -> void:
+	pass
+
+func read_actor_intent(actor: AnimalActor, locked: bool) -> AnimalIntent:
+	return gateway.read_intent() if actor.adapter.owner_mode == &"Player" and not locked else AnimalIntent.create(Vector2.ZERO, actor.adapter.owner_mode)
 
 func _update_water_setup() -> void:
 	var source := actors[match_source_index()]

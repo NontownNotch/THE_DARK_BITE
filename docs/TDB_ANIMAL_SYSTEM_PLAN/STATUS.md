@@ -1,6 +1,20 @@
 # 动物系统任务交接
 
-## 当前 P12 — COMPLETE / USER_CONFIRMED（2026-11-19）
+## 当前 P13 — COMPLETE / USER_CONFIRMED（2026-11-19）
+
+- 用户确认 P13 完成，包含坡道步态、陆地与水面死亡、泰加蜥死亡缩放及激水花动画补修。[确认记录](TASK_HISTORY.md#p13-complete)
+
+- F6 `scenes/tests/animal_terrain_pose_lab.tscn`。数字 7/8/9 选鳄、豹、蜥走同一坡面，W/S 行进、A/D 转向，B 切基线，R 重走。U 后用 IJKL 看向，Y 触发死亡。
+- 坡道动作补修。鳄鱼沿 P06 的 0.7 m/s 请求和原步频，上坡实测 0.684 m/s，下坡倒退 0.706–0.707 m/s 且持续播放倒退。豹和蜥的摆动腿保留原骨姿，支撑修正渐入渐出。P13 58/58、P06 姿态 25/25。画面待人工核验，日志 `logs/agent_workflow/p13_gait/`。
+- 死亡补修。物理接管保留原骨骼尺度。泰加蜥接管前后均约 0.09623。7/8/9 选物种，N 进水面，Y 等浮游后死亡，R 原场重演。胸、盆、头受原 P07 浮力与阻尼。76/76，导入与 12 帧通过。画面及硬件 UNVERIFIED，日志 `logs/agent_workflow/p13_death_water/`。
+- 激水花动画。正式关卡到合规水域按 Q；P13 按 7、N，浮游后 G。SplashEscape 负责蓄势、实际喷溅和回姿相位，原模型压身，骨架版追加胸、颈、尾动作。Main J08 41/41、P13 82/82；画面与硬件 UNVERIFIED。日志 `logs/agent_workflow/p13_splash/`。
+- 1–6 是原三组陆地与水面配对，Space 出招。豹只咬鳄，鳄可咬豹与蜥。原动作自动闭颌、短时贴嘴与松软、自动松口，致死命中先显示该段反馈。范围排除 Roll、争夺、独立 Hold 和拖拽。
+- Inspector `pose_settings` 控制脚、胸盆、Look、尾和死亡物理。采样在咬合结算之后，Modifier 局部写骨。死亡末帧由胸、盆、头三处限位物理骨接管，重置恢复原碰撞和动画。P13 累计 11 个登记 ID、5 条公式，正式值 UNKNOWN。
+- 键位补修后 P13 50/50，包含 7/8/9 的输入事件验证，Godot 4.7.2 导入与 12 帧启动通过。日志 `logs/agent_workflow/p13_keys/`。沿用陆地 72/72、水面 40/40、P12 25/25、J09/J10/J11 41/32/47。参数校验 0 错误、19 提示。既有证书及退出资源诊断保留。
+- 人工 **UNVERIFIED**。同路线切换对比脚底滑动、边缘急转与过水；对照三物种死亡形变和贴嘴、松口。尾避障采中心线，自动测试不测网格接触或极端地形全过程。硬件未测。
+- 主要入口 `animal_terrain_pose_lab.tscn`、`terrain_pose.gd`、`terrain_leg.gd`、`death_pose.gd`、`p13_terrain_pose.tres`。全量变更和命令在 `logs/agent_workflow/p13/`。[累计验收](TASK_HISTORY.md#p13-terrain-pose)。停止在 P13，P14 待授权。
+
+## 历史 P12 — COMPLETE / USER_CONFIRMED（2026-11-19）
 
 - 用户确认 P12 完成，含伏击与伤害规则、水面输入补修和水面豹→鳄配对。[确认记录](TASK_HISTORY.md#p12-complete)
 

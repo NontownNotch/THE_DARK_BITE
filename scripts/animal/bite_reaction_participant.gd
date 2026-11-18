@@ -7,6 +7,7 @@ var driver
 var skeleton: Skeleton3D
 var visual: Node3D
 var limp
+var terrain_pose: SkeletonModifier3D
 var areas: Array[Area3D] = []
 var coordinator
 
@@ -91,6 +92,8 @@ func show_reaction(offset: Vector3, phase: float, envelope: float, angle: float)
 	limp.angle_rad = angle
 
 func clear() -> void:
+	if is_instance_valid(terrain_pose):
+		terrain_pose.clear()
 	if is_instance_valid(coordinator):
 		coordinator.cancel_actor(self)
 		clear_attack()

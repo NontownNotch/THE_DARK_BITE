@@ -799,6 +799,17 @@
 | PAR-PRESENTATION-P11-BITE-REACTION-LIMP_ANGLE_RAD | 松软骨姿摆角上限 | presentation/J | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p11-bite-reaction-limp_angle_rad) |
 | PAR-PRESENTATION-P11-BITE-REACTION-REACH_M | 贴嘴展示最大位移 | presentation/J | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p11-bite-reaction-reach_m) |
 | PAR-PRESENTATION-P11-BITE-REACTION-SECONDS | 被咬反馈上限 | presentation/J | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p11-bite-reaction-seconds) |
+| PAR-PRESENTATION-P13-DEATH_JOINT_SPAN_DEG | 死亡物理骨摆动与扭转限位 | presentation/J | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p13-death_joint_span_deg) |
+| PAR-PRESENTATION-P13-DEATH_SPEED_MPS | 死亡物理骨线速上限 | presentation/J | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p13-death_speed_mps) |
+| PAR-PRESENTATION-P13-DEATH_SPIN_RADPS | 死亡物理骨角速上限 | presentation/J | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p13-death_spin_radps) |
+| PAR-PRESENTATION-P13-DISTANT_TAIL_M | 尾部探测降频距离 | presentation/J | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p13-distant_tail_m) |
+| PAR-PRESENTATION-P13-DISTANT_TAIL_PERIOD_S | 远处尾部探测间隔 | presentation/J | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p13-distant_tail_period_s) |
+| PAR-PRESENTATION-P13-MAX_BODY_TILT_RAD | 胸盆倾角上限 | presentation/J | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p13-max_body_tilt_rad) |
+| PAR-PRESENTATION-P13-MAX_TAIL_BEND_RAD | 尾部避障摆角上限 | presentation/J | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p13-max_tail_bend_rad) |
+| PAR-PRESENTATION-P13-TAIL_RATE_RADPS | 尾部追随角速度上限 | presentation/J | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p13-tail_rate_radps) |
+| PAR-PRESENTATION-SPLASH-PARTICLE_LIFETIME_S | 原激水花粒子寿命 | presentation/J | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-splash-particle_lifetime_s) |
+| PAR-PRESENTATION-SPLASH-POSE-PITCH_RAD | 激水花身体俯仰幅度 | presentation/J | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-splash-pose-pitch_rad) |
+| PAR-PRESENTATION-SPLASH-POSE-TAIL_YAW_RAD | 激水花尾部摆动幅度 | presentation/J | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-splash-pose-tail_yaw_rad) |
 | PAR-PRESENTATION-TRIPO-CAVITY-EXTRACTION | Tripo口腔提取阈值 | presentation/J | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-tripo-cavity-extraction) |
 | PAR-PRESENTATION-TRIPO-CAVITY-JUVENILE-FIT | Tripo幼体口腔几何拟合 | presentation/J | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-tripo-cavity-juvenile-fit) |
 | PAR-PRESENTATION-TRIPO-CAVITY-MOTHER-FIT | Tripo母体口腔几何拟合 | presentation/J | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-tripo-cavity-mother-fit) |

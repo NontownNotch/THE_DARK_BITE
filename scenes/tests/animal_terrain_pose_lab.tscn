@@ -1,0 +1,23 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/animal/terrain_pose_lab.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/animal/p07_water_settings.tres" id="2"]
+[ext_resource type="Resource" path="res://resources/animal/p07_water_lab.tres" id="3"]
+[ext_resource type="Script" path="res://scripts/animal/lab_input_gateway.gd" id="4"]
+[ext_resource type="Resource" path="res://resources/animal/p11_bite_reaction.tres" id="5"]
+[ext_resource type="Resource" path="res://resources/animal/p11_collision_fit.tres" id="6"]
+[ext_resource type="Resource" path="res://resources/animal/p13_terrain_pose.tres" id="7"]
+
+[node name="TerrainPoseLab" type="Node3D"]
+script = ExtResource("1")
+water_settings = ExtResource("2")
+layout = ExtResource("3")
+reaction_settings = ExtResource("5")
+collision_fit = ExtResource("6")
+pose_settings = ExtResource("7")
+
+[node name="LabInputGateway" type="Node" parent="."]
+script = ExtResource("4")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-60, -30, 0)

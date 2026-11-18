@@ -1,5 +1,11 @@
 # 镜头、动物展示与界面
 
+2026-11-19 激水花。母鳄先蓄势，随后在实际喷溅帧压向水面，尾部顺着水花回摆，最后恢复原姿态。正式关卡可见旧母鳄模型的压身动作，P13 能看胸、颈和尾的骨骼动作。
+
+2026-11-19 P13 水中死亡演示。动物浮游后播放死亡动作，随后胸、骨盆和头成为受水面浮力与阻尼作用的物理骨。死亡前后的动物模型保持同一尺度。实验场用 N 切换坡道和水面，Y 触发死亡，R 重演。
+
+2026-11-19 P13 独立姿态场。支撑脚按动作接触相位锁定世界位置，胸和骨盆随坡面有限倾斜。入水与离地时渐退脚部修正。头部看向在咬合和短时被咬时让位，尾部用地形探测限制摆动。死亡动作结束后可切换到胸、骨盆和头三处限位物理骨。各层在姿态场可单独切换，画面由 Godot 人工验收。
+
 2026-11-19 P11：命中确认时确定受击骨点，模型从当帧起逐帧朝攻击者当前嘴部位置移动。偏移受原距离上限及整身净空约束，松口渐回。闭颌时的松软骨姿仍按原动作钟。最后一帧才命中时，模型偏移一物理帧后复位。
 
 2026-11-18 P11：被咬角色在原攻击闭颌时暂时松软，颈、躯干、四肢和尾部依次摆动。贴合采用同 tick 采样的嘴部和目标骨位，展示偏移受距离和整身碰撞查询约束。角色碰撞根留在原位，动作结束时恢复正常动画。画面贴合和网格变形由 Godot 人工验收。
@@ -230,8 +236,8 @@ Godot显示Python处理后的JPEG预览，不读取摄像头原始帧；预览�
 | <a id="par-presentation-p06-animation-turn_blend_s"></a>**PAR-PRESENTATION-P06-ANIMATION-TURN_BLEND_S**<br>P06实验动画 turn_blend_s<br>P06.1母体AnimationTree混合/实验显示；不改变战斗、运动或生命规则。 | 0.10 → 0.10 | Behavior uses Resource defaults:40 targeted checks PASS; independent scalar capture UNVERIFIED. | s<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
 | <a id="par-presentation-p06-animation-turn_idle_threshold_radps"></a>**PAR-PRESENTATION-P06-ANIMATION-TURN_IDLE_THRESHOLD_RADPS**<br>P06实验动画 turn_idle_threshold_radps<br>P06.1母体AnimationTree混合/实验显示；不改变战斗、运动或生命规则。 | 0.05 → 0.05 | Behavior uses Resource defaults:40 targeted checks PASS; independent scalar capture UNVERIFIED. | rad/s<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
 | <a id="par-presentation-p06-animation-wade_blend_s"></a>**PAR-PRESENTATION-P06-ANIMATION-WADE_BLEND_S**<br>P06实验动画 wade_blend_s<br>P06.1母体AnimationTree混合/实验显示；不改变战斗、运动或生命规则。 | 0.25 → 0.25 | Behavior uses Resource defaults:40 targeted checks PASS; independent scalar capture UNVERIFIED. | s<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
-| <a id="par-presentation-p06-animation-walk_cadence_hz"></a>**PAR-PRESENTATION-P06-ANIMATION-WALK_CADENCE_HZ**<br>P06步行/水面修订 walk_cadence_hz<br>仅P06：步行降速与低步频；水平水面姿态与头上半区/背/尾局部露出；不改其他状态运动速度。 | 1.25 → 1.25 | 25 posture checks PASS:walk/reverse0.700006m/s,cadence1.904954Hz;Shift5/.35m/s andswim4.5 preserved;surface head/tail referenceY .325 atwater.35; blended transitions. | Hz<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
-| <a id="par-presentation-p06-animation-walk_speed_mps"></a>**PAR-PRESENTATION-P06-ANIMATION-WALK_SPEED_MPS**<br>P06步行/水面修订 walk_speed_mps<br>仅P06：步行降速与低步频；水平水面姿态与头上半区/背/尾局部露出；不改其他状态运动速度。 | 0.7 → 0.7 | 25 posture checks PASS:walk/reverse0.700006m/s,cadence1.904954Hz;Shift5/.35m/s andswim4.5 preserved;surface head/tail referenceY .325 atwater.35; blended transitions. | m/s<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
+| <a id="par-presentation-p06-animation-walk_cadence_hz"></a>**PAR-PRESENTATION-P06-ANIMATION-WALK_CADENCE_HZ**<br>P06步行/水面修订 walk_cadence_hz<br>仅P06：步行降速与低步频；水平水面姿态与头上半区/背/尾局部露出；不改其他状态运动速度。 | 1.25 → 1.25 | 25 posture checks PASS:walk/reverse0.700006m/s,cadence1.904954Hz;Shift5/.35m/s andswim4.5 preserved;surface head/tail referenceY .325 atwater.35; blended transitions. P13 slope W/S measured 0.684 and 0.706–0.707 m/s; the capped gait uses the P06 cadence formula. | Hz<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
+| <a id="par-presentation-p06-animation-walk_speed_mps"></a>**PAR-PRESENTATION-P06-ANIMATION-WALK_SPEED_MPS**<br>P06步行/水面修订 walk_speed_mps<br>仅P06：步行降速与低步频；水平水面姿态与头上半区/背/尾局部露出；不改其他状态运动速度。 | 0.7 → 0.7 | 25 posture checks PASS:walk/reverse0.700006m/s,cadence1.904954Hz;Shift5/.35m/s andswim4.5 preserved;surface head/tail referenceY .325 atwater.35; blended transitions. P13 slope W/S measured 0.684 and 0.706–0.707 m/s; the capped gait uses the P06 cadence formula. | m/s<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
 | <a id="par-presentation-p06-mother-animation-overrides"></a>**PAR-PRESENTATION-P06-MOTHER-ANIMATION-OVERRIDES**<br>P06反馈修订 metadata_overrides<br>保留原Motor移速；步幅/步频自适应、支撑脚锁定与P06独立片段修订，非生产平衡或完整坡地IK。 | N/A; P06 Resource overrides only, inherited P04 defaults unchanged → {"clips":{"bite_snap":{"output_version":"v7","visual_status":"UNVERIFIED_P06_USER_FEEDBACK_REVISION","technical_status":"VERIFIED_P06_975_BONE_SAMPLES_MAX_0.586MM_SINGLE_CLOSE","qu…（完整值见注册表） | TurnL/R v10/60fps now have6-bone directional curvature;390 heads max.586mm;sampled bendL12.7deg/R14.6deg. Old bite/swim straight v7 unchanged. | mixed: fps/rad/m/s/booleans; inherited clip timing unchanged<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
 
 ### 类别 I
@@ -374,6 +380,17 @@ Godot显示Python处理后的JPEG预览，不读取摄像头原始帧；预览�
 | <a id="par-presentation-p11-bite-reaction-limp_angle_rad"></a>**PAR-PRESENTATION-P11-BITE-REACTION-LIMP_ANGLE_RAD**<br>松软骨姿摆角上限<br>P11 独立实验的短时被咬反馈 | 0 → 0.4 | 按反馈相位衰减，局部骨旋转，不改骨骼缩放 | rad<br>0…1 | ↑UNKNOWN<br>↓UNKNOWN | PROPOSED / IMPLEMENTED |
 | <a id="par-presentation-p11-bite-reaction-reach_m"></a>**PAR-PRESENTATION-P11-BITE-REACTION-REACH_M**<br>贴嘴展示最大位移<br>P11 独立实验的短时被咬反馈 | 0 → 0.55 | 每物理帧按最新嘴部与受击骨点计算偏移，展示位移按 0.55 m 封顶并通过整身净空检查 | m<br>0…1 | ↑UNKNOWN<br>↓UNKNOWN | PROPOSED / IMPLEMENTED |
 | <a id="par-presentation-p11-bite-reaction-seconds"></a>**PAR-PRESENTATION-P11-BITE-REACTION-SECONDS**<br>被咬反馈上限<br>P11 独立实验的短时被咬反馈 | 0 → 0.18 | 限定闭颌松软段及其展示淡出；展示位移可从确认命中时提前起算，末帧命中仅展示一物理帧 | s<br>0…0.5 | ↑UNKNOWN<br>↓UNKNOWN | PROPOSED / IMPLEMENTED |
+| <a id="par-presentation-p13-death_joint_span_deg"></a>**PAR-PRESENTATION-P13-DEATH_JOINT_SPAN_DEG**<br>死亡物理骨摆动与扭转限位<br>UNKNOWN | 22.0 → 22.0 | Resource default consumed by P13 land and water ragdolls. Visual effects and hardware UNVERIFIED. | deg<br>… | ↑UNKNOWN<br>↓UNKNOWN | PROPOSED / IMPLEMENTED |
+| <a id="par-presentation-p13-death_speed_mps"></a>**PAR-PRESENTATION-P13-DEATH_SPEED_MPS**<br>死亡物理骨线速上限<br>UNKNOWN | 2.5 → 2.5 | Resource default consumed by P13 land and water ragdolls. Visual effects and hardware UNVERIFIED. | m/s<br>… | ↑UNKNOWN<br>↓UNKNOWN | PROPOSED / IMPLEMENTED |
+| <a id="par-presentation-p13-death_spin_radps"></a>**PAR-PRESENTATION-P13-DEATH_SPIN_RADPS**<br>死亡物理骨角速上限<br>UNKNOWN | 3.0 → 3.0 | Resource default consumed by P13 land and water ragdolls. Visual effects and hardware UNVERIFIED. | rad/s<br>… | ↑UNKNOWN<br>↓UNKNOWN | PROPOSED / IMPLEMENTED |
+| <a id="par-presentation-p13-distant_tail_m"></a>**PAR-PRESENTATION-P13-DISTANT_TAIL_M**<br>尾部探测降频距离<br>UNKNOWN | 24.0 → 24.0 | Resource default consumed by P13. Visual effects and hardware UNVERIFIED. | m<br>… | ↑UNKNOWN<br>↓UNKNOWN | PROPOSED / IMPLEMENTED |
+| <a id="par-presentation-p13-distant_tail_period_s"></a>**PAR-PRESENTATION-P13-DISTANT_TAIL_PERIOD_S**<br>远处尾部探测间隔<br>UNKNOWN | 0.12 → 0.12 | Resource default consumed by P13. Visual effects and hardware UNVERIFIED. | s<br>… | ↑UNKNOWN<br>↓UNKNOWN | PROPOSED / IMPLEMENTED |
+| <a id="par-presentation-p13-max_body_tilt_rad"></a>**PAR-PRESENTATION-P13-MAX_BODY_TILT_RAD**<br>胸盆倾角上限<br>UNKNOWN | 0.14 → 0.14 | Resource default consumed by P13. Visual effects and hardware UNVERIFIED. | rad<br>… | ↑UNKNOWN<br>↓UNKNOWN | PROPOSED / IMPLEMENTED |
+| <a id="par-presentation-p13-max_tail_bend_rad"></a>**PAR-PRESENTATION-P13-MAX_TAIL_BEND_RAD**<br>尾部避障摆角上限<br>UNKNOWN | 0.32 → 0.32 | Resource default consumed by P13. Visual effects and hardware UNVERIFIED. | rad<br>… | ↑UNKNOWN<br>↓UNKNOWN | PROPOSED / IMPLEMENTED |
+| <a id="par-presentation-p13-tail_rate_radps"></a>**PAR-PRESENTATION-P13-TAIL_RATE_RADPS**<br>尾部追随角速度上限<br>UNKNOWN | 2.0 → 2.0 | Resource default consumed by P13. Visual effects and hardware UNVERIFIED. | rad/s<br>… | ↑UNKNOWN<br>↓UNKNOWN | PROPOSED / IMPLEMENTED |
+| <a id="par-presentation-splash-particle_lifetime_s"></a>**PAR-PRESENTATION-SPLASH-PARTICLE_LIFETIME_S**<br>原激水花粒子寿命<br>UNKNOWN | 0.6 → 0.6 | Main and P13 targeted pose checks passed. Visual appearance and hardware UNVERIFIED. | s<br>… | ↑UNKNOWN<br>↓UNKNOWN | PROPOSED / IMPLEMENTED |
+| <a id="par-presentation-splash-pose-pitch_rad"></a>**PAR-PRESENTATION-SPLASH-POSE-PITCH_RAD**<br>激水花身体俯仰幅度<br>UNKNOWN | 0.22 → 0.22 | Main and P13 targeted pose checks passed. Visual appearance and hardware UNVERIFIED. | rad<br>… | ↑UNKNOWN<br>↓UNKNOWN | PROPOSED / IMPLEMENTED |
+| <a id="par-presentation-splash-pose-tail_yaw_rad"></a>**PAR-PRESENTATION-SPLASH-POSE-TAIL_YAW_RAD**<br>激水花尾部摆动幅度<br>UNKNOWN | 0.48 → 0.48 | Main and P13 targeted pose checks passed. Visual appearance and hardware UNVERIFIED. | rad<br>… | ↑UNKNOWN<br>↓UNKNOWN | PROPOSED / IMPLEMENTED |
 | <a id="par-presentation-tripo-cavity-extraction"></a>**PAR-PRESENTATION-TRIPO-CAVITY-EXTRACTION**<br>Tripo口腔提取阈值<br>Offline Tripo oral extraction/geometry fit; original body, bones and gameplay remain unchanged | N/A offline explicit authoring configuration → {"profile_samples":96,"max_ray_hits":12,"ray_epsilon_ratio":5E-05,"minimum_gap_ratio":0.025,"minimum_profile_stations":12,"surface_margin_ratio":0.1,"visibility_tolerance_ratio":0.…（完整值见注册表） | N/A offline config; derived GLB skin and Godot mapping verified, user visual UNVERIFIED | target m; source normalized units UNKNOWN; dimensionless ratios/count/color/PBR<br>UNKNOWN | ↑Depends on field: higher cavity dimensions deepen geometry; weights controlled by normalized source fraction<br>↓Depends on field; do not change without inspecting source/target lip geometry | PROPOSED / VERIFIED |
 | <a id="par-presentation-tripo-cavity-juvenile-fit"></a>**PAR-PRESENTATION-TRIPO-CAVITY-JUVENILE-FIT**<br>Tripo幼体口腔几何拟合<br>Offline Tripo oral extraction/geometry fit; original body, bones and gameplay remain unchanged | N/A offline explicit authoring configuration → {"asset_id":"black_caiman_juvenile","candidate":"assets/models/animals/tripo_incoming/juvenile/candidate_01.glb","candidate_sha256":"00cfdd89ee4b18789c24a3c1512a4dcf69c7f8af06f3b6c…（完整值见注册表） | N/A offline config; derived GLB skin and Godot mapping verified, user visual UNVERIFIED | target m; source normalized units UNKNOWN; dimensionless ratios/count/color/PBR<br>UNKNOWN | ↑Depends on field: higher cavity dimensions deepen geometry; weights controlled by normalized source fraction<br>↓Depends on field; do not change without inspecting source/target lip geometry | PROPOSED / VERIFIED |
 | <a id="par-presentation-tripo-cavity-mother-fit"></a>**PAR-PRESENTATION-TRIPO-CAVITY-MOTHER-FIT**<br>Tripo母体口腔几何拟合<br>Offline Tripo oral extraction/geometry fit; original body, bones and gameplay remain unchanged | N/A offline explicit authoring configuration → {"asset_id":"black_caiman_nhmw","candidate":"assets/models/animals/tripo_incoming/mother/candidate_01.glb","candidate_sha256":"db93bd17f65de42600e74dad7fc09af68a2de360e19e2cba4ee6a…（完整值见注册表） | N/A offline config; derived GLB skin and Godot mapping verified, user visual UNVERIFIED | target m; source normalized units UNKNOWN; dimensionless ratios/count/color/PBR<br>UNKNOWN | ↑Depends on field: higher cavity dimensions deepen geometry; weights controlled by normalized source fraction<br>↓Depends on field; do not change without inspecting source/target lip geometry | PROPOSED / VERIFIED |
@@ -388,6 +405,76 @@ Godot显示Python处理后的JPEG预览，不读取摄像头原始帧；预览�
 ### 本系统公式与计算案例
 
 下列例子是说明运算步骤，不是新批准的设计值。每个公式的参数依赖由FORMULAS.json中的Parameter ID关联；同一参数修改后必须复核所有引用它的公式。
+
+#### F-P13-SPLASH-POSE — 激水花的蓄力、落点与回姿
+
+
+
+计算顺序：phase=1-windup_remaining/windup_duration before release; phase=1 at actual release; phase=1+elapsed/particle_lifetime after release
+
+取整：每物理步取样，实际喷溅帧精确提交相位 1。。限制：不合规请求和中断不保留姿态。Main 的旧模型用同一俯仰曲线，P13 的绑定骨用于胸、颈、尾。影响仅限展示。。条件：Main 激水花与 P13 母鳄水面实验。。
+
+例子：默认蓄力约 0.2 s，喷溅后在既有 0.6 s 粒子寿命内回到基准。
+
+输入参数ID：PAR-ENCOUNTERS-SPLASH_ESCAPE-WINDUP_SECONDS、PAR-ENCOUNTERS-SPLASH_ESCAPE-WATER_HEIGHT、PAR-PRESENTATION-SPLASH-POSE-PITCH_RAD、PAR-PRESENTATION-SPLASH-POSE-TAIL_YAW_RAD、PAR-PRESENTATION-SPLASH-PARTICLE_LIFETIME_S。输出是上述表达式的结果；不是另一个独立维护的配置值。
+
+代码来源：scripts/level01/splash_escape.gd scripts/level01/splash_escape_effects.gd scripts/level01/splash_escape_pose.gd scripts/level01/splash_escape_pose_settings.gd。公式状态：PROPOSED；IMPLEMENTED_TARGETED_CHECKS。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
+
+#### F-P13-TERRAIN-SUPPORT — 脚锁与胸盆倾角
+
+
+
+计算顺序：max_reach=max(length(authored_ankle-hip),(l1+l2)*reach); d=clamp(length(goal-hip),minimum,max(minimum,max_reach)); tilt=limit_length(atan2(average_support_normal),cap)
+
+取整：浮点求解。用物理 tick 采样，不作整数取整。。限制：IK 权重随游泳和离地渐变。短时被咬时清零。Motor 继续控制根。。条件：P13 姿态实验场且对应层启用。
+
+例子：总链长 0.40 m、伸长系数 0.94 时，基础修正上限为 0.376 m。原片段已伸到 0.39 m 时保留这个上限，求解仍不会把足推出 0.39 m。
+
+输入参数ID：PAR-PRESENTATION-P13-MAX_BODY_TILT_RAD、PAR-PRESENTATION-P06-ANIMATION-GAIT_REACH_RATIO、PAR-PRESENTATION-P06-ANIMATION-FOOT_PROBE_DISTANCE_M、PAR-PRESENTATION-P06-ANIMATION-GAIT_SUPPORT_FRACTION、PAR-PRESENTATION-P06-ANIMATION-GAIT_BLEND_S、PAR-PRESENTATION-P06-ANIMATION-SWIM_BLEND_S。输出是上述表达式的结果；不是另一个独立维护的配置值。
+
+代码来源：scripts/animal/terrain_pose_settings.gd scripts/animal/terrain_pose.gd scripts/animal/terrain_leg.gd。公式状态：PROPOSED；IMPLEMENTED_TARGETED_CHECKS。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
+
+#### F-P13-TAIL — 尾部避障采样与角度变化
+
+
+
+计算顺序：wish=clamp(-turn_rate*turn_blend,-cap,cap); step=rate*dt; period=far ? distant_period : every_tick
+
+取整：浮点求解。用物理 tick 采样，不作整数取整。。限制：只降频尾部探测。出招及短时被咬禁用尾部修正。。条件：P13 姿态实验场且对应层启用。
+
+例子：0.12 s 的远距探测间隔在 60 Hz 下约每 8 tick 更新。
+
+输入参数ID：PAR-PRESENTATION-P13-MAX_TAIL_BEND_RAD、PAR-PRESENTATION-P13-TAIL_RATE_RADPS、PAR-PRESENTATION-P13-DISTANT_TAIL_M、PAR-PRESENTATION-P13-DISTANT_TAIL_PERIOD_S、PAR-PRESENTATION-P06-ANIMATION-TURN_BLEND_S。输出是上述表达式的结果；不是另一个独立维护的配置值。
+
+代码来源：scripts/animal/terrain_pose_settings.gd scripts/animal/terrain_pose.gd。公式状态：PROPOSED；IMPLEMENTED_TARGETED_CHECKS。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
+
+#### F-P13-DEATH-PHYSICS — 死亡物理骨约束
+
+
+
+计算顺序：v=limit_length(v,speed); omega=limit_length(omega,spin); swing_span=twist_span=joint_span
+
+取整：浮点求解。用物理 tick 采样，不作整数取整。。限制：物理骨只查询世界地形，各骨互不碰撞。Reset 停模拟后恢复身体层与掩码。。条件：P13 姿态实验场且对应层启用。
+
+例子：已启用时，3 m/s 的线速度在摄影实验配置被限为 2.5 m/s。
+
+输入参数ID：PAR-PRESENTATION-P13-DEATH_JOINT_SPAN_DEG、PAR-PRESENTATION-P13-DEATH_SPEED_MPS、PAR-PRESENTATION-P13-DEATH_SPIN_RADPS。输出是上述表达式的结果；不是另一个独立维护的配置值。
+
+代码来源：scripts/animal/terrain_pose_settings.gd scripts/animal/death_pose.gd scripts/animal/death_physical_bone.gd。公式状态：PROPOSED；IMPLEMENTED_TARGETED_CHECKS。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
+
+#### F-P13-DEATH-BUOYANCY — 死亡物理骨水面浮力
+
+
+
+计算顺序：r=min(hull_extent)/2; immersion=clamp((surface-y+r)/(2*r),0,1); equilibrium=surface+r-2*r*float_fraction; a_up=-g_y*immersion/float_fraction+(equilibrium-y)*spring*immersion; damping=exp(-rate*immersion*dt)
+
+取整：浮点、秒及米制。在刚体物理步积分。。限制：物理骨只与世界碰撞，使用显式水平水域。无水或露出水面时浸没为零。。条件：P13 死亡物理骨已启用且物理骨浸水。。
+
+例子：浸没等于浮游占比时，补偿竖直重力。骨中心位于由碰撞球半径和占比派生的平衡水位。
+
+输入参数ID：PAR-WORLD-P07-WATER-FLOAT_FRACTION、PAR-WORLD-P07-WATER-SPRING_PER_S2、PAR-WORLD-P07-WATER-VERTICAL_DAMPING_PER_S、PAR-WORLD-P07-WATER-LATERAL_DAMPING_PER_S、PAR-PRESENTATION-P13-DEATH_SPEED_MPS、PAR-PRESENTATION-P13-DEATH_SPIN_RADPS、PAR-WORLD-P11-HULL-CAIMAN、PAR-WORLD-P11-HULL-JAGUAR、PAR-WORLD-P11-HULL-TEGU。输出是上述表达式的结果；不是另一个独立维护的配置值。
+
+代码来源：scripts/animal/death_pose.gd scripts/animal/death_physical_bone.gd scripts/animal/water_settings.gd。公式状态：PROPOSED；IMPLEMENTED_TARGETED_CHECKS。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
 
 #### F-P11-BITE-REACTION — 命中后动态贴嘴与闭颌反馈
 
@@ -577,13 +664,13 @@ Offline pose authoring only. Curve amplitudes/axes/timings in mother AnimationSe
 
 计算顺序：Ground && !sprint && !quick_turn =>forward*=min(1,walk_speed/(move_speed*(forward>=0?forward_multiplier:1))); preferredwalk frequency separate; limb_attachment_normal aligns fore/hind attachment planes;surfaceNormal=RIGHT cross(animatedHead-animatedTail);basis=slerp(land_basis,flattened_surface_basis,water_weight);surfaceHeight=water_level-actor_root_y-transformed_head_y-axis_depth;water_weight/speed_weight/turn_weight=move_toward(previous,target,dt/swim_blend_s);afterUNCHANGEDsurface bodyplacement,onlyneckrotation aligns calibratedskin snout towater;freeze baseline bodyplacement duringactualsurfaceleap andfall soheightcompensationdoesnotcancelMotor motion
 
-取整：Float m/s,Hz,m,rad. is_equal_approx avoids.700006m/s measured speed selecting old cadence branch; no Inspector range or strict cap inferred.。限制：Blender CPU mesh check only3 isolatedphase.25 poses,notwhole-cycleGodotGPU; no realbuoyancy/P07 probe. Directional pose goals approved, exactvalues PROPOSED. Higher speed support retains earlier limits.。条件：P06 standalone lab only;simulated SurfaceSwim and Ground walking。
+取整：Float m/s,Hz,m,rad. is_equal_approx avoids.700006m/s measured speed selecting old cadence branch; no Inspector range or strict cap inferred.。限制：Blender CPU mesh check only3 isolatedphase.25 poses,notwhole-cycleGodotGPU; no realbuoyancy/P07 probe. Directional pose goals approved, exactvalues PROPOSED. Higher speed support retains earlier limits.。条件：步行限速同时用于 P06 原实验场与 P13 鳄鱼坡道。此条游泳姿态证据来自 P06 模拟水面。。
 
 例子：Walk.7m/s/~1.905Hz retained;bodyrawreferenceatwater-.025,postnecksnoutatwater.35;actualhead canlift whileback/tail/modelplacement remainunchanged.
 
 输入参数ID：PAR-PRESENTATION-P06-ANIMATION-WALK_SPEED_MPS、PAR-PRESENTATION-P06-ANIMATION-WALK_CADENCE_HZ、PAR-PRESENTATION-P06-ANIMATION-SWIM_WATER_LEVEL_M、PAR-PRESENTATION-P06-ANIMATION-SWIM_AXIS_DEPTH_M、PAR-PRESENTATION-P06-ANIMATION-SWIM_SURFACE_COLOR、PAR-PRESENTATION-P06-ANIMATION-SWIM_BLEND_S、PAR-PRESENTATION-P06-MOTHER-ANIMATION-OVERRIDES、PAR-PRESENTATION-P06-ANIMATION-GAIT_PREFERRED_CADENCE_HZ、PAR-WORLD-ANIMAL_LAB-PROFILE-BODY_SIZE_M。输出是上述表达式的结果；不是另一个独立维护的配置值。
 
-代码来源：scripts/animal/animation_lab.gd;adaptive_gait.gd;skeletal_animation_driver.gd;resources/animal/mother_p06_v1.tres;author_caiman_actions.py。公式状态：PROPOSED；29 charge/head+27 movement+63 contracts+40 action+25 posture PASS;visual/hardwareUNVERIFIED。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
+代码来源：scripts/animal/animation_lab.gd;scripts/animal/animal_intent.gd;scripts/animal/terrain_pose_lab.gd;adaptive_gait.gd;skeletal_animation_driver.gd;resources/animal/mother_p06_v1.tres;author_caiman_actions.py。公式状态：PROPOSED；29 charge/head+27 movement+63 contracts+40 action+25 posture PASS;visual/hardwareUNVERIFIED。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
 
 #### F-P06-SURFACE-HEAD — P06只抬颈头对准嘴尖水面
 

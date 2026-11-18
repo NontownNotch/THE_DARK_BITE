@@ -109,16 +109,10 @@ func follow_selected() -> void:
 
 func apply_walk_policy(actor: AnimalActor, intent: AnimalIntent) -> void:
 	var animation = actor.get_node("AnimationDriver")
-	if animation.simulated_water != &"Ground" or intent.sprint or intent.quick_turn_pressed:
+	if animation.simulated_water != &"Ground":
 		return
 	var strategy = actor.motor.avoidance
-	var full_speed: float = strategy.move_speed * (strategy.forward_speed_multiplier if intent.forward >= 0 else 1.0)
-	var scale := minf(1.0, animation.settings.walk_speed_mps / full_speed)
-	if intent.legacy:
-		intent.forward *= scale
-	else:
-		intent.move_world *= scale
-		intent.movement *= scale
+	intent.limit_walk_speed(animation.settings.walk_speed_mps, strategy.move_speed, strategy.forward_speed_multiplier)
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not event is InputEventKey or event.echo:

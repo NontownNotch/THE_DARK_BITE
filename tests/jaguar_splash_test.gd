@@ -68,10 +68,20 @@ func run() -> void:
 	check(is_equal_approx(actor.encounter.disruption.retreat_seconds, .4) and is_equal_approx(actor.encounter.disruption.recovery_seconds, 1), "reaction timing defaults")
 	check(ability.request(), "water accepts first press")
 	check(not ability.request(), "windup cannot be stacked")
-	tick(11)
+	var model := game.mother.get_node("VisualRoot/AnimalModel") as Node3D
+	var rest := model.transform
+	var actor_pose: Transform3D = game.mother.global_transform
+	var release_phases: Array[float] = []
+	ability.splashed.connect(func(_point): release_phases.append(ability.visual_phase))
+	tick(6)
+	check(not model.transform.is_equal_approx(rest) and ability.visual_phase > 0.0 and ability.visual_phase < 1.0, "Main model moves during accepted windup")
+	check(game.mother.global_transform.is_equal_approx(actor_pose), "splash pose preserves actor root")
+	tick(5)
 	check(ability.last_noise.is_empty(), "no early release before .2 seconds")
 	var before: Vector3 = actor.global_position
 	tick(2)
+	check(release_phases == [1.0] and not model.transform.is_equal_approx(rest), "single release coincides with the impact pose")
+	check(is_equal_approx(ability.get_child(0).global_position.y, ability.water_height), "spray originates on the existing waterline")
 	check(ability.hit_target == "Jaguar" and actor.encounter.state == "DISORIENTED", "near frontal hit disorients only target")
 	check(not actor.perception.target_confirmed and not actor.perception.visible_now, "hit immediately clears visual lock")
 	check(ability.last_noise.type == "SPLASH_ESCAPE" and ability.last_noise.position == wet, "noise stores emission position")
@@ -85,6 +95,7 @@ func run() -> void:
 	check(actor.encounter.last_seen == frozen, "blindness does not read moving mother")
 	var retreated: Vector3 = actor.global_position
 	tick(110)
+	check(model.transform.is_equal_approx(rest) and ability.visual_phase < 0.0, "recovery restores the original model placement")
 	check(actor.global_position == retreated, "retreat ends after short reaction")
 	tick(12)
 	check(actor.encounter.state == "RECOVERING", "blindness transitions to recovery observation")
@@ -143,8 +154,10 @@ func run() -> void:
 	check(land_found and not ability.request(), "raised actual land is not splash water")
 	place()
 	ability.request()
+	tick(6)
 	ability.advance({}, DT, false)
 	check(not ability.pending and ability.cooldown > 0, "pause cancels windup without cooldown bypass")
+	check(model.transform.is_equal_approx(rest) and ability.last_noise.is_empty(), "cancel restores the original model without a splash")
 	game.reset_loop()
 	check(ability.cooldown == 0 and not actor.encounter.disruption.active and actor.perception.visual_interference == 0, "R clears cooldown and reaction")
 	var samples: Array = []

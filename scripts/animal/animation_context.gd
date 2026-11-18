@@ -1,7 +1,9 @@
 extends RefCounted
 ## P06 animation-only local controls and SIM transitions. Never writes Motor/root.
 var crouch := false
+var walk_speed_limited := false
 var look := Vector2.ZERO
+var look_allowed := Callable()
 var jaw: float = 0.0
 var hurt_direction := "L"
 var stage := ""
@@ -11,6 +13,7 @@ var bank_destination := "Ground"
 
 func intent(driver, value: AnimalIntent) -> void:
 	crouch = value.crouch and "crawl" in driver._actor.profile.capabilities
+	walk_speed_limited = value.walk_speed_limited
 	look = value.look_delta.clamp(Vector2(-1, -1), Vector2(1, 1))
 	look /= maxf(1.0, absf(look.x) + absf(look.y))
 	jaw = clampf(value.jaw_open, 0, 1)
@@ -75,11 +78,12 @@ func mode(driver, spec: Dictionary, delta: float) -> String:
 func local_layers(driver, alive: bool) -> void:
 	var free: bool = alive and driver.clock.alias == &"" and driver._action_weight <= 0
 	var captured := is_instance_valid(driver._actor.state.interaction_peer)
+	var allow_look := not look_allowed.is_valid() or bool(look_allowed.call())
 	var hurt: bool = free and driver.light_hurt_time_s >= 0
 	driver.tree.set("parameters/Hurt/blend_amount", 1.0 if hurt and hurt_direction == "L" else 0.0)
 	driver.tree.set("parameters/HurtRight/blend_amount", 1.0 if hurt and hurt_direction == "R" else 0.0)
 	driver.tree.set("parameters/LookPose/blend_position", look)
-	driver.tree.set("parameters/Look/blend_amount", 1.0 if free and not hurt and not captured and not look.is_zero_approx() else 0.0)
+	driver.tree.set("parameters/Look/blend_amount", 1.0 if free and not hurt and not captured and allow_look and not look.is_zero_approx() else 0.0)
 	driver.tree.set("parameters/Jaw/blend_amount", jaw if free and not hurt and not captured else 0.0)
 
 func surface_fraction(driver) -> float:
@@ -98,6 +102,7 @@ func surface_fraction(driver) -> float:
 
 func clear() -> void:
 	crouch = false
+	walk_speed_limited = false
 	look = Vector2.ZERO
 	jaw = 0
 	stage = ""

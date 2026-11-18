@@ -70,7 +70,7 @@ func _sync_targets() -> void:
 		if level.enemy.behavior == level.enemy.Behavior.HIT_REACT:
 			level.enemy.advance(level.offspring, _delta)
 	if level.weak_outcome.get("reason") == "killed":
-		_tegu.state.life = &"Dead"
+		mark_victim_dead(_tegu)
 
 func _receive_contact(data: Dictionary, victim: AnimalActor, receiver: Node3D) -> bool:
 	var source := actors[match_source_index()]
@@ -88,8 +88,11 @@ func _receive_contact(data: Dictionary, victim: AnimalActor, receiver: Node3D) -
 	if not ai.health.receive_contact(data, port.resolver, receiver, source):
 		return false
 	if not ai.active_in_level:
-		victim.state.life = &"Dead"
+		mark_victim_dead(victim)
 	return true
+
+func mark_victim_dead(victim: AnimalActor) -> void:
+	victim.state.life = &"Dead"
 
 func _on_mother_result(result: Dictionary) -> void:
 	if result.hits > 0:

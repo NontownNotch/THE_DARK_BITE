@@ -1,5 +1,530 @@
 [
 {
+    "parameter_id":  "PAR-PRESENTATION-SPLASH-POSE-PITCH_RAD",
+    "chinese_name":  "激水花身体俯仰幅度",
+    "english_name":  "pitch_rad",
+    "system":  "presentation",
+    "category":  "J",
+    "official_design_value":  "UNKNOWN",
+    "design_status":  "PROPOSED",
+    "implementation_status":  "IMPLEMENTED",
+    "file_path":  "scripts/level01/splash_escape_pose_settings.gd",
+    "node_path":  "SplashEscape.pose_settings",
+    "scene_name":  "main + animal_terrain_pose_lab",
+    "source_line":  3,
+    "last_verified":  "2026-11-19",
+    "git_commit":  "e1af7080a6ef7e824096216d5c7d45a9e316697e + splash workspace",
+    "formula_ids":  [
+                        "F-P13-SPLASH-POSE"
+                    ],
+    "calculation_dependencies":  [
+
+                                 ],
+    "data_source":  "scripts/level01/splash_escape_pose_settings.gd",
+    "use_conditions":  "Shared SplashEscape phase. In Main for the static model and in P13 for the current skeletal caiman.",
+    "evidence_refs":  [
+                          "logs/agent_workflow/p13_splash/j08.log",
+                          "logs/agent_workflow/p13_splash/p13.log"
+                      ],
+    "unit":  "rad",
+    "data_type":  "float",
+    "default_value":  "0.22",
+    "current_implementation_value":  "0.22",
+    "script_or_resource_property":  "pitch_rad",
+    "allowed_min":  "0",
+    "allowed_max":  "1",
+    "scene_overrides":  [
+
+                        ],
+    "runtime_effective_value":  "Main and P13 targeted pose checks passed. Visual appearance and hardware UNVERIFIED.",
+    "history":  [
+                    {
+                        "date":  "2026-11-19",
+                        "before":  "N/A",
+                        "after":  "0.22",
+                        "reason":  "Synchronize the procedural pose with the accepted splash and existing particle playback.",
+                        "approval":  "PROPOSED; formal UNKNOWN"
+                    }
+                ]
+},
+{
+    "parameter_id":  "PAR-PRESENTATION-SPLASH-POSE-TAIL_YAW_RAD",
+    "chinese_name":  "激水花尾部摆动幅度",
+    "english_name":  "tail_yaw_rad",
+    "system":  "presentation",
+    "category":  "J",
+    "official_design_value":  "UNKNOWN",
+    "design_status":  "PROPOSED",
+    "implementation_status":  "IMPLEMENTED",
+    "file_path":  "scripts/level01/splash_escape_pose_settings.gd",
+    "node_path":  "SplashEscape.pose_settings",
+    "scene_name":  "main + animal_terrain_pose_lab",
+    "source_line":  4,
+    "last_verified":  "2026-11-19",
+    "git_commit":  "e1af7080a6ef7e824096216d5c7d45a9e316697e + splash workspace",
+    "formula_ids":  [
+                        "F-P13-SPLASH-POSE"
+                    ],
+    "calculation_dependencies":  [
+
+                                 ],
+    "data_source":  "scripts/level01/splash_escape_pose_settings.gd",
+    "use_conditions":  "Shared SplashEscape phase. In Main for the static model and in P13 for the current skeletal caiman.",
+    "evidence_refs":  [
+                          "logs/agent_workflow/p13_splash/j08.log",
+                          "logs/agent_workflow/p13_splash/p13.log"
+                      ],
+    "unit":  "rad",
+    "data_type":  "float",
+    "default_value":  "0.48",
+    "current_implementation_value":  "0.48",
+    "script_or_resource_property":  "tail_yaw_rad",
+    "allowed_min":  "0",
+    "allowed_max":  "1",
+    "scene_overrides":  [
+
+                        ],
+    "runtime_effective_value":  "Main and P13 targeted pose checks passed. Visual appearance and hardware UNVERIFIED.",
+    "history":  [
+                    {
+                        "date":  "2026-11-19",
+                        "before":  "N/A",
+                        "after":  "0.48",
+                        "reason":  "Synchronize the procedural pose with the accepted splash and existing particle playback.",
+                        "approval":  "PROPOSED; formal UNKNOWN"
+                    }
+                ]
+},
+{
+    "parameter_id":  "PAR-PRESENTATION-SPLASH-PARTICLE_LIFETIME_S",
+    "chinese_name":  "原激水花粒子寿命",
+    "english_name":  "_particles.lifetime",
+    "system":  "presentation",
+    "category":  "J",
+    "official_design_value":  "UNKNOWN",
+    "design_status":  "PROPOSED",
+    "implementation_status":  "IMPLEMENTED",
+    "file_path":  "scripts/level01/splash_escape_effects.gd",
+    "node_path":  "SplashEscape/Effects",
+    "scene_name":  "main + animal_terrain_pose_lab",
+    "source_line":  11,
+    "last_verified":  "2026-11-19",
+    "git_commit":  "e1af7080a6ef7e824096216d5c7d45a9e316697e + splash workspace",
+    "formula_ids":  [
+                        "F-P13-SPLASH-POSE"
+                    ],
+    "calculation_dependencies":  [
+
+                                 ],
+    "data_source":  "scripts/level01/splash_escape_effects.gd",
+    "use_conditions":  "Shared SplashEscape phase. In Main for the static model and in P13 for the current skeletal caiman.",
+    "evidence_refs":  [
+                          "logs/agent_workflow/p13_splash/j08.log",
+                          "logs/agent_workflow/p13_splash/p13.log"
+                      ],
+    "unit":  "s",
+    "data_type":  "float",
+    "default_value":  "0.6",
+    "current_implementation_value":  "0.6",
+    "script_or_resource_property":  "_particles.lifetime",
+    "allowed_min":  "0",
+    "allowed_max":  "UNKNOWN",
+    "scene_overrides":  [
+
+                        ],
+    "runtime_effective_value":  "Main and P13 targeted pose checks passed. Visual appearance and hardware UNVERIFIED.",
+    "history":  [
+                    {
+                        "date":  "2026-11-19",
+                        "before":  "0.6",
+                        "after":  "0.6",
+                        "reason":  "Synchronize the procedural pose with the accepted splash and existing particle playback.",
+                        "approval":  "PROPOSED; formal UNKNOWN"
+                    }
+                ]
+},
+{
+    "parameter_id":  "PAR-PRESENTATION-P13-MAX_BODY_TILT_RAD",
+    "chinese_name":  "胸盆倾角上限",
+    "english_name":  "max body tilt rad",
+    "system":  "presentation",
+    "category":  "J",
+    "official_design_value":  "UNKNOWN",
+    "design_status":  "PROPOSED",
+    "implementation_status":  "IMPLEMENTED",
+    "file_path":  "scripts/animal/terrain_pose_settings.gd",
+    "node_path":  "TerrainPoseLab.pose_settings",
+    "scene_name":  "animal_terrain_pose_lab",
+    "git_commit":  "e1af7080a6ef7e824096216d5c7d45a9e316697e + P13 workspace",
+    "last_verified":  "2026-11-19",
+    "formula_ids":  [
+                        "F-P13-TERRAIN-SUPPORT"
+                    ],
+    "calculation_dependencies":  [
+
+                                 ],
+    "data_source":  "P13 shared Resource property",
+    "use_conditions":  "P13 independent terrain pose experiment",
+    "evidence_refs":  [
+                          "logs/agent_workflow/p13/targeted-final.log"
+                      ],
+    "unit":  "rad",
+    "data_type":  "float",
+    "default_value":  "0.14",
+    "current_implementation_value":  "0.14",
+    "script_or_resource_property":  "max_body_tilt_rad",
+    "source_line":  9,
+    "allowed_min":  "0",
+    "allowed_max":  "0.5",
+    "runtime_effective_value":  "Resource default consumed by P13. Visual effects and hardware UNVERIFIED.",
+    "scene_overrides":  [
+
+                        ],
+    "history":  [
+                    {
+                        "date":  "2026-11-19",
+                        "before":  "N/A",
+                        "after":  "0.14",
+                        "reason":  "P13 standalone procedural pose setting",
+                        "approval":  "PROPOSED; formal UNKNOWN"
+                    }
+                ]
+},
+{
+    "parameter_id":  "PAR-PRESENTATION-P13-MAX_TAIL_BEND_RAD",
+    "chinese_name":  "尾部避障摆角上限",
+    "english_name":  "max tail bend rad",
+    "system":  "presentation",
+    "category":  "J",
+    "official_design_value":  "UNKNOWN",
+    "design_status":  "PROPOSED",
+    "implementation_status":  "IMPLEMENTED",
+    "file_path":  "scripts/animal/terrain_pose_settings.gd",
+    "node_path":  "TerrainPoseLab.pose_settings",
+    "scene_name":  "animal_terrain_pose_lab",
+    "git_commit":  "e1af7080a6ef7e824096216d5c7d45a9e316697e + P13 workspace",
+    "last_verified":  "2026-11-19",
+    "formula_ids":  [
+                        "F-P13-TAIL"
+                    ],
+    "calculation_dependencies":  [
+
+                                 ],
+    "data_source":  "P13 shared Resource property",
+    "use_conditions":  "P13 independent terrain pose experiment",
+    "evidence_refs":  [
+                          "logs/agent_workflow/p13/targeted-final.log"
+                      ],
+    "unit":  "rad",
+    "data_type":  "float",
+    "default_value":  "0.32",
+    "current_implementation_value":  "0.32",
+    "script_or_resource_property":  "max_tail_bend_rad",
+    "source_line":  11,
+    "allowed_min":  "0",
+    "allowed_max":  "1",
+    "runtime_effective_value":  "Resource default consumed by P13. Visual effects and hardware UNVERIFIED.",
+    "scene_overrides":  [
+
+                        ],
+    "history":  [
+                    {
+                        "date":  "2026-11-19",
+                        "before":  "N/A",
+                        "after":  "0.32",
+                        "reason":  "P13 standalone procedural pose setting",
+                        "approval":  "PROPOSED; formal UNKNOWN"
+                    }
+                ]
+},
+{
+    "parameter_id":  "PAR-PRESENTATION-P13-TAIL_RATE_RADPS",
+    "chinese_name":  "尾部追随角速度上限",
+    "english_name":  "tail rate radps",
+    "system":  "presentation",
+    "category":  "J",
+    "official_design_value":  "UNKNOWN",
+    "design_status":  "PROPOSED",
+    "implementation_status":  "IMPLEMENTED",
+    "file_path":  "scripts/animal/terrain_pose_settings.gd",
+    "node_path":  "TerrainPoseLab.pose_settings",
+    "scene_name":  "animal_terrain_pose_lab",
+    "git_commit":  "e1af7080a6ef7e824096216d5c7d45a9e316697e + P13 workspace",
+    "last_verified":  "2026-11-19",
+    "formula_ids":  [
+                        "F-P13-TAIL"
+                    ],
+    "calculation_dependencies":  [
+
+                                 ],
+    "data_source":  "P13 shared Resource property",
+    "use_conditions":  "P13 independent terrain pose experiment",
+    "evidence_refs":  [
+                          "logs/agent_workflow/p13/targeted-final.log"
+                      ],
+    "unit":  "rad/s",
+    "data_type":  "float",
+    "default_value":  "2.0",
+    "current_implementation_value":  "2.0",
+    "script_or_resource_property":  "tail_rate_radps",
+    "source_line":  12,
+    "allowed_min":  "0.1",
+    "allowed_max":  "10",
+    "runtime_effective_value":  "Resource default consumed by P13. Visual effects and hardware UNVERIFIED.",
+    "scene_overrides":  [
+
+                        ],
+    "history":  [
+                    {
+                        "date":  "2026-11-19",
+                        "before":  "N/A",
+                        "after":  "2.0",
+                        "reason":  "P13 standalone procedural pose setting",
+                        "approval":  "PROPOSED; formal UNKNOWN"
+                    }
+                ]
+},
+{
+    "parameter_id":  "PAR-PRESENTATION-P13-DISTANT_TAIL_M",
+    "chinese_name":  "尾部探测降频距离",
+    "english_name":  "distant tail m",
+    "system":  "presentation",
+    "category":  "J",
+    "official_design_value":  "UNKNOWN",
+    "design_status":  "PROPOSED",
+    "implementation_status":  "IMPLEMENTED",
+    "file_path":  "scripts/animal/terrain_pose_settings.gd",
+    "node_path":  "TerrainPoseLab.pose_settings",
+    "scene_name":  "animal_terrain_pose_lab",
+    "git_commit":  "e1af7080a6ef7e824096216d5c7d45a9e316697e + P13 workspace",
+    "last_verified":  "2026-11-19",
+    "formula_ids":  [
+                        "F-P13-TAIL"
+                    ],
+    "calculation_dependencies":  [
+
+                                 ],
+    "data_source":  "P13 shared Resource property",
+    "use_conditions":  "P13 independent terrain pose experiment",
+    "evidence_refs":  [
+                          "logs/agent_workflow/p13/targeted-final.log"
+                      ],
+    "unit":  "m",
+    "data_type":  "float",
+    "default_value":  "24.0",
+    "current_implementation_value":  "24.0",
+    "script_or_resource_property":  "distant_tail_m",
+    "source_line":  13,
+    "allowed_min":  "1",
+    "allowed_max":  "100",
+    "runtime_effective_value":  "Resource default consumed by P13. Visual effects and hardware UNVERIFIED.",
+    "scene_overrides":  [
+
+                        ],
+    "history":  [
+                    {
+                        "date":  "2026-11-19",
+                        "before":  "N/A",
+                        "after":  "24.0",
+                        "reason":  "P13 standalone procedural pose setting",
+                        "approval":  "PROPOSED; formal UNKNOWN"
+                    }
+                ]
+},
+{
+    "parameter_id":  "PAR-PRESENTATION-P13-DISTANT_TAIL_PERIOD_S",
+    "chinese_name":  "远处尾部探测间隔",
+    "english_name":  "distant tail period s",
+    "system":  "presentation",
+    "category":  "J",
+    "official_design_value":  "UNKNOWN",
+    "design_status":  "PROPOSED",
+    "implementation_status":  "IMPLEMENTED",
+    "file_path":  "scripts/animal/terrain_pose_settings.gd",
+    "node_path":  "TerrainPoseLab.pose_settings",
+    "scene_name":  "animal_terrain_pose_lab",
+    "git_commit":  "e1af7080a6ef7e824096216d5c7d45a9e316697e + P13 workspace",
+    "last_verified":  "2026-11-19",
+    "formula_ids":  [
+                        "F-P13-TAIL"
+                    ],
+    "calculation_dependencies":  [
+
+                                 ],
+    "data_source":  "P13 shared Resource property",
+    "use_conditions":  "P13 independent terrain pose experiment",
+    "evidence_refs":  [
+                          "logs/agent_workflow/p13/targeted-final.log"
+                      ],
+    "unit":  "s",
+    "data_type":  "float",
+    "default_value":  "0.12",
+    "current_implementation_value":  "0.12",
+    "script_or_resource_property":  "distant_tail_period_s",
+    "source_line":  14,
+    "allowed_min":  "0",
+    "allowed_max":  "1",
+    "runtime_effective_value":  "Resource default consumed by P13. Visual effects and hardware UNVERIFIED.",
+    "scene_overrides":  [
+
+                        ],
+    "history":  [
+                    {
+                        "date":  "2026-11-19",
+                        "before":  "N/A",
+                        "after":  "0.12",
+                        "reason":  "P13 standalone procedural pose setting",
+                        "approval":  "PROPOSED; formal UNKNOWN"
+                    }
+                ]
+},
+{
+    "parameter_id":  "PAR-PRESENTATION-P13-DEATH_JOINT_SPAN_DEG",
+    "chinese_name":  "死亡物理骨摆动与扭转限位",
+    "english_name":  "death joint span deg",
+    "system":  "presentation",
+    "category":  "J",
+    "official_design_value":  "UNKNOWN",
+    "design_status":  "PROPOSED",
+    "implementation_status":  "IMPLEMENTED",
+    "file_path":  "scripts/animal/terrain_pose_settings.gd",
+    "node_path":  "TerrainPoseLab.pose_settings",
+    "scene_name":  "animal_terrain_pose_lab",
+    "git_commit":  "e1af7080a6ef7e824096216d5c7d45a9e316697e + P13 workspace",
+    "last_verified":  "2026-11-19",
+    "formula_ids":  [
+                        "F-P13-DEATH-PHYSICS"
+                    ],
+    "calculation_dependencies":  [
+
+                                 ],
+    "data_source":  "P13 shared Resource property",
+    "use_conditions":  "P13 independent terrain pose experiment",
+    "evidence_refs":  [
+                          "logs/agent_workflow/p13/targeted-final.log",
+                          "logs/agent_workflow/p13_death_water/targeted-final.log"
+                      ],
+    "unit":  "deg",
+    "data_type":  "float",
+    "default_value":  "22.0",
+    "current_implementation_value":  "22.0",
+    "script_or_resource_property":  "death_joint_span_deg",
+    "source_line":  17,
+    "allowed_min":  "1",
+    "allowed_max":  "90",
+    "runtime_effective_value":  "Resource default consumed by P13 land and water ragdolls. Visual effects and hardware UNVERIFIED.",
+    "scene_overrides":  [
+
+                        ],
+    "history":  [
+                    {
+                        "date":  "2026-11-19",
+                        "before":  "N/A",
+                        "after":  "22.0",
+                        "reason":  "P13 standalone procedural pose setting",
+                        "approval":  "PROPOSED; formal UNKNOWN"
+                    }
+                ]
+},
+{
+    "parameter_id":  "PAR-PRESENTATION-P13-DEATH_SPEED_MPS",
+    "chinese_name":  "死亡物理骨线速上限",
+    "english_name":  "death speed mps",
+    "system":  "presentation",
+    "category":  "J",
+    "official_design_value":  "UNKNOWN",
+    "design_status":  "PROPOSED",
+    "implementation_status":  "IMPLEMENTED",
+    "file_path":  "scripts/animal/terrain_pose_settings.gd",
+    "node_path":  "TerrainPoseLab.pose_settings",
+    "scene_name":  "animal_terrain_pose_lab",
+    "git_commit":  "e1af7080a6ef7e824096216d5c7d45a9e316697e + P13 workspace",
+    "last_verified":  "2026-11-19",
+    "formula_ids":  [
+                        "F-P13-DEATH-PHYSICS",
+                        "F-P13-DEATH-BUOYANCY"
+                    ],
+    "calculation_dependencies":  [
+
+                                 ],
+    "data_source":  "P13 shared Resource property",
+    "use_conditions":  "P13 independent terrain pose experiment",
+    "evidence_refs":  [
+                          "logs/agent_workflow/p13/targeted-final.log",
+                          "logs/agent_workflow/p13_death_water/targeted-final.log"
+                      ],
+    "unit":  "m/s",
+    "data_type":  "float",
+    "default_value":  "2.5",
+    "current_implementation_value":  "2.5",
+    "script_or_resource_property":  "death_speed_mps",
+    "source_line":  18,
+    "allowed_min":  "0.1",
+    "allowed_max":  "10",
+    "runtime_effective_value":  "Resource default consumed by P13 land and water ragdolls. Visual effects and hardware UNVERIFIED.",
+    "scene_overrides":  [
+
+                        ],
+    "history":  [
+                    {
+                        "date":  "2026-11-19",
+                        "before":  "N/A",
+                        "after":  "2.5",
+                        "reason":  "P13 standalone procedural pose setting",
+                        "approval":  "PROPOSED; formal UNKNOWN"
+                    }
+                ]
+},
+{
+    "parameter_id":  "PAR-PRESENTATION-P13-DEATH_SPIN_RADPS",
+    "chinese_name":  "死亡物理骨角速上限",
+    "english_name":  "death spin radps",
+    "system":  "presentation",
+    "category":  "J",
+    "official_design_value":  "UNKNOWN",
+    "design_status":  "PROPOSED",
+    "implementation_status":  "IMPLEMENTED",
+    "file_path":  "scripts/animal/terrain_pose_settings.gd",
+    "node_path":  "TerrainPoseLab.pose_settings",
+    "scene_name":  "animal_terrain_pose_lab",
+    "git_commit":  "e1af7080a6ef7e824096216d5c7d45a9e316697e + P13 workspace",
+    "last_verified":  "2026-11-19",
+    "formula_ids":  [
+                        "F-P13-DEATH-PHYSICS",
+                        "F-P13-DEATH-BUOYANCY"
+                    ],
+    "calculation_dependencies":  [
+
+                                 ],
+    "data_source":  "P13 shared Resource property",
+    "use_conditions":  "P13 independent terrain pose experiment",
+    "evidence_refs":  [
+                          "logs/agent_workflow/p13/targeted-final.log",
+                          "logs/agent_workflow/p13_death_water/targeted-final.log"
+                      ],
+    "unit":  "rad/s",
+    "data_type":  "float",
+    "default_value":  "3.0",
+    "current_implementation_value":  "3.0",
+    "script_or_resource_property":  "death_spin_radps",
+    "source_line":  19,
+    "allowed_min":  "0.1",
+    "allowed_max":  "10",
+    "runtime_effective_value":  "Resource default consumed by P13 land and water ragdolls. Visual effects and hardware UNVERIFIED.",
+    "scene_overrides":  [
+
+                        ],
+    "history":  [
+                    {
+                        "date":  "2026-11-19",
+                        "before":  "N/A",
+                        "after":  "3.0",
+                        "reason":  "P13 standalone procedural pose setting",
+                        "approval":  "PROPOSED; formal UNKNOWN"
+                    }
+                ]
+},
+{
     "parameter_id": "PAR-WORLD-P11-HULL-CAIMAN",
     "chinese_name": "P11 母鳄三段碰撞包络",
     "english_name": "P11 caiman fitted body, head and tail",
@@ -80207,7 +80732,8 @@
                           }
                       ],
         "formula_ids":  [
-                            "F-J08-SPLASH"
+                            "F-J08-SPLASH",
+                            "F-P13-SPLASH-POSE"
                         ],
         "increase_effect":  "See F-J08-SPLASH branch, not uniformly monotonic",
         "decrease_effect":  "See F-J08-SPLASH runtime bounds"
@@ -80588,8 +81114,8 @@
                       "VERIFIED only exported property sampling and scoped automated behavior; all seven manual acceptance items WAITING_TEST; visual/audio feel/hardware UNVERIFIED. Splash does no damage and never calls receive_attack."
                   ],
         "scene_overrides":  [
-
-                            ],
+            {"file": "scripts/animal/terrain_pose_lab.gd", "scope": "P13 preview instance only", "value": "Explicit AnimalWaterVolume surface height"}
+        ],
         "runtime_assignments":  [
 
                                 ],
@@ -80600,7 +81126,8 @@
                           }
                       ],
         "formula_ids":  [
-                            "F-J08-SPLASH"
+                            "F-J08-SPLASH",
+                            "F-P13-SPLASH-POSE"
                         ],
         "increase_effect":  "See F-J08-SPLASH branch, not uniformly monotonic",
         "decrease_effect":  "See F-J08-SPLASH runtime bounds"
@@ -89720,7 +90247,7 @@
     "purpose":  "仅P06：步行降速与低步频；水平水面姿态与头上半区/背/尾局部露出；不改其他状态运动速度。",
     "official_design_value":  "UNKNOWN",
     "current_implementation_value":  "0.7",
-    "runtime_effective_value":  "25 posture checks PASS:walk/reverse0.700006m/s,cadence1.904954Hz;Shift5/.35m/s andswim4.5 preserved;surface head/tail referenceY .325 atwater.35; blended transitions.",
+    "runtime_effective_value":  "25 posture checks PASS:walk/reverse0.700006m/s,cadence1.904954Hz;Shift5/.35m/s andswim4.5 preserved;surface head/tail referenceY .325 atwater.35; blended transitions. P13 slope W/S measured 0.684 and 0.706–0.707 m/s; the capped gait uses the P06 cadence formula.",
     "unit":  "m/s",
     "data_type":  "float",
     "default_value":  "0.7",
@@ -89734,7 +90261,7 @@
                                      "PAR-PRESENTATION-P06-MOTHER-ANIMATION-OVERRIDES",
                                      "PAR-WORLD-ANIMAL_LAB-PROFILE-BODY_SIZE_M"
                                  ],
-    "use_conditions":  "Only Ground non-sprint/non-quick-turn input capped; other states bypass walk policy. SurfaceSwim visual pose and noncolliding patch are SIM, notP07 water physics.",
+    "use_conditions":  "P06 ground walking and P13 caiman slope course share the same non-sprint/non-quick-turn policy. P06 water-pose evidence is simulated.",
     "affected_modules":  [
                              "scripts/animal/animation_settings.gd",
                              "scripts/animal/animation_lab.gd",
@@ -89752,7 +90279,7 @@
     "script_or_resource_property":  "walk_speed_mps",
     "source_line":  27,
     "git_commit":  "deb5b3678d78400d10e2beedbfcc891ca318a0a6 + P06 workspace",
-    "last_verified":  "2026-11-18",
+    "last_verified":  "2026-11-19",
     "history":  [
                     {
                         "date":  "2026-11-18",
@@ -89760,6 +90287,13 @@
                         "after":  "0.7",
                         "reason":  "User now requests lower walk speed only, other speeds retained; flat surface swim, clear upper-body bend and transitions, level limbs",
                         "approval":  "User confirms direction; exact numerical seeds PROPOSED, official UNKNOWN"
+                    },
+                    {
+                        "date": "2026-11-19",
+                        "before": "0.7",
+                        "after": "0.7",
+                        "reason": "Reuse the P06 input and cadence policy in the P13 caiman ramp course.",
+                        "approval": "Implementation correction; formal value remains UNKNOWN"
                     }
                 ],
     "design_status":  "PROPOSED",
@@ -89784,15 +90318,15 @@
     "decrease_effect":  "同上；不可据展示推导实际碰撞或正式设计",
     "source_hashes":  {
                           "scripts/animal/animation_settings.gd":  "b5e60ab1f71cf2613f1a1b637b2e0655375231074a8f6aa67a1cbb85cb2ea7e3",
-                          "scripts/animal/animation_lab.gd":  "6da31ee2cbd156355f99a01fdc3236f345239a482f4cb6052234760debdb0f30",
-                          "scripts/animal/adaptive_gait.gd":  "4882de5b1899a9f1fad6d17e7e4f2e0ee95feae4a44a30ce5842d1fceeb093c6",
+                          "scripts/animal/animation_lab.gd":  "572e88bf52963cdf2f3fe452c2a48b6c47d0977fa57076c80748b9f66a0568a4",
+                          "scripts/animal/adaptive_gait.gd":  "755e10da128b4d752cccc4234d1fd5b8c5a6227c5f6ff9550d2e27e9db1b04e6",
                           "scripts/animal/skeletal_animation_driver.gd":  "ab8aef501f07e62af87bb3b36640a8c349e5c1fc04f72519c19084c4f500e217",
                           "resources/animal/mother_p06_v1.tres":  "2ba3bf616192c7156ff57c1ea8414c5fb6421bf3727b09f6e36f620ac7c96c55",
                           "tools/animal_assets/author_caiman_actions.py":  "e1293e76325643835c49d0c025f30987851c3218fbed41ab709be4e850f4fe8a",
                           "tests/animal_posture_test.gd":  "9ee4e5baed42e3ed87ce43e1887e31498ba6a366cf25f9478dae69c0c041a159",
                           "tests/animal_animation_feedback_test.gd":  "305ae465cb26327218d11268185cce2d7423c16de9c966e16b1373246361367c"
                       },
-    "verification_scope":  "25 posture+35 feedback+40 action checks. BlenderCPU3 skin samples idle/L/R phase.25 cross head upper half/back/tail. Full GPU/mesh motion/visual/hardware UNVERIFIED; Color default static only."
+    "verification_scope":  "25 posture+35 feedback+40 action checks. BlenderCPU3 skin samples idle/L/R phase.25 cross head upper half/back/tail. Full GPU/mesh motion/visual/hardware UNVERIFIED; Color default static only. P13 ramp grounded walk/reverse and cadence verified in logs/agent_workflow/p13_gait/targeted-final.log."
 },
 {
     "parameter_id":  "PAR-PRESENTATION-P06-ANIMATION-WALK_CADENCE_HZ",
@@ -89803,7 +90337,7 @@
     "purpose":  "仅P06：步行降速与低步频；水平水面姿态与头上半区/背/尾局部露出；不改其他状态运动速度。",
     "official_design_value":  "UNKNOWN",
     "current_implementation_value":  "1.25",
-    "runtime_effective_value":  "25 posture checks PASS:walk/reverse0.700006m/s,cadence1.904954Hz;Shift5/.35m/s andswim4.5 preserved;surface head/tail referenceY .325 atwater.35; blended transitions.",
+    "runtime_effective_value":  "25 posture checks PASS:walk/reverse0.700006m/s,cadence1.904954Hz;Shift5/.35m/s andswim4.5 preserved;surface head/tail referenceY .325 atwater.35; blended transitions. P13 slope W/S measured 0.684 and 0.706–0.707 m/s; the capped gait uses the P06 cadence formula.",
     "unit":  "Hz",
     "data_type":  "float",
     "default_value":  "1.25",
@@ -89817,7 +90351,7 @@
                                      "PAR-PRESENTATION-P06-MOTHER-ANIMATION-OVERRIDES",
                                      "PAR-WORLD-ANIMAL_LAB-PROFILE-BODY_SIZE_M"
                                  ],
-    "use_conditions":  "Only Ground non-sprint/non-quick-turn input capped; other states bypass walk policy. SurfaceSwim visual pose and noncolliding patch are SIM, notP07 water physics.",
+    "use_conditions":  "P06 ground walking and P13 caiman slope course share the same non-sprint/non-quick-turn policy. P06 water-pose evidence is simulated.",
     "affected_modules":  [
                              "scripts/animal/animation_settings.gd",
                              "scripts/animal/animation_lab.gd",
@@ -89835,7 +90369,7 @@
     "script_or_resource_property":  "walk_cadence_hz",
     "source_line":  28,
     "git_commit":  "deb5b3678d78400d10e2beedbfcc891ca318a0a6 + P06 workspace",
-    "last_verified":  "2026-11-18",
+    "last_verified":  "2026-11-19",
     "history":  [
                     {
                         "date":  "2026-11-18",
@@ -89843,6 +90377,13 @@
                         "after":  "1.25",
                         "reason":  "User now requests lower walk speed only, other speeds retained; flat surface swim, clear upper-body bend and transitions, level limbs",
                         "approval":  "User confirms direction; exact numerical seeds PROPOSED, official UNKNOWN"
+                    },
+                    {
+                        "date": "2026-11-19",
+                        "before": "1.25",
+                        "after": "1.25",
+                        "reason": "Reuse the P06 input and cadence policy in the P13 caiman ramp course.",
+                        "approval": "Implementation correction; formal value remains UNKNOWN"
                     }
                 ],
     "design_status":  "PROPOSED",
@@ -89867,15 +90408,15 @@
     "decrease_effect":  "同上；不可据展示推导实际碰撞或正式设计",
     "source_hashes":  {
                           "scripts/animal/animation_settings.gd":  "b5e60ab1f71cf2613f1a1b637b2e0655375231074a8f6aa67a1cbb85cb2ea7e3",
-                          "scripts/animal/animation_lab.gd":  "6da31ee2cbd156355f99a01fdc3236f345239a482f4cb6052234760debdb0f30",
-                          "scripts/animal/adaptive_gait.gd":  "4882de5b1899a9f1fad6d17e7e4f2e0ee95feae4a44a30ce5842d1fceeb093c6",
+                          "scripts/animal/animation_lab.gd":  "572e88bf52963cdf2f3fe452c2a48b6c47d0977fa57076c80748b9f66a0568a4",
+                          "scripts/animal/adaptive_gait.gd":  "755e10da128b4d752cccc4234d1fd5b8c5a6227c5f6ff9550d2e27e9db1b04e6",
                           "scripts/animal/skeletal_animation_driver.gd":  "ab8aef501f07e62af87bb3b36640a8c349e5c1fc04f72519c19084c4f500e217",
                           "resources/animal/mother_p06_v1.tres":  "2ba3bf616192c7156ff57c1ea8414c5fb6421bf3727b09f6e36f620ac7c96c55",
                           "tools/animal_assets/author_caiman_actions.py":  "e1293e76325643835c49d0c025f30987851c3218fbed41ab709be4e850f4fe8a",
                           "tests/animal_posture_test.gd":  "9ee4e5baed42e3ed87ce43e1887e31498ba6a366cf25f9478dae69c0c041a159",
                           "tests/animal_animation_feedback_test.gd":  "305ae465cb26327218d11268185cce2d7423c16de9c966e16b1373246361367c"
                       },
-    "verification_scope":  "25 posture+35 feedback+40 action checks. BlenderCPU3 skin samples idle/L/R phase.25 cross head upper half/back/tail. Full GPU/mesh motion/visual/hardware UNVERIFIED; Color default static only."
+    "verification_scope":  "25 posture+35 feedback+40 action checks. BlenderCPU3 skin samples idle/L/R phase.25 cross head upper half/back/tail. Full GPU/mesh motion/visual/hardware UNVERIFIED; Color default static only. P13 ramp grounded walk/reverse and cadence verified in logs/agent_workflow/p13_gait/targeted-final.log."
 },
 {
     "parameter_id":  "PAR-PRESENTATION-P06-ANIMATION-SWIM_WATER_LEVEL_M",
@@ -91259,7 +91800,8 @@
 
                   ],
     "formula_ids":  [
-                        "F-P07-WATER"
+                        "F-P07-WATER",
+                        "F-P13-DEATH-BUOYANCY"
                     ],
     "increase_effect":  "按单位改变请求/几何/布局；无通用单调平衡结论",
     "decrease_effect":  "同上；不可据展示推导实际碰撞或正式设计",
@@ -91278,7 +91820,7 @@
                           "scripts/animal/animation_context.gd":  "1d2ccf57968c5a92476be746e4aedd4483052c76595fa01815a1d99171040b9d",
                           "scripts/animal/adaptive_gait.gd":  "fcebd30b9cd609d8aad09a8128da421c93e1d84cc143d831cfb62bacad92928d"
                       },
-    "verification_scope":  "Godot headless P07.3 73/73, held W from default spawn, calibrated collision and bidirectional seam. Visual UNVERIFIED."
+    "verification_scope":  "Godot headless P07.3 73/73, held W from default spawn, calibrated collision and bidirectional seam. P13 water ragdolls reuse the same Resource, with three species tested in logs/agent_workflow/p13_death_water/targeted-final.log. Visual UNVERIFIED."
 },
 {
     "parameter_id":  "PAR-WORLD-P07-WATER-VERTICAL_DAMPING_PER_S",
@@ -91359,7 +91901,8 @@
 
                   ],
     "formula_ids":  [
-                        "F-P07-WATER"
+                        "F-P07-WATER",
+                        "F-P13-DEATH-BUOYANCY"
                     ],
     "increase_effect":  "按单位改变请求/几何/布局；无通用单调平衡结论",
     "decrease_effect":  "同上；不可据展示推导实际碰撞或正式设计",
@@ -91378,7 +91921,7 @@
                           "scripts/animal/animation_context.gd":  "1d2ccf57968c5a92476be746e4aedd4483052c76595fa01815a1d99171040b9d",
                           "scripts/animal/adaptive_gait.gd":  "fcebd30b9cd609d8aad09a8128da421c93e1d84cc143d831cfb62bacad92928d"
                       },
-    "verification_scope":  "Godot headless P07.3 73/73, held W from default spawn, calibrated collision and bidirectional seam. Visual UNVERIFIED."
+    "verification_scope":  "Godot headless P07.3 73/73, held W from default spawn, calibrated collision and bidirectional seam. P13 water ragdolls reuse the same Resource, with three species tested in logs/agent_workflow/p13_death_water/targeted-final.log. Visual UNVERIFIED."
 },
 {
     "parameter_id":  "PAR-WORLD-P07-WATER-VERTICAL_LIMIT_MPS",
@@ -91559,7 +92102,8 @@
 
                   ],
     "formula_ids":  [
-                        "F-P07-WATER"
+                        "F-P07-WATER",
+                        "F-P13-DEATH-BUOYANCY"
                     ],
     "increase_effect":  "按单位改变请求/几何/布局；无通用单调平衡结论",
     "decrease_effect":  "同上；不可据展示推导实际碰撞或正式设计",
@@ -91578,7 +92122,7 @@
                           "scripts/animal/animation_context.gd":  "1d2ccf57968c5a92476be746e4aedd4483052c76595fa01815a1d99171040b9d",
                           "scripts/animal/adaptive_gait.gd":  "fcebd30b9cd609d8aad09a8128da421c93e1d84cc143d831cfb62bacad92928d"
                       },
-    "verification_scope":  "Godot headless P07.3 73/73, held W from default spawn, calibrated collision and bidirectional seam. Visual UNVERIFIED."
+    "verification_scope":  "Godot headless P07.3 73/73, held W from default spawn, calibrated collision and bidirectional seam. P13 water ragdolls reuse the same Resource, with three species tested in logs/agent_workflow/p13_death_water/targeted-final.log. Visual UNVERIFIED."
 },
 {
     "parameter_id":  "PAR-WORLD-P07-WATER-ACCELERATION_MPS2",
@@ -92093,7 +92637,8 @@
 
                   ],
     "formula_ids":  [
-                        "F-P07-WATER"
+                        "F-P07-WATER",
+                        "F-P13-DEATH-BUOYANCY"
                     ],
     "increase_effect":  "按单位改变请求/几何/布局；无通用单调平衡结论",
     "decrease_effect":  "同上；不可据展示推导实际碰撞或正式设计",
@@ -92112,7 +92657,7 @@
                           "scripts/animal/animation_context.gd":  "1d2ccf57968c5a92476be746e4aedd4483052c76595fa01815a1d99171040b9d",
                           "scripts/animal/adaptive_gait.gd":  "fcebd30b9cd609d8aad09a8128da421c93e1d84cc143d831cfb62bacad92928d"
                       },
-    "verification_scope":  "Godot headless P07.3 73/73, held W from default spawn, calibrated collision and bidirectional seam. Visual UNVERIFIED."
+    "verification_scope":  "Godot headless P07.3 73/73, held W from default spawn, calibrated collision and bidirectional seam. P13 water ragdolls reuse the same Resource, with three species tested in logs/agent_workflow/p13_death_water/targeted-final.log. Visual UNVERIFIED."
 },
 {
     "parameter_id":  "PAR-WORLD-P07-WATER-BLEND_S",

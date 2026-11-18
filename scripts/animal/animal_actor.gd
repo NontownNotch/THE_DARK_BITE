@@ -1,5 +1,6 @@
 class_name AnimalActor
 extends CharacterBody3D
+signal resetting
 @export var profile: AnimalProfile
 var actor_id: StringName
 var spawn_generation: int = 0
@@ -69,6 +70,7 @@ func release_control() -> void:
 		get_node(NodePath(port)).clear()
 
 func reset_actor() -> void:
+	resetting.emit()
 	release_control()
 	state.reset_state()
 	spawn_generation += 1
