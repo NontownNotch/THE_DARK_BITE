@@ -1,3 +1,29 @@
+# P08.4 继续收紧前侧后命中（2026-11-18）
+
+按用户继续缩小前方、侧方、后方的要求：前方辅助距离2.2→1.9米，总角110→90°（左右各45°），嘴域半径0.55→0.4米，关联高度容差同步±0.4米。此外增加嘴后容差0.25米：扇区和球形扫掠都按各采样嘴位检查目标Area中心的纵向投影，超过嘴后0.25米拒绝；这样根中心起算的扇区不会继续覆盖嘴后大段区域。原靶体尺寸、整个P06动作及实际经过路径保持。
+
+86/86定向通过，含40°区内辅助/隔墙、75°角外、嘴后0.125米可中而0.4米即使球域重叠也拒绝，以及低帧水面弧线。新嘴后参数为稳定ID，具体数值PROPOSED、正式UNKNOWN；视觉/手感/设备UNVERIFIED。下方P08.3及更旧数值为历史。
+
+## 历史 P08.3 轻微收窄
+
+按用户“略微减少前方与侧方”要求，当前辅助前方距离2.4→2.2米、总角120→110°（左右各55°），嘴域半径0.6→0.55米，三项约缩8.3%。高度容差复用嘴域半径，因此同步为±0.55米。仍覆盖整个P06动作及实际运动嘴域、保留角度容错/遮挡/单口单目标；不改变动作、靶体或时长。82/82定向通过，含50°辅助命中、隔墙和低帧弧线；手感/视觉UNVERIFIED，具体数值仍PROPOSED。下方P08.2较大数值为历史。
+
+## 历史 P08.2 全动作宽容命中
+
+命中不再限定一次impact或严格嘴部重叠。从P06动作开始到动作结束持续检测，包含蓄力、咬合/跃起和恢复段；找到首个合法目标立即结算一次，整段未中才在结束时发一次miss。每口仍只有一个目标、结果与主要反馈，重置/中断立即关闭查询。
+
+当前提案：嘴域扫掠半径0.16→0.6米；沿角色实际运动路径扫掠，同时叠加前方2.4米、总角120°（左右各60°）的辅助扇区。辅助区域使用注册受击Area中心及嘴部高度±0.6米容差；目标不必严格碰到嘴。Resolver仍保留原距离上限，并沿真实目标方向及嘴部路径检查World遮挡，不允许隔墙或背后吸附。原靶半径0.16米独立保留，扩大的是攻击容差。
+
+Motor只读提供本tick实际执行的路径节点；低帧跃起检查弧线节点，不能用首尾直线丢掉中间经过的范围。嘴部代理仍不是逐骨精确碰撞。82/82新定向与旧Combat25/25通过；包含55°容错/75°拒绝、早期与恢复段、动作结束、低帧弧线目标和辅助区真实方向遮挡。具体数值为PROPOSED、正式UNKNOWN；视觉/手感/设备待人工。Inspector仍使用CombatAdapter.settings，P06动作和统一档位保持。
+
+以下P08.1动作统一规则仍适用，旧单impact说明由本次全动作窗口替代。
+
+用户裁定所有攻击复用P06更新动作且不分强弱。独立入口 `scenes/tests/animal_bite_lab.tscn`：空格启动陆地蓄力突咬，SurfaceSwim按钮切换后同一空格启动水面跃起攻击；原bite_snap旁路与Shift分档已移除。动作阶段、根位移和取消规则使用原P06 AttackProfile。橙红靶含两个Area，触及多个受击区只接收一次。WASD接近/远离，TAB换母体，R重置。
+
+实验嘴部仍是根局部逻辑球形代理；旋转细分、平移扫掠与初始重叠先收集候选，Resolver再按路径/稳定ID提交一个合法目标。P08时序由P06阶段直接映射，在active_start采样一次impact，不启用连续伤害。统一载荷grade=normal，强度复用既有strong_strength数值来源；这个旧字段名仅兼容内部参数，不提供强攻击选项。动画、Motor与Resolver使用同一attack_id和物理delta，受阻取消同步关闭接触。
+
+场景只模拟结果/噪声/反馈计数，没有实体输出或正式HP。55/55定向及旧Combat25/25通过，含原强弱输入归一、实际P06陆地完整位移、水面动作选择、时序及取消。靶点高度由地面顶面+角色半高+嘴部偏移推导，避免角色落地后脱离初始悬空靶。画面、真实嘴部贴合和设备 **UNVERIFIED**。Inspector嘴代理仍在CombatAdapter.settings；攻击从角色profile.attack_profile读取，既有资源数值与正式批准状态保持。
+
 # 敌人、感知与短距离战斗
 
 J11当前：J08/J09/J10已由用户在tracker标PASS。豹确认/追击/失锁/搜索/水花/恢复/巡逻发语义反馈；搜索母体不等于幼体危险，只有活豹实际进入A才触发巢穴入侵提示。防御及仍在搜索不算放弃后的追杀；日常/调查中持续外向追逐才触发既有守护边界。下降后的安全回归复用原母体能力，不修改豹行为/母体运动/地形。47项整合通过，六项人工WAITING_TEST；J12未开始，完整遍历/硬件UNVERIFIED。接口与公式见flow系统。
@@ -240,6 +266,15 @@ flowchart LR
 
 | ID／名称／用途 | 默认 → 当前实现 | 运行时有效值 | 单位／范围 | 增大／减小 | 设计／实现状态 |
 |---|---|---|---|---|---|
+| <a id="par-encounters-p08-bite-assist_arc_degrees"></a>**PAR-ENCOUNTERS-P08-BITE-ASSIST_ARC_DEGREES**<br>P08命中容差 assist_arc_degrees<br>Forgiving full-action swept mouth and forward sector; target geometry is separate from attack tolerance. | 90.0 → 90.0 | UNVERIFIED numeric property dump; new defaults exercised in P08.4 86 behavior checks | deg<br>UNKNOWN | ↑UNKNOWN<br>↓UNKNOWN | PROPOSED / IMPLEMENTED |
+| <a id="par-encounters-p08-bite-assist_range_m"></a>**PAR-ENCOUNTERS-P08-BITE-ASSIST_RANGE_M**<br>P08命中容差 assist_range_m<br>Forgiving full-action swept mouth and forward sector; target geometry is separate from attack tolerance. | 1.9 → 1.9 | UNVERIFIED numeric property dump; new defaults exercised in P08.4 86 behavior checks | m<br>UNKNOWN | ↑UNKNOWN<br>↓UNKNOWN | PROPOSED / IMPLEMENTED |
+| <a id="par-encounters-p08-bite-hurtbox_mask"></a>**PAR-ENCOUNTERS-P08-BITE-HURTBOX_MASK**<br>P08实验咬击 hurtbox_mask<br>Independent P08 logic mouth sweep. Resource is sole runtime entry; no production migration. | 128 → 128 | UNVERIFIED numeric property dump; current defaults exercised by P08.2 82 behavior checks | bitmask<br>UNKNOWN | ↑UNKNOWN<br>↓UNKNOWN | PROPOSED / IMPLEMENTED |
+| <a id="par-encounters-p08-bite-max_rotation_steps"></a>**PAR-ENCOUNTERS-P08-BITE-MAX_ROTATION_STEPS**<br>P08实验咬击 max_rotation_steps<br>Independent P08 logic mouth sweep. Resource is sole runtime entry; no production migration. | 128 → 128 | UNVERIFIED numeric property dump; current defaults exercised by P08.2 82 behavior checks | count<br>UNKNOWN | ↑UNKNOWN<br>↓UNKNOWN | PROPOSED / IMPLEMENTED |
+| <a id="par-encounters-p08-bite-mouth_offset_m"></a>**PAR-ENCOUNTERS-P08-BITE-MOUTH_OFFSET_M**<br>P08实验咬击 mouth_offset_m<br>Independent P08 logic mouth sweep. Resource is sole runtime entry; no production migration. | Vector3(0, 0, -1.3) → Vector3(0, 0, -1.3) | UNVERIFIED numeric property dump; current defaults exercised by P08.2 82 behavior checks | m<br>UNKNOWN | ↑UNKNOWN<br>↓UNKNOWN | PROPOSED / IMPLEMENTED |
+| <a id="par-encounters-p08-bite-mouth_radius_m"></a>**PAR-ENCOUNTERS-P08-BITE-MOUTH_RADIUS_M**<br>P08实验咬击 mouth_radius_m<br>Independent P08 logic mouth sweep. Resource is sole runtime entry; no production migration. | 0.4 → 0.4 | UNVERIFIED numeric property dump; new defaults exercised in P08.4 86 behavior checks | m<br>UNKNOWN | ↑UNKNOWN<br>↓UNKNOWN | PROPOSED / IMPLEMENTED |
+| <a id="par-encounters-p08-bite-mouth_rear_tolerance_m"></a>**PAR-ENCOUNTERS-P08-BITE-MOUTH_REAR_TOLERANCE_M**<br>P08嘴部后缘容差<br>Limit target center rear projection from each sampled mouth in BOTH assistance and sphere sweeps. | 0.25 → 0.25 | UNVERIFIED numeric property dump; new defaults exercised in P08.4 86 behavior checks | m<br>UNKNOWN | ↑UNKNOWN<br>↓UNKNOWN | PROPOSED / IMPLEMENTED |
+| <a id="par-encounters-p08-bite-rotation_step_rad"></a>**PAR-ENCOUNTERS-P08-BITE-ROTATION_STEP_RAD**<br>P08实验咬击 rotation_step_rad<br>Independent P08 logic mouth sweep. Resource is sole runtime entry; no production migration. | 0.08 → 0.08 | UNVERIFIED numeric property dump; current defaults exercised by P08.2 82 behavior checks | rad<br>UNKNOWN | ↑UNKNOWN<br>↓UNKNOWN | PROPOSED / IMPLEMENTED |
+| <a id="par-encounters-p08-bite-target_radius_m"></a>**PAR-ENCOUNTERS-P08-BITE-TARGET_RADIUS_M**<br>P08命中容差 target_radius_m<br>Forgiving full-action swept mouth and forward sector; target geometry is separate from attack tolerance. | 0.16 → 0.16 | UNVERIFIED standalone numeric dump; defaults exercised in P08.2 82 behavior checks | m<br>UNKNOWN | ↑UNKNOWN<br>↓UNKNOWN | PROPOSED / IMPLEMENTED |
 | <a id="par-encounters-perception_test-size-425afa61a1"></a>**PAR-ENCOUNTERS-PERCEPTION_TEST-SIZE-425AFA61A1**<br>场景属性：size<br>配置SubResource/ObserverShape的size；位置/形状/光色等归场景，不自动等同玩法平衡。 | UNKNOWN（场景显式值不是引擎默认；若绑定脚本可追源ID） → Vector3(1, 0.65, 1.2) | UNVERIFIED | m（当前世界坐标约定）<br>UNKNOWN | ↑按该属性分量改变摆放/形状/显示；方向取决于轴和对象，不能一概当作更强。<br>↓反向改变对应分量；会间接影响通行、视线或构图，需人工核对。 | UNKNOWN / IMPLEMENTED |
 | <a id="par-encounters-perception_test-size-5f9c3d9d7e"></a>**PAR-ENCOUNTERS-PERCEPTION_TEST-SIZE-5F9C3D9D7E**<br>场景属性：size<br>配置SubResource/MotherMesh的size；位置/形状/光色等归场景，不自动等同玩法平衡。 | UNKNOWN（场景显式值不是引擎默认；若绑定脚本可追源ID） → Vector3(1.6, 0.55, 2.8) | UNVERIFIED | m（当前世界坐标约定）<br>UNKNOWN | ↑按该属性分量改变摆放/形状/显示；方向取决于轴和对象，不能一概当作更强。<br>↓反向改变对应分量；会间接影响通行、视线或构图，需人工核对。 | UNKNOWN / IMPLEMENTED |
 | <a id="par-encounters-perception_test-size-8b7ea321b6"></a>**PAR-ENCOUNTERS-PERCEPTION_TEST-SIZE-8B7EA321B6**<br>场景属性：size<br>配置SubResource/WaterMesh的size；位置/形状/光色等归场景，不自动等同玩法平衡。 | UNKNOWN（场景显式值不是引擎默认；若绑定脚本可追源ID） → Vector3(95, 0.1, 75) | UNVERIFIED | m（当前世界坐标约定）<br>UNKNOWN | ↑按该属性分量改变摆放/形状/显示；方向取决于轴和对象，不能一概当作更强。<br>↓反向改变对应分量；会间接影响通行、视线或构图，需人工核对。 | UNKNOWN / IMPLEMENTED |
@@ -461,6 +496,20 @@ Center-point containment in all configured volumes, independent of exposure prio
 输入参数ID：@{value=System.Object[]; Count=12}。输出是上述表达式的结果；不是另一个独立维护的配置值。
 
 代码来源：scripts/level01/jaguar_bypass.gd / scripts/level01/level_director.gd / scripts/level01/jaguar_actor.gd / scripts/core/game_loop.gd / scenes/level01/gameplay_zones.tscn / tests/jaguar_bypass_test.gd。公式状态：PROPOSED；32 controlled real Main checks/0 failures; manual traversal/visual/hardware UNVERIFIED; no old numeric defaults or approvals changed。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
+
+#### F-P08-BITE — P08 impact嘴部扫掠与旧事件桥
+
+Only CombatResolver commits. Collect all Area contacts before stable sort; one accepted target. Existing timing/arc/world/strength retained.
+
+计算顺序：T=P06 AttackProfile.duration_seconds; window=[0,T]. Each tick query actual Motor path knots, or linear root segment clipped to T. Pose subdivisions N=max(1,ceil(rotation/rotationStep),ceil(translation/mouthRadius)); reject above existing budget. Candidates=mouth sphere sweep(radius=.4) union forward sector(distance<=assistRange, abs(height-mouthY)<=mouthRadius, angle<=assistArc/2). Respect enabled registered Area/mask, actor generation and self RID exclusion. Sort pathFraction,stableActorId; Resolver checks range/arc and World root->actualTarget, sweptMouth, mouth->actualTarget. First accepted target publishes one hit; otherwise publish one miss at T, no early miss or post-window damage. Both sphere and sector require dot(targetCenter-mouthPosition,horizontalForward) >= -mouthRearTolerance at the sampled pose.
+
+取整：ceil rotational subdivisions; float linear interpolation; delta <= 0 does not advance time。限制：Exact new seeds PROPOSED; visuals/hardware UNVERIFIED. Assist uses Area centers and bounded height. Existing resolver attack_radius remains final cap; World cannot be bypassed. No production migration.。条件：P08 independent lab。
+
+例子：Target at1.7m/40deg is assisted without mouth overlap;75deg rejected. radius=.4m, front range=1.9m, full arc=90deg. Sector and sphere both reject target center rear projection beyond.25m from sampled mouth; inside .125m rear is allowed. Full action/path and one result preserved.
+
+输入参数ID：PAR-ENCOUNTERS-P08-BITE-MOUTH_OFFSET_M、PAR-ENCOUNTERS-P08-BITE-MOUTH_RADIUS_M、PAR-ENCOUNTERS-P08-BITE-ROTATION_STEP_RAD、PAR-ENCOUNTERS-P08-BITE-HURTBOX_MASK、PAR-ENCOUNTERS-P08-BITE-MAX_ROTATION_STEPS、PAR-ENCOUNTERS-COMBAT_RESOLVER-WINDUP_SECONDS、PAR-ENCOUNTERS-COMBAT_RESOLVER-ACTIVE_SECONDS、PAR-ENCOUNTERS-COMBAT_RESOLVER-RECOVERY_SECONDS、PAR-ENCOUNTERS-COMBAT_RESOLVER-ATTACK_COOLDOWN、PAR-ENCOUNTERS-COMBAT_RESOLVER-ATTACK_RADIUS、PAR-ENCOUNTERS-COMBAT_RESOLVER-ARC_DEGREES、PAR-ENCOUNTERS-COMBAT_RESOLVER-OBSTACLE_MASK、PAR-ENCOUNTERS-COMBAT_RESOLVER-STRONG_STRENGTH、PAR-WORLD-P06-ATTACK-MOTION、PAR-WORLD-ANIMAL_LAB-CONFIG-FIXTURE_POSITIONS_M、PAR-WORLD-ANIMAL_LAB-CONFIG-FIXTURE_SIZES_M、PAR-WORLD-ANIMAL_LAB-PROFILE-BODY_SIZE_M、PAR-ENCOUNTERS-P08-BITE-ASSIST_RANGE_M、PAR-ENCOUNTERS-P08-BITE-ASSIST_ARC_DEGREES、PAR-ENCOUNTERS-P08-BITE-TARGET_RADIUS_M、PAR-ENCOUNTERS-P08-BITE-MOUTH_REAR_TOLERANCE_M。输出是上述表达式的结果；不是另一个独立维护的配置值。
+
+代码来源：scripts/animal/bite_settings.gd;resources/animal/p08_bite_settings.tres;scripts/animal/mouth_sweep.gd;scripts/animal/bite_adapter.gd;scripts/animal/bite_event_bridge.gd;scripts/animal/bite_lab.gd;scripts/animal/bite_target.gd;scripts/level01/combat_resolver.gd;tests/animal_bite_test.gd;resources/animal/p06_attack_profile.tres;scripts/animal/animal_motor.gd。公式状态：PROPOSED；P08.4 86/86 headless, import/startup12 exit0; 40deg assist + cover, explicit mouth-rear cap, full-action timing and water arc retained. Visual/feel/hardware UNVERIFIED.。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
 
 ### 改数值之前
 

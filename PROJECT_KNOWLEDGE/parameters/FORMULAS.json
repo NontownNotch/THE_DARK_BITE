@@ -2199,5 +2199,101 @@
     "design_status":  "PROPOSED",
     "runtime_status":  "P07.5 Godot headless 77/77. Reverse shore: composite landing completes; Ground-\u003eWade lag 13-\u003e0 ticks. Visual UNVERIFIED.",
     "version":  "P07_5_2026-11-18"
+},
+{
+    "formula_id":  "F-P08-BITE",
+    "system":  "encounters",
+    "title":  "P08 impact嘴部扫掠与旧事件桥",
+    "explanation":  "Only CombatResolver commits. Collect all Area contacts before stable sort; one accepted target. Existing timing/arc/world/strength retained.",
+    "expression":  "T=P06 AttackProfile.duration_seconds; window=[0,T]. Each tick query actual Motor path knots, or linear root segment clipped to T. Pose subdivisions N=max(1,ceil(rotation/rotationStep),ceil(translation/mouthRadius)); reject above existing budget. Candidates=mouth sphere sweep(radius=.4) union forward sector(distance\u003c=assistRange, abs(height-mouthY)\u003c=mouthRadius, angle\u003c=assistArc/2). Respect enabled registered Area/mask, actor generation and self RID exclusion. Sort pathFraction,stableActorId; Resolver checks range/arc and World root-\u003eactualTarget, sweptMouth, mouth-\u003eactualTarget. First accepted target publishes one hit; otherwise publish one miss at T, no early miss or post-window damage. Both sphere and sector require dot(targetCenter-mouthPosition,horizontalForward) \u003e= -mouthRearTolerance at the sampled pose.",
+    "parameter_ids":  [
+                          "PAR-ENCOUNTERS-P08-BITE-MOUTH_OFFSET_M",
+                          "PAR-ENCOUNTERS-P08-BITE-MOUTH_RADIUS_M",
+                          "PAR-ENCOUNTERS-P08-BITE-ROTATION_STEP_RAD",
+                          "PAR-ENCOUNTERS-P08-BITE-HURTBOX_MASK",
+                          "PAR-ENCOUNTERS-P08-BITE-MAX_ROTATION_STEPS",
+                          "PAR-ENCOUNTERS-COMBAT_RESOLVER-WINDUP_SECONDS",
+                          "PAR-ENCOUNTERS-COMBAT_RESOLVER-ACTIVE_SECONDS",
+                          "PAR-ENCOUNTERS-COMBAT_RESOLVER-RECOVERY_SECONDS",
+                          "PAR-ENCOUNTERS-COMBAT_RESOLVER-ATTACK_COOLDOWN",
+                          "PAR-ENCOUNTERS-COMBAT_RESOLVER-ATTACK_RADIUS",
+                          "PAR-ENCOUNTERS-COMBAT_RESOLVER-ARC_DEGREES",
+                          "PAR-ENCOUNTERS-COMBAT_RESOLVER-OBSTACLE_MASK",
+                          "PAR-ENCOUNTERS-COMBAT_RESOLVER-STRONG_STRENGTH",
+                          "PAR-WORLD-P06-ATTACK-MOTION",
+                          "PAR-WORLD-ANIMAL_LAB-CONFIG-FIXTURE_POSITIONS_M",
+                          "PAR-WORLD-ANIMAL_LAB-CONFIG-FIXTURE_SIZES_M",
+                          "PAR-WORLD-ANIMAL_LAB-PROFILE-BODY_SIZE_M",
+                          "PAR-ENCOUNTERS-P08-BITE-ASSIST_RANGE_M",
+                          "PAR-ENCOUNTERS-P08-BITE-ASSIST_ARC_DEGREES",
+                          "PAR-ENCOUNTERS-P08-BITE-TARGET_RADIUS_M",
+                          "PAR-ENCOUNTERS-P08-BITE-MOUTH_REAR_TOLERANCE_M"
+                      ],
+    "sources":  "scripts/animal/bite_settings.gd;resources/animal/p08_bite_settings.tres;scripts/animal/mouth_sweep.gd;scripts/animal/bite_adapter.gd;scripts/animal/bite_event_bridge.gd;scripts/animal/bite_lab.gd;scripts/animal/bite_target.gd;scripts/level01/combat_resolver.gd;tests/animal_bite_test.gd;resources/animal/p06_attack_profile.tres;scripts/animal/animal_motor.gd",
+    "operations":  [
+                       "P06 clips/trajectory/phase seeds unchanged; whole duration includes charge/active/recovery",
+                       "Settings own tolerance P08.3: radius .6-\u003e.55m; assist range2.4-\u003e2.2m; full arc120-\u003e110deg (half55deg); original target radius .16m and full-action duration unchanged",
+                       "Motor exposes only collision-solved path data; reset invalidates cached path. No second root writer",
+                       "One normal attack/target/result; inputs and production old weak/strong API unchanged"
+                   ],
+    "rounding":  "ceil rotational subdivisions; float linear interpolation; delta \u003c= 0 does not advance time",
+    "limits":  "Exact new seeds PROPOSED; visuals/hardware UNVERIFIED. Assist uses Area centers and bounded height. Existing resolver attack_radius remains final cap; World cannot be bypassed. No production migration.",
+    "use_conditions":  "P08 independent lab",
+    "example":  "Target at1.7m/40deg is assisted without mouth overlap;75deg rejected. radius=.4m, front range=1.9m, full arc=90deg. Sector and sphere both reject target center rear projection beyond.25m from sampled mouth; inside .125m rear is allowed. Full action/path and one result preserved.",
+    "design_status":  "PROPOSED",
+    "runtime_status":  "P08.4 86/86 headless, import/startup12 exit0; 40deg assist + cover, explicit mouth-rear cap, full-action timing and water arc retained. Visual/feel/hardware UNVERIFIED.",
+    "version":  "P08_3_2026-11-18",
+    "history":  [
+                    {
+                        "date":  "2026-11-18",
+                        "version":  "P08_2026-11-18",
+                        "expression":  "impact=oldElapsed \u003c windup \u003c= oldElapsed+dt; alpha=clamp((windup-oldElapsed)/dt,0,1); endRoot=lerp(previousRoot,currentRoot,alpha); N=max(1,ceil(rotationAngle/rotationStep)); if N\u003ebudget reject; mouth=root*mouthOffset; sphere cast each rotation chord plus initial overlap; sort(pathFraction,stableActorId); apply arc/range and World root-\u003econtact and mouth segment rays; receive_attack once; result once.",
+                        "operations":  [
+                                           "SI metres/radians/seconds, no damage from animation methods",
+                                           "Legacy integer attack IDs are monotonic across experimental bridges and resets; actor/generation invalidates old references and callbacks",
+                                           "Trigger strength frozen; original single-impact timing retained; no continuous-window or grab extension"
+                                       ],
+                        "example":  "dt=1.56s, windup=.15s -\u003e alpha=.09615; late recovery positions cannot add damage; one result even when whole window is crossed.",
+                        "runtime_status":  "P08 Godot 4.7.2 headless 51/51 incl actual skeletal lab trigger tick, contact, timing, reset; legacy Combat25/25. Visual/hardware UNVERIFIED."
+                    },
+                    {
+                        "date":  "2026-11-18",
+                        "version":  "P08_1_2026-11-18",
+                        "expression":  "P08 timing=actor.profile.attack_profile.phases_seconds (P06). Impact at phase[0], active=phase[1], recovery=phase[2]. Single delta/attack_id for clock/Motor/resolver. Single normal tier freezes existing strong_strength; incoming weak/strong ignored. Sweep clipped at impact; existing arc/range/World/Area/dedup logic retained. targetY=floorPositionY+floorSizeY/2+actorBodyHeight/2+mouthOffsetY.",
+                        "operations":  [
+                                           "User intent: updated P06 land/surface actions only; no short-bite side path or attack tiers",
+                                           "Resolver single impact follows P06 active_start; Motor motion identity remapped with action clock identity",
+                                           "P06 resource and logical geometry seeds unchanged; derived target height follows floor/body, no new default"
+                                       ],
+                        "example":  "P06 phases .3/.2/.6 seconds -\u003e impact .3, cycle 1.1; all incoming grade variants -\u003e normal, strength 1 from existing Resolver source. Numbers are existing implementation values, not new approval.",
+                        "runtime_status":  "P08.1 55/55 and legacy Combat25/25; P06 land/surface actions, full land motion, normal strength, phase/resource equality and cancel tested; visual/hardware UNVERIFIED"
+                    },
+                    {
+                        "date":  "2026-11-18",
+                        "version":  "P08_2_2026-11-18",
+                        "expression":  "T=P06 AttackProfile.duration_seconds; window=[0,T]. Each tick query actual Motor path knots, or linear root segment clipped to T. Pose subdivisions N=max(1,ceil(rotation/rotationStep),ceil(translation/mouthRadius)); reject above existing budget. Candidates=mouth sphere sweep(radius=.6) union forward sector(distance\u003c=assistRange, abs(height-mouthY)\u003c=mouthRadius, angle\u003c=assistArc/2). Respect enabled registered Area/mask, actor generation and self RID exclusion. Sort pathFraction,stableActorId; Resolver checks range/arc and World root-\u003eactualTarget, sweptMouth, mouth-\u003eactualTarget. First accepted target publishes one hit; otherwise publish one miss at T, no early miss or post-window damage.",
+                        "operations":  [
+                                           "P06 clips/trajectory/phase seeds unchanged; whole duration includes charge/active/recovery",
+                                           "Settings own tolerance: radius .16-\u003e.6 m, assist range2.4m, full arc120deg; old target radius .16m preserved separately",
+                                           "Motor exposes only collision-solved path data; reset invalidates cached path. No second root writer",
+                                           "One normal attack/target/result; inputs and production old weak/strong API unchanged"
+                                       ],
+                        "example":  "A target 2m away at55deg is assisted despite no mouth overlap;75deg rejected. Empty first .6s can hit at .9s, one miss only at1.1s if still empty. Low-fps leap checks .25m apex knot rather than just endpoint chord.",
+                        "runtime_status":  "P08.2 headless82/82; full-action early/recovery/expiry, 55deg assist, actual target-direction cover, bounded angle/height/range, low-fps executed water arc vs endpoint chord, reset/one-result verified; Combat25/25. Visual/hardware UNVERIFIED."
+                    },
+                    {
+                        "date":  "2026-11-18",
+                        "version":  "P08_3_2026-11-18",
+                        "expression":  "T=P06 AttackProfile.duration_seconds; window=[0,T]. Each tick query actual Motor path knots, or linear root segment clipped to T. Pose subdivisions N=max(1,ceil(rotation/rotationStep),ceil(translation/mouthRadius)); reject above existing budget. Candidates=mouth sphere sweep(radius=.55) union forward sector(distance\u003c=assistRange, abs(height-mouthY)\u003c=mouthRadius, angle\u003c=assistArc/2). Respect enabled registered Area/mask, actor generation and self RID exclusion. Sort pathFraction,stableActorId; Resolver checks range/arc and World root-\u003eactualTarget, sweptMouth, mouth-\u003eactualTarget. First accepted target publishes one hit; otherwise publish one miss at T, no early miss or post-window damage.",
+                        "operations":  [
+                                           "P06 clips/trajectory/phase seeds unchanged; whole duration includes charge/active/recovery",
+                                           "Settings own tolerance P08.3: radius .6-\u003e.55m; assist range2.4-\u003e2.2m; full arc120-\u003e110deg (half55deg); original target radius .16m and full-action duration unchanged",
+                                           "Motor exposes only collision-solved path data; reset invalidates cached path. No second root writer",
+                                           "One normal attack/target/result; inputs and production old weak/strong API unchanged"
+                                       ],
+                        "example":  "Target at2m/50deg is assisted without mouth overlap;75deg rejected. radius=.55m, front range=2.2m, full arc=110deg. Early/recovery contacts and water arc sweep preserved, one result only.",
+                        "runtime_status":  "P08.3 82/82 headless, import/startup12 exit0; 50deg assist + cover, full-action timing and water arc retained. Visual/feel/hardware UNVERIFIED."
+                    }
+                ]
 }
 ]

@@ -12,6 +12,9 @@ var _dash_held := false
 var action_airborne := false
 var _action_driven := false
 var _action_vertical_speed: float = 0.0
+## Read-only executed path for same-tick combat sweeps, including water arc knots.
+var action_path: Array[Transform3D] = []
+var action_path_tick := -1
 var avoidance = preload("res://scripts/animal/local_avoidance.gd").new()
 
 func configure(actor: CharacterBody3D, p: AnimalProfile) -> void:
@@ -91,6 +94,8 @@ func advance(actor: CharacterBody3D, intent: AnimalIntent, p: AnimalProfile, tic
 func advance_action(actor: CharacterBody3D, motion, p: AnimalProfile, tick: int, dt: float) -> bool:
 	assert(tick > _last_tick, "Duplicate Motor action tick")
 	_last_tick = tick
+	action_path = [actor.global_transform]
+	action_path_tick = tick
 	if not actor.accepts_identity(motion.identity) or motion.identity.attack_id != actor.state.attack_id:
 		stop(actor)
 		last_rejection = &"stale_action"
@@ -122,6 +127,7 @@ func advance_action(actor: CharacterBody3D, motion, p: AnimalProfile, tick: int,
 				if second and second.get_normal().dot(Vector3.UP) < cos(p.max_slope_rad):
 					blocked = true
 					break
+		action_path.append(actor.global_transform)
 	action_airborne = actor.global_position.y > motion.origin_y + p.collision_margin_m * 2 if motion.water else not floor_hit
 	actual_velocity_mps = (actor.global_position - before) / dt
 	desired_velocity_mps = actual_velocity_mps
@@ -168,6 +174,8 @@ func stop(actor: CharacterBody3D) -> void:
 		avoidance.clear()
 
 func reset_pose(actor: CharacterBody3D, spawn_pose: Transform3D) -> void:
+	action_path.clear()
+	action_path_tick = -1
 	action_airborne = false
 	_action_driven = false
 	_action_vertical_speed = 0.0

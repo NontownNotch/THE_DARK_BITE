@@ -22,6 +22,10 @@ var _resolved := false
 var _strength := 0.5
 var _grade := "weak"
 var _hit_targets: Dictionary = {}
+## Opt-in experimental contact source; empty keeps the production path unchanged.
+var contact_candidates: Callable
+## Opt-in only: query until hit or full action end, emitting one final result.
+var contact_window_seconds := 0.0
 
 
 func reset() -> void:
@@ -41,8 +45,8 @@ func request_attack(grade: String = "weak") -> bool:
 	_elapsed = 0.0
 	_resolved = false
 	_hit_targets.clear()
-	_grade = "strong" if grade == "strong" else "weak"
-	_strength = strong_strength if _grade == "strong" else weak_strength
+	_grade = grade if grade in ["strong", "normal"] else "weak"
+	_strength = strong_strength if _grade in ["strong", "normal"] else weak_strength
 	remaining = maxf(attack_cooldown, _duration())
 	stage = Stage.WINDUP
 	return true
@@ -58,7 +62,9 @@ func advance(delta: float, attacker: Node3D, targets: Array, enabled: bool = tru
 	if stage == Stage.READY:
 		return
 	_elapsed += maxf(0.0, delta)
-	if not _resolved and _elapsed >= maxf(0.0, windup_seconds):
+	if not _resolved and contact_candidates.is_valid() and contact_window_seconds > 0:
+		_resolve_contacts(attacker, _elapsed >= contact_window_seconds)
+	elif not _resolved and _elapsed >= maxf(0.0, windup_seconds):
 		_resolved = true
 		_resolve(attacker, targets)
 	if remaining <= 0.0:
@@ -77,6 +83,9 @@ func _duration() -> float:
 
 func _resolve(attacker: Node3D, targets: Array) -> void:
 	if int(last_result.get("attack_id", -1)) == attack_id:
+		return
+	if contact_candidates.is_valid():
+		_resolve_contacts(attacker, contact_window_seconds <= 0 or _elapsed >= contact_window_seconds)
 		return
 	var hits := 0
 	var reason := "no_active_target"
@@ -114,6 +123,59 @@ func _resolve(attacker: Node3D, targets: Array) -> void:
 		if target.receive_attack(data):
 			hits += 1
 	last_result = {"attack_id": attack_id, "hits": hits, "reason": "hit" if hits > 0 else reason,
+		"strength": _strength, "grade": _grade}
+	attack_resolved.emit(last_result.duplicate())
+
+
+func _resolve_contacts(attacker: Node3D, final := true) -> void:
+	if int(last_result.get("attack_id", -1)) == attack_id:
+		return
+	var hits := 0
+	var candidates: Array = contact_candidates.call()
+	# Provider collects first; physical path order, then stable identity break ties.
+	candidates.sort_custom(func(a, b):
+		return a.path_fraction < b.path_fraction if a.path_fraction != b.path_fraction else str(a.actor_id) < str(b.actor_id))
+	for contact in candidates:
+		var target = contact.target.get_ref()
+		if not is_instance_valid(target) or target.is_queued_for_deletion():
+			continue
+		if not contact.valid.call() or not target.active_in_level or not target.has_method("receive_attack"):
+			continue
+		var key: int = target.get_instance_id()
+		if _hit_targets.has(key):
+			continue
+		var root_pose: Transform3D = contact.root_pose
+		var offset: Vector3 = contact.hit_position - root_pose.origin
+		var horizontal := Vector3(offset.x, 0, offset.z)
+		var forward := -root_pose.basis.z
+		forward.y = 0
+		if offset.length() > attack_radius or (not horizontal.is_zero_approx() and forward.normalized().dot(horizontal.normalized()) < cos(deg_to_rad(arc_degrees * 0.5))):
+			continue
+		var excluded: Array[RID] = []
+		_exclude_tree(attacker, excluded)
+		_exclude_tree(target, excluded)
+		var blocked := false
+		# Check actual target direction as well as mouth travel; tolerance cannot bypass cover.
+		var mouth_position: Vector3 = contact.get("mouth_position", contact.hit_position)
+		for segment in [[root_pose.origin, contact.hit_position], [contact.previous_position, mouth_position], [mouth_position, contact.hit_position]]:
+			var ray := PhysicsRayQueryParameters3D.create(segment[0], segment[1], obstacle_mask, excluded)
+			ray.hit_from_inside = true
+			if not attacker.get_world_3d().direct_space_state.intersect_ray(ray).is_empty():
+				blocked = true
+				break
+		if blocked:
+			continue
+		_hit_targets[key] = true
+		var data := {"attack_id": attack_id, "attacker_id": attacker.get_instance_id(),
+			"world_position": root_pose.origin, "hit_position": contact.hit_position,
+			"strength": _strength, "grade": _grade}
+		if target.receive_attack(data):
+			hits = 1
+			break
+	if hits == 0 and not final:
+		return
+	_resolved = true
+	last_result = {"attack_id": attack_id, "hits": hits, "reason": "hit" if hits else "no_contact",
 		"strength": _strength, "grade": _grade}
 	attack_resolved.emit(last_result.duplicate())
 

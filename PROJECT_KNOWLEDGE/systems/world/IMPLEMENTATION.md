@@ -1,3 +1,6 @@
+## P08.2只读动作路径接口（2026-11-18）
+
+AnimalMotor新增action_path:Array[Transform3D]和action_path_tick，仅在advance_action记录实际move_and_collide/slide后的根位姿；reset_pose清空并使tick=-1。CombatAdapter只消费与actor.last_tick一致的路径，不推进Motor、不写根或读取渲染帧骨骼。低帧跳过整条水面轨迹时仍保留中间弧线。82项定向中包含完整陆地位移、弧线命中但首尾直线无候选和reset/取消；原运动参数不变，视觉UNVERIFIED。
 # 世界与导航技术实现
 
 P07.5：BankTransition接受带符号的运动意向。尾朝岸时以尾部尺寸查找落脚点，Motor保持根朝向并沿已验证方向推进。探针在碰撞后的同一采样帧同步有支撑的Ground/Wade，保留出入浮游滞回。倒退下水的Ground滞留实测13→0帧，倒退上岸完成Bank，77项通过。

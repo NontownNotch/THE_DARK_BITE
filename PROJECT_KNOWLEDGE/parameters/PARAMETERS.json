@@ -50161,8 +50161,9 @@
                                  "scripts/level01/jaguar_bypass.gd",
                                  "tests/jaguar_bypass_test.gd",
                                  "scripts/level01/jaguar_integration.gd",
-                                 "tests/jaguar_integration_test.gd"
-                             ],
+                                 "tests/jaguar_integration_test.gd",
+            "scripts/animal/bite_adapter.gd", "scripts/animal/mouth_sweep.gd", "tests/animal_bite_test.gd"
+        ],
         "data_source":  "var",
         "file_path":  "scripts/level01/combat_resolver.gd",
         "scene_name":  "N/A",
@@ -50221,8 +50222,11 @@
                             "after":  "2.8",
                             "reason":  "Reuse existing values for semantic guardianship, return and attention; no balance or official design approval",
                             "status":  "Existing official/design status unchanged; runtime scope in j11_integration_runtime.json"
-                        }
-                    ],
+                        },
+            {"date":"2026-11-18","before":"2.8","after":"2.8","reason":"P08 opt-in candidate provider, unchanged defaults, old Combat25/25. Source hash/evidence apply only to this scope.","approval":"No design approval change"},
+            {"date":"2026-11-18","before":"2.8","after":"2.8","reason":"P08.1 reuses P06 land/surface actions; one normal attack tier. No seed changes. Old production branch remains separate.","approval":"User confirms action/unified-tier intent only; existing numeric approval unchanged"},
+            {"date":"2026-11-18","before":"2.8","after":"2.8","reason":"P08.2 full-action continuous candidates; radius widened, front-sector assistance, actual Motor path; target geometry split/preserved","approval":"User approves expanded detection intent; exact new values PROPOSED, official UNKNOWN"}
+        ],
         "design_status":  "UNKNOWN",
         "implementation_status":  "VERIFIED",
         "notes":  [
@@ -50305,10 +50309,14 @@
                             "F-J06-ENCOUNTER",
                             "F-J09-STEALTH",
                             "F-J10-BYPASS",
-                            "F-J11-GUARD"
-                        ],
+                            "F-J11-GUARD",
+            "F-P08-BITE"
+        ],
         "increase_effect":  "扩大对应查询/到达/影响范围；不同用途对难度可能相反，按公式判断。",
-        "decrease_effect":  "缩小对应范围；可能改变识别、退出证明或可达性。"
+        "decrease_effect":  "缩小对应范围；可能改变识别、退出证明或可达性。",
+        "p08_evidence": {"scope":"P08 51/51 and legacy Combat25/25; visuals/hardware UNVERIFIED","source_sha256":"4f6b7ebd968256206cdf0b2bc651970937b2f25226eef788ca0bcc319bbbf81a"},
+        "p08_1_evidence": {"date":"2026-11-18","scope":"P08.1 55/55 and legacy Combat25/25; P06 land/surface actions, full land motion, normal strength, phase/resource equality and cancel tested; visual/hardware UNVERIFIED","source_hashes":{"scripts/animal/bite_adapter.gd":"ce0e5b07269c856348e0b2ed4f4994d9d7352b9faaf7492967b387f97d4bcc6e","scripts/animal/bite_lab.gd":"214df9992ec266df1441f46aa401eb7a6fafd919f13813785b6784e0f08afbd2","scripts/level01/combat_resolver.gd":"42991b266beb9df333fb704f706fcd60b67022757577a9de9c10c18cd500cf3a","tests/animal_bite_test.gd":"880f0d413c8cf752e208348338645d45016a0be63a87a748a7d62d331cfac522","resources/animal/p06_attack_profile.tres":"07be435b2cb41dee91f5ab3b7341e7f638244a24bdbd5efdfd8545a36a2866a7"},"design_intent":"User confirmed P06 actions only and no strong/weak selection","numeric_approval":"Existing resource values unchanged; official numeric values remain UNKNOWN"},
+        "p08_2_evidence": {"date":"2026-11-18","scope":"P08.2 headless82/82; full-action early/recovery/expiry, 55deg assist, actual target-direction cover, bounded angle/height/range, low-fps executed water arc vs endpoint chord, reset/one-result verified; Combat25/25. Visual/hardware UNVERIFIED.","source_hashes":{"scripts/animal/bite_settings.gd":"ed82570f7f2b6d546a6f76316342c938d14eac5ce1b8482d0723c90f4e6e4e91","resources/animal/p08_bite_settings.tres":"c07cd80dd1667c36c30c03f01a6f1275300d1fa61d44db7e38b1ffba3d058cca","scripts/animal/mouth_sweep.gd":"1ad5d5e24f7806ef0e07b21274ecf05af8d1ecbbfa984741605f1f974f72f46b","scripts/animal/bite_adapter.gd":"868ce59b26b58e7d6b26ead036670168aa5fbaec8e1dd8856ad60ccca659777c","scripts/animal/bite_event_bridge.gd":"840418943c61545f51dea451b8f57f0b75e50a55f5c81c36162efe2db30a8d11","scripts/animal/bite_lab.gd":"0d460f00503549a1cfa3deaac1976670d480f129d6b4c7f174761b01ffed14df","scripts/animal/bite_target.gd":"7190c61d409c1a61f844e57b1c0b0e816b48c7136c0988a3e1c0034b6cc42769","scripts/animal/animal_motor.gd":"cabb49e955e05504ee04c9a5586d3ec2f43ec231e27b388ccb6dd11b8d5a7433","scripts/level01/combat_resolver.gd":"58b5e902579021d726e76b6a88e0d81e8c6401a784b9936f5cc21a8f38b5f2ff","tests/animal_bite_test.gd":"559231dcf7e6be19ee3009a48fd07e21b86e683ffc93d810cd59034ad4725e4d","resources/animal/p06_attack_profile.tres":"07be435b2cb41dee91f5ab3b7341e7f638244a24bdbd5efdfd8545a36a2866a7"},"numeric_approval":"PROPOSED exact seeds; user confirms full-action/motion-domain/angle-tolerance intent, not exact numbers"}
     },
     {
         "parameter_id":  "PAR-ENCOUNTERS-COMBAT_RESOLVER-ARC_DEGREES",
@@ -50362,8 +50370,9 @@
                                  "tests/jaguar_main_test.gd",
                                  "scripts/level01/jaguar_stealth_health.gd",
                                  "scripts/level01/jaguar_search.gd",
-                                 "tests/jaguar_stealth_test.gd"
-                             ],
+                                 "tests/jaguar_stealth_test.gd",
+            "scripts/animal/bite_adapter.gd", "scripts/animal/mouth_sweep.gd", "tests/animal_bite_test.gd"
+        ],
         "data_source":  "var",
         "file_path":  "scripts/level01/combat_resolver.gd",
         "scene_name":  "N/A",
@@ -50405,8 +50414,11 @@
                             "after":  "90.0",
                             "reason":  "J09 consumer only; defaults/scene overrides/approval unchanged",
                             "approval":  "unchanged"
-                        }
-                    ],
+                        },
+            {"date":"2026-11-18","before":"90.0","after":"90.0","reason":"P08 opt-in candidate provider, unchanged defaults, old Combat25/25. Source hash/evidence apply only to this scope.","approval":"No design approval change"},
+            {"date":"2026-11-18","before":"90.0","after":"90.0","reason":"P08.1 reuses P06 land/surface actions; one normal attack tier. No seed changes. Old production branch remains separate.","approval":"User confirms action/unified-tier intent only; existing numeric approval unchanged"},
+            {"date":"2026-11-18","before":"90.0","after":"90.0","reason":"P08.2 full-action continuous candidates; radius widened, front-sector assistance, actual Motor path; target geometry split/preserved","approval":"User approves expanded detection intent; exact new values PROPOSED, official UNKNOWN"}
+        ],
         "design_status":  "UNKNOWN",
         "implementation_status":  "VERIFIED",
         "notes":  [
@@ -50417,8 +50429,8 @@
 
                             ],
         "runtime_assignments":  [
-
-                                ],
+            {"file":"scripts/animal/bite_adapter.gd","expression":"settings.assist_arc_degrees","scope":"P08.2 only; production90 default unchanged","validation":"82/82"}
+        ],
         "use_sites":  [
                           {
                               "file":  "scripts/level01/combat_resolver.gd",
@@ -50442,10 +50454,14 @@
         "formula_ids":  [
                             "F-COMBAT-ARC",
                             "F-J06-ENCOUNTER",
-                            "F-J09-STEALTH"
-                        ],
+                            "F-J09-STEALTH",
+            "F-P08-BITE"
+        ],
         "increase_effect":  "对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。",
-        "decrease_effect":  "同上，改变前检查关联模块和边界；不猜测未确认的设计效果。"
+        "decrease_effect":  "同上，改变前检查关联模块和边界；不猜测未确认的设计效果。",
+        "p08_evidence": {"scope":"P08 51/51 and legacy Combat25/25; visuals/hardware UNVERIFIED","source_sha256":"4f6b7ebd968256206cdf0b2bc651970937b2f25226eef788ca0bcc319bbbf81a"},
+        "p08_1_evidence": {"date":"2026-11-18","scope":"P08.1 55/55 and legacy Combat25/25; P06 land/surface actions, full land motion, normal strength, phase/resource equality and cancel tested; visual/hardware UNVERIFIED","source_hashes":{"scripts/animal/bite_adapter.gd":"ce0e5b07269c856348e0b2ed4f4994d9d7352b9faaf7492967b387f97d4bcc6e","scripts/animal/bite_lab.gd":"214df9992ec266df1441f46aa401eb7a6fafd919f13813785b6784e0f08afbd2","scripts/level01/combat_resolver.gd":"42991b266beb9df333fb704f706fcd60b67022757577a9de9c10c18cd500cf3a","tests/animal_bite_test.gd":"880f0d413c8cf752e208348338645d45016a0be63a87a748a7d62d331cfac522","resources/animal/p06_attack_profile.tres":"07be435b2cb41dee91f5ab3b7341e7f638244a24bdbd5efdfd8545a36a2866a7"},"design_intent":"User confirmed P06 actions only and no strong/weak selection","numeric_approval":"Existing resource values unchanged; official numeric values remain UNKNOWN"},
+        "p08_2_evidence": {"date":"2026-11-18","scope":"P08.2 headless82/82; full-action early/recovery/expiry, 55deg assist, actual target-direction cover, bounded angle/height/range, low-fps executed water arc vs endpoint chord, reset/one-result verified; Combat25/25. Visual/hardware UNVERIFIED.","source_hashes":{"scripts/animal/bite_settings.gd":"ed82570f7f2b6d546a6f76316342c938d14eac5ce1b8482d0723c90f4e6e4e91","resources/animal/p08_bite_settings.tres":"c07cd80dd1667c36c30c03f01a6f1275300d1fa61d44db7e38b1ffba3d058cca","scripts/animal/mouth_sweep.gd":"1ad5d5e24f7806ef0e07b21274ecf05af8d1ecbbfa984741605f1f974f72f46b","scripts/animal/bite_adapter.gd":"868ce59b26b58e7d6b26ead036670168aa5fbaec8e1dd8856ad60ccca659777c","scripts/animal/bite_event_bridge.gd":"840418943c61545f51dea451b8f57f0b75e50a55f5c81c36162efe2db30a8d11","scripts/animal/bite_lab.gd":"0d460f00503549a1cfa3deaac1976670d480f129d6b4c7f174761b01ffed14df","scripts/animal/bite_target.gd":"7190c61d409c1a61f844e57b1c0b0e816b48c7136c0988a3e1c0034b6cc42769","scripts/animal/animal_motor.gd":"cabb49e955e05504ee04c9a5586d3ec2f43ec231e27b388ccb6dd11b8d5a7433","scripts/level01/combat_resolver.gd":"58b5e902579021d726e76b6a88e0d81e8c6401a784b9936f5cc21a8f38b5f2ff","tests/animal_bite_test.gd":"559231dcf7e6be19ee3009a48fd07e21b86e683ffc93d810cd59034ad4725e4d","resources/animal/p06_attack_profile.tres":"07be435b2cb41dee91f5ab3b7341e7f638244a24bdbd5efdfd8545a36a2866a7"},"numeric_approval":"PROPOSED exact seeds; user confirms full-action/motion-domain/angle-tolerance intent, not exact numbers"}
     },
     {
         "parameter_id":  "PAR-ENCOUNTERS-COMBAT_RESOLVER-WINDUP_SECONDS",
@@ -50499,8 +50515,9 @@
                                  "tests/jaguar_main_test.gd",
                                  "scripts/level01/jaguar_stealth_health.gd",
                                  "scripts/level01/jaguar_search.gd",
-                                 "tests/jaguar_stealth_test.gd"
-                             ],
+                                 "tests/jaguar_stealth_test.gd",
+            "scripts/animal/bite_adapter.gd", "scripts/animal/mouth_sweep.gd", "tests/animal_bite_test.gd"
+        ],
         "data_source":  "var",
         "file_path":  "scripts/level01/combat_resolver.gd",
         "scene_name":  "N/A",
@@ -50542,8 +50559,11 @@
                             "after":  "0.15",
                             "reason":  "J09 consumer only; defaults/scene overrides/approval unchanged",
                             "approval":  "unchanged"
-                        }
-                    ],
+                        },
+            {"date":"2026-11-18","before":"0.15","after":"0.15","reason":"P08 opt-in candidate provider, unchanged defaults, old Combat25/25. Source hash/evidence apply only to this scope.","approval":"No design approval change"},
+            {"date":"2026-11-18","before":"0.15","after":"0.15","reason":"P08.1 reuses P06 land/surface actions; one normal attack tier. No seed changes. Old production branch remains separate.","approval":"User confirms action/unified-tier intent only; existing numeric approval unchanged"},
+            {"date":"2026-11-18","before":"0.15","after":"0.15","reason":"P08.2 full-action continuous candidates; radius widened, front-sector assistance, actual Motor path; target geometry split/preserved","approval":"User approves expanded detection intent; exact new values PROPOSED, official UNKNOWN"}
+        ],
         "design_status":  "UNKNOWN",
         "implementation_status":  "VERIFIED",
         "notes":  [
@@ -50569,8 +50589,8 @@
                                 }
                             ],
         "runtime_assignments":  [
-
-                                ],
+            {"file":"scripts/animal/bite_adapter.gd","scope":"P08.1 only; production default unchanged","expression":"actor.profile.attack_profile.phases_seconds[0]","validation":"P08.1 55/55 and legacy Combat25/25; P06 land/surface actions, full land motion, normal strength, phase/resource equality and cancel tested; visual/hardware UNVERIFIED"}
+        ],
         "use_sites":  [
                           {
                               "file":  "scripts/level01/combat_resolver.gd",
@@ -50612,10 +50632,14 @@
         "formula_ids":  [
                             "F-COMBAT-CYCLE",
                             "F-J06-ENCOUNTER",
-                            "F-J09-STEALTH"
-                        ],
+                            "F-J09-STEALTH",
+            "F-P08-BITE"
+        ],
         "increase_effect":  "相应动作/更新更迟或更少；与其他阶段总时长同时约束。",
-        "decrease_effect":  "更早/更频繁；不保证能绕过其他冷却或释放门槛。"
+        "decrease_effect":  "更早/更频繁；不保证能绕过其他冷却或释放门槛。",
+        "p08_evidence": {"scope":"P08 51/51 and legacy Combat25/25; visuals/hardware UNVERIFIED","source_sha256":"4f6b7ebd968256206cdf0b2bc651970937b2f25226eef788ca0bcc319bbbf81a"},
+        "p08_1_evidence": {"date":"2026-11-18","scope":"P08.1 55/55 and legacy Combat25/25; P06 land/surface actions, full land motion, normal strength, phase/resource equality and cancel tested; visual/hardware UNVERIFIED","source_hashes":{"scripts/animal/bite_adapter.gd":"ce0e5b07269c856348e0b2ed4f4994d9d7352b9faaf7492967b387f97d4bcc6e","scripts/animal/bite_lab.gd":"214df9992ec266df1441f46aa401eb7a6fafd919f13813785b6784e0f08afbd2","scripts/level01/combat_resolver.gd":"42991b266beb9df333fb704f706fcd60b67022757577a9de9c10c18cd500cf3a","tests/animal_bite_test.gd":"880f0d413c8cf752e208348338645d45016a0be63a87a748a7d62d331cfac522","resources/animal/p06_attack_profile.tres":"07be435b2cb41dee91f5ab3b7341e7f638244a24bdbd5efdfd8545a36a2866a7"},"design_intent":"User confirmed P06 actions only and no strong/weak selection","numeric_approval":"Existing resource values unchanged; official numeric values remain UNKNOWN"},
+        "p08_2_evidence": {"date":"2026-11-18","scope":"P08.2 headless82/82; full-action early/recovery/expiry, 55deg assist, actual target-direction cover, bounded angle/height/range, low-fps executed water arc vs endpoint chord, reset/one-result verified; Combat25/25. Visual/hardware UNVERIFIED.","source_hashes":{"scripts/animal/bite_settings.gd":"ed82570f7f2b6d546a6f76316342c938d14eac5ce1b8482d0723c90f4e6e4e91","resources/animal/p08_bite_settings.tres":"c07cd80dd1667c36c30c03f01a6f1275300d1fa61d44db7e38b1ffba3d058cca","scripts/animal/mouth_sweep.gd":"1ad5d5e24f7806ef0e07b21274ecf05af8d1ecbbfa984741605f1f974f72f46b","scripts/animal/bite_adapter.gd":"868ce59b26b58e7d6b26ead036670168aa5fbaec8e1dd8856ad60ccca659777c","scripts/animal/bite_event_bridge.gd":"840418943c61545f51dea451b8f57f0b75e50a55f5c81c36162efe2db30a8d11","scripts/animal/bite_lab.gd":"0d460f00503549a1cfa3deaac1976670d480f129d6b4c7f174761b01ffed14df","scripts/animal/bite_target.gd":"7190c61d409c1a61f844e57b1c0b0e816b48c7136c0988a3e1c0034b6cc42769","scripts/animal/animal_motor.gd":"cabb49e955e05504ee04c9a5586d3ec2f43ec231e27b388ccb6dd11b8d5a7433","scripts/level01/combat_resolver.gd":"58b5e902579021d726e76b6a88e0d81e8c6401a784b9936f5cc21a8f38b5f2ff","tests/animal_bite_test.gd":"559231dcf7e6be19ee3009a48fd07e21b86e683ffc93d810cd59034ad4725e4d","resources/animal/p06_attack_profile.tres":"07be435b2cb41dee91f5ab3b7341e7f638244a24bdbd5efdfd8545a36a2866a7"},"numeric_approval":"PROPOSED exact seeds; user confirms full-action/motion-domain/angle-tolerance intent, not exact numbers"}
     },
     {
         "parameter_id":  "PAR-ENCOUNTERS-COMBAT_RESOLVER-ACTIVE_SECONDS",
@@ -50669,8 +50693,9 @@
                                  "tests/jaguar_main_test.gd",
                                  "scripts/level01/jaguar_stealth_health.gd",
                                  "scripts/level01/jaguar_search.gd",
-                                 "tests/jaguar_stealth_test.gd"
-                             ],
+                                 "tests/jaguar_stealth_test.gd",
+            "scripts/animal/bite_adapter.gd", "scripts/animal/mouth_sweep.gd", "tests/animal_bite_test.gd"
+        ],
         "data_source":  "var",
         "file_path":  "scripts/level01/combat_resolver.gd",
         "scene_name":  "N/A",
@@ -50712,8 +50737,11 @@
                             "after":  "0.18",
                             "reason":  "J09 consumer only; defaults/scene overrides/approval unchanged",
                             "approval":  "unchanged"
-                        }
-                    ],
+                        },
+            {"date":"2026-11-18","before":"0.18","after":"0.18","reason":"P08 opt-in candidate provider, unchanged defaults, old Combat25/25. Source hash/evidence apply only to this scope.","approval":"No design approval change"},
+            {"date":"2026-11-18","before":"0.18","after":"0.18","reason":"P08.1 reuses P06 land/surface actions; one normal attack tier. No seed changes. Old production branch remains separate.","approval":"User confirms action/unified-tier intent only; existing numeric approval unchanged"},
+            {"date":"2026-11-18","before":"0.18","after":"0.18","reason":"P08.2 full-action continuous candidates; radius widened, front-sector assistance, actual Motor path; target geometry split/preserved","approval":"User approves expanded detection intent; exact new values PROPOSED, official UNKNOWN"}
+        ],
         "design_status":  "UNKNOWN",
         "implementation_status":  "VERIFIED",
         "notes":  [
@@ -50739,8 +50767,8 @@
                                 }
                             ],
         "runtime_assignments":  [
-
-                                ],
+            {"file":"scripts/animal/bite_adapter.gd","scope":"P08.1 only; production default unchanged","expression":"actor.profile.attack_profile.phases_seconds[1]","validation":"P08.1 55/55 and legacy Combat25/25; P06 land/surface actions, full land motion, normal strength, phase/resource equality and cancel tested; visual/hardware UNVERIFIED"}
+        ],
         "use_sites":  [
                           {
                               "file":  "scripts/level01/combat_resolver.gd",
@@ -50770,10 +50798,14 @@
         "formula_ids":  [
                             "F-COMBAT-CYCLE",
                             "F-J06-ENCOUNTER",
-                            "F-J09-STEALTH"
-                        ],
+                            "F-J09-STEALTH",
+            "F-P08-BITE"
+        ],
         "increase_effect":  "对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。",
-        "decrease_effect":  "同上，改变前检查关联模块和边界；不猜测未确认的设计效果。"
+        "decrease_effect":  "同上，改变前检查关联模块和边界；不猜测未确认的设计效果。",
+        "p08_evidence": {"scope":"P08 51/51 and legacy Combat25/25; visuals/hardware UNVERIFIED","source_sha256":"4f6b7ebd968256206cdf0b2bc651970937b2f25226eef788ca0bcc319bbbf81a"},
+        "p08_1_evidence": {"date":"2026-11-18","scope":"P08.1 55/55 and legacy Combat25/25; P06 land/surface actions, full land motion, normal strength, phase/resource equality and cancel tested; visual/hardware UNVERIFIED","source_hashes":{"scripts/animal/bite_adapter.gd":"ce0e5b07269c856348e0b2ed4f4994d9d7352b9faaf7492967b387f97d4bcc6e","scripts/animal/bite_lab.gd":"214df9992ec266df1441f46aa401eb7a6fafd919f13813785b6784e0f08afbd2","scripts/level01/combat_resolver.gd":"42991b266beb9df333fb704f706fcd60b67022757577a9de9c10c18cd500cf3a","tests/animal_bite_test.gd":"880f0d413c8cf752e208348338645d45016a0be63a87a748a7d62d331cfac522","resources/animal/p06_attack_profile.tres":"07be435b2cb41dee91f5ab3b7341e7f638244a24bdbd5efdfd8545a36a2866a7"},"design_intent":"User confirmed P06 actions only and no strong/weak selection","numeric_approval":"Existing resource values unchanged; official numeric values remain UNKNOWN"},
+        "p08_2_evidence": {"date":"2026-11-18","scope":"P08.2 headless82/82; full-action early/recovery/expiry, 55deg assist, actual target-direction cover, bounded angle/height/range, low-fps executed water arc vs endpoint chord, reset/one-result verified; Combat25/25. Visual/hardware UNVERIFIED.","source_hashes":{"scripts/animal/bite_settings.gd":"ed82570f7f2b6d546a6f76316342c938d14eac5ce1b8482d0723c90f4e6e4e91","resources/animal/p08_bite_settings.tres":"c07cd80dd1667c36c30c03f01a6f1275300d1fa61d44db7e38b1ffba3d058cca","scripts/animal/mouth_sweep.gd":"1ad5d5e24f7806ef0e07b21274ecf05af8d1ecbbfa984741605f1f974f72f46b","scripts/animal/bite_adapter.gd":"868ce59b26b58e7d6b26ead036670168aa5fbaec8e1dd8856ad60ccca659777c","scripts/animal/bite_event_bridge.gd":"840418943c61545f51dea451b8f57f0b75e50a55f5c81c36162efe2db30a8d11","scripts/animal/bite_lab.gd":"0d460f00503549a1cfa3deaac1976670d480f129d6b4c7f174761b01ffed14df","scripts/animal/bite_target.gd":"7190c61d409c1a61f844e57b1c0b0e816b48c7136c0988a3e1c0034b6cc42769","scripts/animal/animal_motor.gd":"cabb49e955e05504ee04c9a5586d3ec2f43ec231e27b388ccb6dd11b8d5a7433","scripts/level01/combat_resolver.gd":"58b5e902579021d726e76b6a88e0d81e8c6401a784b9936f5cc21a8f38b5f2ff","tests/animal_bite_test.gd":"559231dcf7e6be19ee3009a48fd07e21b86e683ffc93d810cd59034ad4725e4d","resources/animal/p06_attack_profile.tres":"07be435b2cb41dee91f5ab3b7341e7f638244a24bdbd5efdfd8545a36a2866a7"},"numeric_approval":"PROPOSED exact seeds; user confirms full-action/motion-domain/angle-tolerance intent, not exact numbers"}
     },
     {
         "parameter_id":  "PAR-ENCOUNTERS-COMBAT_RESOLVER-RECOVERY_SECONDS",
@@ -50827,8 +50859,9 @@
                                  "tests/jaguar_main_test.gd",
                                  "scripts/level01/jaguar_stealth_health.gd",
                                  "scripts/level01/jaguar_search.gd",
-                                 "tests/jaguar_stealth_test.gd"
-                             ],
+                                 "tests/jaguar_stealth_test.gd",
+            "scripts/animal/bite_adapter.gd", "scripts/animal/mouth_sweep.gd", "tests/animal_bite_test.gd"
+        ],
         "data_source":  "var",
         "file_path":  "scripts/level01/combat_resolver.gd",
         "scene_name":  "N/A",
@@ -50870,8 +50903,11 @@
                             "after":  "0.45",
                             "reason":  "J09 consumer only; defaults/scene overrides/approval unchanged",
                             "approval":  "unchanged"
-                        }
-                    ],
+                        },
+            {"date":"2026-11-18","before":"0.45","after":"0.45","reason":"P08 opt-in candidate provider, unchanged defaults, old Combat25/25. Source hash/evidence apply only to this scope.","approval":"No design approval change"},
+            {"date":"2026-11-18","before":"0.45","after":"0.45","reason":"P08.1 reuses P06 land/surface actions; one normal attack tier. No seed changes. Old production branch remains separate.","approval":"User confirms action/unified-tier intent only; existing numeric approval unchanged"},
+            {"date":"2026-11-18","before":"0.45","after":"0.45","reason":"P08.2 full-action continuous candidates; radius widened, front-sector assistance, actual Motor path; target geometry split/preserved","approval":"User approves expanded detection intent; exact new values PROPOSED, official UNKNOWN"}
+        ],
         "design_status":  "UNKNOWN",
         "implementation_status":  "VERIFIED",
         "notes":  [
@@ -50897,8 +50933,8 @@
                                 }
                             ],
         "runtime_assignments":  [
-
-                                ],
+            {"file":"scripts/animal/bite_adapter.gd","scope":"P08.1 only; production default unchanged","expression":"actor.profile.attack_profile.phases_seconds[2]","validation":"P08.1 55/55 and legacy Combat25/25; P06 land/surface actions, full land motion, normal strength, phase/resource equality and cancel tested; visual/hardware UNVERIFIED"}
+        ],
         "use_sites":  [
                           {
                               "file":  "scripts/level01/combat_resolver.gd",
@@ -50922,10 +50958,14 @@
         "formula_ids":  [
                             "F-COMBAT-CYCLE",
                             "F-J06-ENCOUNTER",
-                            "F-J09-STEALTH"
-                        ],
+                            "F-J09-STEALTH",
+            "F-P08-BITE"
+        ],
         "increase_effect":  "相应动作/更新更迟或更少；与其他阶段总时长同时约束。",
-        "decrease_effect":  "更早/更频繁；不保证能绕过其他冷却或释放门槛。"
+        "decrease_effect":  "更早/更频繁；不保证能绕过其他冷却或释放门槛。",
+        "p08_evidence": {"scope":"P08 51/51 and legacy Combat25/25; visuals/hardware UNVERIFIED","source_sha256":"4f6b7ebd968256206cdf0b2bc651970937b2f25226eef788ca0bcc319bbbf81a"},
+        "p08_1_evidence": {"date":"2026-11-18","scope":"P08.1 55/55 and legacy Combat25/25; P06 land/surface actions, full land motion, normal strength, phase/resource equality and cancel tested; visual/hardware UNVERIFIED","source_hashes":{"scripts/animal/bite_adapter.gd":"ce0e5b07269c856348e0b2ed4f4994d9d7352b9faaf7492967b387f97d4bcc6e","scripts/animal/bite_lab.gd":"214df9992ec266df1441f46aa401eb7a6fafd919f13813785b6784e0f08afbd2","scripts/level01/combat_resolver.gd":"42991b266beb9df333fb704f706fcd60b67022757577a9de9c10c18cd500cf3a","tests/animal_bite_test.gd":"880f0d413c8cf752e208348338645d45016a0be63a87a748a7d62d331cfac522","resources/animal/p06_attack_profile.tres":"07be435b2cb41dee91f5ab3b7341e7f638244a24bdbd5efdfd8545a36a2866a7"},"design_intent":"User confirmed P06 actions only and no strong/weak selection","numeric_approval":"Existing resource values unchanged; official numeric values remain UNKNOWN"},
+        "p08_2_evidence": {"date":"2026-11-18","scope":"P08.2 headless82/82; full-action early/recovery/expiry, 55deg assist, actual target-direction cover, bounded angle/height/range, low-fps executed water arc vs endpoint chord, reset/one-result verified; Combat25/25. Visual/hardware UNVERIFIED.","source_hashes":{"scripts/animal/bite_settings.gd":"ed82570f7f2b6d546a6f76316342c938d14eac5ce1b8482d0723c90f4e6e4e91","resources/animal/p08_bite_settings.tres":"c07cd80dd1667c36c30c03f01a6f1275300d1fa61d44db7e38b1ffba3d058cca","scripts/animal/mouth_sweep.gd":"1ad5d5e24f7806ef0e07b21274ecf05af8d1ecbbfa984741605f1f974f72f46b","scripts/animal/bite_adapter.gd":"868ce59b26b58e7d6b26ead036670168aa5fbaec8e1dd8856ad60ccca659777c","scripts/animal/bite_event_bridge.gd":"840418943c61545f51dea451b8f57f0b75e50a55f5c81c36162efe2db30a8d11","scripts/animal/bite_lab.gd":"0d460f00503549a1cfa3deaac1976670d480f129d6b4c7f174761b01ffed14df","scripts/animal/bite_target.gd":"7190c61d409c1a61f844e57b1c0b0e816b48c7136c0988a3e1c0034b6cc42769","scripts/animal/animal_motor.gd":"cabb49e955e05504ee04c9a5586d3ec2f43ec231e27b388ccb6dd11b8d5a7433","scripts/level01/combat_resolver.gd":"58b5e902579021d726e76b6a88e0d81e8c6401a784b9936f5cc21a8f38b5f2ff","tests/animal_bite_test.gd":"559231dcf7e6be19ee3009a48fd07e21b86e683ffc93d810cd59034ad4725e4d","resources/animal/p06_attack_profile.tres":"07be435b2cb41dee91f5ab3b7341e7f638244a24bdbd5efdfd8545a36a2866a7"},"numeric_approval":"PROPOSED exact seeds; user confirms full-action/motion-domain/angle-tolerance intent, not exact numbers"}
     },
     {
         "parameter_id":  "PAR-ENCOUNTERS-COMBAT_RESOLVER-ATTACK_COOLDOWN",
@@ -50981,8 +51021,9 @@
                                  "tests/jaguar_main_test.gd",
                                  "scripts/level01/jaguar_stealth_health.gd",
                                  "scripts/level01/jaguar_search.gd",
-                                 "tests/jaguar_stealth_test.gd"
-                             ],
+                                 "tests/jaguar_stealth_test.gd",
+            "scripts/animal/bite_adapter.gd", "scripts/animal/mouth_sweep.gd", "tests/animal_bite_test.gd"
+        ],
         "data_source":  "var",
         "file_path":  "scripts/level01/combat_resolver.gd",
         "scene_name":  "N/A",
@@ -51024,8 +51065,11 @@
                             "after":  "0.8",
                             "reason":  "J09 consumer only; defaults/scene overrides/approval unchanged",
                             "approval":  "unchanged"
-                        }
-                    ],
+                        },
+            {"date":"2026-11-18","before":"0.8","after":"0.8","reason":"P08 opt-in candidate provider, unchanged defaults, old Combat25/25. Source hash/evidence apply only to this scope.","approval":"No design approval change"},
+            {"date":"2026-11-18","before":"0.8","after":"0.8","reason":"P08.1 reuses P06 land/surface actions; one normal attack tier. No seed changes. Old production branch remains separate.","approval":"User confirms action/unified-tier intent only; existing numeric approval unchanged"},
+            {"date":"2026-11-18","before":"0.8","after":"0.8","reason":"P08.2 full-action continuous candidates; radius widened, front-sector assistance, actual Motor path; target geometry split/preserved","approval":"User approves expanded detection intent; exact new values PROPOSED, official UNKNOWN"}
+        ],
         "design_status":  "UNKNOWN",
         "implementation_status":  "VERIFIED",
         "notes":  [
@@ -51107,10 +51151,14 @@
         "formula_ids":  [
                             "F-COMBAT-CYCLE",
                             "F-J06-ENCOUNTER",
-                            "F-J09-STEALTH"
-                        ],
+                            "F-J09-STEALTH",
+            "F-P08-BITE"
+        ],
         "increase_effect":  "相应动作/更新更迟或更少；与其他阶段总时长同时约束。",
-        "decrease_effect":  "更早/更频繁；不保证能绕过其他冷却或释放门槛。"
+        "decrease_effect":  "更早/更频繁；不保证能绕过其他冷却或释放门槛。",
+        "p08_evidence": {"scope":"P08 51/51 and legacy Combat25/25; visuals/hardware UNVERIFIED","source_sha256":"4f6b7ebd968256206cdf0b2bc651970937b2f25226eef788ca0bcc319bbbf81a"},
+        "p08_1_evidence": {"date":"2026-11-18","scope":"P08.1 55/55 and legacy Combat25/25; P06 land/surface actions, full land motion, normal strength, phase/resource equality and cancel tested; visual/hardware UNVERIFIED","source_hashes":{"scripts/animal/bite_adapter.gd":"ce0e5b07269c856348e0b2ed4f4994d9d7352b9faaf7492967b387f97d4bcc6e","scripts/animal/bite_lab.gd":"214df9992ec266df1441f46aa401eb7a6fafd919f13813785b6784e0f08afbd2","scripts/level01/combat_resolver.gd":"42991b266beb9df333fb704f706fcd60b67022757577a9de9c10c18cd500cf3a","tests/animal_bite_test.gd":"880f0d413c8cf752e208348338645d45016a0be63a87a748a7d62d331cfac522","resources/animal/p06_attack_profile.tres":"07be435b2cb41dee91f5ab3b7341e7f638244a24bdbd5efdfd8545a36a2866a7"},"design_intent":"User confirmed P06 actions only and no strong/weak selection","numeric_approval":"Existing resource values unchanged; official numeric values remain UNKNOWN"},
+        "p08_2_evidence": {"date":"2026-11-18","scope":"P08.2 headless82/82; full-action early/recovery/expiry, 55deg assist, actual target-direction cover, bounded angle/height/range, low-fps executed water arc vs endpoint chord, reset/one-result verified; Combat25/25. Visual/hardware UNVERIFIED.","source_hashes":{"scripts/animal/bite_settings.gd":"ed82570f7f2b6d546a6f76316342c938d14eac5ce1b8482d0723c90f4e6e4e91","resources/animal/p08_bite_settings.tres":"c07cd80dd1667c36c30c03f01a6f1275300d1fa61d44db7e38b1ffba3d058cca","scripts/animal/mouth_sweep.gd":"1ad5d5e24f7806ef0e07b21274ecf05af8d1ecbbfa984741605f1f974f72f46b","scripts/animal/bite_adapter.gd":"868ce59b26b58e7d6b26ead036670168aa5fbaec8e1dd8856ad60ccca659777c","scripts/animal/bite_event_bridge.gd":"840418943c61545f51dea451b8f57f0b75e50a55f5c81c36162efe2db30a8d11","scripts/animal/bite_lab.gd":"0d460f00503549a1cfa3deaac1976670d480f129d6b4c7f174761b01ffed14df","scripts/animal/bite_target.gd":"7190c61d409c1a61f844e57b1c0b0e816b48c7136c0988a3e1c0034b6cc42769","scripts/animal/animal_motor.gd":"cabb49e955e05504ee04c9a5586d3ec2f43ec231e27b388ccb6dd11b8d5a7433","scripts/level01/combat_resolver.gd":"58b5e902579021d726e76b6a88e0d81e8c6401a784b9936f5cc21a8f38b5f2ff","tests/animal_bite_test.gd":"559231dcf7e6be19ee3009a48fd07e21b86e683ffc93d810cd59034ad4725e4d","resources/animal/p06_attack_profile.tres":"07be435b2cb41dee91f5ab3b7341e7f638244a24bdbd5efdfd8545a36a2866a7"},"numeric_approval":"PROPOSED exact seeds; user confirms full-action/motion-domain/angle-tolerance intent, not exact numbers"}
     },
     {
         "parameter_id":  "PAR-ENCOUNTERS-COMBAT_RESOLVER-WEAK_STRENGTH",
@@ -51158,8 +51206,9 @@
                                  "scripts/level01/jaguar_stealth_health.gd",
                                  "scripts/level01/jaguar_encounter.gd",
                                  "scripts/level01/jaguar_search.gd",
-                                 "tests/jaguar_stealth_test.gd"
-                             ],
+                                 "tests/jaguar_stealth_test.gd",
+            "scripts/animal/bite_adapter.gd", "scripts/animal/mouth_sweep.gd", "tests/animal_bite_test.gd"
+        ],
         "data_source":  "var",
         "file_path":  "scripts/level01/combat_resolver.gd",
         "scene_name":  "N/A",
@@ -51193,8 +51242,11 @@
                             "after":  "0.5",
                             "reason":  "J09 consumer only; defaults/scene overrides/approval unchanged",
                             "approval":  "unchanged"
-                        }
-                    ],
+                        },
+            {"date":"2026-11-18","before":"0.5","after":"0.5","reason":"P08 opt-in candidate provider, unchanged defaults, old Combat25/25. Source hash/evidence apply only to this scope.","approval":"No design approval change"},
+            {"date":"2026-11-18","before":"0.5","after":"0.5","reason":"P08.1 reuses P06 land/surface actions; one normal attack tier. No seed changes. Old production branch remains separate.","approval":"User confirms action/unified-tier intent only; existing numeric approval unchanged"},
+            {"date":"2026-11-18","before":"0.5","after":"0.5","reason":"P08.2 full-action continuous candidates; radius widened, front-sector assistance, actual Motor path; target geometry split/preserved","approval":"User approves expanded detection intent; exact new values PROPOSED, official UNKNOWN"}
+        ],
         "design_status":  "UNKNOWN",
         "implementation_status":  "VERIFIED",
         "notes":  [
@@ -51225,10 +51277,14 @@
                       ],
         "formula_ids":  [
                             "F-COMBAT-ARC",
-                            "F-J09-STEALTH"
-                        ],
+                            "F-J09-STEALTH",
+            "F-P08-BITE"
+        ],
         "increase_effect":  "对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。",
-        "decrease_effect":  "同上，改变前检查关联模块和边界；不猜测未确认的设计效果。"
+        "decrease_effect":  "同上，改变前检查关联模块和边界；不猜测未确认的设计效果。",
+        "p08_evidence": {"scope":"P08 51/51 and legacy Combat25/25; visuals/hardware UNVERIFIED","source_sha256":"4f6b7ebd968256206cdf0b2bc651970937b2f25226eef788ca0bcc319bbbf81a"},
+        "p08_1_evidence": {"date":"2026-11-18","scope":"P08.1 55/55 and legacy Combat25/25; P06 land/surface actions, full land motion, normal strength, phase/resource equality and cancel tested; visual/hardware UNVERIFIED","source_hashes":{"scripts/animal/bite_adapter.gd":"ce0e5b07269c856348e0b2ed4f4994d9d7352b9faaf7492967b387f97d4bcc6e","scripts/animal/bite_lab.gd":"214df9992ec266df1441f46aa401eb7a6fafd919f13813785b6784e0f08afbd2","scripts/level01/combat_resolver.gd":"42991b266beb9df333fb704f706fcd60b67022757577a9de9c10c18cd500cf3a","tests/animal_bite_test.gd":"880f0d413c8cf752e208348338645d45016a0be63a87a748a7d62d331cfac522","resources/animal/p06_attack_profile.tres":"07be435b2cb41dee91f5ab3b7341e7f638244a24bdbd5efdfd8545a36a2866a7"},"design_intent":"User confirmed P06 actions only and no strong/weak selection","numeric_approval":"Existing resource values unchanged; official numeric values remain UNKNOWN"},
+        "p08_2_evidence": {"date":"2026-11-18","scope":"P08.2 headless82/82; full-action early/recovery/expiry, 55deg assist, actual target-direction cover, bounded angle/height/range, low-fps executed water arc vs endpoint chord, reset/one-result verified; Combat25/25. Visual/hardware UNVERIFIED.","source_hashes":{"scripts/animal/bite_settings.gd":"ed82570f7f2b6d546a6f76316342c938d14eac5ce1b8482d0723c90f4e6e4e91","resources/animal/p08_bite_settings.tres":"c07cd80dd1667c36c30c03f01a6f1275300d1fa61d44db7e38b1ffba3d058cca","scripts/animal/mouth_sweep.gd":"1ad5d5e24f7806ef0e07b21274ecf05af8d1ecbbfa984741605f1f974f72f46b","scripts/animal/bite_adapter.gd":"868ce59b26b58e7d6b26ead036670168aa5fbaec8e1dd8856ad60ccca659777c","scripts/animal/bite_event_bridge.gd":"840418943c61545f51dea451b8f57f0b75e50a55f5c81c36162efe2db30a8d11","scripts/animal/bite_lab.gd":"0d460f00503549a1cfa3deaac1976670d480f129d6b4c7f174761b01ffed14df","scripts/animal/bite_target.gd":"7190c61d409c1a61f844e57b1c0b0e816b48c7136c0988a3e1c0034b6cc42769","scripts/animal/animal_motor.gd":"cabb49e955e05504ee04c9a5586d3ec2f43ec231e27b388ccb6dd11b8d5a7433","scripts/level01/combat_resolver.gd":"58b5e902579021d726e76b6a88e0d81e8c6401a784b9936f5cc21a8f38b5f2ff","tests/animal_bite_test.gd":"559231dcf7e6be19ee3009a48fd07e21b86e683ffc93d810cd59034ad4725e4d","resources/animal/p06_attack_profile.tres":"07be435b2cb41dee91f5ab3b7341e7f638244a24bdbd5efdfd8545a36a2866a7"},"numeric_approval":"PROPOSED exact seeds; user confirms full-action/motion-domain/angle-tolerance intent, not exact numbers"}
     },
     {
         "parameter_id":  "PAR-ENCOUNTERS-COMBAT_RESOLVER-STRONG_STRENGTH",
@@ -51282,8 +51338,9 @@
                                  "tests/jaguar_main_test.gd",
                                  "scripts/level01/jaguar_stealth_health.gd",
                                  "scripts/level01/jaguar_search.gd",
-                                 "tests/jaguar_stealth_test.gd"
-                             ],
+                                 "tests/jaguar_stealth_test.gd",
+            "scripts/animal/bite_adapter.gd", "scripts/animal/mouth_sweep.gd", "tests/animal_bite_test.gd"
+        ],
         "data_source":  "var",
         "file_path":  "scripts/level01/combat_resolver.gd",
         "scene_name":  "N/A",
@@ -51325,8 +51382,11 @@
                             "after":  "1.0",
                             "reason":  "J09 consumer only; defaults/scene overrides/approval unchanged",
                             "approval":  "unchanged"
-                        }
-                    ],
+                        },
+            {"date":"2026-11-18","before":"1.0","after":"1.0","reason":"P08 opt-in candidate provider, unchanged defaults, old Combat25/25. Source hash/evidence apply only to this scope.","approval":"No design approval change"},
+            {"date":"2026-11-18","before":"1.0","after":"1.0","reason":"P08.1 reuses P06 land/surface actions; one normal attack tier. No seed changes. Old production branch remains separate.","approval":"User confirms action/unified-tier intent only; existing numeric approval unchanged"},
+            {"date":"2026-11-18","before":"1.0","after":"1.0","reason":"P08.2 full-action continuous candidates; radius widened, front-sector assistance, actual Motor path; target geometry split/preserved","approval":"User approves expanded detection intent; exact new values PROPOSED, official UNKNOWN"}
+        ],
         "design_status":  "UNKNOWN",
         "implementation_status":  "VERIFIED",
         "notes":  [
@@ -51337,8 +51397,8 @@
 
                             ],
         "runtime_assignments":  [
-
-                                ],
+            {"file":"scripts/animal/bite_adapter.gd","scope":"P08.1 only; production default unchanged","expression":"Resolver.request_attack(normal) freezes strong_strength as sole P08 strength; legacy name only","validation":"P08.1 55/55 and legacy Combat25/25; P06 land/surface actions, full land motion, normal strength, phase/resource equality and cancel tested; visual/hardware UNVERIFIED"}
+        ],
         "use_sites":  [
                           {
                               "file":  "scripts/level01/combat_resolver.gd",
@@ -51362,10 +51422,14 @@
         "formula_ids":  [
                             "F-COMBAT-ARC",
                             "F-J06-ENCOUNTER",
-                            "F-J09-STEALTH"
-                        ],
+                            "F-J09-STEALTH",
+            "F-P08-BITE"
+        ],
         "increase_effect":  "对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。",
-        "decrease_effect":  "同上，改变前检查关联模块和边界；不猜测未确认的设计效果。"
+        "decrease_effect":  "同上，改变前检查关联模块和边界；不猜测未确认的设计效果。",
+        "p08_evidence": {"scope":"P08 51/51 and legacy Combat25/25; visuals/hardware UNVERIFIED","source_sha256":"4f6b7ebd968256206cdf0b2bc651970937b2f25226eef788ca0bcc319bbbf81a"},
+        "p08_1_evidence": {"date":"2026-11-18","scope":"P08.1 55/55 and legacy Combat25/25; P06 land/surface actions, full land motion, normal strength, phase/resource equality and cancel tested; visual/hardware UNVERIFIED","source_hashes":{"scripts/animal/bite_adapter.gd":"ce0e5b07269c856348e0b2ed4f4994d9d7352b9faaf7492967b387f97d4bcc6e","scripts/animal/bite_lab.gd":"214df9992ec266df1441f46aa401eb7a6fafd919f13813785b6784e0f08afbd2","scripts/level01/combat_resolver.gd":"42991b266beb9df333fb704f706fcd60b67022757577a9de9c10c18cd500cf3a","tests/animal_bite_test.gd":"880f0d413c8cf752e208348338645d45016a0be63a87a748a7d62d331cfac522","resources/animal/p06_attack_profile.tres":"07be435b2cb41dee91f5ab3b7341e7f638244a24bdbd5efdfd8545a36a2866a7"},"design_intent":"User confirmed P06 actions only and no strong/weak selection","numeric_approval":"Existing resource values unchanged; official numeric values remain UNKNOWN"},
+        "p08_2_evidence": {"date":"2026-11-18","scope":"P08.2 headless82/82; full-action early/recovery/expiry, 55deg assist, actual target-direction cover, bounded angle/height/range, low-fps executed water arc vs endpoint chord, reset/one-result verified; Combat25/25. Visual/hardware UNVERIFIED.","source_hashes":{"scripts/animal/bite_settings.gd":"ed82570f7f2b6d546a6f76316342c938d14eac5ce1b8482d0723c90f4e6e4e91","resources/animal/p08_bite_settings.tres":"c07cd80dd1667c36c30c03f01a6f1275300d1fa61d44db7e38b1ffba3d058cca","scripts/animal/mouth_sweep.gd":"1ad5d5e24f7806ef0e07b21274ecf05af8d1ecbbfa984741605f1f974f72f46b","scripts/animal/bite_adapter.gd":"868ce59b26b58e7d6b26ead036670168aa5fbaec8e1dd8856ad60ccca659777c","scripts/animal/bite_event_bridge.gd":"840418943c61545f51dea451b8f57f0b75e50a55f5c81c36162efe2db30a8d11","scripts/animal/bite_lab.gd":"0d460f00503549a1cfa3deaac1976670d480f129d6b4c7f174761b01ffed14df","scripts/animal/bite_target.gd":"7190c61d409c1a61f844e57b1c0b0e816b48c7136c0988a3e1c0034b6cc42769","scripts/animal/animal_motor.gd":"cabb49e955e05504ee04c9a5586d3ec2f43ec231e27b388ccb6dd11b8d5a7433","scripts/level01/combat_resolver.gd":"58b5e902579021d726e76b6a88e0d81e8c6401a784b9936f5cc21a8f38b5f2ff","tests/animal_bite_test.gd":"559231dcf7e6be19ee3009a48fd07e21b86e683ffc93d810cd59034ad4725e4d","resources/animal/p06_attack_profile.tres":"07be435b2cb41dee91f5ab3b7341e7f638244a24bdbd5efdfd8545a36a2866a7"},"numeric_approval":"PROPOSED exact seeds; user confirms full-action/motion-domain/angle-tolerance intent, not exact numbers"}
     },
     {
         "parameter_id":  "PAR-ENCOUNTERS-COMBAT_RESOLVER-OBSTACLE_MASK",
@@ -51424,8 +51488,9 @@
                                  "tests/jaguar_main_test.gd",
                                  "scripts/level01/jaguar_stealth_health.gd",
                                  "scripts/level01/jaguar_search.gd",
-                                 "tests/jaguar_stealth_test.gd"
-                             ],
+                                 "tests/jaguar_stealth_test.gd",
+            "scripts/animal/bite_adapter.gd", "scripts/animal/mouth_sweep.gd", "tests/animal_bite_test.gd"
+        ],
         "data_source":  "var",
         "file_path":  "scripts/level01/combat_resolver.gd",
         "scene_name":  "N/A",
@@ -51467,8 +51532,11 @@
                             "after":  "5",
                             "reason":  "J09 consumer only; defaults/scene overrides/approval unchanged",
                             "approval":  "unchanged"
-                        }
-                    ],
+                        },
+            {"date":"2026-11-18","before":"5","after":"5","reason":"P08 opt-in candidate provider, unchanged defaults, old Combat25/25. Source hash/evidence apply only to this scope.","approval":"No design approval change"},
+            {"date":"2026-11-18","before":"5","after":"5","reason":"P08.1 reuses P06 land/surface actions; one normal attack tier. No seed changes. Old production branch remains separate.","approval":"User confirms action/unified-tier intent only; existing numeric approval unchanged"},
+            {"date":"2026-11-18","before":"5","after":"5","reason":"P08.2 full-action continuous candidates; radius widened, front-sector assistance, actual Motor path; target geometry split/preserved","approval":"User approves expanded detection intent; exact new values PROPOSED, official UNKNOWN"}
+        ],
         "design_status":  "UNKNOWN",
         "implementation_status":  "VERIFIED",
         "notes":  [
@@ -51565,10 +51633,14 @@
         "formula_ids":  [
                             "F-COMBAT-ARC",
                             "F-J06-ENCOUNTER",
-                            "F-J09-STEALTH"
-                        ],
+                            "F-J09-STEALTH",
+            "F-P08-BITE"
+        ],
         "increase_effect":  "N/A（编码/选择值，不能按大或小调平衡）",
-        "decrease_effect":  "N/A（编码/选择值，不能按大或小调平衡）"
+        "decrease_effect":  "N/A（编码/选择值，不能按大或小调平衡）",
+        "p08_evidence": {"scope":"P08 51/51 and legacy Combat25/25; visuals/hardware UNVERIFIED","source_sha256":"4f6b7ebd968256206cdf0b2bc651970937b2f25226eef788ca0bcc319bbbf81a"},
+        "p08_1_evidence": {"date":"2026-11-18","scope":"P08.1 55/55 and legacy Combat25/25; P06 land/surface actions, full land motion, normal strength, phase/resource equality and cancel tested; visual/hardware UNVERIFIED","source_hashes":{"scripts/animal/bite_adapter.gd":"ce0e5b07269c856348e0b2ed4f4994d9d7352b9faaf7492967b387f97d4bcc6e","scripts/animal/bite_lab.gd":"214df9992ec266df1441f46aa401eb7a6fafd919f13813785b6784e0f08afbd2","scripts/level01/combat_resolver.gd":"42991b266beb9df333fb704f706fcd60b67022757577a9de9c10c18cd500cf3a","tests/animal_bite_test.gd":"880f0d413c8cf752e208348338645d45016a0be63a87a748a7d62d331cfac522","resources/animal/p06_attack_profile.tres":"07be435b2cb41dee91f5ab3b7341e7f638244a24bdbd5efdfd8545a36a2866a7"},"design_intent":"User confirmed P06 actions only and no strong/weak selection","numeric_approval":"Existing resource values unchanged; official numeric values remain UNKNOWN"},
+        "p08_2_evidence": {"date":"2026-11-18","scope":"P08.2 headless82/82; full-action early/recovery/expiry, 55deg assist, actual target-direction cover, bounded angle/height/range, low-fps executed water arc vs endpoint chord, reset/one-result verified; Combat25/25. Visual/hardware UNVERIFIED.","source_hashes":{"scripts/animal/bite_settings.gd":"ed82570f7f2b6d546a6f76316342c938d14eac5ce1b8482d0723c90f4e6e4e91","resources/animal/p08_bite_settings.tres":"c07cd80dd1667c36c30c03f01a6f1275300d1fa61d44db7e38b1ffba3d058cca","scripts/animal/mouth_sweep.gd":"1ad5d5e24f7806ef0e07b21274ecf05af8d1ecbbfa984741605f1f974f72f46b","scripts/animal/bite_adapter.gd":"868ce59b26b58e7d6b26ead036670168aa5fbaec8e1dd8856ad60ccca659777c","scripts/animal/bite_event_bridge.gd":"840418943c61545f51dea451b8f57f0b75e50a55f5c81c36162efe2db30a8d11","scripts/animal/bite_lab.gd":"0d460f00503549a1cfa3deaac1976670d480f129d6b4c7f174761b01ffed14df","scripts/animal/bite_target.gd":"7190c61d409c1a61f844e57b1c0b0e816b48c7136c0988a3e1c0034b6cc42769","scripts/animal/animal_motor.gd":"cabb49e955e05504ee04c9a5586d3ec2f43ec231e27b388ccb6dd11b8d5a7433","scripts/level01/combat_resolver.gd":"58b5e902579021d726e76b6a88e0d81e8c6401a784b9936f5cc21a8f38b5f2ff","tests/animal_bite_test.gd":"559231dcf7e6be19ee3009a48fd07e21b86e683ffc93d810cd59034ad4725e4d","resources/animal/p06_attack_profile.tres":"07be435b2cb41dee91f5ab3b7341e7f638244a24bdbd5efdfd8545a36a2866a7"},"numeric_approval":"PROPOSED exact seeds; user confirms full-action/motion-domain/angle-tolerance intent, not exact numbers"}
     },
     {
         "parameter_id":  "PAR-WORLD-GAMEPLAY_ZONES-OCCLUDER_MASK",
@@ -79906,8 +79978,9 @@
                              "resources/animal/mother_p06_v1.tres",
                              "tests/animal_animation_feedback_test.gd",
                              "tools/animal_assets/author_caiman_actions.py",
-                             "tests/animal_posture_test.gd"
-                         ],
+                             "tests/animal_posture_test.gd",
+            "scripts/animal/bite_lab.gd", "scripts/animal/bite_adapter.gd", "tests/animal_bite_test.gd"
+        ],
     "data_source":  "GDScript Resource @export default + explicit subresource overrides",
     "file_path":  "scripts/animal/animal_profile.gd",
     "scene_name":  "animal_lab.tscn",
@@ -79952,8 +80025,9 @@
                         "after":  "Numerical values unchanged;new conditional consumer",
                         "reason":  "P06 walk lower preferred cadence only; swim speed/turn weights and surface posture use existing swim_blend_s; leveling attachments replaces old paw-plane tilt",
                         "approval":  "Exact seed values PROPOSED; official status unchanged"
-                    }
-                ],
+                    },
+            {"date":"2026-11-18","before":"Vector3(1.6, 0.55, 2.8)","after":"Vector3(1.6, 0.55, 2.8)","reason":"P08.1 reuses P06 land/surface actions; one normal attack tier. No seed changes. Old production branch remains separate.","approval":"User confirms action/unified-tier intent only; existing numeric approval unchanged"}
+        ],
     "design_status":  "PROPOSED",
     "implementation_status":  "IMPLEMENTED",
     "notes":  [
@@ -79992,8 +80066,9 @@
                         "F-P05-ROTATION-BODY",
                         "F-P06-CAMERA-FRAMING",
                         "F-P06-ADAPTIVE-SUPPORT",
-                        "F-P06-WALK-SURFACE"
-                    ],
+                        "F-P06-WALK-SURFACE",
+            "F-P08-BITE"
+        ],
     "increase_effect":  "按单位改变请求/几何/布局；无通用单调平衡结论",
     "decrease_effect":  "同上；不可据展示推导实际碰撞或正式设计",
     "source_hashes":  {
@@ -80014,8 +80089,9 @@
                           "tests/animal_posture_test.gd":  "9ee4e5baed42e3ed87ce43e1887e31498ba6a366cf25f9478dae69c0c041a159",
                           "tests/animal_animation_feedback_test.gd":  "305ae465cb26327218d11268185cce2d7423c16de9c966e16b1373246361367c"
                       },
-    "verification_scope":  "P05 targeted Motor33 checks; body extent formulas source-inspected; final art/hardware UNVERIFIED"
-},
+    "verification_scope":  "P05 targeted Motor33 checks; body extent formulas source-inspected; final art/hardware UNVERIFIED",
+        "p08_1_evidence": {"date":"2026-11-18","scope":"P08.1 55/55 and legacy Combat25/25; P06 land/surface actions, full land motion, normal strength, phase/resource equality and cancel tested; visual/hardware UNVERIFIED","source_hashes":{"scripts/animal/bite_adapter.gd":"ce0e5b07269c856348e0b2ed4f4994d9d7352b9faaf7492967b387f97d4bcc6e","scripts/animal/bite_lab.gd":"214df9992ec266df1441f46aa401eb7a6fafd919f13813785b6784e0f08afbd2","scripts/level01/combat_resolver.gd":"42991b266beb9df333fb704f706fcd60b67022757577a9de9c10c18cd500cf3a","tests/animal_bite_test.gd":"880f0d413c8cf752e208348338645d45016a0be63a87a748a7d62d331cfac522","resources/animal/p06_attack_profile.tres":"07be435b2cb41dee91f5ab3b7341e7f638244a24bdbd5efdfd8545a36a2866a7"},"design_intent":"User confirmed P06 actions only and no strong/weak selection","numeric_approval":"Existing resource values unchanged; official numeric values remain UNKNOWN"}
+    },
     {
         "parameter_id":  "PAR-WORLD-ANIMAL_LAB-PROFILE-NAVIGATION_CLEARANCE_M",
         "chinese_name":  "动物实验场 navigation_clearance_m",
@@ -80766,8 +80842,9 @@
                              "scripts/animal/animal_lab.gd",
                              "scripts/animal/animal_actor.gd",
                              "scripts/animal/placeholder_visual.gd",
-                             "scripts/animal/animal_motor.gd"
-                         ],
+                             "scripts/animal/animal_motor.gd",
+            "scripts/animal/bite_lab.gd", "scripts/animal/bite_adapter.gd", "tests/animal_bite_test.gd"
+        ],
     "data_source":  "GDScript Resource @export default + explicit subresource overrides",
     "file_path":  "scripts/animal/lab_config.gd",
     "scene_name":  "animal_lab.tscn",
@@ -80790,8 +80867,9 @@
                         "reason":  "P05 ramp approach: rotate about X instead of Z, entry from+Z uphill-Z; center .65 -\u003e .399973m so low lip joins flat. No production changes.",
                         "approval":  "PROPOSED; official design UNKNOWN; bug fix not balance approval",
                         "after":  "[Vector3(36, 0.4, 24), Vector3(5, 0.4, 4), Vector3(0.4, 2, 4), Vector3(4, 2, 0.4), Vector3(0.4, 1, 6), Vector3(0.4, 1, 6), Vector3(3, 0.2, 2), Vector3(5, 0.4, 5), Vector3(5, 0.4, 5), Vector3(0.4, 1, 5), Vector3(3, 2, 0.4)]"
-                    }
-                ],
+                    },
+            {"date":"2026-11-18","before":"[Vector3(36, 0.4, 24), Vector3(5, 0.4, 4), Vector3(0.4, 2, 4), Vector3(4, 2, 0.4), Vector3(0.4, 1, 6), Vector3(0.4, 1, 6), Vector3(3, 0.2, 2), Vector3(5, 0.4, 5), Vector3(5, 0.4, 5), Vector3(0.4, 1, 5), Vector3(3, 2, 0.4)]","after":"[Vector3(36, 0.4, 24), Vector3(5, 0.4, 4), Vector3(0.4, 2, 4), Vector3(4, 2, 0.4), Vector3(0.4, 1, 6), Vector3(0.4, 1, 6), Vector3(3, 0.2, 2), Vector3(5, 0.4, 5), Vector3(5, 0.4, 5), Vector3(0.4, 1, 5), Vector3(3, 2, 0.4)]","reason":"P08.1 reuses P06 land/surface actions; one normal attack tier. No seed changes. Old production branch remains separate.","approval":"User confirms action/unified-tier intent only; existing numeric approval unchanged"}
+        ],
     "design_status":  "PROPOSED",
     "implementation_status":  "IMPLEMENTED",
     "notes":  [
@@ -80809,8 +80887,9 @@
 
                   ],
     "formula_ids":  [
-                        "F-P05-RAMP-ENTRY"
-                    ],
+                        "F-P05-RAMP-ENTRY",
+            "F-P08-BITE"
+        ],
     "increase_effect":  "按单位改变请求/几何/布局；无通用单调平衡结论",
     "decrease_effect":  "同上；不可据展示推导实际碰撞或正式设计",
     "source_hashes":  {
@@ -80818,8 +80897,9 @@
                           "tests/animal_motor_test.gd":  "05493cb542893a349b74f203654ff3725705b68ba32382093016d107bf0a4ecf",
                           "scripts/animal/animal_lab.gd":  "b39f0be2bcbe48495c4455f1ebcaf7cd28d030e967c52c37281a477ac1ea94e2"
                       },
-    "verification_scope":  "38 physical checks PASS incl ground approach/climb/crest exit; ramp max actorY1.460244m; visual/hardware UNVERIFIED"
-},
+    "verification_scope":  "38 physical checks PASS incl ground approach/climb/crest exit; ramp max actorY1.460244m; visual/hardware UNVERIFIED",
+        "p08_1_evidence": {"date":"2026-11-18","scope":"P08.1 55/55 and legacy Combat25/25; P06 land/surface actions, full land motion, normal strength, phase/resource equality and cancel tested; visual/hardware UNVERIFIED","source_hashes":{"scripts/animal/bite_adapter.gd":"ce0e5b07269c856348e0b2ed4f4994d9d7352b9faaf7492967b387f97d4bcc6e","scripts/animal/bite_lab.gd":"214df9992ec266df1441f46aa401eb7a6fafd919f13813785b6784e0f08afbd2","scripts/level01/combat_resolver.gd":"42991b266beb9df333fb704f706fcd60b67022757577a9de9c10c18cd500cf3a","tests/animal_bite_test.gd":"880f0d413c8cf752e208348338645d45016a0be63a87a748a7d62d331cfac522","resources/animal/p06_attack_profile.tres":"07be435b2cb41dee91f5ab3b7341e7f638244a24bdbd5efdfd8545a36a2866a7"},"design_intent":"User confirmed P06 actions only and no strong/weak selection","numeric_approval":"Existing resource values unchanged; official numeric values remain UNKNOWN"}
+    },
     {
     "parameter_id":  "PAR-WORLD-ANIMAL_LAB-CONFIG-FIXTURE_POSITIONS_M",
     "chinese_name":  "动物实验场 fixture_positions_m",
@@ -80846,8 +80926,9 @@
                              "scripts/animal/animal_lab.gd",
                              "scripts/animal/animal_actor.gd",
                              "scripts/animal/placeholder_visual.gd",
-                             "scripts/animal/animal_motor.gd"
-                         ],
+                             "scripts/animal/animal_motor.gd",
+            "scripts/animal/bite_lab.gd", "scripts/animal/bite_adapter.gd", "tests/animal_bite_test.gd"
+        ],
     "data_source":  "GDScript Resource @export default + explicit subresource overrides",
     "file_path":  "scripts/animal/lab_config.gd",
     "scene_name":  "animal_lab.tscn",
@@ -80870,8 +80951,9 @@
                         "reason":  "P05 ramp approach: rotate about X instead of Z, entry from+Z uphill-Z; center .65 -\u003e .399973m so low lip joins flat. No production changes.",
                         "approval":  "PROPOSED; official design UNKNOWN; bug fix not balance approval",
                         "after":  "[Vector3(0, -0.2, 0), Vector3(-10, 0.399973, -5), Vector3(-4, 1, -7), Vector3(-2, 1, -9), Vector3(3, 0.5, -5), Vector3(7.2, 0.5, -5), Vector3(-7, 0.1, -1), Vector3(10, 0.15, -4), Vector3(15, 0.15, -4), Vector3(7.5, 0.5, -4), Vector3(0, 1, -3)]"
-                    }
-                ],
+                    },
+            {"date":"2026-11-18","before":"[Vector3(0, -0.2, 0), Vector3(-10, 0.399973, -5), Vector3(-4, 1, -7), Vector3(-2, 1, -9), Vector3(3, 0.5, -5), Vector3(7.2, 0.5, -5), Vector3(-7, 0.1, -1), Vector3(10, 0.15, -4), Vector3(15, 0.15, -4), Vector3(7.5, 0.5, -4), Vector3(0, 1, -3)]","after":"[Vector3(0, -0.2, 0), Vector3(-10, 0.399973, -5), Vector3(-4, 1, -7), Vector3(-2, 1, -9), Vector3(3, 0.5, -5), Vector3(7.2, 0.5, -5), Vector3(-7, 0.1, -1), Vector3(10, 0.15, -4), Vector3(15, 0.15, -4), Vector3(7.5, 0.5, -4), Vector3(0, 1, -3)]","reason":"P08.1 reuses P06 land/surface actions; one normal attack tier. No seed changes. Old production branch remains separate.","approval":"User confirms action/unified-tier intent only; existing numeric approval unchanged"}
+        ],
     "design_status":  "PROPOSED",
     "implementation_status":  "IMPLEMENTED",
     "notes":  [
@@ -80889,8 +80971,9 @@
 
                   ],
     "formula_ids":  [
-                        "F-P05-RAMP-ENTRY"
-                    ],
+                        "F-P05-RAMP-ENTRY",
+            "F-P08-BITE"
+        ],
     "increase_effect":  "按单位改变请求/几何/布局；无通用单调平衡结论",
     "decrease_effect":  "同上；不可据展示推导实际碰撞或正式设计",
     "source_hashes":  {
@@ -80898,8 +80981,9 @@
                           "tests/animal_motor_test.gd":  "05493cb542893a349b74f203654ff3725705b68ba32382093016d107bf0a4ecf",
                           "scripts/animal/animal_lab.gd":  "b39f0be2bcbe48495c4455f1ebcaf7cd28d030e967c52c37281a477ac1ea94e2"
                       },
-    "verification_scope":  "38 physical checks PASS incl ground approach/climb/crest exit; ramp max actorY1.460244m; visual/hardware UNVERIFIED"
-},
+    "verification_scope":  "38 physical checks PASS incl ground approach/climb/crest exit; ramp max actorY1.460244m; visual/hardware UNVERIFIED",
+        "p08_1_evidence": {"date":"2026-11-18","scope":"P08.1 55/55 and legacy Combat25/25; P06 land/surface actions, full land motion, normal strength, phase/resource equality and cancel tested; visual/hardware UNVERIFIED","source_hashes":{"scripts/animal/bite_adapter.gd":"ce0e5b07269c856348e0b2ed4f4994d9d7352b9faaf7492967b387f97d4bcc6e","scripts/animal/bite_lab.gd":"214df9992ec266df1441f46aa401eb7a6fafd919f13813785b6784e0f08afbd2","scripts/level01/combat_resolver.gd":"42991b266beb9df333fb704f706fcd60b67022757577a9de9c10c18cd500cf3a","tests/animal_bite_test.gd":"880f0d413c8cf752e208348338645d45016a0be63a87a748a7d62d331cfac522","resources/animal/p06_attack_profile.tres":"07be435b2cb41dee91f5ab3b7341e7f638244a24bdbd5efdfd8545a36a2866a7"},"design_intent":"User confirmed P06 actions only and no strong/weak selection","numeric_approval":"Existing resource values unchanged; official numeric values remain UNKNOWN"}
+    },
     {
     "parameter_id":  "PAR-WORLD-ANIMAL_LAB-CONFIG-RAMP_ANGLE_RAD",
     "chinese_name":  "动物实验场 ramp_angle_rad",
@@ -88869,8 +88953,9 @@
                              "resources/animal/mother_p06_v1.tres",
                              "tools/animal_assets/author_caiman_actions.py",
                              "tools/animal_assets/caiman_attack_poses.py",
-                             "tests/animal_charged_attack_test.gd"
-                         ],
+                             "tests/animal_charged_attack_test.gd",
+            "scripts/animal/bite_lab.gd", "scripts/animal/bite_adapter.gd", "tests/animal_bite_test.gd"
+        ],
     "data_source":  "AnimalAnimationSettings @export defaults; .tres stores script only, no duplicate defaults",
     "file_path":  "resources/animal/p06_attack_profile.tres",
     "scene_name":  "animal_animation_lab.tscn",
@@ -88894,8 +88979,10 @@
                         "previous_runtime":  "29checksPASS:ground1.0000005m;water1.3003519m,peakRoot.4502266m,tip+.60984m above surface;markers once;wall stops andairhurt lands;coarse tick retainsapex.",
                         "reason":  "User requests lowerattack leap;onlywater pathY peak.45=\u003e.25 anddescendingknot.25=\u003e.14;XZ/timing/groundpath unchanged",
                         "approval":  "Lowerheightgoal user-authorized;exact.25/.14 PROPOSED,officialUNKNOWN"
-                    }
-                ],
+                    },
+            {"date":"2026-11-18","before":"{\"action_id\":\"\\u0026\\\"charge_lunge\\\"\",\"water_action_id\":\"\\u0026\\\"surface_charge_lunge\\\"\",\"phases_seconds\":\"PackedFloat32Array(0.3, 0.2, 0.6)\",\"trajectory_phases\":\"PackedFloat32Array(0, 0.3125, 0.625, 1)\",\"trajectory_meters\":\"PackedVector3Array(0, 0, 0, 0, 0, -1, 0, 0, -1, 0, 0, -1)\",\"water_trajectory_meters\":\"PackedVector3Array(0, 0, 0, 0, 0.25, -0.7, 0, 0.14, -1.3, 0, 0, -1.3)\",\"cancel_rules\":\"PackedStringArray(\\\"wall\\\", \\\"hurt\\\", \\\"death\\\", \\\"reset\\\", \\\"focus_loss\\\")\"}","after":"{\"action_id\":\"\\u0026\\\"charge_lunge\\\"\",\"water_action_id\":\"\\u0026\\\"surface_charge_lunge\\\"\",\"phases_seconds\":\"PackedFloat32Array(0.3, 0.2, 0.6)\",\"trajectory_phases\":\"PackedFloat32Array(0, 0.3125, 0.625, 1)\",\"trajectory_meters\":\"PackedVector3Array(0, 0, 0, 0, 0, -1, 0, 0, -1, 0, 0, -1)\",\"water_trajectory_meters\":\"PackedVector3Array(0, 0, 0, 0, 0.25, -0.7, 0, 0.14, -1.3, 0, 0, -1.3)\",\"cancel_rules\":\"PackedStringArray(\\\"wall\\\", \\\"hurt\\\", \\\"death\\\", \\\"reset\\\", \\\"focus_loss\\\")\"}","reason":"P08.1 reuses P06 land/surface actions; one normal attack tier. No seed changes. Old production branch remains separate.","approval":"User confirms action/unified-tier intent only; existing numeric approval unchanged"},
+            {"date":"2026-11-18","before":"{\"action_id\":\"\\u0026\\\"charge_lunge\\\"\",\"water_action_id\":\"\\u0026\\\"surface_charge_lunge\\\"\",\"phases_seconds\":\"PackedFloat32Array(0.3, 0.2, 0.6)\",\"trajectory_phases\":\"PackedFloat32Array(0, 0.3125, 0.625, 1)\",\"trajectory_meters\":\"PackedVector3Array(0, 0, 0, 0, 0, -1, 0, 0, -1, 0, 0, -1)\",\"water_trajectory_meters\":\"PackedVector3Array(0, 0, 0, 0, 0.25, -0.7, 0, 0.14, -1.3, 0, 0, -1.3)\",\"cancel_rules\":\"PackedStringArray(\\\"wall\\\", \\\"hurt\\\", \\\"death\\\", \\\"reset\\\", \\\"focus_loss\\\")\"}","after":"{\"action_id\":\"\\u0026\\\"charge_lunge\\\"\",\"water_action_id\":\"\\u0026\\\"surface_charge_lunge\\\"\",\"phases_seconds\":\"PackedFloat32Array(0.3, 0.2, 0.6)\",\"trajectory_phases\":\"PackedFloat32Array(0, 0.3125, 0.625, 1)\",\"trajectory_meters\":\"PackedVector3Array(0, 0, 0, 0, 0, -1, 0, 0, -1, 0, 0, -1)\",\"water_trajectory_meters\":\"PackedVector3Array(0, 0, 0, 0, 0.25, -0.7, 0, 0.14, -1.3, 0, 0, -1.3)\",\"cancel_rules\":\"PackedStringArray(\\\"wall\\\", \\\"hurt\\\", \\\"death\\\", \\\"reset\\\", \\\"focus_loss\\\")\"}","reason":"P08.2 full-action continuous candidates; radius widened, front-sector assistance, actual Motor path; target geometry split/preserved","approval":"User approves expanded detection intent; exact new values PROPOSED, official UNKNOWN"}
+        ],
     "design_status":  "PROPOSED",
     "implementation_status":  "IMPLEMENTED",
     "notes":  [
@@ -88915,7 +89002,7 @@
     "use_sites":  [
 
                   ],
-    "formula_ids":  "F-P06-CHARGED-MOTION",
+    "formula_ids": ["F-P06-CHARGED-MOTION", "F-P08-BITE"],
     "increase_effect":  "按单位改变请求/几何/布局；无通用单调平衡结论",
     "decrease_effect":  "同上；不可据展示推导实际碰撞或正式设计",
     "source_hashes":  {
@@ -88935,8 +89022,10 @@
                           "resources/animal/p06_attack_profile.tres":  "07be435b2cb41dee91f5ab3b7341e7f638244a24bdbd5efdfd8545a36a2866a7",
                           "tests/animal_charged_attack_test.gd":  "25bf31ec387d2154d12c0047519acc9c267f923634ab1fac1bc1b1cfbe9e54da"
                       },
-    "verification_scope":  "29 charged attack/head tests rerun atlowerheight;import and12frame0. Prior27/63/40/25remain historical,notrerun forheight-onlytune. Visual/hardwareUNVERIFIED."
-},
+    "verification_scope":  "29 charged attack/head tests rerun atlowerheight;import and12frame0. Prior27/63/40/25remain historical,notrerun forheight-onlytune. Visual/hardwareUNVERIFIED.",
+        "p08_1_evidence": {"date":"2026-11-18","scope":"P08.1 55/55 and legacy Combat25/25; P06 land/surface actions, full land motion, normal strength, phase/resource equality and cancel tested; visual/hardware UNVERIFIED","source_hashes":{"scripts/animal/bite_adapter.gd":"ce0e5b07269c856348e0b2ed4f4994d9d7352b9faaf7492967b387f97d4bcc6e","scripts/animal/bite_lab.gd":"214df9992ec266df1441f46aa401eb7a6fafd919f13813785b6784e0f08afbd2","scripts/level01/combat_resolver.gd":"42991b266beb9df333fb704f706fcd60b67022757577a9de9c10c18cd500cf3a","tests/animal_bite_test.gd":"880f0d413c8cf752e208348338645d45016a0be63a87a748a7d62d331cfac522","resources/animal/p06_attack_profile.tres":"07be435b2cb41dee91f5ab3b7341e7f638244a24bdbd5efdfd8545a36a2866a7"},"design_intent":"User confirmed P06 actions only and no strong/weak selection","numeric_approval":"Existing resource values unchanged; official numeric values remain UNKNOWN"},
+        "p08_2_evidence": {"date":"2026-11-18","scope":"P08.2 headless82/82; full-action early/recovery/expiry, 55deg assist, actual target-direction cover, bounded angle/height/range, low-fps executed water arc vs endpoint chord, reset/one-result verified; Combat25/25. Visual/hardware UNVERIFIED.","source_hashes":{"scripts/animal/bite_settings.gd":"ed82570f7f2b6d546a6f76316342c938d14eac5ce1b8482d0723c90f4e6e4e91","resources/animal/p08_bite_settings.tres":"c07cd80dd1667c36c30c03f01a6f1275300d1fa61d44db7e38b1ffba3d058cca","scripts/animal/mouth_sweep.gd":"1ad5d5e24f7806ef0e07b21274ecf05af8d1ecbbfa984741605f1f974f72f46b","scripts/animal/bite_adapter.gd":"868ce59b26b58e7d6b26ead036670168aa5fbaec8e1dd8856ad60ccca659777c","scripts/animal/bite_event_bridge.gd":"840418943c61545f51dea451b8f57f0b75e50a55f5c81c36162efe2db30a8d11","scripts/animal/bite_lab.gd":"0d460f00503549a1cfa3deaac1976670d480f129d6b4c7f174761b01ffed14df","scripts/animal/bite_target.gd":"7190c61d409c1a61f844e57b1c0b0e816b48c7136c0988a3e1c0034b6cc42769","scripts/animal/animal_motor.gd":"cabb49e955e05504ee04c9a5586d3ec2f43ec231e27b388ccb6dd11b8d5a7433","scripts/level01/combat_resolver.gd":"58b5e902579021d726e76b6a88e0d81e8c6401a784b9936f5cc21a8f38b5f2ff","tests/animal_bite_test.gd":"559231dcf7e6be19ee3009a48fd07e21b86e683ffc93d810cd59034ad4725e4d","resources/animal/p06_attack_profile.tres":"07be435b2cb41dee91f5ab3b7341e7f638244a24bdbd5efdfd8545a36a2866a7"},"numeric_approval":"PROPOSED exact seeds; user confirms full-action/motion-domain/angle-tolerance intent, not exact numbers"}
+    },
 {
     "parameter_id":  "PAR-PRESENTATION-P06-ANIMATION-LOOK_YAW_LIMIT_RAD",
     "chinese_name":  "P06局部叠层 look_yaw_limit_rad",
@@ -92360,5 +92449,819 @@
                           "scripts/animal/adaptive_gait.gd":  "fcebd30b9cd609d8aad09a8128da421c93e1d84cc143d831cfb62bacad92928d"
                       },
     "verification_scope":  "Godot headless P07.3 73/73, held W from default spawn, calibrated collision and bidirectional seam. Visual UNVERIFIED."
+},
+{
+    "parameter_id":  "PAR-ENCOUNTERS-P08-BITE-MOUTH_OFFSET_M",
+    "chinese_name":  "P08实验咬击 mouth_offset_m",
+    "english_name":  "mouth_offset_m",
+    "system":  "encounters",
+    "category":  "H",
+    "purpose":  "Independent P08 logic mouth sweep. Resource is sole runtime entry; no production migration.",
+    "official_design_value":  "UNKNOWN",
+    "current_implementation_value":  "Vector3(0, 0, -1.3)",
+    "runtime_effective_value": "UNVERIFIED numeric property dump; current defaults exercised by P08.2 82 behavior checks",
+    "unit":  "m",
+    "data_type":  "Vector3",
+    "default_value":  "Vector3(0, 0, -1.3)",
+    "minimum":  "UNKNOWN",
+    "maximum":  "UNKNOWN",
+    "range_scope":  "Positive radius/rotation step and positive step budget required; experimental seeds, no Inspector clamp",
+    "step":  "N/A",
+    "formula":  "F-P08-BITE",
+    "calculation_dependencies":  [
+                                     "PAR-ENCOUNTERS-COMBAT_RESOLVER-WINDUP_SECONDS",
+                                     "PAR-ENCOUNTERS-COMBAT_RESOLVER-ACTIVE_SECONDS",
+                                     "PAR-ENCOUNTERS-COMBAT_RESOLVER-RECOVERY_SECONDS",
+                                     "PAR-ENCOUNTERS-COMBAT_RESOLVER-ATTACK_COOLDOWN",
+                                     "PAR-ENCOUNTERS-COMBAT_RESOLVER-ATTACK_RADIUS",
+                                     "PAR-ENCOUNTERS-COMBAT_RESOLVER-ARC_DEGREES",
+                                     "PAR-ENCOUNTERS-COMBAT_RESOLVER-OBSTACLE_MASK",
+                                     "PAR-ENCOUNTERS-COMBAT_RESOLVER-WEAK_STRENGTH",
+                                     "PAR-ENCOUNTERS-COMBAT_RESOLVER-STRONG_STRENGTH"
+                                 ],
+    "use_conditions":  "animal_bite_lab.tscn only; one legacy impact at original windup crossing",
+    "affected_modules":  [
+                             "scripts/animal/bite_settings.gd",
+                             "resources/animal/p08_bite_settings.tres",
+                             "scripts/animal/mouth_sweep.gd",
+                             "scripts/animal/bite_adapter.gd",
+                             "scripts/animal/bite_event_bridge.gd",
+                             "scripts/animal/bite_lab.gd",
+                             "scripts/animal/bite_target.gd",
+                             "scripts/level01/combat_resolver.gd",
+                             "tests/animal_bite_test.gd"
+                         ],
+    "data_source":  "GDScript Resource defaults; p08_bite_settings.tres has no numeric overrides",
+    "file_path":  "scripts/animal/bite_settings.gd",
+    "scene_name":  "animal_bite_lab.tscn",
+    "node_path":  "AnimalBiteLab/AnimalActor/CombatAdapter/settings",
+    "script_or_resource_property":  "mouth_offset_m",
+    "source_line":  3,
+    "git_commit":  "f1ef417 + P08 workspace",
+    "last_verified":  "2026-11-18",
+    "history":  [
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "MISSING",
+                        "after":  "Vector3(0, 0, -1.3)",
+                        "reason":  "P08 opt-in contact sweep seed",
+                        "approval":  "PROPOSED; official UNKNOWN",
+                        "git_commit":  "f1ef417 + P08 workspace"
+                    },
+            {"date":"2026-11-18","before":"Vector3(0, 0, -1.3)","after":"Vector3(0, 0, -1.3)","reason":"P08.1 reuses P06 land/surface actions; one normal attack tier. No seed changes. Old production branch remains separate.","approval":"User confirms action/unified-tier intent only; existing numeric approval unchanged"},
+            {"date":"2026-11-18","before":"Vector3(0, 0, -1.3)","after":"Vector3(0, 0, -1.3)","reason":"P08.2 full-action continuous candidates; radius widened, front-sector assistance, actual Motor path; target geometry split/preserved","approval":"User approves expanded detection intent; exact new values PROPOSED, official UNKNOWN"}
+        ],
+    "design_status":  "PROPOSED",
+    "implementation_status":  "IMPLEMENTED",
+    "notes":  "Logic root-local mouth proxy; visual socket fit UNVERIFIED. Default and explicit overrides separate. No hardware output.",
+    "aliases":  [
+
+                ],
+    "scene_overrides":  [
+
+                        ],
+    "runtime_assignments":  [
+
+                            ],
+    "source_hashes": {
+    "scripts/animal/bite_settings.gd":  "ed82570f7f2b6d546a6f76316342c938d14eac5ce1b8482d0723c90f4e6e4e91",
+    "resources/animal/p08_bite_settings.tres":  "c07cd80dd1667c36c30c03f01a6f1275300d1fa61d44db7e38b1ffba3d058cca",
+    "scripts/animal/mouth_sweep.gd":  "1ad5d5e24f7806ef0e07b21274ecf05af8d1ecbbfa984741605f1f974f72f46b",
+    "scripts/animal/bite_adapter.gd":  "868ce59b26b58e7d6b26ead036670168aa5fbaec8e1dd8856ad60ccca659777c",
+    "scripts/animal/bite_event_bridge.gd":  "840418943c61545f51dea451b8f57f0b75e50a55f5c81c36162efe2db30a8d11",
+    "scripts/animal/bite_lab.gd":  "0d460f00503549a1cfa3deaac1976670d480f129d6b4c7f174761b01ffed14df",
+    "scripts/animal/bite_target.gd":  "7190c61d409c1a61f844e57b1c0b0e816b48c7136c0988a3e1c0034b6cc42769",
+    "scripts/animal/animal_motor.gd":  "cabb49e955e05504ee04c9a5586d3ec2f43ec231e27b388ccb6dd11b8d5a7433",
+    "scripts/level01/combat_resolver.gd":  "58b5e902579021d726e76b6a88e0d81e8c6401a784b9936f5cc21a8f38b5f2ff",
+    "tests/animal_bite_test.gd":  "559231dcf7e6be19ee3009a48fd07e21b86e683ffc93d810cd59034ad4725e4d",
+    "resources/animal/p06_attack_profile.tres":  "07be435b2cb41dee91f5ab3b7341e7f638244a24bdbd5efdfd8545a36a2866a7"
+},
+    "verification_scope": "P08.2 headless82/82; full-action early/recovery/expiry, 55deg assist, actual target-direction cover, bounded angle/height/range, low-fps executed water arc vs endpoint chord, reset/one-result verified; Combat25/25. Visual/hardware UNVERIFIED.",
+    "formula_ids":  [
+                        "F-P08-BITE"
+                    ],
+        "p08_1_evidence": {"date":"2026-11-18","scope":"P08.1 55/55 and legacy Combat25/25; P06 land/surface actions, full land motion, normal strength, phase/resource equality and cancel tested; visual/hardware UNVERIFIED","source_hashes":{"scripts/animal/bite_adapter.gd":"ce0e5b07269c856348e0b2ed4f4994d9d7352b9faaf7492967b387f97d4bcc6e","scripts/animal/bite_lab.gd":"214df9992ec266df1441f46aa401eb7a6fafd919f13813785b6784e0f08afbd2","scripts/level01/combat_resolver.gd":"42991b266beb9df333fb704f706fcd60b67022757577a9de9c10c18cd500cf3a","tests/animal_bite_test.gd":"880f0d413c8cf752e208348338645d45016a0be63a87a748a7d62d331cfac522","resources/animal/p06_attack_profile.tres":"07be435b2cb41dee91f5ab3b7341e7f638244a24bdbd5efdfd8545a36a2866a7"},"design_intent":"User confirmed P06 actions only and no strong/weak selection","numeric_approval":"Existing resource values unchanged; official numeric values remain UNKNOWN"},
+        "p08_2_evidence": {"date":"2026-11-18","scope":"P08.2 headless82/82; full-action early/recovery/expiry, 55deg assist, actual target-direction cover, bounded angle/height/range, low-fps executed water arc vs endpoint chord, reset/one-result verified; Combat25/25. Visual/hardware UNVERIFIED.","source_hashes":{"scripts/animal/bite_settings.gd":"ed82570f7f2b6d546a6f76316342c938d14eac5ce1b8482d0723c90f4e6e4e91","resources/animal/p08_bite_settings.tres":"c07cd80dd1667c36c30c03f01a6f1275300d1fa61d44db7e38b1ffba3d058cca","scripts/animal/mouth_sweep.gd":"1ad5d5e24f7806ef0e07b21274ecf05af8d1ecbbfa984741605f1f974f72f46b","scripts/animal/bite_adapter.gd":"868ce59b26b58e7d6b26ead036670168aa5fbaec8e1dd8856ad60ccca659777c","scripts/animal/bite_event_bridge.gd":"840418943c61545f51dea451b8f57f0b75e50a55f5c81c36162efe2db30a8d11","scripts/animal/bite_lab.gd":"0d460f00503549a1cfa3deaac1976670d480f129d6b4c7f174761b01ffed14df","scripts/animal/bite_target.gd":"7190c61d409c1a61f844e57b1c0b0e816b48c7136c0988a3e1c0034b6cc42769","scripts/animal/animal_motor.gd":"cabb49e955e05504ee04c9a5586d3ec2f43ec231e27b388ccb6dd11b8d5a7433","scripts/level01/combat_resolver.gd":"58b5e902579021d726e76b6a88e0d81e8c6401a784b9936f5cc21a8f38b5f2ff","tests/animal_bite_test.gd":"559231dcf7e6be19ee3009a48fd07e21b86e683ffc93d810cd59034ad4725e4d","resources/animal/p06_attack_profile.tres":"07be435b2cb41dee91f5ab3b7341e7f638244a24bdbd5efdfd8545a36a2866a7"},"numeric_approval":"PROPOSED exact seeds; user confirms full-action/motion-domain/angle-tolerance intent, not exact numbers"}
+    },
+{
+    "parameter_id":  "PAR-ENCOUNTERS-P08-BITE-MOUTH_RADIUS_M",
+    "chinese_name":  "P08实验咬击 mouth_radius_m",
+    "english_name":  "mouth_radius_m",
+    "system":  "encounters",
+    "category":  "H",
+    "purpose":  "Independent P08 logic mouth sweep. Resource is sole runtime entry; no production migration.",
+    "official_design_value":  "UNKNOWN",
+    "current_implementation_value":  "0.4",
+    "runtime_effective_value": "UNVERIFIED numeric property dump; new defaults exercised in P08.4 86 behavior checks",
+    "unit":  "m",
+    "data_type":  "float",
+    "default_value":  "0.4",
+    "minimum":  "UNKNOWN",
+    "maximum":  "UNKNOWN",
+    "range_scope":  "Positive radius/rotation step and positive step budget required; experimental seeds, no Inspector clamp",
+    "step":  "N/A",
+    "formula":  "F-P08-BITE",
+    "calculation_dependencies":  [
+                                     "PAR-ENCOUNTERS-COMBAT_RESOLVER-WINDUP_SECONDS",
+                                     "PAR-ENCOUNTERS-COMBAT_RESOLVER-ACTIVE_SECONDS",
+                                     "PAR-ENCOUNTERS-COMBAT_RESOLVER-RECOVERY_SECONDS",
+                                     "PAR-ENCOUNTERS-COMBAT_RESOLVER-ATTACK_COOLDOWN",
+                                     "PAR-ENCOUNTERS-COMBAT_RESOLVER-ATTACK_RADIUS",
+                                     "PAR-ENCOUNTERS-COMBAT_RESOLVER-ARC_DEGREES",
+                                     "PAR-ENCOUNTERS-COMBAT_RESOLVER-OBSTACLE_MASK",
+                                     "PAR-ENCOUNTERS-COMBAT_RESOLVER-WEAK_STRENGTH",
+                                     "PAR-ENCOUNTERS-COMBAT_RESOLVER-STRONG_STRENGTH"
+                                 ],
+    "use_conditions":  "animal_bite_lab.tscn only; one legacy impact at original windup crossing",
+    "affected_modules":  [
+                             "scripts/animal/bite_settings.gd",
+                             "resources/animal/p08_bite_settings.tres",
+                             "scripts/animal/mouth_sweep.gd",
+                             "scripts/animal/bite_adapter.gd",
+                             "scripts/animal/bite_event_bridge.gd",
+                             "scripts/animal/bite_lab.gd",
+                             "scripts/animal/bite_target.gd",
+                             "scripts/level01/combat_resolver.gd",
+                             "tests/animal_bite_test.gd"
+                         ],
+    "data_source":  "GDScript Resource defaults; p08_bite_settings.tres has no numeric overrides",
+    "file_path":  "scripts/animal/bite_settings.gd",
+    "scene_name":  "animal_bite_lab.tscn",
+    "node_path":  "AnimalBiteLab/AnimalActor/CombatAdapter/settings",
+    "script_or_resource_property":  "mouth_radius_m",
+    "source_line":  4,
+    "git_commit":  "f1ef417 + P08 workspace",
+    "last_verified":  "2026-11-18",
+    "history":  [
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "MISSING",
+                        "after":  "0.16",
+                        "reason":  "P08 opt-in contact sweep seed",
+                        "approval":  "PROPOSED; official UNKNOWN",
+                        "git_commit":  "f1ef417 + P08 workspace"
+                    },
+            {"date":"2026-11-18","before":"0.16","after":"0.16","reason":"P08.1 reuses P06 land/surface actions; one normal attack tier. No seed changes. Old production branch remains separate.","approval":"User confirms action/unified-tier intent only; existing numeric approval unchanged"},
+            {"date":"2026-11-18","before":"0.16","after":"0.6","reason":"P08.2 full-action continuous candidates; radius widened, front-sector assistance, actual Motor path; target geometry split/preserved","approval":"User approves expanded detection intent; exact new values PROPOSED, official UNKNOWN"},
+            {"date":"2026-11-18","before":"0.6","after":"0.55","reason":"User requested slightly smaller forward/side detection; three tolerance values reduced about8.3%, full action unchanged","approval":"User approves reduction intent; exact seeds PROPOSED; official UNKNOWN","git_commit":"P08.3 workspace, no commit"},
+            {"date":"2026-11-18","before":"0.55","after":"0.4","reason":"User requested further front/side/rear reduction; explicit .25m mouth-rear cap applies to both sector and sphere, full action unchanged","approval":"User approves reduction intent; exact seeds PROPOSED; official UNKNOWN","git_commit":"P08.4 workspace, no commit"}
+        ],
+    "design_status":  "PROPOSED",
+    "implementation_status":  "IMPLEMENTED",
+    "notes":  "Logic root-local mouth proxy; visual socket fit UNVERIFIED. Default and explicit overrides separate. No hardware output.",
+    "aliases":  [
+
+                ],
+    "scene_overrides":  [
+
+                        ],
+    "runtime_assignments":  [
+
+                            ],
+    "source_hashes": {
+    "scripts/animal/bite_settings.gd":  "d0c12f511515823eefd109c76c4f51917f148c8531f7b90b2a6a479dc4beed7b",
+    "scripts/animal/mouth_sweep.gd":  "7c36194ee425909c5a9ef0282222e1d722dc2d3211deeddd1d03846128226c67",
+    "scripts/animal/bite_adapter.gd":  "868ce59b26b58e7d6b26ead036670168aa5fbaec8e1dd8856ad60ccca659777c",
+    "scripts/animal/bite_lab.gd":  "0d460f00503549a1cfa3deaac1976670d480f129d6b4c7f174761b01ffed14df",
+    "scripts/animal/animal_motor.gd":  "cabb49e955e05504ee04c9a5586d3ec2f43ec231e27b388ccb6dd11b8d5a7433",
+    "scripts/level01/combat_resolver.gd":  "58b5e902579021d726e76b6a88e0d81e8c6401a784b9936f5cc21a8f38b5f2ff",
+    "tests/animal_bite_test.gd":  "c32242bc7a27e311c8795b0190af13a1633abbc4c59ff4639977dc329f372b3b",
+    "resources/animal/p08_bite_settings.tres":  "c07cd80dd1667c36c30c03f01a6f1275300d1fa61d44db7e38b1ffba3d058cca"
+},
+    "verification_scope": "P08.4 86/86 headless, import/startup12 exit0; 40deg assist + cover, explicit mouth-rear cap, full-action timing and water arc retained. Visual/feel/hardware UNVERIFIED.",
+    "formula_ids":  [
+                        "F-P08-BITE"
+                    ],
+        "p08_1_evidence": {"date":"2026-11-18","scope":"P08.1 55/55 and legacy Combat25/25; P06 land/surface actions, full land motion, normal strength, phase/resource equality and cancel tested; visual/hardware UNVERIFIED","source_hashes":{"scripts/animal/bite_adapter.gd":"ce0e5b07269c856348e0b2ed4f4994d9d7352b9faaf7492967b387f97d4bcc6e","scripts/animal/bite_lab.gd":"214df9992ec266df1441f46aa401eb7a6fafd919f13813785b6784e0f08afbd2","scripts/level01/combat_resolver.gd":"42991b266beb9df333fb704f706fcd60b67022757577a9de9c10c18cd500cf3a","tests/animal_bite_test.gd":"880f0d413c8cf752e208348338645d45016a0be63a87a748a7d62d331cfac522","resources/animal/p06_attack_profile.tres":"07be435b2cb41dee91f5ab3b7341e7f638244a24bdbd5efdfd8545a36a2866a7"},"design_intent":"User confirmed P06 actions only and no strong/weak selection","numeric_approval":"Existing resource values unchanged; official numeric values remain UNKNOWN"},
+        "p08_2_evidence": {"date":"2026-11-18","scope":"P08.2 headless82/82; full-action early/recovery/expiry, 55deg assist, actual target-direction cover, bounded angle/height/range, low-fps executed water arc vs endpoint chord, reset/one-result verified; Combat25/25. Visual/hardware UNVERIFIED.","source_hashes":{"scripts/animal/bite_settings.gd":"ed82570f7f2b6d546a6f76316342c938d14eac5ce1b8482d0723c90f4e6e4e91","resources/animal/p08_bite_settings.tres":"c07cd80dd1667c36c30c03f01a6f1275300d1fa61d44db7e38b1ffba3d058cca","scripts/animal/mouth_sweep.gd":"1ad5d5e24f7806ef0e07b21274ecf05af8d1ecbbfa984741605f1f974f72f46b","scripts/animal/bite_adapter.gd":"868ce59b26b58e7d6b26ead036670168aa5fbaec8e1dd8856ad60ccca659777c","scripts/animal/bite_event_bridge.gd":"840418943c61545f51dea451b8f57f0b75e50a55f5c81c36162efe2db30a8d11","scripts/animal/bite_lab.gd":"0d460f00503549a1cfa3deaac1976670d480f129d6b4c7f174761b01ffed14df","scripts/animal/bite_target.gd":"7190c61d409c1a61f844e57b1c0b0e816b48c7136c0988a3e1c0034b6cc42769","scripts/animal/animal_motor.gd":"cabb49e955e05504ee04c9a5586d3ec2f43ec231e27b388ccb6dd11b8d5a7433","scripts/level01/combat_resolver.gd":"58b5e902579021d726e76b6a88e0d81e8c6401a784b9936f5cc21a8f38b5f2ff","tests/animal_bite_test.gd":"559231dcf7e6be19ee3009a48fd07e21b86e683ffc93d810cd59034ad4725e4d","resources/animal/p06_attack_profile.tres":"07be435b2cb41dee91f5ab3b7341e7f638244a24bdbd5efdfd8545a36a2866a7"},"numeric_approval":"PROPOSED exact seeds; user confirms full-action/motion-domain/angle-tolerance intent, not exact numbers"},
+        "p08_3_evidence": {"scope":"P08.3 82/82 headless, import/startup12 exit0; 50deg assist + cover, full-action timing and water arc retained. Visual/feel/hardware UNVERIFIED.","source_hashes":{"scripts/animal/bite_settings.gd":"891f4e8ba534ca2accde2d6997088c39a174a64279ae0b63485063c86911d8fa","scripts/animal/mouth_sweep.gd":"1ad5d5e24f7806ef0e07b21274ecf05af8d1ecbbfa984741605f1f974f72f46b","scripts/animal/bite_adapter.gd":"868ce59b26b58e7d6b26ead036670168aa5fbaec8e1dd8856ad60ccca659777c","scripts/animal/bite_lab.gd":"0d460f00503549a1cfa3deaac1976670d480f129d6b4c7f174761b01ffed14df","scripts/animal/animal_motor.gd":"cabb49e955e05504ee04c9a5586d3ec2f43ec231e27b388ccb6dd11b8d5a7433","scripts/level01/combat_resolver.gd":"58b5e902579021d726e76b6a88e0d81e8c6401a784b9936f5cc21a8f38b5f2ff","tests/animal_bite_test.gd":"ef424273e47237340a6997df8044b010e9bd3ee25def4dade63629484fb4cb7a","resources/animal/p08_bite_settings.tres":"c07cd80dd1667c36c30c03f01a6f1275300d1fa61d44db7e38b1ffba3d058cca"}},
+        "p08_4_evidence": {"scope":"P08.4 86/86 headless, import/startup12 exit0; 40deg assist + cover, explicit mouth-rear cap, full-action timing and water arc retained. Visual/feel/hardware UNVERIFIED.","source_hashes":{"scripts/animal/bite_settings.gd":"d0c12f511515823eefd109c76c4f51917f148c8531f7b90b2a6a479dc4beed7b","scripts/animal/mouth_sweep.gd":"7c36194ee425909c5a9ef0282222e1d722dc2d3211deeddd1d03846128226c67","scripts/animal/bite_adapter.gd":"868ce59b26b58e7d6b26ead036670168aa5fbaec8e1dd8856ad60ccca659777c","scripts/animal/bite_lab.gd":"0d460f00503549a1cfa3deaac1976670d480f129d6b4c7f174761b01ffed14df","scripts/animal/animal_motor.gd":"cabb49e955e05504ee04c9a5586d3ec2f43ec231e27b388ccb6dd11b8d5a7433","scripts/level01/combat_resolver.gd":"58b5e902579021d726e76b6a88e0d81e8c6401a784b9936f5cc21a8f38b5f2ff","tests/animal_bite_test.gd":"c32242bc7a27e311c8795b0190af13a1633abbc4c59ff4639977dc329f372b3b","resources/animal/p08_bite_settings.tres":"c07cd80dd1667c36c30c03f01a6f1275300d1fa61d44db7e38b1ffba3d058cca"}}
+    },
+{
+    "parameter_id":  "PAR-ENCOUNTERS-P08-BITE-ROTATION_STEP_RAD",
+    "chinese_name":  "P08实验咬击 rotation_step_rad",
+    "english_name":  "rotation_step_rad",
+    "system":  "encounters",
+    "category":  "H",
+    "purpose":  "Independent P08 logic mouth sweep. Resource is sole runtime entry; no production migration.",
+    "official_design_value":  "UNKNOWN",
+    "current_implementation_value":  "0.08",
+    "runtime_effective_value": "UNVERIFIED numeric property dump; current defaults exercised by P08.2 82 behavior checks",
+    "unit":  "rad",
+    "data_type":  "float",
+    "default_value":  "0.08",
+    "minimum":  "UNKNOWN",
+    "maximum":  "UNKNOWN",
+    "range_scope":  "Positive radius/rotation step and positive step budget required; experimental seeds, no Inspector clamp",
+    "step":  "N/A",
+    "formula":  "F-P08-BITE",
+    "calculation_dependencies":  [
+                                     "PAR-ENCOUNTERS-COMBAT_RESOLVER-WINDUP_SECONDS",
+                                     "PAR-ENCOUNTERS-COMBAT_RESOLVER-ACTIVE_SECONDS",
+                                     "PAR-ENCOUNTERS-COMBAT_RESOLVER-RECOVERY_SECONDS",
+                                     "PAR-ENCOUNTERS-COMBAT_RESOLVER-ATTACK_COOLDOWN",
+                                     "PAR-ENCOUNTERS-COMBAT_RESOLVER-ATTACK_RADIUS",
+                                     "PAR-ENCOUNTERS-COMBAT_RESOLVER-ARC_DEGREES",
+                                     "PAR-ENCOUNTERS-COMBAT_RESOLVER-OBSTACLE_MASK",
+                                     "PAR-ENCOUNTERS-COMBAT_RESOLVER-WEAK_STRENGTH",
+                                     "PAR-ENCOUNTERS-COMBAT_RESOLVER-STRONG_STRENGTH"
+                                 ],
+    "use_conditions":  "animal_bite_lab.tscn only; one legacy impact at original windup crossing",
+    "affected_modules":  [
+                             "scripts/animal/bite_settings.gd",
+                             "resources/animal/p08_bite_settings.tres",
+                             "scripts/animal/mouth_sweep.gd",
+                             "scripts/animal/bite_adapter.gd",
+                             "scripts/animal/bite_event_bridge.gd",
+                             "scripts/animal/bite_lab.gd",
+                             "scripts/animal/bite_target.gd",
+                             "scripts/level01/combat_resolver.gd",
+                             "tests/animal_bite_test.gd"
+                         ],
+    "data_source":  "GDScript Resource defaults; p08_bite_settings.tres has no numeric overrides",
+    "file_path":  "scripts/animal/bite_settings.gd",
+    "scene_name":  "animal_bite_lab.tscn",
+    "node_path":  "AnimalBiteLab/AnimalActor/CombatAdapter/settings",
+    "script_or_resource_property":  "rotation_step_rad",
+    "source_line":  5,
+    "git_commit":  "f1ef417 + P08 workspace",
+    "last_verified":  "2026-11-18",
+    "history":  [
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "MISSING",
+                        "after":  "0.08",
+                        "reason":  "P08 opt-in contact sweep seed",
+                        "approval":  "PROPOSED; official UNKNOWN",
+                        "git_commit":  "f1ef417 + P08 workspace"
+                    },
+            {"date":"2026-11-18","before":"0.08","after":"0.08","reason":"P08.1 reuses P06 land/surface actions; one normal attack tier. No seed changes. Old production branch remains separate.","approval":"User confirms action/unified-tier intent only; existing numeric approval unchanged"},
+            {"date":"2026-11-18","before":"0.08","after":"0.08","reason":"P08.2 full-action continuous candidates; radius widened, front-sector assistance, actual Motor path; target geometry split/preserved","approval":"User approves expanded detection intent; exact new values PROPOSED, official UNKNOWN"}
+        ],
+    "design_status":  "PROPOSED",
+    "implementation_status":  "IMPLEMENTED",
+    "notes":  "Logic root-local mouth proxy; visual socket fit UNVERIFIED. Default and explicit overrides separate. No hardware output.",
+    "aliases":  [
+
+                ],
+    "scene_overrides":  [
+
+                        ],
+    "runtime_assignments":  [
+
+                            ],
+    "source_hashes": {
+    "scripts/animal/bite_settings.gd":  "ed82570f7f2b6d546a6f76316342c938d14eac5ce1b8482d0723c90f4e6e4e91",
+    "resources/animal/p08_bite_settings.tres":  "c07cd80dd1667c36c30c03f01a6f1275300d1fa61d44db7e38b1ffba3d058cca",
+    "scripts/animal/mouth_sweep.gd":  "1ad5d5e24f7806ef0e07b21274ecf05af8d1ecbbfa984741605f1f974f72f46b",
+    "scripts/animal/bite_adapter.gd":  "868ce59b26b58e7d6b26ead036670168aa5fbaec8e1dd8856ad60ccca659777c",
+    "scripts/animal/bite_event_bridge.gd":  "840418943c61545f51dea451b8f57f0b75e50a55f5c81c36162efe2db30a8d11",
+    "scripts/animal/bite_lab.gd":  "0d460f00503549a1cfa3deaac1976670d480f129d6b4c7f174761b01ffed14df",
+    "scripts/animal/bite_target.gd":  "7190c61d409c1a61f844e57b1c0b0e816b48c7136c0988a3e1c0034b6cc42769",
+    "scripts/animal/animal_motor.gd":  "cabb49e955e05504ee04c9a5586d3ec2f43ec231e27b388ccb6dd11b8d5a7433",
+    "scripts/level01/combat_resolver.gd":  "58b5e902579021d726e76b6a88e0d81e8c6401a784b9936f5cc21a8f38b5f2ff",
+    "tests/animal_bite_test.gd":  "559231dcf7e6be19ee3009a48fd07e21b86e683ffc93d810cd59034ad4725e4d",
+    "resources/animal/p06_attack_profile.tres":  "07be435b2cb41dee91f5ab3b7341e7f638244a24bdbd5efdfd8545a36a2866a7"
+},
+    "verification_scope": "P08.2 headless82/82; full-action early/recovery/expiry, 55deg assist, actual target-direction cover, bounded angle/height/range, low-fps executed water arc vs endpoint chord, reset/one-result verified; Combat25/25. Visual/hardware UNVERIFIED.",
+    "formula_ids":  [
+                        "F-P08-BITE"
+                    ],
+        "p08_1_evidence": {"date":"2026-11-18","scope":"P08.1 55/55 and legacy Combat25/25; P06 land/surface actions, full land motion, normal strength, phase/resource equality and cancel tested; visual/hardware UNVERIFIED","source_hashes":{"scripts/animal/bite_adapter.gd":"ce0e5b07269c856348e0b2ed4f4994d9d7352b9faaf7492967b387f97d4bcc6e","scripts/animal/bite_lab.gd":"214df9992ec266df1441f46aa401eb7a6fafd919f13813785b6784e0f08afbd2","scripts/level01/combat_resolver.gd":"42991b266beb9df333fb704f706fcd60b67022757577a9de9c10c18cd500cf3a","tests/animal_bite_test.gd":"880f0d413c8cf752e208348338645d45016a0be63a87a748a7d62d331cfac522","resources/animal/p06_attack_profile.tres":"07be435b2cb41dee91f5ab3b7341e7f638244a24bdbd5efdfd8545a36a2866a7"},"design_intent":"User confirmed P06 actions only and no strong/weak selection","numeric_approval":"Existing resource values unchanged; official numeric values remain UNKNOWN"},
+        "p08_2_evidence": {"date":"2026-11-18","scope":"P08.2 headless82/82; full-action early/recovery/expiry, 55deg assist, actual target-direction cover, bounded angle/height/range, low-fps executed water arc vs endpoint chord, reset/one-result verified; Combat25/25. Visual/hardware UNVERIFIED.","source_hashes":{"scripts/animal/bite_settings.gd":"ed82570f7f2b6d546a6f76316342c938d14eac5ce1b8482d0723c90f4e6e4e91","resources/animal/p08_bite_settings.tres":"c07cd80dd1667c36c30c03f01a6f1275300d1fa61d44db7e38b1ffba3d058cca","scripts/animal/mouth_sweep.gd":"1ad5d5e24f7806ef0e07b21274ecf05af8d1ecbbfa984741605f1f974f72f46b","scripts/animal/bite_adapter.gd":"868ce59b26b58e7d6b26ead036670168aa5fbaec8e1dd8856ad60ccca659777c","scripts/animal/bite_event_bridge.gd":"840418943c61545f51dea451b8f57f0b75e50a55f5c81c36162efe2db30a8d11","scripts/animal/bite_lab.gd":"0d460f00503549a1cfa3deaac1976670d480f129d6b4c7f174761b01ffed14df","scripts/animal/bite_target.gd":"7190c61d409c1a61f844e57b1c0b0e816b48c7136c0988a3e1c0034b6cc42769","scripts/animal/animal_motor.gd":"cabb49e955e05504ee04c9a5586d3ec2f43ec231e27b388ccb6dd11b8d5a7433","scripts/level01/combat_resolver.gd":"58b5e902579021d726e76b6a88e0d81e8c6401a784b9936f5cc21a8f38b5f2ff","tests/animal_bite_test.gd":"559231dcf7e6be19ee3009a48fd07e21b86e683ffc93d810cd59034ad4725e4d","resources/animal/p06_attack_profile.tres":"07be435b2cb41dee91f5ab3b7341e7f638244a24bdbd5efdfd8545a36a2866a7"},"numeric_approval":"PROPOSED exact seeds; user confirms full-action/motion-domain/angle-tolerance intent, not exact numbers"}
+    },
+{
+    "parameter_id":  "PAR-ENCOUNTERS-P08-BITE-HURTBOX_MASK",
+    "chinese_name":  "P08实验咬击 hurtbox_mask",
+    "english_name":  "hurtbox_mask",
+    "system":  "encounters",
+    "category":  "H",
+    "purpose":  "Independent P08 logic mouth sweep. Resource is sole runtime entry; no production migration.",
+    "official_design_value":  "UNKNOWN",
+    "current_implementation_value":  "128",
+    "runtime_effective_value": "UNVERIFIED numeric property dump; current defaults exercised by P08.2 82 behavior checks",
+    "unit":  "bitmask",
+    "data_type":  "int",
+    "default_value":  "128",
+    "minimum":  "UNKNOWN",
+    "maximum":  "UNKNOWN",
+    "range_scope":  "Positive radius/rotation step and positive step budget required; experimental seeds, no Inspector clamp",
+    "step":  "N/A",
+    "formula":  "F-P08-BITE",
+    "calculation_dependencies":  [
+                                     "PAR-ENCOUNTERS-COMBAT_RESOLVER-WINDUP_SECONDS",
+                                     "PAR-ENCOUNTERS-COMBAT_RESOLVER-ACTIVE_SECONDS",
+                                     "PAR-ENCOUNTERS-COMBAT_RESOLVER-RECOVERY_SECONDS",
+                                     "PAR-ENCOUNTERS-COMBAT_RESOLVER-ATTACK_COOLDOWN",
+                                     "PAR-ENCOUNTERS-COMBAT_RESOLVER-ATTACK_RADIUS",
+                                     "PAR-ENCOUNTERS-COMBAT_RESOLVER-ARC_DEGREES",
+                                     "PAR-ENCOUNTERS-COMBAT_RESOLVER-OBSTACLE_MASK",
+                                     "PAR-ENCOUNTERS-COMBAT_RESOLVER-WEAK_STRENGTH",
+                                     "PAR-ENCOUNTERS-COMBAT_RESOLVER-STRONG_STRENGTH"
+                                 ],
+    "use_conditions":  "animal_bite_lab.tscn only; one legacy impact at original windup crossing",
+    "affected_modules":  [
+                             "scripts/animal/bite_settings.gd",
+                             "resources/animal/p08_bite_settings.tres",
+                             "scripts/animal/mouth_sweep.gd",
+                             "scripts/animal/bite_adapter.gd",
+                             "scripts/animal/bite_event_bridge.gd",
+                             "scripts/animal/bite_lab.gd",
+                             "scripts/animal/bite_target.gd",
+                             "scripts/level01/combat_resolver.gd",
+                             "tests/animal_bite_test.gd"
+                         ],
+    "data_source":  "GDScript Resource defaults; p08_bite_settings.tres has no numeric overrides",
+    "file_path":  "scripts/animal/bite_settings.gd",
+    "scene_name":  "animal_bite_lab.tscn",
+    "node_path":  "AnimalBiteLab/AnimalActor/CombatAdapter/settings",
+    "script_or_resource_property":  "hurtbox_mask",
+    "source_line":  6,
+    "git_commit":  "f1ef417 + P08 workspace",
+    "last_verified":  "2026-11-18",
+    "history":  [
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "MISSING",
+                        "after":  "128",
+                        "reason":  "P08 opt-in contact sweep seed",
+                        "approval":  "PROPOSED; official UNKNOWN",
+                        "git_commit":  "f1ef417 + P08 workspace"
+                    },
+            {"date":"2026-11-18","before":"128","after":"128","reason":"P08.1 reuses P06 land/surface actions; one normal attack tier. No seed changes. Old production branch remains separate.","approval":"User confirms action/unified-tier intent only; existing numeric approval unchanged"},
+            {"date":"2026-11-18","before":"128","after":"128","reason":"P08.2 full-action continuous candidates; radius widened, front-sector assistance, actual Motor path; target geometry split/preserved","approval":"User approves expanded detection intent; exact new values PROPOSED, official UNKNOWN"}
+        ],
+    "design_status":  "PROPOSED",
+    "implementation_status":  "IMPLEMENTED",
+    "notes":  "Logic root-local mouth proxy; visual socket fit UNVERIFIED. Default and explicit overrides separate. No hardware output.",
+    "aliases":  [
+
+                ],
+    "scene_overrides":  [
+
+                        ],
+    "runtime_assignments":  [
+
+                            ],
+    "source_hashes": {
+    "scripts/animal/bite_settings.gd":  "ed82570f7f2b6d546a6f76316342c938d14eac5ce1b8482d0723c90f4e6e4e91",
+    "resources/animal/p08_bite_settings.tres":  "c07cd80dd1667c36c30c03f01a6f1275300d1fa61d44db7e38b1ffba3d058cca",
+    "scripts/animal/mouth_sweep.gd":  "1ad5d5e24f7806ef0e07b21274ecf05af8d1ecbbfa984741605f1f974f72f46b",
+    "scripts/animal/bite_adapter.gd":  "868ce59b26b58e7d6b26ead036670168aa5fbaec8e1dd8856ad60ccca659777c",
+    "scripts/animal/bite_event_bridge.gd":  "840418943c61545f51dea451b8f57f0b75e50a55f5c81c36162efe2db30a8d11",
+    "scripts/animal/bite_lab.gd":  "0d460f00503549a1cfa3deaac1976670d480f129d6b4c7f174761b01ffed14df",
+    "scripts/animal/bite_target.gd":  "7190c61d409c1a61f844e57b1c0b0e816b48c7136c0988a3e1c0034b6cc42769",
+    "scripts/animal/animal_motor.gd":  "cabb49e955e05504ee04c9a5586d3ec2f43ec231e27b388ccb6dd11b8d5a7433",
+    "scripts/level01/combat_resolver.gd":  "58b5e902579021d726e76b6a88e0d81e8c6401a784b9936f5cc21a8f38b5f2ff",
+    "tests/animal_bite_test.gd":  "559231dcf7e6be19ee3009a48fd07e21b86e683ffc93d810cd59034ad4725e4d",
+    "resources/animal/p06_attack_profile.tres":  "07be435b2cb41dee91f5ab3b7341e7f638244a24bdbd5efdfd8545a36a2866a7"
+},
+    "verification_scope": "P08.2 headless82/82; full-action early/recovery/expiry, 55deg assist, actual target-direction cover, bounded angle/height/range, low-fps executed water arc vs endpoint chord, reset/one-result verified; Combat25/25. Visual/hardware UNVERIFIED.",
+    "formula_ids":  [
+                        "F-P08-BITE"
+                    ],
+        "p08_1_evidence": {"date":"2026-11-18","scope":"P08.1 55/55 and legacy Combat25/25; P06 land/surface actions, full land motion, normal strength, phase/resource equality and cancel tested; visual/hardware UNVERIFIED","source_hashes":{"scripts/animal/bite_adapter.gd":"ce0e5b07269c856348e0b2ed4f4994d9d7352b9faaf7492967b387f97d4bcc6e","scripts/animal/bite_lab.gd":"214df9992ec266df1441f46aa401eb7a6fafd919f13813785b6784e0f08afbd2","scripts/level01/combat_resolver.gd":"42991b266beb9df333fb704f706fcd60b67022757577a9de9c10c18cd500cf3a","tests/animal_bite_test.gd":"880f0d413c8cf752e208348338645d45016a0be63a87a748a7d62d331cfac522","resources/animal/p06_attack_profile.tres":"07be435b2cb41dee91f5ab3b7341e7f638244a24bdbd5efdfd8545a36a2866a7"},"design_intent":"User confirmed P06 actions only and no strong/weak selection","numeric_approval":"Existing resource values unchanged; official numeric values remain UNKNOWN"},
+        "p08_2_evidence": {"date":"2026-11-18","scope":"P08.2 headless82/82; full-action early/recovery/expiry, 55deg assist, actual target-direction cover, bounded angle/height/range, low-fps executed water arc vs endpoint chord, reset/one-result verified; Combat25/25. Visual/hardware UNVERIFIED.","source_hashes":{"scripts/animal/bite_settings.gd":"ed82570f7f2b6d546a6f76316342c938d14eac5ce1b8482d0723c90f4e6e4e91","resources/animal/p08_bite_settings.tres":"c07cd80dd1667c36c30c03f01a6f1275300d1fa61d44db7e38b1ffba3d058cca","scripts/animal/mouth_sweep.gd":"1ad5d5e24f7806ef0e07b21274ecf05af8d1ecbbfa984741605f1f974f72f46b","scripts/animal/bite_adapter.gd":"868ce59b26b58e7d6b26ead036670168aa5fbaec8e1dd8856ad60ccca659777c","scripts/animal/bite_event_bridge.gd":"840418943c61545f51dea451b8f57f0b75e50a55f5c81c36162efe2db30a8d11","scripts/animal/bite_lab.gd":"0d460f00503549a1cfa3deaac1976670d480f129d6b4c7f174761b01ffed14df","scripts/animal/bite_target.gd":"7190c61d409c1a61f844e57b1c0b0e816b48c7136c0988a3e1c0034b6cc42769","scripts/animal/animal_motor.gd":"cabb49e955e05504ee04c9a5586d3ec2f43ec231e27b388ccb6dd11b8d5a7433","scripts/level01/combat_resolver.gd":"58b5e902579021d726e76b6a88e0d81e8c6401a784b9936f5cc21a8f38b5f2ff","tests/animal_bite_test.gd":"559231dcf7e6be19ee3009a48fd07e21b86e683ffc93d810cd59034ad4725e4d","resources/animal/p06_attack_profile.tres":"07be435b2cb41dee91f5ab3b7341e7f638244a24bdbd5efdfd8545a36a2866a7"},"numeric_approval":"PROPOSED exact seeds; user confirms full-action/motion-domain/angle-tolerance intent, not exact numbers"}
+    },
+{
+    "parameter_id":  "PAR-ENCOUNTERS-P08-BITE-MAX_ROTATION_STEPS",
+    "chinese_name":  "P08实验咬击 max_rotation_steps",
+    "english_name":  "max_rotation_steps",
+    "system":  "encounters",
+    "category":  "H",
+    "purpose":  "Independent P08 logic mouth sweep. Resource is sole runtime entry; no production migration.",
+    "official_design_value":  "UNKNOWN",
+    "current_implementation_value":  "128",
+    "runtime_effective_value": "UNVERIFIED numeric property dump; current defaults exercised by P08.2 82 behavior checks",
+    "unit":  "count",
+    "data_type":  "int",
+    "default_value":  "128",
+    "minimum":  "UNKNOWN",
+    "maximum":  "UNKNOWN",
+    "range_scope":  "Positive radius/rotation step and positive step budget required; experimental seeds, no Inspector clamp",
+    "step":  "N/A",
+    "formula":  "F-P08-BITE",
+    "calculation_dependencies":  [
+                                     "PAR-ENCOUNTERS-COMBAT_RESOLVER-WINDUP_SECONDS",
+                                     "PAR-ENCOUNTERS-COMBAT_RESOLVER-ACTIVE_SECONDS",
+                                     "PAR-ENCOUNTERS-COMBAT_RESOLVER-RECOVERY_SECONDS",
+                                     "PAR-ENCOUNTERS-COMBAT_RESOLVER-ATTACK_COOLDOWN",
+                                     "PAR-ENCOUNTERS-COMBAT_RESOLVER-ATTACK_RADIUS",
+                                     "PAR-ENCOUNTERS-COMBAT_RESOLVER-ARC_DEGREES",
+                                     "PAR-ENCOUNTERS-COMBAT_RESOLVER-OBSTACLE_MASK",
+                                     "PAR-ENCOUNTERS-COMBAT_RESOLVER-WEAK_STRENGTH",
+                                     "PAR-ENCOUNTERS-COMBAT_RESOLVER-STRONG_STRENGTH"
+                                 ],
+    "use_conditions":  "animal_bite_lab.tscn only; one legacy impact at original windup crossing",
+    "affected_modules":  [
+                             "scripts/animal/bite_settings.gd",
+                             "resources/animal/p08_bite_settings.tres",
+                             "scripts/animal/mouth_sweep.gd",
+                             "scripts/animal/bite_adapter.gd",
+                             "scripts/animal/bite_event_bridge.gd",
+                             "scripts/animal/bite_lab.gd",
+                             "scripts/animal/bite_target.gd",
+                             "scripts/level01/combat_resolver.gd",
+                             "tests/animal_bite_test.gd"
+                         ],
+    "data_source":  "GDScript Resource defaults; p08_bite_settings.tres has no numeric overrides",
+    "file_path":  "scripts/animal/bite_settings.gd",
+    "scene_name":  "animal_bite_lab.tscn",
+    "node_path":  "AnimalBiteLab/AnimalActor/CombatAdapter/settings",
+    "script_or_resource_property":  "max_rotation_steps",
+    "source_line":  7,
+    "git_commit":  "f1ef417 + P08 workspace",
+    "last_verified":  "2026-11-18",
+    "history":  [
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "MISSING",
+                        "after":  "128",
+                        "reason":  "P08 opt-in contact sweep seed",
+                        "approval":  "PROPOSED; official UNKNOWN",
+                        "git_commit":  "f1ef417 + P08 workspace"
+                    },
+            {"date":"2026-11-18","before":"128","after":"128","reason":"P08.1 reuses P06 land/surface actions; one normal attack tier. No seed changes. Old production branch remains separate.","approval":"User confirms action/unified-tier intent only; existing numeric approval unchanged"},
+            {"date":"2026-11-18","before":"128","after":"128","reason":"P08.2 full-action continuous candidates; radius widened, front-sector assistance, actual Motor path; target geometry split/preserved","approval":"User approves expanded detection intent; exact new values PROPOSED, official UNKNOWN"}
+        ],
+    "design_status":  "PROPOSED",
+    "implementation_status":  "IMPLEMENTED",
+    "notes":  "Logic root-local mouth proxy; visual socket fit UNVERIFIED. Default and explicit overrides separate. No hardware output.",
+    "aliases":  [
+
+                ],
+    "scene_overrides":  [
+
+                        ],
+    "runtime_assignments":  [
+
+                            ],
+    "source_hashes": {
+    "scripts/animal/bite_settings.gd":  "ed82570f7f2b6d546a6f76316342c938d14eac5ce1b8482d0723c90f4e6e4e91",
+    "resources/animal/p08_bite_settings.tres":  "c07cd80dd1667c36c30c03f01a6f1275300d1fa61d44db7e38b1ffba3d058cca",
+    "scripts/animal/mouth_sweep.gd":  "1ad5d5e24f7806ef0e07b21274ecf05af8d1ecbbfa984741605f1f974f72f46b",
+    "scripts/animal/bite_adapter.gd":  "868ce59b26b58e7d6b26ead036670168aa5fbaec8e1dd8856ad60ccca659777c",
+    "scripts/animal/bite_event_bridge.gd":  "840418943c61545f51dea451b8f57f0b75e50a55f5c81c36162efe2db30a8d11",
+    "scripts/animal/bite_lab.gd":  "0d460f00503549a1cfa3deaac1976670d480f129d6b4c7f174761b01ffed14df",
+    "scripts/animal/bite_target.gd":  "7190c61d409c1a61f844e57b1c0b0e816b48c7136c0988a3e1c0034b6cc42769",
+    "scripts/animal/animal_motor.gd":  "cabb49e955e05504ee04c9a5586d3ec2f43ec231e27b388ccb6dd11b8d5a7433",
+    "scripts/level01/combat_resolver.gd":  "58b5e902579021d726e76b6a88e0d81e8c6401a784b9936f5cc21a8f38b5f2ff",
+    "tests/animal_bite_test.gd":  "559231dcf7e6be19ee3009a48fd07e21b86e683ffc93d810cd59034ad4725e4d",
+    "resources/animal/p06_attack_profile.tres":  "07be435b2cb41dee91f5ab3b7341e7f638244a24bdbd5efdfd8545a36a2866a7"
+},
+    "verification_scope": "P08.2 headless82/82; full-action early/recovery/expiry, 55deg assist, actual target-direction cover, bounded angle/height/range, low-fps executed water arc vs endpoint chord, reset/one-result verified; Combat25/25. Visual/hardware UNVERIFIED.",
+    "formula_ids":  [
+                        "F-P08-BITE"
+                    ],
+        "p08_1_evidence": {"date":"2026-11-18","scope":"P08.1 55/55 and legacy Combat25/25; P06 land/surface actions, full land motion, normal strength, phase/resource equality and cancel tested; visual/hardware UNVERIFIED","source_hashes":{"scripts/animal/bite_adapter.gd":"ce0e5b07269c856348e0b2ed4f4994d9d7352b9faaf7492967b387f97d4bcc6e","scripts/animal/bite_lab.gd":"214df9992ec266df1441f46aa401eb7a6fafd919f13813785b6784e0f08afbd2","scripts/level01/combat_resolver.gd":"42991b266beb9df333fb704f706fcd60b67022757577a9de9c10c18cd500cf3a","tests/animal_bite_test.gd":"880f0d413c8cf752e208348338645d45016a0be63a87a748a7d62d331cfac522","resources/animal/p06_attack_profile.tres":"07be435b2cb41dee91f5ab3b7341e7f638244a24bdbd5efdfd8545a36a2866a7"},"design_intent":"User confirmed P06 actions only and no strong/weak selection","numeric_approval":"Existing resource values unchanged; official numeric values remain UNKNOWN"},
+        "p08_2_evidence": {"date":"2026-11-18","scope":"P08.2 headless82/82; full-action early/recovery/expiry, 55deg assist, actual target-direction cover, bounded angle/height/range, low-fps executed water arc vs endpoint chord, reset/one-result verified; Combat25/25. Visual/hardware UNVERIFIED.","source_hashes":{"scripts/animal/bite_settings.gd":"ed82570f7f2b6d546a6f76316342c938d14eac5ce1b8482d0723c90f4e6e4e91","resources/animal/p08_bite_settings.tres":"c07cd80dd1667c36c30c03f01a6f1275300d1fa61d44db7e38b1ffba3d058cca","scripts/animal/mouth_sweep.gd":"1ad5d5e24f7806ef0e07b21274ecf05af8d1ecbbfa984741605f1f974f72f46b","scripts/animal/bite_adapter.gd":"868ce59b26b58e7d6b26ead036670168aa5fbaec8e1dd8856ad60ccca659777c","scripts/animal/bite_event_bridge.gd":"840418943c61545f51dea451b8f57f0b75e50a55f5c81c36162efe2db30a8d11","scripts/animal/bite_lab.gd":"0d460f00503549a1cfa3deaac1976670d480f129d6b4c7f174761b01ffed14df","scripts/animal/bite_target.gd":"7190c61d409c1a61f844e57b1c0b0e816b48c7136c0988a3e1c0034b6cc42769","scripts/animal/animal_motor.gd":"cabb49e955e05504ee04c9a5586d3ec2f43ec231e27b388ccb6dd11b8d5a7433","scripts/level01/combat_resolver.gd":"58b5e902579021d726e76b6a88e0d81e8c6401a784b9936f5cc21a8f38b5f2ff","tests/animal_bite_test.gd":"559231dcf7e6be19ee3009a48fd07e21b86e683ffc93d810cd59034ad4725e4d","resources/animal/p06_attack_profile.tres":"07be435b2cb41dee91f5ab3b7341e7f638244a24bdbd5efdfd8545a36a2866a7"},"numeric_approval":"PROPOSED exact seeds; user confirms full-action/motion-domain/angle-tolerance intent, not exact numbers"}
+    },
+{
+    "parameter_id":  "PAR-ENCOUNTERS-P08-BITE-ASSIST_RANGE_M",
+    "chinese_name":  "P08命中容差 assist_range_m",
+    "english_name":  "assist_range_m",
+    "system":  "encounters",
+    "category":  "H",
+    "purpose":  "Forgiving full-action swept mouth and forward sector; target geometry is separate from attack tolerance.",
+    "official_design_value":  "UNKNOWN",
+    "current_implementation_value":  "1.9",
+    "runtime_effective_value": "UNVERIFIED numeric property dump; new defaults exercised in P08.4 86 behavior checks",
+    "unit":  "m",
+    "data_type":  "float",
+    "default_value":  "1.9",
+    "minimum":  "UNKNOWN",
+    "maximum":  "UNKNOWN",
+    "range_scope":  "P08 only. Arc Inspector 1..179 degrees, not runtime clamp. Positive radius/step/budget required; assist_range=0 disables sector assistance in test. Target radius preserves fixture geometry.",
+    "step":  "N/A",
+    "formula":  "F-P08-BITE",
+    "calculation_dependencies":  [
+                                     "PAR-WORLD-P06-ATTACK-MOTION",
+                                     "PAR-ENCOUNTERS-COMBAT_RESOLVER-ATTACK_RADIUS",
+                                     "PAR-ENCOUNTERS-P08-BITE-MOUTH_RADIUS_M"
+                                 ],
+    "use_conditions":  "animal_bite_lab.tscn only; one legacy impact at original windup crossing",
+    "affected_modules":  [
+                             "scripts/animal/bite_settings.gd",
+                             "resources/animal/p08_bite_settings.tres",
+                             "scripts/animal/mouth_sweep.gd",
+                             "scripts/animal/bite_adapter.gd",
+                             "scripts/animal/bite_event_bridge.gd",
+                             "scripts/animal/bite_lab.gd",
+                             "scripts/animal/bite_target.gd",
+                             "scripts/animal/animal_motor.gd",
+                             "scripts/level01/combat_resolver.gd",
+                             "tests/animal_bite_test.gd",
+                             "resources/animal/p06_attack_profile.tres"
+                         ],
+    "data_source":  "GDScript Resource defaults; p08_bite_settings.tres has no numeric overrides",
+    "file_path":  "scripts/animal/bite_settings.gd",
+    "scene_name":  "animal_bite_lab.tscn",
+    "node_path":  "AnimalBiteLab/AnimalActor/CombatAdapter/settings",
+    "script_or_resource_property":  "assist_range_m",
+    "source_line":  8,
+    "git_commit":  "f1ef417 + P08 workspace",
+    "last_verified":  "2026-11-18",
+    "history":  [
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "MISSING",
+                        "after":  "2.4",
+                        "reason":  "P08.2 full-action generous coverage; fixture target keeps old radius .16",
+                        "approval":  "PROPOSED exact seed; official UNKNOWN"
+                    },
+            {"date":"2026-11-18","before":"2.4","after":"2.2","reason":"User requested slightly smaller forward/side detection; three tolerance values reduced about8.3%, full action unchanged","approval":"User approves reduction intent; exact seeds PROPOSED; official UNKNOWN","git_commit":"P08.3 workspace, no commit"},
+            {"date":"2026-11-18","before":"2.2","after":"1.9","reason":"User requested further front/side/rear reduction; explicit .25m mouth-rear cap applies to both sector and sphere, full action unchanged","approval":"User approves reduction intent; exact seeds PROPOSED; official UNKNOWN","git_commit":"P08.4 workspace, no commit"}
+        ],
+    "design_status":  "PROPOSED",
+    "implementation_status":  "IMPLEMENTED",
+    "notes":  "No production migration. Same P06 animation/normal single-tier attack. World checks use actual target point.",
+    "aliases":  [
+
+                ],
+    "scene_overrides":  [
+
+                        ],
+    "runtime_assignments":  [
+
+                            ],
+    "source_hashes": {
+    "scripts/animal/bite_settings.gd":  "d0c12f511515823eefd109c76c4f51917f148c8531f7b90b2a6a479dc4beed7b",
+    "scripts/animal/mouth_sweep.gd":  "7c36194ee425909c5a9ef0282222e1d722dc2d3211deeddd1d03846128226c67",
+    "scripts/animal/bite_adapter.gd":  "868ce59b26b58e7d6b26ead036670168aa5fbaec8e1dd8856ad60ccca659777c",
+    "scripts/animal/bite_lab.gd":  "0d460f00503549a1cfa3deaac1976670d480f129d6b4c7f174761b01ffed14df",
+    "scripts/animal/animal_motor.gd":  "cabb49e955e05504ee04c9a5586d3ec2f43ec231e27b388ccb6dd11b8d5a7433",
+    "scripts/level01/combat_resolver.gd":  "58b5e902579021d726e76b6a88e0d81e8c6401a784b9936f5cc21a8f38b5f2ff",
+    "tests/animal_bite_test.gd":  "c32242bc7a27e311c8795b0190af13a1633abbc4c59ff4639977dc329f372b3b",
+    "resources/animal/p08_bite_settings.tres":  "c07cd80dd1667c36c30c03f01a6f1275300d1fa61d44db7e38b1ffba3d058cca"
+},
+    "verification_scope": "P08.4 86/86 headless, import/startup12 exit0; 40deg assist + cover, explicit mouth-rear cap, full-action timing and water arc retained. Visual/feel/hardware UNVERIFIED.",
+    "formula_ids":  [
+                        "F-P08-BITE"
+                    ],
+        "p08_3_evidence": {"scope":"P08.3 82/82 headless, import/startup12 exit0; 50deg assist + cover, full-action timing and water arc retained. Visual/feel/hardware UNVERIFIED.","source_hashes":{"scripts/animal/bite_settings.gd":"891f4e8ba534ca2accde2d6997088c39a174a64279ae0b63485063c86911d8fa","scripts/animal/mouth_sweep.gd":"1ad5d5e24f7806ef0e07b21274ecf05af8d1ecbbfa984741605f1f974f72f46b","scripts/animal/bite_adapter.gd":"868ce59b26b58e7d6b26ead036670168aa5fbaec8e1dd8856ad60ccca659777c","scripts/animal/bite_lab.gd":"0d460f00503549a1cfa3deaac1976670d480f129d6b4c7f174761b01ffed14df","scripts/animal/animal_motor.gd":"cabb49e955e05504ee04c9a5586d3ec2f43ec231e27b388ccb6dd11b8d5a7433","scripts/level01/combat_resolver.gd":"58b5e902579021d726e76b6a88e0d81e8c6401a784b9936f5cc21a8f38b5f2ff","tests/animal_bite_test.gd":"ef424273e47237340a6997df8044b010e9bd3ee25def4dade63629484fb4cb7a","resources/animal/p08_bite_settings.tres":"c07cd80dd1667c36c30c03f01a6f1275300d1fa61d44db7e38b1ffba3d058cca"}},
+        "p08_4_evidence": {"scope":"P08.4 86/86 headless, import/startup12 exit0; 40deg assist + cover, explicit mouth-rear cap, full-action timing and water arc retained. Visual/feel/hardware UNVERIFIED.","source_hashes":{"scripts/animal/bite_settings.gd":"d0c12f511515823eefd109c76c4f51917f148c8531f7b90b2a6a479dc4beed7b","scripts/animal/mouth_sweep.gd":"7c36194ee425909c5a9ef0282222e1d722dc2d3211deeddd1d03846128226c67","scripts/animal/bite_adapter.gd":"868ce59b26b58e7d6b26ead036670168aa5fbaec8e1dd8856ad60ccca659777c","scripts/animal/bite_lab.gd":"0d460f00503549a1cfa3deaac1976670d480f129d6b4c7f174761b01ffed14df","scripts/animal/animal_motor.gd":"cabb49e955e05504ee04c9a5586d3ec2f43ec231e27b388ccb6dd11b8d5a7433","scripts/level01/combat_resolver.gd":"58b5e902579021d726e76b6a88e0d81e8c6401a784b9936f5cc21a8f38b5f2ff","tests/animal_bite_test.gd":"c32242bc7a27e311c8795b0190af13a1633abbc4c59ff4639977dc329f372b3b","resources/animal/p08_bite_settings.tres":"c07cd80dd1667c36c30c03f01a6f1275300d1fa61d44db7e38b1ffba3d058cca"}}
+    },
+{
+    "parameter_id":  "PAR-ENCOUNTERS-P08-BITE-ASSIST_ARC_DEGREES",
+    "chinese_name":  "P08命中容差 assist_arc_degrees",
+    "english_name":  "assist_arc_degrees",
+    "system":  "encounters",
+    "category":  "H",
+    "purpose":  "Forgiving full-action swept mouth and forward sector; target geometry is separate from attack tolerance.",
+    "official_design_value":  "UNKNOWN",
+    "current_implementation_value":  "90.0",
+    "runtime_effective_value": "UNVERIFIED numeric property dump; new defaults exercised in P08.4 86 behavior checks",
+    "unit":  "deg",
+    "data_type":  "float",
+    "default_value":  "90.0",
+    "minimum":  "UNKNOWN",
+    "maximum":  "UNKNOWN",
+    "range_scope":  "P08 only. Arc Inspector 1..179 degrees, not runtime clamp. Positive radius/step/budget required; assist_range=0 disables sector assistance in test. Target radius preserves fixture geometry.",
+    "step":  "N/A",
+    "formula":  "F-P08-BITE",
+    "calculation_dependencies":  [
+                                     "PAR-WORLD-P06-ATTACK-MOTION",
+                                     "PAR-ENCOUNTERS-COMBAT_RESOLVER-ATTACK_RADIUS",
+                                     "PAR-ENCOUNTERS-P08-BITE-MOUTH_RADIUS_M"
+                                 ],
+    "use_conditions":  "animal_bite_lab.tscn only; one legacy impact at original windup crossing",
+    "affected_modules":  [
+                             "scripts/animal/bite_settings.gd",
+                             "resources/animal/p08_bite_settings.tres",
+                             "scripts/animal/mouth_sweep.gd",
+                             "scripts/animal/bite_adapter.gd",
+                             "scripts/animal/bite_event_bridge.gd",
+                             "scripts/animal/bite_lab.gd",
+                             "scripts/animal/bite_target.gd",
+                             "scripts/animal/animal_motor.gd",
+                             "scripts/level01/combat_resolver.gd",
+                             "tests/animal_bite_test.gd",
+                             "resources/animal/p06_attack_profile.tres"
+                         ],
+    "data_source":  "GDScript Resource defaults; p08_bite_settings.tres has no numeric overrides",
+    "file_path":  "scripts/animal/bite_settings.gd",
+    "scene_name":  "animal_bite_lab.tscn",
+    "node_path":  "AnimalBiteLab/AnimalActor/CombatAdapter/settings",
+    "script_or_resource_property":  "assist_arc_degrees",
+    "source_line":  9,
+    "git_commit":  "f1ef417 + P08 workspace",
+    "last_verified":  "2026-11-18",
+    "history":  [
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "MISSING",
+                        "after":  "120.0",
+                        "reason":  "P08.2 full-action generous coverage; fixture target keeps old radius .16",
+                        "approval":  "PROPOSED exact seed; official UNKNOWN"
+                    },
+            {"date":"2026-11-18","before":"120.0","after":"110.0","reason":"User requested slightly smaller forward/side detection; three tolerance values reduced about8.3%, full action unchanged","approval":"User approves reduction intent; exact seeds PROPOSED; official UNKNOWN","git_commit":"P08.3 workspace, no commit"},
+            {"date":"2026-11-18","before":"110.0","after":"90.0","reason":"User requested further front/side/rear reduction; explicit .25m mouth-rear cap applies to both sector and sphere, full action unchanged","approval":"User approves reduction intent; exact seeds PROPOSED; official UNKNOWN","git_commit":"P08.4 workspace, no commit"}
+        ],
+    "design_status":  "PROPOSED",
+    "implementation_status":  "IMPLEMENTED",
+    "notes":  "No production migration. Same P06 animation/normal single-tier attack. World checks use actual target point.",
+    "aliases":  [
+
+                ],
+    "scene_overrides":  [
+
+                        ],
+    "runtime_assignments":  [
+
+                            ],
+    "source_hashes": {
+    "scripts/animal/bite_settings.gd":  "d0c12f511515823eefd109c76c4f51917f148c8531f7b90b2a6a479dc4beed7b",
+    "scripts/animal/mouth_sweep.gd":  "7c36194ee425909c5a9ef0282222e1d722dc2d3211deeddd1d03846128226c67",
+    "scripts/animal/bite_adapter.gd":  "868ce59b26b58e7d6b26ead036670168aa5fbaec8e1dd8856ad60ccca659777c",
+    "scripts/animal/bite_lab.gd":  "0d460f00503549a1cfa3deaac1976670d480f129d6b4c7f174761b01ffed14df",
+    "scripts/animal/animal_motor.gd":  "cabb49e955e05504ee04c9a5586d3ec2f43ec231e27b388ccb6dd11b8d5a7433",
+    "scripts/level01/combat_resolver.gd":  "58b5e902579021d726e76b6a88e0d81e8c6401a784b9936f5cc21a8f38b5f2ff",
+    "tests/animal_bite_test.gd":  "c32242bc7a27e311c8795b0190af13a1633abbc4c59ff4639977dc329f372b3b",
+    "resources/animal/p08_bite_settings.tres":  "c07cd80dd1667c36c30c03f01a6f1275300d1fa61d44db7e38b1ffba3d058cca"
+},
+    "verification_scope": "P08.4 86/86 headless, import/startup12 exit0; 40deg assist + cover, explicit mouth-rear cap, full-action timing and water arc retained. Visual/feel/hardware UNVERIFIED.",
+    "formula_ids":  [
+                        "F-P08-BITE"
+                    ],
+        "p08_3_evidence": {"scope":"P08.3 82/82 headless, import/startup12 exit0; 50deg assist + cover, full-action timing and water arc retained. Visual/feel/hardware UNVERIFIED.","source_hashes":{"scripts/animal/bite_settings.gd":"891f4e8ba534ca2accde2d6997088c39a174a64279ae0b63485063c86911d8fa","scripts/animal/mouth_sweep.gd":"1ad5d5e24f7806ef0e07b21274ecf05af8d1ecbbfa984741605f1f974f72f46b","scripts/animal/bite_adapter.gd":"868ce59b26b58e7d6b26ead036670168aa5fbaec8e1dd8856ad60ccca659777c","scripts/animal/bite_lab.gd":"0d460f00503549a1cfa3deaac1976670d480f129d6b4c7f174761b01ffed14df","scripts/animal/animal_motor.gd":"cabb49e955e05504ee04c9a5586d3ec2f43ec231e27b388ccb6dd11b8d5a7433","scripts/level01/combat_resolver.gd":"58b5e902579021d726e76b6a88e0d81e8c6401a784b9936f5cc21a8f38b5f2ff","tests/animal_bite_test.gd":"ef424273e47237340a6997df8044b010e9bd3ee25def4dade63629484fb4cb7a","resources/animal/p08_bite_settings.tres":"c07cd80dd1667c36c30c03f01a6f1275300d1fa61d44db7e38b1ffba3d058cca"}},
+        "p08_4_evidence": {"scope":"P08.4 86/86 headless, import/startup12 exit0; 40deg assist + cover, explicit mouth-rear cap, full-action timing and water arc retained. Visual/feel/hardware UNVERIFIED.","source_hashes":{"scripts/animal/bite_settings.gd":"d0c12f511515823eefd109c76c4f51917f148c8531f7b90b2a6a479dc4beed7b","scripts/animal/mouth_sweep.gd":"7c36194ee425909c5a9ef0282222e1d722dc2d3211deeddd1d03846128226c67","scripts/animal/bite_adapter.gd":"868ce59b26b58e7d6b26ead036670168aa5fbaec8e1dd8856ad60ccca659777c","scripts/animal/bite_lab.gd":"0d460f00503549a1cfa3deaac1976670d480f129d6b4c7f174761b01ffed14df","scripts/animal/animal_motor.gd":"cabb49e955e05504ee04c9a5586d3ec2f43ec231e27b388ccb6dd11b8d5a7433","scripts/level01/combat_resolver.gd":"58b5e902579021d726e76b6a88e0d81e8c6401a784b9936f5cc21a8f38b5f2ff","tests/animal_bite_test.gd":"c32242bc7a27e311c8795b0190af13a1633abbc4c59ff4639977dc329f372b3b","resources/animal/p08_bite_settings.tres":"c07cd80dd1667c36c30c03f01a6f1275300d1fa61d44db7e38b1ffba3d058cca"}}
+    },
+{
+    "parameter_id":  "PAR-ENCOUNTERS-P08-BITE-TARGET_RADIUS_M",
+    "chinese_name":  "P08命中容差 target_radius_m",
+    "english_name":  "target_radius_m",
+    "system":  "encounters",
+    "category":  "H",
+    "purpose":  "Forgiving full-action swept mouth and forward sector; target geometry is separate from attack tolerance.",
+    "official_design_value":  "UNKNOWN",
+    "current_implementation_value":  "0.16",
+    "runtime_effective_value":  "UNVERIFIED standalone numeric dump; defaults exercised in P08.2 82 behavior checks",
+    "unit":  "m",
+    "data_type":  "float",
+    "default_value":  "0.16",
+    "minimum":  "UNKNOWN",
+    "maximum":  "UNKNOWN",
+    "range_scope":  "P08 only. Arc Inspector 1..179 degrees, not runtime clamp. Positive radius/step/budget required; assist_range=0 disables sector assistance in test. Target radius preserves fixture geometry.",
+    "step":  "N/A",
+    "formula":  "F-P08-BITE",
+    "calculation_dependencies":  [
+                                     "PAR-WORLD-P06-ATTACK-MOTION",
+                                     "PAR-ENCOUNTERS-COMBAT_RESOLVER-ATTACK_RADIUS",
+                                     "PAR-ENCOUNTERS-P08-BITE-MOUTH_RADIUS_M"
+                                 ],
+    "use_conditions":  "animal_bite_lab.tscn only; one legacy impact at original windup crossing",
+    "affected_modules":  [
+                             "scripts/animal/bite_settings.gd",
+                             "resources/animal/p08_bite_settings.tres",
+                             "scripts/animal/mouth_sweep.gd",
+                             "scripts/animal/bite_adapter.gd",
+                             "scripts/animal/bite_event_bridge.gd",
+                             "scripts/animal/bite_lab.gd",
+                             "scripts/animal/bite_target.gd",
+                             "scripts/animal/animal_motor.gd",
+                             "scripts/level01/combat_resolver.gd",
+                             "tests/animal_bite_test.gd",
+                             "resources/animal/p06_attack_profile.tres"
+                         ],
+    "data_source":  "GDScript Resource defaults; p08_bite_settings.tres has no numeric overrides",
+    "file_path":  "scripts/animal/bite_settings.gd",
+    "scene_name":  "animal_bite_lab.tscn",
+    "node_path":  "AnimalBiteLab/AnimalActor/CombatAdapter/settings",
+    "script_or_resource_property":  "target_radius_m",
+    "source_line":  11,
+    "git_commit":  "f1ef417 + P08 workspace",
+    "last_verified":  "2026-11-18",
+    "history":  [
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "MISSING",
+                        "after":  "0.16",
+                        "reason":  "P08.2 full-action generous coverage; fixture target keeps old radius .16",
+                        "approval":  "PROPOSED exact seed; official UNKNOWN"
+                    }
+                ],
+    "design_status":  "PROPOSED",
+    "implementation_status":  "IMPLEMENTED",
+    "notes":  "No production migration. Same P06 animation/normal single-tier attack. World checks use actual target point.",
+    "aliases":  [
+
+                ],
+    "scene_overrides":  [
+
+                        ],
+    "runtime_assignments":  [
+
+                            ],
+    "source_hashes":  {
+                          "scripts/animal/bite_settings.gd":  "ed82570f7f2b6d546a6f76316342c938d14eac5ce1b8482d0723c90f4e6e4e91",
+                          "resources/animal/p08_bite_settings.tres":  "c07cd80dd1667c36c30c03f01a6f1275300d1fa61d44db7e38b1ffba3d058cca",
+                          "scripts/animal/mouth_sweep.gd":  "1ad5d5e24f7806ef0e07b21274ecf05af8d1ecbbfa984741605f1f974f72f46b",
+                          "scripts/animal/bite_adapter.gd":  "868ce59b26b58e7d6b26ead036670168aa5fbaec8e1dd8856ad60ccca659777c",
+                          "scripts/animal/bite_event_bridge.gd":  "840418943c61545f51dea451b8f57f0b75e50a55f5c81c36162efe2db30a8d11",
+                          "scripts/animal/bite_lab.gd":  "0d460f00503549a1cfa3deaac1976670d480f129d6b4c7f174761b01ffed14df",
+                          "scripts/animal/bite_target.gd":  "7190c61d409c1a61f844e57b1c0b0e816b48c7136c0988a3e1c0034b6cc42769",
+                          "scripts/animal/animal_motor.gd":  "cabb49e955e05504ee04c9a5586d3ec2f43ec231e27b388ccb6dd11b8d5a7433",
+                          "scripts/level01/combat_resolver.gd":  "58b5e902579021d726e76b6a88e0d81e8c6401a784b9936f5cc21a8f38b5f2ff",
+                          "tests/animal_bite_test.gd":  "559231dcf7e6be19ee3009a48fd07e21b86e683ffc93d810cd59034ad4725e4d",
+                          "resources/animal/p06_attack_profile.tres":  "07be435b2cb41dee91f5ab3b7341e7f638244a24bdbd5efdfd8545a36a2866a7"
+                      },
+    "verification_scope":  "P08.2 headless82/82; full-action early/recovery/expiry, 55deg assist, actual target-direction cover, bounded angle/height/range, low-fps executed water arc vs endpoint chord, reset/one-result verified; Combat25/25. Visual/hardware UNVERIFIED.",
+    "formula_ids":  [
+                        "F-P08-BITE"
+                    ]
+},
+{
+    "parameter_id":  "PAR-ENCOUNTERS-P08-BITE-MOUTH_REAR_TOLERANCE_M",
+    "chinese_name":  "P08嘴部后缘容差",
+    "english_name":  "mouth_rear_tolerance_m",
+    "system":  "encounters",
+    "category":  "H",
+    "purpose":  "Limit target center rear projection from each sampled mouth in BOTH assistance and sphere sweeps.",
+    "official_design_value":  "UNKNOWN",
+    "current_implementation_value":  "0.25",
+    "runtime_effective_value":  "UNVERIFIED numeric property dump; new defaults exercised in P08.4 86 behavior checks",
+    "unit":  "m",
+    "data_type":  "float",
+    "default_value":  "0.25",
+    "minimum":  "UNKNOWN",
+    "maximum":  "UNKNOWN",
+    "range_scope":  "Nonnegative suggested, no runtime/Inspector clamp claimed. Uses horizontal normalized forward and each sampled mouth position.",
+    "step":  "N/A",
+    "formula":  "F-P08-BITE",
+    "calculation_dependencies":  [
+                                     "PAR-ENCOUNTERS-P08-BITE-MOUTH_OFFSET_M",
+                                     "PAR-ENCOUNTERS-P08-BITE-MOUTH_RADIUS_M",
+                                     "PAR-ENCOUNTERS-P08-BITE-ASSIST_RANGE_M",
+                                     "PAR-ENCOUNTERS-P08-BITE-ASSIST_ARC_DEGREES"
+                                 ],
+    "use_conditions":  "animal_bite_lab.tscn only; one legacy impact at original windup crossing",
+    "affected_modules":  [
+                             "scripts/animal/bite_settings.gd",
+                             "resources/animal/p08_bite_settings.tres",
+                             "scripts/animal/mouth_sweep.gd",
+                             "scripts/animal/bite_adapter.gd",
+                             "scripts/animal/bite_event_bridge.gd",
+                             "scripts/animal/bite_lab.gd",
+                             "scripts/animal/bite_target.gd",
+                             "scripts/level01/combat_resolver.gd",
+                             "tests/animal_bite_test.gd"
+                         ],
+    "data_source":  "GDScript Resource defaults; p08_bite_settings.tres has no numeric overrides",
+    "file_path":  "scripts/animal/bite_settings.gd",
+    "scene_name":  "animal_bite_lab.tscn",
+    "node_path":  "AnimalBiteLab/AnimalActor/CombatAdapter/settings",
+    "script_or_resource_property":  "mouth_rear_tolerance_m",
+    "source_line":  13,
+    "git_commit":  "f1ef417 + P08 workspace",
+    "last_verified":  "2026-11-18",
+    "history":  [
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "MISSING (only root arc bounded the rear)",
+                        "after":  "0.25",
+                        "reason":  "User requested reduced rear detection; root-sector previously included a long region behind mouth",
+                        "approval":  "Exact seed PROPOSED; official UNKNOWN",
+                        "git_commit":  "P08.4 workspace, no commit"
+                    }
+                ],
+    "design_status":  "PROPOSED",
+    "implementation_status":  "IMPLEMENTED",
+    "notes":  "Center-point longitudinal bound, not a change to target dimensions; entire actually traversed action path remains eligible.",
+    "aliases":  [
+
+                ],
+    "scene_overrides":  [
+
+                        ],
+    "runtime_assignments":  [
+
+                            ],
+    "source_hashes":  {
+                          "scripts/animal/bite_settings.gd":  "d0c12f511515823eefd109c76c4f51917f148c8531f7b90b2a6a479dc4beed7b",
+                          "scripts/animal/mouth_sweep.gd":  "7c36194ee425909c5a9ef0282222e1d722dc2d3211deeddd1d03846128226c67",
+                          "scripts/animal/bite_adapter.gd":  "868ce59b26b58e7d6b26ead036670168aa5fbaec8e1dd8856ad60ccca659777c",
+                          "scripts/animal/bite_lab.gd":  "0d460f00503549a1cfa3deaac1976670d480f129d6b4c7f174761b01ffed14df",
+                          "scripts/animal/animal_motor.gd":  "cabb49e955e05504ee04c9a5586d3ec2f43ec231e27b388ccb6dd11b8d5a7433",
+                          "scripts/level01/combat_resolver.gd":  "58b5e902579021d726e76b6a88e0d81e8c6401a784b9936f5cc21a8f38b5f2ff",
+                          "tests/animal_bite_test.gd":  "c32242bc7a27e311c8795b0190af13a1633abbc4c59ff4639977dc329f372b3b",
+                          "resources/animal/p08_bite_settings.tres":  "c07cd80dd1667c36c30c03f01a6f1275300d1fa61d44db7e38b1ffba3d058cca"
+                      },
+    "verification_scope":  "P08.4 86/86 headless, import/startup12 exit0; 40deg assist + cover, explicit mouth-rear cap, full-action timing and water arc retained. Visual/feel/hardware UNVERIFIED.",
+    "formula_ids":  [
+                        "F-P08-BITE"
+                    ],
+    "p08_4_evidence":  {
+                           "scope":  "P08.4 86/86 headless, import/startup12 exit0; 40deg assist + cover, explicit mouth-rear cap, full-action timing and water arc retained. Visual/feel/hardware UNVERIFIED.",
+                           "source_hashes":  {
+                                                 "scripts/animal/bite_settings.gd":  "d0c12f511515823eefd109c76c4f51917f148c8531f7b90b2a6a479dc4beed7b",
+                                                 "scripts/animal/mouth_sweep.gd":  "7c36194ee425909c5a9ef0282222e1d722dc2d3211deeddd1d03846128226c67",
+                                                 "scripts/animal/bite_adapter.gd":  "868ce59b26b58e7d6b26ead036670168aa5fbaec8e1dd8856ad60ccca659777c",
+                                                 "scripts/animal/bite_lab.gd":  "0d460f00503549a1cfa3deaac1976670d480f129d6b4c7f174761b01ffed14df",
+                                                 "scripts/animal/animal_motor.gd":  "cabb49e955e05504ee04c9a5586d3ec2f43ec231e27b388ccb6dd11b8d5a7433",
+                                                 "scripts/level01/combat_resolver.gd":  "58b5e902579021d726e76b6a88e0d81e8c6401a784b9936f5cc21a8f38b5f2ff",
+                                                 "tests/animal_bite_test.gd":  "c32242bc7a27e311c8795b0190af13a1633abbc4c59ff4639977dc329f372b3b",
+                                                 "resources/animal/p08_bite_settings.tres":  "c07cd80dd1667c36c30c03f01a6f1275300d1fa61d44db7e38b1ffba3d058cca"
+                                             }
+                       }
 }
 ]

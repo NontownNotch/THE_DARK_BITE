@@ -1,5 +1,7 @@
 # 镜头、模型与UI技术实现
 
+2026-11-18用户确认P08完成（覆盖P08/.1–.4）。后续攻击及其他动作动画更新，须在同一任务同步当前边界内全部已接入消费者：资源/AnimationSet/Tree映射、预览和实际执行入口，以及有关动作时钟、Motor轨迹、命中窗口、取消/重置、过渡和语义反馈；不得只更新预览或保留硬编码旧片段/旧时序。攻击沿用P06更新动作与统一档位，其他动作同样及时同步。每次以最新已选用资源和配套元数据做定向验证并交接；未接入或人控场景路径明确归属待同步任务，不能擅自覆盖Main/提前迁移。执行合同见docs/TDB_ANIMAL_SYSTEM_PLAN/01_AGENT_CONTRACT.md第14条。此次仅记录任务级确认/后续规则，无新增画面/设备实测，旧记录保留。
+
 2026-11-18 P07.2：真实水陆实验场的母体使用P06 AnimationTree和AdaptiveGait。AnimationContext优先读取WaterProbe最终状态，Bank片段以物理上岸时钟采样。浸没率、物理水面和支撑权重进入动画及足IK。游泳不采陆地脚支撑，复用原根位移由Motor提供。P06 SIM入口仍可独立使用。豹/蜥代理与母体骨架自动验证通过，画面UNVERIFIED。
 
 2026-11-18 P06范围收口：animation_lab移除Dive/Wade/Airborne/Bank面板及C/E潜浮绑定，实例能力副本移除dive；animation_context忽略旧dive/surface意向，并把直接Dive SIM请求退回当前Ground/SurfaceSwim。Driver.request拒绝dive_enter/dive_loop/surface（含force），防动作端口绕过。历史Tree/素材与Bank兼容接口保留，不新增水流/流速。数值/资源默认值不变；37项局部/禁潜检查及40项动作回归通过，import和12帧退出0。证书/编辑器设置写入告警保留；新面板画面/实体硬件UNVERIFIED。下方为原交付历史。

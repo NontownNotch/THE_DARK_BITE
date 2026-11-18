@@ -38,7 +38,7 @@
 | P07.3 | 持续 W 上岸与母体碰撞校准 | COMPLETE（实施及自动验收） | [记录](#p073-shore)；73项通过，视觉待验 |
 | P07.4 | 水线前进速度连续性 | COMPLETE（实施及自动验收） | [记录](#p074-speed)；74项通过，画面待验 |
 | P07.5 | 倒退上下岸状态同步 | COMPLETE（实施及自动验收） | [记录](#p075-reverse)；77项通过，画面待验 |
-| P08 | 咬合命中与事件桥 | NOT_STARTED | — |
+| P08 | 咬合命中与事件桥 | COMPLETE / USER_CONFIRMED | [用户完成确认](#p08-complete)；覆盖P08/.1–.4；86定向及前序证据保留 |
 | P09 | 美洲豹角色及AI适配 | NOT_STARTED | — |
 | P10 | 泰加蜥角色及AI适配 | NOT_STARTED | — |
 | P11 | 双角色捕猎与拖拽 | NOT_STARTED | — |
@@ -482,3 +482,67 @@ SurfaceSwim用每tick动画头尾轴校平，并将头参考压到水平面下.0
 ## 2026-11-18 P07 — COMPLETE / USER_CONFIRMED
 
 用户要求“标记目前P07完成”。将截至P07.5的最终交付范围登记为用户确认完成。沿用77/77水陆检查及Godot导入、12帧启动证据。旧失败和未验证项保留，本次未新增视觉或硬件实测，未调整参数。P08待另行启动。
+
+<a id="p08-bite"></a>
+## 2026-11-18 P08 — 咬合命中与事件桥
+
+- 状态：COMPLETE（实施与自动合同验收），WAITING_VISUAL；没有硬件输出/视觉实测，不将headless当作人工通过。P06/P07前置沿用已有结论，没有执行P09或其他编号。
+- 实际变更：真实combat_resolver新增默认空候选入口；新增bite_settings/资源、mouth_sweep、bite_adapter、bite_event_bridge、bite_target、bite_lab/场景、animal_bite_test及UID；同步注册表/公式/生成数值视图、encounters设计/接口、DECISIONS、STATUS、AI_HANDOFF。本轮完整清单见logs/agent_workflow/p08/summary.json。
+- F6入口scenes/tests/animal_bite_lab.tscn，WASD接近，Space立即短咬，Shift+Space冻结强档，TAB换母体，R重置。Inspector为CombatAdapter.settings→p08_bite_settings.tres；5新ID/F-P08-BITE，旧9参数默认/批准状态保持。新增为PROPOSED，正式UNKNOWN；逻辑嘴代理真实口腔贴合UNVERIFIED。
+- Resolver唯一结算，沿原windup impact；Area显式查询、初始重叠/旋转子采样/平移cast、自体全RID排除、未知Area拒绝、World射线始终检查。先收集再按路径/稳定actor ID排序，多hurtbox/单口单目标；提交前销毁安全拒绝。generation桥内校验，旧attack_id跨实验桥及重置单调；busy拒绝不改在途ID，动画与权威ID对齐。强弱触发帧冻结，方法轨道不结算。
+- 自动：首轮38/38，扩展真实骨动画链49/49，最终51/51，原Combat25/25；覆盖P08列出的11类接触/重放验收与结果/主要反馈各一次，另含旋转、未注册Area、跨桥旧ID、busy和实际骨颌触发帧/同钟/重置。Godot4.7.2导入exit0，修复后的实验12帧exit0无脚本错误；测试中实际场景也成功运行并触发咬击。
+- 失败保留：首次WeakRef的Variant推断使依赖脚本编译失败；补显式类型后通过。初测未挂树的测试状态泄漏已修复，最终51无泄漏。参数工具首轮ExecutionPolicy拒绝后改用进程级Bypass；注册脚本对旧缩进边界解析失败及formula_ids遗漏导致5错误，定向修正，最终validate零错误/11设计或静态提取告警。未改全局策略；环境证书/编辑器设置告警及首轮user日志失败保留。具体命令、退出码、日志见logs/agent_workflow/p08/commands.log。
+- 旧Main场景/生产默认/资产/分支保持，未调用Blender、未commit/push。仅模拟GameLoop/噪声/Feedback确认计数，无硬件或生产生命结果。连续窗口非首版范围；抓捕P11、生产迁移P14仍未实施。
+- 人工：F6核Space触发即闭颌、贴靶major仅+1，远离后挥空只计次要反馈，R/TAB不重放旧结果；核代理与真实嘴的贴合。画面/移动体感/硬件UNVERIFIED。无实施阻碍；下一P09待单独授权，到此停止。
+
+<a id="p081-unified"></a>
+## 2026-11-18 P08.1 — 按用户更正统一P06攻击
+
+- 用户明确要求：所有攻击动作使用P06更新动作，不分强弱。仅修订当前P08实验连接，不借此自动执行P09/P14生产迁移。
+- 已移除P08对bite_snap的元数据重写和Shift选档；Space按介质请求原P06 charge_lunge/surface_charge_lunge，保持原动画/根轨迹。Adapter从唯一P06资源读取三阶段（旧实验.15/.18/.45→P06现有.3/.2/.6），一次impact对应active_start。所有传入grade统一normal，以现有strong_strength=1作为唯一强度来源，旧字段名仅内部兼容；不改旧生产weak/strong调用或默认数值。
+- 重新接回Motor后，首次54项出现3失败：动画clock/state ID已映射而motion.identity未映射，Motor按stale_action取消。修复motion身份同步；实验靶高度按既有地面顶面+角色半高+嘴偏移推导，以匹配动作重力落地后的嘴位。该失败与日志保留，未删除/覆盖原P08结论。
+- 最终55/55，旧Combat25/25；保留有效/远距/背向/隔墙/初始重叠/快速/旋转/多hurtbox/销毁/低帧/重复ID/重置等合同，新增原强弱请求归一、P06地面完整位移、水面跃起选择、阶段同源、motion身份与取消检查。导入及12帧启动exit0，原环境证书/编辑器设置告警保留；最初repo_changed逗号ID调用错误退出2，改分别查询后成功，未当作无变化。
+- 实际代码4文件：bite_lab、bite_adapter、combat_resolver、animal_bite_test；同步DECISIONS/本计划A/STATUS/AI_HANDOFF/累计记录，encounters/world/presentation设计及encounters接口，注册表/公式/受影响数值视图。没有新参数或依赖，原嘴部5数值/P06资源/生产默认保持，新增消费与公式/历史证据不冒充数值批准。完整清单与命令见logs/agent_workflow/p08_1/summary.json及commands.log。
+- 入口F6 scenes/tests/animal_bite_lab.tscn；Space陆地攻击，SurfaceSwim按钮后Space水面攻击，Shift不改变档位，WASD/TAB/R沿用。人工核与P06动作/位移一致、受阻取消、接触反馈仅一次。画面/真实嘴部贴合/实体设备UNVERIFIED。
+- 当前P08.1实施与自动验收完成，WAITING_VISUAL；没有实施阻碍。原P08短咬/强弱冻结说明为历史，被本增量替代。到此停止，不自动进入P09。
+
+<a id="p082-forgiving"></a>
+## 2026-11-18 P08.2 — 全动作运动嘴域与角度容差
+
+- 用户要求：加大命中时间与范围，整个动作和运动覆盖嘴域均判定，允许一定角度、不要求严格碰嘴。当前P08实验实现该意图，不自动迁移生产Main或执行P09。
+- Resolver新增默认关闭的contact_window_seconds，由实验适配器从唯一P06 duration读取；0到动作结束逐tick查询，首个合法目标立即一次hit，未中到结束才一次miss。原生产单impact路径保持，取消/重置立即关闭查询，旧单调ID、统一normal档位和每口一个目标/结果/主要反馈保持。
+- 嘴域半径0.16→0.6m；辅助前方2.4m/总角120°（左右各60°），嘴高容差±0.6m，按注册且启用的受击Area中心判定，不要求与嘴重叠。World沿真实目标方向、扫掠嘴路径和嘴到目标验证，仍受Resolver原最终距离限制。原靶半径0.16m独立成target_radius_m保留，避免扩大攻击时偷偷扩大靶体。3新稳定ID，1旧调值；意图已由用户要求，具体数值仍PROPOSED/正式UNKNOWN。
+- Motor仅只读导出实际碰撞求解的action_path/tick；reset清缓存，Adapter只消费同tick路径。低帧跃起扫中间弧线各段，不把首尾直线当全路径；P06动作/位移资源、根写者、生产默认不变。
+- 自动：初轮79项78通过/1失败，为测试未扣除前一次水面初始命中的累计计数；更正为本次前后增量，并新增“弧线外首尾直线无候选”断言。新断言初次Variant推断解析失败，显式Array后80/80；最后补辅助扇区实际目标方向隔墙测试，82/82。旧Combat25/25，headless导入与12帧startup退出0，无最终脚本错误。环境证书、编辑器设置/旧dummy material告警保留。所有失败和命令在logs/agent_workflow/p08_2/，未覆盖历史。
+- 参数8项validate零错误/17设计或静态提取告警。首次同步公式时旧记录正则误把最后history对象边界当顶层结束，参数部分成功而公式部分exit1；仅修复公式尾部定位后成功，未重跑参数追加或制造重复ID。旧公式历史保留；注册表更新默认/当前实现/来源哈希/范围与消费证据，正式数值批准不冒充确认。仅生成encounters/world受影响数值视图。
+- 实际代码7文件：bite_settings、mouth_sweep、bite_adapter、combat_resolver、animal_motor、bite_lab、animal_bite_test；同步DECISIONS/设计A/STATUS/累计历史/AI_HANDOFF、encounters设计/接口、world设计/路径接口、presentation设计、数值注册表/公式/视图。完整清单与准确命令/退出码见logs/agent_workflow/p08_2/summary.json及commands.log。
+- 可运行入口F6 scenes/tests/animal_bite_lab.tscn，Space陆地攻击，SurfaceSwim后Space水面攻击，WASD/TAB/R沿用。Inspector CombatAdapter.settings调嘴域/辅助距离/总角/高度（高度复用mouth_radius_m）。人工核侧前方不贴嘴也可命中，动作早中晚检测、遮挡和反馈只一次。视觉/范围观感/手感/真实硬件UNVERIFIED；代理不是逐骨精准碰撞。
+- 当前实施/自动验收完成，WAITING_VISUAL，无实施阻碍。P08与P08.1旧单impact结论保留为历史，由本增量替代。停止，不自动执行下一编号。
+
+<a id="p083-narrow"></a>
+## 2026-11-18 P08.3 — 前方与侧方略收窄
+
+- 用户要求“略微减少前方与侧方的判定”。仅调同一bite_settings资源的3个现有默认：assist_range_m 2.4→2.2m、assist_arc_degrees 120→110°（左右各55°）、mouth_radius_m 0.6→0.55m，均约缩8.3%；复用半径的嘴高容差同步±0.55m。全P06动作窗口、实际运动嘴域、遮挡、统一档位、单口一次结果/反馈、原靶尺寸不变，不改生产Main。
+- 3稳定ID沿用，无新参数、依赖或接口。缩窄意图由用户要求，具体数值仍PROPOSED、正式UNKNOWN；历史旧值保留。注册表更新默认/当前值/来源哈希/历史，F-P08-BITE更新案例并保留旧表达式/案例；只生成encounters数值区域。
+- 实现bite_settings.gd；测试只将原55°边界合法点换为50°区内点（同时覆盖目标方向隔墙），未添加低影响镜像测试。82/82定向exit0，headless import/12帧exit0，参数8项validate0错误/17告警。无自动失败；环境证书/编辑器设置告警保留。未重跑无行为变化的生产Combat或全局回归。
+- 同步encounters DESIGN/IMPLEMENTATION、STATUS、AI_HANDOFF、历史列表与参数/公式/生成视图。完整文件、准确命令及退出码见logs/agent_workflow/p08_3/summary.json和commands.log。F6 scenes/tests/animal_bite_lab.tscn，人工检查前距/侧向略收窄及水面/全动作仍能命中。视觉/手感/硬件UNVERIFIED。
+- 当前实施/自动验收完成，WAITING_VISUAL；不自动执行P09，停止。前序P08/.1/.2结论及失败均保留。
+
+<a id="p084-rear"></a>
+## 2026-11-18 P08.4 — 继续收紧前、侧、后方
+
+- 用户要求继续减小前方/侧方/后方判定。前距2.2→1.9m、总角110→90°（左右各45°）、嘴域半径0.55→0.4m，高度容差同步±0.4m。全动作、已实际经过的运动路径、World遮挡、单目标/结果/反馈、P06动作与统一档位不变。
+- 定向源码核对发现，前方辅助扇区从根起算，仅缩球仍保留嘴后较长区域。因此新增mouth_rear_tolerance_m=.25m稳定ID，扇区/球域都要求目标Area中心沿水平前向的投影不超过采样嘴后.25m；球形重叠不能绕过后缘约束。目标中心位于嘴后.125m仍允许，嘴后.4m即使球域重叠也拒绝。原目标尺寸保持，不修改Main或实际运动。
+- 自动86/86，headless import/12帧exit0，无自动失败；旧完整接触/重置/低帧等回归保留，补两项嘴后边界。合法辅助点50°/2m→40°/1.7m，角外点仍75°但距离也改1.7m以单独核角度；水面弧线测试靶高按嘴半径+靶半径+半个轨迹峰值推导，保留弧线中而首尾直线不中的证据，未削弱实际命中规则。9参数validate0错误/19设计或静态提取告警；环境证书/编辑器设置告警保留。
+- 新后缘意图由用户缩后方要求落实；精确新值仍PROPOSED、正式UNKNOWN。注册表保留原值及历史，更新3旧ID与1新ID、来源哈希/默认/覆盖/验证；F-P08-BITE补后缘投影约束和新计算案例，旧公式历史保留。只生成encounters视图与ID索引。无依赖、资产、分支、commit或生产迁移。
+- 实际代码bite_settings/mouth_sweep/animal_bite_test；修改前在DECISIONS记最短局部规则变更，同步encounters设计/接口、STATUS、AI_HANDOFF及本历史；注册表/公式/视图。完整清单、准确命令和退出码见logs/agent_workflow/p08_4/summary.json、commands.log。
+- F6 scenes/tests/animal_bite_lab.tscn，Space/SurfaceSwim/WASD/TAB/R沿用；人工核前侧更紧、嘴后只有少量容差，动作中后段/运动路径仍有效。画面/范围手感/硬件UNVERIFIED。实施与自动验收完成，WAITING_VISUAL；停止，不执行P09。
+
+<a id="p08-complete"></a>
+## 2026-11-18 P08 — 用户完成确认与后续动画同步要求
+
+- 用户明确指令“记录P08完成并要求后续的攻击动作与其他动作动画也能够及时更新”。P08现记COMPLETE / USER_CONFIRMED，覆盖P08及P08.1–P08.4最终交付，当前实现为P08.4。沿用86/86定向、import/12帧exit0与9参数校验零错误证据，没有重跑游戏或新增画面/硬件测量，也不据此审批具体数值。旧WAITING_VISUAL、失败与设备UNVERIFIED均按当时证据保留，不覆盖或删除历史。
+- 在01_AGENT_CONTRACT第14条登记后续硬性同步规则：攻击和其他动作的动画更新，须在同一任务内同步当前边界全部已接入消费者（预览、实验和实际执行入口、资源/AnimationSet/Tree、AttackProfile及相关时钟/位移/命中/取消/过渡/反馈），以最新已选用动画及配套元数据验证；不允许只换预览或回接旧片段/复制旧时序。攻击沿用P06更新动作及统一档位，其他动作同样更新。
+- 当前任务边界、人控Main与P14迁移限制保持；无法在本任务接入的路径必须明确列出待同步入口与所属任务，不以新规则擅自扩范围。后续每次定向验证并更新STATUS/交接，不把资源文件存在当作执行链已更新。
+- 实际5文档：01_AGENT_CONTRACT、STATUS、TASK_HISTORY、AI_HANDOFF、presentation/IMPLEMENTATION。纯文档定向核对新增条款、完成状态、锚点/引用、历史保留及行数；准确命令/退出码见logs/agent_workflow/p08_complete/commands.log和summary.json。无源码/参数/依赖/场景变化，无新硬件能力声明、无Git操作。
+- 本次确认已记录，P09仍NOT_STARTED，未执行下一编号；到此停止。

@@ -1,3 +1,19 @@
+# P08 接触适配接口（2026-11-18）
+
+- **P08.4当前**：mouth_radius_m=.4、assist_range_m=1.9、assist_arc_degrees=90；新增mouth_rear_tolerance_m=.25。mouth_sweep._within_rear_limit在扇区采样和sphere接触处共同检查 `dot(targetCenter - sampledMouth, horizontalForward) >= -rearTolerance`，不把球形重叠当绕过后缘限制的理由。使用本次路径位姿，不剪掉实际经过的历史轨迹。86/86、导入/12帧exit0；9参数validate0错误/19告警。原时间/结果/World接口保持，人工视觉/手感UNVERIFIED；下方较大数值均历史。
+
+- **P08.3当前调值**：仅`bite_settings.gd`中mouth_radius_m .6→.55、assist_range_m 2.4→2.2、assist_arc_degrees 120→110；无资源覆盖、无新参数/接口。测试合法角度由55°边界改为50°区内点，82/82通过，导入/12帧exit0。全动作/World/去重算法保持；下方较大数值为历史。具体手感与画面UNVERIFIED。
+
+- **P08.2增量优先**：`contact_window_seconds`仅在实验由P06 duration赋值；Resolver每tick取候选，首次接受立即发hit，未中直到窗口结束才发miss，默认0仍使用原生产impact。Adapter扫全动作，超时部分裁剪；同tick实际Motor路径节点覆盖低帧水面弧线，cancel/reset关闭查询。嘴域radius=.6m与前方assist_range=2.4m/assist_arc=120°并集，后者按启用的已注册Area中心和高度容差判定；World射线验证真实目标点、嘴移动路径和嘴到目标，避免扩大代理后穿墙。`target_radius_m=.16`保持实验靶原尺寸。82/82、旧Combat25/25通过；参数8项0错误，画面/设备UNVERIFIED；旧P08.1单impact说明为历史。
+
+- **P08.1增量优先**：`configure`从角色P06 AttackProfile映射三阶段；测试代理也默认引用同一资源。`request`忽略旧grade输入，统一调用Resolver.request_attack(normal)，强度复用既有strong_strength。bite_lab不再重写bite_snap元数据或读Shift档位，按介质请求charge_lunge/surface_charge_lunge；同步state/clock/motion三处ID，Motor身份拒绝不再误取消突进。sample检测真实动作中断，关闭pending impact并保留该次恢复/冷却。55/55及旧Combat25/25通过，细节见p08_1日志；下方P08旧短咬/时序描述为历史。
+
+- `CombatResolver.contact_candidates: Callable` 默认空，生产旧路径不变。有效时返回接触数组；Resolver负责稳定排序、资格/弧/范围/World检查、唯一receive_attack及attack_resolved。原9项导出值、READY/WINDUP/ACTIVE/RECOVERY与旧结果/伤害字段保持。
+- `bite_adapter.configure(actor)`、`register_target(target,areas,stable_actor_id,generation)`、`request(identity+grade)`、`sample(actor,delta)`、`clear()`；由AnimalActor原CombatAdapter采样端口推进一次。实验适配器跨实例单调整数映射，弱引用与generation拒绝旧目标/攻击回调；桥不向旧receive_attack强塞新字段。Actor仍只校验actor_id/generation，接收器保留旧整数去重。
+- `mouth_sweep.collect(previous,current)` 使用根轨迹与Resource中的局部嘴位，显式collide_with_areas、初始重叠、旋转细分、平移cast及自体整树RID排除。低帧只扫到原impact时刻，超过旋转预算安全拒绝；未知Area不能冒充目标。先收集所有hurtbox，再由Resolver合并提交；采集后销毁/重生安全拒绝。
+- `bite_event_bridge.consume(result,stamp)` 只模拟GameLoop/Noise/Feedback计数，按actor/generation与单调ID去重；无硬件/Autoload。实验bite_lab按同delta驱动P06手动AnimationTree与真实Resolver；只短咬，不启用原蓄力突咬、抓捕或生产迁移。
+- 入口F6 `animal_bite_lab.tscn`；自动 `Godot --headless --path . --script res://tests/animal_bite_test.gd`：51/51，旧Combat25/25，导入及12帧启动成功。首次类型推断失败已修正，失败与环境告警保存在 `logs/agent_workflow/p08/`；画面/设备UNVERIFIED。后续使用上述候选/身份接口，P09未实施；P11才允许交互，P14才迁移生产。
+
 # 敌人、感知与战斗技术实现
 J11当前：Actor新增guard_context()与semantic_event，确认/状态边沿去重，reset_actor重置报告基线；直危为真实确认/直接战斗或距离<=JaguarAttack.attack_radius，水花干扰不伪装真实确认。JaguarIntegration消费快照及事件，巢穴用原A体积，不改Encounter/搜索/导航。完整契约见flow IMPLEMENTATION与tests/jaguar_integration_test.gd；47项整合及J10/J09/Main/Feedback回归通过，人工WAITING_TEST。
 ## J10当前增量（2026-11-16；下方旧未实现描述为历史）

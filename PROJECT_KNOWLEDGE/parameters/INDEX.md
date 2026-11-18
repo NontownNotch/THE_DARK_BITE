@@ -131,6 +131,15 @@
 | PAR-HISTORICAL-JAGUAR_MOTION-PATROL_PAUSE_SECONDS | 历史六点巡逻试作：PATROL_PAUSE_SECONDS | encounters/E | UNKNOWN | [Design](../systems/encounters/DESIGN.md#par-historical-jaguar_motion-patrol_pause_seconds) |
 | PAR-HISTORICAL-JAGUAR_MOTION-PATROL_RETRY_SECONDS | 历史六点巡逻试作：PATROL_RETRY_SECONDS | encounters/E | UNKNOWN | [Design](../systems/encounters/DESIGN.md#par-historical-jaguar_motion-patrol_retry_seconds) |
 | PAR-HISTORICAL-JAGUAR_MOTION-PATROL_SPEED | 历史六点巡逻试作：PATROL_SPEED | encounters/E | UNKNOWN | [Design](../systems/encounters/DESIGN.md#par-historical-jaguar_motion-patrol_speed) |
+| PAR-ENCOUNTERS-P08-BITE-ASSIST_ARC_DEGREES | P08命中容差 assist_arc_degrees | encounters/H | PROPOSED | [Design](../systems/encounters/DESIGN.md#par-encounters-p08-bite-assist_arc_degrees) |
+| PAR-ENCOUNTERS-P08-BITE-ASSIST_RANGE_M | P08命中容差 assist_range_m | encounters/H | PROPOSED | [Design](../systems/encounters/DESIGN.md#par-encounters-p08-bite-assist_range_m) |
+| PAR-ENCOUNTERS-P08-BITE-HURTBOX_MASK | P08实验咬击 hurtbox_mask | encounters/H | PROPOSED | [Design](../systems/encounters/DESIGN.md#par-encounters-p08-bite-hurtbox_mask) |
+| PAR-ENCOUNTERS-P08-BITE-MAX_ROTATION_STEPS | P08实验咬击 max_rotation_steps | encounters/H | PROPOSED | [Design](../systems/encounters/DESIGN.md#par-encounters-p08-bite-max_rotation_steps) |
+| PAR-ENCOUNTERS-P08-BITE-MOUTH_OFFSET_M | P08实验咬击 mouth_offset_m | encounters/H | PROPOSED | [Design](../systems/encounters/DESIGN.md#par-encounters-p08-bite-mouth_offset_m) |
+| PAR-ENCOUNTERS-P08-BITE-MOUTH_RADIUS_M | P08实验咬击 mouth_radius_m | encounters/H | PROPOSED | [Design](../systems/encounters/DESIGN.md#par-encounters-p08-bite-mouth_radius_m) |
+| PAR-ENCOUNTERS-P08-BITE-MOUTH_REAR_TOLERANCE_M | P08嘴部后缘容差 | encounters/H | PROPOSED | [Design](../systems/encounters/DESIGN.md#par-encounters-p08-bite-mouth_rear_tolerance_m) |
+| PAR-ENCOUNTERS-P08-BITE-ROTATION_STEP_RAD | P08实验咬击 rotation_step_rad | encounters/H | PROPOSED | [Design](../systems/encounters/DESIGN.md#par-encounters-p08-bite-rotation_step_rad) |
+| PAR-ENCOUNTERS-P08-BITE-TARGET_RADIUS_M | P08命中容差 target_radius_m | encounters/H | PROPOSED | [Design](../systems/encounters/DESIGN.md#par-encounters-p08-bite-target_radius_m) |
 | PAR-ENCOUNTERS-PERCEPTION_TEST-SIZE-425AFA61A1 | 场景属性：size | encounters/H | UNKNOWN | [Design](../systems/encounters/DESIGN.md#par-encounters-perception_test-size-425afa61a1) |
 | PAR-ENCOUNTERS-PERCEPTION_TEST-SIZE-5F9C3D9D7E | 场景属性：size | encounters/H | UNKNOWN | [Design](../systems/encounters/DESIGN.md#par-encounters-perception_test-size-5f9c3d9d7e) |
 | PAR-ENCOUNTERS-PERCEPTION_TEST-SIZE-8B7EA321B6 | 场景属性：size | encounters/H | UNKNOWN | [Design](../systems/encounters/DESIGN.md#par-encounters-perception_test-size-8b7ea321b6) |
