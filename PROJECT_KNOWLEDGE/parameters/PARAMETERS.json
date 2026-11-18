@@ -89200,5 +89200,3165 @@
                           "tests/animal_animation_remaining_test.gd":  "e23e103a336281ccd59e2b11a2f063e6e925a64333dca67a1afdc2945afe8398"
                       },
     "verification_scope":  "34 new+40 action+29 charged+25 posture tests PASS; startup/import checked separately. Species assets P09/P10; visual new controls UNVERIFIED."
+},
+{
+    "parameter_id":  "PAR-WORLD-P07-WATER-ENTER_FRACTION",
+    "chinese_name":  "P07 水陆 enter_fraction",
+    "english_name":  "enter_fraction",
+    "system":  "world",
+    "category":  "H",
+    "purpose":  "P07独立水陆实验；Resource为唯一运行入口，不覆盖生产AI许可或P05/P06参数。",
+    "official_design_value":  "UNKNOWN",
+    "current_implementation_value":  "0.55",
+    "runtime_effective_value":  "Resource values unchanged; independently sampled defaults UNVERIFIED",
+    "unit":  "ratio (0..1)",
+    "data_type":  "float",
+    "default_value":  "0.55",
+    "minimum":  "UNKNOWN",
+    "maximum":  "UNKNOWN",
+    "range_scope":  "Experimental Resource seeds; no runtime clamp implied by Inspector. Positive times/ranges required.",
+    "step":  "N/A",
+    "formula":  "F-P07-WATER",
+    "calculation_dependencies":  [
+
+                                 ],
+    "use_conditions":  "animal_water_lab.tscn only; explicit horizontal WaterVolume; three species proxies",
+    "affected_modules":  [
+                             "scripts/animal/water_probe.gd",
+                             "scripts/animal/water_motor.gd",
+                             "scripts/animal/bank_transition.gd",
+                             "scripts/animal/water_volume.gd",
+                             "scripts/animal/water_animation_driver.gd",
+                             "scripts/animal/water_lab.gd",
+                             "tests/animal_water_test.gd",
+                             "scripts/animal/water_settings.gd",
+                             "scripts/animal/water_lab_config.gd",
+                             "scripts/animal/animal_actor.gd",
+                             "scripts/animal/skeletal_animation_driver.gd",
+                             "scripts/animal/animation_context.gd",
+                             "scripts/animal/adaptive_gait.gd"
+                         ],
+    "data_source":  "GDScript Resource @export default + explicit subresource overrides",
+    "file_path":  "scripts/animal/water_settings.gd",
+    "scene_name":  "animal_water_lab.tscn",
+    "node_path":  "AnimalWaterLab/water",
+    "script_or_resource_property":  "enter_fraction",
+    "source_line":  4,
+    "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace",
+    "last_verified":  "2026-11-18",
+    "history":  [
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "NOT_PRESENT",
+                        "after":  "0.55",
+                        "reason":  "P07 experimental physics water/bank seed",
+                        "approval":  "PROPOSED; official UNKNOWN",
+                        "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace"
+                    },
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "0.55",
+                        "after":  "0.55",
+                        "reason":  "P07.2 support and Bank logic repaired; values unchanged. Human visual acceptance pending.",
+                        "approval":  "PROPOSED; official UNKNOWN",
+                        "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace"
+                    }
+                ],
+    "design_status":  "PROPOSED",
+    "implementation_status":  "IMPLEMENTED",
+    "notes":  [
+                  "P07.2 repaired logic and connected P06. Resource defaults and formal approval unchanged.",
+                  "Prior failures remain in TASK_HISTORY and logs/agent_workflow/p07. Current evidence logs/agent_workflow/p07_2."
+              ],
+    "scene_overrides":  [
+
+                        ],
+    "runtime_assignments":  [
+
+                            ],
+    "use_sites":  [
+
+                  ],
+    "formula_ids":  [
+                        "F-P07-WATER"
+                    ],
+    "increase_effect":  "按单位改变请求/几何/布局；无通用单调平衡结论",
+    "decrease_effect":  "同上；不可据展示推导实际碰撞或正式设计",
+    "source_hashes":  {
+                          "scripts/animal/water_probe.gd":  "d0707e997ad81d8f9d960c6b59de14dc0814f0a71153dd3df53632f529f76a86",
+                          "scripts/animal/water_motor.gd":  "ad732f7a237ed67a6f7a8d03595729c153606e2994c9229a5b0b88efc37c9761",
+                          "scripts/animal/bank_transition.gd":  "c74fdd87e4cb8cbc89e9f862e018c698844c619592079a984b7d91b7c7db69af",
+                          "scripts/animal/water_volume.gd":  "d14714f18c379923b8439e65e57b53da4df6ae218855ad114dada8b117759335",
+                          "scripts/animal/water_animation_driver.gd":  "cc456d4011815a2648a32655b22205081790cde93ef17fbd5120170fa5d961d6",
+                          "scripts/animal/water_lab.gd":  "d4eb09472375dd188ed922788aa99c33dc31b9f48fdde3d0ce7825403914ce9b",
+                          "tests/animal_water_test.gd":  "39baee8eba6a4340610af373027b09aac280de8ae8407af7e5341dcced9d4fd5",
+                          "scripts/animal/water_settings.gd":  "0c223e6eaac4e1c3a83d2ed11210c1f8995b12a0f2c56e73946c778045b31a94",
+                          "scripts/animal/water_lab_config.gd":  "57fdf57d442372f5038519f116c1247e78def02acf2310e92143495f9d350d33",
+                          "scripts/animal/animal_actor.gd":  "cec6d2e40e564ef23190466797bfff99b89a5325135dadc9efeb8847c97529e4",
+                          "scripts/animal/skeletal_animation_driver.gd":  "0348344cbd38edb201828262bedbea5655e2f6e6b8af9a020b98d3bed10d87cf",
+                          "scripts/animal/animation_context.gd":  "1d2ccf57968c5a92476be746e4aedd4483052c76595fa01815a1d99171040b9d",
+                          "scripts/animal/adaptive_gait.gd":  "fcebd30b9cd609d8aad09a8128da421c93e1d84cc143d831cfb62bacad92928d"
+                      },
+    "verification_scope":  "Godot headless P07.3 73/73, held W from default spawn, calibrated collision and bidirectional seam. Visual UNVERIFIED."
+},
+{
+    "parameter_id":  "PAR-WORLD-P07-WATER-EXIT_FRACTION",
+    "chinese_name":  "P07 水陆 exit_fraction",
+    "english_name":  "exit_fraction",
+    "system":  "world",
+    "category":  "H",
+    "purpose":  "P07独立水陆实验；Resource为唯一运行入口，不覆盖生产AI许可或P05/P06参数。",
+    "official_design_value":  "UNKNOWN",
+    "current_implementation_value":  "0.35",
+    "runtime_effective_value":  "Resource values unchanged; independently sampled defaults UNVERIFIED",
+    "unit":  "ratio (0..1)",
+    "data_type":  "float",
+    "default_value":  "0.35",
+    "minimum":  "UNKNOWN",
+    "maximum":  "UNKNOWN",
+    "range_scope":  "Experimental Resource seeds; no runtime clamp implied by Inspector. Positive times/ranges required.",
+    "step":  "N/A",
+    "formula":  "F-P07-WATER",
+    "calculation_dependencies":  [
+
+                                 ],
+    "use_conditions":  "animal_water_lab.tscn only; explicit horizontal WaterVolume; three species proxies",
+    "affected_modules":  [
+                             "scripts/animal/water_probe.gd",
+                             "scripts/animal/water_motor.gd",
+                             "scripts/animal/bank_transition.gd",
+                             "scripts/animal/water_volume.gd",
+                             "scripts/animal/water_animation_driver.gd",
+                             "scripts/animal/water_lab.gd",
+                             "tests/animal_water_test.gd",
+                             "scripts/animal/water_settings.gd",
+                             "scripts/animal/water_lab_config.gd",
+                             "scripts/animal/animal_actor.gd",
+                             "scripts/animal/skeletal_animation_driver.gd",
+                             "scripts/animal/animation_context.gd",
+                             "scripts/animal/adaptive_gait.gd"
+                         ],
+    "data_source":  "GDScript Resource @export default + explicit subresource overrides",
+    "file_path":  "scripts/animal/water_settings.gd",
+    "scene_name":  "animal_water_lab.tscn",
+    "node_path":  "AnimalWaterLab/water",
+    "script_or_resource_property":  "exit_fraction",
+    "source_line":  5,
+    "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace",
+    "last_verified":  "2026-11-18",
+    "history":  [
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "NOT_PRESENT",
+                        "after":  "0.35",
+                        "reason":  "P07 experimental physics water/bank seed",
+                        "approval":  "PROPOSED; official UNKNOWN",
+                        "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace"
+                    },
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "0.35",
+                        "after":  "0.35",
+                        "reason":  "P07.2 support and Bank logic repaired; values unchanged. Human visual acceptance pending.",
+                        "approval":  "PROPOSED; official UNKNOWN",
+                        "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace"
+                    }
+                ],
+    "design_status":  "PROPOSED",
+    "implementation_status":  "IMPLEMENTED",
+    "notes":  [
+                  "P07.2 repaired logic and connected P06. Resource defaults and formal approval unchanged.",
+                  "Prior failures remain in TASK_HISTORY and logs/agent_workflow/p07. Current evidence logs/agent_workflow/p07_2."
+              ],
+    "scene_overrides":  [
+
+                        ],
+    "runtime_assignments":  [
+
+                            ],
+    "use_sites":  [
+
+                  ],
+    "formula_ids":  [
+                        "F-P07-WATER"
+                    ],
+    "increase_effect":  "按单位改变请求/几何/布局；无通用单调平衡结论",
+    "decrease_effect":  "同上；不可据展示推导实际碰撞或正式设计",
+    "source_hashes":  {
+                          "scripts/animal/water_probe.gd":  "d0707e997ad81d8f9d960c6b59de14dc0814f0a71153dd3df53632f529f76a86",
+                          "scripts/animal/water_motor.gd":  "ad732f7a237ed67a6f7a8d03595729c153606e2994c9229a5b0b88efc37c9761",
+                          "scripts/animal/bank_transition.gd":  "c74fdd87e4cb8cbc89e9f862e018c698844c619592079a984b7d91b7c7db69af",
+                          "scripts/animal/water_volume.gd":  "d14714f18c379923b8439e65e57b53da4df6ae218855ad114dada8b117759335",
+                          "scripts/animal/water_animation_driver.gd":  "cc456d4011815a2648a32655b22205081790cde93ef17fbd5120170fa5d961d6",
+                          "scripts/animal/water_lab.gd":  "d4eb09472375dd188ed922788aa99c33dc31b9f48fdde3d0ce7825403914ce9b",
+                          "tests/animal_water_test.gd":  "39baee8eba6a4340610af373027b09aac280de8ae8407af7e5341dcced9d4fd5",
+                          "scripts/animal/water_settings.gd":  "0c223e6eaac4e1c3a83d2ed11210c1f8995b12a0f2c56e73946c778045b31a94",
+                          "scripts/animal/water_lab_config.gd":  "57fdf57d442372f5038519f116c1247e78def02acf2310e92143495f9d350d33",
+                          "scripts/animal/animal_actor.gd":  "cec6d2e40e564ef23190466797bfff99b89a5325135dadc9efeb8847c97529e4",
+                          "scripts/animal/skeletal_animation_driver.gd":  "0348344cbd38edb201828262bedbea5655e2f6e6b8af9a020b98d3bed10d87cf",
+                          "scripts/animal/animation_context.gd":  "1d2ccf57968c5a92476be746e4aedd4483052c76595fa01815a1d99171040b9d",
+                          "scripts/animal/adaptive_gait.gd":  "fcebd30b9cd609d8aad09a8128da421c93e1d84cc143d831cfb62bacad92928d"
+                      },
+    "verification_scope":  "Godot headless P07.3 73/73, held W from default spawn, calibrated collision and bidirectional seam. Visual UNVERIFIED."
+},
+{
+    "parameter_id":  "PAR-WORLD-P07-WATER-ENTER_S",
+    "chinese_name":  "P07 水陆 enter_s",
+    "english_name":  "enter_s",
+    "system":  "world",
+    "category":  "H",
+    "purpose":  "P07独立水陆实验；Resource为唯一运行入口，不覆盖生产AI许可或P05/P06参数。",
+    "official_design_value":  "UNKNOWN",
+    "current_implementation_value":  "0.15",
+    "runtime_effective_value":  "Resource values unchanged; independently sampled defaults UNVERIFIED",
+    "unit":  "s",
+    "data_type":  "float",
+    "default_value":  "0.15",
+    "minimum":  "UNKNOWN",
+    "maximum":  "UNKNOWN",
+    "range_scope":  "Experimental Resource seeds; no runtime clamp implied by Inspector. Positive times/ranges required.",
+    "step":  "N/A",
+    "formula":  "F-P07-WATER",
+    "calculation_dependencies":  [
+
+                                 ],
+    "use_conditions":  "animal_water_lab.tscn only; explicit horizontal WaterVolume; three species proxies",
+    "affected_modules":  [
+                             "scripts/animal/water_probe.gd",
+                             "scripts/animal/water_motor.gd",
+                             "scripts/animal/bank_transition.gd",
+                             "scripts/animal/water_volume.gd",
+                             "scripts/animal/water_animation_driver.gd",
+                             "scripts/animal/water_lab.gd",
+                             "tests/animal_water_test.gd",
+                             "scripts/animal/water_settings.gd",
+                             "scripts/animal/water_lab_config.gd",
+                             "scripts/animal/animal_actor.gd",
+                             "scripts/animal/skeletal_animation_driver.gd",
+                             "scripts/animal/animation_context.gd",
+                             "scripts/animal/adaptive_gait.gd"
+                         ],
+    "data_source":  "GDScript Resource @export default + explicit subresource overrides",
+    "file_path":  "scripts/animal/water_settings.gd",
+    "scene_name":  "animal_water_lab.tscn",
+    "node_path":  "AnimalWaterLab/water",
+    "script_or_resource_property":  "enter_s",
+    "source_line":  6,
+    "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace",
+    "last_verified":  "2026-11-18",
+    "history":  [
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "NOT_PRESENT",
+                        "after":  "0.15",
+                        "reason":  "P07 experimental physics water/bank seed",
+                        "approval":  "PROPOSED; official UNKNOWN",
+                        "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace"
+                    },
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "0.15",
+                        "after":  "0.15",
+                        "reason":  "P07.2 support and Bank logic repaired; values unchanged. Human visual acceptance pending.",
+                        "approval":  "PROPOSED; official UNKNOWN",
+                        "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace"
+                    },
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "0.15",
+                        "after":  "0.15",
+                        "reason":  "P07.5 bidirectional Bank and post-motion supported ground/wade classification; seed unchanged",
+                        "approval":  "PROPOSED; official UNKNOWN",
+                        "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace"
+                    }
+                ],
+    "design_status":  "PROPOSED",
+    "implementation_status":  "IMPLEMENTED",
+    "notes":  [
+                  "P07.2 repaired logic and connected P06. Resource defaults and formal approval unchanged.",
+                  "Prior failures remain in TASK_HISTORY and logs/agent_workflow/p07. Current evidence logs/agent_workflow/p07_2."
+              ],
+    "scene_overrides":  [
+
+                        ],
+    "runtime_assignments":  [
+
+                            ],
+    "use_sites":  [
+
+                  ],
+    "formula_ids":  [
+                        "F-P07-WATER"
+                    ],
+    "increase_effect":  "按单位改变请求/几何/布局；无通用单调平衡结论",
+    "decrease_effect":  "同上；不可据展示推导实际碰撞或正式设计",
+    "source_hashes":  {
+                          "scripts/animal/water_volume.gd":  "d14714f18c379923b8439e65e57b53da4df6ae218855ad114dada8b117759335",
+                          "scripts/animal/water_animation_driver.gd":  "cc456d4011815a2648a32655b22205081790cde93ef17fbd5120170fa5d961d6",
+                          "scripts/animal/water_lab.gd":  "d4eb09472375dd188ed922788aa99c33dc31b9f48fdde3d0ce7825403914ce9b",
+                          "scripts/animal/water_settings.gd":  "0c223e6eaac4e1c3a83d2ed11210c1f8995b12a0f2c56e73946c778045b31a94",
+                          "scripts/animal/water_lab_config.gd":  "57fdf57d442372f5038519f116c1247e78def02acf2310e92143495f9d350d33",
+                          "scripts/animal/animal_actor.gd":  "cec6d2e40e564ef23190466797bfff99b89a5325135dadc9efeb8847c97529e4",
+                          "scripts/animal/skeletal_animation_driver.gd":  "0348344cbd38edb201828262bedbea5655e2f6e6b8af9a020b98d3bed10d87cf",
+                          "scripts/animal/animation_context.gd":  "1d2ccf57968c5a92476be746e4aedd4483052c76595fa01815a1d99171040b9d",
+                          "scripts/animal/adaptive_gait.gd":  "fcebd30b9cd609d8aad09a8128da421c93e1d84cc143d831cfb62bacad92928d",
+                          "scripts/animal/bank_transition.gd":  "a5db9e155274fa500c2e2c2f7c5624f1aa21c8e3ac51e475805fc078685dc009",
+                          "scripts/animal/water_motor.gd":  "754c229800da3af85d9af41b9f8e8884185049129e5efc64328664f3be86ff71",
+                          "scripts/animal/water_probe.gd":  "0e7d062a63c7c3464b5a03e7083f29923f78da60ae3a1e64c24c915914fa2e85",
+                          "tests/animal_water_test.gd":  "1230f93bcad4ebf6eb882990f17ee88b0a590d4eaa895ae40265d3a3e48d6acd"
+                      },
+    "verification_scope":  "P07.5 Godot headless 77/77. Reverse shore: composite landing completes; Ground-\u003eWade lag 13-\u003e0 ticks. Visual UNVERIFIED."
+},
+{
+    "parameter_id":  "PAR-WORLD-P07-WATER-EXIT_S",
+    "chinese_name":  "P07 水陆 exit_s",
+    "english_name":  "exit_s",
+    "system":  "world",
+    "category":  "H",
+    "purpose":  "P07独立水陆实验；Resource为唯一运行入口，不覆盖生产AI许可或P05/P06参数。",
+    "official_design_value":  "UNKNOWN",
+    "current_implementation_value":  "0.20",
+    "runtime_effective_value":  "Resource values unchanged; independently sampled defaults UNVERIFIED",
+    "unit":  "s",
+    "data_type":  "float",
+    "default_value":  "0.20",
+    "minimum":  "UNKNOWN",
+    "maximum":  "UNKNOWN",
+    "range_scope":  "Experimental Resource seeds; no runtime clamp implied by Inspector. Positive times/ranges required.",
+    "step":  "N/A",
+    "formula":  "F-P07-WATER",
+    "calculation_dependencies":  [
+
+                                 ],
+    "use_conditions":  "animal_water_lab.tscn only; explicit horizontal WaterVolume; three species proxies",
+    "affected_modules":  [
+                             "scripts/animal/water_probe.gd",
+                             "scripts/animal/water_motor.gd",
+                             "scripts/animal/bank_transition.gd",
+                             "scripts/animal/water_volume.gd",
+                             "scripts/animal/water_animation_driver.gd",
+                             "scripts/animal/water_lab.gd",
+                             "tests/animal_water_test.gd",
+                             "scripts/animal/water_settings.gd",
+                             "scripts/animal/water_lab_config.gd",
+                             "scripts/animal/animal_actor.gd",
+                             "scripts/animal/skeletal_animation_driver.gd",
+                             "scripts/animal/animation_context.gd",
+                             "scripts/animal/adaptive_gait.gd"
+                         ],
+    "data_source":  "GDScript Resource @export default + explicit subresource overrides",
+    "file_path":  "scripts/animal/water_settings.gd",
+    "scene_name":  "animal_water_lab.tscn",
+    "node_path":  "AnimalWaterLab/water",
+    "script_or_resource_property":  "exit_s",
+    "source_line":  7,
+    "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace",
+    "last_verified":  "2026-11-18",
+    "history":  [
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "NOT_PRESENT",
+                        "after":  "0.20",
+                        "reason":  "P07 experimental physics water/bank seed",
+                        "approval":  "PROPOSED; official UNKNOWN",
+                        "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace"
+                    },
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "0.20",
+                        "after":  "0.20",
+                        "reason":  "P07.2 support and Bank logic repaired; values unchanged. Human visual acceptance pending.",
+                        "approval":  "PROPOSED; official UNKNOWN",
+                        "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace"
+                    },
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "0.20",
+                        "after":  "0.20",
+                        "reason":  "P07.5 bidirectional Bank and post-motion supported ground/wade classification; seed unchanged",
+                        "approval":  "PROPOSED; official UNKNOWN",
+                        "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace"
+                    }
+                ],
+    "design_status":  "PROPOSED",
+    "implementation_status":  "IMPLEMENTED",
+    "notes":  [
+                  "P07.2 repaired logic and connected P06. Resource defaults and formal approval unchanged.",
+                  "Prior failures remain in TASK_HISTORY and logs/agent_workflow/p07. Current evidence logs/agent_workflow/p07_2."
+              ],
+    "scene_overrides":  [
+
+                        ],
+    "runtime_assignments":  [
+
+                            ],
+    "use_sites":  [
+
+                  ],
+    "formula_ids":  [
+                        "F-P07-WATER"
+                    ],
+    "increase_effect":  "按单位改变请求/几何/布局；无通用单调平衡结论",
+    "decrease_effect":  "同上；不可据展示推导实际碰撞或正式设计",
+    "source_hashes":  {
+                          "scripts/animal/water_volume.gd":  "d14714f18c379923b8439e65e57b53da4df6ae218855ad114dada8b117759335",
+                          "scripts/animal/water_animation_driver.gd":  "cc456d4011815a2648a32655b22205081790cde93ef17fbd5120170fa5d961d6",
+                          "scripts/animal/water_lab.gd":  "d4eb09472375dd188ed922788aa99c33dc31b9f48fdde3d0ce7825403914ce9b",
+                          "scripts/animal/water_settings.gd":  "0c223e6eaac4e1c3a83d2ed11210c1f8995b12a0f2c56e73946c778045b31a94",
+                          "scripts/animal/water_lab_config.gd":  "57fdf57d442372f5038519f116c1247e78def02acf2310e92143495f9d350d33",
+                          "scripts/animal/animal_actor.gd":  "cec6d2e40e564ef23190466797bfff99b89a5325135dadc9efeb8847c97529e4",
+                          "scripts/animal/skeletal_animation_driver.gd":  "0348344cbd38edb201828262bedbea5655e2f6e6b8af9a020b98d3bed10d87cf",
+                          "scripts/animal/animation_context.gd":  "1d2ccf57968c5a92476be746e4aedd4483052c76595fa01815a1d99171040b9d",
+                          "scripts/animal/adaptive_gait.gd":  "fcebd30b9cd609d8aad09a8128da421c93e1d84cc143d831cfb62bacad92928d",
+                          "scripts/animal/bank_transition.gd":  "a5db9e155274fa500c2e2c2f7c5624f1aa21c8e3ac51e475805fc078685dc009",
+                          "scripts/animal/water_motor.gd":  "754c229800da3af85d9af41b9f8e8884185049129e5efc64328664f3be86ff71",
+                          "scripts/animal/water_probe.gd":  "0e7d062a63c7c3464b5a03e7083f29923f78da60ae3a1e64c24c915914fa2e85",
+                          "tests/animal_water_test.gd":  "1230f93bcad4ebf6eb882990f17ee88b0a590d4eaa895ae40265d3a3e48d6acd"
+                      },
+    "verification_scope":  "P07.5 Godot headless 77/77. Reverse shore: composite landing completes; Ground-\u003eWade lag 13-\u003e0 ticks. Visual UNVERIFIED."
+},
+{
+    "parameter_id":  "PAR-WORLD-P07-WATER-SPRING_PER_S2",
+    "chinese_name":  "P07 水陆 spring_per_s2",
+    "english_name":  "spring_per_s2",
+    "system":  "world",
+    "category":  "H",
+    "purpose":  "P07独立水陆实验；Resource为唯一运行入口，不覆盖生产AI许可或P05/P06参数。",
+    "official_design_value":  "UNKNOWN",
+    "current_implementation_value":  "18.0",
+    "runtime_effective_value":  "Resource values unchanged; independently sampled defaults UNVERIFIED",
+    "unit":  "s^-2",
+    "data_type":  "float",
+    "default_value":  "18.0",
+    "minimum":  "UNKNOWN",
+    "maximum":  "UNKNOWN",
+    "range_scope":  "Experimental Resource seeds; no runtime clamp implied by Inspector. Positive times/ranges required.",
+    "step":  "N/A",
+    "formula":  "F-P07-WATER",
+    "calculation_dependencies":  [
+
+                                 ],
+    "use_conditions":  "animal_water_lab.tscn only; explicit horizontal WaterVolume; three species proxies",
+    "affected_modules":  [
+                             "scripts/animal/water_probe.gd",
+                             "scripts/animal/water_motor.gd",
+                             "scripts/animal/bank_transition.gd",
+                             "scripts/animal/water_volume.gd",
+                             "scripts/animal/water_animation_driver.gd",
+                             "scripts/animal/water_lab.gd",
+                             "tests/animal_water_test.gd",
+                             "scripts/animal/water_settings.gd",
+                             "scripts/animal/water_lab_config.gd",
+                             "scripts/animal/animal_actor.gd",
+                             "scripts/animal/skeletal_animation_driver.gd",
+                             "scripts/animal/animation_context.gd",
+                             "scripts/animal/adaptive_gait.gd"
+                         ],
+    "data_source":  "GDScript Resource @export default + explicit subresource overrides",
+    "file_path":  "scripts/animal/water_settings.gd",
+    "scene_name":  "animal_water_lab.tscn",
+    "node_path":  "AnimalWaterLab/water",
+    "script_or_resource_property":  "spring_per_s2",
+    "source_line":  8,
+    "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace",
+    "last_verified":  "2026-11-18",
+    "history":  [
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "NOT_PRESENT",
+                        "after":  "18.0",
+                        "reason":  "P07 experimental physics water/bank seed",
+                        "approval":  "PROPOSED; official UNKNOWN",
+                        "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace"
+                    },
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "18.0",
+                        "after":  "18.0",
+                        "reason":  "P07.2 support and Bank logic repaired; values unchanged. Human visual acceptance pending.",
+                        "approval":  "PROPOSED; official UNKNOWN",
+                        "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace"
+                    }
+                ],
+    "design_status":  "PROPOSED",
+    "implementation_status":  "IMPLEMENTED",
+    "notes":  [
+                  "P07.2 repaired logic and connected P06. Resource defaults and formal approval unchanged.",
+                  "Prior failures remain in TASK_HISTORY and logs/agent_workflow/p07. Current evidence logs/agent_workflow/p07_2."
+              ],
+    "scene_overrides":  [
+
+                        ],
+    "runtime_assignments":  [
+
+                            ],
+    "use_sites":  [
+
+                  ],
+    "formula_ids":  [
+                        "F-P07-WATER"
+                    ],
+    "increase_effect":  "按单位改变请求/几何/布局；无通用单调平衡结论",
+    "decrease_effect":  "同上；不可据展示推导实际碰撞或正式设计",
+    "source_hashes":  {
+                          "scripts/animal/water_probe.gd":  "d0707e997ad81d8f9d960c6b59de14dc0814f0a71153dd3df53632f529f76a86",
+                          "scripts/animal/water_motor.gd":  "ad732f7a237ed67a6f7a8d03595729c153606e2994c9229a5b0b88efc37c9761",
+                          "scripts/animal/bank_transition.gd":  "c74fdd87e4cb8cbc89e9f862e018c698844c619592079a984b7d91b7c7db69af",
+                          "scripts/animal/water_volume.gd":  "d14714f18c379923b8439e65e57b53da4df6ae218855ad114dada8b117759335",
+                          "scripts/animal/water_animation_driver.gd":  "cc456d4011815a2648a32655b22205081790cde93ef17fbd5120170fa5d961d6",
+                          "scripts/animal/water_lab.gd":  "d4eb09472375dd188ed922788aa99c33dc31b9f48fdde3d0ce7825403914ce9b",
+                          "tests/animal_water_test.gd":  "39baee8eba6a4340610af373027b09aac280de8ae8407af7e5341dcced9d4fd5",
+                          "scripts/animal/water_settings.gd":  "0c223e6eaac4e1c3a83d2ed11210c1f8995b12a0f2c56e73946c778045b31a94",
+                          "scripts/animal/water_lab_config.gd":  "57fdf57d442372f5038519f116c1247e78def02acf2310e92143495f9d350d33",
+                          "scripts/animal/animal_actor.gd":  "cec6d2e40e564ef23190466797bfff99b89a5325135dadc9efeb8847c97529e4",
+                          "scripts/animal/skeletal_animation_driver.gd":  "0348344cbd38edb201828262bedbea5655e2f6e6b8af9a020b98d3bed10d87cf",
+                          "scripts/animal/animation_context.gd":  "1d2ccf57968c5a92476be746e4aedd4483052c76595fa01815a1d99171040b9d",
+                          "scripts/animal/adaptive_gait.gd":  "fcebd30b9cd609d8aad09a8128da421c93e1d84cc143d831cfb62bacad92928d"
+                      },
+    "verification_scope":  "Godot headless P07.3 73/73, held W from default spawn, calibrated collision and bidirectional seam. Visual UNVERIFIED."
+},
+{
+    "parameter_id":  "PAR-WORLD-P07-WATER-VERTICAL_DAMPING_PER_S",
+    "chinese_name":  "P07 水陆 vertical_damping_per_s",
+    "english_name":  "vertical_damping_per_s",
+    "system":  "world",
+    "category":  "H",
+    "purpose":  "P07独立水陆实验；Resource为唯一运行入口，不覆盖生产AI许可或P05/P06参数。",
+    "official_design_value":  "UNKNOWN",
+    "current_implementation_value":  "8.0",
+    "runtime_effective_value":  "Resource values unchanged; independently sampled defaults UNVERIFIED",
+    "unit":  "s^-1",
+    "data_type":  "float",
+    "default_value":  "8.0",
+    "minimum":  "UNKNOWN",
+    "maximum":  "UNKNOWN",
+    "range_scope":  "Experimental Resource seeds; no runtime clamp implied by Inspector. Positive times/ranges required.",
+    "step":  "N/A",
+    "formula":  "F-P07-WATER",
+    "calculation_dependencies":  [
+
+                                 ],
+    "use_conditions":  "animal_water_lab.tscn only; explicit horizontal WaterVolume; three species proxies",
+    "affected_modules":  [
+                             "scripts/animal/water_probe.gd",
+                             "scripts/animal/water_motor.gd",
+                             "scripts/animal/bank_transition.gd",
+                             "scripts/animal/water_volume.gd",
+                             "scripts/animal/water_animation_driver.gd",
+                             "scripts/animal/water_lab.gd",
+                             "tests/animal_water_test.gd",
+                             "scripts/animal/water_settings.gd",
+                             "scripts/animal/water_lab_config.gd",
+                             "scripts/animal/animal_actor.gd",
+                             "scripts/animal/skeletal_animation_driver.gd",
+                             "scripts/animal/animation_context.gd",
+                             "scripts/animal/adaptive_gait.gd"
+                         ],
+    "data_source":  "GDScript Resource @export default + explicit subresource overrides",
+    "file_path":  "scripts/animal/water_settings.gd",
+    "scene_name":  "animal_water_lab.tscn",
+    "node_path":  "AnimalWaterLab/water",
+    "script_or_resource_property":  "vertical_damping_per_s",
+    "source_line":  9,
+    "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace",
+    "last_verified":  "2026-11-18",
+    "history":  [
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "NOT_PRESENT",
+                        "after":  "8.0",
+                        "reason":  "P07 experimental physics water/bank seed",
+                        "approval":  "PROPOSED; official UNKNOWN",
+                        "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace"
+                    },
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "8.0",
+                        "after":  "8.0",
+                        "reason":  "P07.2 support and Bank logic repaired; values unchanged. Human visual acceptance pending.",
+                        "approval":  "PROPOSED; official UNKNOWN",
+                        "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace"
+                    }
+                ],
+    "design_status":  "PROPOSED",
+    "implementation_status":  "IMPLEMENTED",
+    "notes":  [
+                  "P07.2 repaired logic and connected P06. Resource defaults and formal approval unchanged.",
+                  "Prior failures remain in TASK_HISTORY and logs/agent_workflow/p07. Current evidence logs/agent_workflow/p07_2."
+              ],
+    "scene_overrides":  [
+
+                        ],
+    "runtime_assignments":  [
+
+                            ],
+    "use_sites":  [
+
+                  ],
+    "formula_ids":  [
+                        "F-P07-WATER"
+                    ],
+    "increase_effect":  "按单位改变请求/几何/布局；无通用单调平衡结论",
+    "decrease_effect":  "同上；不可据展示推导实际碰撞或正式设计",
+    "source_hashes":  {
+                          "scripts/animal/water_probe.gd":  "d0707e997ad81d8f9d960c6b59de14dc0814f0a71153dd3df53632f529f76a86",
+                          "scripts/animal/water_motor.gd":  "ad732f7a237ed67a6f7a8d03595729c153606e2994c9229a5b0b88efc37c9761",
+                          "scripts/animal/bank_transition.gd":  "c74fdd87e4cb8cbc89e9f862e018c698844c619592079a984b7d91b7c7db69af",
+                          "scripts/animal/water_volume.gd":  "d14714f18c379923b8439e65e57b53da4df6ae218855ad114dada8b117759335",
+                          "scripts/animal/water_animation_driver.gd":  "cc456d4011815a2648a32655b22205081790cde93ef17fbd5120170fa5d961d6",
+                          "scripts/animal/water_lab.gd":  "d4eb09472375dd188ed922788aa99c33dc31b9f48fdde3d0ce7825403914ce9b",
+                          "tests/animal_water_test.gd":  "39baee8eba6a4340610af373027b09aac280de8ae8407af7e5341dcced9d4fd5",
+                          "scripts/animal/water_settings.gd":  "0c223e6eaac4e1c3a83d2ed11210c1f8995b12a0f2c56e73946c778045b31a94",
+                          "scripts/animal/water_lab_config.gd":  "57fdf57d442372f5038519f116c1247e78def02acf2310e92143495f9d350d33",
+                          "scripts/animal/animal_actor.gd":  "cec6d2e40e564ef23190466797bfff99b89a5325135dadc9efeb8847c97529e4",
+                          "scripts/animal/skeletal_animation_driver.gd":  "0348344cbd38edb201828262bedbea5655e2f6e6b8af9a020b98d3bed10d87cf",
+                          "scripts/animal/animation_context.gd":  "1d2ccf57968c5a92476be746e4aedd4483052c76595fa01815a1d99171040b9d",
+                          "scripts/animal/adaptive_gait.gd":  "fcebd30b9cd609d8aad09a8128da421c93e1d84cc143d831cfb62bacad92928d"
+                      },
+    "verification_scope":  "Godot headless P07.3 73/73, held W from default spawn, calibrated collision and bidirectional seam. Visual UNVERIFIED."
+},
+{
+    "parameter_id":  "PAR-WORLD-P07-WATER-VERTICAL_LIMIT_MPS",
+    "chinese_name":  "P07 水陆 vertical_limit_mps",
+    "english_name":  "vertical_limit_mps",
+    "system":  "world",
+    "category":  "H",
+    "purpose":  "P07独立水陆实验；Resource为唯一运行入口，不覆盖生产AI许可或P05/P06参数。",
+    "official_design_value":  "UNKNOWN",
+    "current_implementation_value":  "1.5",
+    "runtime_effective_value":  "Resource values unchanged; independently sampled defaults UNVERIFIED",
+    "unit":  "m/s",
+    "data_type":  "float",
+    "default_value":  "1.5",
+    "minimum":  "UNKNOWN",
+    "maximum":  "UNKNOWN",
+    "range_scope":  "Experimental Resource seeds; no runtime clamp implied by Inspector. Positive times/ranges required.",
+    "step":  "N/A",
+    "formula":  "F-P07-WATER",
+    "calculation_dependencies":  [
+
+                                 ],
+    "use_conditions":  "animal_water_lab.tscn only; explicit horizontal WaterVolume; three species proxies",
+    "affected_modules":  [
+                             "scripts/animal/water_probe.gd",
+                             "scripts/animal/water_motor.gd",
+                             "scripts/animal/bank_transition.gd",
+                             "scripts/animal/water_volume.gd",
+                             "scripts/animal/water_animation_driver.gd",
+                             "scripts/animal/water_lab.gd",
+                             "tests/animal_water_test.gd",
+                             "scripts/animal/water_settings.gd",
+                             "scripts/animal/water_lab_config.gd",
+                             "scripts/animal/animal_actor.gd",
+                             "scripts/animal/skeletal_animation_driver.gd",
+                             "scripts/animal/animation_context.gd",
+                             "scripts/animal/adaptive_gait.gd"
+                         ],
+    "data_source":  "GDScript Resource @export default + explicit subresource overrides",
+    "file_path":  "scripts/animal/water_settings.gd",
+    "scene_name":  "animal_water_lab.tscn",
+    "node_path":  "AnimalWaterLab/water",
+    "script_or_resource_property":  "vertical_limit_mps",
+    "source_line":  10,
+    "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace",
+    "last_verified":  "2026-11-18",
+    "history":  [
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "NOT_PRESENT",
+                        "after":  "1.5",
+                        "reason":  "P07 experimental physics water/bank seed",
+                        "approval":  "PROPOSED; official UNKNOWN",
+                        "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace"
+                    },
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "1.5",
+                        "after":  "1.5",
+                        "reason":  "P07.2 support and Bank logic repaired; values unchanged. Human visual acceptance pending.",
+                        "approval":  "PROPOSED; official UNKNOWN",
+                        "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace"
+                    }
+                ],
+    "design_status":  "PROPOSED",
+    "implementation_status":  "IMPLEMENTED",
+    "notes":  [
+                  "P07.2 repaired logic and connected P06. Resource defaults and formal approval unchanged.",
+                  "Prior failures remain in TASK_HISTORY and logs/agent_workflow/p07. Current evidence logs/agent_workflow/p07_2."
+              ],
+    "scene_overrides":  [
+
+                        ],
+    "runtime_assignments":  [
+
+                            ],
+    "use_sites":  [
+
+                  ],
+    "formula_ids":  [
+                        "F-P07-WATER"
+                    ],
+    "increase_effect":  "按单位改变请求/几何/布局；无通用单调平衡结论",
+    "decrease_effect":  "同上；不可据展示推导实际碰撞或正式设计",
+    "source_hashes":  {
+                          "scripts/animal/water_probe.gd":  "d0707e997ad81d8f9d960c6b59de14dc0814f0a71153dd3df53632f529f76a86",
+                          "scripts/animal/water_motor.gd":  "ad732f7a237ed67a6f7a8d03595729c153606e2994c9229a5b0b88efc37c9761",
+                          "scripts/animal/bank_transition.gd":  "c74fdd87e4cb8cbc89e9f862e018c698844c619592079a984b7d91b7c7db69af",
+                          "scripts/animal/water_volume.gd":  "d14714f18c379923b8439e65e57b53da4df6ae218855ad114dada8b117759335",
+                          "scripts/animal/water_animation_driver.gd":  "cc456d4011815a2648a32655b22205081790cde93ef17fbd5120170fa5d961d6",
+                          "scripts/animal/water_lab.gd":  "d4eb09472375dd188ed922788aa99c33dc31b9f48fdde3d0ce7825403914ce9b",
+                          "tests/animal_water_test.gd":  "39baee8eba6a4340610af373027b09aac280de8ae8407af7e5341dcced9d4fd5",
+                          "scripts/animal/water_settings.gd":  "0c223e6eaac4e1c3a83d2ed11210c1f8995b12a0f2c56e73946c778045b31a94",
+                          "scripts/animal/water_lab_config.gd":  "57fdf57d442372f5038519f116c1247e78def02acf2310e92143495f9d350d33",
+                          "scripts/animal/animal_actor.gd":  "cec6d2e40e564ef23190466797bfff99b89a5325135dadc9efeb8847c97529e4",
+                          "scripts/animal/skeletal_animation_driver.gd":  "0348344cbd38edb201828262bedbea5655e2f6e6b8af9a020b98d3bed10d87cf",
+                          "scripts/animal/animation_context.gd":  "1d2ccf57968c5a92476be746e4aedd4483052c76595fa01815a1d99171040b9d",
+                          "scripts/animal/adaptive_gait.gd":  "fcebd30b9cd609d8aad09a8128da421c93e1d84cc143d831cfb62bacad92928d"
+                      },
+    "verification_scope":  "Godot headless P07.3 73/73, held W from default spawn, calibrated collision and bidirectional seam. Visual UNVERIFIED."
+},
+{
+    "parameter_id":  "PAR-WORLD-P07-WATER-LATERAL_DAMPING_PER_S",
+    "chinese_name":  "P07 水陆 lateral_damping_per_s",
+    "english_name":  "lateral_damping_per_s",
+    "system":  "world",
+    "category":  "H",
+    "purpose":  "P07独立水陆实验；Resource为唯一运行入口，不覆盖生产AI许可或P05/P06参数。",
+    "official_design_value":  "UNKNOWN",
+    "current_implementation_value":  "4.0",
+    "runtime_effective_value":  "Resource values unchanged; independently sampled defaults UNVERIFIED",
+    "unit":  "s^-1",
+    "data_type":  "float",
+    "default_value":  "4.0",
+    "minimum":  "UNKNOWN",
+    "maximum":  "UNKNOWN",
+    "range_scope":  "Experimental Resource seeds; no runtime clamp implied by Inspector. Positive times/ranges required.",
+    "step":  "N/A",
+    "formula":  "F-P07-WATER",
+    "calculation_dependencies":  [
+
+                                 ],
+    "use_conditions":  "animal_water_lab.tscn only; explicit horizontal WaterVolume; three species proxies",
+    "affected_modules":  [
+                             "scripts/animal/water_probe.gd",
+                             "scripts/animal/water_motor.gd",
+                             "scripts/animal/bank_transition.gd",
+                             "scripts/animal/water_volume.gd",
+                             "scripts/animal/water_animation_driver.gd",
+                             "scripts/animal/water_lab.gd",
+                             "tests/animal_water_test.gd",
+                             "scripts/animal/water_settings.gd",
+                             "scripts/animal/water_lab_config.gd",
+                             "scripts/animal/animal_actor.gd",
+                             "scripts/animal/skeletal_animation_driver.gd",
+                             "scripts/animal/animation_context.gd",
+                             "scripts/animal/adaptive_gait.gd"
+                         ],
+    "data_source":  "GDScript Resource @export default + explicit subresource overrides",
+    "file_path":  "scripts/animal/water_settings.gd",
+    "scene_name":  "animal_water_lab.tscn",
+    "node_path":  "AnimalWaterLab/water",
+    "script_or_resource_property":  "lateral_damping_per_s",
+    "source_line":  11,
+    "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace",
+    "last_verified":  "2026-11-18",
+    "history":  [
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "NOT_PRESENT",
+                        "after":  "4.0",
+                        "reason":  "P07 experimental physics water/bank seed",
+                        "approval":  "PROPOSED; official UNKNOWN",
+                        "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace"
+                    },
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "4.0",
+                        "after":  "4.0",
+                        "reason":  "P07.2 support and Bank logic repaired; values unchanged. Human visual acceptance pending.",
+                        "approval":  "PROPOSED; official UNKNOWN",
+                        "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace"
+                    }
+                ],
+    "design_status":  "PROPOSED",
+    "implementation_status":  "IMPLEMENTED",
+    "notes":  [
+                  "P07.2 repaired logic and connected P06. Resource defaults and formal approval unchanged.",
+                  "Prior failures remain in TASK_HISTORY and logs/agent_workflow/p07. Current evidence logs/agent_workflow/p07_2."
+              ],
+    "scene_overrides":  [
+
+                        ],
+    "runtime_assignments":  [
+
+                            ],
+    "use_sites":  [
+
+                  ],
+    "formula_ids":  [
+                        "F-P07-WATER"
+                    ],
+    "increase_effect":  "按单位改变请求/几何/布局；无通用单调平衡结论",
+    "decrease_effect":  "同上；不可据展示推导实际碰撞或正式设计",
+    "source_hashes":  {
+                          "scripts/animal/water_probe.gd":  "d0707e997ad81d8f9d960c6b59de14dc0814f0a71153dd3df53632f529f76a86",
+                          "scripts/animal/water_motor.gd":  "ad732f7a237ed67a6f7a8d03595729c153606e2994c9229a5b0b88efc37c9761",
+                          "scripts/animal/bank_transition.gd":  "c74fdd87e4cb8cbc89e9f862e018c698844c619592079a984b7d91b7c7db69af",
+                          "scripts/animal/water_volume.gd":  "d14714f18c379923b8439e65e57b53da4df6ae218855ad114dada8b117759335",
+                          "scripts/animal/water_animation_driver.gd":  "cc456d4011815a2648a32655b22205081790cde93ef17fbd5120170fa5d961d6",
+                          "scripts/animal/water_lab.gd":  "d4eb09472375dd188ed922788aa99c33dc31b9f48fdde3d0ce7825403914ce9b",
+                          "tests/animal_water_test.gd":  "39baee8eba6a4340610af373027b09aac280de8ae8407af7e5341dcced9d4fd5",
+                          "scripts/animal/water_settings.gd":  "0c223e6eaac4e1c3a83d2ed11210c1f8995b12a0f2c56e73946c778045b31a94",
+                          "scripts/animal/water_lab_config.gd":  "57fdf57d442372f5038519f116c1247e78def02acf2310e92143495f9d350d33",
+                          "scripts/animal/animal_actor.gd":  "cec6d2e40e564ef23190466797bfff99b89a5325135dadc9efeb8847c97529e4",
+                          "scripts/animal/skeletal_animation_driver.gd":  "0348344cbd38edb201828262bedbea5655e2f6e6b8af9a020b98d3bed10d87cf",
+                          "scripts/animal/animation_context.gd":  "1d2ccf57968c5a92476be746e4aedd4483052c76595fa01815a1d99171040b9d",
+                          "scripts/animal/adaptive_gait.gd":  "fcebd30b9cd609d8aad09a8128da421c93e1d84cc143d831cfb62bacad92928d"
+                      },
+    "verification_scope":  "Godot headless P07.3 73/73, held W from default spawn, calibrated collision and bidirectional seam. Visual UNVERIFIED."
+},
+{
+    "parameter_id":  "PAR-WORLD-P07-WATER-ACCELERATION_MPS2",
+    "chinese_name":  "P07 水陆 acceleration_mps2",
+    "english_name":  "acceleration_mps2",
+    "system":  "world",
+    "category":  "H",
+    "purpose":  "P07独立水陆实验；Resource为唯一运行入口，不覆盖生产AI许可或P05/P06参数。",
+    "official_design_value":  "UNKNOWN",
+    "current_implementation_value":  "2.0",
+    "runtime_effective_value":  "Resource values unchanged; independently sampled defaults UNVERIFIED",
+    "unit":  "m/s²",
+    "data_type":  "float",
+    "default_value":  "2.0",
+    "minimum":  "UNKNOWN",
+    "maximum":  "UNKNOWN",
+    "range_scope":  "Experimental Resource seeds; no runtime clamp implied by Inspector. Positive times/ranges required.",
+    "step":  "N/A",
+    "formula":  "F-P07-WATER",
+    "calculation_dependencies":  [
+
+                                 ],
+    "use_conditions":  "animal_water_lab.tscn only; explicit horizontal WaterVolume; three species proxies",
+    "affected_modules":  [
+                             "scripts/animal/water_probe.gd",
+                             "scripts/animal/water_motor.gd",
+                             "scripts/animal/bank_transition.gd",
+                             "scripts/animal/water_volume.gd",
+                             "scripts/animal/water_animation_driver.gd",
+                             "scripts/animal/water_lab.gd",
+                             "tests/animal_water_test.gd",
+                             "scripts/animal/water_settings.gd",
+                             "scripts/animal/water_lab_config.gd",
+                             "scripts/animal/animal_actor.gd",
+                             "scripts/animal/skeletal_animation_driver.gd",
+                             "scripts/animal/animation_context.gd",
+                             "scripts/animal/adaptive_gait.gd"
+                         ],
+    "data_source":  "GDScript Resource @export default + explicit subresource overrides",
+    "file_path":  "scripts/animal/water_settings.gd",
+    "scene_name":  "animal_water_lab.tscn",
+    "node_path":  "AnimalWaterLab/water",
+    "script_or_resource_property":  "acceleration_mps2",
+    "source_line":  12,
+    "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace",
+    "last_verified":  "2026-11-18",
+    "history":  [
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "NOT_PRESENT",
+                        "after":  "2.0",
+                        "reason":  "P07 experimental physics water/bank seed",
+                        "approval":  "PROPOSED; official UNKNOWN",
+                        "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace"
+                    },
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "2.0",
+                        "after":  "2.0",
+                        "reason":  "P07.2 support and Bank logic repaired; values unchanged. Human visual acceptance pending.",
+                        "approval":  "PROPOSED; official UNKNOWN",
+                        "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace"
+                    }
+                ],
+    "design_status":  "PROPOSED",
+    "implementation_status":  "IMPLEMENTED",
+    "notes":  [
+                  "P07.2 repaired logic and connected P06. Resource defaults and formal approval unchanged.",
+                  "Prior failures remain in TASK_HISTORY and logs/agent_workflow/p07. Current evidence logs/agent_workflow/p07_2."
+              ],
+    "scene_overrides":  [
+
+                        ],
+    "runtime_assignments":  [
+
+                            ],
+    "use_sites":  [
+
+                  ],
+    "formula_ids":  [
+                        "F-P07-WATER"
+                    ],
+    "increase_effect":  "按单位改变请求/几何/布局；无通用单调平衡结论",
+    "decrease_effect":  "同上；不可据展示推导实际碰撞或正式设计",
+    "source_hashes":  {
+                          "scripts/animal/water_probe.gd":  "d0707e997ad81d8f9d960c6b59de14dc0814f0a71153dd3df53632f529f76a86",
+                          "scripts/animal/water_motor.gd":  "ad732f7a237ed67a6f7a8d03595729c153606e2994c9229a5b0b88efc37c9761",
+                          "scripts/animal/bank_transition.gd":  "c74fdd87e4cb8cbc89e9f862e018c698844c619592079a984b7d91b7c7db69af",
+                          "scripts/animal/water_volume.gd":  "d14714f18c379923b8439e65e57b53da4df6ae218855ad114dada8b117759335",
+                          "scripts/animal/water_animation_driver.gd":  "cc456d4011815a2648a32655b22205081790cde93ef17fbd5120170fa5d961d6",
+                          "scripts/animal/water_lab.gd":  "d4eb09472375dd188ed922788aa99c33dc31b9f48fdde3d0ce7825403914ce9b",
+                          "tests/animal_water_test.gd":  "39baee8eba6a4340610af373027b09aac280de8ae8407af7e5341dcced9d4fd5",
+                          "scripts/animal/water_settings.gd":  "0c223e6eaac4e1c3a83d2ed11210c1f8995b12a0f2c56e73946c778045b31a94",
+                          "scripts/animal/water_lab_config.gd":  "57fdf57d442372f5038519f116c1247e78def02acf2310e92143495f9d350d33",
+                          "scripts/animal/animal_actor.gd":  "cec6d2e40e564ef23190466797bfff99b89a5325135dadc9efeb8847c97529e4",
+                          "scripts/animal/skeletal_animation_driver.gd":  "0348344cbd38edb201828262bedbea5655e2f6e6b8af9a020b98d3bed10d87cf",
+                          "scripts/animal/animation_context.gd":  "1d2ccf57968c5a92476be746e4aedd4483052c76595fa01815a1d99171040b9d",
+                          "scripts/animal/adaptive_gait.gd":  "fcebd30b9cd609d8aad09a8128da421c93e1d84cc143d831cfb62bacad92928d"
+                      },
+    "verification_scope":  "Godot headless P07.3 73/73, held W from default spawn, calibrated collision and bidirectional seam. Visual UNVERIFIED."
+},
+{
+    "parameter_id":  "PAR-WORLD-P07-WATER-SPEED_MPS",
+    "chinese_name":  "P07 水陆 speed_mps",
+    "english_name":  "speed_mps",
+    "system":  "world",
+    "category":  "H",
+    "purpose":  "P07独立水陆实验；Resource为唯一运行入口，不覆盖生产AI许可或P05/P06参数。",
+    "official_design_value":  "UNKNOWN",
+    "current_implementation_value":  "2.6",
+    "runtime_effective_value":  "Resource values unchanged; independently sampled defaults UNVERIFIED",
+    "unit":  "m/s",
+    "data_type":  "float",
+    "default_value":  "2.6",
+    "minimum":  "UNKNOWN",
+    "maximum":  "UNKNOWN",
+    "range_scope":  "Experimental Resource seeds; no runtime clamp implied by Inspector. Positive times/ranges required.",
+    "step":  "N/A",
+    "formula":  "F-P07-WATER",
+    "calculation_dependencies":  [
+
+                                 ],
+    "use_conditions":  "animal_water_lab.tscn only; explicit horizontal WaterVolume; three species proxies",
+    "affected_modules":  [
+                             "scripts/animal/water_probe.gd",
+                             "scripts/animal/water_motor.gd",
+                             "scripts/animal/bank_transition.gd",
+                             "scripts/animal/water_volume.gd",
+                             "scripts/animal/water_animation_driver.gd",
+                             "scripts/animal/water_lab.gd",
+                             "tests/animal_water_test.gd",
+                             "scripts/animal/water_settings.gd",
+                             "scripts/animal/water_lab_config.gd",
+                             "scripts/animal/animal_actor.gd",
+                             "scripts/animal/skeletal_animation_driver.gd",
+                             "scripts/animal/animation_context.gd",
+                             "scripts/animal/adaptive_gait.gd"
+                         ],
+    "data_source":  "GDScript Resource @export default + explicit subresource overrides",
+    "file_path":  "scripts/animal/water_settings.gd",
+    "scene_name":  "animal_water_lab.tscn",
+    "node_path":  "AnimalWaterLab/water",
+    "script_or_resource_property":  "speed_mps",
+    "source_line":  13,
+    "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace",
+    "last_verified":  "2026-11-18",
+    "history":  [
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "NOT_PRESENT",
+                        "after":  "2.6",
+                        "reason":  "P07 experimental physics water/bank seed",
+                        "approval":  "PROPOSED; official UNKNOWN",
+                        "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace"
+                    },
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "2.6",
+                        "after":  "2.6",
+                        "reason":  "P07.2 support and Bank logic repaired; values unchanged. Human visual acceptance pending.",
+                        "approval":  "PROPOSED; official UNKNOWN",
+                        "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace"
+                    },
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "2.6",
+                        "after":  "2.6",
+                        "reason":  "P07.4 use held forward swim speed during bank approach and moving ground confirmation; seed unchanged",
+                        "approval":  "PROPOSED; official UNKNOWN",
+                        "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace"
+                    },
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "2.6",
+                        "after":  "2.6",
+                        "reason":  "P07.5 bidirectional Bank and post-motion supported ground/wade classification; seed unchanged",
+                        "approval":  "PROPOSED; official UNKNOWN",
+                        "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace"
+                    }
+                ],
+    "design_status":  "PROPOSED",
+    "implementation_status":  "IMPLEMENTED",
+    "notes":  [
+                  "P07.2 repaired logic and connected P06. Resource defaults and formal approval unchanged.",
+                  "Prior failures remain in TASK_HISTORY and logs/agent_workflow/p07. Current evidence logs/agent_workflow/p07_2."
+              ],
+    "scene_overrides":  [
+
+                        ],
+    "runtime_assignments":  [
+
+                            ],
+    "use_sites":  [
+
+                  ],
+    "formula_ids":  [
+                        "F-P07-WATER",
+                        "F-P07-BANK"
+                    ],
+    "increase_effect":  "按单位改变请求/几何/布局；无通用单调平衡结论",
+    "decrease_effect":  "同上；不可据展示推导实际碰撞或正式设计",
+    "source_hashes":  {
+                          "scripts/animal/water_volume.gd":  "d14714f18c379923b8439e65e57b53da4df6ae218855ad114dada8b117759335",
+                          "scripts/animal/water_animation_driver.gd":  "cc456d4011815a2648a32655b22205081790cde93ef17fbd5120170fa5d961d6",
+                          "scripts/animal/water_lab.gd":  "d4eb09472375dd188ed922788aa99c33dc31b9f48fdde3d0ce7825403914ce9b",
+                          "scripts/animal/water_settings.gd":  "0c223e6eaac4e1c3a83d2ed11210c1f8995b12a0f2c56e73946c778045b31a94",
+                          "scripts/animal/water_lab_config.gd":  "57fdf57d442372f5038519f116c1247e78def02acf2310e92143495f9d350d33",
+                          "scripts/animal/animal_actor.gd":  "cec6d2e40e564ef23190466797bfff99b89a5325135dadc9efeb8847c97529e4",
+                          "scripts/animal/skeletal_animation_driver.gd":  "0348344cbd38edb201828262bedbea5655e2f6e6b8af9a020b98d3bed10d87cf",
+                          "scripts/animal/animation_context.gd":  "1d2ccf57968c5a92476be746e4aedd4483052c76595fa01815a1d99171040b9d",
+                          "scripts/animal/adaptive_gait.gd":  "fcebd30b9cd609d8aad09a8128da421c93e1d84cc143d831cfb62bacad92928d",
+                          "scripts/animal/bank_transition.gd":  "a5db9e155274fa500c2e2c2f7c5624f1aa21c8e3ac51e475805fc078685dc009",
+                          "scripts/animal/water_motor.gd":  "754c229800da3af85d9af41b9f8e8884185049129e5efc64328664f3be86ff71",
+                          "scripts/animal/water_probe.gd":  "0e7d062a63c7c3464b5a03e7083f29923f78da60ae3a1e64c24c915914fa2e85",
+                          "tests/animal_water_test.gd":  "1230f93bcad4ebf6eb882990f17ee88b0a590d4eaa895ae40265d3a3e48d6acd"
+                      },
+    "verification_scope":  "P07.5 Godot headless 77/77. Reverse shore: composite landing completes; Ground-\u003eWade lag 13-\u003e0 ticks. Visual UNVERIFIED."
+},
+{
+    "parameter_id":  "PAR-WORLD-P07-WATER-TURN_SPEED_RADPS",
+    "chinese_name":  "P07 水陆 turn_speed_radps",
+    "english_name":  "turn_speed_radps",
+    "system":  "world",
+    "category":  "H",
+    "purpose":  "P07独立水陆实验；Resource为唯一运行入口，不覆盖生产AI许可或P05/P06参数。",
+    "official_design_value":  "UNKNOWN",
+    "current_implementation_value":  "0.8",
+    "runtime_effective_value":  "Resource values unchanged; independently sampled defaults UNVERIFIED",
+    "unit":  "rad/s",
+    "data_type":  "float",
+    "default_value":  "0.8",
+    "minimum":  "UNKNOWN",
+    "maximum":  "UNKNOWN",
+    "range_scope":  "Experimental Resource seeds; no runtime clamp implied by Inspector. Positive times/ranges required.",
+    "step":  "N/A",
+    "formula":  "F-P07-WATER",
+    "calculation_dependencies":  [
+
+                                 ],
+    "use_conditions":  "animal_water_lab.tscn only; explicit horizontal WaterVolume; three species proxies",
+    "affected_modules":  [
+                             "scripts/animal/water_probe.gd",
+                             "scripts/animal/water_motor.gd",
+                             "scripts/animal/bank_transition.gd",
+                             "scripts/animal/water_volume.gd",
+                             "scripts/animal/water_animation_driver.gd",
+                             "scripts/animal/water_lab.gd",
+                             "tests/animal_water_test.gd",
+                             "scripts/animal/water_settings.gd",
+                             "scripts/animal/water_lab_config.gd",
+                             "scripts/animal/animal_actor.gd",
+                             "scripts/animal/skeletal_animation_driver.gd",
+                             "scripts/animal/animation_context.gd",
+                             "scripts/animal/adaptive_gait.gd"
+                         ],
+    "data_source":  "GDScript Resource @export default + explicit subresource overrides",
+    "file_path":  "scripts/animal/water_settings.gd",
+    "scene_name":  "animal_water_lab.tscn",
+    "node_path":  "AnimalWaterLab/water",
+    "script_or_resource_property":  "turn_speed_radps",
+    "source_line":  14,
+    "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace",
+    "last_verified":  "2026-11-18",
+    "history":  [
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "NOT_PRESENT",
+                        "after":  "0.8",
+                        "reason":  "P07 experimental physics water/bank seed",
+                        "approval":  "PROPOSED; official UNKNOWN",
+                        "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace"
+                    },
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "0.8",
+                        "after":  "0.8",
+                        "reason":  "P07.2 support and Bank logic repaired; values unchanged. Human visual acceptance pending.",
+                        "approval":  "PROPOSED; official UNKNOWN",
+                        "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace"
+                    }
+                ],
+    "design_status":  "PROPOSED",
+    "implementation_status":  "IMPLEMENTED",
+    "notes":  [
+                  "P07.2 repaired logic and connected P06. Resource defaults and formal approval unchanged.",
+                  "Prior failures remain in TASK_HISTORY and logs/agent_workflow/p07. Current evidence logs/agent_workflow/p07_2."
+              ],
+    "scene_overrides":  [
+
+                        ],
+    "runtime_assignments":  [
+
+                            ],
+    "use_sites":  [
+
+                  ],
+    "formula_ids":  [
+                        "F-P07-WATER"
+                    ],
+    "increase_effect":  "按单位改变请求/几何/布局；无通用单调平衡结论",
+    "decrease_effect":  "同上；不可据展示推导实际碰撞或正式设计",
+    "source_hashes":  {
+                          "scripts/animal/water_probe.gd":  "d0707e997ad81d8f9d960c6b59de14dc0814f0a71153dd3df53632f529f76a86",
+                          "scripts/animal/water_motor.gd":  "ad732f7a237ed67a6f7a8d03595729c153606e2994c9229a5b0b88efc37c9761",
+                          "scripts/animal/bank_transition.gd":  "c74fdd87e4cb8cbc89e9f862e018c698844c619592079a984b7d91b7c7db69af",
+                          "scripts/animal/water_volume.gd":  "d14714f18c379923b8439e65e57b53da4df6ae218855ad114dada8b117759335",
+                          "scripts/animal/water_animation_driver.gd":  "cc456d4011815a2648a32655b22205081790cde93ef17fbd5120170fa5d961d6",
+                          "scripts/animal/water_lab.gd":  "d4eb09472375dd188ed922788aa99c33dc31b9f48fdde3d0ce7825403914ce9b",
+                          "tests/animal_water_test.gd":  "39baee8eba6a4340610af373027b09aac280de8ae8407af7e5341dcced9d4fd5",
+                          "scripts/animal/water_settings.gd":  "0c223e6eaac4e1c3a83d2ed11210c1f8995b12a0f2c56e73946c778045b31a94",
+                          "scripts/animal/water_lab_config.gd":  "57fdf57d442372f5038519f116c1247e78def02acf2310e92143495f9d350d33",
+                          "scripts/animal/animal_actor.gd":  "cec6d2e40e564ef23190466797bfff99b89a5325135dadc9efeb8847c97529e4",
+                          "scripts/animal/skeletal_animation_driver.gd":  "0348344cbd38edb201828262bedbea5655e2f6e6b8af9a020b98d3bed10d87cf",
+                          "scripts/animal/animation_context.gd":  "1d2ccf57968c5a92476be746e4aedd4483052c76595fa01815a1d99171040b9d",
+                          "scripts/animal/adaptive_gait.gd":  "fcebd30b9cd609d8aad09a8128da421c93e1d84cc143d831cfb62bacad92928d"
+                      },
+    "verification_scope":  "Godot headless P07.3 73/73, held W from default spawn, calibrated collision and bidirectional seam. Visual UNVERIFIED."
+},
+{
+    "parameter_id":  "PAR-WORLD-P07-WATER-TURN_ACCEL_RADPS2",
+    "chinese_name":  "P07 水陆 turn_accel_radps2",
+    "english_name":  "turn_accel_radps2",
+    "system":  "world",
+    "category":  "H",
+    "purpose":  "P07独立水陆实验；Resource为唯一运行入口，不覆盖生产AI许可或P05/P06参数。",
+    "official_design_value":  "UNKNOWN",
+    "current_implementation_value":  "2.0",
+    "runtime_effective_value":  "Resource values unchanged; independently sampled defaults UNVERIFIED",
+    "unit":  "rad/s²",
+    "data_type":  "float",
+    "default_value":  "2.0",
+    "minimum":  "UNKNOWN",
+    "maximum":  "UNKNOWN",
+    "range_scope":  "Experimental Resource seeds; no runtime clamp implied by Inspector. Positive times/ranges required.",
+    "step":  "N/A",
+    "formula":  "F-P07-WATER",
+    "calculation_dependencies":  [
+
+                                 ],
+    "use_conditions":  "animal_water_lab.tscn only; explicit horizontal WaterVolume; three species proxies",
+    "affected_modules":  [
+                             "scripts/animal/water_probe.gd",
+                             "scripts/animal/water_motor.gd",
+                             "scripts/animal/bank_transition.gd",
+                             "scripts/animal/water_volume.gd",
+                             "scripts/animal/water_animation_driver.gd",
+                             "scripts/animal/water_lab.gd",
+                             "tests/animal_water_test.gd",
+                             "scripts/animal/water_settings.gd",
+                             "scripts/animal/water_lab_config.gd",
+                             "scripts/animal/animal_actor.gd",
+                             "scripts/animal/skeletal_animation_driver.gd",
+                             "scripts/animal/animation_context.gd",
+                             "scripts/animal/adaptive_gait.gd"
+                         ],
+    "data_source":  "GDScript Resource @export default + explicit subresource overrides",
+    "file_path":  "scripts/animal/water_settings.gd",
+    "scene_name":  "animal_water_lab.tscn",
+    "node_path":  "AnimalWaterLab/water",
+    "script_or_resource_property":  "turn_accel_radps2",
+    "source_line":  15,
+    "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace",
+    "last_verified":  "2026-11-18",
+    "history":  [
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "NOT_PRESENT",
+                        "after":  "2.0",
+                        "reason":  "P07 experimental physics water/bank seed",
+                        "approval":  "PROPOSED; official UNKNOWN",
+                        "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace"
+                    },
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "2.0",
+                        "after":  "2.0",
+                        "reason":  "P07.2 support and Bank logic repaired; values unchanged. Human visual acceptance pending.",
+                        "approval":  "PROPOSED; official UNKNOWN",
+                        "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace"
+                    }
+                ],
+    "design_status":  "PROPOSED",
+    "implementation_status":  "IMPLEMENTED",
+    "notes":  [
+                  "P07.2 repaired logic and connected P06. Resource defaults and formal approval unchanged.",
+                  "Prior failures remain in TASK_HISTORY and logs/agent_workflow/p07. Current evidence logs/agent_workflow/p07_2."
+              ],
+    "scene_overrides":  [
+
+                        ],
+    "runtime_assignments":  [
+
+                            ],
+    "use_sites":  [
+
+                  ],
+    "formula_ids":  [
+                        "F-P07-WATER"
+                    ],
+    "increase_effect":  "按单位改变请求/几何/布局；无通用单调平衡结论",
+    "decrease_effect":  "同上；不可据展示推导实际碰撞或正式设计",
+    "source_hashes":  {
+                          "scripts/animal/water_probe.gd":  "d0707e997ad81d8f9d960c6b59de14dc0814f0a71153dd3df53632f529f76a86",
+                          "scripts/animal/water_motor.gd":  "ad732f7a237ed67a6f7a8d03595729c153606e2994c9229a5b0b88efc37c9761",
+                          "scripts/animal/bank_transition.gd":  "c74fdd87e4cb8cbc89e9f862e018c698844c619592079a984b7d91b7c7db69af",
+                          "scripts/animal/water_volume.gd":  "d14714f18c379923b8439e65e57b53da4df6ae218855ad114dada8b117759335",
+                          "scripts/animal/water_animation_driver.gd":  "cc456d4011815a2648a32655b22205081790cde93ef17fbd5120170fa5d961d6",
+                          "scripts/animal/water_lab.gd":  "d4eb09472375dd188ed922788aa99c33dc31b9f48fdde3d0ce7825403914ce9b",
+                          "tests/animal_water_test.gd":  "39baee8eba6a4340610af373027b09aac280de8ae8407af7e5341dcced9d4fd5",
+                          "scripts/animal/water_settings.gd":  "0c223e6eaac4e1c3a83d2ed11210c1f8995b12a0f2c56e73946c778045b31a94",
+                          "scripts/animal/water_lab_config.gd":  "57fdf57d442372f5038519f116c1247e78def02acf2310e92143495f9d350d33",
+                          "scripts/animal/animal_actor.gd":  "cec6d2e40e564ef23190466797bfff99b89a5325135dadc9efeb8847c97529e4",
+                          "scripts/animal/skeletal_animation_driver.gd":  "0348344cbd38edb201828262bedbea5655e2f6e6b8af9a020b98d3bed10d87cf",
+                          "scripts/animal/animation_context.gd":  "1d2ccf57968c5a92476be746e4aedd4483052c76595fa01815a1d99171040b9d",
+                          "scripts/animal/adaptive_gait.gd":  "fcebd30b9cd609d8aad09a8128da421c93e1d84cc143d831cfb62bacad92928d"
+                      },
+    "verification_scope":  "Godot headless P07.3 73/73, held W from default spawn, calibrated collision and bidirectional seam. Visual UNVERIFIED."
+},
+{
+    "parameter_id":  "PAR-WORLD-P07-WATER-FLOAT_FRACTION",
+    "chinese_name":  "P07 水陆 float_fraction",
+    "english_name":  "float_fraction",
+    "system":  "world",
+    "category":  "H",
+    "purpose":  "P07独立水陆实验；Resource为唯一运行入口，不覆盖生产AI许可或P05/P06参数。",
+    "official_design_value":  "UNKNOWN",
+    "current_implementation_value":  "0.65",
+    "runtime_effective_value":  "Resource values unchanged; independently sampled defaults UNVERIFIED",
+    "unit":  "ratio (0..1)",
+    "data_type":  "float",
+    "default_value":  "0.65",
+    "minimum":  "UNKNOWN",
+    "maximum":  "UNKNOWN",
+    "range_scope":  "Experimental Resource seeds; no runtime clamp implied by Inspector. Positive times/ranges required.",
+    "step":  "N/A",
+    "formula":  "F-P07-WATER",
+    "calculation_dependencies":  [
+
+                                 ],
+    "use_conditions":  "animal_water_lab.tscn only; explicit horizontal WaterVolume; three species proxies",
+    "affected_modules":  [
+                             "scripts/animal/water_probe.gd",
+                             "scripts/animal/water_motor.gd",
+                             "scripts/animal/bank_transition.gd",
+                             "scripts/animal/water_volume.gd",
+                             "scripts/animal/water_animation_driver.gd",
+                             "scripts/animal/water_lab.gd",
+                             "tests/animal_water_test.gd",
+                             "scripts/animal/water_settings.gd",
+                             "scripts/animal/water_lab_config.gd",
+                             "scripts/animal/animal_actor.gd",
+                             "scripts/animal/skeletal_animation_driver.gd",
+                             "scripts/animal/animation_context.gd",
+                             "scripts/animal/adaptive_gait.gd"
+                         ],
+    "data_source":  "GDScript Resource @export default + explicit subresource overrides",
+    "file_path":  "scripts/animal/water_settings.gd",
+    "scene_name":  "animal_water_lab.tscn",
+    "node_path":  "AnimalWaterLab/water",
+    "script_or_resource_property":  "float_fraction",
+    "source_line":  16,
+    "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace",
+    "last_verified":  "2026-11-18",
+    "history":  [
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "NOT_PRESENT",
+                        "after":  "0.65",
+                        "reason":  "P07 experimental physics water/bank seed",
+                        "approval":  "PROPOSED; official UNKNOWN",
+                        "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace"
+                    },
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "0.65",
+                        "after":  "0.65",
+                        "reason":  "P07.2 support and Bank logic repaired; values unchanged. Human visual acceptance pending.",
+                        "approval":  "PROPOSED; official UNKNOWN",
+                        "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace"
+                    }
+                ],
+    "design_status":  "PROPOSED",
+    "implementation_status":  "IMPLEMENTED",
+    "notes":  [
+                  "P07.2 repaired logic and connected P06. Resource defaults and formal approval unchanged.",
+                  "Prior failures remain in TASK_HISTORY and logs/agent_workflow/p07. Current evidence logs/agent_workflow/p07_2."
+              ],
+    "scene_overrides":  [
+
+                        ],
+    "runtime_assignments":  [
+
+                            ],
+    "use_sites":  [
+
+                  ],
+    "formula_ids":  [
+                        "F-P07-WATER"
+                    ],
+    "increase_effect":  "按单位改变请求/几何/布局；无通用单调平衡结论",
+    "decrease_effect":  "同上；不可据展示推导实际碰撞或正式设计",
+    "source_hashes":  {
+                          "scripts/animal/water_probe.gd":  "d0707e997ad81d8f9d960c6b59de14dc0814f0a71153dd3df53632f529f76a86",
+                          "scripts/animal/water_motor.gd":  "ad732f7a237ed67a6f7a8d03595729c153606e2994c9229a5b0b88efc37c9761",
+                          "scripts/animal/bank_transition.gd":  "c74fdd87e4cb8cbc89e9f862e018c698844c619592079a984b7d91b7c7db69af",
+                          "scripts/animal/water_volume.gd":  "d14714f18c379923b8439e65e57b53da4df6ae218855ad114dada8b117759335",
+                          "scripts/animal/water_animation_driver.gd":  "cc456d4011815a2648a32655b22205081790cde93ef17fbd5120170fa5d961d6",
+                          "scripts/animal/water_lab.gd":  "d4eb09472375dd188ed922788aa99c33dc31b9f48fdde3d0ce7825403914ce9b",
+                          "tests/animal_water_test.gd":  "39baee8eba6a4340610af373027b09aac280de8ae8407af7e5341dcced9d4fd5",
+                          "scripts/animal/water_settings.gd":  "0c223e6eaac4e1c3a83d2ed11210c1f8995b12a0f2c56e73946c778045b31a94",
+                          "scripts/animal/water_lab_config.gd":  "57fdf57d442372f5038519f116c1247e78def02acf2310e92143495f9d350d33",
+                          "scripts/animal/animal_actor.gd":  "cec6d2e40e564ef23190466797bfff99b89a5325135dadc9efeb8847c97529e4",
+                          "scripts/animal/skeletal_animation_driver.gd":  "0348344cbd38edb201828262bedbea5655e2f6e6b8af9a020b98d3bed10d87cf",
+                          "scripts/animal/animation_context.gd":  "1d2ccf57968c5a92476be746e4aedd4483052c76595fa01815a1d99171040b9d",
+                          "scripts/animal/adaptive_gait.gd":  "fcebd30b9cd609d8aad09a8128da421c93e1d84cc143d831cfb62bacad92928d"
+                      },
+    "verification_scope":  "Godot headless P07.3 73/73, held W from default spawn, calibrated collision and bidirectional seam. Visual UNVERIFIED."
+},
+{
+    "parameter_id":  "PAR-WORLD-P07-WATER-BLEND_S",
+    "chinese_name":  "P07 水陆 blend_s",
+    "english_name":  "blend_s",
+    "system":  "world",
+    "category":  "H",
+    "purpose":  "P07独立水陆实验；Resource为唯一运行入口，不覆盖生产AI许可或P05/P06参数。",
+    "official_design_value":  "UNKNOWN",
+    "current_implementation_value":  "0.30",
+    "runtime_effective_value":  "Resource values unchanged; independently sampled defaults UNVERIFIED",
+    "unit":  "s",
+    "data_type":  "float",
+    "default_value":  "0.30",
+    "minimum":  "UNKNOWN",
+    "maximum":  "UNKNOWN",
+    "range_scope":  "Experimental Resource seeds; no runtime clamp implied by Inspector. Positive times/ranges required.",
+    "step":  "N/A",
+    "formula":  "F-P07-WATER",
+    "calculation_dependencies":  [
+
+                                 ],
+    "use_conditions":  "animal_water_lab.tscn only; explicit horizontal WaterVolume; three species proxies",
+    "affected_modules":  [
+                             "scripts/animal/water_probe.gd",
+                             "scripts/animal/water_motor.gd",
+                             "scripts/animal/bank_transition.gd",
+                             "scripts/animal/water_volume.gd",
+                             "scripts/animal/water_animation_driver.gd",
+                             "scripts/animal/water_lab.gd",
+                             "tests/animal_water_test.gd",
+                             "scripts/animal/water_settings.gd",
+                             "scripts/animal/water_lab_config.gd",
+                             "scripts/animal/animal_actor.gd",
+                             "scripts/animal/skeletal_animation_driver.gd",
+                             "scripts/animal/animation_context.gd",
+                             "scripts/animal/adaptive_gait.gd"
+                         ],
+    "data_source":  "GDScript Resource @export default + explicit subresource overrides",
+    "file_path":  "scripts/animal/water_settings.gd",
+    "scene_name":  "animal_water_lab.tscn",
+    "node_path":  "AnimalWaterLab/water",
+    "script_or_resource_property":  "blend_s",
+    "source_line":  17,
+    "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace",
+    "last_verified":  "2026-11-18",
+    "history":  [
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "NOT_PRESENT",
+                        "after":  "0.30",
+                        "reason":  "P07 experimental physics water/bank seed",
+                        "approval":  "PROPOSED; official UNKNOWN",
+                        "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace"
+                    },
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "0.30",
+                        "after":  "0.30",
+                        "reason":  "P07.2 support and Bank logic repaired; values unchanged. Human visual acceptance pending.",
+                        "approval":  "PROPOSED; official UNKNOWN",
+                        "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace"
+                    }
+                ],
+    "design_status":  "PROPOSED",
+    "implementation_status":  "IMPLEMENTED",
+    "notes":  [
+                  "P07.2 repaired logic and connected P06. Resource defaults and formal approval unchanged.",
+                  "Prior failures remain in TASK_HISTORY and logs/agent_workflow/p07. Current evidence logs/agent_workflow/p07_2."
+              ],
+    "scene_overrides":  [
+
+                        ],
+    "runtime_assignments":  [
+
+                            ],
+    "use_sites":  [
+
+                  ],
+    "formula_ids":  [
+                        "F-P07-WATER"
+                    ],
+    "increase_effect":  "按单位改变请求/几何/布局；无通用单调平衡结论",
+    "decrease_effect":  "同上；不可据展示推导实际碰撞或正式设计",
+    "source_hashes":  {
+                          "scripts/animal/water_probe.gd":  "d0707e997ad81d8f9d960c6b59de14dc0814f0a71153dd3df53632f529f76a86",
+                          "scripts/animal/water_motor.gd":  "ad732f7a237ed67a6f7a8d03595729c153606e2994c9229a5b0b88efc37c9761",
+                          "scripts/animal/bank_transition.gd":  "c74fdd87e4cb8cbc89e9f862e018c698844c619592079a984b7d91b7c7db69af",
+                          "scripts/animal/water_volume.gd":  "d14714f18c379923b8439e65e57b53da4df6ae218855ad114dada8b117759335",
+                          "scripts/animal/water_animation_driver.gd":  "cc456d4011815a2648a32655b22205081790cde93ef17fbd5120170fa5d961d6",
+                          "scripts/animal/water_lab.gd":  "d4eb09472375dd188ed922788aa99c33dc31b9f48fdde3d0ce7825403914ce9b",
+                          "tests/animal_water_test.gd":  "39baee8eba6a4340610af373027b09aac280de8ae8407af7e5341dcced9d4fd5",
+                          "scripts/animal/water_settings.gd":  "0c223e6eaac4e1c3a83d2ed11210c1f8995b12a0f2c56e73946c778045b31a94",
+                          "scripts/animal/water_lab_config.gd":  "57fdf57d442372f5038519f116c1247e78def02acf2310e92143495f9d350d33",
+                          "scripts/animal/animal_actor.gd":  "cec6d2e40e564ef23190466797bfff99b89a5325135dadc9efeb8847c97529e4",
+                          "scripts/animal/skeletal_animation_driver.gd":  "0348344cbd38edb201828262bedbea5655e2f6e6b8af9a020b98d3bed10d87cf",
+                          "scripts/animal/animation_context.gd":  "1d2ccf57968c5a92476be746e4aedd4483052c76595fa01815a1d99171040b9d",
+                          "scripts/animal/adaptive_gait.gd":  "fcebd30b9cd609d8aad09a8128da421c93e1d84cc143d831cfb62bacad92928d"
+                      },
+    "verification_scope":  "Godot headless P07.3 73/73, held W from default spawn, calibrated collision and bidirectional seam. Visual UNVERIFIED."
+},
+{
+    "parameter_id":  "PAR-WORLD-P07-WATER-BOTTOM_RANGE_M",
+    "chinese_name":  "P07 水陆 bottom_range_m",
+    "english_name":  "bottom_range_m",
+    "system":  "world",
+    "category":  "H",
+    "purpose":  "P07独立水陆实验；Resource为唯一运行入口，不覆盖生产AI许可或P05/P06参数。",
+    "official_design_value":  "UNKNOWN",
+    "current_implementation_value":  "8.0",
+    "runtime_effective_value":  "Resource values unchanged; independently sampled defaults UNVERIFIED",
+    "unit":  "m",
+    "data_type":  "float",
+    "default_value":  "8.0",
+    "minimum":  "UNKNOWN",
+    "maximum":  "UNKNOWN",
+    "range_scope":  "Experimental Resource seeds; no runtime clamp implied by Inspector. Positive times/ranges required.",
+    "step":  "N/A",
+    "formula":  "F-P07-WATER",
+    "calculation_dependencies":  [
+
+                                 ],
+    "use_conditions":  "animal_water_lab.tscn only; explicit horizontal WaterVolume; three species proxies",
+    "affected_modules":  [
+                             "scripts/animal/water_probe.gd",
+                             "scripts/animal/water_motor.gd",
+                             "scripts/animal/bank_transition.gd",
+                             "scripts/animal/water_volume.gd",
+                             "scripts/animal/water_animation_driver.gd",
+                             "scripts/animal/water_lab.gd",
+                             "tests/animal_water_test.gd",
+                             "scripts/animal/water_settings.gd",
+                             "scripts/animal/water_lab_config.gd",
+                             "scripts/animal/animal_actor.gd",
+                             "scripts/animal/skeletal_animation_driver.gd",
+                             "scripts/animal/animation_context.gd",
+                             "scripts/animal/adaptive_gait.gd"
+                         ],
+    "data_source":  "GDScript Resource @export default + explicit subresource overrides",
+    "file_path":  "scripts/animal/water_settings.gd",
+    "scene_name":  "animal_water_lab.tscn",
+    "node_path":  "AnimalWaterLab/water",
+    "script_or_resource_property":  "bottom_range_m",
+    "source_line":  18,
+    "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace",
+    "last_verified":  "2026-11-18",
+    "history":  [
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "NOT_PRESENT",
+                        "after":  "8.0",
+                        "reason":  "P07 experimental physics water/bank seed",
+                        "approval":  "PROPOSED; official UNKNOWN",
+                        "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace"
+                    },
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "8.0",
+                        "after":  "8.0",
+                        "reason":  "P07.2 support and Bank logic repaired; values unchanged. Human visual acceptance pending.",
+                        "approval":  "PROPOSED; official UNKNOWN",
+                        "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace"
+                    }
+                ],
+    "design_status":  "PROPOSED",
+    "implementation_status":  "IMPLEMENTED",
+    "notes":  [
+                  "P07.2 repaired logic and connected P06. Resource defaults and formal approval unchanged.",
+                  "Prior failures remain in TASK_HISTORY and logs/agent_workflow/p07. Current evidence logs/agent_workflow/p07_2."
+              ],
+    "scene_overrides":  [
+
+                        ],
+    "runtime_assignments":  [
+
+                            ],
+    "use_sites":  [
+
+                  ],
+    "formula_ids":  [
+                        "F-P07-WATER"
+                    ],
+    "increase_effect":  "按单位改变请求/几何/布局；无通用单调平衡结论",
+    "decrease_effect":  "同上；不可据展示推导实际碰撞或正式设计",
+    "source_hashes":  {
+                          "scripts/animal/water_probe.gd":  "d0707e997ad81d8f9d960c6b59de14dc0814f0a71153dd3df53632f529f76a86",
+                          "scripts/animal/water_motor.gd":  "ad732f7a237ed67a6f7a8d03595729c153606e2994c9229a5b0b88efc37c9761",
+                          "scripts/animal/bank_transition.gd":  "c74fdd87e4cb8cbc89e9f862e018c698844c619592079a984b7d91b7c7db69af",
+                          "scripts/animal/water_volume.gd":  "d14714f18c379923b8439e65e57b53da4df6ae218855ad114dada8b117759335",
+                          "scripts/animal/water_animation_driver.gd":  "cc456d4011815a2648a32655b22205081790cde93ef17fbd5120170fa5d961d6",
+                          "scripts/animal/water_lab.gd":  "d4eb09472375dd188ed922788aa99c33dc31b9f48fdde3d0ce7825403914ce9b",
+                          "tests/animal_water_test.gd":  "39baee8eba6a4340610af373027b09aac280de8ae8407af7e5341dcced9d4fd5",
+                          "scripts/animal/water_settings.gd":  "0c223e6eaac4e1c3a83d2ed11210c1f8995b12a0f2c56e73946c778045b31a94",
+                          "scripts/animal/water_lab_config.gd":  "57fdf57d442372f5038519f116c1247e78def02acf2310e92143495f9d350d33",
+                          "scripts/animal/animal_actor.gd":  "cec6d2e40e564ef23190466797bfff99b89a5325135dadc9efeb8847c97529e4",
+                          "scripts/animal/skeletal_animation_driver.gd":  "0348344cbd38edb201828262bedbea5655e2f6e6b8af9a020b98d3bed10d87cf",
+                          "scripts/animal/animation_context.gd":  "1d2ccf57968c5a92476be746e4aedd4483052c76595fa01815a1d99171040b9d",
+                          "scripts/animal/adaptive_gait.gd":  "fcebd30b9cd609d8aad09a8128da421c93e1d84cc143d831cfb62bacad92928d"
+                      },
+    "verification_scope":  "Godot headless P07.3 73/73, held W from default spawn, calibrated collision and bidirectional seam. Visual UNVERIFIED."
+},
+{
+    "parameter_id":  "PAR-WORLD-P07-WATER-BANK_REACH_M",
+    "chinese_name":  "P07 水陆 bank_reach_m",
+    "english_name":  "bank_reach_m",
+    "system":  "world",
+    "category":  "H",
+    "purpose":  "P07独立水陆实验；Resource为唯一运行入口，不覆盖生产AI许可或P05/P06参数。",
+    "official_design_value":  "UNKNOWN",
+    "current_implementation_value":  "1.0",
+    "runtime_effective_value":  "Resource values unchanged; independently sampled defaults UNVERIFIED",
+    "unit":  "m",
+    "data_type":  "float",
+    "default_value":  "1.0",
+    "minimum":  "UNKNOWN",
+    "maximum":  "UNKNOWN",
+    "range_scope":  "Experimental Resource seeds; no runtime clamp implied by Inspector. Positive times/ranges required.",
+    "step":  "N/A",
+    "formula":  "F-P07-WATER",
+    "calculation_dependencies":  [
+
+                                 ],
+    "use_conditions":  "animal_water_lab.tscn only; explicit horizontal WaterVolume; three species proxies",
+    "affected_modules":  [
+                             "scripts/animal/water_probe.gd",
+                             "scripts/animal/water_motor.gd",
+                             "scripts/animal/bank_transition.gd",
+                             "scripts/animal/water_volume.gd",
+                             "scripts/animal/water_animation_driver.gd",
+                             "scripts/animal/water_lab.gd",
+                             "tests/animal_water_test.gd",
+                             "scripts/animal/water_settings.gd",
+                             "scripts/animal/water_lab_config.gd",
+                             "scripts/animal/animal_actor.gd",
+                             "scripts/animal/skeletal_animation_driver.gd",
+                             "scripts/animal/animation_context.gd",
+                             "scripts/animal/adaptive_gait.gd"
+                         ],
+    "data_source":  "GDScript Resource @export default + explicit subresource overrides",
+    "file_path":  "scripts/animal/water_settings.gd",
+    "scene_name":  "animal_water_lab.tscn",
+    "node_path":  "AnimalWaterLab/water",
+    "script_or_resource_property":  "bank_reach_m",
+    "source_line":  19,
+    "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace",
+    "last_verified":  "2026-11-18",
+    "history":  [
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "NOT_PRESENT",
+                        "after":  "1.0",
+                        "reason":  "P07 experimental physics water/bank seed",
+                        "approval":  "PROPOSED; official UNKNOWN",
+                        "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace"
+                    },
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "1.0",
+                        "after":  "1.0",
+                        "reason":  "P07.2 support and Bank logic repaired; values unchanged. Human visual acceptance pending.",
+                        "approval":  "PROPOSED; official UNKNOWN",
+                        "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace"
+                    },
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "1.0",
+                        "after":  "1.0",
+                        "reason":  "P07.5 bidirectional Bank and post-motion supported ground/wade classification; seed unchanged",
+                        "approval":  "PROPOSED; official UNKNOWN",
+                        "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace"
+                    }
+                ],
+    "design_status":  "PROPOSED",
+    "implementation_status":  "IMPLEMENTED",
+    "notes":  [
+                  "P07.2 repaired logic and connected P06. Resource defaults and formal approval unchanged.",
+                  "Prior failures remain in TASK_HISTORY and logs/agent_workflow/p07. Current evidence logs/agent_workflow/p07_2."
+              ],
+    "scene_overrides":  [
+
+                        ],
+    "runtime_assignments":  [
+
+                            ],
+    "use_sites":  [
+
+                  ],
+    "formula_ids":  [
+                        "F-P07-WATER"
+                    ],
+    "increase_effect":  "按单位改变请求/几何/布局；无通用单调平衡结论",
+    "decrease_effect":  "同上；不可据展示推导实际碰撞或正式设计",
+    "source_hashes":  {
+                          "scripts/animal/water_volume.gd":  "d14714f18c379923b8439e65e57b53da4df6ae218855ad114dada8b117759335",
+                          "scripts/animal/water_animation_driver.gd":  "cc456d4011815a2648a32655b22205081790cde93ef17fbd5120170fa5d961d6",
+                          "scripts/animal/water_lab.gd":  "d4eb09472375dd188ed922788aa99c33dc31b9f48fdde3d0ce7825403914ce9b",
+                          "scripts/animal/water_settings.gd":  "0c223e6eaac4e1c3a83d2ed11210c1f8995b12a0f2c56e73946c778045b31a94",
+                          "scripts/animal/water_lab_config.gd":  "57fdf57d442372f5038519f116c1247e78def02acf2310e92143495f9d350d33",
+                          "scripts/animal/animal_actor.gd":  "cec6d2e40e564ef23190466797bfff99b89a5325135dadc9efeb8847c97529e4",
+                          "scripts/animal/skeletal_animation_driver.gd":  "0348344cbd38edb201828262bedbea5655e2f6e6b8af9a020b98d3bed10d87cf",
+                          "scripts/animal/animation_context.gd":  "1d2ccf57968c5a92476be746e4aedd4483052c76595fa01815a1d99171040b9d",
+                          "scripts/animal/adaptive_gait.gd":  "fcebd30b9cd609d8aad09a8128da421c93e1d84cc143d831cfb62bacad92928d",
+                          "scripts/animal/bank_transition.gd":  "a5db9e155274fa500c2e2c2f7c5624f1aa21c8e3ac51e475805fc078685dc009",
+                          "scripts/animal/water_motor.gd":  "754c229800da3af85d9af41b9f8e8884185049129e5efc64328664f3be86ff71",
+                          "scripts/animal/water_probe.gd":  "0e7d062a63c7c3464b5a03e7083f29923f78da60ae3a1e64c24c915914fa2e85",
+                          "tests/animal_water_test.gd":  "1230f93bcad4ebf6eb882990f17ee88b0a590d4eaa895ae40265d3a3e48d6acd"
+                      },
+    "verification_scope":  "P07.5 Godot headless 77/77. Reverse shore: composite landing completes; Ground-\u003eWade lag 13-\u003e0 ticks. Visual UNVERIFIED."
+},
+{
+    "parameter_id":  "PAR-WORLD-P07-WATER-BANK_RISE_M",
+    "chinese_name":  "P07 水陆 bank_rise_m",
+    "english_name":  "bank_rise_m",
+    "system":  "world",
+    "category":  "H",
+    "purpose":  "P07独立水陆实验；Resource为唯一运行入口，不覆盖生产AI许可或P05/P06参数。",
+    "official_design_value":  "UNKNOWN",
+    "current_implementation_value":  "0.6",
+    "runtime_effective_value":  "Resource values unchanged; independently sampled defaults UNVERIFIED",
+    "unit":  "m",
+    "data_type":  "float",
+    "default_value":  "0.6",
+    "minimum":  "UNKNOWN",
+    "maximum":  "UNKNOWN",
+    "range_scope":  "Experimental Resource seeds; no runtime clamp implied by Inspector. Positive times/ranges required.",
+    "step":  "N/A",
+    "formula":  "F-P07-WATER",
+    "calculation_dependencies":  [
+
+                                 ],
+    "use_conditions":  "animal_water_lab.tscn only; explicit horizontal WaterVolume; three species proxies",
+    "affected_modules":  [
+                             "scripts/animal/water_probe.gd",
+                             "scripts/animal/water_motor.gd",
+                             "scripts/animal/bank_transition.gd",
+                             "scripts/animal/water_volume.gd",
+                             "scripts/animal/water_animation_driver.gd",
+                             "scripts/animal/water_lab.gd",
+                             "tests/animal_water_test.gd",
+                             "scripts/animal/water_settings.gd",
+                             "scripts/animal/water_lab_config.gd",
+                             "scripts/animal/animal_actor.gd",
+                             "scripts/animal/skeletal_animation_driver.gd",
+                             "scripts/animal/animation_context.gd",
+                             "scripts/animal/adaptive_gait.gd"
+                         ],
+    "data_source":  "GDScript Resource @export default + explicit subresource overrides",
+    "file_path":  "scripts/animal/water_settings.gd",
+    "scene_name":  "animal_water_lab.tscn",
+    "node_path":  "AnimalWaterLab/water",
+    "script_or_resource_property":  "bank_rise_m",
+    "source_line":  20,
+    "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace",
+    "last_verified":  "2026-11-18",
+    "history":  [
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "NOT_PRESENT",
+                        "after":  "0.6",
+                        "reason":  "P07 experimental physics water/bank seed",
+                        "approval":  "PROPOSED; official UNKNOWN",
+                        "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace"
+                    },
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "0.6",
+                        "after":  "0.6",
+                        "reason":  "P07.2 support and Bank logic repaired; values unchanged. Human visual acceptance pending.",
+                        "approval":  "PROPOSED; official UNKNOWN",
+                        "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace"
+                    }
+                ],
+    "design_status":  "PROPOSED",
+    "implementation_status":  "IMPLEMENTED",
+    "notes":  [
+                  "P07.2 repaired logic and connected P06. Resource defaults and formal approval unchanged.",
+                  "Prior failures remain in TASK_HISTORY and logs/agent_workflow/p07. Current evidence logs/agent_workflow/p07_2."
+              ],
+    "scene_overrides":  [
+
+                        ],
+    "runtime_assignments":  [
+
+                            ],
+    "use_sites":  [
+
+                  ],
+    "formula_ids":  [
+                        "F-P07-WATER"
+                    ],
+    "increase_effect":  "按单位改变请求/几何/布局；无通用单调平衡结论",
+    "decrease_effect":  "同上；不可据展示推导实际碰撞或正式设计",
+    "source_hashes":  {
+                          "scripts/animal/water_probe.gd":  "d0707e997ad81d8f9d960c6b59de14dc0814f0a71153dd3df53632f529f76a86",
+                          "scripts/animal/water_motor.gd":  "ad732f7a237ed67a6f7a8d03595729c153606e2994c9229a5b0b88efc37c9761",
+                          "scripts/animal/bank_transition.gd":  "c74fdd87e4cb8cbc89e9f862e018c698844c619592079a984b7d91b7c7db69af",
+                          "scripts/animal/water_volume.gd":  "d14714f18c379923b8439e65e57b53da4df6ae218855ad114dada8b117759335",
+                          "scripts/animal/water_animation_driver.gd":  "cc456d4011815a2648a32655b22205081790cde93ef17fbd5120170fa5d961d6",
+                          "scripts/animal/water_lab.gd":  "d4eb09472375dd188ed922788aa99c33dc31b9f48fdde3d0ce7825403914ce9b",
+                          "tests/animal_water_test.gd":  "39baee8eba6a4340610af373027b09aac280de8ae8407af7e5341dcced9d4fd5",
+                          "scripts/animal/water_settings.gd":  "0c223e6eaac4e1c3a83d2ed11210c1f8995b12a0f2c56e73946c778045b31a94",
+                          "scripts/animal/water_lab_config.gd":  "57fdf57d442372f5038519f116c1247e78def02acf2310e92143495f9d350d33",
+                          "scripts/animal/animal_actor.gd":  "cec6d2e40e564ef23190466797bfff99b89a5325135dadc9efeb8847c97529e4",
+                          "scripts/animal/skeletal_animation_driver.gd":  "0348344cbd38edb201828262bedbea5655e2f6e6b8af9a020b98d3bed10d87cf",
+                          "scripts/animal/animation_context.gd":  "1d2ccf57968c5a92476be746e4aedd4483052c76595fa01815a1d99171040b9d",
+                          "scripts/animal/adaptive_gait.gd":  "fcebd30b9cd609d8aad09a8128da421c93e1d84cc143d831cfb62bacad92928d"
+                      },
+    "verification_scope":  "Godot headless P07.3 73/73, held W from default spawn, calibrated collision and bidirectional seam. Visual UNVERIFIED."
+},
+{
+    "parameter_id":  "PAR-WORLD-P07-WATER-BANK_SPEED_MPS",
+    "chinese_name":  "P07 水陆 bank_speed_mps",
+    "english_name":  "bank_speed_mps",
+    "system":  "world",
+    "category":  "H",
+    "purpose":  "P07独立水陆实验；Resource为唯一运行入口，不覆盖生产AI许可或P05/P06参数。",
+    "official_design_value":  "UNKNOWN",
+    "current_implementation_value":  "1.0",
+    "runtime_effective_value":  "Resource values unchanged; independently sampled defaults UNVERIFIED",
+    "unit":  "m/s",
+    "data_type":  "float",
+    "default_value":  "1.0",
+    "minimum":  "UNKNOWN",
+    "maximum":  "UNKNOWN",
+    "range_scope":  "Experimental Resource seeds; no runtime clamp implied by Inspector. Positive times/ranges required.",
+    "step":  "N/A",
+    "formula":  "F-P07-WATER",
+    "calculation_dependencies":  [
+
+                                 ],
+    "use_conditions":  "animal_water_lab.tscn only; explicit horizontal WaterVolume; three species proxies",
+    "affected_modules":  [
+                             "scripts/animal/water_probe.gd",
+                             "scripts/animal/water_motor.gd",
+                             "scripts/animal/bank_transition.gd",
+                             "scripts/animal/water_volume.gd",
+                             "scripts/animal/water_animation_driver.gd",
+                             "scripts/animal/water_lab.gd",
+                             "tests/animal_water_test.gd",
+                             "scripts/animal/water_settings.gd",
+                             "scripts/animal/water_lab_config.gd",
+                             "scripts/animal/animal_actor.gd",
+                             "scripts/animal/skeletal_animation_driver.gd",
+                             "scripts/animal/animation_context.gd",
+                             "scripts/animal/adaptive_gait.gd"
+                         ],
+    "data_source":  "GDScript Resource @export default + explicit subresource overrides",
+    "file_path":  "scripts/animal/water_settings.gd",
+    "scene_name":  "animal_water_lab.tscn",
+    "node_path":  "AnimalWaterLab/water",
+    "script_or_resource_property":  "bank_speed_mps",
+    "source_line":  21,
+    "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace",
+    "last_verified":  "2026-11-18",
+    "history":  [
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "NOT_PRESENT",
+                        "after":  "1.0",
+                        "reason":  "P07 experimental physics water/bank seed",
+                        "approval":  "PROPOSED; official UNKNOWN",
+                        "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace"
+                    },
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "1.0",
+                        "after":  "1.0",
+                        "reason":  "P07.2 support and Bank logic repaired; values unchanged. Human visual acceptance pending.",
+                        "approval":  "PROPOSED; official UNKNOWN",
+                        "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace"
+                    },
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "1.0",
+                        "after":  "1.0",
+                        "reason":  "P07.4 use held forward swim speed during bank approach and moving ground confirmation; seed unchanged",
+                        "approval":  "PROPOSED; official UNKNOWN",
+                        "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace"
+                    },
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "1.0",
+                        "after":  "1.0",
+                        "reason":  "P07.5 bidirectional Bank and post-motion supported ground/wade classification; seed unchanged",
+                        "approval":  "PROPOSED; official UNKNOWN",
+                        "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace"
+                    }
+                ],
+    "design_status":  "PROPOSED",
+    "implementation_status":  "IMPLEMENTED",
+    "notes":  [
+                  "P07.2 repaired logic and connected P06. Resource defaults and formal approval unchanged.",
+                  "Prior failures remain in TASK_HISTORY and logs/agent_workflow/p07. Current evidence logs/agent_workflow/p07_2."
+              ],
+    "scene_overrides":  [
+
+                        ],
+    "runtime_assignments":  [
+
+                            ],
+    "use_sites":  [
+
+                  ],
+    "formula_ids":  [
+                        "F-P07-WATER",
+                        "F-P07-BANK"
+                    ],
+    "increase_effect":  "按单位改变请求/几何/布局；无通用单调平衡结论",
+    "decrease_effect":  "同上；不可据展示推导实际碰撞或正式设计",
+    "source_hashes":  {
+                          "scripts/animal/water_volume.gd":  "d14714f18c379923b8439e65e57b53da4df6ae218855ad114dada8b117759335",
+                          "scripts/animal/water_animation_driver.gd":  "cc456d4011815a2648a32655b22205081790cde93ef17fbd5120170fa5d961d6",
+                          "scripts/animal/water_lab.gd":  "d4eb09472375dd188ed922788aa99c33dc31b9f48fdde3d0ce7825403914ce9b",
+                          "scripts/animal/water_settings.gd":  "0c223e6eaac4e1c3a83d2ed11210c1f8995b12a0f2c56e73946c778045b31a94",
+                          "scripts/animal/water_lab_config.gd":  "57fdf57d442372f5038519f116c1247e78def02acf2310e92143495f9d350d33",
+                          "scripts/animal/animal_actor.gd":  "cec6d2e40e564ef23190466797bfff99b89a5325135dadc9efeb8847c97529e4",
+                          "scripts/animal/skeletal_animation_driver.gd":  "0348344cbd38edb201828262bedbea5655e2f6e6b8af9a020b98d3bed10d87cf",
+                          "scripts/animal/animation_context.gd":  "1d2ccf57968c5a92476be746e4aedd4483052c76595fa01815a1d99171040b9d",
+                          "scripts/animal/adaptive_gait.gd":  "fcebd30b9cd609d8aad09a8128da421c93e1d84cc143d831cfb62bacad92928d",
+                          "scripts/animal/bank_transition.gd":  "a5db9e155274fa500c2e2c2f7c5624f1aa21c8e3ac51e475805fc078685dc009",
+                          "scripts/animal/water_motor.gd":  "754c229800da3af85d9af41b9f8e8884185049129e5efc64328664f3be86ff71",
+                          "scripts/animal/water_probe.gd":  "0e7d062a63c7c3464b5a03e7083f29923f78da60ae3a1e64c24c915914fa2e85",
+                          "tests/animal_water_test.gd":  "1230f93bcad4ebf6eb882990f17ee88b0a590d4eaa895ae40265d3a3e48d6acd"
+                      },
+    "verification_scope":  "P07.5 Godot headless 77/77. Reverse shore: composite landing completes; Ground-\u003eWade lag 13-\u003e0 ticks. Visual UNVERIFIED."
+},
+{
+    "parameter_id":  "PAR-WORLD-P07-WATER-BANK_TIMEOUT_S",
+    "chinese_name":  "P07 水陆 bank_timeout_s",
+    "english_name":  "bank_timeout_s",
+    "system":  "world",
+    "category":  "H",
+    "purpose":  "P07独立水陆实验；Resource为唯一运行入口，不覆盖生产AI许可或P05/P06参数。",
+    "official_design_value":  "UNKNOWN",
+    "current_implementation_value":  "5.0",
+    "runtime_effective_value":  "Resource values unchanged; independently sampled defaults UNVERIFIED",
+    "unit":  "s",
+    "data_type":  "float",
+    "default_value":  "5.0",
+    "minimum":  "UNKNOWN",
+    "maximum":  "UNKNOWN",
+    "range_scope":  "Experimental Resource seeds; no runtime clamp implied by Inspector. Positive times/ranges required.",
+    "step":  "N/A",
+    "formula":  "F-P07-WATER",
+    "calculation_dependencies":  [
+
+                                 ],
+    "use_conditions":  "animal_water_lab.tscn only; explicit horizontal WaterVolume; three species proxies",
+    "affected_modules":  [
+                             "scripts/animal/water_probe.gd",
+                             "scripts/animal/water_motor.gd",
+                             "scripts/animal/bank_transition.gd",
+                             "scripts/animal/water_volume.gd",
+                             "scripts/animal/water_animation_driver.gd",
+                             "scripts/animal/water_lab.gd",
+                             "tests/animal_water_test.gd",
+                             "scripts/animal/water_settings.gd",
+                             "scripts/animal/water_lab_config.gd",
+                             "scripts/animal/animal_actor.gd",
+                             "scripts/animal/skeletal_animation_driver.gd",
+                             "scripts/animal/animation_context.gd",
+                             "scripts/animal/adaptive_gait.gd"
+                         ],
+    "data_source":  "GDScript Resource @export default + explicit subresource overrides",
+    "file_path":  "scripts/animal/water_settings.gd",
+    "scene_name":  "animal_water_lab.tscn",
+    "node_path":  "AnimalWaterLab/water",
+    "script_or_resource_property":  "bank_timeout_s",
+    "source_line":  22,
+    "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace",
+    "last_verified":  "2026-11-18",
+    "history":  [
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "NOT_PRESENT",
+                        "after":  "5.0",
+                        "reason":  "P07 experimental physics water/bank seed",
+                        "approval":  "PROPOSED; official UNKNOWN",
+                        "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace"
+                    },
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "5.0",
+                        "after":  "5.0",
+                        "reason":  "P07.2 support and Bank logic repaired; values unchanged. Human visual acceptance pending.",
+                        "approval":  "PROPOSED; official UNKNOWN",
+                        "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace"
+                    }
+                ],
+    "design_status":  "PROPOSED",
+    "implementation_status":  "IMPLEMENTED",
+    "notes":  [
+                  "P07.2 repaired logic and connected P06. Resource defaults and formal approval unchanged.",
+                  "Prior failures remain in TASK_HISTORY and logs/agent_workflow/p07. Current evidence logs/agent_workflow/p07_2."
+              ],
+    "scene_overrides":  [
+
+                        ],
+    "runtime_assignments":  [
+
+                            ],
+    "use_sites":  [
+
+                  ],
+    "formula_ids":  [
+                        "F-P07-WATER"
+                    ],
+    "increase_effect":  "按单位改变请求/几何/布局；无通用单调平衡结论",
+    "decrease_effect":  "同上；不可据展示推导实际碰撞或正式设计",
+    "source_hashes":  {
+                          "scripts/animal/water_probe.gd":  "d0707e997ad81d8f9d960c6b59de14dc0814f0a71153dd3df53632f529f76a86",
+                          "scripts/animal/water_motor.gd":  "ad732f7a237ed67a6f7a8d03595729c153606e2994c9229a5b0b88efc37c9761",
+                          "scripts/animal/bank_transition.gd":  "c74fdd87e4cb8cbc89e9f862e018c698844c619592079a984b7d91b7c7db69af",
+                          "scripts/animal/water_volume.gd":  "d14714f18c379923b8439e65e57b53da4df6ae218855ad114dada8b117759335",
+                          "scripts/animal/water_animation_driver.gd":  "cc456d4011815a2648a32655b22205081790cde93ef17fbd5120170fa5d961d6",
+                          "scripts/animal/water_lab.gd":  "d4eb09472375dd188ed922788aa99c33dc31b9f48fdde3d0ce7825403914ce9b",
+                          "tests/animal_water_test.gd":  "39baee8eba6a4340610af373027b09aac280de8ae8407af7e5341dcced9d4fd5",
+                          "scripts/animal/water_settings.gd":  "0c223e6eaac4e1c3a83d2ed11210c1f8995b12a0f2c56e73946c778045b31a94",
+                          "scripts/animal/water_lab_config.gd":  "57fdf57d442372f5038519f116c1247e78def02acf2310e92143495f9d350d33",
+                          "scripts/animal/animal_actor.gd":  "cec6d2e40e564ef23190466797bfff99b89a5325135dadc9efeb8847c97529e4",
+                          "scripts/animal/skeletal_animation_driver.gd":  "0348344cbd38edb201828262bedbea5655e2f6e6b8af9a020b98d3bed10d87cf",
+                          "scripts/animal/animation_context.gd":  "1d2ccf57968c5a92476be746e4aedd4483052c76595fa01815a1d99171040b9d",
+                          "scripts/animal/adaptive_gait.gd":  "fcebd30b9cd609d8aad09a8128da421c93e1d84cc143d831cfb62bacad92928d"
+                      },
+    "verification_scope":  "Godot headless P07.3 73/73, held W from default spawn, calibrated collision and bidirectional seam. Visual UNVERIFIED."
+},
+{
+    "parameter_id":  "PAR-WORLD-P07-WATER-BANK_STABLE_S",
+    "chinese_name":  "P07 水陆 bank_stable_s",
+    "english_name":  "bank_stable_s",
+    "system":  "world",
+    "category":  "H",
+    "purpose":  "P07独立水陆实验；Resource为唯一运行入口，不覆盖生产AI许可或P05/P06参数。",
+    "official_design_value":  "UNKNOWN",
+    "current_implementation_value":  "0.2",
+    "runtime_effective_value":  "Resource values unchanged; independently sampled defaults UNVERIFIED",
+    "unit":  "s",
+    "data_type":  "float",
+    "default_value":  "0.2",
+    "minimum":  "UNKNOWN",
+    "maximum":  "UNKNOWN",
+    "range_scope":  "Experimental Resource seeds; no runtime clamp implied by Inspector. Positive times/ranges required.",
+    "step":  "N/A",
+    "formula":  "F-P07-WATER",
+    "calculation_dependencies":  [
+
+                                 ],
+    "use_conditions":  "animal_water_lab.tscn only; explicit horizontal WaterVolume; three species proxies",
+    "affected_modules":  [
+                             "scripts/animal/water_probe.gd",
+                             "scripts/animal/water_motor.gd",
+                             "scripts/animal/bank_transition.gd",
+                             "scripts/animal/water_volume.gd",
+                             "scripts/animal/water_animation_driver.gd",
+                             "scripts/animal/water_lab.gd",
+                             "tests/animal_water_test.gd",
+                             "scripts/animal/water_settings.gd",
+                             "scripts/animal/water_lab_config.gd",
+                             "scripts/animal/animal_actor.gd",
+                             "scripts/animal/skeletal_animation_driver.gd",
+                             "scripts/animal/animation_context.gd",
+                             "scripts/animal/adaptive_gait.gd"
+                         ],
+    "data_source":  "GDScript Resource @export default + explicit subresource overrides",
+    "file_path":  "scripts/animal/water_settings.gd",
+    "scene_name":  "animal_water_lab.tscn",
+    "node_path":  "AnimalWaterLab/water",
+    "script_or_resource_property":  "bank_stable_s",
+    "source_line":  23,
+    "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace",
+    "last_verified":  "2026-11-18",
+    "history":  [
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "NOT_PRESENT",
+                        "after":  "0.2",
+                        "reason":  "P07 experimental physics water/bank seed",
+                        "approval":  "PROPOSED; official UNKNOWN",
+                        "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace"
+                    },
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "0.2",
+                        "after":  "0.2",
+                        "reason":  "P07.2 support and Bank logic repaired; values unchanged. Human visual acceptance pending.",
+                        "approval":  "PROPOSED; official UNKNOWN",
+                        "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace"
+                    },
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "0.2",
+                        "after":  "0.2",
+                        "reason":  "P07.4 use held forward swim speed during bank approach and moving ground confirmation; seed unchanged",
+                        "approval":  "PROPOSED; official UNKNOWN",
+                        "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace"
+                    }
+                ],
+    "design_status":  "PROPOSED",
+    "implementation_status":  "IMPLEMENTED",
+    "notes":  [
+                  "P07.2 repaired logic and connected P06. Resource defaults and formal approval unchanged.",
+                  "Prior failures remain in TASK_HISTORY and logs/agent_workflow/p07. Current evidence logs/agent_workflow/p07_2."
+              ],
+    "scene_overrides":  [
+
+                        ],
+    "runtime_assignments":  [
+
+                            ],
+    "use_sites":  [
+
+                  ],
+    "formula_ids":  [
+                        "F-P07-WATER",
+                        "F-P07-BANK"
+                    ],
+    "increase_effect":  "按单位改变请求/几何/布局；无通用单调平衡结论",
+    "decrease_effect":  "同上；不可据展示推导实际碰撞或正式设计",
+    "source_hashes":  {
+                          "scripts/animal/water_probe.gd":  "d0707e997ad81d8f9d960c6b59de14dc0814f0a71153dd3df53632f529f76a86",
+                          "scripts/animal/bank_transition.gd":  "c74fdd87e4cb8cbc89e9f862e018c698844c619592079a984b7d91b7c7db69af",
+                          "scripts/animal/water_volume.gd":  "d14714f18c379923b8439e65e57b53da4df6ae218855ad114dada8b117759335",
+                          "scripts/animal/water_animation_driver.gd":  "cc456d4011815a2648a32655b22205081790cde93ef17fbd5120170fa5d961d6",
+                          "scripts/animal/water_lab.gd":  "d4eb09472375dd188ed922788aa99c33dc31b9f48fdde3d0ce7825403914ce9b",
+                          "scripts/animal/water_settings.gd":  "0c223e6eaac4e1c3a83d2ed11210c1f8995b12a0f2c56e73946c778045b31a94",
+                          "scripts/animal/water_lab_config.gd":  "57fdf57d442372f5038519f116c1247e78def02acf2310e92143495f9d350d33",
+                          "scripts/animal/animal_actor.gd":  "cec6d2e40e564ef23190466797bfff99b89a5325135dadc9efeb8847c97529e4",
+                          "scripts/animal/skeletal_animation_driver.gd":  "0348344cbd38edb201828262bedbea5655e2f6e6b8af9a020b98d3bed10d87cf",
+                          "scripts/animal/animation_context.gd":  "1d2ccf57968c5a92476be746e4aedd4483052c76595fa01815a1d99171040b9d",
+                          "scripts/animal/adaptive_gait.gd":  "fcebd30b9cd609d8aad09a8128da421c93e1d84cc143d831cfb62bacad92928d",
+                          "scripts/animal/water_motor.gd":  "1c5bef1e5fc4be2aa4b14d888795479326f4896627693b3cf78b164b2c67bcd8",
+                          "tests/animal_water_test.gd":  "91ad17a1b431ea8404802c2493896204cf427fabb7ec1c5b842ffbc5a0c0558b"
+                      },
+    "verification_scope":  "P07.4 Godot headless 74/74. Lowest forward speed across the held-W default bank 2.5158 m/s (before ≈0); visual UNVERIFIED."
+},
+{
+    "parameter_id":  "PAR-WORLD-P07-WATER-BANK_RETRY_S",
+    "chinese_name":  "P07 水陆 bank_retry_s",
+    "english_name":  "bank_retry_s",
+    "system":  "world",
+    "category":  "H",
+    "purpose":  "P07独立水陆实验；Resource为唯一运行入口，不覆盖生产AI许可或P05/P06参数。",
+    "official_design_value":  "UNKNOWN",
+    "current_implementation_value":  "0.5",
+    "runtime_effective_value":  "Resource values unchanged; independently sampled defaults UNVERIFIED",
+    "unit":  "s",
+    "data_type":  "float",
+    "default_value":  "0.5",
+    "minimum":  "UNKNOWN",
+    "maximum":  "UNKNOWN",
+    "range_scope":  "Experimental Resource seeds; no runtime clamp implied by Inspector. Positive times/ranges required.",
+    "step":  "N/A",
+    "formula":  "F-P07-WATER",
+    "calculation_dependencies":  [
+
+                                 ],
+    "use_conditions":  "animal_water_lab.tscn only; explicit horizontal WaterVolume; three species proxies",
+    "affected_modules":  [
+                             "scripts/animal/water_probe.gd",
+                             "scripts/animal/water_motor.gd",
+                             "scripts/animal/bank_transition.gd",
+                             "scripts/animal/water_volume.gd",
+                             "scripts/animal/water_animation_driver.gd",
+                             "scripts/animal/water_lab.gd",
+                             "tests/animal_water_test.gd",
+                             "scripts/animal/water_settings.gd",
+                             "scripts/animal/water_lab_config.gd",
+                             "scripts/animal/animal_actor.gd",
+                             "scripts/animal/skeletal_animation_driver.gd",
+                             "scripts/animal/animation_context.gd",
+                             "scripts/animal/adaptive_gait.gd"
+                         ],
+    "data_source":  "GDScript Resource @export default + explicit subresource overrides",
+    "file_path":  "scripts/animal/water_settings.gd",
+    "scene_name":  "animal_water_lab.tscn",
+    "node_path":  "AnimalWaterLab/water",
+    "script_or_resource_property":  "bank_retry_s",
+    "source_line":  24,
+    "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace",
+    "last_verified":  "2026-11-18",
+    "history":  [
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "NOT_PRESENT",
+                        "after":  "0.5",
+                        "reason":  "P07 experimental physics water/bank seed",
+                        "approval":  "PROPOSED; official UNKNOWN",
+                        "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace"
+                    },
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "0.5",
+                        "after":  "0.5",
+                        "reason":  "P07.2 support and Bank logic repaired; values unchanged. Human visual acceptance pending.",
+                        "approval":  "PROPOSED; official UNKNOWN",
+                        "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace"
+                    }
+                ],
+    "design_status":  "PROPOSED",
+    "implementation_status":  "IMPLEMENTED",
+    "notes":  [
+                  "P07.2 repaired logic and connected P06. Resource defaults and formal approval unchanged.",
+                  "Prior failures remain in TASK_HISTORY and logs/agent_workflow/p07. Current evidence logs/agent_workflow/p07_2."
+              ],
+    "scene_overrides":  [
+
+                        ],
+    "runtime_assignments":  [
+
+                            ],
+    "use_sites":  [
+
+                  ],
+    "formula_ids":  [
+                        "F-P07-WATER"
+                    ],
+    "increase_effect":  "按单位改变请求/几何/布局；无通用单调平衡结论",
+    "decrease_effect":  "同上；不可据展示推导实际碰撞或正式设计",
+    "source_hashes":  {
+                          "scripts/animal/water_probe.gd":  "d0707e997ad81d8f9d960c6b59de14dc0814f0a71153dd3df53632f529f76a86",
+                          "scripts/animal/water_motor.gd":  "ad732f7a237ed67a6f7a8d03595729c153606e2994c9229a5b0b88efc37c9761",
+                          "scripts/animal/bank_transition.gd":  "c74fdd87e4cb8cbc89e9f862e018c698844c619592079a984b7d91b7c7db69af",
+                          "scripts/animal/water_volume.gd":  "d14714f18c379923b8439e65e57b53da4df6ae218855ad114dada8b117759335",
+                          "scripts/animal/water_animation_driver.gd":  "cc456d4011815a2648a32655b22205081790cde93ef17fbd5120170fa5d961d6",
+                          "scripts/animal/water_lab.gd":  "d4eb09472375dd188ed922788aa99c33dc31b9f48fdde3d0ce7825403914ce9b",
+                          "tests/animal_water_test.gd":  "39baee8eba6a4340610af373027b09aac280de8ae8407af7e5341dcced9d4fd5",
+                          "scripts/animal/water_settings.gd":  "0c223e6eaac4e1c3a83d2ed11210c1f8995b12a0f2c56e73946c778045b31a94",
+                          "scripts/animal/water_lab_config.gd":  "57fdf57d442372f5038519f116c1247e78def02acf2310e92143495f9d350d33",
+                          "scripts/animal/animal_actor.gd":  "cec6d2e40e564ef23190466797bfff99b89a5325135dadc9efeb8847c97529e4",
+                          "scripts/animal/skeletal_animation_driver.gd":  "0348344cbd38edb201828262bedbea5655e2f6e6b8af9a020b98d3bed10d87cf",
+                          "scripts/animal/animation_context.gd":  "1d2ccf57968c5a92476be746e4aedd4483052c76595fa01815a1d99171040b9d",
+                          "scripts/animal/adaptive_gait.gd":  "fcebd30b9cd609d8aad09a8128da421c93e1d84cc143d831cfb62bacad92928d"
+                      },
+    "verification_scope":  "Godot headless P07.3 73/73, held W from default spawn, calibrated collision and bidirectional seam. Visual UNVERIFIED."
+},
+{
+    "parameter_id":  "PAR-WORLD-P07-WATER-BANK_ARRIVAL_M",
+    "chinese_name":  "P07 水陆 bank_arrival_m",
+    "english_name":  "bank_arrival_m",
+    "system":  "world",
+    "category":  "H",
+    "purpose":  "P07独立水陆实验；Resource为唯一运行入口，不覆盖生产AI许可或P05/P06参数。",
+    "official_design_value":  "UNKNOWN",
+    "current_implementation_value":  "0.1",
+    "runtime_effective_value":  "Resource values unchanged; independently sampled defaults UNVERIFIED",
+    "unit":  "m",
+    "data_type":  "float",
+    "default_value":  "0.1",
+    "minimum":  "UNKNOWN",
+    "maximum":  "UNKNOWN",
+    "range_scope":  "Experimental Resource seeds; no runtime clamp implied by Inspector. Positive times/ranges required.",
+    "step":  "N/A",
+    "formula":  "F-P07-WATER",
+    "calculation_dependencies":  [
+
+                                 ],
+    "use_conditions":  "animal_water_lab.tscn only; explicit horizontal WaterVolume; three species proxies",
+    "affected_modules":  [
+                             "scripts/animal/water_probe.gd",
+                             "scripts/animal/water_motor.gd",
+                             "scripts/animal/bank_transition.gd",
+                             "scripts/animal/water_volume.gd",
+                             "scripts/animal/water_animation_driver.gd",
+                             "scripts/animal/water_lab.gd",
+                             "tests/animal_water_test.gd",
+                             "scripts/animal/water_settings.gd",
+                             "scripts/animal/water_lab_config.gd",
+                             "scripts/animal/animal_actor.gd",
+                             "scripts/animal/skeletal_animation_driver.gd",
+                             "scripts/animal/animation_context.gd",
+                             "scripts/animal/adaptive_gait.gd"
+                         ],
+    "data_source":  "GDScript Resource @export default + explicit subresource overrides",
+    "file_path":  "scripts/animal/water_settings.gd",
+    "scene_name":  "animal_water_lab.tscn",
+    "node_path":  "AnimalWaterLab/water",
+    "script_or_resource_property":  "bank_arrival_m",
+    "source_line":  25,
+    "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace",
+    "last_verified":  "2026-11-18",
+    "history":  [
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "NOT_PRESENT",
+                        "after":  "0.1",
+                        "reason":  "P07 experimental physics water/bank seed",
+                        "approval":  "PROPOSED; official UNKNOWN",
+                        "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace"
+                    },
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "0.1",
+                        "after":  "0.1",
+                        "reason":  "P07.2 support and Bank logic repaired; values unchanged. Human visual acceptance pending.",
+                        "approval":  "PROPOSED; official UNKNOWN",
+                        "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace"
+                    },
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "0.1",
+                        "after":  "0.1",
+                        "reason":  "P07.4 use held forward swim speed during bank approach and moving ground confirmation; seed unchanged",
+                        "approval":  "PROPOSED; official UNKNOWN",
+                        "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace"
+                    }
+                ],
+    "design_status":  "PROPOSED",
+    "implementation_status":  "IMPLEMENTED",
+    "notes":  [
+                  "P07.2 repaired logic and connected P06. Resource defaults and formal approval unchanged.",
+                  "Prior failures remain in TASK_HISTORY and logs/agent_workflow/p07. Current evidence logs/agent_workflow/p07_2."
+              ],
+    "scene_overrides":  [
+
+                        ],
+    "runtime_assignments":  [
+
+                            ],
+    "use_sites":  [
+
+                  ],
+    "formula_ids":  [
+                        "F-P07-WATER",
+                        "F-P07-BANK"
+                    ],
+    "increase_effect":  "按单位改变请求/几何/布局；无通用单调平衡结论",
+    "decrease_effect":  "同上；不可据展示推导实际碰撞或正式设计",
+    "source_hashes":  {
+                          "scripts/animal/water_probe.gd":  "d0707e997ad81d8f9d960c6b59de14dc0814f0a71153dd3df53632f529f76a86",
+                          "scripts/animal/bank_transition.gd":  "c74fdd87e4cb8cbc89e9f862e018c698844c619592079a984b7d91b7c7db69af",
+                          "scripts/animal/water_volume.gd":  "d14714f18c379923b8439e65e57b53da4df6ae218855ad114dada8b117759335",
+                          "scripts/animal/water_animation_driver.gd":  "cc456d4011815a2648a32655b22205081790cde93ef17fbd5120170fa5d961d6",
+                          "scripts/animal/water_lab.gd":  "d4eb09472375dd188ed922788aa99c33dc31b9f48fdde3d0ce7825403914ce9b",
+                          "scripts/animal/water_settings.gd":  "0c223e6eaac4e1c3a83d2ed11210c1f8995b12a0f2c56e73946c778045b31a94",
+                          "scripts/animal/water_lab_config.gd":  "57fdf57d442372f5038519f116c1247e78def02acf2310e92143495f9d350d33",
+                          "scripts/animal/animal_actor.gd":  "cec6d2e40e564ef23190466797bfff99b89a5325135dadc9efeb8847c97529e4",
+                          "scripts/animal/skeletal_animation_driver.gd":  "0348344cbd38edb201828262bedbea5655e2f6e6b8af9a020b98d3bed10d87cf",
+                          "scripts/animal/animation_context.gd":  "1d2ccf57968c5a92476be746e4aedd4483052c76595fa01815a1d99171040b9d",
+                          "scripts/animal/adaptive_gait.gd":  "fcebd30b9cd609d8aad09a8128da421c93e1d84cc143d831cfb62bacad92928d",
+                          "scripts/animal/water_motor.gd":  "1c5bef1e5fc4be2aa4b14d888795479326f4896627693b3cf78b164b2c67bcd8",
+                          "tests/animal_water_test.gd":  "91ad17a1b431ea8404802c2493896204cf427fabb7ec1c5b842ffbc5a0c0558b"
+                      },
+    "verification_scope":  "P07.4 Godot headless 74/74. Lowest forward speed across the held-W default bank 2.5158 m/s (before ≈0); visual UNVERIFIED."
+},
+{
+    "parameter_id":  "PAR-WORLD-P07-LAYOUT-SURFACE_POSITION_M",
+    "chinese_name":  "P07 水陆 surface_position_m",
+    "english_name":  "surface_position_m",
+    "system":  "world",
+    "category":  "H",
+    "purpose":  "P07独立水陆实验；Resource为唯一运行入口，不覆盖生产AI许可或P05/P06参数。",
+    "official_design_value":  "UNKNOWN",
+    "current_implementation_value":  "Vector3(0, 0.35, 4)",
+    "runtime_effective_value":  "Resource values unchanged; independently sampled defaults UNVERIFIED",
+    "unit":  "m",
+    "data_type":  "Vector3",
+    "default_value":  "Vector3(0, 0.35, 4)",
+    "minimum":  "UNKNOWN",
+    "maximum":  "UNKNOWN",
+    "range_scope":  "Experimental Resource seeds; no runtime clamp implied by Inspector. Positive times/ranges required.",
+    "step":  "N/A",
+    "formula":  "F-P07-BANK",
+    "calculation_dependencies":  [
+
+                                 ],
+    "use_conditions":  "animal_water_lab.tscn only; explicit horizontal WaterVolume; three species proxies",
+    "affected_modules":  [
+                             "scripts/animal/water_probe.gd",
+                             "scripts/animal/water_motor.gd",
+                             "scripts/animal/bank_transition.gd",
+                             "scripts/animal/water_volume.gd",
+                             "scripts/animal/water_animation_driver.gd",
+                             "scripts/animal/water_lab.gd",
+                             "tests/animal_water_test.gd",
+                             "scripts/animal/water_settings.gd",
+                             "scripts/animal/water_lab_config.gd",
+                             "scripts/animal/animal_actor.gd",
+                             "scripts/animal/skeletal_animation_driver.gd",
+                             "scripts/animal/animation_context.gd",
+                             "scripts/animal/adaptive_gait.gd"
+                         ],
+    "data_source":  "GDScript Resource @export default + explicit subresource overrides",
+    "file_path":  "scripts/animal/water_lab_config.gd",
+    "scene_name":  "animal_water_lab.tscn",
+    "node_path":  "AnimalWaterLab/layout",
+    "script_or_resource_property":  "surface_position_m",
+    "source_line":  8,
+    "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace",
+    "last_verified":  "2026-11-18",
+    "history":  [
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "NOT_PRESENT",
+                        "after":  "Vector3(0, 0.35, 4)",
+                        "reason":  "P07 experimental physics water/bank seed",
+                        "approval":  "PROPOSED; official UNKNOWN",
+                        "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace"
+                    },
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "Vector3(0, 0.35, 4)",
+                        "after":  "Vector3(0, 0.35, 4)",
+                        "reason":  "P07.2 support and Bank logic repaired; values unchanged. Human visual acceptance pending.",
+                        "approval":  "PROPOSED; official UNKNOWN",
+                        "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace"
+                    }
+                ],
+    "design_status":  "PROPOSED",
+    "implementation_status":  "IMPLEMENTED",
+    "notes":  [
+                  "P07.2 repaired logic and connected P06. Resource defaults and formal approval unchanged.",
+                  "Prior failures remain in TASK_HISTORY and logs/agent_workflow/p07. Current evidence logs/agent_workflow/p07_2."
+              ],
+    "scene_overrides":  [
+
+                        ],
+    "runtime_assignments":  [
+
+                            ],
+    "use_sites":  [
+
+                  ],
+    "formula_ids":  [
+                        "F-P07-BANK"
+                    ],
+    "increase_effect":  "按单位改变请求/几何/布局；无通用单调平衡结论",
+    "decrease_effect":  "同上；不可据展示推导实际碰撞或正式设计",
+    "source_hashes":  {
+                          "scripts/animal/water_probe.gd":  "d0707e997ad81d8f9d960c6b59de14dc0814f0a71153dd3df53632f529f76a86",
+                          "scripts/animal/water_motor.gd":  "ad732f7a237ed67a6f7a8d03595729c153606e2994c9229a5b0b88efc37c9761",
+                          "scripts/animal/bank_transition.gd":  "c74fdd87e4cb8cbc89e9f862e018c698844c619592079a984b7d91b7c7db69af",
+                          "scripts/animal/water_volume.gd":  "d14714f18c379923b8439e65e57b53da4df6ae218855ad114dada8b117759335",
+                          "scripts/animal/water_animation_driver.gd":  "cc456d4011815a2648a32655b22205081790cde93ef17fbd5120170fa5d961d6",
+                          "scripts/animal/water_lab.gd":  "d4eb09472375dd188ed922788aa99c33dc31b9f48fdde3d0ce7825403914ce9b",
+                          "tests/animal_water_test.gd":  "39baee8eba6a4340610af373027b09aac280de8ae8407af7e5341dcced9d4fd5",
+                          "scripts/animal/water_settings.gd":  "0c223e6eaac4e1c3a83d2ed11210c1f8995b12a0f2c56e73946c778045b31a94",
+                          "scripts/animal/water_lab_config.gd":  "57fdf57d442372f5038519f116c1247e78def02acf2310e92143495f9d350d33",
+                          "scripts/animal/animal_actor.gd":  "cec6d2e40e564ef23190466797bfff99b89a5325135dadc9efeb8847c97529e4",
+                          "scripts/animal/skeletal_animation_driver.gd":  "0348344cbd38edb201828262bedbea5655e2f6e6b8af9a020b98d3bed10d87cf",
+                          "scripts/animal/animation_context.gd":  "1d2ccf57968c5a92476be746e4aedd4483052c76595fa01815a1d99171040b9d",
+                          "scripts/animal/adaptive_gait.gd":  "fcebd30b9cd609d8aad09a8128da421c93e1d84cc143d831cfb62bacad92928d"
+                      },
+    "verification_scope":  "Godot headless P07.3 73/73, held W from default spawn, calibrated collision and bidirectional seam. Visual UNVERIFIED."
+},
+{
+    "parameter_id":  "PAR-WORLD-P07-LAYOUT-SURFACE_SIZE_M",
+    "chinese_name":  "P07 水陆 surface_size_m",
+    "english_name":  "surface_size_m",
+    "system":  "world",
+    "category":  "H",
+    "purpose":  "P07独立水陆实验；Resource为唯一运行入口，不覆盖生产AI许可或P05/P06参数。",
+    "official_design_value":  "UNKNOWN",
+    "current_implementation_value":  "Vector2(32, 20)",
+    "runtime_effective_value":  "Resource values unchanged; independently sampled defaults UNVERIFIED",
+    "unit":  "m",
+    "data_type":  "Vector2",
+    "default_value":  "Vector2(32, 20)",
+    "minimum":  "UNKNOWN",
+    "maximum":  "UNKNOWN",
+    "range_scope":  "Experimental Resource seeds; no runtime clamp implied by Inspector. Positive times/ranges required.",
+    "step":  "N/A",
+    "formula":  "F-P07-BANK",
+    "calculation_dependencies":  [
+
+                                 ],
+    "use_conditions":  "animal_water_lab.tscn only; explicit horizontal WaterVolume; three species proxies",
+    "affected_modules":  [
+                             "scripts/animal/water_probe.gd",
+                             "scripts/animal/water_motor.gd",
+                             "scripts/animal/bank_transition.gd",
+                             "scripts/animal/water_volume.gd",
+                             "scripts/animal/water_animation_driver.gd",
+                             "scripts/animal/water_lab.gd",
+                             "tests/animal_water_test.gd",
+                             "scripts/animal/water_settings.gd",
+                             "scripts/animal/water_lab_config.gd",
+                             "scripts/animal/animal_actor.gd",
+                             "scripts/animal/skeletal_animation_driver.gd",
+                             "scripts/animal/animation_context.gd",
+                             "scripts/animal/adaptive_gait.gd"
+                         ],
+    "data_source":  "GDScript Resource @export default + explicit subresource overrides",
+    "file_path":  "scripts/animal/water_lab_config.gd",
+    "scene_name":  "animal_water_lab.tscn",
+    "node_path":  "AnimalWaterLab/layout",
+    "script_or_resource_property":  "surface_size_m",
+    "source_line":  9,
+    "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace",
+    "last_verified":  "2026-11-18",
+    "history":  [
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "NOT_PRESENT",
+                        "after":  "Vector2(32, 20)",
+                        "reason":  "P07 experimental physics water/bank seed",
+                        "approval":  "PROPOSED; official UNKNOWN",
+                        "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace"
+                    },
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "Vector2(32, 20)",
+                        "after":  "Vector2(32, 20)",
+                        "reason":  "P07.2 support and Bank logic repaired; values unchanged. Human visual acceptance pending.",
+                        "approval":  "PROPOSED; official UNKNOWN",
+                        "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace"
+                    }
+                ],
+    "design_status":  "PROPOSED",
+    "implementation_status":  "IMPLEMENTED",
+    "notes":  [
+                  "P07.2 repaired logic and connected P06. Resource defaults and formal approval unchanged.",
+                  "Prior failures remain in TASK_HISTORY and logs/agent_workflow/p07. Current evidence logs/agent_workflow/p07_2."
+              ],
+    "scene_overrides":  [
+
+                        ],
+    "runtime_assignments":  [
+
+                            ],
+    "use_sites":  [
+
+                  ],
+    "formula_ids":  [
+                        "F-P07-BANK"
+                    ],
+    "increase_effect":  "按单位改变请求/几何/布局；无通用单调平衡结论",
+    "decrease_effect":  "同上；不可据展示推导实际碰撞或正式设计",
+    "source_hashes":  {
+                          "scripts/animal/water_probe.gd":  "d0707e997ad81d8f9d960c6b59de14dc0814f0a71153dd3df53632f529f76a86",
+                          "scripts/animal/water_motor.gd":  "ad732f7a237ed67a6f7a8d03595729c153606e2994c9229a5b0b88efc37c9761",
+                          "scripts/animal/bank_transition.gd":  "c74fdd87e4cb8cbc89e9f862e018c698844c619592079a984b7d91b7c7db69af",
+                          "scripts/animal/water_volume.gd":  "d14714f18c379923b8439e65e57b53da4df6ae218855ad114dada8b117759335",
+                          "scripts/animal/water_animation_driver.gd":  "cc456d4011815a2648a32655b22205081790cde93ef17fbd5120170fa5d961d6",
+                          "scripts/animal/water_lab.gd":  "d4eb09472375dd188ed922788aa99c33dc31b9f48fdde3d0ce7825403914ce9b",
+                          "tests/animal_water_test.gd":  "39baee8eba6a4340610af373027b09aac280de8ae8407af7e5341dcced9d4fd5",
+                          "scripts/animal/water_settings.gd":  "0c223e6eaac4e1c3a83d2ed11210c1f8995b12a0f2c56e73946c778045b31a94",
+                          "scripts/animal/water_lab_config.gd":  "57fdf57d442372f5038519f116c1247e78def02acf2310e92143495f9d350d33",
+                          "scripts/animal/animal_actor.gd":  "cec6d2e40e564ef23190466797bfff99b89a5325135dadc9efeb8847c97529e4",
+                          "scripts/animal/skeletal_animation_driver.gd":  "0348344cbd38edb201828262bedbea5655e2f6e6b8af9a020b98d3bed10d87cf",
+                          "scripts/animal/animation_context.gd":  "1d2ccf57968c5a92476be746e4aedd4483052c76595fa01815a1d99171040b9d",
+                          "scripts/animal/adaptive_gait.gd":  "fcebd30b9cd609d8aad09a8128da421c93e1d84cc143d831cfb62bacad92928d"
+                      },
+    "verification_scope":  "Godot headless P07.3 73/73, held W from default spawn, calibrated collision and bidirectional seam. Visual UNVERIFIED."
+},
+{
+    "parameter_id":  "PAR-WORLD-P07-LAYOUT-SPAWN_POINTS_M",
+    "chinese_name":  "P07 水陆 spawn_points_m",
+    "english_name":  "spawn_points_m",
+    "system":  "world",
+    "category":  "H",
+    "purpose":  "P07独立水陆实验；Resource为唯一运行入口，不覆盖生产AI许可或P05/P06参数。",
+    "official_design_value":  "UNKNOWN",
+    "current_implementation_value":  "[Vector3(-10, 0.3, 8), Vector3(-6, 0.3, 8), Vector3(-2, 0.3, 8), Vector3(2, 0.3, 8), Vector3(6, 0.3, 8), Vector3(10, 0.3, 8)]",
+    "runtime_effective_value":  "Resource values unchanged; independently sampled defaults UNVERIFIED",
+    "unit":  "m",
+    "data_type":  "Array[Vector3]",
+    "default_value":  "[Vector3(-10, 0.3, 8), Vector3(-6, 0.3, 8), Vector3(-2, 0.3, 8), Vector3(2, 0.3, 8), Vector3(6, 0.3, 8), Vector3(10, 0.3, 8)]",
+    "minimum":  "UNKNOWN",
+    "maximum":  "UNKNOWN",
+    "range_scope":  "Experimental Resource seeds; no runtime clamp implied by Inspector. Positive times/ranges required.",
+    "step":  "N/A",
+    "formula":  "F-P07-BANK",
+    "calculation_dependencies":  [
+
+                                 ],
+    "use_conditions":  "animal_water_lab.tscn only; explicit horizontal WaterVolume; three species proxies",
+    "affected_modules":  [
+                             "scripts/animal/water_probe.gd",
+                             "scripts/animal/water_motor.gd",
+                             "scripts/animal/bank_transition.gd",
+                             "scripts/animal/water_volume.gd",
+                             "scripts/animal/water_animation_driver.gd",
+                             "scripts/animal/water_lab.gd",
+                             "tests/animal_water_test.gd",
+                             "scripts/animal/water_settings.gd",
+                             "scripts/animal/water_lab_config.gd",
+                             "scripts/animal/animal_actor.gd",
+                             "scripts/animal/skeletal_animation_driver.gd",
+                             "scripts/animal/animation_context.gd",
+                             "scripts/animal/adaptive_gait.gd"
+                         ],
+    "data_source":  "GDScript Resource @export default + explicit subresource overrides",
+    "file_path":  "scripts/animal/water_lab_config.gd",
+    "scene_name":  "animal_water_lab.tscn",
+    "node_path":  "AnimalWaterLab/layout",
+    "script_or_resource_property":  "spawn_points_m",
+    "source_line":  10,
+    "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace",
+    "last_verified":  "2026-11-18",
+    "history":  [
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "NOT_PRESENT",
+                        "after":  "[Vector3(-10, 0.3, 8), Vector3(-6, 0.3, 8), Vector3(-2, 0.3, 8), Vector3(2, 0.3, 8), Vector3(6, 0.3, 8), Vector3(10, 0.3, 8)]",
+                        "reason":  "P07 experimental physics water/bank seed",
+                        "approval":  "PROPOSED; official UNKNOWN",
+                        "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace"
+                    },
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "[Vector3(-10, 0.3, 8), Vector3(-6, 0.3, 8), Vector3(-2, 0.3, 8), Vector3(2, 0.3, 8), Vector3(6, 0.3, 8), Vector3(10, 0.3, 8)]",
+                        "after":  "[Vector3(-10, 0.3, 8), Vector3(-6, 0.3, 8), Vector3(-2, 0.3, 8), Vector3(2, 0.3, 8), Vector3(6, 0.3, 8), Vector3(10, 0.3, 8)]",
+                        "reason":  "P07.2 support and Bank logic repaired; values unchanged. Human visual acceptance pending.",
+                        "approval":  "PROPOSED; official UNKNOWN",
+                        "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace"
+                    }
+                ],
+    "design_status":  "PROPOSED",
+    "implementation_status":  "IMPLEMENTED",
+    "notes":  [
+                  "P07.2 repaired logic and connected P06. Resource defaults and formal approval unchanged.",
+                  "Prior failures remain in TASK_HISTORY and logs/agent_workflow/p07. Current evidence logs/agent_workflow/p07_2."
+              ],
+    "scene_overrides":  [
+
+                        ],
+    "runtime_assignments":  [
+
+                            ],
+    "use_sites":  [
+
+                  ],
+    "formula_ids":  [
+                        "F-P07-BANK"
+                    ],
+    "increase_effect":  "按单位改变请求/几何/布局；无通用单调平衡结论",
+    "decrease_effect":  "同上；不可据展示推导实际碰撞或正式设计",
+    "source_hashes":  {
+                          "scripts/animal/water_probe.gd":  "d0707e997ad81d8f9d960c6b59de14dc0814f0a71153dd3df53632f529f76a86",
+                          "scripts/animal/water_motor.gd":  "ad732f7a237ed67a6f7a8d03595729c153606e2994c9229a5b0b88efc37c9761",
+                          "scripts/animal/bank_transition.gd":  "c74fdd87e4cb8cbc89e9f862e018c698844c619592079a984b7d91b7c7db69af",
+                          "scripts/animal/water_volume.gd":  "d14714f18c379923b8439e65e57b53da4df6ae218855ad114dada8b117759335",
+                          "scripts/animal/water_animation_driver.gd":  "cc456d4011815a2648a32655b22205081790cde93ef17fbd5120170fa5d961d6",
+                          "scripts/animal/water_lab.gd":  "d4eb09472375dd188ed922788aa99c33dc31b9f48fdde3d0ce7825403914ce9b",
+                          "tests/animal_water_test.gd":  "39baee8eba6a4340610af373027b09aac280de8ae8407af7e5341dcced9d4fd5",
+                          "scripts/animal/water_settings.gd":  "0c223e6eaac4e1c3a83d2ed11210c1f8995b12a0f2c56e73946c778045b31a94",
+                          "scripts/animal/water_lab_config.gd":  "57fdf57d442372f5038519f116c1247e78def02acf2310e92143495f9d350d33",
+                          "scripts/animal/animal_actor.gd":  "cec6d2e40e564ef23190466797bfff99b89a5325135dadc9efeb8847c97529e4",
+                          "scripts/animal/skeletal_animation_driver.gd":  "0348344cbd38edb201828262bedbea5655e2f6e6b8af9a020b98d3bed10d87cf",
+                          "scripts/animal/animation_context.gd":  "1d2ccf57968c5a92476be746e4aedd4483052c76595fa01815a1d99171040b9d",
+                          "scripts/animal/adaptive_gait.gd":  "fcebd30b9cd609d8aad09a8128da421c93e1d84cc143d831cfb62bacad92928d"
+                      },
+    "verification_scope":  "Godot headless P07.3 73/73, held W from default spawn, calibrated collision and bidirectional seam. Visual UNVERIFIED."
+},
+{
+    "parameter_id":  "PAR-WORLD-P07-LAYOUT-FIXTURE_SIZES_M",
+    "chinese_name":  "P07 水陆 fixture_sizes_m",
+    "english_name":  "fixture_sizes_m",
+    "system":  "world",
+    "category":  "H",
+    "purpose":  "P07独立水陆实验；Resource为唯一运行入口，不覆盖生产AI许可或P05/P06参数。",
+    "official_design_value":  "UNKNOWN",
+    "current_implementation_value":  "[Vector3(36, 0.4, 36), Vector3(32, 0.4, 12), Vector3(32, 0.4, 12), Vector3(3, 2, 1), Vector3(3, 0.2, 4), Vector3(5, 0.4, 5)]",
+    "runtime_effective_value":  "Resource values unchanged; independently sampled defaults UNVERIFIED",
+    "unit":  "m",
+    "data_type":  "Array[Vector3]",
+    "default_value":  "[Vector3(36, 0.4, 36), Vector3(32, 0.4, 12), Vector3(32, 0.4, 12), Vector3(3, 2, 1), Vector3(3, 0.2, 4), Vector3(5, 0.4, 5)]",
+    "minimum":  "UNKNOWN",
+    "maximum":  "UNKNOWN",
+    "range_scope":  "Experimental Resource seeds; no runtime clamp implied by Inspector. Positive times/ranges required.",
+    "step":  "N/A",
+    "formula":  "F-P07-BANK",
+    "calculation_dependencies":  [
+
+                                 ],
+    "use_conditions":  "animal_water_lab.tscn only; explicit horizontal WaterVolume; three species proxies",
+    "affected_modules":  [
+                             "scripts/animal/water_probe.gd",
+                             "scripts/animal/water_motor.gd",
+                             "scripts/animal/bank_transition.gd",
+                             "scripts/animal/water_volume.gd",
+                             "scripts/animal/water_animation_driver.gd",
+                             "scripts/animal/water_lab.gd",
+                             "tests/animal_water_test.gd",
+                             "scripts/animal/water_settings.gd",
+                             "scripts/animal/water_lab_config.gd",
+                             "scripts/animal/animal_actor.gd",
+                             "scripts/animal/skeletal_animation_driver.gd",
+                             "scripts/animal/animation_context.gd",
+                             "scripts/animal/adaptive_gait.gd"
+                         ],
+    "data_source":  "GDScript Resource @export default + explicit subresource overrides",
+    "file_path":  "scripts/animal/water_lab_config.gd",
+    "scene_name":  "animal_water_lab.tscn",
+    "node_path":  "AnimalWaterLab/layout",
+    "script_or_resource_property":  "fixture_sizes_m",
+    "source_line":  11,
+    "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace",
+    "last_verified":  "2026-11-18",
+    "history":  [
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "NOT_PRESENT",
+                        "after":  "[Vector3(36, 0.4, 36), Vector3(32, 0.4, 12), Vector3(32, 0.4, 12), Vector3(3, 2, 1), Vector3(3, 0.2, 4), Vector3(5, 0.4, 5)]",
+                        "reason":  "P07 experimental physics water/bank seed",
+                        "approval":  "PROPOSED; official UNKNOWN",
+                        "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace"
+                    },
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "[Vector3(36, 0.4, 36), Vector3(32, 0.4, 12), Vector3(32, 0.4, 12), Vector3(3, 2, 1), Vector3(3, 0.2, 4), Vector3(5, 0.4, 5)]",
+                        "after":  "[Vector3(36, 0.4, 36), Vector3(32, 0.4, 12), Vector3(32, 0.4, 12), Vector3(3, 2, 1), Vector3(3, 0.2, 4), Vector3(5, 0.4, 5)]",
+                        "reason":  "P07.2 support and Bank logic repaired; values unchanged. Human visual acceptance pending.",
+                        "approval":  "PROPOSED; official UNKNOWN",
+                        "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace"
+                    }
+                ],
+    "design_status":  "PROPOSED",
+    "implementation_status":  "IMPLEMENTED",
+    "notes":  [
+                  "P07.2 repaired logic and connected P06. Resource defaults and formal approval unchanged.",
+                  "Prior failures remain in TASK_HISTORY and logs/agent_workflow/p07. Current evidence logs/agent_workflow/p07_2."
+              ],
+    "scene_overrides":  [
+
+                        ],
+    "runtime_assignments":  [
+
+                            ],
+    "use_sites":  [
+
+                  ],
+    "formula_ids":  [
+                        "F-P07-BANK"
+                    ],
+    "increase_effect":  "按单位改变请求/几何/布局；无通用单调平衡结论",
+    "decrease_effect":  "同上；不可据展示推导实际碰撞或正式设计",
+    "source_hashes":  {
+                          "scripts/animal/water_probe.gd":  "d0707e997ad81d8f9d960c6b59de14dc0814f0a71153dd3df53632f529f76a86",
+                          "scripts/animal/water_motor.gd":  "ad732f7a237ed67a6f7a8d03595729c153606e2994c9229a5b0b88efc37c9761",
+                          "scripts/animal/bank_transition.gd":  "c74fdd87e4cb8cbc89e9f862e018c698844c619592079a984b7d91b7c7db69af",
+                          "scripts/animal/water_volume.gd":  "d14714f18c379923b8439e65e57b53da4df6ae218855ad114dada8b117759335",
+                          "scripts/animal/water_animation_driver.gd":  "cc456d4011815a2648a32655b22205081790cde93ef17fbd5120170fa5d961d6",
+                          "scripts/animal/water_lab.gd":  "d4eb09472375dd188ed922788aa99c33dc31b9f48fdde3d0ce7825403914ce9b",
+                          "tests/animal_water_test.gd":  "39baee8eba6a4340610af373027b09aac280de8ae8407af7e5341dcced9d4fd5",
+                          "scripts/animal/water_settings.gd":  "0c223e6eaac4e1c3a83d2ed11210c1f8995b12a0f2c56e73946c778045b31a94",
+                          "scripts/animal/water_lab_config.gd":  "57fdf57d442372f5038519f116c1247e78def02acf2310e92143495f9d350d33",
+                          "scripts/animal/animal_actor.gd":  "cec6d2e40e564ef23190466797bfff99b89a5325135dadc9efeb8847c97529e4",
+                          "scripts/animal/skeletal_animation_driver.gd":  "0348344cbd38edb201828262bedbea5655e2f6e6b8af9a020b98d3bed10d87cf",
+                          "scripts/animal/animation_context.gd":  "1d2ccf57968c5a92476be746e4aedd4483052c76595fa01815a1d99171040b9d",
+                          "scripts/animal/adaptive_gait.gd":  "fcebd30b9cd609d8aad09a8128da421c93e1d84cc143d831cfb62bacad92928d"
+                      },
+    "verification_scope":  "Godot headless P07.3 73/73, held W from default spawn, calibrated collision and bidirectional seam. Visual UNVERIFIED."
+},
+{
+    "parameter_id":  "PAR-WORLD-P07-LAYOUT-FIXTURE_POSITIONS_M",
+    "chinese_name":  "P07 水陆 fixture_positions_m",
+    "english_name":  "fixture_positions_m",
+    "system":  "world",
+    "category":  "H",
+    "purpose":  "P07独立水陆实验；Resource为唯一运行入口，不覆盖生产AI许可或P05/P06参数。",
+    "official_design_value":  "UNKNOWN",
+    "current_implementation_value":  "[Vector3(0, -1.6, 0), Vector3(0, -0.4, 0), Vector3(0, 0.4943842, -11.902638), Vector3(-12, 0.5, 2), Vector3(12, 0.4, 2), Vector3(12, -0.05, 9)]",
+    "runtime_effective_value":  "[Vector3(0, -1.6, 0), Vector3(0, -0.4, 0), Vector3(0, 0.4943842, -11.902638), Vector3(-12, 0.5, 2), Vector3(12, 0.4, 2), Vector3(12, -0.05, 9)]",
+    "unit":  "m",
+    "data_type":  "Array[Vector3]",
+    "default_value":  "[Vector3(0, -1.6, 0), Vector3(0, -0.4, 0), Vector3(0, 0.4943842, -11.902638), Vector3(-12, 0.5, 2), Vector3(12, 0.4, 2), Vector3(12, -0.05, 9)]",
+    "minimum":  "UNKNOWN",
+    "maximum":  "UNKNOWN",
+    "range_scope":  "Experimental Resource seeds; no runtime clamp implied by Inspector. Positive times/ranges required.",
+    "step":  "N/A",
+    "formula":  "F-P07-BANK",
+    "calculation_dependencies":  [
+
+                                 ],
+    "use_conditions":  "animal_water_lab.tscn only; explicit horizontal WaterVolume; three species proxies",
+    "affected_modules":  [
+                             "scripts/animal/water_probe.gd",
+                             "scripts/animal/water_motor.gd",
+                             "scripts/animal/bank_transition.gd",
+                             "scripts/animal/water_volume.gd",
+                             "scripts/animal/water_animation_driver.gd",
+                             "scripts/animal/water_lab.gd",
+                             "tests/animal_water_test.gd",
+                             "scripts/animal/water_settings.gd",
+                             "scripts/animal/water_lab_config.gd",
+                             "scripts/animal/animal_actor.gd",
+                             "scripts/animal/skeletal_animation_driver.gd",
+                             "scripts/animal/animation_context.gd",
+                             "scripts/animal/adaptive_gait.gd"
+                         ],
+    "data_source":  "GDScript Resource @export default + explicit subresource overrides",
+    "file_path":  "scripts/animal/water_lab_config.gd",
+    "scene_name":  "animal_water_lab.tscn",
+    "node_path":  "AnimalWaterLab/layout",
+    "script_or_resource_property":  "fixture_positions_m",
+    "source_line":  13,
+    "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace",
+    "last_verified":  "2026-11-18",
+    "history":  [
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "NOT_PRESENT",
+                        "after":  "[Vector3(0, -1.6, 0), Vector3(0, -0.4, 0), Vector3(0, 0.5, -12), Vector3(-12, 0.5, 2), Vector3(12, 0.4, 2), Vector3(12, -0.05, 9)]",
+                        "reason":  "P07 experimental physics water/bank seed",
+                        "approval":  "PROPOSED; official UNKNOWN",
+                        "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace"
+                    },
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "[Vector3(0, -1.6, 0), Vector3(0, -0.4, 0), Vector3(0, 0.5, -12), Vector3(-12, 0.5, 2), Vector3(12, 0.4, 2), Vector3(12, -0.05, 9)]",
+                        "after":  "[Vector3(0, -1.6, 0), Vector3(0, -0.4, 0), Vector3(0, 0.5, -12), Vector3(-12, 0.5, 2), Vector3(12, 0.4, 2), Vector3(12, -0.05, 9)]",
+                        "reason":  "P07.2 support and Bank logic repaired; values unchanged. Human visual acceptance pending.",
+                        "approval":  "PROPOSED; official UNKNOWN",
+                        "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace"
+                    },
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "[Vector3(0, -1.6, 0), Vector3(0, -0.4, 0), Vector3(0, 0.5, -12), Vector3(-12, 0.5, 2), Vector3(12, 0.4, 2), Vector3(12, -0.05, 9)]",
+                        "after":  "[Vector3(0, -1.6, 0), Vector3(0, -0.4, 0), Vector3(0, 0.4943842, -11.902638), Vector3(-12, 0.5, 2), Vector3(12, 0.4, 2), Vector3(12, -0.05, 9)]",
+                        "reason":  "P07.3 fit model collision or align ramp/landing fixture",
+                        "approval":  "PROPOSED; official UNKNOWN",
+                        "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace"
+                    }
+                ],
+    "design_status":  "PROPOSED",
+    "implementation_status":  "IMPLEMENTED",
+    "notes":  [
+                  "P07.2 repaired logic and connected P06. Resource defaults and formal approval unchanged.",
+                  "Prior failures remain in TASK_HISTORY and logs/agent_workflow/p07. Current evidence logs/agent_workflow/p07_2."
+              ],
+    "scene_overrides":  [
+
+                        ],
+    "runtime_assignments":  [
+
+                            ],
+    "use_sites":  [
+
+                  ],
+    "formula_ids":  [
+                        "F-P07-BANK"
+                    ],
+    "increase_effect":  "按单位改变请求/几何/布局；无通用单调平衡结论",
+    "decrease_effect":  "同上；不可据展示推导实际碰撞或正式设计",
+    "source_hashes":  {
+                          "scripts/animal/water_probe.gd":  "d0707e997ad81d8f9d960c6b59de14dc0814f0a71153dd3df53632f529f76a86",
+                          "scripts/animal/water_motor.gd":  "ad732f7a237ed67a6f7a8d03595729c153606e2994c9229a5b0b88efc37c9761",
+                          "scripts/animal/bank_transition.gd":  "c74fdd87e4cb8cbc89e9f862e018c698844c619592079a984b7d91b7c7db69af",
+                          "scripts/animal/water_volume.gd":  "d14714f18c379923b8439e65e57b53da4df6ae218855ad114dada8b117759335",
+                          "scripts/animal/water_animation_driver.gd":  "cc456d4011815a2648a32655b22205081790cde93ef17fbd5120170fa5d961d6",
+                          "scripts/animal/water_lab.gd":  "d4eb09472375dd188ed922788aa99c33dc31b9f48fdde3d0ce7825403914ce9b",
+                          "tests/animal_water_test.gd":  "39baee8eba6a4340610af373027b09aac280de8ae8407af7e5341dcced9d4fd5",
+                          "scripts/animal/water_settings.gd":  "0c223e6eaac4e1c3a83d2ed11210c1f8995b12a0f2c56e73946c778045b31a94",
+                          "scripts/animal/water_lab_config.gd":  "57fdf57d442372f5038519f116c1247e78def02acf2310e92143495f9d350d33",
+                          "scripts/animal/animal_actor.gd":  "cec6d2e40e564ef23190466797bfff99b89a5325135dadc9efeb8847c97529e4",
+                          "scripts/animal/skeletal_animation_driver.gd":  "0348344cbd38edb201828262bedbea5655e2f6e6b8af9a020b98d3bed10d87cf",
+                          "scripts/animal/animation_context.gd":  "1d2ccf57968c5a92476be746e4aedd4483052c76595fa01815a1d99171040b9d",
+                          "scripts/animal/adaptive_gait.gd":  "fcebd30b9cd609d8aad09a8128da421c93e1d84cc143d831cfb62bacad92928d"
+                      },
+    "verification_scope":  "Godot headless P07.3 73/73, held W from default spawn, calibrated collision and bidirectional seam. Visual UNVERIFIED."
+},
+{
+    "parameter_id":  "PAR-WORLD-P07-LAYOUT-RAMP_ANGLE_RAD",
+    "chinese_name":  "P07 水陆 ramp_angle_rad",
+    "english_name":  "ramp_angle_rad",
+    "system":  "world",
+    "category":  "H",
+    "purpose":  "P07独立水陆实验；Resource为唯一运行入口，不覆盖生产AI许可或P05/P06参数。",
+    "official_design_value":  "UNKNOWN",
+    "current_implementation_value":  "0.15",
+    "runtime_effective_value":  "Resource values unchanged; independently sampled defaults UNVERIFIED",
+    "unit":  "rad",
+    "data_type":  "float",
+    "default_value":  "0.15",
+    "minimum":  "UNKNOWN",
+    "maximum":  "UNKNOWN",
+    "range_scope":  "Experimental Resource seeds; no runtime clamp implied by Inspector. Positive times/ranges required.",
+    "step":  "N/A",
+    "formula":  "F-P07-BANK",
+    "calculation_dependencies":  [
+
+                                 ],
+    "use_conditions":  "animal_water_lab.tscn only; explicit horizontal WaterVolume; three species proxies",
+    "affected_modules":  [
+                             "scripts/animal/water_probe.gd",
+                             "scripts/animal/water_motor.gd",
+                             "scripts/animal/bank_transition.gd",
+                             "scripts/animal/water_volume.gd",
+                             "scripts/animal/water_animation_driver.gd",
+                             "scripts/animal/water_lab.gd",
+                             "tests/animal_water_test.gd",
+                             "scripts/animal/water_settings.gd",
+                             "scripts/animal/water_lab_config.gd",
+                             "scripts/animal/animal_actor.gd",
+                             "scripts/animal/skeletal_animation_driver.gd",
+                             "scripts/animal/animation_context.gd",
+                             "scripts/animal/adaptive_gait.gd"
+                         ],
+    "data_source":  "GDScript Resource @export default + explicit subresource overrides",
+    "file_path":  "scripts/animal/water_lab_config.gd",
+    "scene_name":  "animal_water_lab.tscn",
+    "node_path":  "AnimalWaterLab/layout",
+    "script_or_resource_property":  "ramp_angle_rad",
+    "source_line":  14,
+    "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace",
+    "last_verified":  "2026-11-18",
+    "history":  [
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "NOT_PRESENT",
+                        "after":  "0.15",
+                        "reason":  "P07 experimental physics water/bank seed",
+                        "approval":  "PROPOSED; official UNKNOWN",
+                        "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace"
+                    },
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "0.15",
+                        "after":  "0.15",
+                        "reason":  "P07.2 support and Bank logic repaired; values unchanged. Human visual acceptance pending.",
+                        "approval":  "PROPOSED; official UNKNOWN",
+                        "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace"
+                    }
+                ],
+    "design_status":  "PROPOSED",
+    "implementation_status":  "IMPLEMENTED",
+    "notes":  [
+                  "P07.2 repaired logic and connected P06. Resource defaults and formal approval unchanged.",
+                  "Prior failures remain in TASK_HISTORY and logs/agent_workflow/p07. Current evidence logs/agent_workflow/p07_2."
+              ],
+    "scene_overrides":  [
+
+                        ],
+    "runtime_assignments":  [
+
+                            ],
+    "use_sites":  [
+
+                  ],
+    "formula_ids":  [
+                        "F-P07-BANK"
+                    ],
+    "increase_effect":  "按单位改变请求/几何/布局；无通用单调平衡结论",
+    "decrease_effect":  "同上；不可据展示推导实际碰撞或正式设计",
+    "source_hashes":  {
+                          "scripts/animal/water_probe.gd":  "d0707e997ad81d8f9d960c6b59de14dc0814f0a71153dd3df53632f529f76a86",
+                          "scripts/animal/water_motor.gd":  "ad732f7a237ed67a6f7a8d03595729c153606e2994c9229a5b0b88efc37c9761",
+                          "scripts/animal/bank_transition.gd":  "c74fdd87e4cb8cbc89e9f862e018c698844c619592079a984b7d91b7c7db69af",
+                          "scripts/animal/water_volume.gd":  "d14714f18c379923b8439e65e57b53da4df6ae218855ad114dada8b117759335",
+                          "scripts/animal/water_animation_driver.gd":  "cc456d4011815a2648a32655b22205081790cde93ef17fbd5120170fa5d961d6",
+                          "scripts/animal/water_lab.gd":  "d4eb09472375dd188ed922788aa99c33dc31b9f48fdde3d0ce7825403914ce9b",
+                          "tests/animal_water_test.gd":  "39baee8eba6a4340610af373027b09aac280de8ae8407af7e5341dcced9d4fd5",
+                          "scripts/animal/water_settings.gd":  "0c223e6eaac4e1c3a83d2ed11210c1f8995b12a0f2c56e73946c778045b31a94",
+                          "scripts/animal/water_lab_config.gd":  "57fdf57d442372f5038519f116c1247e78def02acf2310e92143495f9d350d33",
+                          "scripts/animal/animal_actor.gd":  "cec6d2e40e564ef23190466797bfff99b89a5325135dadc9efeb8847c97529e4",
+                          "scripts/animal/skeletal_animation_driver.gd":  "0348344cbd38edb201828262bedbea5655e2f6e6b8af9a020b98d3bed10d87cf",
+                          "scripts/animal/animation_context.gd":  "1d2ccf57968c5a92476be746e4aedd4483052c76595fa01815a1d99171040b9d",
+                          "scripts/animal/adaptive_gait.gd":  "fcebd30b9cd609d8aad09a8128da421c93e1d84cc143d831cfb62bacad92928d"
+                      },
+    "verification_scope":  "Godot headless P07.3 73/73, held W from default spawn, calibrated collision and bidirectional seam. Visual UNVERIFIED."
+},
+{
+    "parameter_id":  "PAR-WORLD-P07-LAYOUT-CAIMAN_BODY_SIZE_M",
+    "chinese_name":  "P07鳄鱼碰撞 caiman_body_size_m",
+    "english_name":  "caiman_body_size_m",
+    "system":  "world",
+    "category":  "H",
+    "purpose":  "P07独立水陆实验；Resource为唯一运行入口，不覆盖生产AI许可或P05/P06参数。",
+    "official_design_value":  "UNKNOWN",
+    "current_implementation_value":  "Vector3(0.74, 0.55, 1.30)",
+    "runtime_effective_value":  "Vector3(0.74, 0.55, 1.30)",
+    "unit":  "m",
+    "data_type":  "Vector3",
+    "default_value":  "Vector3(0.74, 0.55, 1.30)",
+    "minimum":  "UNKNOWN",
+    "maximum":  "UNKNOWN",
+    "range_scope":  "Experimental Resource seeds; no runtime clamp implied by Inspector. Positive times/ranges required.",
+    "step":  "N/A",
+    "formula":  "F-P07-BANK",
+    "calculation_dependencies":  [
+
+                                 ],
+    "use_conditions":  "animal_water_lab.tscn only; explicit horizontal WaterVolume; three species proxies",
+    "affected_modules":  [
+                             "scripts/animal/water_probe.gd",
+                             "scripts/animal/water_motor.gd",
+                             "scripts/animal/bank_transition.gd",
+                             "scripts/animal/water_volume.gd",
+                             "scripts/animal/water_animation_driver.gd",
+                             "scripts/animal/water_lab.gd",
+                             "tests/animal_water_test.gd",
+                             "scripts/animal/water_settings.gd",
+                             "scripts/animal/water_lab_config.gd",
+                             "scripts/animal/animal_actor.gd",
+                             "scripts/animal/skeletal_animation_driver.gd",
+                             "scripts/animal/animation_context.gd",
+                             "scripts/animal/adaptive_gait.gd"
+                         ],
+    "data_source":  "GDScript Resource @export default + explicit subresource overrides",
+    "file_path":  "scripts/animal/water_lab_config.gd",
+    "scene_name":  "animal_water_lab.tscn",
+    "node_path":  "AnimalWaterLab/layout",
+    "script_or_resource_property":  "caiman_body_size_m",
+    "source_line":  4,
+    "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace",
+    "last_verified":  "2026-11-18",
+    "history":  [
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "Vector3(1.6, 0.55, 2.8)",
+                        "after":  "Vector3(0.74, 0.55, 1.30)",
+                        "reason":  "P07.3 fit model collision or align ramp/landing fixture",
+                        "approval":  "PROPOSED; official UNKNOWN",
+                        "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace"
+                    }
+                ],
+    "design_status":  "PROPOSED",
+    "implementation_status":  "IMPLEMENTED",
+    "notes":  [
+                  "P07-only per-instance override of inherited AnimalProfile. Mesh reference width 0.7358 m, length 2.8371 m.",
+                  "Fixed logical shapes remain independent from animated mesh."
+              ],
+    "scene_overrides":  [
+
+                        ],
+    "runtime_assignments":  [
+
+                            ],
+    "use_sites":  [
+
+                  ],
+    "formula_ids":  [
+                        "F-P07-BANK"
+                    ],
+    "increase_effect":  "按单位改变请求/几何/布局；无通用单调平衡结论",
+    "decrease_effect":  "同上；不可据展示推导实际碰撞或正式设计",
+    "source_hashes":  {
+                          "scripts/animal/water_probe.gd":  "d0707e997ad81d8f9d960c6b59de14dc0814f0a71153dd3df53632f529f76a86",
+                          "scripts/animal/water_motor.gd":  "ad732f7a237ed67a6f7a8d03595729c153606e2994c9229a5b0b88efc37c9761",
+                          "scripts/animal/bank_transition.gd":  "c74fdd87e4cb8cbc89e9f862e018c698844c619592079a984b7d91b7c7db69af",
+                          "scripts/animal/water_volume.gd":  "d14714f18c379923b8439e65e57b53da4df6ae218855ad114dada8b117759335",
+                          "scripts/animal/water_animation_driver.gd":  "cc456d4011815a2648a32655b22205081790cde93ef17fbd5120170fa5d961d6",
+                          "scripts/animal/water_lab.gd":  "d4eb09472375dd188ed922788aa99c33dc31b9f48fdde3d0ce7825403914ce9b",
+                          "tests/animal_water_test.gd":  "39baee8eba6a4340610af373027b09aac280de8ae8407af7e5341dcced9d4fd5",
+                          "scripts/animal/water_settings.gd":  "0c223e6eaac4e1c3a83d2ed11210c1f8995b12a0f2c56e73946c778045b31a94",
+                          "scripts/animal/water_lab_config.gd":  "57fdf57d442372f5038519f116c1247e78def02acf2310e92143495f9d350d33",
+                          "scripts/animal/animal_actor.gd":  "cec6d2e40e564ef23190466797bfff99b89a5325135dadc9efeb8847c97529e4",
+                          "scripts/animal/skeletal_animation_driver.gd":  "0348344cbd38edb201828262bedbea5655e2f6e6b8af9a020b98d3bed10d87cf",
+                          "scripts/animal/animation_context.gd":  "1d2ccf57968c5a92476be746e4aedd4483052c76595fa01815a1d99171040b9d",
+                          "scripts/animal/adaptive_gait.gd":  "fcebd30b9cd609d8aad09a8128da421c93e1d84cc143d831cfb62bacad92928d"
+                      },
+    "verification_scope":  "Godot headless P07.3 73/73, held W from default spawn, calibrated collision and bidirectional seam. Visual UNVERIFIED."
+},
+{
+    "parameter_id":  "PAR-WORLD-P07-LAYOUT-CAIMAN_HEAD_EXTENT_M",
+    "chinese_name":  "P07鳄鱼碰撞 caiman_head_extent_m",
+    "english_name":  "caiman_head_extent_m",
+    "system":  "world",
+    "category":  "H",
+    "purpose":  "P07独立水陆实验；Resource为唯一运行入口，不覆盖生产AI许可或P05/P06参数。",
+    "official_design_value":  "UNKNOWN",
+    "current_implementation_value":  "Vector3(0.35, 0.30, 0.80)",
+    "runtime_effective_value":  "Vector3(0.35, 0.30, 0.80)",
+    "unit":  "m",
+    "data_type":  "Vector3",
+    "default_value":  "Vector3(0.35, 0.30, 0.80)",
+    "minimum":  "UNKNOWN",
+    "maximum":  "UNKNOWN",
+    "range_scope":  "Experimental Resource seeds; no runtime clamp implied by Inspector. Positive times/ranges required.",
+    "step":  "N/A",
+    "formula":  "F-P07-BANK",
+    "calculation_dependencies":  [
+
+                                 ],
+    "use_conditions":  "animal_water_lab.tscn only; explicit horizontal WaterVolume; three species proxies",
+    "affected_modules":  [
+                             "scripts/animal/water_probe.gd",
+                             "scripts/animal/water_motor.gd",
+                             "scripts/animal/bank_transition.gd",
+                             "scripts/animal/water_volume.gd",
+                             "scripts/animal/water_animation_driver.gd",
+                             "scripts/animal/water_lab.gd",
+                             "tests/animal_water_test.gd",
+                             "scripts/animal/water_settings.gd",
+                             "scripts/animal/water_lab_config.gd",
+                             "scripts/animal/animal_actor.gd",
+                             "scripts/animal/skeletal_animation_driver.gd",
+                             "scripts/animal/animation_context.gd",
+                             "scripts/animal/adaptive_gait.gd"
+                         ],
+    "data_source":  "GDScript Resource @export default + explicit subresource overrides",
+    "file_path":  "scripts/animal/water_lab_config.gd",
+    "scene_name":  "animal_water_lab.tscn",
+    "node_path":  "AnimalWaterLab/layout",
+    "script_or_resource_property":  "caiman_head_extent_m",
+    "source_line":  5,
+    "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace",
+    "last_verified":  "2026-11-18",
+    "history":  [
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "Vector3(0.7, 0.3, 0.8)",
+                        "after":  "Vector3(0.35, 0.30, 0.80)",
+                        "reason":  "P07.3 fit model collision or align ramp/landing fixture",
+                        "approval":  "PROPOSED; official UNKNOWN",
+                        "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace"
+                    }
+                ],
+    "design_status":  "PROPOSED",
+    "implementation_status":  "IMPLEMENTED",
+    "notes":  [
+                  "P07-only per-instance override of inherited AnimalProfile. Mesh reference width 0.7358 m, length 2.8371 m.",
+                  "Fixed logical shapes remain independent from animated mesh."
+              ],
+    "scene_overrides":  [
+
+                        ],
+    "runtime_assignments":  [
+
+                            ],
+    "use_sites":  [
+
+                  ],
+    "formula_ids":  [
+                        "F-P07-BANK"
+                    ],
+    "increase_effect":  "按单位改变请求/几何/布局；无通用单调平衡结论",
+    "decrease_effect":  "同上；不可据展示推导实际碰撞或正式设计",
+    "source_hashes":  {
+                          "scripts/animal/water_probe.gd":  "d0707e997ad81d8f9d960c6b59de14dc0814f0a71153dd3df53632f529f76a86",
+                          "scripts/animal/water_motor.gd":  "ad732f7a237ed67a6f7a8d03595729c153606e2994c9229a5b0b88efc37c9761",
+                          "scripts/animal/bank_transition.gd":  "c74fdd87e4cb8cbc89e9f862e018c698844c619592079a984b7d91b7c7db69af",
+                          "scripts/animal/water_volume.gd":  "d14714f18c379923b8439e65e57b53da4df6ae218855ad114dada8b117759335",
+                          "scripts/animal/water_animation_driver.gd":  "cc456d4011815a2648a32655b22205081790cde93ef17fbd5120170fa5d961d6",
+                          "scripts/animal/water_lab.gd":  "d4eb09472375dd188ed922788aa99c33dc31b9f48fdde3d0ce7825403914ce9b",
+                          "tests/animal_water_test.gd":  "39baee8eba6a4340610af373027b09aac280de8ae8407af7e5341dcced9d4fd5",
+                          "scripts/animal/water_settings.gd":  "0c223e6eaac4e1c3a83d2ed11210c1f8995b12a0f2c56e73946c778045b31a94",
+                          "scripts/animal/water_lab_config.gd":  "57fdf57d442372f5038519f116c1247e78def02acf2310e92143495f9d350d33",
+                          "scripts/animal/animal_actor.gd":  "cec6d2e40e564ef23190466797bfff99b89a5325135dadc9efeb8847c97529e4",
+                          "scripts/animal/skeletal_animation_driver.gd":  "0348344cbd38edb201828262bedbea5655e2f6e6b8af9a020b98d3bed10d87cf",
+                          "scripts/animal/animation_context.gd":  "1d2ccf57968c5a92476be746e4aedd4483052c76595fa01815a1d99171040b9d",
+                          "scripts/animal/adaptive_gait.gd":  "fcebd30b9cd609d8aad09a8128da421c93e1d84cc143d831cfb62bacad92928d"
+                      },
+    "verification_scope":  "Godot headless P07.3 73/73, held W from default spawn, calibrated collision and bidirectional seam. Visual UNVERIFIED."
+},
+{
+    "parameter_id":  "PAR-WORLD-P07-LAYOUT-CAIMAN_TAIL_LENGTH_M",
+    "chinese_name":  "P07鳄鱼碰撞 caiman_tail_length_m",
+    "english_name":  "caiman_tail_length_m",
+    "system":  "world",
+    "category":  "H",
+    "purpose":  "P07独立水陆实验；Resource为唯一运行入口，不覆盖生产AI许可或P05/P06参数。",
+    "official_design_value":  "UNKNOWN",
+    "current_implementation_value":  "0.75",
+    "runtime_effective_value":  "0.75",
+    "unit":  "m",
+    "data_type":  "float",
+    "default_value":  "0.75",
+    "minimum":  "UNKNOWN",
+    "maximum":  "UNKNOWN",
+    "range_scope":  "Experimental Resource seeds; no runtime clamp implied by Inspector. Positive times/ranges required.",
+    "step":  "N/A",
+    "formula":  "F-P07-BANK",
+    "calculation_dependencies":  [
+
+                                 ],
+    "use_conditions":  "animal_water_lab.tscn only; explicit horizontal WaterVolume; three species proxies",
+    "affected_modules":  [
+                             "scripts/animal/water_probe.gd",
+                             "scripts/animal/water_motor.gd",
+                             "scripts/animal/bank_transition.gd",
+                             "scripts/animal/water_volume.gd",
+                             "scripts/animal/water_animation_driver.gd",
+                             "scripts/animal/water_lab.gd",
+                             "tests/animal_water_test.gd",
+                             "scripts/animal/water_settings.gd",
+                             "scripts/animal/water_lab_config.gd",
+                             "scripts/animal/animal_actor.gd",
+                             "scripts/animal/skeletal_animation_driver.gd",
+                             "scripts/animal/animation_context.gd",
+                             "scripts/animal/adaptive_gait.gd"
+                         ],
+    "data_source":  "GDScript Resource @export default + explicit subresource overrides",
+    "file_path":  "scripts/animal/water_lab_config.gd",
+    "scene_name":  "animal_water_lab.tscn",
+    "node_path":  "AnimalWaterLab/layout",
+    "script_or_resource_property":  "caiman_tail_length_m",
+    "source_line":  6,
+    "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace",
+    "last_verified":  "2026-11-18",
+    "history":  [
+                    {
+                        "date":  "2026-11-18",
+                        "before":  "1.4",
+                        "after":  "0.75",
+                        "reason":  "P07.3 fit model collision or align ramp/landing fixture",
+                        "approval":  "PROPOSED; official UNKNOWN",
+                        "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace"
+                    }
+                ],
+    "design_status":  "PROPOSED",
+    "implementation_status":  "IMPLEMENTED",
+    "notes":  [
+                  "P07-only per-instance override of inherited AnimalProfile. Mesh reference width 0.7358 m, length 2.8371 m.",
+                  "Fixed logical shapes remain independent from animated mesh."
+              ],
+    "scene_overrides":  [
+
+                        ],
+    "runtime_assignments":  [
+
+                            ],
+    "use_sites":  [
+
+                  ],
+    "formula_ids":  [
+                        "F-P07-BANK"
+                    ],
+    "increase_effect":  "按单位改变请求/几何/布局；无通用单调平衡结论",
+    "decrease_effect":  "同上；不可据展示推导实际碰撞或正式设计",
+    "source_hashes":  {
+                          "scripts/animal/water_probe.gd":  "d0707e997ad81d8f9d960c6b59de14dc0814f0a71153dd3df53632f529f76a86",
+                          "scripts/animal/water_motor.gd":  "ad732f7a237ed67a6f7a8d03595729c153606e2994c9229a5b0b88efc37c9761",
+                          "scripts/animal/bank_transition.gd":  "c74fdd87e4cb8cbc89e9f862e018c698844c619592079a984b7d91b7c7db69af",
+                          "scripts/animal/water_volume.gd":  "d14714f18c379923b8439e65e57b53da4df6ae218855ad114dada8b117759335",
+                          "scripts/animal/water_animation_driver.gd":  "cc456d4011815a2648a32655b22205081790cde93ef17fbd5120170fa5d961d6",
+                          "scripts/animal/water_lab.gd":  "d4eb09472375dd188ed922788aa99c33dc31b9f48fdde3d0ce7825403914ce9b",
+                          "tests/animal_water_test.gd":  "39baee8eba6a4340610af373027b09aac280de8ae8407af7e5341dcced9d4fd5",
+                          "scripts/animal/water_settings.gd":  "0c223e6eaac4e1c3a83d2ed11210c1f8995b12a0f2c56e73946c778045b31a94",
+                          "scripts/animal/water_lab_config.gd":  "57fdf57d442372f5038519f116c1247e78def02acf2310e92143495f9d350d33",
+                          "scripts/animal/animal_actor.gd":  "cec6d2e40e564ef23190466797bfff99b89a5325135dadc9efeb8847c97529e4",
+                          "scripts/animal/skeletal_animation_driver.gd":  "0348344cbd38edb201828262bedbea5655e2f6e6b8af9a020b98d3bed10d87cf",
+                          "scripts/animal/animation_context.gd":  "1d2ccf57968c5a92476be746e4aedd4483052c76595fa01815a1d99171040b9d",
+                          "scripts/animal/adaptive_gait.gd":  "fcebd30b9cd609d8aad09a8128da421c93e1d84cc143d831cfb62bacad92928d"
+                      },
+    "verification_scope":  "Godot headless P07.3 73/73, held W from default spawn, calibrated collision and bidirectional seam. Visual UNVERIFIED."
 }
 ]

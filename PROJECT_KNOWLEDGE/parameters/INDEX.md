@@ -989,6 +989,37 @@
 | PAR-WORLD-GAMEPLAY_ZONES-ZONE_PRIORITY-BE5C81EE27 | 重叠区域优先级 | world/H | UNKNOWN | [Design](../systems/world/DESIGN.md#par-world-gameplay_zones-zone_priority-be5c81ee27) |
 | PAR-WORLD-GAMEPLAY_ZONES-ZONE_PRIORITY-DC0F5E3946 | 重叠区域优先级 | world/H | UNKNOWN | [Design](../systems/world/DESIGN.md#par-world-gameplay_zones-zone_priority-dc0f5e3946) |
 | PAR-WORLD-P06-ATTACK-MOTION | P06嘴尖/蓄力突咬 p06_attack_motion | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-p06-attack-motion) |
+| PAR-WORLD-P07-LAYOUT-CAIMAN_BODY_SIZE_M | P07鳄鱼碰撞 caiman_body_size_m | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-p07-layout-caiman_body_size_m) |
+| PAR-WORLD-P07-LAYOUT-CAIMAN_HEAD_EXTENT_M | P07鳄鱼碰撞 caiman_head_extent_m | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-p07-layout-caiman_head_extent_m) |
+| PAR-WORLD-P07-LAYOUT-CAIMAN_TAIL_LENGTH_M | P07鳄鱼碰撞 caiman_tail_length_m | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-p07-layout-caiman_tail_length_m) |
+| PAR-WORLD-P07-LAYOUT-FIXTURE_POSITIONS_M | P07 水陆 fixture_positions_m | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-p07-layout-fixture_positions_m) |
+| PAR-WORLD-P07-LAYOUT-FIXTURE_SIZES_M | P07 水陆 fixture_sizes_m | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-p07-layout-fixture_sizes_m) |
+| PAR-WORLD-P07-LAYOUT-RAMP_ANGLE_RAD | P07 水陆 ramp_angle_rad | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-p07-layout-ramp_angle_rad) |
+| PAR-WORLD-P07-LAYOUT-SPAWN_POINTS_M | P07 水陆 spawn_points_m | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-p07-layout-spawn_points_m) |
+| PAR-WORLD-P07-LAYOUT-SURFACE_POSITION_M | P07 水陆 surface_position_m | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-p07-layout-surface_position_m) |
+| PAR-WORLD-P07-LAYOUT-SURFACE_SIZE_M | P07 水陆 surface_size_m | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-p07-layout-surface_size_m) |
+| PAR-WORLD-P07-WATER-ACCELERATION_MPS2 | P07 水陆 acceleration_mps2 | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-p07-water-acceleration_mps2) |
+| PAR-WORLD-P07-WATER-BANK_ARRIVAL_M | P07 水陆 bank_arrival_m | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-p07-water-bank_arrival_m) |
+| PAR-WORLD-P07-WATER-BANK_REACH_M | P07 水陆 bank_reach_m | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-p07-water-bank_reach_m) |
+| PAR-WORLD-P07-WATER-BANK_RETRY_S | P07 水陆 bank_retry_s | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-p07-water-bank_retry_s) |
+| PAR-WORLD-P07-WATER-BANK_RISE_M | P07 水陆 bank_rise_m | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-p07-water-bank_rise_m) |
+| PAR-WORLD-P07-WATER-BANK_SPEED_MPS | P07 水陆 bank_speed_mps | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-p07-water-bank_speed_mps) |
+| PAR-WORLD-P07-WATER-BANK_STABLE_S | P07 水陆 bank_stable_s | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-p07-water-bank_stable_s) |
+| PAR-WORLD-P07-WATER-BANK_TIMEOUT_S | P07 水陆 bank_timeout_s | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-p07-water-bank_timeout_s) |
+| PAR-WORLD-P07-WATER-BLEND_S | P07 水陆 blend_s | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-p07-water-blend_s) |
+| PAR-WORLD-P07-WATER-BOTTOM_RANGE_M | P07 水陆 bottom_range_m | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-p07-water-bottom_range_m) |
+| PAR-WORLD-P07-WATER-ENTER_FRACTION | P07 水陆 enter_fraction | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-p07-water-enter_fraction) |
+| PAR-WORLD-P07-WATER-ENTER_S | P07 水陆 enter_s | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-p07-water-enter_s) |
+| PAR-WORLD-P07-WATER-EXIT_FRACTION | P07 水陆 exit_fraction | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-p07-water-exit_fraction) |
+| PAR-WORLD-P07-WATER-EXIT_S | P07 水陆 exit_s | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-p07-water-exit_s) |
+| PAR-WORLD-P07-WATER-FLOAT_FRACTION | P07 水陆 float_fraction | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-p07-water-float_fraction) |
+| PAR-WORLD-P07-WATER-LATERAL_DAMPING_PER_S | P07 水陆 lateral_damping_per_s | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-p07-water-lateral_damping_per_s) |
+| PAR-WORLD-P07-WATER-SPEED_MPS | P07 水陆 speed_mps | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-p07-water-speed_mps) |
+| PAR-WORLD-P07-WATER-SPRING_PER_S2 | P07 水陆 spring_per_s2 | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-p07-water-spring_per_s2) |
+| PAR-WORLD-P07-WATER-TURN_ACCEL_RADPS2 | P07 水陆 turn_accel_radps2 | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-p07-water-turn_accel_radps2) |
+| PAR-WORLD-P07-WATER-TURN_SPEED_RADPS | P07 水陆 turn_speed_radps | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-p07-water-turn_speed_radps) |
+| PAR-WORLD-P07-WATER-VERTICAL_DAMPING_PER_S | P07 水陆 vertical_damping_per_s | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-p07-water-vertical_damping_per_s) |
+| PAR-WORLD-P07-WATER-VERTICAL_LIMIT_MPS | P07 水陆 vertical_limit_mps | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-p07-water-vertical_limit_mps) |
 | PAR-WORLD-SEMANTIC_ZONE-COVER_MULTIPLIER | 区域视觉怀疑倍率 | world/H | UNKNOWN | [Design](../systems/world/DESIGN.md#par-world-semantic_zone-cover_multiplier) |
 | PAR-WORLD-SEMANTIC_ZONE-NOISE_MULTIPLIER | 区域水声半径倍率 | world/H | UNKNOWN | [Design](../systems/world/DESIGN.md#par-world-semantic_zone-noise_multiplier) |
 | PAR-WORLD-SEMANTIC_ZONE-ZONE_PRIORITY | 重叠区域优先级 | world/H | UNKNOWN | [Design](../systems/world/DESIGN.md#par-world-semantic_zone-zone_priority) |

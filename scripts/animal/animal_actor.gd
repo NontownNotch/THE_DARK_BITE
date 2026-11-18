@@ -43,17 +43,19 @@ func advance(delta: float, tick: int) -> void:
 		motor.advance_fall(self, profile, tick, delta)
 	else:
 		motor.stop(self)
+	$WaterProbe.sample(self, delta)
 	var motion := {"actual_velocity_mps": motor.actual_velocity_mps,
 		"distance_m": motor.distance_m, "grounded": motor.grounded(self), "tick": tick}
 	$AnimationDriver.snapshot = motion.duplicate()
 	$EventBridge.snapshot = motion.duplicate()
-	$WaterProbe.sample(self, delta)
 	$AnimationDriver.sample(self, delta)
 	$GroundingSolver.sample(self, delta)
 	# Combat -> interaction -> final events are inert, explicit unavailable ports.
 	$CombatAdapter.sample(self, delta)
 	$InteractionParticipant.sample(self, delta)
 	$EventBridge.sample(self, delta)
+	if $WaterProbe.has_method("commit_edge"):
+		$WaterProbe.commit_edge(self)
 	if last_rejection == &"":
 		last_rejection = motor.last_rejection
 

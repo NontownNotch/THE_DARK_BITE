@@ -14,21 +14,32 @@ func intent(driver, value: AnimalIntent) -> void:
 	look = value.look_delta.clamp(Vector2(-1, -1), Vector2(1, 1))
 	look /= maxf(1.0, absf(look.x) + absf(look.y))
 	jaw = clampf(value.jaw_open, 0, 1)
-	if value.dive and "dive" in driver._actor.profile.capabilities:
-		driver.simulated_water = &"Dive"
-	elif value.surface:
-		driver.simulated_water = &"SurfaceSwim"
+	# Legacy dive/surface intent fields remain compatible but are inactive.
 
 func mode(driver, spec: Dictionary, delta: float) -> String:
+	if driver.physical_water != null:
+		var physical := str(driver._actor.state.locomotion) if driver._actor.state.life == &"Alive" else "Dead"
+		if physical == "BankTransition":
+			if driver._base_name != physical:
+				stage = "Enter"
+				driver.tree.get("parameters/Base/BankTransition/playback").start(&"Enter")
+			stage_time_s = driver._actor.motor.bank.elapsed_s
+		else:
+			stage = ""
+			stage_time_s = 0
+		return physical
 	var requested := str(driver.simulated_water)
+	# User scope: basic surface swimming only. Reject even direct SIM requests.
+	if requested == "Dive":
+		requested = driver._base_name if driver._base_name in ["Ground", "SurfaceSwim"] else "Ground"
+		driver.simulated_water = StringName(requested)
+		stage = ""
 	var target := requested
 	if driver._actor.state.life != &"Alive":
 		stage = ""
 		return "Dead"
 	var capabilities: PackedStringArray = driver._actor.profile.capabilities
-	if requested == "Dive" and not "dive" in capabilities:
-		target = "Ground"
-	elif requested in ["SurfaceSwim", "Wade", "BankTransition"] and not "swim" in capabilities:
+	if requested in ["SurfaceSwim", "Wade", "BankTransition"] and not "swim" in capabilities:
 		target = "Ground"
 	if driver._base_name == "Dive" and target == "SurfaceSwim":
 		if stage != "Surface":

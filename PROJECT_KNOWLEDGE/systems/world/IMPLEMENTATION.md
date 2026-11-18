@@ -1,5 +1,27 @@
 # 世界与导航技术实现
 
+P07.5：BankTransition接受带符号的运动意向。尾朝岸时以尾部尺寸查找落脚点，Motor保持根朝向并沿已验证方向推进。探针在碰撞后的同一采样帧同步有支撑的Ground/Wade，保留出入浮游滞回。倒退下水的Ground滞留实测13→0帧，倒退上岸完成Bank，77项通过。
+
+P07.4：持续前进时，Bank接岸用游速意向作为速度上限之一。进入落脚范围后沿原朝向继续移动并保持地面吸附，连续接地达到原确认时间后切为Ground。碰撞及上岸取消逻辑保持。默认一次W按下的路线跨水线及落脚期间实际最低前进速度约2.52m/s，修复前约0。新回归覆盖该区段，实验默认数值不变。
+
+P07.3：WaterLab将layout的三项母体几何赋给每只母体的AnimalProfile副本，Motor保持三盒查询。调试网格直接读取三个CollisionShape3D的尺寸及变换。上岸速度按 `limit_length(remaining / dt, bank_speed_mps)` 求解，抵达后的着地稳定时间依旧由碰撞确认。坡顶平台与斜坡接面双向对齐。一次W按下与三物种往返已纳入73项定向回归，视觉UNVERIFIED。
+
+## P07.2 当前实现（2026-11-18）
+
+WaterMotor在运动前只推进一次滞回。WaterProbe在碰撞求解后提交最终运动状态、浸没率和动画/IK权重，AnimalActor在其余采样结束后发布身份化水边沿。涉水深度判断复用浮游比例和原floor_snap，坡面补充可行走的躯干碰撞。Bank通过头顶扫掠、整身向下扫掠、胸盆及路径查验求落脚。用现有稳定时间完成着地，水体或身份失效先取消再移动。虚拟规划器共用P07身体margin，避免上岸完成后堵住。
+
+P07水陆71项、原合同63项、P06 77项全部通过。P07.1旧证据见下文和任务历史。实际场景F6 `scenes/tests/animal_water_lab.tscn`，视觉及设备UNVERIFIED。
+
+## P07.1 显式水平水体端口（PARTIAL）
+
+`AnimalWaterVolume.surface_at(world_point)`返回height_m/normal/volume_id，区域外或非单位水平变换返回空；`sample_at(point,excluded)`补充bottom_known及可为null的bottom_m/depth_m，仅射线检测配置的底部碰撞层。当前适配器支持平面静水，不从区域名、颜色、旧语义地图推断水。Lab水面是可切换的真实采样适配器；Main未接。
+
+`AnimalWaterProbe.prepare(actor,dt)`由派生WaterMotor每tick唯一调用，推进支撑/浸没滞回、water/IK权重和身份化water_edge；三点至少两点可走坡支撑。`sample`在Actor原有Motor之后刷新最终位置诊断，不重复推进计时。采样数组、候选、持续时间和拒绝原因均在面板。WaterMotor非水路委托原Motor，水路使用独立加速度、侧向阻尼和角速度，整身旋转沿用LocalAvoidance中间姿态检查，位移只经move_and_slide。没有生产AI许可变更或双Motor推进。
+
+`BankTransition.request`只提案目标，验证全形状空间/各角落脚高度/坡度/胸盆支持/路径，WaterMotor唯一执行。源水体ID用于移除失效；失败应回SurfaceSwim，重置清bank/probe且edge_id不倒退。最终新增stop中断清Bank，只有12帧启动验证，分支行为UNVERIFIED。自动56/58通过：低顶重复Bank、正常坡岸未触发Bank仍失败；禁止以代码存在或自然坡面通行替代这两项验收。测试与限制见logs/agent_workflow/p07/summary.json。
+
+`WaterAnimationDriver`仅有形代理折肢/尾摆，SurfaceSwim不播步行，water_weight与ik_weight互补；未声明三物种骨动画或实际足部IK完成。新入口为F6 scenes/tests/animal_water_lab.tscn；Inspector water_settings/layout及其Resource属性是唯一P07配置；脚本无硬件API，事件尚不桥接Feedback或战斗。P07.2需完成Bank验收、真实水面母体动画/支撑连接、三物种浅滩与失效补测，再由用户验画面；不自动执行。
+
 ## P06可选动作位移端口（2026-11-18）
 
 `resources/animal/p06_attack_profile.tres`唯一持有新攻击的windup/active/recovery时长、蓄力后归一化轨迹节点和地面/水中累计位移。AnimationSet.resolved合并显式新增clips，并从profile派生duration/charge/close/marker，离线烘焙读取同一资源；新增字典/数组深拷贝后再派生，原P06源字典和P04共享资源均不写入，专门断言已覆盖。空的旧AttackProfile不启用该端口。

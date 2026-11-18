@@ -1,12 +1,8 @@
 # AI_HANDOFF
-- 2026-11-18用户明确“将P06标记为通过”：P06整体及P06.1/P06.2 COMPLETE/USER_CONFIRMED，覆盖全部已交付修订；不新增设备实测或数值批准。
-- 本次仅登记用户验收，保留原待验/失败历史，不重跑游戏检查。P07未启动；当前编号停止，不自动执行后续任务。
-- F6 scenes/tests/animal_animation_lab.tscn；原透视/慢走.7m/s/动态步幅步频、其他速度、Ground突进1m/水中1.3m+跃高.25m保持。
-- Ctrl独立Ground/Low Idle/Move；J与Shift+J左右轻伤；方向键Look、O下颌。实例局部pose/Tree独立，无共享资源写入。
-- 动作/淡出/局部伤/死亡抑制闲置层；有效state.interaction_peer抑制Look/Jaw，仅接口fixture，无P08抓捕玩法。
-- C/E及SIM面板驱动Dive Enter/Loop/Surface；Bank to land/water选择上下岸，复用clip时长，X/H取消回安全SIM态。
-- 缺映射/元数据/文件报警+兼容rest回退，缺片动作拒绝；骨mask/路径错误仍失败，missing列表保持视觉INCOMPLETE。
-- 资产记录把豹/蜥语义链/完整动作明确留P09/P10；旧P06剩余清单范围更正在STATUS/历史，不制造假映射。
-- 34新+40动作+29蓄力/头部+25姿态共128项通过；最终import/12帧0，无脚本错误；原证书/editor设置写入告警保留。
-- 新3稳定ID/1公式及3混合ID消费记录同步，精确角度PROPOSED/正式UNKNOWN；原运动/攻击Resource不改。
-- 新低姿态/看向/下颌/左右伤/潜浮上下岸纳入用户汇总确认；真实水体/捕获/GPU/设备独立实测仍UNVERIFIED。见STATUS/TASK_HISTORY最终确认及p06_remaining日志。
+- 2026-11-18 用户确认当前P07完成，状态为COMPLETE / USER_CONFIRMED，覆盖至P07.5。沿用77/77水陆检查及导入/12帧启动证据。本次仅登记确认，见STATUS与TASK_HISTORY.md#p07-complete。
+- 2026-11-18 P07.5修复倒退上下岸状态更新，现为实施/自动验收完成。
+- 倒退上岸依尾部方向查岸并保持朝向。倒退下水有支撑时同一采样帧进入Wade，延迟13→0帧。
+- 浮游滞回数值不变，77/77，headless导入和12帧启动退出0。画面/设备UNVERIFIED。
+- F6 scenes/tests/animal_water_lab.tscn，W上岸再S退水，深水转身背对坡道后S倒退上岸。
+- 主要文件bank_transition.gd、water_motor.gd、water_probe.gd、animal_water_test.gd。STATUS与历史已更新。
+- 证据和变更完整清单见logs/agent_workflow/p07_5/summary.json及commands.log。P08未启动。

@@ -1,5 +1,9 @@
 # 游戏系统与真实模块清单
 
+2026-11-18 P07.2完成实施及自动验收。`water_probe.gd`在碰撞后发布最终状态，`bank_transition.gd`进行整身落脚验证，`water_motor.gd`求解浮游和上岸。`water_lab.gd`给母体装配P06骨动画与足部支撑。结果71水陆、63合同、77动画检查全通过，人工画面与设备UNVERIFIED。
+
+2026-11-18 P07.1 PARTIAL：`animal_water_lab.tscn`独立显式WaterVolume、胸腹盆WaterProbe、WaterSettings、WaterMotor与BankTransition提案器；P05/P06入口及Main不改。56/58水陆检查通过、原合同63通过；低顶Bank重复进入与坡岸未触发Bank仍失败，两轮修复后停止。三物种仅分段游泳代理，真实骨动画/足IK和视觉UNVERIFIED；下一补批仍P07，不启动P08。接口见world IMPLEMENTATION，完整失败见logs/agent_workflow/p07。
+
 2026-11-18 P06.2：animation_context.gd负责局部控制/潜浮和双向Bank SIM阶段；local_pose_graph.gd生成实例颈头/下颌pose；Graph低姿态Low子树、左右伤mask和Loader缺片兼容rest回退补齐。34新+94回归通过；P06.1用户确认，新画面待验。豹/蜥完整映射按原计划P09/P10；不实施水物理/抓捕。详见presentation DESIGN/IMPLEMENTATION及p06_remaining日志。
 
 2026-11-18 P06蓄力/跃起修订：`surface_head_alignment.gd`仅转颈头对准校准嘴尖水线，原body/back/tail高度不改；`action_motion.gd`按同钟Profile采样锁向/身份化轨迹，Actor互斥调Motor新动作/下落入口，Motor唯一写根。P06新profile与2片v11仅实验启用，Space自动蓄力突咬/水中跃起；原P04/生产/短咬兼容路径保持。29新项+27运动/63合同/40动作/25姿态通过，含派生源资源只读；GPU/伤害/真实水体/硬件未验。接口见world IMPLEMENTATION，设计见world/presentation DESIGN，完整证据p06_attack日志。

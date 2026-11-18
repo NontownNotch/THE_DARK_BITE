@@ -98,7 +98,8 @@ func run() -> void:
 	for mode in [&"Wade", &"SurfaceSwim", &"Dive", &"Airborne", &"BankTransition", &"Ground"]:
 		d.simulated_water = mode
 		sample(0)
-		check(d._base_name == str(mode), "simulated state " + str(mode))
+		var expected := "SurfaceSwim" if mode == &"Dive" else str(mode)
+		check(d._base_name == expected, "simulated state " + str(mode) + " respects disabled diving")
 	d.light_hurt_time_s = 0
 	sample(0)
 	check(d.tree.get("parameters/Hurt/blend_amount") == 1, "local hurt layer active")

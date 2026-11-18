@@ -103,7 +103,9 @@ func advance_motion(speed: float, signed_speed: float, angular_speed: float, dt:
 		stride_m = 0.0
 		return
 	var within_walk: bool = speed <= _settings.walk_speed_mps or is_equal_approx(speed, _settings.walk_speed_mps)
-	var walking: bool = _actor.get_node("AnimationDriver").simulated_water == &"Ground" and within_walk
+	var driver = _actor.get_node("AnimationDriver")
+	var locomotion: StringName = _actor.state.locomotion if driver.physical_water != null else driver.simulated_water
+	var walking: bool = locomotion in [&"Ground", &"Wade"] and within_walk
 	var preferred := _settings.walk_cadence_hz if walking else _settings.gait_preferred_cadence_hz
 	cadence_hz = maxf(preferred, effective_speed / max_stride_m)
 	stride_m = effective_speed / cadence_hz
@@ -113,10 +115,21 @@ func sample(actor: AnimalActor, dt: float) -> Dictionary:
 	if not available:
 		return contact
 	var driver = actor.get_node("AnimationDriver")
-	var land: bool = driver.simulated_water in [&"Ground", &"Wade"]
-	var surface: bool = driver.simulated_water == &"SurfaceSwim"
+	var probe: AnimalWaterProbe = driver.physical_water
+	var locomotion: StringName = actor.state.locomotion if probe != null else driver.simulated_water
+	var land: bool = locomotion in [&"Ground", &"Wade"]
+	var surface: bool = locomotion == &"SurfaceSwim"
 	var transition: bool = driver._base_name in ["Dive", "BankTransition"]
 	water_weight = move_toward(water_weight, driver.context.surface_fraction(driver), dt / _settings.swim_blend_s)
+	var surface_m := _settings.swim_water_level_m
+	var surface_root_m := actor.global_position.y
+	if probe != null:
+		water_weight = probe.water_weight
+		if probe.snapshot.get("surface_m") != null:
+			surface_m = probe.snapshot.surface_m
+			surface_root_m = surface_m + actor.profile.body_size_m.y * (0.5 - probe.settings.float_fraction)
+		else:
+			surface_m = surface_root_m
 	if surface and driver.motion.water and (driver.motion.active or actor.motor.action_airborne):
 		_model.transform = _attack_surface_pose
 		clear()
@@ -129,14 +142,14 @@ func sample(actor: AnimalActor, dt: float) -> Dictionary:
 	_swim_basis = Basis(Quaternion(swim_normal, Vector3.UP)) * _neutral_basis
 	_swim_axis_height = (_swim_basis * head).y
 	_model.basis = _land_basis.slerp(_swim_basis, water_weight) if land or surface or transition else _neutral_basis
-	var surface_height := _settings.swim_water_level_m - actor.global_position.y - _swim_axis_height - _settings.swim_axis_depth_m
+	var surface_height := surface_m - surface_root_m - _swim_axis_height - _settings.swim_axis_depth_m
 	_model.position.y = lerpf(_land_height, surface_height, water_weight) if land or surface or transition else -actor.profile.body_size_m.y / 2
 	_surface_recovery = move_toward(_surface_recovery, 0.0, dt / _settings.swim_blend_s)
 	if surface and _surface_recovery > 0:
 		_model.basis = _model.basis.slerp(_attack_surface_pose.basis, _surface_recovery)
 		_model.position.y = lerpf(_model.position.y, _attack_surface_pose.origin.y, _surface_recovery)
 	if surface and not transition and driver.clock.alias == &"" and actor.state.life == &"Alive":
-		head_alignment.sample(_settings.swim_water_level_m, water_weight * (1 - _surface_recovery))
+		head_alignment.sample(surface_m, water_weight * (1 - _surface_recovery))
 	if not land or actor.state.life != &"Alive" or driver.motion.active or driver.clock.alias in [&"hurt_L", &"hurt_R", &"roll"] or not actor.motor.grounded(actor):
 		clear()
 		return contact
@@ -166,15 +179,16 @@ func sample(actor: AnimalActor, dt: float) -> Dictionary:
 			world.y += _settings.gait_foot_lift_m * sin(PI * (phase - duty) / (1 - duty))
 		foot.planted = planted
 		foot.cycle = floori(time)
-		var error := solve(foot, world)
+		var weight := probe.ik_weight if probe != null else 1.0
+		var error := solve(foot, world, weight)
 		contact[name] = {"planted": planted, "target": world, "error_m": error, "phase": phase}
 	return contact
 
-func solve(foot: Dictionary, world: Vector3) -> float:
+func solve(foot: Dictionary, world: Vector3, weight: float = 1.0) -> float:
 	var upper := _sk.get_bone_global_pose(foot.upper)
 	var lower := _sk.get_bone_global_pose(foot.lower)
 	var paw := _sk.get_bone_global_pose(foot.paw)
-	var target := _sk.global_transform.affine_inverse() * world
+	var target := paw.origin.lerp(_sk.global_transform.affine_inverse() * world, weight)
 	var a := upper.origin
 	var axis := (target - a).normalized()
 	var distance := clampf(a.distance_to(target), absf(foot.l1 - foot.l2) + EPS, (foot.l1 + foot.l2) * _settings.gait_reach_ratio)
@@ -193,7 +207,7 @@ func solve(foot: Dictionary, world: Vector3) -> float:
 	_sk.set_bone_global_pose(foot.lower, lower)
 	paw = _sk.get_bone_global_pose(foot.paw)
 	paw.origin = end
-	paw.basis = _sk.global_basis.inverse() * _actor.global_basis * (foot.rest as Transform3D).basis
+	paw.basis = paw.basis.slerp(_sk.global_basis.inverse() * _actor.global_basis * (foot.rest as Transform3D).basis, weight)
 	_sk.set_bone_global_pose(foot.paw, paw)
 	var error := (_sk.global_transform * end).distance_to(world)
 	if error > _actor.profile.collision_margin_m:

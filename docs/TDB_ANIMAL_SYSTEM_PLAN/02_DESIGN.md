@@ -1,8 +1,10 @@
-﻿# 动物系统技术设计与实施合同
+# 动物系统技术设计与实施合同
 
 本文件是提示词的规范附件。A–L为独立读取章节。以下所有尺寸、时长、角度与预算均为工程启动提案；实际工程已有数值优先保留并登记差异。目标为可信的动物运动与捕猎互动，不宣称生物力学精确模拟。
 
 ## A. 架构、能力和场景
+
+2026-11-18最新用户范围裁定：不再制作或启用潜水，仅保留基础游泳；不再制作水流、流速相关内容。后续实施要求已同步清理，以基础水面游泳为当前范围。P06实验面板仅开放Ground与SurfaceSwim；C/E潜浮意向及潜水动作请求不生效，旧资源保留。基础游泳仍为SIM展示，不代表真实水体通过；后续编号不因本次范围更正自动启动。
 
 2026-11-17用户最新裁定：现有`tegu_placeholder.glb`正式选用于蜥角色，保留原技术文件名/rig，不因内部物种名阻碍资产选择；动作/变形单独验收。新鳄ZIP与豹GLB已收到，见ASSET_MANIFEST当前增量。NHMW扫描被用户否定为幼体；幼体素材范围扩大至其他鳄鱼、短吻鳄/凯门鳄的幼体，真实来源物种如实记录。下文“幼体黑凯门鳄”为游戏角色意图，不禁止当前允许的其他鳄类幼体素材；成年/小号/简单缩放不能自动当作幼体通过。
 
@@ -16,7 +18,7 @@
 
 数据资源：AnimalProfile（尺寸/运动/水性/能力）、RigMap（语义骨到实际骨/插槽偏移）、AnimationSet（片段与步态元数据）、AttackProfile（阶段/轨迹/命中/取消）、InteractionProfile（体型比/约束/退出）。每实例的血量、计时、捕获引用属于运行时，不能写回共享 Resource。AnimalProfile 持有这些资源引用，物种新增不要求修改 Motor 核心分支。
 
-能力位示例：walk/run/crawl/swim/dive/bite/pounce/grab/drag/roll；独立于物种名字。鳄开启全部但默认不 pounce；豹 walk/run/swim/bite/pounce，dive/roll关闭；蜥 walk/run/crawl/swim/bite，grab/drag默认关闭。这里的能力默认是玩法设计，非动物能力的完整科学判断。抓捕大小与死亡规则另外配置。
+能力位示例：walk/run/crawl/swim/bite/pounce/grab/drag/roll；独立于物种名字。鳄开启全部但默认不 pounce；豹 walk/run/swim/bite/pounce，roll关闭；蜥 walk/run/crawl/swim/bite，grab/drag默认关闭。这里的能力默认是玩法设计，非动物能力的完整科学判断。抓捕大小与死亡规则另外配置。
 
 实验场 animal_lab.tscn 包含平地、墙角、窄渠、低台阶、坡面、浅滩、深水、岸沿、可见/遮挡靶与三物种出生点。参数面板显示实际/期望速度、根朝向、运动状态、动作时间、动画名、接地、浸没率、命中ID、交互双方、碰撞形状及最后拒绝原因。实验场切换物种先释放交互、清输入，不能同时拥有玩家和AI意向。
 
@@ -27,7 +29,7 @@
 |状态域|值|所有者|
 |---|---|---|
 |Life|Alive / Dying / Dead|生命或现有伤害适配器|
-|Locomotion|Ground / Wade / SurfaceSwim / Dive / Airborne / BankTransition|Motor与水陆判定|
+|Locomotion|Ground / Wade / SurfaceSwim / Airborne / BankTransition|Motor与水陆判定|
 |Action|None / Bite / Lunge / Pounce / Grab / Drag / Struggle / Roll / Hurt / Recover|动作调度器与交互协调器|
 
 优先级：reset/despawn → dead → 强制释放/失效 → 被捕获/重硬直 → 已承诺攻击 → 普通动作 → 移动。暂停/失焦不造成结算窗口残留；明确区分游戏暂停冻结与输入丢失取消。Death只有一次进入；不能自动回Idle。小受击可局部叠加，大受击中断；攻击有效窗口开始后停止普通取消，墙撞/死亡/重置始终可取消。取消必须关闭查询并清动作位移，不只换动画。
@@ -67,7 +69,7 @@ Agent离线流程：读取 mesh/skin/animations统计 → 标定关节landmarks.
 
 |物种|陆地完整目标|捕猎/反应|水中完整目标|
 |---|---|---|---|
-|黑凯门鳄|idle_breathe、low_walk、high_walk、start、stop、reverse、turn_L/R、crawl、burst|bite_snap、lunge_bite、hold、drag、release、struggle、roll、hurt_L/R、death|float_idle、swim_slow/fast、swim_turn_L/R、dive_enter、dive_loop、surface、bank_enter/exit|
+|黑凯门鳄|idle_breathe、low_walk、high_walk、start、stop、reverse、turn_L/R、crawl、burst|bite_snap、lunge_bite、hold、drag、release、struggle、roll、hurt_L/R、death|float_idle、swim_slow/fast、swim_turn_L/R、bank_enter/exit|
 |美洲豹|idle、alert、walk、trot、run、stalk、start、stop、pivot_L/R、reverse|pounce_takeoff/air/land、bite、pin_hold、release、struggle、hurt_L/R、death|wade、swim、swim_turn_L/R、bank_enter/exit|
 |泰加蜥|idle、tongue_flick、walk、run、freeze、alert、turn_L/R、reverse|bite、lunge_short、struggle、hurt_L/R、death、tail_threat（可选）|wade、swim、swim_turn_L/R、bank_enter/exit|
 
@@ -81,7 +83,7 @@ Agent离线流程：读取 mesh/skin/animations统计 → 标定关节landmarks.
 
 ## E. AnimationTree结构和过渡表
 
-根 BlendTree：BaseStateMachine → Action全身覆盖或OneShot → 局部Hurt/Look/Jaw层 → Output。动作需要根位移或全身姿态时使用Action全身覆盖，不和另一个全身攻击状态同时驱动。BaseStateMachine包含 Ground、Wade、SurfaceSwim、Dive、Airborne、BankTransition、Dead；不同物种不支持的节点禁止进入。每个Ground子树内Idle/Move/Start/Stop/Turn，Move用BlendSpace1D按实际前进速度混合步行/快走/跑；Stalk使用独立低姿态子树或明确权重，不能混出半站姿。侧移clip存在才用BlendSpace2D，不制造鳄鱼侧滑步。
+根 BlendTree：BaseStateMachine → Action全身覆盖或OneShot → 局部Hurt/Look/Jaw层 → Output。动作需要根位移或全身姿态时使用Action全身覆盖，不和另一个全身攻击状态同时驱动。BaseStateMachine包含 Ground、Wade、SurfaceSwim、Airborne、BankTransition、Dead；不同物种不支持的节点禁止进入。每个Ground子树内Idle/Move/Start/Stop/Turn，Move用BlendSpace1D按实际前进速度混合步行/快走/跑；Stalk使用独立低姿态子树或明确权重，不能混出半站姿。侧移clip存在才用BlendSpace2D，不制造鳄鱼侧滑步。
 
 |切换|条件|初始混合时长|中断/相位|
 |---|---|---|---|
@@ -91,7 +93,6 @@ Agent离线流程：读取 mesh/skin/animations统计 → 标定关节landmarks.
 |Idle↔Turn|速度低、朝向差越阈值|0.10s|角速度驱动，受阻减幅|
 |Ground↔Wade|水深与支撑条件|0.25s|允许移动和普通咬合|
 |Wade↔SurfaceSwim|浮力条件+滞回|0.30s|肢体收放，脚IK渐退|
-|SurfaceSwim↔Dive|能力+深度+主动输入|0.25s|浅水/头顶障碍拒绝|
 |任意Alive→Bite|动作调度器已接受|0.03–0.06s|立即闭颌，恢复末尾才接下次|
 |任意Alive→Hurt|已确认受击及硬直资格|0.06s|轻击局部，重击全身|
 |任意→Dead|权威死亡|0.08s|禁止回活状态，重置例外|
@@ -107,9 +108,9 @@ Agent离线流程：读取 mesh/skin/animations统计 → 标定关节landmarks.
 
 新默认方向模式：WASD/左摇杆给相机水平投影方向，W前往镜头前方，S向后方转身移动；近距离倒退单独动作或legacy模式，不能同一S同时倒退又转身。鼠标/右摇杆只看向，静止转相机不转角色。移动键/摇杆触发之后角色渐进对准期望方向；大于90度误差先制动再转，禁止高速横向漂移。走动中自由观察默认不自动回中；回中独立按键。保留旧Mother模式供回归和MediaPipe。
 
-新Intent含move_world:Vector3、look_delta:Vector2、attack_pressed/released、sprint、crouch、dive、surface、release、source、motion_paused；旧read_intent字段side/turn/forward和可选缺失用get默认。LegacyAdapter解释旧字段为身体相对转向/前进，不直接当相机坐标；MediaPipe肩部控制继续走既有网关与校准，禁止顺手更改肩中线算法。左摇杆、键盘、MediaPipe优先级沿用网关并显式记录，不能两路累加。
+新Intent含move_world:Vector3、look_delta:Vector2、attack_pressed/released、sprint、crouch、release、source、motion_paused；旧read_intent字段side/turn/forward和可选缺失用get默认。LegacyAdapter解释旧字段为身体相对转向/前进，不直接当相机坐标；MediaPipe肩部控制继续走既有网关与校准，禁止顺手更改肩中线算法。左摇杆、键盘、MediaPipe优先级沿用网关并显式记录，不能两路累加。
 
-建议键鼠：WASD方向、鼠标观察、左键/Space咬、Shift快速移动、Ctrl低姿、C下潜、E上浮、右键松口、Tab实验场切物种（主场景不绑定）。手柄：左杆移动右杆观察；既有双扳机上升沿攻击保持，禁止默认改成单R2；肩键急转兼容，其他动作先通过InputMap可重绑。缺按钮时以实验面板提供，不抢占校准/重置/教学键。生存与短动作不要求所有硬件都新增姿势。
+建议键鼠：WASD方向、鼠标观察、左键/Space咬、Shift快速移动、Ctrl低姿、右键松口、Tab实验场切物种（主场景不绑定）。手柄：左杆移动右杆观察；既有双扳机上升沿攻击保持，禁止默认改成单R2；肩键急转兼容，其他动作先通过InputMap可重绑。缺按钮时以实验面板提供，不抢占校准/重置/教学键。生存与短动作不要求所有硬件都新增姿势。
 
 惯性：水平速度向目标速度按a*dt接近，减速使用独立b；角速度同样有加速度与上限。水中增加阻力与侧向速度阻尼，不能每帧把velocity旋转到朝向。碰墙使用求解后速度驱动动画和噪声。脚步循环playback_rate=实际速度/片段参考速度，先限制0.65–1.45，再换步态；近零切Idle而非无限慢放。
 
@@ -133,11 +134,11 @@ CharacterBody3D是脚本控制体，不自动获得质量惯性、重力和浮�
 
 坡面用胸/盆/四脚探针估计支撑平面；根负责稳定运动与最大坡度，VisualRoot做有限pitch/roll，不因单脚悬空把全身甩翻。断崖放弃floor snap进入Airborne。台阶先默认受阻，之后明确step-up高度/头顶空间检测再支持；不要把max_slope调到接近90度修台阶。窄渠以最小转弯空间和身宽验收，不能缩小碰撞体伪装可通行。
 
-水不是按颜色/区域名字猜。WaterVolume接口返回水面高度/法线、局部水流、深度或底部采样结果。WaterProbe在胸、腹、盆采点得浸没率与支撑情况。GROUND→WADE：接触水且仍有脚支撑；WADE→SURFACE：浸没率>0.55且支撑不足连续0.15s；退出阈值<0.35并有稳定支撑0.20s，均为种子参数。进入/退出滞回分别设置；不能只碰一个Area边沿就跳状态。
+水不是按颜色/区域名字猜。WaterVolume接口返回水面高度/法线、深度或底部采样结果。WaterProbe在胸、腹、盆采点得浸没率与支撑情况。GROUND→WADE：接触水且仍有脚支撑；WADE→SURFACE：浸没率>0.55且支撑不足连续0.15s；退出阈值<0.35并有稳定支撑0.20s，均为种子参数。进入/退出滞回分别设置；不能只碰一个Area边沿就跳状态。
 
-浮游高度采用有阻尼的竖向弹簧或简化浮力，限制垂直速度，不每帧钉死y；采点决定有限俯仰。Dive只鳄默认开启，检查水深与头顶/底部余量；潜游允许有限俯仰及上/下意向，深度上限和呼吸资源独立可扩展。豹/蜥首版只地面涉水/水面游泳，AI倾向按现有水域许可决定，不能因实现了游泳就破坏既有禁区路径。
+浮游高度采用有阻尼的竖向弹簧或简化浮力，限制垂直速度，不每帧钉死y；采点决定有限俯仰。三种动物首版只地面涉水/水面游泳，AI倾向按现有水域许可决定，不能因实现了游泳就破坏既有禁区路径。
 
-上岸：检测前方坡/落脚点、身体空间、允许坡度 → BankTransition → 受碰撞限制推进 → 连续支撑后Ground；失败恢复浮游、释放不可维持的抓捕，不能直接传送岸顶。水流作为外部速度加入Motor，最终速度仍受碰撞约束。拖拽时重量/水阻影响可达速度，不改变外观尺度。
+上岸：检测前方坡/落脚点、身体空间、允许坡度 → BankTransition → 受碰撞限制推进 → 连续支撑后Ground；失败恢复浮游、释放不可维持的抓捕，不能直接传送岸顶。拖拽时重量/水阻影响可达速度，不改变外观尺度。
 
 ## H. 攻击、咬住、拖拽与死亡
 

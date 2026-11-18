@@ -34,6 +34,7 @@ var light_hurt_time_s: float = -1.0
 var context = preload("res://scripts/animal/animation_context.gd").new()
 var animation_set: AnimalAnimationSet
 var _seen_generation: int = -1
+var physical_water: AnimalWaterProbe
 
 func local_hurt(direction: String) -> void:
 	context.hurt_direction = "R" if direction == "R" else "L"
@@ -50,6 +51,7 @@ func cancel_bank() -> void:
 func build(actor: AnimalActor) -> void:
 	_built = true
 	_actor = actor
+	physical_water = actor.get_node("WaterProbe") as AnimalWaterProbe
 	var visual := actor.get_node("VisualRoot")
 	animation_set = loader.compatible_set(actor.profile.animation_set)
 	if not loader.errors.is_empty() or not loader.build(visual, animation_set):
@@ -97,6 +99,9 @@ func build(actor: AnimalActor) -> void:
 	actions.start(&"idle_breathe")
 
 func request(alias: StringName, force := false) -> bool:
+	# Retain historical clips without allowing diving through the action port.
+	if alias in [&"dive_enter", &"dive_loop", &"surface"]:
+		return false
 	if not available or _actor.state.life != &"Alive" or not loader.has_clip(alias):
 		return false
 	if not force and (clock.alias != &"" or not clock.ordinary_cancel_allowed()):
@@ -262,6 +267,11 @@ func sample(actor: AnimalActor, delta: float) -> Dictionary:
 		tree.set(path, time)
 	tree.advance(delta)
 	parameters = {"actual_speed": speed, "signed_forward_speed": signed_speed, "turn_rate": actor.motor.angular_velocity_radps, "gait_phase": gait_phase, "previous_phase": previous_phase, "water_weight": 0.0 if simulated_water == &"Ground" else 1.0, "submerge": 0.0, "slope_pitch": 0.0, "slope_roll": 0.0, "look_yaw": context.look.x * settings.look_yaw_limit_rad, "look_pitch": context.look.y * settings.look_pitch_limit_rad, "action_kind": clock.alias, "action_time": clock.time_s, "hurt_direction": context.hurt_direction, "alive": alive}
+	if physical_water != null:
+		parameters.water_weight = physical_water.water_weight
+		parameters.submerge = physical_water.snapshot.get("fraction", 0.0)
+		parameters.ik_weight = physical_water.ik_weight
+		clip = StringName(target_base) if target_base != "Ground" else clip
 	return snapshot
 
 func clear() -> void:

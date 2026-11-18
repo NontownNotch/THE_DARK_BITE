@@ -77,18 +77,24 @@ func run() -> void:
 	check(d.tree.get("parameters/HurtRight/blend_amount") == 0 and d.tree.get("parameters/Hurt/blend_amount") == 1, "left local hurt independent of right")
 	d.simulated_water = &"Dive"
 	step()
-	check(d.context.stage == "Enter", "dive entry clip begins once")
+	check(d._base_name == "Ground" and d.simulated_water == &"Ground", "direct dive SIM request rejected on land")
+	check(not "dive" in a.profile.capabilities, "lab does not advertise diving")
+	input = AnimalIntent.create(Vector2.ZERO, &"Player")
+	input.dive = true
+	step(0.05, input)
+	check(d._base_name == "Ground", "legacy dive intent is inactive")
+	input.surface = true
+	step(0.05, input)
+	check(d._base_name == "Ground", "legacy surface intent does not enable diving transitions")
+	check(not d.request(&"dive_enter", true) and not d.request(&"dive_loop", true) and not d.request(&"surface", true), "dive clips cannot bypass mode guard through action requests")
 	var spec: Dictionary = d.animation_set.gait_metadata.clips
-	for i in range(ceili(float(spec.dive_enter.duration_s) / 0.05) + 2): step()
-	check(d.context.stage == "Loop", "dive entry completes into loop")
-	var t: float = d.context.stage_time_s
-	step()
-	check(d.context.stage_time_s > t, "dive loop not restarted each sample")
 	d.simulated_water = &"SurfaceSwim"
 	step()
-	check(d._base_name == "Dive" and d.context.stage == "Surface", "surfacing plays transition before swim")
-	for i in range(ceili(float(spec.surface.duration_s) / 0.05) + 2): step()
-	check(d._base_name == "SurfaceSwim", "surface transition reaches surface swim")
+	check(d._base_name == "SurfaceSwim", "basic surface swim still available")
+	d.simulated_water = &"Dive"
+	step(0.05, input)
+	check(d._base_name == "SurfaceSwim" and d.simulated_water == &"SurfaceSwim" and d.context.stage == "", "dive request while swimming preserves basic swim without markers")
+	check(lab.actors[1].get_node("AnimationDriver").simulated_water == &"Ground", "water mode remains instance independent")
 	d.simulate_bank(false)
 	step()
 	check(d.context.stage == "Enter" and d.context.bank_origin == "SurfaceSwim", "water to land selects bank_enter")

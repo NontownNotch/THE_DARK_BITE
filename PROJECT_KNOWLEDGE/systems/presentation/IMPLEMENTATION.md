@@ -1,5 +1,9 @@
 # 镜头、模型与UI技术实现
 
+2026-11-18 P07.2：真实水陆实验场的母体使用P06 AnimationTree和AdaptiveGait。AnimationContext优先读取WaterProbe最终状态，Bank片段以物理上岸时钟采样。浸没率、物理水面和支撑权重进入动画及足IK。游泳不采陆地脚支撑，复用原根位移由Motor提供。P06 SIM入口仍可独立使用。豹/蜥代理与母体骨架自动验证通过，画面UNVERIFIED。
+
+2026-11-18 P06范围收口：animation_lab移除Dive/Wade/Airborne/Bank面板及C/E潜浮绑定，实例能力副本移除dive；animation_context忽略旧dive/surface意向，并把直接Dive SIM请求退回当前Ground/SurfaceSwim。Driver.request拒绝dive_enter/dive_loop/surface（含force），防动作端口绕过。历史Tree/素材与Bank兼容接口保留，不新增水流/流速。数值/资源默认值不变；37项局部/禁潜检查及40项动作回归通过，import和12帧退出0。证书/编辑器设置写入告警保留；新面板画面/实体硬件UNVERIFIED。下方为原交付历史。
+
 2026-11-18最终用户确认：P06及P06.1/P06.2全部已交付内容COMPLETE / USER_CONFIRMED，下方新画面待验说明为确认前历史。沿用128项检查/import/12帧结果，本次只登记验收，不新增GPU/硬件实测或真实水体/抓捕功能声明；不更改代码、参数或继续下一编号。累计记录见docs/TDB_ANIMAL_SYSTEM_PLAN/TASK_HISTORY.md的p06-complete。
 
 ## P06.2 局部控制与SIM过渡（2026-11-18）
