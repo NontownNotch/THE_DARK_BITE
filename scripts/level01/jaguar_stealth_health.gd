@@ -32,8 +32,19 @@ func receive_attack(data: Dictionary) -> bool:
 		return false
 	if id <= _last_id or id != combat.attack_id or not combat._resolved or combat.stage == combat.Stage.READY:
 		return false
+	return _apply_attack(id)
+
+## The experimental bridge may enter only during the resolver's actual contact commit.
+func receive_contact(data: Dictionary, resolver: Node, receiver: Node3D, attacker: Node3D) -> bool:
+	if not actor.active_in_level or not resolver.is_committing_contact(receiver, attacker, data):
+		return false
+	return _apply_attack(int(data.attack_id))
+
+func _apply_attack(id: int) -> bool:
+	if id <= _last_id:
+		return false
 	_last_id = id
-	if stagger_remaining > 0 or not rearmed or actor.perception.target_confirmed:
+	if stagger_remaining > 0 or not rearmed or actor.perception.target_confirmed or _interfered():
 		return false
 	# Range, mother's frontal arc, real obstacles and cooldown were checked by CombatResolver.
 	var offset: Vector3 = actor._mother.global_position - actor.global_position
@@ -85,8 +96,11 @@ func advance(delta: float) -> bool:
 			if actor.perception.target_confirmed:
 				encounter._confirmed(actor.perception.last_seen_position)
 		return true
-	if stealth_hit_count > 0 and not rearmed and not actor.perception.visible_now and actor.perception.visual_interference <= 0 and not encounter.disruption.active:
+	if stealth_hit_count > 0 and not rearmed and not actor.perception.visible_now and not _interfered():
 		# A blind stationary combo is not a fresh approach. Must leave melee range unseen.
 		if actor.global_position.distance_to(actor._mother.global_position) > actor._loop.combat.attack_radius:
 			rearmed = true
 	return false
+
+func _interfered() -> bool:
+	return actor.perception.visual_interference > 0 or actor.perception.reason == "visual_interference" or actor.encounter.disruption.active

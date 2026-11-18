@@ -1,3 +1,9 @@
+# P12 咬合伤害（2026-11-19）
+
+新增第 6 组水面配对。美洲豹贴着水面前冲，咬住面向它的母鳄，受理后沿原游泳咬击动作松口。鳄鱼短时贴嘴并松软摆动，恢复后继续浮游。美洲豹仍只攻击鳄鱼。
+
+母鳄的咬合可接触蜥和豹，豹的扑咬只接触鳄鱼。豹的伏击要经过侧后、未确认、非视觉干扰和重新接近检查。墙后接触无效。受理后才按攻击时钟进入短时贴嘴和松软骨姿，随后自动松口。母鳄被扑咬后保持原生命和关卡结果。弱敌真实撤离与死亡、豹绕过与死亡分别记录，搜索结束只更新诊断。
+
 # P11 咬合反馈（2026-11-18）
 
 近身贴碰撞箱时，合规攻击目标可以挡停前冲，但闭颌与恢复继续沿原攻击钟推进。豹的起扑预检排除合规目标的身体，墙面、其他实体和落地支撑仍参加预检；实际 Motor 继续与目标相撞。命中仍由嘴域、朝向和遮挡判定。
@@ -306,7 +312,7 @@ flowchart LR
 | <a id="par-encounters-combat_resolver-obstacle_mask"></a>**PAR-ENCOUNTERS-COMBAT_RESOLVER-OBSTACLE_MASK**<br>实体障碍查询位标<br>配置实体障碍查询位标；适用对象与分支见来源、使用条件和关联公式。 | 5 → 5 | Main/CombatResolver=5; J06_ISOLATED_REAL_TERRAIN_NOT_MAIN=5; MAIN_COMPOSED_J01_J07_REAL_TERRAIN_KEYBOARD_NO_HARDWARE=5 | bitmask（位标）<br>N/A…N/A | ↑N/A（编码/选择值，不能按大或小调平衡）<br>↓N/A（编码/选择值，不能按大或小调平衡） | UNKNOWN / VERIFIED |
 | <a id="par-encounters-enemy-obstacle_mask"></a>**PAR-ENCOUNTERS-ENEMY-OBSTACLE_MASK**<br>实体障碍查询位标<br>配置实体障碍查询位标；适用对象与分支见来源、使用条件和关联公式。 | 1 → 1 | Main/EnemyPlaceholder=1 | bitmask（位标）<br>N/A…N/A | ↑N/A（编码/选择值，不能按大或小调平衡）<br>↓N/A（编码/选择值，不能按大或小调平衡） | UNKNOWN / VERIFIED |
 | <a id="par-encounters-noise_emitter-swim_interval"></a>**PAR-ENCOUNTERS-NOISE_EMITTER-SWIM_INTERVAL**<br>移动水声发送间隔<br>配置移动水声发送间隔；适用对象与分支见来源、使用条件和关联公式。 | 0.4 → 0.4 | Main/NoiseEmitter=0.4 | bitmask（位标）<br>N/A…N/A | ↑N/A（编码/选择值，不能按大或小调平衡）<br>↓N/A（编码/选择值，不能按大或小调平衡） | UNKNOWN / VERIFIED |
-| <a id="par-encounters-p09-bite-mouth_offset_m"></a>**PAR-ENCOUNTERS-P09-BITE-MOUTH_OFFSET_M**<br>mouth_offset_m（P09实验）<br>Experimental P09 only; existing production movement/perception/water permissions unchanged | Inherited bite_settings.gd mouth_offset_m=Vector3(0,0,-1.3); this P09 Resource explicitly overrides it → Vector3(-0.004741446, 0.038516426, -0.581660509) | Shared Tree native aliases/28 clips + actual Motor/pounce exercised; visual/hardware UNVERIFIED | m (actor local)<br>N/A mixed units…N/A mixed units | ↑Depends on the selected field; no monotonic difficulty claim<br>↓Depends on the selected field; no monotonic difficulty claim | PROPOSED / IMPLEMENTED |
+| <a id="par-encounters-p09-bite-mouth_offset_m"></a>**PAR-ENCOUNTERS-P09-BITE-MOUTH_OFFSET_M**<br>mouth_offset_m（P09实验）<br>Experimental P09 mouth proxy reused by the P11/P12 pairing lab, including the water pairing | Inherited bite_settings.gd mouth_offset_m=Vector3(0,0,-1.3); this P09 Resource explicitly overrides it → Vector3(-0.004741446, 0.038516426, -0.581660509) | P09 land pounce and P12 Jaguar surface bite confirm one unobstructed hit; visual/hardware UNVERIFIED. | m (actor local)<br>N/A mixed units…N/A mixed units | ↑Depends on the selected field; no monotonic difficulty claim<br>↓Depends on the selected field; no monotonic difficulty claim | PROPOSED / IMPLEMENTED |
 | <a id="par-encounters-p10-tegu-attack_profile"></a>**PAR-ENCOUNTERS-P10-TEGU-ATTACK_PROFILE**<br>泰加蜥短扑时序与累计轨迹<br>P10 independent Tegu experiment | N/A; experiment resource or exported property is the single tuning source → [0.10,0.10,0.35] s and 0.32 m forward range shared by ground and surface. Surface selects swim_lunge_short and uses the same cumulative land knots. | Whole-action swept contact with one result; P10 map fixture verified floating strike and height preservation. | s / m / normalized phase<br>N/A…N/A | ↑Depends on field<br>↓Depends on field | PROPOSED / IMPLEMENTED |
 | <a id="par-encounters-p10-tegu-mouth_proxy"></a>**PAR-ENCOUNTERS-P10-TEGU-MOUTH_PROXY**<br>泰加蜥短扑嘴域<br>P10 independent Tegu experiment | N/A; experiment resource or exported property is the single tuning source → Offset (0,0.06,-0.57); sweep radius .09; forward assist range zero; rear tolerance .09; lab target radius .09. | Ground offset (0,0.06,-0.57) m; surface Y adds the P10.1 display lift to 0.16 m. Sweep radius, assist range, rear tolerance and target radius retain their resource values. | m<br>N/A…N/A | ↑Depends on field<br>↓Depends on field | PROPOSED / IMPLEMENTED |
 | <a id="par-encounters-perception_component-occluder_mask"></a>**PAR-ENCOUNTERS-PERCEPTION_COMPONENT-OCCLUDER_MASK**<br>视线遮挡查询位标<br>配置视线遮挡查询位标；适用对象与分支见来源、使用条件和关联公式。 | 4 → 4 | Main/EnemyPlaceholder/PerceptionComponent=4; Main/Jaguar/PerceptionComponent=5 | bitmask（位标）<br>N/A…N/A | ↑N/A（编码/选择值，不能按大或小调平衡）<br>↓N/A（编码/选择值，不能按大或小调平衡） | UNKNOWN / OVERRIDDEN |
@@ -335,6 +341,20 @@ flowchart LR
 ### 本系统公式与计算案例
 
 下列例子是说明运算步骤，不是新批准的设计值。每个公式的参数依赖由FORMULAS.json中的Parameter ID关联；同一参数修改后必须复核所有引用它的公式。
+
+#### F-P12-JAGUAR-SURFACE-BITE — 水面豹咬的片段时钟与根位移
+
+
+
+计算顺序：phase_seconds=[load, close-load, duration-close]; water_knot=land_knot-Vector3.UP*land_knot.y
+
+取整：动作时长按浮点运算，采样跟随物理 tick。。限制：仅水面配对。前冲受地形和动物核心阻挡，保持原嘴域、受击净空和距离限制。。条件：P11/P12 咬合实验场的第六组配对。。
+
+例子：已有 .50 s 蓄力、.68 s 闭颌及 1.0 s 总时长，分段为 .50/.18/.32 s。投影终点为 2 m 前方，实际行进受碰撞限制。
+
+输入参数ID：PAR-PRESENTATION-P09-BITE_LOAD_METADATA、PAR-WORLD-P09-POUNCE-PROFILE、PAR-ENCOUNTERS-P09-BITE-MOUTH_OFFSET_M。输出是上述表达式的结果；不是另一个独立维护的配置值。
+
+代码来源：resources/animal/jaguar_p09_v1.tres resources/animal/p09_pounce_profile.tres scripts/animal/bite_reaction_lab.gd scripts/animal/bite_adapter.gd。公式状态：PROPOSED；IMPLEMENTED_TARGETED_CHECKS。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
 
 #### F-P10-TEGU-MOTION — 泰加蜥路径减速、实际步态与短扑同钟
 

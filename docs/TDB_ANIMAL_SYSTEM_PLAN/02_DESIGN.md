@@ -20,11 +20,11 @@
 
 幼体接入首轮保留现有警报、守护目标、母体自主返航、出生布局与重置语义；具体节点和事件签名到P14重读源码确认。只扩展模型与所需展示动画，不自动增加幼体玩家控制、HP/死亡失败、跟随/逃跑AI或母幼携带交互；不能照搬母体全套捕猎能力。独立实验预览先验收，主场景迁移仍受P14边界约束。
 
-新动物场景采用 CharacterBody3D 根节点，名称 AnimalActor；旧 MeshInstance3D 根控制器通过兼容外观/状态接口逐个替换，不把旧移动脚本和新 Motor 同时运行。组件建议：IntentAdapter、AnimalMotor、AnimalState、WaterProbe、CombatAdapter、InteractionParticipant、AnimationDriver、GroundingSolver、EventBridge。VisualRoot 下放导入模型、Skeleton3D、AnimationPlayer 和 AnimationTree；身体阻挡的 CollisionShape3D 放在角色根下，头/躯干/腿受击 Area3D 挂骨骼附件；MouthSocket/GrabSocket/CameraAnchor 是显式节点或骨骼映射，不靠名字猜坐标。
+新动物场景采用 CharacterBody3D 根节点，名称 AnimalActor；旧 MeshInstance3D 根控制器通过兼容外观/状态接口逐个替换，不把旧移动脚本和新 Motor 同时运行。组件建议：IntentAdapter、AnimalMotor、AnimalState、WaterProbe、CombatAdapter、InteractionParticipant、AnimationDriver、GroundingSolver、EventBridge。VisualRoot 下放导入模型、Skeleton3D、AnimationPlayer 和 AnimationTree；身体阻挡的 CollisionShape3D 放在角色根下，头/躯干/腿受击 Area3D 挂骨骼附件；MouthSocket/CameraAnchor 是显式节点或骨骼映射，不靠名字猜坐标。
 
 数据资源：AnimalProfile（尺寸/运动/水性/能力）、RigMap（语义骨到实际骨/插槽偏移）、AnimationSet（片段与步态元数据）、AttackProfile（阶段/轨迹/命中/取消）、InteractionProfile（体型比/约束/退出）。每实例的血量、计时、捕获引用属于运行时，不能写回共享 Resource。AnimalProfile 持有这些资源引用，物种新增不要求修改 Motor 核心分支。
 
-能力位示例：walk/run/crawl/swim/bite/pounce/grab/drag/roll；独立于物种名字。鳄开启全部但默认不 pounce；豹 walk/run/swim/bite/pounce，roll关闭；蜥 walk/run/crawl/swim/bite，grab/drag默认关闭。这里的能力默认是玩法设计，非动物能力的完整科学判断。抓捕大小与死亡规则另外配置。
+能力位示例：walk/run/crawl/swim/bite/pounce，独立于物种名字。鳄使用咬击，豹使用扑咬，蜥保留 P10 独立短扑与原遭遇动作。配对目标和受击规则见 H。
 
 实验场 animal_lab.tscn 包含平地、墙角、窄渠、低台阶、坡面、浅滩、深水、岸沿、可见/遮挡靶与三物种出生点。参数面板显示实际/期望速度、根朝向、运动状态、动作时间、动画名、接地、浸没率、命中ID、交互双方、碰撞形状及最后拒绝原因。实验场切换物种先释放交互、清输入，不能同时拥有玩家和AI意向。
 
@@ -36,9 +36,9 @@
 |---|---|---|
 |Life|Alive / Dying / Dead|生命或现有伤害适配器|
 |Locomotion|Ground / Wade / SurfaceSwim / Airborne / BankTransition|Motor与水陆判定|
-|Action|None / Bite / Lunge / Pounce / Grab / Drag / Struggle / Roll / Hurt / Recover|动作调度器与交互协调器|
+|Action|None / Bite / Lunge / Pounce / Hurt / Recover|动作调度器|
 
-优先级：reset/despawn → dead → 强制释放/失效 → 被捕获/重硬直 → 已承诺攻击 → 普通动作 → 移动。暂停/失焦不造成结算窗口残留；明确区分游戏暂停冻结与输入丢失取消。Death只有一次进入；不能自动回Idle。小受击可局部叠加，大受击中断；攻击有效窗口开始后停止普通取消，墙撞/死亡/重置始终可取消。取消必须关闭查询并清动作位移，不只换动画。
+优先级：reset/despawn → dead → 强制释放/失效 → 短时被咬/重硬直 → 已承诺攻击 → 普通动作 → 移动。暂停/失焦不造成结算窗口残留；明确区分游戏暂停冻结与输入丢失取消。Death只有一次进入；不能自动回Idle。小受击可局部叠加，大受击中断；攻击有效窗口开始后停止普通取消，墙撞/死亡/重置始终可取消。取消必须关闭查询并清动作位移，不只换动画。
 
 唯一动作时间 action_time 由物理 tick 推进，归一化 phase=action_time/duration。动画速度变化必须同时改变动作时钟推进率，或固定逻辑时间并让动画跟随；不允许只拉快动画而命中窗口不变。使用 prev_time < marker <= time 跨越检测，低帧率跨过整窗口也能执行受限的扫掠；循环步态事件按 cycle_id 去重。首版不从动画方法轨道直接扣伤害，轨道仅作视觉/诊断标记。
 
@@ -61,7 +61,7 @@
 
 表中左右链每个节点带 .L/.R；同链编号逐级父子。脚趾是可选精细层，不是缺了就不能跑；核心无趾/眼/舌骨鳄39、豹37、蜥41骨（包括root、pelvis、chest、head、jaw与四肢16骨）。记录实际骨数，不追求把已有110节点资产删到表中数量。控制骨/IK目标独立于变形骨，导出只包含必要 deform 骨与稳定root，约束先烘焙。
 
-插槽：head下 MouthSocket（咬合中心）、JawTip（扫掠采样）、GrabSocket（夹持位置）；chest下 ShoulderSocket（豹压制参考）；pelvis下 BodyCenter；每脚 foot_contact；每个角色 neck/chest/hip 三个受击区域。插槽可为 BoneAttachment3D + Marker3D，不需要都成为变形骨。
+插槽：head下 MouthSocket（咬合中心）、JawTip（扫掠采样）；pelvis下 BodyCenter；每脚 foot_contact；每个角色 neck/chest/hip 三个受击区域。插槽可为 BoneAttachment3D + Marker3D，不需要都成为变形骨。
 
 统一 Godot 世界 +Y朝上、-Z为动物前方、1单位=1米。Blender导出轴转换在导出流程处理，测量鼻尖到尾尖、肩高、躯干宽、脚底高度；模型前向和模型原点必须显式记录。应用非均匀scale之前检查绑定矩阵；不能只改骨scale破坏已有动画。根节点保持单位scale，展示比例变更先改派生资产/导入预设，再独立更新物理尺寸。保留 material/纹理引用；不强制升级 Compatibility 渲染器。
 
@@ -75,7 +75,7 @@ Agent离线流程：读取 mesh/skin/animations统计 → 标定关节landmarks.
 
 |物种|陆地完整目标|捕猎/反应|水中完整目标|
 |---|---|---|---|
-|黑凯门鳄|idle_breathe、low_walk、high_walk、start、stop、reverse、turn_L/R、crawl、burst|bite_snap、lunge_bite、hold、drag、release、struggle、roll、hurt_L/R、death|float_idle、swim_slow/fast、swim_turn_L/R、bank_enter/exit|
+|黑凯门鳄|idle_breathe、low_walk、high_walk、start、stop、reverse、turn_L/R、crawl、burst|charge_lunge、surface_charge_lunge（各含闭颌和松口）、hurt_L/R、death|float_idle、swim_slow/fast、swim_turn_L/R、bank_enter/exit|
 |美洲豹|idle、alert、walk、trot、run、stalk、start、stop、pivot_L/R、reverse|pounce_takeoff/air/land、bite、pin_hold、release、struggle、hurt_L/R、death|wade、swim、swim_turn_L/R、bank_enter/exit|
 |泰加蜥|idle、tongue_flick、walk、run、freeze、alert、turn_L/R、reverse|bite、lunge_short、struggle、hurt_L/R、death、tail_threat（可选）|wade、swim、swim_turn_L/R、bank_enter/exit|
 
@@ -108,7 +108,7 @@ Agent离线流程：读取 mesh/skin/animations统计 → 标定关节landmarks.
 
 参数接口规范名：actual_speed、signed_forward_speed、turn_rate、gait_phase、water_weight、submerge、slope_pitch/roll、look_yaw/pitch、action_kind/time、hurt_direction、alive。由驱动器映射实际 `parameters/...` 路径，启动校验缺路径/片段/骨mask并给出物种名。无clip时仅可回退到兼容基础姿态并报警，攻击没有有效动画时仍标视觉未完成。
 
-动作叠层mask：看向只含颈/头，不能扭转root；Jaw只下颌/舌，不覆盖攻击自身颌轨；轻受击限目标侧胸/颈；抓住后头颈优先服从抓捕目标，抑制Look；Death关闭所有闲置层。呼吸不移动世界根。
+动作叠层mask：看向只含颈/头，不能扭转root；Jaw只下颌/舌，不覆盖攻击自身颌轨；轻受击限目标侧胸/颈；短时被咬时目标使用松软骨姿；Death关闭所有闲置层。呼吸不移动世界根。
 
 ## F. 玩家输入、惯性与镜头
 
@@ -144,7 +144,7 @@ CharacterBody3D是脚本控制体，不自动获得质量惯性、重力和浮�
 
 浮游高度采用有阻尼的竖向弹簧或简化浮力，限制垂直速度，不每帧钉死y；采点决定有限俯仰。三种动物首版只地面涉水/水面游泳，AI倾向按现有水域许可决定，不能因实现了游泳就破坏既有禁区路径。
 
-上岸：检测前方坡/落脚点、身体空间、允许坡度 → BankTransition → 受碰撞限制推进 → 连续支撑后Ground；失败恢复浮游、释放不可维持的抓捕，不能直接传送岸顶。拖拽时重量/水阻影响可达速度，不改变外观尺度。
+上岸：检测前方坡/落脚点、身体空间、允许坡度 → BankTransition → 受碰撞限制推进 → 连续支撑后Ground；失败恢复浮游，介质切换中断短时被咬反馈。
 
 ## H. 攻击、短时被咬反馈与死亡
 
@@ -163,6 +163,10 @@ P11 三段身体箱按模型中立姿态测量拟合，对地形保留整身碰�
 2026-11-19 P11：命中确认时以当前嘴部选定受击骨点，之后每物理帧按嘴部世界位置调整受击模型，偏移封顶且检查净空。闭颌与松口仍用原动作时钟。最后一帧命中时只展示一帧位移。
 
 P11 水面预设复用实际 WaterVolume。母鳄与蜥或豹浮到各自水线后，以原水面跃咬出招。豹仍用地面扑击。实验可关闭水体检查介质失效后的释放。
+
+P12 增加豹→鳄的第六组水面配对。豹沿原游泳咬击动画做水平前冲，到闭颌时进入短时被咬反馈并自动松口；母鳄命中继续由 MotherReceiver 受理。
+
+P12 咬合伤害实验把扫掠命中交给各自的旧接收器。几何接触可被拒绝，例如豹已确认母鳄、接触来自正面、尚未完成重新接近或视觉受水花干扰。受理后才启动贴嘴和松软反馈，母体受击次数保留诊断用途。两次有效伏击、弱敌死亡、真实绕过与搜索结束保留各自的原语义。
 
 生命规则：首版集成保留现有泰加蜥结果和豹StealthHealth，不覆盖成统一HP。独立实验场可启用HealthComponent（hp/max_hp、damage、hurt、died），生产使用不同DamagePolicy适配器；母体已有accepted_hits诊断不能当真正HP。真实生命/幼体失败是扩展接口，不以本任务偷偷改变关卡胜败。死亡先完成权威事件，再death clip，最后可选有限ragdoll，既有director结果只发一次。
 
@@ -192,19 +196,19 @@ AI将路径期望方向/速度写成同一AnimalIntent，再消费真实位置�
 
 ## J. 程序化姿态与布娃娃
 
-顺序：基础动画→姿态/脊柱修正→脚IK→头颈看向（抓捕时由交互覆盖）→受限尾部修正；准确顺序结合骨架依赖在实机验证。支持的Godot版本用SkeletonModifier3D机制，启动先检测具体API；不照stable最新文档盲目调用旧版本没有的方法。编辑器无IK节点时可实现小型两骨IK或离线烘焙，不自动升级引擎。
+顺序：基础动画→姿态/脊柱修正→脚IK→头颈看向→受限尾部修正；受击松软骨姿使用同一攻击时钟。准确顺序结合骨架依赖在实机验证。支持的Godot版本用SkeletonModifier3D机制，启动先检测具体API；不照stable最新文档盲目调用旧版本没有的方法。编辑器无IK节点时可实现小型两骨IK或离线烘焙，不自动升级引擎。
 
-每脚：依据接触phase在接地时缓存world锚点，支撑期保持位置；摆动期释放锁，向前探地；最大伸长与膝/肘pole限制防翻折，根停下或地面丢失时重置。支撑点导致躯干高度修正有上限。尾部低频滞后+碰撞探测，设角度/角速度限制，禁闭环力回灌Motor。离屏/远距减采样，攻击和抓捕相关骨不能因LOD停更。
+每脚：依据接触phase在接地时缓存world锚点，支撑期保持位置；摆动期释放锁，向前探地；最大伸长与膝/肘pole限制防翻折，根停下或地面丢失时重置。支撑点导致躯干高度修正有上限。尾部低频滞后+碰撞探测，设角度/角速度限制，禁闭环力回灌Motor。离屏/远距减采样，咬击及受击相关骨需继续采样。
 
 活动角色不做全身ragdoll。死亡后可启用少量胸、盆、头、四肢物理骨，设关节限位、自碰撞排除与初速度上限；物理体接管前关闭旧Body或明确互斥，避免双重阻挡。预算/稳定性不足直接停在death末帧也能完成玩法，但ragdoll标未完成。reset恢复动画、碰撞与所有骨姿态。
 
 ## K. 参数、验收与性能
 
-AnimalProfile按Dimensions、LandMotion、WaterMotion、Turn、Animation、Combat、Interaction、Debug分组，Inspector有单位与范围。尺寸统一派生：body_radius、body_length、head_extent、navigation_clearance、camera_offset、feet_max_reach；攻击距离必须独立显式设计，不能随模型scale隐式变化。调大动物前检测窄渠通行/路径许可/抓取比例。使用baseline/heavy/agile等可回退预设；每次只改一个参数族。
+AnimalProfile按Dimensions、LandMotion、WaterMotion、Turn、Animation、Combat、Interaction、Debug分组，Inspector有单位与范围。尺寸统一派生：body_radius、body_length、head_extent、navigation_clearance、camera_offset、feet_max_reach；攻击距离必须独立显式设计，不能随模型scale隐式变化。调大动物前检测窄渠通行、路径许可和闭颌时嘴部对齐。使用baseline/heavy/agile等可回退预设；每次只改一个参数族。
 
-最低功能验收：三物种能独立出生/重置；走停转无根动画漂移；墙角旋转不穿；坡面不翻；浅深水边缘不抖；咬击隔墙无效、多hurtbox只一次；攻击低帧跨窗仍一致；死亡/移除/松口解除约束；两个攻击者抢目标稳定；旧J09/J10/J11结果和输入中断仍满足合同。
+最低功能验收：三物种能独立出生/重置；走停转无根动画漂移；墙角旋转不穿；坡面不翻；浅深水边缘不抖；咬击隔墙无效、多hurtbox只一次；攻击低帧跨窗仍一致；死亡/移除/松口解除短时受击；旧J09/J10/J11结果和输入中断仍满足合同。
 
-视觉验收固定拍：侧面匀速10秒、45度起停、180度转向、坡面、入水上岸、正侧面咬合、拖拽转角。脚掌滑动、尾根扭裂、嘴碰到但无结果、没碰到却命中、游泳穿岸分别记录，不用增加滤波掩盖坐标错误。建议脚锁支撑漂移目标<足长10%，夹持误差<目标身长5%；超限先判断动作/权重/同步/碰撞责任，不直接增大命中球。
+视觉验收固定拍：侧面匀速10秒、45度起停、180度转向、坡面、入水上岸、正侧面咬合与松口。脚掌滑动、尾根扭裂、几何接触与受理不符、松口未复位、游泳穿岸分别记录。建议脚锁支撑漂移目标<足长10%，闭颌时贴嘴误差<目标身长5%；超限先判断动作/权重/同步/碰撞责任。
 
 Windows实机目标暂设1080p/60fps但必须写GPU/CPU与角色数量。实验压力配置1玩家+1豹+4蜥；分开记录物理脚本、动画/IK、渲染与峰值，不能用headless耗时冒充GPU帧率。记录冷启动首次导入和热运行，避免首帧建资源卡顿。远距动画降频/LOD后仍保留权威物理与攻击。面数起步每主角20–50k三角、2K贴图、精细骨不超合理预算；这些是调优目标，不先破坏高质量资产满足数字。
 

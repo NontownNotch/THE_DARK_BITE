@@ -1,7 +1,8 @@
 # AI_HANDOFF
+- 2026-11-19 P12 COMPLETE / USER_CONFIRMED，含伏击与伤害规则、水面输入补修及水面豹→鳄。P12 25/25，J09/J10/J11 41/32/47 全过。旧弱敌比例断言 31/32，P11/P12 退出有既有资源泄漏诊断。
+- 新增水面豹→鳄。F6 `scenes/tests/animal_bite_damage_lab.tscn`，按 6 后按 Space，浮稳后豹沿原游泳咬击出招。母鳄一次受理、短时贴嘴松软并松口。水面 40/40、陆地 72/72、P12 25/25。画面与硬件 UNVERIFIED。日志 `logs/agent_workflow/p12_jaguar_water/`。
+- [P12 完成确认](TDB_ANIMAL_SYSTEM_PLAN/TASK_HISTORY.md#p12-complete)。P13 待授权，P14 再迁移生产配对。
 - 2026-11-19 P11 COMPLETE / USER_CONFIRMED，覆盖咬合、动态受击、碰撞拟合与脱困及水面预设。陆地 72/72、水面 23/23，导入及 12 帧通过。[确认记录](TDB_ANIMAL_SYSTEM_PLAN/TASK_HISTORY.md#p11-complete)。
-- F6 实验场按 4 鳄→蜥、5 鳄→豹，浮稳后 Space。R 重摆，V 可关闭水体。日志 `logs/agent_workflow/p11_water/`。
-- 2026-11-19 P11 动物核心脱困。已有接触可退开或转开，墙和新核心保留阻挡。P11 72/72、Motor 27/27、P08 86/86，导入及 12 帧通过。日志 `logs/agent_workflow/p11_peer_escape/`。
 - 2026-11-19 P11 命中同帧起，受击模型跟随攻击者当前嘴位；按原上限封顶并查净空，松口渐回。末帧命中显示一帧，闭颌松软仍用原动作时钟。
 - P11 按三物种蒙皮重新拟合头、身、尾。地形使用完整碰撞形状，动物之间允许外层重合，靠对方 65% 水平躯干核心阻挡。参数集中在 `p11_collision_fit.tres`。
 - P11 合规目标挡停前冲，闭颌、命中窗口及松口继续走原时钟。豹起扑预检仍查墙和落地。
@@ -9,4 +10,3 @@
 - F6 `scenes/tests/animal_bite_reaction_lab.tscn`，1/2/3 选三组，Space 出招，R 重摆。Inspector 调 `p11_bite_reaction.tres` 的反馈时长、展示范围和摆角。
 - `bite_reaction_coordinator.gd` 在双方同 tick 采样后处理受击。开始/释放事件含双方身份和 interaction_id；伤害仍由 Resolver 结算。Motor 只为展示偏移查询净空。
 - 全动作穿插、水面画面及硬件 UNVERIFIED。P10 保留用户确认及历史证据。
-- 停在 P11。P12 待授权，生产动画和配对迁移归 P14。

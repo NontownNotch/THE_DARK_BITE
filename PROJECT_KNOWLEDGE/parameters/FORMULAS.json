@@ -1,5 +1,33 @@
 [
 {
+    "formula_id": "F-P12-JAGUAR-SURFACE-BITE",
+    "system": "encounters",
+    "title": "水面豹咬的片段时钟与根位移",
+    "expression": "phase_seconds=[load, close-load, duration-close]; water_knot=land_knot-Vector3.UP*land_knot.y",
+    "operations": [
+        "从既有 swim_bite 的蓄力和闭颌标记派生三阶段时长，Resolver 使用同一总时长。",
+        "沿用陆地扑击的轨迹节点相位，将米制位置投影到水面平行的平面。",
+        "真实碰撞可减少前冲。接触经 MotherReceiver 受理后按闭颌标记进入短时贴嘴反馈。"
+    ],
+    "rounding": "动作时长按浮点运算，采样跟随物理 tick。",
+    "limits": "仅水面配对。前冲受地形和动物核心阻挡，保持原嘴域、受击净空和距离限制。",
+    "use_conditions": "P11/P12 咬合实验场的第六组配对。",
+    "example": "已有 .50 s 蓄力、.68 s 闭颌及 1.0 s 总时长，分段为 .50/.18/.32 s。投影终点为 2 m 前方，实际行进受碰撞限制。",
+    "sources": [
+        "resources/animal/jaguar_p09_v1.tres",
+        "resources/animal/p09_pounce_profile.tres",
+        "scripts/animal/bite_reaction_lab.gd",
+        "scripts/animal/bite_adapter.gd"
+    ],
+    "parameter_ids": [
+        "PAR-PRESENTATION-P09-BITE_LOAD_METADATA",
+        "PAR-WORLD-P09-POUNCE-PROFILE",
+        "PAR-ENCOUNTERS-P09-BITE-MOUTH_OFFSET_M"
+    ],
+    "design_status": "PROPOSED",
+    "runtime_status": "IMPLEMENTED_TARGETED_CHECKS"
+},
+{
     "formula_id": "F-P11-PEER-COLLISION",
     "system": "world",
     "title": "按模型拟合地形碰撞与动物核心",

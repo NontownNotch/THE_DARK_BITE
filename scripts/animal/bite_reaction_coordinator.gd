@@ -30,7 +30,8 @@ func confirm_contact(victim, hit: Dictionary) -> void:
 	if clock.alias == &"" or clock.identity.get("attack_id") != hit.attack_id:
 		return
 	var marker: Dictionary = clock.spec.markers_s
-	var begin := maxf(clock.time_s, float(marker.get("land", marker.active_end)))
+	var closure := float(marker.get("land", marker.get("active_end", marker.get("close", clock.time_s))))
+	var begin := maxf(clock.time_s, closure)
 	var end := minf(begin + settings.bite_reaction_seconds, float(clock.spec.duration_s))
 	var grip: Dictionary = victim.closest_grip(source.mouth_position())
 	if settings.bite_reaction_seconds <= 0.0 or grip.is_empty():

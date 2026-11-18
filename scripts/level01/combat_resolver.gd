@@ -26,6 +26,12 @@ var _hit_targets: Dictionary = {}
 var contact_candidates: Callable
 ## Opt-in only: query until hit or full action end, emitting one final result.
 var contact_window_seconds := 0.0
+var _contact_receiver: Node3D
+var _contact_attacker: Node3D
+
+func is_committing_contact(receiver: Node3D, attacker: Node3D, data: Dictionary) -> bool:
+	return receiver != null and receiver == _contact_receiver and attacker != null and attacker == _contact_attacker \
+		and int(data.get("attack_id", -1)) == attack_id and int(data.get("attacker_id", -1)) == attacker.get_instance_id()
 
 
 func reset() -> void:
@@ -169,13 +175,19 @@ func _resolve_contacts(attacker: Node3D, final := true) -> void:
 		var data := {"attack_id": attack_id, "attacker_id": attacker.get_instance_id(),
 			"world_position": root_pose.origin, "hit_position": contact.hit_position,
 			"strength": _strength, "grade": _grade}
-		if target.receive_attack(data):
+		_contact_receiver = target
+		_contact_attacker = attacker
+		var accepted: bool = target.receive_attack(data)
+		_contact_receiver = null
+		_contact_attacker = null
+		if accepted:
 			hits = 1
 			break
 	if hits == 0 and not final:
 		return
 	_resolved = true
-	last_result = {"attack_id": attack_id, "hits": hits, "reason": "hit" if hits else "no_contact",
+	var reason := "hit" if hits else ("no_contact" if _hit_targets.is_empty() else "target_rejected")
+	last_result = {"attack_id": attack_id, "hits": hits, "reason": reason,
 		"strength": _strength, "grade": _grade}
 	attack_resolved.emit(last_result.duplicate())
 

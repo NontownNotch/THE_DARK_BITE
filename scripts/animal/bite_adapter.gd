@@ -17,19 +17,21 @@ var _poses: Array[Transform3D] = []
 
 func configure(owner_actor: Node3D) -> void:
 	actor = owner_actor
-	if actor is AnimalActor:
-		attack_profile = actor.profile.attack_profile
-	assert(attack_profile != null and attack_profile.valid())
-	resolver.windup_seconds = attack_profile.phases_seconds[0]
-	resolver.active_seconds = attack_profile.phases_seconds[1]
-	resolver.recovery_seconds = attack_profile.phases_seconds[2]
-	resolver.contact_window_seconds = attack_profile.duration_seconds()
+	use_attack_profile(actor.profile.attack_profile if actor is AnimalActor else attack_profile)
 	resolver.arc_degrees = settings.assist_arc_degrees
 	sweep.settings = settings
 	add_child(resolver)
 	resolver.contact_candidates = _contacts
 	previous = actor.global_transform
 	current = previous
+
+func use_attack_profile(profile: AnimalAttackProfile) -> void:
+	assert(profile != null and profile.valid())
+	attack_profile = profile
+	resolver.windup_seconds = profile.phases_seconds[0]
+	resolver.active_seconds = profile.phases_seconds[1]
+	resolver.recovery_seconds = profile.phases_seconds[2]
+	resolver.contact_window_seconds = profile.duration_seconds()
 
 func register_target(target: Node3D, areas: Array, actor_id: String, generation: int) -> void:
 	var weak_target: WeakRef = weakref(target)

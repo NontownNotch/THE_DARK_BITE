@@ -1,6 +1,18 @@
 # 动物系统任务交接
 
-## 当前 P11 — COMPLETE / USER_CONFIRMED（2026-11-19）
+## 当前 P12 — COMPLETE / USER_CONFIRMED（2026-11-19）
+
+- 用户确认 P12 完成，含伏击与伤害规则、水面输入补修和水面豹→鳄配对。[确认记录](TASK_HISTORY.md#p12-complete)
+
+- F6 `scenes/tests/animal_bite_damage_lab.tscn`。1/2/3 选陆上鳄→蜥、鳄→豹、豹→鳄，4/5/6 选对应水面配对。第 6 组沿用豹原游泳咬击。按 Space 攻击，浮稳前的首次按键会保留至浮稳。2/5 可用 F 切换正面与背面，R 重摆。
+- 水面豹→鳄补充通过 40 项水面检查，覆盖实际前冲、一次受理、鳄鱼贴嘴松软和自动松口、遮挡以及恢复陆地配置。P09 动画 909/909、实图 40/40、P11 陆地 72/72、P12 25/25。视觉及硬件仍 UNVERIFIED。[补测记录](TASK_HISTORY.md#p12-jaguar-water)
+- 水面输入补修。浮稳前只缓存一击，重摆、切换、失焦或失去实验水域时清理。中断跃咬后，实际浮游接管时清除旧离水标志，允许再出招。水面 32/32、陆地 72/72、P12 25/25。[补测记录](TASK_HISTORY.md#p12-water-input)
+- `bite_damage_lab.gd` 将 P11 扫掠接触交原 StealthHealth、MotherReceiver 或 Enemy。同步受理后播放短时被咬；母体计数仅用于诊断。感知沿用原体采样参数，实验射线对准实验地形层。Inspector 继续使用 `reaction_settings`、`collision_fit` 和既有 AttackProfile。
+- 新接口 `CombatResolver.is_committing_contact`、`BiteTarget.damage_policy`、`StealthHealth.receive_contact`。结果可区分几何命中被拒和无接触，水花干扰及最后一个干扰采样帧不能授予伏击。没有新数值入口。
+- P12 25/25，J09/J10/J11 41/32/47 项全过，P08 86/86，P09 实图 40/40，P11 陆地 72/72、水面 23/23。旧蜥遭遇 31/32，已知 Main 比例断言仍失败。导入及 12 帧 exit 0；P11/P12 退出均报告既有对象泄漏。
+- 贴嘴画面、水面实玩及硬件 **UNVERIFIED**。P12 仅调度感知与接收器验收，实地图完整 AI 沿用 P09 实验；生产配对迁移归 P14。停止在 P12。[累计验收](TASK_HISTORY.md#p12-damage-policy)
+
+## 历史 P11 — COMPLETE / USER_CONFIRMED（2026-11-19）
 
 - 用户确认 P11 完成，覆盖双角色咬合、动态受击反馈、碰撞拟合与脱困及水面预设。沿用陆地 72/72、水面 23/23。人工视觉和硬件保持 UNVERIFIED。[确认记录](TASK_HISTORY.md#p11-complete)
 

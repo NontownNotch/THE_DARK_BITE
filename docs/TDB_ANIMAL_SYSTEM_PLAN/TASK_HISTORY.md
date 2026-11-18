@@ -45,7 +45,7 @@
 | P09.3 | 豹扑击及JaguarMotionAdapter | COMPLETE / USER_CONFIRMED | [移动补测](#p09-opening-walk)，[组合验收](#p09-encounter)，[扑击验收](#p09-continue) |
 | P10 | 泰加蜥角色及AI适配 | COMPLETE / USER_CONFIRMED | [用户确认](#p10-complete)，[P10 动作与实验 AI](#p10-tegu)，[P10.1 水线与转向](#p101-tegu-surface)，[P10.2 实图收口](#p102-tegu-map) |
 | P11 | 双角色咬合与短时被咬反馈 | COMPLETE / USER_CONFIRMED | [用户确认](#p11-complete)，[P11 验收](#p11-bite-reaction)，[水面验收](#p11-water-attacks) |
-| P12 | 伏击及伤害结果规则 | NOT_STARTED | — |
+| P12 | 伏击及伤害结果规则 | COMPLETE / USER_CONFIRMED | [用户确认](#p12-complete)，[定向验收](#p12-damage-policy)，[水面豹→鳄验收](#p12-jaguar-water) |
 | P13 | 脚部IK、身体与死亡表现 | NOT_STARTED | — |
 | P14 | 主关卡逐个迁移（含幼体接入） | NOT_STARTED | — |
 | P15 | 调参、性能与Windows交付 | NOT_STARTED | — |
@@ -722,3 +722,32 @@ SurfaceSwim用每tick动画头尾轴校平，并将头参考压到水平面下.0
 
 - 用户确认 P11 完成，范围包含双角色咬合、动态贴嘴及松软反馈、碰撞拟合与脱困、两组水面攻击预设。
 - 沿用陆地 72/72、水面 23/23、导入与 12 帧启动的既有证据。人工画面与硬件保持 UNVERIFIED，生产接入归 P14。P12 待授权。
+
+<a id="p12-damage-policy"></a>
+## 2026-11-19 P12 — 伏击及伤害结果规则
+
+- 新增 `scenes/tests/animal_bite_damage_lab.tscn`、`scripts/animal/bite_damage_lab.gd` 与 `tests/animal_bite_damage_test.gd`。修改 `bite_target.gd`、`combat_resolver.gd`、`jaguar_stealth_health.gd`。实验接触经 Resolver 同步授权后转给原伤害接收器。原视觉取样点、时钟、资源与硬件接口沿用。
+- 自动验收 25/25，覆盖警戒正面、背后隔墙、干扰防伏击、未重新接近拒绝、重新接近后第二次伏击死亡、豹扑鳄受理、母体存活及弱敌原死亡处理。J09 41/41、J10 32/32、J11 47/47，复测副本只重定向证据输出。P08 86/86、P09 实图 40/40、P11 陆地 72/72、水面 23/23。
+- 原弱敌遭遇 31/32，旧断言期望 .000955，现有 Main 为 .002；与 P10 记录相同。导入、12 帧启动 exit 0。P11 与 P12 都有 Godot 退出资源泄漏诊断，完整日志、命令和退出码见 `logs/agent_workflow/p12/`。画面及硬件 UNVERIFIED。
+- F6 新实验场，1/2/3 选陆上配对，4/5 选水面鳄跃咬，2/5 可按 F 对照正面，Space 攻击、R 重摆。实验保留真实接收器及感知证据，由 P09 实图实验验证原 AI 调度；P14 负责生产迁移。本次停止在 P12。
+
+<a id="p12-water-input"></a>
+## 2026-11-19 P12 — 水面空格攻击补修
+
+- 两组水面预设原先在浮稳判定拒绝后丢弃空格。跃咬中断后，浮游未清除攻击 Motor 的离水标志，后续动作请求也会被拒。P12 复现首轮 25/31，两类缺陷均出现。
+- `bite_reaction_lab.gd` 在既有浮稳门控内保留一次按键，重复按键合并；重摆、切换、失焦或失去预设水域时清理。`water_motor.gd` 在真实浮力接管时清除跃咬离水标志。原动作、伤害时序和浮力参数沿用。
+- `animal_bite_water_test.gd` 32/32，包含两组早按、重按只发一次、重置和关水清缓冲、跃咬失焦中断后再攻击。P07 水陆 77/77、陆地 72/72、P12 25/25，导入及 12 帧 exit 0。退出仍有既有资源泄漏。命令见 `logs/agent_workflow/p12_water_input/`。
+- 编辑器 F6 打开 P12 场景，按 4 或 5 后立即按 Space，检查浮稳后自动跃咬一次，松口后再按 Space 检查后续攻击。实际画面和硬件 UNVERIFIED。
+
+<a id="p12-jaguar-water"></a>
+## 2026-11-19 P12 — 水面美洲豹攻击母鳄
+
+- 在现有咬合场新增第 6 组，按 Space 可在浮稳后出招。复用 P09 `swim_bite` 动画的蓄力、闭颌和结束标记，通过原扑击配置派生水平轨迹。Resolver 仍独占结算，确认由 MotherReceiver 受理一次，鳄鱼短时贴嘴、松软并松口。切回 3 恢复陆地 Profile。
+- 共享代码为 `bite_reaction_lab.gd`、`bite_adapter.gd`、`bite_reaction_coordinator.gd`，P12 策略沿用 `bite_damage_lab.gd`，水面回归在 `animal_bite_water_test.gd`。既有资源、正式数值及 Main 场景沿用。新增派生关系 F-P12-JAGUAR-SURFACE-BITE。
+- 验收水面 40/40，P09 动画 909/909、实图 40/40、P11 陆地 72/72、P12 25/25，导入与 12 帧通过。侧身试验残余嘴距约 13.5 cm，预设改为迎向后最小采样 0 m。参数校验 0 错误/8 提示。既有退出泄漏仍在，人工画面及硬件 UNVERIFIED。日志 `logs/agent_workflow/p12_jaguar_water/`。
+
+<a id="p12-complete"></a>
+## 2026-11-19 P12 — COMPLETE / USER_CONFIRMED
+
+- 用户确认 P12 完成，范围包含伏击和伤害结果规则、水面空格攻击补修及水面美洲豹攻击母鳄。
+- 沿用已有定向验收，P12 25/25、陆地 72/72、水面 40/40。人工画面、水面实玩与硬件仍 UNVERIFIED，生产配对迁移归 P14。P13 待授权。

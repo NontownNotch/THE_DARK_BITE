@@ -84,6 +84,8 @@ func advance(actor: CharacterBody3D, intent: AnimalIntent, p: AnimalProfile, tic
 		probe.mode = &"SurfaceSwim"
 		var acceleration := -p.gravity_mps2
 		if probe.snapshot.surface_m != null:
+			# Buoyancy takes over from an ended or interrupted attack trajectory.
+			action_airborne = false
 			var goal: float = probe.snapshot.surface_m + p.body_size_m.y * (0.5 - settings.float_fraction)
 			acceleration = settings.spring_per_s2 * (goal - actor.global_position.y) - settings.vertical_damping_per_s * actor.velocity.y
 		actor.velocity.y = clampf(actor.velocity.y + acceleration * dt, -settings.vertical_limit_mps, settings.vertical_limit_mps)
