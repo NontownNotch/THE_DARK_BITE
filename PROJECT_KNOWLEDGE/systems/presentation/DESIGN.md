@@ -1,5 +1,15 @@
 # 镜头、动物展示与界面
 
+2026-11-19 P11：命中确认时确定受击骨点，模型从当帧起逐帧朝攻击者当前嘴部位置移动。偏移受原距离上限及整身净空约束，松口渐回。闭颌时的松软骨姿仍按原动作钟。最后一帧才命中时，模型偏移一物理帧后复位。
+
+2026-11-18 P11：被咬角色在原攻击闭颌时暂时松软，颈、躯干、四肢和尾部依次摆动。贴合采用同 tick 采样的嘴部和目标骨位，展示偏移受距离和整身碰撞查询约束。角色碰撞根留在原位，动作结束时恢复正常动画。画面贴合和网格变形由 Godot 人工验收。
+
+泰加蜥水面短扑沿用直游的颈头和划水姿势，由同一攻击时钟叠加闭颌。实验靶命中后的反馈与旧 AI 警戒事件分别由各自的权威结果触发。P10 后续制作范围集中在水面活动。
+
+泰加蜥浮游时随水陆过渡逐渐露出更多身体。直游、静浮和左右转共用泳相，颈部转向弯内，头部抵消部分划水起伏，外侧腿加大划水。松开方向后逐渐回正，上岸时逐渐恢复陆地展示高度。P10 地图和 P07 水陆实验共用这组姿势。
+
+泰加蜥实验沿用原模型与蒙皮。静止用呼吸循环，步行保留交替脚相，跑动加快步频并强化横向脊柱和尾摆。警戒时抬头，受击与死亡各有姿势，逃离随实体速度转为跑步。P07 实际水陆状态驱动涉水、静浮、划水和上岸，爬行、舌动作与挣扎也可单独预览。运行时每只蜥有独立动画树和动作钟，实验的不同展示尺度共用同一套实体尺寸。足底、颌舌和形变仍待 Godot 人工核对。
+
 P09豹原地转时通过交替弧形迈步调整朝向。前进时遇到急转使用专用左右转步。走、快走和跑的过渡使用同一个渐变权重来确定姿态与脚步频率。地面和浮游咬击均有蓄力、前探闭颌和收势。浮游时先收胸和前爪，再扫水前探，颈根保持抬头，后腿与尾巴延续泳姿。已检查时间和关键姿态，观感仍待人工。
 
 P09关卡豹展示长度为母鳄可见头尾长度的一半。豹模型同比缩放，陆地脚底和浮游水线基准保持。游泳、转向与静浮抬高头部，水中咬击保留抬颈和划水。比例、接触与动作观感待人工验收。
@@ -358,6 +368,12 @@ Godot显示Python处理后的JPEG预览，不读取摄像头原始帧；预览�
 | <a id="par-presentation-p09-jaguar-rig-geometry"></a>**PAR-PRESENTATION-P09-JAGUAR-RIG-GEOMETRY**<br>bones;socket_bones;socket_offsets（P09实验）<br>Experimental P09 only; existing production movement/perception/water permissions unchanged | N/A; isolated Resource definition/override only → [gd_resource type="Resource" script_class="AnimalRigMap" format=3]  [ext_resource type="Script" path="res://scripts/animal/rig_map.gd" id="1_vj0p1"]  [resource] script = ExtResourc…（完整值见注册表） | 3441 exported rig/pose/sole/roundtrip checks passed; visual fit UNVERIFIED | bone-local m / basis<br>N/A mixed units…N/A mixed units | ↑Depends on the selected field; no monotonic difficulty claim<br>↓Depends on the selected field; no monotonic difficulty claim | PROPOSED / IMPLEMENTED |
 | <a id="par-presentation-p09-swim_head_pitch_rad"></a>**PAR-PRESENTATION-P09-SWIM_HEAD_PITCH_RAD**<br>豹游泳抬头俯仰角<br>Authoring angle about Blender +X at neck_01 on four water clips. No root or physical waterline change. | 0.38 in current AnimationSet metadata → 0.38 rad applied in four v3 clips | Authored neck pitch sampled by shared water animation. Real float mouth clearance 0.082445 m. | rad<br>N/A mixed units…N/A mixed units | ↑More raised neck pitch in water clips<br>↓Less raised neck pitch in water clips | PROPOSED / IMPLEMENTED |
 | <a id="par-presentation-p09-turn_step_metadata"></a>**PAR-PRESENTATION-P09-TURN_STEP_METADATA**<br>美洲豹转向迈步参数<br>Use arcing planted paw paths and actual angular displacement. No change to physical turning. | N/A; authored at the single AnimationSet source → Pivot ±0.58 rad/cycle with zero linear stride. Moving turns ±0.32 rad/cycle, stance travel 0.26 m. | Godot headless tested; visible blend and full terrain UNVERIFIED | s / m / rad / normalized phase<br>N/A mixed units…N/A mixed units | ↑Depends on dictionary field; no global tuning interpretation<br>↓Depends on dictionary field | PROPOSED / IMPLEMENTED |
+| <a id="par-presentation-p10-tegu-clip_metadata"></a>**PAR-PRESENTATION-P10-TEGU-CLIP_METADATA**<br>泰加蜥动作与步态元数据<br>P10 independent Tegu experiment | N/A; experiment resource or exported property is the single tuning source → 27 native specs. P10.2 surface short lunge derives its neck and paddling pose from swim and gets timing from the existing AttackProfile. P10.1 retains four water locomotion poses. | Water locomotion blends by measured angular velocity; the surface lunge follows one action clock. Visual review UNVERIFIED. | s / m / m/s / rad / cycle<br>N/A…N/A | ↑Depends on field<br>↓Depends on field | PROPOSED / IMPLEMENTED |
+| <a id="par-presentation-p10-tegu-review_scales"></a>**PAR-PRESENTATION-P10-TEGU-REVIEW_SCALES**<br>泰加蜥三实例展示比例<br>P10 independent Tegu experiment | N/A; experiment resource or exported property is the single tuning source → Vector3(1, 0.8, 1.2) for visual meshes only; Motor geometry stays on the existing P05 profile. | Vector3(1, 0.8, 1.2) for visual meshes only; Motor geometry stays on the existing P05 profile. | ratio<br>N/A…N/A | ↑Depends on field<br>↓Depends on field | PROPOSED / IMPLEMENTED |
+| <a id="par-presentation-p10-tegu-surface_reveal_m"></a>**PAR-PRESENTATION-P10-TEGU-SURFACE_REVEAL_M**<br>泰加蜥水面可见高度补偿<br>Lift the Tegu model smoothly as it floats. | 0.10 m in the Tegu AnimationSet → 0.1 | 0–0.10 m after the P07 water-weight smoothstep | m<br>N/A…N/A | ↑Exposes more of the mesh above the surface.<br>↓Lowers the visible silhouette. | PROPOSED / IMPLEMENTED |
+| <a id="par-presentation-p11-bite-reaction-limp_angle_rad"></a>**PAR-PRESENTATION-P11-BITE-REACTION-LIMP_ANGLE_RAD**<br>松软骨姿摆角上限<br>P11 独立实验的短时被咬反馈 | 0 → 0.4 | 按反馈相位衰减，局部骨旋转，不改骨骼缩放 | rad<br>0…1 | ↑UNKNOWN<br>↓UNKNOWN | PROPOSED / IMPLEMENTED |
+| <a id="par-presentation-p11-bite-reaction-reach_m"></a>**PAR-PRESENTATION-P11-BITE-REACTION-REACH_M**<br>贴嘴展示最大位移<br>P11 独立实验的短时被咬反馈 | 0 → 0.55 | 每物理帧按最新嘴部与受击骨点计算偏移，展示位移按 0.55 m 封顶并通过整身净空检查 | m<br>0…1 | ↑UNKNOWN<br>↓UNKNOWN | PROPOSED / IMPLEMENTED |
+| <a id="par-presentation-p11-bite-reaction-seconds"></a>**PAR-PRESENTATION-P11-BITE-REACTION-SECONDS**<br>被咬反馈上限<br>P11 独立实验的短时被咬反馈 | 0 → 0.18 | 限定闭颌松软段及其展示淡出；展示位移可从确认命中时提前起算，末帧命中仅展示一物理帧 | s<br>0…0.5 | ↑UNKNOWN<br>↓UNKNOWN | PROPOSED / IMPLEMENTED |
 | <a id="par-presentation-tripo-cavity-extraction"></a>**PAR-PRESENTATION-TRIPO-CAVITY-EXTRACTION**<br>Tripo口腔提取阈值<br>Offline Tripo oral extraction/geometry fit; original body, bones and gameplay remain unchanged | N/A offline explicit authoring configuration → {"profile_samples":96,"max_ray_hits":12,"ray_epsilon_ratio":5E-05,"minimum_gap_ratio":0.025,"minimum_profile_stations":12,"surface_margin_ratio":0.1,"visibility_tolerance_ratio":0.…（完整值见注册表） | N/A offline config; derived GLB skin and Godot mapping verified, user visual UNVERIFIED | target m; source normalized units UNKNOWN; dimensionless ratios/count/color/PBR<br>UNKNOWN | ↑Depends on field: higher cavity dimensions deepen geometry; weights controlled by normalized source fraction<br>↓Depends on field; do not change without inspecting source/target lip geometry | PROPOSED / VERIFIED |
 | <a id="par-presentation-tripo-cavity-juvenile-fit"></a>**PAR-PRESENTATION-TRIPO-CAVITY-JUVENILE-FIT**<br>Tripo幼体口腔几何拟合<br>Offline Tripo oral extraction/geometry fit; original body, bones and gameplay remain unchanged | N/A offline explicit authoring configuration → {"asset_id":"black_caiman_juvenile","candidate":"assets/models/animals/tripo_incoming/juvenile/candidate_01.glb","candidate_sha256":"00cfdd89ee4b18789c24a3c1512a4dcf69c7f8af06f3b6c…（完整值见注册表） | N/A offline config; derived GLB skin and Godot mapping verified, user visual UNVERIFIED | target m; source normalized units UNKNOWN; dimensionless ratios/count/color/PBR<br>UNKNOWN | ↑Depends on field: higher cavity dimensions deepen geometry; weights controlled by normalized source fraction<br>↓Depends on field; do not change without inspecting source/target lip geometry | PROPOSED / VERIFIED |
 | <a id="par-presentation-tripo-cavity-mother-fit"></a>**PAR-PRESENTATION-TRIPO-CAVITY-MOTHER-FIT**<br>Tripo母体口腔几何拟合<br>Offline Tripo oral extraction/geometry fit; original body, bones and gameplay remain unchanged | N/A offline explicit authoring configuration → {"asset_id":"black_caiman_nhmw","candidate":"assets/models/animals/tripo_incoming/mother/candidate_01.glb","candidate_sha256":"db93bd17f65de42600e74dad7fc09af68a2de360e19e2cba4ee6a…（完整值见注册表） | N/A offline config; derived GLB skin and Godot mapping verified, user visual UNVERIFIED | target m; source normalized units UNKNOWN; dimensionless ratios/count/color/PBR<br>UNKNOWN | ↑Depends on field: higher cavity dimensions deepen geometry; weights controlled by normalized source fraction<br>↓Depends on field; do not change without inspecting source/target lip geometry | PROPOSED / VERIFIED |
@@ -372,6 +388,34 @@ Godot显示Python处理后的JPEG预览，不读取摄像头原始帧；预览�
 ### 本系统公式与计算案例
 
 下列例子是说明运算步骤，不是新批准的设计值。每个公式的参数依赖由FORMULAS.json中的Parameter ID关联；同一参数修改后必须复核所有引用它的公式。
+
+#### F-P11-BITE-REACTION — 命中后动态贴嘴与闭颌反馈
+
+
+
+计算顺序：start=max(hit_time, close_or_land); end=min(start+duration, action_end); fade=(end-start)/2; weight=smoothstep(0,max(fade,start-hit_time),time-hit_time+dt)*smoothstep(0,fade,end-time); offset=clearance_checked(limit_length(ground_clamped(mouth-grip),reach)*weight); limp=sin(PI*(time-start)/(end-start)) during [start,end)
+
+取整：秒和米不取整；物理 tick 离散采样。。限制：闭颌松软反馈受动作结束限制，位移受距离和碰撞检查限制。末帧反馈在下一物理帧复位。。条件：P11 standalone confirmed bite reaction.。
+
+例子：P06 在 0.35 s 命中、0.50 s 闭颌时，模型同帧开始移动，至 0.50 s 贴合权重达 1；释放段至 0.68 s 渐回。
+
+输入参数ID：PAR-PRESENTATION-P11-BITE-REACTION-SECONDS、PAR-PRESENTATION-P11-BITE-REACTION-REACH_M、PAR-PRESENTATION-P11-BITE-REACTION-LIMP_ANGLE_RAD。输出是上述表达式的结果；不是另一个独立维护的配置值。
+
+代码来源：scripts/animal/bite_reaction_coordinator.gd scripts/animal/bite_limp_pose.gd resources/animal/p11_bite_reaction.tres。公式状态：；。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
+
+#### F-P10-TEGU-SURFACE — 蜥蜴浮游展示高度与转向混合
+
+沿用水探针的浮游权重，展示根渐升；转向强度按实际水中角速度归一，全左或全右泳姿按一个平滑权重叠到直游或静浮。
+
+计算顺序：visual_y=dry_y+surface_reveal_m*smoothstep(0,1,water_weight); turn=clamp(actual_yaw_radps/water_turn_limit_radps,-1,1); w=move_toward(last_turn,turn,dt/swim_blend_s); directional_weight=smoothstep(0,1,abs(w))
+
+取整：No runtime rounding. Water and blend weights are bounded to [0,1], while signed turn weight is bounded to [-1,1].。限制：Bone marker samples, not rendered mesh or complete route coverage. Visual/hardware UNVERIFIED.。条件：P10 and P07 Tegu presentation only.。
+
+例子：water_weight=0.5 gives 0.05 m visual rise; full weight gives 0.10 m. Measured jaw-tip idle clearance 0.122 m and 0.104 m minimum in tested directional sequence.
+
+输入参数ID：PAR-PRESENTATION-P10-TEGU-SURFACE_REVEAL_M、PAR-PRESENTATION-P10-TEGU-CLIP_METADATA、PAR-WORLD-P07-WATER-FLOAT_FRACTION、PAR-WORLD-P07-WATER-BLEND_S、PAR-WORLD-P07-WATER-TURN_SPEED_RADPS、PAR-PRESENTATION-P06-ANIMATION-SWIM_BLEND_S。输出是上述表达式的结果；不是另一个独立维护的配置值。
+
+代码来源：scripts/animal/tegu_animation_driver.gd scripts/animal/skeletal_animation_driver.gd scripts/animal/water_probe.gd resources/animal/tegu_p10_v1.tres。公式状态：PROPOSED；IMPLEMENTED_TARGETED_CHECKS。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
 
 #### F-CAMERA-LIMIT — 观察角被实际镜头视场裁剪
 

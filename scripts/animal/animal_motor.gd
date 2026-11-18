@@ -17,6 +17,8 @@ var action_path: Array[Transform3D] = []
 var action_path_tick := -1
 ## Optional local AI permission policy; no target/perception information.
 var motion_constraint: Callable
+## Opt-in experimental policy. Eligible bodies can stop travel without cancelling the attack clock.
+var attack_contact_bodies: Callable
 var avoidance = preload("res://scripts/animal/local_avoidance.gd").new()
 
 func configure(actor: CharacterBody3D, p: AnimalProfile) -> void:
@@ -118,28 +120,42 @@ func advance_action(actor: CharacterBody3D, motion, p: AnimalProfile, tick: int,
 	var prescribed_height: bool = motion.profile.hit_rules.get("trajectory_owns_height", false)
 	for index in range(motion.segments.size()):
 		var segment: Vector3 = motion.segments[index]
+		var peer_fraction := 1.0
+		if motion.contact_stopped:
+			segment = Vector3.UP * (segment.y if motion.water else 0.0)
+		elif prescribed_height and attack_contact_bodies.is_valid():
+			# Curved lunges may clear a short target before coming down on top
+			# of it. Stop across the takeoff plane and let gravity finish the arc.
+			var horizontal := segment.slide(Vector3.UP)
+			peer_fraction = _attack_peer_fraction(actor, float(motion.origin_y), horizontal)
+			segment -= horizontal * (1.0 - peer_fraction)
 		var next_pose := actor.global_transform
 		next_pose.origin += segment
 		if motion_constraint.is_valid() and not motion_constraint.call(actor.global_transform, next_pose):
 			blocked = true
 			break
-		if not motion.water and not prescribed_height and index == motion.segments.size() - 1:
+		if not motion.water and (not prescribed_height or motion.contact_stopped) and index == motion.segments.size() - 1:
 			_action_vertical_speed -= p.gravity_mps2 * dt
 			segment.y += _action_vertical_speed * dt
 		var collision := actor.move_and_collide(segment)
 		if collision:
 			floor_hit = collision.get_normal().dot(Vector3.UP) >= cos(p.max_slope_rad)
 			if not floor_hit:
-				blocked = true
+				blocked = _blocks_attack(actor, motion, collision)
+				action_path.append(actor.global_transform)
 				break
 			_action_vertical_speed = 0.0
 			var remainder := collision.get_remainder().slide(collision.get_normal())
 			if not remainder.is_zero_approx():
 				var second := actor.move_and_collide(remainder)
 				if second and second.get_normal().dot(Vector3.UP) < cos(p.max_slope_rad):
-					blocked = true
+					blocked = _blocks_attack(actor, motion, second)
+					action_path.append(actor.global_transform)
 					break
 		action_path.append(actor.global_transform)
+		if peer_fraction < 1.0:
+			motion.contact_stopped = true
+			break
 	action_airborne = actor.global_position.y > motion.origin_y + p.collision_margin_m * 2 if motion.water else not floor_hit
 	if prescribed_height and not motion.water:
 		action_airborne = not floor_hit and actor.global_position.y > motion.origin_y + p.collision_margin_m * 2
@@ -151,6 +167,39 @@ func advance_action(actor: CharacterBody3D, motion, p: AnimalProfile, tick: int,
 	actor.state.locomotion = &"Airborne" if action_airborne else &"Ground"
 	last_rejection = &"action_blocked" if blocked else &""
 	return blocked
+
+func get_attack_contact_bodies() -> Array[RID]:
+	if attack_contact_bodies.is_valid():
+		return attack_contact_bodies.call()
+	var bodies: Array[RID] = []
+	return bodies
+
+func _attack_peer_fraction(actor: CharacterBody3D, height: float, horizontal: Vector3) -> float:
+	if horizontal.is_zero_approx():
+		return 1.0
+	var candidates := get_attack_contact_bodies()
+	if candidates.is_empty():
+		return 1.0
+	var query := PhysicsTestMotionParameters3D.new()
+	var pose := actor.global_transform
+	pose.origin.y = height
+	query.from = pose
+	query.motion = horizontal
+	query.margin = actor.safe_margin
+	var result := PhysicsTestMotionResult3D.new()
+	if PhysicsServer3D.body_test_motion(actor.get_rid(), query, result) and candidates.has(result.get_collider_rid()):
+		return result.get_collision_safe_fraction()
+	return 1.0
+
+func _blocks_attack(actor: CharacterBody3D, motion, collision: KinematicCollision3D) -> bool:
+	var candidates := get_attack_contact_bodies()
+	for index in collision.get_collision_count():
+		if collision.get_normal(index).dot(Vector3.UP) >= cos(actor.floor_max_angle):
+			continue
+		if not candidates.has(collision.get_collider_rid(index)):
+			return true
+	motion.contact_stopped = true
+	return false
 
 func advance_fall(actor: CharacterBody3D, p: AnimalProfile, tick: int, dt: float) -> void:
 	assert(tick > _last_tick, "Duplicate Motor fall tick")
@@ -170,6 +219,18 @@ func advance_fall(actor: CharacterBody3D, p: AnimalProfile, tick: int, dt: float
 
 func grounded(actor: CharacterBody3D) -> bool:
 	return not action_airborne if _action_driven else actor.is_on_floor()
+
+## Preview-only clearance check for P11. Neither body changes pose or mask.
+func bite_offset_is_clear(actor: CharacterBody3D, attacker: CharacterBody3D, offset: Vector3) -> bool:
+	var query := PhysicsTestMotionParameters3D.new()
+	query.from = actor.global_transform
+	query.motion = offset
+	query.margin = actor.safe_margin
+	query.exclude_bodies = [attacker.get_rid()]
+	var peer := attacker.get_node_or_null("PeerCore") as StaticBody3D
+	if peer != null:
+		query.exclude_bodies = [attacker.get_rid(), peer.get_rid()]
+	return not PhysicsServer3D.body_test_motion(actor.get_rid(), query)
 
 func set_branch_context(confirmed: bool, left_yaw: float = 0, right_yaw: float = 0) -> void:
 	avoidance.set_branch_context(confirmed, left_yaw, right_yaw)

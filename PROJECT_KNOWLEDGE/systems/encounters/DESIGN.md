@@ -1,3 +1,15 @@
+# P11 咬合反馈（2026-11-18）
+
+近身贴碰撞箱时，合规攻击目标可以挡停前冲，但闭颌与恢复继续沿原攻击钟推进。豹的起扑预检排除合规目标的身体，墙面、其他实体和落地支撑仍参加预检；实际 Motor 继续与目标相撞。命中仍由嘴域、朝向和遮挡判定。
+
+母鳄可咬泰加蜥和美洲豹，美洲豹只咬鳄鱼。攻击沿用原动作和命中结算。确认命中后，目标短暂失去主动移动，按闭颌时钟松软下垂，并在嘴部净空且距离够近时随嘴短暂贴合。动作自动松口，受击双方重置、死亡、切换、失焦或介质失效即结束反馈。P11 取消可操作的持续含咬、拖拽、争夺、挣脱和翻滚。
+
+# P10 泰加蜥实验（2026-11-18）
+
+在原地图水道中，相邻方向接近且距离较短的路点可一起用于转向，避免浮游惯性让蜥蜴绕回每个采样点。终点仍按原精度验实际抵达。靠近巢穴后先警戒，再用同一短扑曲线驱动水面划水和闭颌；伤害由 Resolver 根据实际路径结算。原路线许可、警戒时长和退出条件继续沿用。
+
+原 AI 继续比较巢穴入口、观察守护压力并决定是否撤离。独立实验的 AI 只提交朝向和移动意向，实体经 Motor 加减速和整身碰撞后反馈真实到达。FLEE 可展示奔跑，只有到达出口并连续身处巢穴威胁区外，才提交原退出结果。准备扑幼体用警戒姿势，原事件仍只表达威胁，短扑的实验靶命中由 Resolver 结算。一次动作只提交一次结果，隔墙、死亡和重置关掉查询。
+
 # P09豹扑击与原AI实验（2026-11-18）
 
 关卡版实验可用键盘移动母体，观察新豹模型在原领地规则下确认、追踪和失视搜索。母体的有效伏击驱动豹的硬直和受伤动画，重置同时清理两侧状态。扑击的撞墙、挥空与一次命中在动作实验场单独复现。
@@ -295,6 +307,8 @@ flowchart LR
 | <a id="par-encounters-enemy-obstacle_mask"></a>**PAR-ENCOUNTERS-ENEMY-OBSTACLE_MASK**<br>实体障碍查询位标<br>配置实体障碍查询位标；适用对象与分支见来源、使用条件和关联公式。 | 1 → 1 | Main/EnemyPlaceholder=1 | bitmask（位标）<br>N/A…N/A | ↑N/A（编码/选择值，不能按大或小调平衡）<br>↓N/A（编码/选择值，不能按大或小调平衡） | UNKNOWN / VERIFIED |
 | <a id="par-encounters-noise_emitter-swim_interval"></a>**PAR-ENCOUNTERS-NOISE_EMITTER-SWIM_INTERVAL**<br>移动水声发送间隔<br>配置移动水声发送间隔；适用对象与分支见来源、使用条件和关联公式。 | 0.4 → 0.4 | Main/NoiseEmitter=0.4 | bitmask（位标）<br>N/A…N/A | ↑N/A（编码/选择值，不能按大或小调平衡）<br>↓N/A（编码/选择值，不能按大或小调平衡） | UNKNOWN / VERIFIED |
 | <a id="par-encounters-p09-bite-mouth_offset_m"></a>**PAR-ENCOUNTERS-P09-BITE-MOUTH_OFFSET_M**<br>mouth_offset_m（P09实验）<br>Experimental P09 only; existing production movement/perception/water permissions unchanged | Inherited bite_settings.gd mouth_offset_m=Vector3(0,0,-1.3); this P09 Resource explicitly overrides it → Vector3(-0.004741446, 0.038516426, -0.581660509) | Shared Tree native aliases/28 clips + actual Motor/pounce exercised; visual/hardware UNVERIFIED | m (actor local)<br>N/A mixed units…N/A mixed units | ↑Depends on the selected field; no monotonic difficulty claim<br>↓Depends on the selected field; no monotonic difficulty claim | PROPOSED / IMPLEMENTED |
+| <a id="par-encounters-p10-tegu-attack_profile"></a>**PAR-ENCOUNTERS-P10-TEGU-ATTACK_PROFILE**<br>泰加蜥短扑时序与累计轨迹<br>P10 independent Tegu experiment | N/A; experiment resource or exported property is the single tuning source → [0.10,0.10,0.35] s and 0.32 m forward range shared by ground and surface. Surface selects swim_lunge_short and uses the same cumulative land knots. | Whole-action swept contact with one result; P10 map fixture verified floating strike and height preservation. | s / m / normalized phase<br>N/A…N/A | ↑Depends on field<br>↓Depends on field | PROPOSED / IMPLEMENTED |
+| <a id="par-encounters-p10-tegu-mouth_proxy"></a>**PAR-ENCOUNTERS-P10-TEGU-MOUTH_PROXY**<br>泰加蜥短扑嘴域<br>P10 independent Tegu experiment | N/A; experiment resource or exported property is the single tuning source → Offset (0,0.06,-0.57); sweep radius .09; forward assist range zero; rear tolerance .09; lab target radius .09. | Ground offset (0,0.06,-0.57) m; surface Y adds the P10.1 display lift to 0.16 m. Sweep radius, assist range, rear tolerance and target radius retain their resource values. | m<br>N/A…N/A | ↑Depends on field<br>↓Depends on field | PROPOSED / IMPLEMENTED |
 | <a id="par-encounters-perception_component-occluder_mask"></a>**PAR-ENCOUNTERS-PERCEPTION_COMPONENT-OCCLUDER_MASK**<br>视线遮挡查询位标<br>配置视线遮挡查询位标；适用对象与分支见来源、使用条件和关联公式。 | 4 → 4 | Main/EnemyPlaceholder/PerceptionComponent=4; Main/Jaguar/PerceptionComponent=5 | bitmask（位标）<br>N/A…N/A | ↑N/A（编码/选择值，不能按大或小调平衡）<br>↓N/A（编码/选择值，不能按大或小调平衡） | UNKNOWN / OVERRIDDEN |
 | <a id="par-encounters-perception_test-collision_layer-17852b2de3"></a>**PAR-ENCOUNTERS-PERCEPTION_TEST-COLLISION_LAYER-17852B2DE3**<br>场景属性：collision_layer<br>配置Observer的collision_layer；位置/形状/光色等归场景，不自动等同玩法平衡。 | UNKNOWN（场景显式值不是引擎默认；若绑定脚本可追源ID） → 4 | UNVERIFIED | bitmask（位标）<br>N/A…N/A | ↑按该属性分量改变摆放/形状/显示；方向取决于轴和对象，不能一概当作更强。<br>↓反向改变对应分量；会间接影响通行、视线或构图，需人工核对。 | UNKNOWN / IMPLEMENTED |
 | <a id="par-encounters-perception_test-collision_mask-01d5cbfb80"></a>**PAR-ENCOUNTERS-PERCEPTION_TEST-COLLISION_MASK-01D5CBFB80**<br>相机障碍查询位标<br>配置相机障碍查询位标；适用对象与分支见来源、使用条件和关联公式。 | UNKNOWN（场景显式值不是引擎默认；若绑定脚本可追源ID） → 0 | UNVERIFIED | bitmask（位标）<br>N/A…N/A | ↑按该属性分量改变摆放/形状/显示；方向取决于轴和对象，不能一概当作更强。<br>↓反向改变对应分量；会间接影响通行、视线或构图，需人工核对。 | UNKNOWN / IMPLEMENTED |
@@ -321,6 +335,20 @@ flowchart LR
 ### 本系统公式与计算案例
 
 下列例子是说明运算步骤，不是新批准的设计值。每个公式的参数依赖由FORMULAS.json中的Parameter ID关联；同一参数修改后必须复核所有引用它的公式。
+
+#### F-P10-TEGU-MOTION — 泰加蜥路径减速、实际步态与短扑同钟
+
+原 AI 路线决策产生朝向及速度意向，实体碰撞后的位置和连续越区时间决定原退出语义。步态取实际前进速度，攻击同钟推进显式轨迹与嘴域查询。
+
+计算顺序：request_mps=min(ai_speed_mps,medium_max_mps,sqrt(2*medium_braking_mps2*aim_range_m),aim_range_m/dt); land_speed=move_toward(last_speed,request_mps,rate_mps2*dt); cycle_hz=abs(measured_velocity dot forward)/(mixed_stride_m*display_scale); duration_s=sum(phases_seconds); displacement=locked_basis*(cumulative(t)-cumulative(prev)); surface_mouth_y=base_mouth_y+surface_reveal_m; exit=abandoned AND arrived AND continuous_outside>=resolved_seconds
+
+取整：Float32 authored profile marks; normalized phase [0,1]; collision before contact。限制：One complete authored map approach and exit verified. Visual and hardware UNVERIFIED.。条件：Independent P10 lab and Tegu visuals in P07; no new production parameters.。
+
+例子：0.10 + 0.10 + 0.35 = 0.55 s; surface mouth Y=0.06+0.10=0.16 m. Tested D–G approach traveled 69.06 m; confirmed E exit ended within the original 0.04 m tolerance.
+
+输入参数ID：PAR-PRESENTATION-P10-TEGU-CLIP_METADATA、PAR-PRESENTATION-P10-TEGU-REVIEW_SCALES、PAR-ENCOUNTERS-P10-TEGU-ATTACK_PROFILE、PAR-ENCOUNTERS-P10-TEGU-MOUTH_PROXY、PAR-ENCOUNTERS-ENEMY-WANDER_SPEED、PAR-ENCOUNTERS-ENEMY-APPROACH_SPEED、PAR-ENCOUNTERS-ENEMY-FLEE_SPEED、PAR-ENCOUNTERS-ENEMY-WAYPOINT_TOLERANCE、PAR-WORLD-P07-WATER-SPEED_MPS、PAR-WORLD-P07-WATER-ACCELERATION_MPS2、PAR-ENCOUNTERS-ENEMY-MOVEMENT_ALIGNMENT_DEGREES、PAR-ENCOUNTERS-ENEMY-RESOLVED_SECONDS、PAR-PRESENTATION-P10-TEGU-SURFACE_REVEAL_M。输出是上述表达式的结果；不是另一个独立维护的配置值。
+
+代码来源：scripts/animal/tegu_motor.gd scripts/animal/tegu_ai_port.gd scripts/animal/tegu_clip_builder.gd scripts/animal/tegu_combat.gd scripts/animal/tegu_lab.gd。公式状态：PROPOSED；IMPLEMENTED_TARGETED_CHECKS。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
 
 #### F-COMBAT-CYCLE — 攻击时段与冷却合并
 

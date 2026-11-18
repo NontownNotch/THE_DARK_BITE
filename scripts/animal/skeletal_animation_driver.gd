@@ -58,7 +58,7 @@ func build(actor: AnimalActor) -> void:
 	physical_water = actor.get_node("WaterProbe") as AnimalWaterProbe
 	var visual := actor.get_node("VisualRoot")
 	animation_set = loader.compatible_set(actor.profile.animation_set)
-	if not loader.errors.is_empty() or not loader.build(visual, animation_set):
+	if not loader.errors.is_empty() or not loader.build(visual, animation_set, actor.profile.rig_map):
 		errors.append_array(loader.errors)
 		return
 	for child in visual.get_children():
@@ -283,7 +283,7 @@ func sample(actor: AnimalActor, delta: float) -> Dictionary:
 	tree.set("parameters/Base/Ground/Move/blend_position", _move_blend)
 	var swim_reference: float = spec.swim_fast.reference_speed_mps
 	var swim_speed := clampf(speed / swim_reference, 0.0, 1.0) if swim_reference > 0 else 0.0
-	var swim_turn := clampf(actor.motor.angular_velocity_radps / actor.motor.avoidance.turn_speed, -1.0, 1.0)
+	var swim_turn := clampf(actor.motor.angular_velocity_radps / _swim_turn_limit(actor), -1.0, 1.0)
 	if native and target_base == "SurfaceSwim":
 		var turn_speed_at_body := absf(actor.motor.angular_velocity_radps) * actor.profile.body_radius_m
 		var stroke_rate := clampf(maxf(speed, turn_speed_at_body) / swim_reference, 0, 1) if swim_reference > 0 else 0.0
@@ -291,8 +291,9 @@ func sample(actor: AnimalActor, delta: float) -> Dictionary:
 	swim_speed_weight = move_toward(swim_speed_weight, swim_speed, delta / settings.swim_blend_s)
 	swim_turn_weight = move_toward(swim_turn_weight, swim_turn, delta / settings.swim_blend_s)
 	tree.set("parameters/Base/SurfaceSwim/Speed/blend_position", swim_speed_weight)
-	tree.set("parameters/Base/SurfaceSwim/Turn/blend_position", -swim_turn_weight)
-	tree.set("parameters/Base/SurfaceSwim/TurnWeight/blend_amount", absf(swim_turn_weight))
+	var mix := _swim_turn_mix()
+	tree.set("parameters/Base/SurfaceSwim/Turn/blend_position", mix.x)
+	tree.set("parameters/Base/SurfaceSwim/TurnWeight/blend_amount", mix.y)
 	var duration := settings.hurt_blend_s if clock.alias in [&"hurt_L", &"hurt_R"] else settings.action_blend_s
 	_action_weight = move_toward(_action_weight, 1.0 if clock.alias != &"" else 0.0, delta / duration)
 	var alive := actor.state.life == &"Alive"
@@ -350,6 +351,12 @@ func sample(actor: AnimalActor, delta: float) -> Dictionary:
 		parameters.ik_weight = physical_water.ik_weight
 		clip = StringName(target_base) if target_base != "Ground" else clip
 	return snapshot
+
+func _swim_turn_limit(actor: AnimalActor) -> float:
+	return actor.motor.avoidance.turn_speed
+
+func _swim_turn_mix() -> Vector2:
+	return Vector2(-swim_turn_weight, absf(swim_turn_weight))
 
 func clear() -> void:
 	turn_phase = 0.0

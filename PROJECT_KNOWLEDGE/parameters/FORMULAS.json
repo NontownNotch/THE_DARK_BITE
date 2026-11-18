@@ -1,5 +1,143 @@
 [
 {
+    "formula_id": "F-P11-PEER-COLLISION",
+    "system": "world",
+    "title": "按模型拟合地形碰撞与动物核心",
+    "expression": "world_hull = union_for_reporting(body, head, tail); peer_core.size = body.size * Vector3(ratio, 1, ratio); peer_core.center = body.center",
+    "operations": [
+        "Measure model vertices after skinning in actor space and fit body, head and tail.",
+        "Keep the three fitted boxes for world contacts.",
+        "Scale the receiving torso core horizontally and preserve its center/height.",
+        "For an existing contact, accept retreat or tangential travel when the separating normal and sampled contact depth permit it. Still query the world and all new cores."
+    ],
+    "rounding": "Authored boxes rounded to 0.001 m. No runtime rounding.",
+    "limits": "The world uses all three boxes. At an existing peer contact, sampled depth may not exceed its initial value plus the actor's existing safe margin.",
+    "use_conditions": "P11 collision lab Only.",
+    "example": "Jaguar torso .346 m wide × 0.65 = .2249 m wide peer core.",
+    "sources": [
+        "scripts/animal/bite_collision_fit.gd",
+        "resources/animal/p11_collision_fit.tres",
+        "scripts/animal/animal_motor.gd",
+        "scripts/animal/local_avoidance.gd"
+    ],
+    "parameter_ids": [
+        "PAR-WORLD-P11-HULL-CAIMAN",
+        "PAR-WORLD-P11-HULL-JAGUAR",
+        "PAR-WORLD-P11-HULL-TEGU",
+        "PAR-WORLD-P11-PEER-CORE-HORIZONTAL-RATIO",
+        "PAR-WORLD-ANIMAL_LAB-PROFILE-COLLISION_MARGIN_M"
+    ]
+},
+{
+    "formula_id": "F-P11-BITE-REACTION",
+    "system": "presentation",
+    "title": "命中后动态贴嘴与闭颌反馈",
+    "expression": "start=max(hit_time, close_or_land); end=min(start+duration, action_end); fade=(end-start)/2; weight=smoothstep(0,max(fade,start-hit_time),time-hit_time+dt)*smoothstep(0,fade,end-time); offset=clearance_checked(limit_length(ground_clamped(mouth-grip),reach)*weight); limp=sin(PI*(time-start)/(end-start)) during [start,end)",
+    "operations": [
+        "确认命中并固定受击骨点。同一物理帧开始按最新嘴部世界位置计算展示偏移。",
+        "陆地偏移不向下，按距离封顶后混合，并检查完整碰撞体净空。",
+        "闭颌后仍按原相位驱动骨旋转。最后一帧命中只采样一次 smoothstep(0,duration,dt) 的展示权重。"
+    ],
+    "rounding": "秒和米不取整；物理 tick 离散采样。",
+    "limits": "闭颌松软反馈受动作结束限制，位移受距离和碰撞检查限制。末帧反馈在下一物理帧复位。",
+    "use_conditions": "P11 standalone confirmed bite reaction.",
+    "example": "P06 在 0.35 s 命中、0.50 s 闭颌时，模型同帧开始移动，至 0.50 s 贴合权重达 1；释放段至 0.68 s 渐回。",
+    "sources": [
+        "scripts/animal/bite_reaction_coordinator.gd",
+        "scripts/animal/bite_limp_pose.gd",
+        "resources/animal/p11_bite_reaction.tres"
+    ],
+    "parameter_ids": [
+        "PAR-PRESENTATION-P11-BITE-REACTION-SECONDS",
+        "PAR-PRESENTATION-P11-BITE-REACTION-REACH_M",
+        "PAR-PRESENTATION-P11-BITE-REACTION-LIMP_ANGLE_RAD"
+    ]
+},
+{
+    "formula_id": "F-P10-TEGU-SURFACE",
+    "system": "presentation",
+    "title": "蜥蜴浮游展示高度与转向混合",
+    "explanation": "沿用水探针的浮游权重，展示根渐升；转向强度按实际水中角速度归一，全左或全右泳姿按一个平滑权重叠到直游或静浮。",
+    "expression": "visual_y=dry_y+surface_reveal_m*smoothstep(0,1,water_weight); turn=clamp(actual_yaw_radps/water_turn_limit_radps,-1,1); w=move_toward(last_turn,turn,dt/swim_blend_s); directional_weight=smoothstep(0,1,abs(w))",
+    "operations": ["Read the current water weight and actual yaw speed from the physics tick.", "Normalize and filter yaw before selecting the side and easing its blend.", "Ease presentation height using water weight after animation sampling."],
+    "rounding": "No runtime rounding. Water and blend weights are bounded to [0,1], while signed turn weight is bounded to [-1,1].",
+    "sources": [
+        "scripts/animal/tegu_animation_driver.gd",
+        "scripts/animal/skeletal_animation_driver.gd",
+        "scripts/animal/water_probe.gd",
+        "resources/animal/tegu_p10_v1.tres"
+    ],
+    "parameter_ids": [
+        "PAR-PRESENTATION-P10-TEGU-SURFACE_REVEAL_M",
+        "PAR-PRESENTATION-P10-TEGU-CLIP_METADATA",
+        "PAR-WORLD-P07-WATER-FLOAT_FRACTION",
+        "PAR-WORLD-P07-WATER-BLEND_S",
+        "PAR-WORLD-P07-WATER-TURN_SPEED_RADPS",
+        "PAR-PRESENTATION-P06-ANIMATION-SWIM_BLEND_S"
+    ],
+    "use_conditions": "P10 and P07 Tegu presentation only.",
+    "example": "water_weight=0.5 gives 0.05 m visual rise; full weight gives 0.10 m. Measured jaw-tip idle clearance 0.122 m and 0.104 m minimum in tested directional sequence.",
+    "limits": "Bone marker samples, not rendered mesh or complete route coverage. Visual/hardware UNVERIFIED.",
+    "design_status": "PROPOSED",
+    "runtime_status": "IMPLEMENTED_TARGETED_CHECKS",
+    "history": [
+        {
+            "date": "2026-11-18",
+            "change": "P10.1 waterline and side-swim presentation."
+        }
+    ]
+},
+{
+    "formula_id": "F-P10-TEGU-MOTION",
+    "system": "encounters",
+    "title": "泰加蜥路径减速、实际步态与短扑同钟",
+    "explanation": "原 AI 路线决策产生朝向及速度意向，实体碰撞后的位置和连续越区时间决定原退出语义。步态取实际前进速度，攻击同钟推进显式轨迹与嘴域查询。",
+    "expression": "request_mps=min(ai_speed_mps,medium_max_mps,sqrt(2*medium_braking_mps2*aim_range_m),aim_range_m/dt); land_speed=move_toward(last_speed,request_mps,rate_mps2*dt); cycle_hz=abs(measured_velocity dot forward)/(mixed_stride_m*display_scale); duration_s=sum(phases_seconds); displacement=locked_basis*(cumulative(t)-cumulative(prev)); surface_mouth_y=base_mouth_y+surface_reveal_m; exit=abandoned AND arrived AND continuous_outside>=resolved_seconds",
+    "operations": [
+        "Plan through original navigation and preserve original entrance scoring/memory.",
+        "For surface steering, join aligned samples within one body length. Intermediate samples use body-radius tolerance; terminal arrival uses the legacy waypoint tolerance. Apply the active medium's acceleration and compound collision.",
+        "Sweep the actual path through the shared Resolver, stopping on wall/hurt/reset/death."
+    ],
+    "sources": [
+        "scripts/animal/tegu_motor.gd",
+        "scripts/animal/tegu_ai_port.gd",
+        "scripts/animal/tegu_clip_builder.gd",
+        "scripts/animal/tegu_combat.gd",
+        "scripts/animal/tegu_lab.gd"
+    ],
+    "parameter_ids": [
+        "PAR-PRESENTATION-P10-TEGU-CLIP_METADATA",
+        "PAR-PRESENTATION-P10-TEGU-REVIEW_SCALES",
+        "PAR-ENCOUNTERS-P10-TEGU-ATTACK_PROFILE",
+        "PAR-ENCOUNTERS-P10-TEGU-MOUTH_PROXY",
+        "PAR-ENCOUNTERS-ENEMY-WANDER_SPEED",
+        "PAR-ENCOUNTERS-ENEMY-APPROACH_SPEED",
+        "PAR-ENCOUNTERS-ENEMY-FLEE_SPEED",
+        "PAR-ENCOUNTERS-ENEMY-WAYPOINT_TOLERANCE",
+        "PAR-WORLD-P07-WATER-SPEED_MPS",
+        "PAR-WORLD-P07-WATER-ACCELERATION_MPS2",
+        "PAR-ENCOUNTERS-ENEMY-MOVEMENT_ALIGNMENT_DEGREES",
+        "PAR-ENCOUNTERS-ENEMY-RESOLVED_SECONDS",
+        "PAR-PRESENTATION-P10-TEGU-SURFACE_REVEAL_M"
+    ],
+    "use_conditions": "Independent P10 lab and Tegu visuals in P07; no new production parameters.",
+    "example": "0.10 + 0.10 + 0.35 = 0.55 s; surface mouth Y=0.06+0.10=0.16 m. Tested D–G approach traveled 69.06 m; confirmed E exit ended within the original 0.04 m tolerance.",
+    "rounding": "Float32 authored profile marks; normalized phase [0,1]; collision before contact",
+    "limits": "One complete authored map approach and exit verified. Visual and hardware UNVERIFIED.",
+    "runtime_status": "IMPLEMENTED_TARGETED_CHECKS",
+    "design_status": "PROPOSED",
+    "history": [
+        {
+            "date": "2026-11-18",
+            "change": "Initial P10 experiment; no official value approval"
+        },
+        {
+            "date": "2026-11-18",
+            "change": "P10.2 confirmed same-curve surface attack and bounded waypoint lookahead; reused numeric sources."
+        }
+    ]
+},
+{
     "version":  "1",
     "limits":  "No new production numeric approval. No static pose advertised as a clip; diving unavailable. Full map traversal/visual/hardware UNVERIFIED.",
     "sources":  [

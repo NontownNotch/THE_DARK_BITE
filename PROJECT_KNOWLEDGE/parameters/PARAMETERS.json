@@ -1,5 +1,735 @@
 [
 {
+    "parameter_id": "PAR-WORLD-P11-HULL-CAIMAN",
+    "chinese_name": "P11 母鳄三段碰撞包络",
+    "english_name": "P11 caiman fitted body, head and tail",
+    "system": "world",
+    "category": "H",
+    "official_design_value": "UNKNOWN",
+    "design_status": "PROPOSED",
+    "implementation_status": "IMPLEMENTED",
+    "file_path": "resources/animal/p11_collision_fit.tres",
+    "node_path": "BiteReactionLab.collision_fit",
+    "scene_name": "animal_bite_reaction_lab",
+    "git_commit": "working tree P11 collision fit",
+    "last_verified": "2026-11-18",
+    "formula_ids": [
+        "F-P11-PEER-COLLISION"
+    ],
+    "calculation_dependencies": [],
+    "data_source": "Godot displayed standing pose; CPU skinning sampled per vertex in actor-local metres",
+    "use_conditions": "P11 independent lab only. Body, head, tail are full World hulls.",
+    "evidence_refs": [
+        "logs/agent_workflow/p11_collision_fit/bounds.log"
+    ],
+    "unit": "m (actor-local x/y/z)",
+    "data_type": "Array[AABB]",
+    "default_value": "Empty dictionary when the P11 resource is not assigned",
+    "current_implementation_value": "0.723×0.288×2.827",
+    "script_or_resource_property": "hulls.caiman",
+    "source_line": 8,
+    "runtime_effective_value": "Full compound envelope 0.723×0.288×2.827 m; component origins/sizes in source.",
+    "scene_overrides": [
+        {
+            "file": "resources/animal/p11_collision_fit.tres",
+            "scope": "P11 lab",
+            "value": "0.723×0.288×2.827"
+        }
+    ],
+    "history": [
+        {
+            "date": "2026-11-18",
+            "before": "0.740×0.550×2.850",
+            "after": "0.723×0.288×2.827",
+            "reason": "Fit the current rendered anatomy",
+            "approval": "PROPOSED exact values; formal UNKNOWN"
+        }
+    ]
+},
+{
+    "parameter_id": "PAR-WORLD-P11-HULL-JAGUAR",
+    "chinese_name": "P11 美洲豹三段碰撞包络",
+    "english_name": "P11 jaguar fitted body, head and tail",
+    "system": "world",
+    "category": "H",
+    "official_design_value": "UNKNOWN",
+    "design_status": "PROPOSED",
+    "implementation_status": "IMPLEMENTED",
+    "file_path": "resources/animal/p11_collision_fit.tres",
+    "node_path": "BiteReactionLab.collision_fit",
+    "scene_name": "animal_bite_reaction_lab",
+    "git_commit": "working tree P11 collision fit",
+    "last_verified": "2026-11-18",
+    "formula_ids": [
+        "F-P11-PEER-COLLISION"
+    ],
+    "calculation_dependencies": [],
+    "data_source": "Godot displayed standing pose; CPU skinning sampled per vertex in actor-local metres",
+    "use_conditions": "P11 independent lab only. Body, head, tail are full World hulls.",
+    "evidence_refs": [
+        "logs/agent_workflow/p11_collision_fit/bounds.log"
+    ],
+    "unit": "m (actor-local x/y/z)",
+    "data_type": "Array[AABB]",
+    "default_value": "Empty dictionary when the P11 resource is not assigned",
+    "current_implementation_value": "0.346×0.702×1.418",
+    "script_or_resource_property": "hulls.jaguar",
+    "source_line": 9,
+    "runtime_effective_value": "Full compound envelope 0.346×0.702×1.418 m; component origins/sizes in source.",
+    "scene_overrides": [
+        {
+            "file": "resources/animal/p11_collision_fit.tres",
+            "scope": "P11 lab",
+            "value": "0.346×0.702×1.418"
+        }
+    ],
+    "history": [
+        {
+            "date": "2026-11-18",
+            "before": "0.800×0.700×3.100",
+            "after": "0.346×0.702×1.418",
+            "reason": "Fit the current rendered anatomy",
+            "approval": "PROPOSED exact values; formal UNKNOWN"
+        }
+    ]
+},
+{
+    "parameter_id": "PAR-WORLD-P11-HULL-TEGU",
+    "chinese_name": "P11 泰加蜥三段碰撞包络",
+    "english_name": "P11 tegu fitted body, head and tail",
+    "system": "world",
+    "category": "H",
+    "official_design_value": "UNKNOWN",
+    "design_status": "PROPOSED",
+    "implementation_status": "IMPLEMENTED",
+    "file_path": "resources/animal/p11_collision_fit.tres",
+    "node_path": "BiteReactionLab.collision_fit",
+    "scene_name": "animal_bite_reaction_lab",
+    "git_commit": "working tree P11 collision fit",
+    "last_verified": "2026-11-18",
+    "formula_ids": [
+        "F-P11-PEER-COLLISION"
+    ],
+    "calculation_dependencies": [],
+    "data_source": "Godot displayed standing pose; CPU skinning sampled per vertex in actor-local metres",
+    "use_conditions": "P11 independent lab only. Body, head, tail are full World hulls.",
+    "evidence_refs": [
+        "logs/agent_workflow/p11_collision_fit/bounds.log"
+    ],
+    "unit": "m (actor-local x/y/z)",
+    "data_type": "Array[AABB]",
+    "default_value": "Empty dictionary when the P11 resource is not assigned",
+    "current_implementation_value": "0.450×0.278×1.213",
+    "script_or_resource_property": "hulls.tegu",
+    "source_line": 10,
+    "runtime_effective_value": "Full compound envelope 0.450×0.278×1.213 m; component origins/sizes in source.",
+    "scene_overrides": [
+        {
+            "file": "resources/animal/p11_collision_fit.tres",
+            "scope": "P11 lab",
+            "value": "0.450×0.278×1.213"
+        }
+    ],
+    "history": [
+        {
+            "date": "2026-11-18",
+            "before": "0.600×0.300×2.500",
+            "after": "0.450×0.278×1.213",
+            "reason": "Fit the current rendered anatomy",
+            "approval": "PROPOSED exact values; formal UNKNOWN"
+        }
+    ]
+},
+{
+    "parameter_id": "PAR-WORLD-P11-PEER-CORE-HORIZONTAL-RATIO",
+    "chinese_name": "P11 动物互撞躯干核心的水平比例",
+    "english_name": "peer_core_horizontal_ratio",
+    "system": "world",
+    "category": "H",
+    "official_design_value": "UNKNOWN",
+    "design_status": "PROPOSED",
+    "implementation_status": "IMPLEMENTED",
+    "file_path": "resources/animal/p11_collision_fit.tres",
+    "node_path": "BiteReactionLab.collision_fit",
+    "scene_name": "animal_bite_reaction_lab",
+    "git_commit": "working tree P11 collision fit",
+    "last_verified": "2026-11-18",
+    "formula_ids": [
+        "F-P11-PEER-COLLISION"
+    ],
+    "calculation_dependencies": [],
+    "data_source": "Godot displayed standing pose; CPU skinning sampled per vertex in actor-local metres",
+    "use_conditions": "P11 independent lab only. Body, head, tail are full World hulls.",
+    "evidence_refs": [
+        "logs/agent_workflow/p11_collision_fit/bounds.log"
+    ],
+    "unit": "ratio",
+    "data_type": "float",
+    "default_value": 1,
+    "current_implementation_value": 0.65,
+    "script_or_resource_property": "peer_core_horizontal_ratio",
+    "source_line": 12,
+    "minimum": 0.1,
+    "maximum": 1,
+    "step": 0.01,
+    "range_scope": "Inspector interval",
+    "runtime_effective_value": "0.65 of torso x/z sizes, same y size; full hull versus target torso core. Existing contact allows retreat and turning within the original actor margin.",
+    "scene_overrides": [
+        {
+            "file": "resources/animal/p11_collision_fit.tres",
+            "scope": "P11 lab",
+            "value": 0.65
+        }
+    ],
+    "history": [
+        {
+            "date": "2026-11-18",
+            "before": "Full compound against full compound",
+            "after": 0.65,
+            "reason": "Permit limited shell overlap",
+            "approval": "PROPOSED exact value; formal UNKNOWN"
+        }
+    ]
+},
+{
+    "parameter_id": "PAR-PRESENTATION-P11-BITE-REACTION-SECONDS",
+    "chinese_name": "被咬反馈上限",
+    "english_name": "bite_reaction_seconds",
+    "system": "presentation",
+    "category": "J",
+    "purpose": "P11 独立实验的短时被咬反馈",
+    "official_design_value": "UNKNOWN",
+    "design_status": "PROPOSED",
+    "implementation_status": "IMPLEMENTED",
+    "data_type": "float",
+    "default_value": 0,
+    "step": 0.01,
+    "range_scope": "Inspector 建议范围",
+    "file_path": "resources/animal/p11_bite_reaction.tres",
+    "scene_name": "animal_bite_reaction_lab",
+    "node_path": "BiteReactionLab.reaction_settings",
+    "git_commit": "working tree P11",
+    "last_verified": "2026-11-18",
+    "data_source": "原攻击时钟和同 tick 嘴部姿态；P11 为展示反馈提案",
+    "calculation_dependencies": [],
+    "formula_ids": [
+        "F-P11-BITE-REACTION"
+    ],
+    "use_conditions": "独立实验，已确认的咬击。同介质且目标存活。",
+    "affected_modules": [
+        "scripts/animal/bite_reaction_coordinator.gd",
+        "scripts/animal/bite_reaction_participant.gd",
+        "scripts/animal/bite_limp_pose.gd"
+    ],
+    "runtime_assignments": [],
+    "evidence_refs": [
+        "logs/agent_workflow/p11/"
+    ],
+    "unit": "s",
+    "minimum": 0,
+    "maximum": 0.5,
+    "current_implementation_value": 0.18,
+    "script_or_resource_property": "bite_reaction_seconds",
+    "source_line": 7,
+    "runtime_effective_value": "限定闭颌松软段及其展示淡出；展示位移可从确认命中时提前起算，末帧命中仅展示一物理帧",
+    "notes": "人工视觉与硬件 UNVERIFIED。",
+    "scene_overrides": [
+        {
+            "file_path": "resources/animal/p11_bite_reaction.tres",
+            "value": 0.18
+        }
+    ],
+    "history": [
+        {
+            "git_commit": "working tree P11",
+            "date": "2026-11-18",
+            "before": 0,
+            "after": 0.18,
+            "reason": "由闭颌或扑咬落地标记起算，受确认命中及动作终点限制",
+            "approval": "PROPOSED; formal UNKNOWN"
+        },
+        {
+            "git_commit": "working tree P11 dynamic hit",
+            "date": "2026-11-19",
+            "before": "0.18 s after closure or landing",
+            "after": "0.18 s after closure or landing, also used for visual fade. Visual tracking starts on hit.",
+            "reason": "Display the confirmed attacker's live mouth position from the hit tick.",
+            "approval": "PROPOSED; formal UNKNOWN"
+        }
+    ]
+},
+{
+    "parameter_id": "PAR-PRESENTATION-P11-BITE-REACTION-REACH_M",
+    "chinese_name": "贴嘴展示最大位移",
+    "english_name": "bite_visual_reach_m",
+    "system": "presentation",
+    "category": "J",
+    "purpose": "P11 独立实验的短时被咬反馈",
+    "official_design_value": "UNKNOWN",
+    "design_status": "PROPOSED",
+    "implementation_status": "IMPLEMENTED",
+    "data_type": "float",
+    "default_value": 0,
+    "step": 0.01,
+    "range_scope": "Inspector 建议范围",
+    "file_path": "resources/animal/p11_bite_reaction.tres",
+    "scene_name": "animal_bite_reaction_lab",
+    "node_path": "BiteReactionLab.reaction_settings",
+    "git_commit": "working tree P11",
+    "last_verified": "2026-11-18",
+    "data_source": "原攻击时钟和同 tick 嘴部姿态；P11 为展示反馈提案",
+    "calculation_dependencies": [],
+    "formula_ids": [
+        "F-P11-BITE-REACTION"
+    ],
+    "use_conditions": "独立实验，已确认的咬击。同介质且目标存活。",
+    "affected_modules": [
+        "scripts/animal/bite_reaction_coordinator.gd",
+        "scripts/animal/bite_reaction_participant.gd",
+        "scripts/animal/bite_limp_pose.gd"
+    ],
+    "runtime_assignments": [],
+    "evidence_refs": [
+        "logs/agent_workflow/p11/"
+    ],
+    "unit": "m",
+    "minimum": 0,
+    "maximum": 1,
+    "current_implementation_value": 0.55,
+    "script_or_resource_property": "bite_visual_reach_m",
+    "source_line": 8,
+    "runtime_effective_value": "每物理帧按最新嘴部与受击骨点计算偏移，展示位移按 0.55 m 封顶并通过整身净空检查",
+    "notes": "人工视觉与硬件 UNVERIFIED。",
+    "scene_overrides": [
+        {
+            "file_path": "resources/animal/p11_bite_reaction.tres",
+            "value": 0.55
+        }
+    ],
+    "history": [
+        {
+            "git_commit": "working tree P11",
+            "date": "2026-11-18",
+            "before": 0,
+            "after": 0.55,
+            "reason": "嘴与抓附点的间距上限，路径由目标的整身碰撞体检查",
+            "approval": "PROPOSED; formal UNKNOWN"
+        },
+        {
+            "git_commit": "working tree P11 dynamic hit",
+            "date": "2026-11-19",
+            "before": "0.55 m gate on mouth-to-bone distance",
+            "after": "0.55 m cap on applied visual translation",
+            "reason": "Give distant confirmed hits a bounded positional response.",
+            "approval": "PROPOSED; formal UNKNOWN"
+        }
+    ]
+},
+{
+    "parameter_id": "PAR-PRESENTATION-P11-BITE-REACTION-LIMP_ANGLE_RAD",
+    "chinese_name": "松软骨姿摆角上限",
+    "english_name": "bite_limp_angle_rad",
+    "system": "presentation",
+    "category": "J",
+    "purpose": "P11 独立实验的短时被咬反馈",
+    "official_design_value": "UNKNOWN",
+    "design_status": "PROPOSED",
+    "implementation_status": "IMPLEMENTED",
+    "data_type": "float",
+    "default_value": 0,
+    "step": 0.01,
+    "range_scope": "Inspector 建议范围",
+    "file_path": "resources/animal/p11_bite_reaction.tres",
+    "scene_name": "animal_bite_reaction_lab",
+    "node_path": "BiteReactionLab.reaction_settings",
+    "git_commit": "working tree P11",
+    "last_verified": "2026-11-18",
+    "data_source": "原攻击时钟和同 tick 嘴部姿态；P11 为展示反馈提案",
+    "calculation_dependencies": [],
+    "formula_ids": [
+        "F-P11-BITE-REACTION"
+    ],
+    "use_conditions": "独立实验，已确认的咬击。同介质且目标存活。",
+    "affected_modules": [
+        "scripts/animal/bite_reaction_coordinator.gd",
+        "scripts/animal/bite_reaction_participant.gd",
+        "scripts/animal/bite_limp_pose.gd"
+    ],
+    "runtime_assignments": [],
+    "evidence_refs": [
+        "logs/agent_workflow/p11/"
+    ],
+    "unit": "rad",
+    "minimum": 0,
+    "maximum": 1,
+    "current_implementation_value": 0.4,
+    "script_or_resource_property": "bite_limp_angle_rad",
+    "source_line": 9,
+    "runtime_effective_value": "按反馈相位衰减，局部骨旋转，不改骨骼缩放",
+    "notes": "人工视觉与硬件 UNVERIFIED。",
+    "scene_overrides": [
+        {
+            "file_path": "resources/animal/p11_bite_reaction.tres",
+            "value": 0.4
+        }
+    ],
+    "history": [
+        {
+            "git_commit": "working tree P11",
+            "date": "2026-11-18",
+            "before": 0,
+            "after": 0.4,
+            "reason": "按反馈相位衰减，局部骨旋转，不改骨骼缩放",
+            "approval": "PROPOSED; formal UNKNOWN"
+        }
+    ]
+},
+{
+    "parameter_id": "PAR-PRESENTATION-P10-TEGU-SURFACE_REVEAL_M",
+    "chinese_name": "泰加蜥水面可见高度补偿",
+    "english_name": "surface_reveal_m",
+    "system": "presentation",
+    "category": "J",
+    "purpose": "Lift the Tegu model smoothly as it floats.",
+    "official_design_value": "UNKNOWN",
+    "current_implementation_value": 0.1,
+    "runtime_effective_value": "0–0.10 m after the P07 water-weight smoothstep",
+    "unit": "m",
+    "data_type": "float",
+    "default_value": "0.10 m in the Tegu AnimationSet",
+    "minimum": "N/A",
+    "maximum": "N/A",
+    "range_scope": "No Inspector clamp; derived runtime offset is bounded by P07 water_weight.",
+    "step": "N/A",
+    "formula": "F-P10-TEGU-SURFACE",
+    "calculation_dependencies": [
+        "PAR-WORLD-P07-WATER-FLOAT_FRACTION"
+    ],
+    "use_conditions": "P10 and P07 Tegu visual only.",
+    "affected_modules": [
+        "scripts/animal/tegu_animation_driver.gd"
+    ],
+    "data_source": "User requested greater surface exposure; numeric value is an implementation proposal.",
+    "file_path": "resources/animal/tegu_p10_v1.tres",
+    "scene_name": "tegu_lab / animal_water_lab",
+    "node_path": "AnimationDriver",
+    "script_or_resource_property": "gait_metadata.surface_reveal_m",
+    "source_line": 20,
+    "git_commit": "working tree P10.1",
+    "last_verified": "2026-11-18",
+    "history": [
+        {
+            "date": "2026-11-18",
+            "git_commit": "working tree",
+            "before": 0,
+            "after": 0.1,
+            "reason": "Increase exposed silhouette and clear the water around the mouth.",
+            "approval": "PROPOSED; formal UNKNOWN"
+        }
+    ],
+    "design_status": "PROPOSED",
+    "implementation_status": "IMPLEMENTED",
+    "notes": "Display offset only. Visual quality and equipment UNVERIFIED.",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [],
+    "formula_ids": [
+        "F-P10-TEGU-SURFACE"
+    ],
+    "increase_effect": "Exposes more of the mesh above the surface.",
+    "decrease_effect": "Lowers the visible silhouette.",
+    "source_hashes": {},
+    "verification_scope": "Actual waterline and bone-pose trajectory measured in the P10 map fixture.",
+    "evidence": [
+        "logs/agent_workflow/p10_1_water/tegu-final.log"
+    ]
+},
+    {
+        "parameter_id": "PAR-PRESENTATION-P10-TEGU-CLIP_METADATA",
+        "chinese_name": "泰加蜥动作与步态元数据",
+        "english_name": "native_clips",
+        "system": "presentation",
+        "category": "J",
+        "purpose": "P10 independent Tegu experiment",
+        "official_design_value": "UNKNOWN",
+        "current_implementation_value": "27 native specs. P10.2 surface short lunge derives its neck and paddling pose from swim and gets timing from the existing AttackProfile. P10.1 retains four water locomotion poses.",
+        "runtime_effective_value": "Water locomotion blends by measured angular velocity; the surface lunge follows one action clock. Visual review UNVERIFIED.",
+        "unit": "s / m / m/s / rad / cycle",
+        "data_type": "Resource authored values",
+        "default_value": "N/A; experiment resource or exported property is the single tuning source",
+        "minimum": "N/A",
+        "maximum": "N/A",
+        "range_scope": "Experimental authored values",
+        "step": "N/A",
+        "formula": "F-P10-TEGU-MOTION",
+        "calculation_dependencies": [],
+        "use_conditions": "P10 independent lab; animation also used by the P07 water lab. Production migration belongs to P14.",
+        "affected_modules": [
+            "scripts/animal/tegu_motor.gd",
+            "scripts/animal/tegu_ai_port.gd",
+            "scripts/animal/tegu_clip_builder.gd",
+            "scripts/animal/tegu_combat.gd",
+            "scripts/animal/tegu_lab.gd"
+        ],
+        "data_source": "P10 adaptation of original rig and existing P05/P07/weak enemy defaults. Numeric approval UNKNOWN.",
+        "file_path": "resources/animal/tegu_p10_v1.tres",
+        "scene_name": "tegu_lab",
+        "node_path": "TeguLab",
+        "script_or_resource_property": "native_clips",
+        "source_line": 22,
+        "git_commit": "working tree P10",
+        "last_verified": "2026-11-18",
+        "history": [
+            {
+                "git_commit": "working tree",
+                "after": "26 authored native specifications; original idle and walk sampled from GLB; reference speed = authored stride / duration; turn cadence 0.52 rad/cycle.",
+                "date": "2026-11-18",
+                "reason": "Initial P10 experimental adaptation",
+                "before": "No P10 runtime value",
+                "approval": "PROPOSED; formal UNKNOWN"
+            },
+            {
+                "git_commit": "working tree P10.1",
+                "after": "Joint-specific pitch, stroke counter-movement, yaw toward the turn and outer limb stroke; signed turn/float blend.",
+                "date": "2026-11-18",
+                "reason": "User requested more natural head transitions.",
+                "before": "Uniform neck/head pitch and a doubly weighted turn pose.",
+                "approval": "PROPOSED; formal UNKNOWN"
+            },
+            {
+                "git_commit": "working tree P10.2",
+                "after": "Surface short lunge uses the existing swim pose source and the common AttackProfile.",
+                "date": "2026-11-18",
+                "reason": "Enable the short lunge in the actual floating encounter.",
+                "before": "26 clips; only the ground short-lunge pose was mapped.",
+                "approval": "PROPOSED; formal UNKNOWN"
+            }
+        ],
+        "design_status": "PROPOSED",
+        "implementation_status": "IMPLEMENTED",
+        "notes": "Visual feel, full map traversal and hardware UNVERIFIED.",
+        "scene_overrides": [],
+        "runtime_assignments": [],
+        "use_sites": [],
+        "formula_ids": [
+            "F-P10-TEGU-MOTION",
+            "F-P10-TEGU-SURFACE"
+        ],
+        "increase_effect": "Depends on field",
+        "decrease_effect": "Depends on field",
+        "source_hashes": {},
+        "verification_scope": "P10 three-instance rig, animation, land/water patrol, obstacle and semantic fixture tests; visual validation UNVERIFIED.",
+        "evidence": [
+            "logs/agent_workflow/p10/tegu_p10_test.log",
+            "logs/agent_workflow/p10_1_water/tegu-final.log"
+        ]
+    },
+    {
+        "parameter_id": "PAR-PRESENTATION-P10-TEGU-REVIEW_SCALES",
+        "chinese_name": "泰加蜥三实例展示比例",
+        "english_name": "review_scales",
+        "system": "presentation",
+        "category": "J",
+        "purpose": "P10 independent Tegu experiment",
+        "official_design_value": "UNKNOWN",
+        "current_implementation_value": "Vector3(1, 0.8, 1.2) for visual meshes only; Motor geometry stays on the existing P05 profile.",
+        "runtime_effective_value": "Vector3(1, 0.8, 1.2) for visual meshes only; Motor geometry stays on the existing P05 profile.",
+        "unit": "ratio",
+        "data_type": "Resource authored values",
+        "default_value": "N/A; experiment resource or exported property is the single tuning source",
+        "minimum": "N/A",
+        "maximum": "N/A",
+        "range_scope": "Experimental authored values",
+        "step": "N/A",
+        "formula": "F-P10-TEGU-MOTION",
+        "calculation_dependencies": [],
+        "use_conditions": "P10 independent lab; animation also used by the P07 water lab. Production migration belongs to P14.",
+        "affected_modules": [
+            "scripts/animal/tegu_motor.gd",
+            "scripts/animal/tegu_ai_port.gd",
+            "scripts/animal/tegu_clip_builder.gd",
+            "scripts/animal/tegu_combat.gd",
+            "scripts/animal/tegu_lab.gd"
+        ],
+        "data_source": "P10 adaptation of original rig and existing P05/P07/weak enemy defaults. Numeric approval UNKNOWN.",
+        "file_path": "scripts/animal/tegu_lab.gd",
+        "scene_name": "tegu_lab",
+        "node_path": "TeguLab",
+        "script_or_resource_property": "review_scales",
+        "source_line": 8,
+        "git_commit": "working tree P10",
+        "last_verified": "2026-11-18",
+        "history": [
+            {
+                "git_commit": "working tree",
+                "after": "Vector3(1, 0.8, 1.2) for visual meshes only; Motor geometry stays on the existing P05 profile.",
+                "date": "2026-11-18",
+                "reason": "Initial P10 experimental adaptation",
+                "before": "No P10 runtime value",
+                "approval": "PROPOSED; formal UNKNOWN"
+            }
+        ],
+        "design_status": "PROPOSED",
+        "implementation_status": "IMPLEMENTED",
+        "notes": "Visual feel, full map traversal and hardware UNVERIFIED.",
+        "scene_overrides": [],
+        "runtime_assignments": [],
+        "use_sites": [],
+        "formula_ids": [
+            "F-P10-TEGU-MOTION"
+        ],
+        "increase_effect": "Depends on field",
+        "decrease_effect": "Depends on field",
+        "source_hashes": {},
+        "verification_scope": "P10 three-instance rig, animation, land/water patrol, obstacle and semantic fixture tests; visual validation UNVERIFIED.",
+        "evidence": [
+            "logs/agent_workflow/p10/tegu_p10_test.log"
+        ]
+    },
+    {
+        "parameter_id": "PAR-ENCOUNTERS-P10-TEGU-ATTACK_PROFILE",
+        "chinese_name": "泰加蜥短扑时序与累计轨迹",
+        "english_name": "ShortLunge.phases_seconds / trajectory_phases / trajectory_meters",
+        "system": "encounters",
+        "category": "J",
+        "purpose": "P10 independent Tegu experiment",
+        "official_design_value": "UNKNOWN",
+        "current_implementation_value": "[0.10,0.10,0.35] s and 0.32 m forward range shared by ground and surface. Surface selects swim_lunge_short and uses the same cumulative land knots.",
+        "runtime_effective_value": "Whole-action swept contact with one result; P10 map fixture verified floating strike and height preservation.",
+        "unit": "s / m / normalized phase",
+        "data_type": "Resource authored values",
+        "default_value": "N/A; experiment resource or exported property is the single tuning source",
+        "minimum": "N/A",
+        "maximum": "N/A",
+        "range_scope": "Experimental authored values",
+        "step": "N/A",
+        "formula": "F-P10-TEGU-MOTION",
+        "calculation_dependencies": [],
+        "use_conditions": "P10 independent lab; animation also used by the P07 water lab. Production migration belongs to P14.",
+        "affected_modules": [
+            "scripts/animal/tegu_motor.gd",
+            "scripts/animal/tegu_ai_port.gd",
+            "scripts/animal/tegu_clip_builder.gd",
+            "scripts/animal/tegu_combat.gd",
+            "scripts/animal/tegu_lab.gd"
+        ],
+        "data_source": "P10 adaptation of original rig and existing P05/P07/weak enemy defaults. Numeric approval UNKNOWN.",
+        "file_path": "resources/animal/tegu_p10_v1.tres",
+        "scene_name": "tegu_lab",
+        "node_path": "TeguLab",
+        "script_or_resource_property": "ShortLunge.phases_seconds / trajectory_phases / trajectory_meters",
+        "source_line": 8,
+        "git_commit": "working tree P10",
+        "last_verified": "2026-11-18",
+        "history": [
+            {
+                "git_commit": "working tree",
+                "after": "[0.10,0.10,0.35] s; [0,0.22222222,1]; cumulative forward [0,0.32,0.32] m. Whole-action swept contact with one result.",
+                "date": "2026-11-18",
+                "reason": "Initial P10 experimental adaptation",
+                "before": "No P10 runtime value",
+                "approval": "PROPOSED; formal UNKNOWN"
+            },
+            {
+                "git_commit": "working tree P10.2",
+                "after": "Existing phases and cumulative travel now drive the surface clip too.",
+                "date": "2026-11-18",
+                "reason": "Actual level approach patrol and nest strike occur at the surface.",
+                "before": "The short lunge accepted only Ground or Wade.",
+                "approval": "PROPOSED; formal UNKNOWN"
+            }
+        ],
+        "design_status": "PROPOSED",
+        "implementation_status": "IMPLEMENTED",
+        "notes": "Visual feel, full map traversal and hardware UNVERIFIED.",
+        "scene_overrides": [],
+        "runtime_assignments": [],
+        "use_sites": [],
+        "formula_ids": [
+            "F-P10-TEGU-MOTION"
+        ],
+        "increase_effect": "Depends on field",
+        "decrease_effect": "Depends on field",
+        "source_hashes": {},
+        "verification_scope": "P10 three-instance rig, animation, land/water patrol, obstacle and semantic fixture tests; visual validation UNVERIFIED.",
+        "evidence": [
+            "logs/agent_workflow/p10/tegu_p10_test.log"
+        ]
+    },
+    {
+        "parameter_id": "PAR-ENCOUNTERS-P10-TEGU-MOUTH_PROXY",
+        "chinese_name": "泰加蜥短扑嘴域",
+        "english_name": "mouth_offset_m / mouth_radius_m / assist_range_m / mouth_rear_tolerance_m / target_radius_m",
+        "system": "encounters",
+        "category": "J",
+        "purpose": "P10 independent Tegu experiment",
+        "official_design_value": "UNKNOWN",
+        "current_implementation_value": "Offset (0,0.06,-0.57); sweep radius .09; forward assist range zero; rear tolerance .09; lab target radius .09.",
+        "runtime_effective_value": "Ground offset (0,0.06,-0.57) m; surface Y adds the P10.1 display lift to 0.16 m. Sweep radius, assist range, rear tolerance and target radius retain their resource values.",
+        "unit": "m",
+        "data_type": "Resource authored values",
+        "default_value": "N/A; experiment resource or exported property is the single tuning source",
+        "minimum": "N/A",
+        "maximum": "N/A",
+        "range_scope": "Experimental authored values",
+        "step": "N/A",
+        "formula": "F-P10-TEGU-MOTION",
+        "calculation_dependencies": [
+            "PAR-ENCOUNTERS-P10-TEGU-ATTACK_PROFILE",
+            "PAR-PRESENTATION-P10-TEGU-SURFACE_REVEAL_M"
+        ],
+        "use_conditions": "P10 independent lab; animation also used by the P07 water lab. Production migration belongs to P14.",
+        "affected_modules": [
+            "scripts/animal/tegu_motor.gd",
+            "scripts/animal/tegu_ai_port.gd",
+            "scripts/animal/tegu_clip_builder.gd",
+            "scripts/animal/tegu_combat.gd",
+            "scripts/animal/tegu_lab.gd"
+        ],
+        "data_source": "P10 adaptation of original rig and existing P05/P07/weak enemy defaults. Numeric approval UNKNOWN.",
+        "file_path": "resources/animal/p10_bite_settings.tres",
+        "scene_name": "tegu_lab",
+        "node_path": "TeguLab",
+        "script_or_resource_property": "mouth_offset_m / mouth_radius_m / assist_range_m / mouth_rear_tolerance_m / target_radius_m",
+        "source_line": 5,
+        "git_commit": "working tree P10",
+        "last_verified": "2026-11-18",
+        "history": [
+            {
+                "git_commit": "working tree",
+                "after": "Offset (0,0.06,-0.57); sweep radius .09; forward assist range zero; rear tolerance .09; lab target radius .09.",
+                "date": "2026-11-18",
+                "reason": "Initial P10 experimental adaptation",
+                "before": "No P10 runtime value",
+                "approval": "PROPOSED; formal UNKNOWN"
+            },
+            {
+                "git_commit": "working tree P10.2",
+                "after": "Derived 0.16 m root-relative Y on SurfaceSwim only.",
+                "date": "2026-11-18",
+                "reason": "Move the query with the visible waterline lift.",
+                "before": "0.06 m Ground/Wade mouth proxy Y.",
+                "approval": "PROPOSED; formal UNKNOWN"
+            }
+        ],
+        "design_status": "PROPOSED",
+        "implementation_status": "IMPLEMENTED",
+        "notes": "Visual feel, full map traversal and hardware UNVERIFIED.",
+        "scene_overrides": [],
+        "runtime_assignments": [],
+        "use_sites": [],
+        "formula_ids": [
+            "F-P10-TEGU-MOTION"
+        ],
+        "increase_effect": "Depends on field",
+        "decrease_effect": "Depends on field",
+        "source_hashes": {},
+        "verification_scope": "P10 three-instance rig, animation, land/water patrol, obstacle and semantic fixture tests; visual validation UNVERIFIED.",
+        "evidence": [
+            "logs/agent_workflow/p10/tegu_p10_test.log"
+        ]
+    },
+{
     "parameter_id":  "PAR-PRESENTATION-P09-TURN_STEP_METADATA",
     "chinese_name":  "美洲豹转向迈步参数",
     "english_name":  "native_clips.pivot_L/pivot_R/turn_walk_L/turn_walk_R",

@@ -4,6 +4,8 @@
 
 ## A. 架构、能力和场景
 
+2026-11-18 用户缩小 P10 后续制作范围：不再制作蜥蜴上下岸、岸上行走等功能。剩余工作围绕水面动作与原遭遇的换入口、准备、受压撤离及真实退出。已交付的岸陆片段和兼容入口可保留。生产接入继续归 P14。
+
 2026-11-18用户最新命中裁定（P08.2，优先于下方旧impact/精确接触描述）：整个P06动作期间均判定，覆盖角色运动中扫过的嘴部范围，并允许前方角度/距离容差，不要求严格碰嘴。当前实验采用扩大的扫掠嘴域与前方扇区并集，合法目标首击即时结算；无目标到动作结束才一次挥空。World遮挡、重置失效、单口单目标/结果保持。
 
 2026-11-18用户最新攻击裁定：所有攻击使用P06更新后的动作，不分强弱攻击。当前P08已接回同一AttackProfile的charge_lunge / surface_charge_lunge，移除bite_snap旁路与Shift分档；时序与位移都读取原P06资源，不另调一套。兼容载荷统一grade=normal，旧生产接口/场景的迁移仍依P14执行，历史强弱与短咬描述不再指导当前实验输入。
@@ -144,21 +146,23 @@ CharacterBody3D是脚本控制体，不自动获得质量惯性、重力和浮�
 
 上岸：检测前方坡/落脚点、身体空间、允许坡度 → BankTransition → 受碰撞限制推进 → 连续支撑后Ground；失败恢复浮游、释放不可维持的抓捕，不能直接传送岸顶。拖拽时重量/水阻影响可达速度，不改变外观尺度。
 
-## H. 攻击、咬住、拖拽与死亡
+## H. 攻击、短时被咬反馈与死亡
+
+2026-11-18 P11 用户裁定：母鳄可攻击泰加蜥和美洲豹，美洲豹只攻击鳄鱼。一次攻击按原片从蓄力推进至闭颌并自动松口。确认命中后，被咬角色在闭颌附近短时失去主动移动，骨骼呈松软下垂和惯性摆动。近距且净空时展示模型贴近嘴部，超距时原地作松软反馈。配对以动作时间为边界，死亡、切换、重置、失焦和非法介质中断即释放。
 
 CombatResolver仍是唯一权威：READY→WINDUP→ACTIVE→RECOVERY。动作申请先查生命/硬直/介质/冷却；接受才分配ID。击中判断=有效时间窗+攻击扫掠触及hurtbox+攻击者自身朝向约束+World无遮挡+目标资格+去重。近端身体碰撞不能直接造成每帧伤害。若现有resolver只有一次impact，先在那个采样点替换命中候选，保持时序；连续窗口作为显式升级并验证旧测试。
 
-嘴部代理从上一tick到本tick扫掠，转动路径插值多个姿态；瞬时新开启也检查初始重叠。查询Area时必须显式开启 collide_with_areas。命中排序取轨迹最近合法目标，首版一口单目标；同tick同时有效先收集再统一提交，使用稳定actor_id排序解决抢占，不让节点树顺序改变结果。head/chest/hip不同受击权重可调，首版不默认一击头部必死。目标receive_attack合同由桥保留。
+嘴部代理从上一 tick 到本 tick 扫掠，转动路径插值多个姿态；新开启也检查初始重叠。查询 Area 时显式开启 collide_with_areas。每口只确认一个合法目标，按实际轨迹顺序和稳定 actor_id 排序。目标 receive_attack 合同由桥保留。
 
-两角色过程：Approach→Commit→Contact→Hold/Pin→Drag或Struggle→Release→Recover。Commit时只锁一次初始方向并限定之后转向速度；Contact前不吸附、不瞬移。只有真实命中且can_grab与体型比/介质/目标状态满足时，协调器原子分配interaction_id并占用双方；多攻击者抢同一目标只一人成功。
+Coordinator 在确认命中后分配 interaction_id，使用同 tick 采样的攻击者嘴部及目标骨位。Motor 的整身查询约束最大展示偏移。目标根和碰撞保持原位，展示在动作结束前复原。对同一反馈只发一次开始与释放事件。
 
-鳄：短咬可直接伤害/驱离；咬住小目标后头颈有限追随目标，躯干拖动；大目标默认咬中后放开，满足专用条件才进入双方挣扎。豹：扑击检测起跳空间、航迹碰撞和落点，途中受阻停止并落地；成功接触才压制，不能跨墙配对。蜥：短咬/逃离为主，被抓后挣扎不能自发移动根。
+P11 贴身接触修正：合法目标挡停实际前冲，闭颌与松口继续沿原时钟。豹的扑击预检临时从查询排除合法目标，保留地形、其他实体与落地支撑检查。目标身体接触本身不提交伤害。
 
-Coordinator不把猎物reparent到嘴上；通过目标抓取点与GrabSocket误差计算有限期望位移，交给双方Motor求解。每tick先预测双方运动，再受碰撞约束求解，次数有上限；墙阻/距离误差超过阈值持续超时即释放，禁止越拉越穿墙。失效、死亡、切介质不支持、reset、despawn、玩家松口、离场都走幂等release(reason)。短时忽略双方Body碰撞时记录例外，release恢复；恢复重叠先安全分离，不瞬间弹飞。
+P11 三段身体箱按模型中立姿态测量拟合，对地形保留整身碰撞。动物之间只把缩小的躯干核心作为阻挡，外层允许有限重合。近身扑咬保持闭颌和松口，同一 Resolver 继续处理伤害。
 
-拖拽速度由基础速度、体型比与地面/水阻计算并设下限/上限；方向转弯检查双方包围体积。Struggle用时间/体力与少量输入强度，不要求疯狂连按；挣脱条件/不可捕获原因显示调试。配对动作按共同interaction_phase采样，可调夹持偏移只在合理小范围纠正，不能通过巨大骨缩放硬凑。
+2026-11-19 P11：命中确认时以当前嘴部选定受击骨点，之后每物理帧按嘴部世界位置调整受击模型，偏移封顶且检查净空。闭颌与松口仍用原动作时钟。最后一帧命中时只展示一帧位移。
 
-死亡翻滚作为最后的特殊动作：只鳄、已hold、目标尺寸合格、周围全身扫掠空间充足、水深/地面许可成立时开放；用视觉躯干滚转与受控约束，不让整个活动刚体系统高速自旋。伤害在标记点走resolver或专用权威伤害通道并共享去重。条件不足退回hold，不强行翻滚。
+P11 水面预设复用实际 WaterVolume。母鳄与蜥或豹浮到各自水线后，以原水面跃咬出招。豹仍用地面扑击。实验可关闭水体检查介质失效后的释放。
 
 生命规则：首版集成保留现有泰加蜥结果和豹StealthHealth，不覆盖成统一HP。独立实验场可启用HealthComponent（hp/max_hp、damage、hurt、died），生产使用不同DamagePolicy适配器；母体已有accepted_hits诊断不能当真正HP。真实生命/幼体失败是扩展接口，不以本任务偷偷改变关卡胜败。死亡先完成权威事件，再death clip，最后可选有限ragdoll，既有director结果只发一次。
 
@@ -180,9 +184,9 @@ Coordinator不把猎物reparent到嘴上；通过目标抓取点与GrabSocket误
 |Director/Integration返回完成链|根实际到达后报告一次|片段结束直接宣布通关|
 |reset_requested/motion_interrupted|取消动作、交互、反馈与旧引用|T校准重置整个关卡|
 
-新局部语义建议：locomotion_changed、attack_started、attack_contact、grab_started、grab_released、water_entered/exited、foot_contact、died。载荷含actor_id、generation、action/interaction_id、tick、位置、原因；attack_contact仅诊断/接触，attack_resolved才是权威结果，订阅者不得两者都当伤害/强触觉。新事件经AnimalEventBridge接现有运行时connect，不要求新增Autoload总线。
+局部语义包括 locomotion_changed、attack_started、attack_contact、reaction_started、reaction_released、water_entered/exited、foot_contact、died。P11 开始与释放含双方 actor_id、spawn_generation、攻击/交互 ID、tick 和原因。只有 attack_resolved 是伤害的权威结果，反馈可经 AnimalEventBridge 转接。
 
-foot_contact带脚ID、surface、speed、impact；低预算可只发前后主要接地事件。噪声保留真实NoiseEvent字段world_position/radius/intensity/kind/emitter_id/timestamp，同一脚步不同时由旧位移发声和新接地发声；切换明确指定唯一生产者。Feedback复用现有纹理与优先级，hold/drag只发开始/更新低频权重/结束，不每帧重新播放；中断stop。现有触觉租约/keep-triggers规则保持。
+foot_contact 带脚 ID、surface、speed、impact，低预算可只发前后主要接地事件。噪声保留真实 NoiseEvent 字段 world_position/radius/intensity/kind/emitter_id/timestamp，每个脚步有唯一生产者。Feedback 复用现有纹理与优先级，中断时 stop，触觉租约和 keep-triggers 沿用现有规则。
 
 AI将路径期望方向/速度写成同一AnimalIntent，再消费真实位置、到达/受阻结果。美洲豹继续使用已实现感知证据、听觉记忆、领地与搜索；动画可影响感知姿态采样点但不得暴露不可见猎物世界位置。伏击资格由既有感知/StealthHealth决定，碰到嘴是几何条件，不替代“未被确认、侧后、重新接近”等玩法条件。蜥蜴继续保持换入口、准备、放弃、确认退出语义。
 

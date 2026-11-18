@@ -1,5 +1,11 @@
 # 洪泛地图、遮蔽与路线
 
+P11 水面攻击在原 WaterVolume 的深水区提供母鳄→泰加蜥与母鳄→美洲豹两组预设。起始水线由既有浮力参数与物种身体高度求得，等两者进入 SurfaceSwim 并达到碰撞边距内才开放首击。原水面跃咬动作负责轨迹。
+
+P11 贴住动物核心时，向外后退、沿接触面移动及不会加深接触的转向可继续。已有核心使用起始接触法线及深度比较，转向沿途采样。墙壁及新核心始终参与原扫掠。
+
+P11 独立场景按三种已选模型中立姿势的实际蒙皮拟合头、躯干和尾部。地形与三段完整形状碰撞。动物之间可压进彼此外轮廓，接触对方的躯干核心时才受阻。核心保留躯干高度，横向和纵向各用原躯干的 65%。豹扑贴近矮目标时以起扑高度查询水平阻挡，达到核心后提前停止推进并自然落下。
+
 P09关卡实验中，豹落水后浮游，已验证从F区岸边进入水道。实验沿用地图现有水面及领地规则。水陆过渡由共享Motor和Probe计算，全部上岸点和长程巡逻仍需人工走查。
 
 P09独立豹实验保留P01逻辑身体尺寸，不随新展示模型暗改碰撞。扑击先检起跳航迹和落点各身体逻辑区域支撑；接受后锁定方向，由共享Motor执行分段轨迹，途中新障碍仍会取消，落空正常恢复。只对显式trajectory_owns_height使用给定弧线高度，蓄力未离地不误报Airborne；旧母体重力路径保持。
@@ -291,6 +297,10 @@ flowchart LR
 | <a id="par-world-p07-water-turn_speed_radps"></a>**PAR-WORLD-P07-WATER-TURN_SPEED_RADPS**<br>P07 水陆 turn_speed_radps<br>P07独立水陆实验；Resource为唯一运行入口，不覆盖生产AI许可或P05/P06参数。 | 0.8 → 0.8 | Resource values unchanged; independently sampled defaults UNVERIFIED | rad/s<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
 | <a id="par-world-p07-water-vertical_damping_per_s"></a>**PAR-WORLD-P07-WATER-VERTICAL_DAMPING_PER_S**<br>P07 水陆 vertical_damping_per_s<br>P07独立水陆实验；Resource为唯一运行入口，不覆盖生产AI许可或P05/P06参数。 | 8.0 → 8.0 | Resource values unchanged; independently sampled defaults UNVERIFIED | s^-1<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
 | <a id="par-world-p07-water-vertical_limit_mps"></a>**PAR-WORLD-P07-WATER-VERTICAL_LIMIT_MPS**<br>P07 水陆 vertical_limit_mps<br>P07独立水陆实验；Resource为唯一运行入口，不覆盖生产AI许可或P05/P06参数。 | 1.5 → 1.5 | Resource values unchanged; independently sampled defaults UNVERIFIED | m/s<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
+| <a id="par-world-p11-hull-caiman"></a>**PAR-WORLD-P11-HULL-CAIMAN**<br>P11 母鳄三段碰撞包络<br>UNKNOWN | Empty dictionary when the P11 resource is not assigned → 0.723×0.288×2.827 | Full compound envelope 0.723×0.288×2.827 m; component origins/sizes in source. | m (actor-local x/y/z)<br>… | ↑UNKNOWN<br>↓UNKNOWN | PROPOSED / IMPLEMENTED |
+| <a id="par-world-p11-hull-jaguar"></a>**PAR-WORLD-P11-HULL-JAGUAR**<br>P11 美洲豹三段碰撞包络<br>UNKNOWN | Empty dictionary when the P11 resource is not assigned → 0.346×0.702×1.418 | Full compound envelope 0.346×0.702×1.418 m; component origins/sizes in source. | m (actor-local x/y/z)<br>… | ↑UNKNOWN<br>↓UNKNOWN | PROPOSED / IMPLEMENTED |
+| <a id="par-world-p11-hull-tegu"></a>**PAR-WORLD-P11-HULL-TEGU**<br>P11 泰加蜥三段碰撞包络<br>UNKNOWN | Empty dictionary when the P11 resource is not assigned → 0.450×0.278×1.213 | Full compound envelope 0.450×0.278×1.213 m; component origins/sizes in source. | m (actor-local x/y/z)<br>… | ↑UNKNOWN<br>↓UNKNOWN | PROPOSED / IMPLEMENTED |
+| <a id="par-world-p11-peer-core-horizontal-ratio"></a>**PAR-WORLD-P11-PEER-CORE-HORIZONTAL-RATIO**<br>P11 动物互撞躯干核心的水平比例<br>UNKNOWN | 1 → 0.65 | 0.65 of torso x/z sizes, same y size; full hull versus target torso core. Existing contact allows retreat and turning within the original actor margin. | ratio<br>0.1…1 | ↑UNKNOWN<br>↓UNKNOWN | PROPOSED / IMPLEMENTED |
 | <a id="par-world-semantic_zone-cover_multiplier"></a>**PAR-WORLD-SEMANTIC_ZONE-COVER_MULTIPLIER**<br>区域视觉怀疑倍率<br>配置区域视觉怀疑倍率；适用对象与分支见来源、使用条件和关联公式。 | 1.0 → 1.0 | Main/GameplayZones/NestZone=1.0; Main/GameplayZones/RootChannelZone=0.55; Main/GameplayZones/OpenWaterZone=1.2; Main/GameplayZones/AmbushZone=0.75; Main/GameplayZones/ThreatBankZone=1.0; Main/GameplayZones/JaguarBankZone=1.0; Main/GameplayZones/LeafRefugeZone=0.6 | 无量纲（含比例/权重/门槛，非全部0–1）<br>0.05…2.0 | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / OVERRIDDEN |
 | <a id="par-world-semantic_zone-noise_multiplier"></a>**PAR-WORLD-SEMANTIC_ZONE-NOISE_MULTIPLIER**<br>区域水声半径倍率<br>配置区域水声半径倍率；适用对象与分支见来源、使用条件和关联公式。 | 1.0 → 1.0 | Main/GameplayZones/NestZone=1.0; Main/GameplayZones/RootChannelZone=0.65; Main/GameplayZones/OpenWaterZone=1.35; Main/GameplayZones/AmbushZone=0.85; Main/GameplayZones/ThreatBankZone=1.0; Main/GameplayZones/JaguarBankZone=1.0; Main/GameplayZones/LeafRefugeZone=0.6 | 无量纲（含比例/权重/门槛，非全部0–1）<br>0.05…2.0 | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / OVERRIDDEN |
 | <a id="par-world-semantic_zone-zone_priority"></a>**PAR-WORLD-SEMANTIC_ZONE-ZONE_PRIORITY**<br>重叠区域优先级<br>配置重叠区域优先级；适用对象与分支见来源、使用条件和关联公式。 | 10 → 10 | Main/GameplayZones/NestZone=40; Main/GameplayZones/RootChannelZone=10; Main/GameplayZones/OpenWaterZone=10; Main/GameplayZones/AmbushZone=20; Main/GameplayZones/ThreatBankZone=30; Main/GameplayZones/JaguarBankZone=30; Main/GameplayZones/LeafRefugeZone=30 | UNKNOWN<br>UNKNOWN | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / OVERRIDDEN |
@@ -368,6 +378,20 @@ flowchart LR
 ### 本系统公式与计算案例
 
 下列例子是说明运算步骤，不是新批准的设计值。每个公式的参数依赖由FORMULAS.json中的Parameter ID关联；同一参数修改后必须复核所有引用它的公式。
+
+#### F-P11-PEER-COLLISION — 按模型拟合地形碰撞与动物核心
+
+
+
+计算顺序：world_hull = union_for_reporting(body, head, tail); peer_core.size = body.size * Vector3(ratio, 1, ratio); peer_core.center = body.center
+
+取整：Authored boxes rounded to 0.001 m. No runtime rounding.。限制：The world uses all three boxes. At an existing peer contact, sampled depth may not exceed its initial value plus the actor's existing safe margin.。条件：P11 collision lab Only.。
+
+例子：Jaguar torso .346 m wide × 0.65 = .2249 m wide peer core.
+
+输入参数ID：PAR-WORLD-P11-HULL-CAIMAN、PAR-WORLD-P11-HULL-JAGUAR、PAR-WORLD-P11-HULL-TEGU、PAR-WORLD-P11-PEER-CORE-HORIZONTAL-RATIO、PAR-WORLD-ANIMAL_LAB-PROFILE-COLLISION_MARGIN_M。输出是上述表达式的结果；不是另一个独立维护的配置值。
+
+代码来源：scripts/animal/bite_collision_fit.gd resources/animal/p11_collision_fit.tres scripts/animal/animal_motor.gd scripts/animal/local_avoidance.gd。公式状态：；。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
 
 #### F-P09-JAGUAR-MOTION — 豹同钟动作、逻辑轨迹与原AI许可
 

@@ -1,5 +1,9 @@
 # 表现层与人工视觉交接
 
+- P11 的被咬姿态由同一次攻击在闭颌后短时触发。F6 `scenes/tests/animal_bite_reaction_lab.tscn`，1/2/3 切三组配对，Space 出招，R 重摆。人工核对贴嘴、受击者下垂和松口回落，尤其是豹扑咬的晚命中。P14 可消费 Coordinator 的开始、释放身份事件；伤害仍消费 Resolver 的唯一确认。
+
+- P10 的动画集、RigMap 和短扑时间来源见 `resources/animal/tegu_p10_v1.tres` 及 `tegu_actor_setup.gd`。F6 `scenes/tests/tegu_lab.tscn` 核三只蜥的呼吸、转弯、警戒、跑动与死亡。TAB 选 2/3，C 切片，Enter 预览。水陆实测入口为 P07 的 `animal_water_lab.tscn`。P14 接入时沿用同一 AnimationSet，并重验原场景比例、贴地及插槽。
+
 - Document ID: PK-M15-16-HANDOFF
 - 标题：表现层与人工视觉交接
 - 文档版本：1.0

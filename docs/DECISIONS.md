@@ -1,5 +1,9 @@
 # DECISIONS — 只记重要架构决定
 
+2026-11-18 P11 碰撞：以当前三种蒙皮模型的中立姿态拟合头、躯干和尾部。完整形状与地形碰撞，动物互碰只把对方的小型躯干核心作为实体阻挡，允许外轮廓有限重叠。只在 P11 独立场景装配。
+
+2026-11-18 P11：攻击沿用原动作钟与 CombatResolver。独立实验场在双方完成同 tick 采样后结算，再让 Coordinator 驱动短时贴嘴与松软骨姿。Motor 以现有复合体积检查展示偏移，角色根、碰撞层与伤害规则保持原接口。生产适配归 P14。
+
 2026-11-16 J10：JaguarBypass只审计已有D/E/F→A/G语义体积与真实脱离证据，不新增/移动灰盒或控制行为。GameLoop在感知/战斗结算后评估，Actor各发jaguar_killed/strong_encounter_bypassed，Director记录互斥结果并推进既有THREAT_FADING；提前击杀缓存到强敌阶段消费。复用chase_distance及JaguarAttack.attack_radius的较大值作为近距离否决，无新平衡数值；搜索可自然继续恢复领地，不将搜索超时当完成，不实现J11守护/反馈。
 
 2026-11-05 环境触觉集成：按用户要求以区域haptic_environment性质(OpenWater/RootWater)判定水流/根系叠加，不读取水道宽度或更改导航；RootChannelZone标RootWater，其余默认OpenWater，沿用现有区域优先级。GameLoop传实际位移速度/区域语义，经FeedbackManager→DualSenseAdapter控制。Python缓存PCM交叠循环、独立权重叠加；350ms环境控制租约到期淡出，心跳不续租。主体验PCM桥keep-triggers仅监测USB、不写扳机off，扳机仍由既有桥持有；实验台隔离行为保留。优先事件打断环境，无设备/失败保留键盘及基础反馈，不改main.tscn。
@@ -92,3 +96,7 @@
 - 原豹rig在新派生版本烘焙参考rest、修正舌链与后喉权重；共享AnimationDriver经显式RigMap适配，不改生产Jaguar。动作元数据Resource是制作/运行唯一数值源。
 - 实验扑击由AttackProfile同钟轨迹驱动，显式trajectory_owns_height仅让该轨迹拥有高度，Motor仍是唯一根写者；起跳/航迹/落点预检查与运行中碰撞分别拒绝/取消。旧Profile缺省路径不变。
 - 实验JaguarMotionAdapter消费既有AI执行层请求；AI使用独立代理姿态，真实角色只由共享Motor推进。Routine只增加可选真实移动反馈端口，默认空保持原行为。主场景迁移仍P14。
+
+# P10 实验适配边界（2026-11-18）
+- 保留蜥原始 GLB、蒙皮和骨架。独立角色使用原片段与由原骨姿派生的 Godot 动作，共用 AnimationTree。旧弱敌 AI 实验代理仍负责路线和结果，Motor 独占实体根。原关卡仅保留旧入口，生产迁移归 P14。
+- P10.2 水面短扑复用同一攻击曲线及单次结算，明确选择水面位移和水面骨姿。浮游路线只在对齐且一个身体长度内前视，末端按原精度实际到达；岸陆继续制作已退出当前范围。

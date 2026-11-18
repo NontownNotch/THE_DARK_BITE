@@ -33,7 +33,8 @@ func apply_timing(metadata: Dictionary) -> void:
 func valid() -> bool:
 	if phases_seconds.size() != 3 or trajectory_phases.size() < 2:
 		return false
-	if trajectory_meters.size() != trajectory_phases.size() or water_trajectory_meters.size() != trajectory_phases.size():
+	var water_points := trajectory_for(true)
+	if trajectory_meters.size() != trajectory_phases.size() or water_points.size() != trajectory_phases.size():
 		return false
 	if phases_seconds[0] <= 0 or phases_seconds[1] <= 0 or phases_seconds[2] <= 0:
 		return false
@@ -42,10 +43,13 @@ func valid() -> bool:
 	for index in range(1, trajectory_phases.size()):
 		if trajectory_phases[index] <= trajectory_phases[index - 1]:
 			return false
-	return trajectory_meters[0].is_zero_approx() and water_trajectory_meters[0].is_zero_approx() and is_zero_approx(water_trajectory_meters[-1].y)
+	return trajectory_meters[0].is_zero_approx() and water_points[0].is_zero_approx() and is_zero_approx(water_points[-1].y)
+
+func trajectory_for(water: bool) -> PackedVector3Array:
+	return water_trajectory_meters if water and not hit_rules.get("reuse_land_trajectory_on_surface", false) else trajectory_meters
 
 func sample_trajectory(time_s: float, water: bool) -> Vector3:
-	var points := water_trajectory_meters if water else trajectory_meters
+	var points := trajectory_for(water)
 	var phase := clampf((time_s - phases_seconds[0]) / (duration_seconds() - phases_seconds[0]), 0.0, 1.0)
 	for index in range(trajectory_phases.size() - 1):
 		if phase <= trajectory_phases[index + 1]:

@@ -1,6 +1,7 @@
 extends RefCounted
 ## Per-instance trajectory sampler. Motor alone consumes the world segments.
 var active := false
+var contact_stopped := false
 var water := false
 var origin_y: float = 0.0
 var segments: Array[Vector3] = []
@@ -12,6 +13,7 @@ func begin(actor: AnimalActor, data: AnimalAttackProfile, surface: bool) -> void
 	profile = data
 	water = surface
 	active = true
+	contact_stopped = false
 	origin_y = actor.global_position.y
 	identity = actor.identity()
 	_basis = actor.global_basis
@@ -35,4 +37,5 @@ func advance(previous: float, time_s: float) -> void:
 
 func cancel() -> void:
 	active = false
+	contact_stopped = false
 	segments.clear()

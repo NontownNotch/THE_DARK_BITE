@@ -18,7 +18,10 @@ func compatible_set(source: AnimalAnimationSet) -> AnimalAnimationSet:
 			if not result.gait_metadata.native_clips.has(native):
 				errors.append("missing native specification " + native)
 				continue
-			result.gait_metadata.clips[str(alias)] = result.gait_metadata.native_clips[native].duplicate(true)
+			var spec: Dictionary = result.gait_metadata.native_clips[native].duplicate(true)
+			if spec.has("surface_pose_from"):
+				spec.surface_pose = result.gait_metadata.native_clips[spec.surface_pose_from].surface_pose.duplicate(true)
+			result.gait_metadata.clips[str(alias)] = spec
 		if result.attack_profile != null:
 			result.attack_profile.apply_timing(result.gait_metadata)
 	if not result.gait_metadata.get("clips", {}).has("idle_breathe"):
@@ -48,7 +51,7 @@ func find_type(node: Node, type: String) -> Node:
 			return found
 	return null
 
-func build(visual: Node3D, set_resource: AnimalAnimationSet) -> bool:
+func build(visual: Node3D, set_resource: AnimalAnimationSet, rig: AnimalRigMap = null) -> bool:
 	var metadata := set_resource.gait_metadata
 	model = (load("res://" + str(metadata.model)) as PackedScene).instantiate()
 	visual.add_child(model)
@@ -60,6 +63,8 @@ func build(visual: Node3D, set_resource: AnimalAnimationSet) -> bool:
 	model.add_child(player)
 	player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	var library := AnimationLibrary.new()
+	var builder = load(metadata.clip_builder).new() if metadata.has("clip_builder") else null
+	var native_player := find_type(model, "AnimationPlayer") as AnimationPlayer
 	for alias in set_resource.clips:
 		var spec: Dictionary = metadata.clips[String(alias)]
 		var version: String = spec.get("output_version", metadata.output_version)
@@ -68,6 +73,11 @@ func build(visual: Node3D, set_resource: AnimalAnimationSet) -> bool:
 			path = "res://" + str(spec.source_path)
 		if str(alias) in unsupported:
 			continue # Compatibility graph node only; cannot be requested or advertised.
+		if builder != null and not str(alias) in missing:
+			var built: Animation = builder.build(model, skeleton, native_player, rig, set_resource.clips[alias], spec)
+			if built != null:
+				library.add_animation(alias, built)
+				continue
 		if str(alias) in missing or not ResourceLoader.exists(path):
 			if not str(alias) in missing:
 				missing.append(str(alias))

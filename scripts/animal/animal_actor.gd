@@ -17,7 +17,7 @@ func _ready() -> void:
 	$VisualRoot.build(profile)
 	reset_actor()
 
-func advance(delta: float, tick: int) -> void:
+func advance(delta: float, tick: int, reaction_locked := false) -> void:
 	assert(tick > last_tick, "Duplicate AnimalActor physical tick")
 	last_tick = tick
 	var intent: AnimalIntent = adapter.consume()
@@ -34,7 +34,9 @@ func advance(delta: float, tick: int) -> void:
 	# Intent -> capability/interruption -> authoritative time -> Motor -> sampling
 	if not owns_clock and state.action != &"None" and state.life == &"Alive":
 		state.action_time_s += delta
-	if animation.has_method("has_action_motion") and animation.has_action_motion():
+	if reaction_locked:
+		motor.stop(self)
+	elif animation.has_method("has_action_motion") and animation.has_action_motion():
 		if motor.advance_action(self, animation.motion, profile, tick, delta):
 			animation.cancel_motion(motor.last_rejection)
 	elif can_move:

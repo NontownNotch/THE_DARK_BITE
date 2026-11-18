@@ -149,6 +149,8 @@
 | PAR-ENCOUNTERS-ENEMY-OBSTACLE_MASK | 实体障碍查询位标 | encounters/J | UNKNOWN | [Design](../systems/encounters/DESIGN.md#par-encounters-enemy-obstacle_mask) |
 | PAR-ENCOUNTERS-NOISE_EMITTER-SWIM_INTERVAL | 移动水声发送间隔 | encounters/J | UNKNOWN | [Design](../systems/encounters/DESIGN.md#par-encounters-noise_emitter-swim_interval) |
 | PAR-ENCOUNTERS-P09-BITE-MOUTH_OFFSET_M | mouth_offset_m（P09实验） | encounters/J | PROPOSED | [Design](../systems/encounters/DESIGN.md#par-encounters-p09-bite-mouth_offset_m) |
+| PAR-ENCOUNTERS-P10-TEGU-ATTACK_PROFILE | 泰加蜥短扑时序与累计轨迹 | encounters/J | PROPOSED | [Design](../systems/encounters/DESIGN.md#par-encounters-p10-tegu-attack_profile) |
+| PAR-ENCOUNTERS-P10-TEGU-MOUTH_PROXY | 泰加蜥短扑嘴域 | encounters/J | PROPOSED | [Design](../systems/encounters/DESIGN.md#par-encounters-p10-tegu-mouth_proxy) |
 | PAR-ENCOUNTERS-PERCEPTION_COMPONENT-OCCLUDER_MASK | 视线遮挡查询位标 | encounters/J | UNKNOWN | [Design](../systems/encounters/DESIGN.md#par-encounters-perception_component-occluder_mask) |
 | PAR-ENCOUNTERS-PERCEPTION_TEST-COLLISION_LAYER-17852B2DE3 | 场景属性：collision_layer | encounters/J | UNKNOWN | [Design](../systems/encounters/DESIGN.md#par-encounters-perception_test-collision_layer-17852b2de3) |
 | PAR-ENCOUNTERS-PERCEPTION_TEST-COLLISION_MASK-01D5CBFB80 | 相机障碍查询位标 | encounters/J | UNKNOWN | [Design](../systems/encounters/DESIGN.md#par-encounters-perception_test-collision_mask-01d5cbfb80) |
@@ -791,6 +793,12 @@
 | PAR-PRESENTATION-P09-JAGUAR-RIG-GEOMETRY | bones;socket_bones;socket_offsets（P09实验） | presentation/J | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p09-jaguar-rig-geometry) |
 | PAR-PRESENTATION-P09-SWIM_HEAD_PITCH_RAD | 豹游泳抬头俯仰角 | presentation/J | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p09-swim_head_pitch_rad) |
 | PAR-PRESENTATION-P09-TURN_STEP_METADATA | 美洲豹转向迈步参数 | presentation/J | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p09-turn_step_metadata) |
+| PAR-PRESENTATION-P10-TEGU-CLIP_METADATA | 泰加蜥动作与步态元数据 | presentation/J | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p10-tegu-clip_metadata) |
+| PAR-PRESENTATION-P10-TEGU-REVIEW_SCALES | 泰加蜥三实例展示比例 | presentation/J | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p10-tegu-review_scales) |
+| PAR-PRESENTATION-P10-TEGU-SURFACE_REVEAL_M | 泰加蜥水面可见高度补偿 | presentation/J | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p10-tegu-surface_reveal_m) |
+| PAR-PRESENTATION-P11-BITE-REACTION-LIMP_ANGLE_RAD | 松软骨姿摆角上限 | presentation/J | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p11-bite-reaction-limp_angle_rad) |
+| PAR-PRESENTATION-P11-BITE-REACTION-REACH_M | 贴嘴展示最大位移 | presentation/J | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p11-bite-reaction-reach_m) |
+| PAR-PRESENTATION-P11-BITE-REACTION-SECONDS | 被咬反馈上限 | presentation/J | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p11-bite-reaction-seconds) |
 | PAR-PRESENTATION-TRIPO-CAVITY-EXTRACTION | Tripo口腔提取阈值 | presentation/J | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-tripo-cavity-extraction) |
 | PAR-PRESENTATION-TRIPO-CAVITY-JUVENILE-FIT | Tripo幼体口腔几何拟合 | presentation/J | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-tripo-cavity-juvenile-fit) |
 | PAR-PRESENTATION-TRIPO-CAVITY-MOTHER-FIT | Tripo母体口腔几何拟合 | presentation/J | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-tripo-cavity-mother-fit) |
@@ -1036,6 +1044,10 @@
 | PAR-WORLD-P07-WATER-TURN_SPEED_RADPS | P07 水陆 turn_speed_radps | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-p07-water-turn_speed_radps) |
 | PAR-WORLD-P07-WATER-VERTICAL_DAMPING_PER_S | P07 水陆 vertical_damping_per_s | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-p07-water-vertical_damping_per_s) |
 | PAR-WORLD-P07-WATER-VERTICAL_LIMIT_MPS | P07 水陆 vertical_limit_mps | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-p07-water-vertical_limit_mps) |
+| PAR-WORLD-P11-HULL-CAIMAN | P11 母鳄三段碰撞包络 | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-p11-hull-caiman) |
+| PAR-WORLD-P11-HULL-JAGUAR | P11 美洲豹三段碰撞包络 | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-p11-hull-jaguar) |
+| PAR-WORLD-P11-HULL-TEGU | P11 泰加蜥三段碰撞包络 | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-p11-hull-tegu) |
+| PAR-WORLD-P11-PEER-CORE-HORIZONTAL-RATIO | P11 动物互撞躯干核心的水平比例 | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-p11-peer-core-horizontal-ratio) |
 | PAR-WORLD-SEMANTIC_ZONE-COVER_MULTIPLIER | 区域视觉怀疑倍率 | world/H | UNKNOWN | [Design](../systems/world/DESIGN.md#par-world-semantic_zone-cover_multiplier) |
 | PAR-WORLD-SEMANTIC_ZONE-NOISE_MULTIPLIER | 区域水声半径倍率 | world/H | UNKNOWN | [Design](../systems/world/DESIGN.md#par-world-semantic_zone-noise_multiplier) |
 | PAR-WORLD-SEMANTIC_ZONE-ZONE_PRIORITY | 重叠区域优先级 | world/H | UNKNOWN | [Design](../systems/world/DESIGN.md#par-world-semantic_zone-zone_priority) |

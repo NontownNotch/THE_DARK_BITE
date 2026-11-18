@@ -1,0 +1,9 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+[ext_resource type="Script" path="res://scripts/animal/bite_settings.gd" id="1"]
+[resource]
+script = ExtResource("1")
+mouth_offset_m = Vector3(0, 0.06, -0.57)
+mouth_radius_m = 0.09
+assist_range_m = 0.0
+target_radius_m = 0.09
+mouth_rear_tolerance_m = 0.09

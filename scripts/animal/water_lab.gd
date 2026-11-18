@@ -38,13 +38,15 @@ func spawn_actor(index: int) -> void:
 		actor.profile.capabilities.append("crawl")
 		actor.get_node("AnimationDriver").set_script(preload("res://scripts/animal/skeletal_animation_driver.gd"))
 		actor.get_node("GroundingSolver").set_script(preload("res://scripts/animal/native_gait_support.gd"))
+	elif actor.profile.species_id == &"tegu":
+		preload("res://scripts/animal/tegu_actor_setup.gd").configure(actor, actor.profile, water_settings,
+			actor.profile.requested_speed_mps, actor.profile.turn_speed_radps)
 	actor.name = "WaterAnimal_%s" % index
 	actor.position = config.spawn_points_m[index]
 	actor.collision_layer = config.actor_layer
 	actor.collision_mask = config.world_layer | config.actor_layer
 	add_child(actor)
-	if actor.profile.species_id in [&"caiman", &"jaguar"]:
-		actor.get_node("AnimationDriver").build(actor)
+	actor.get_node("AnimationDriver").build(actor)
 	for shape in actor.get_children():
 		if shape is CollisionShape3D:
 			var preview: MeshInstance3D = actor.get_node("VisualRoot").box("CollisionPreview", shape.shape.size, Vector3.ZERO, Color(0.2, 1, 0.8, 0.25))
@@ -100,7 +102,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func update_panel() -> void:
 	var lines := PackedStringArray(["P07 PHYSICS WATER | W/S move A/D turn | TAB species | R reset | V remove/restore water",
-		"Caiman: P06 skeletal animation | Jaguar/Tegu: proxies | Water edges=%s" % water_events])
+		"Caiman / Jaguar / Tegu skeletal animation | Water edges=%s" % water_events])
 	for index in range(actors.size()):
 		var a := actors[index]
 		var probe: AnimalWaterProbe = a.get_node("WaterProbe")

@@ -3,6 +3,8 @@
 ## Only the geometry backend changes: all actor convexes, including torso/tail.
 var actor: CharacterBody3D
 var profile: AnimalProfile
+## Enabled only by the fitted collision lab.
+var peer_layer: int = 0
 var state: StringName:
 	get:
 		return StringName(Motion.keys()[motion_state])
@@ -42,23 +44,51 @@ func clear() -> void:
 func _pose(yaw: float, offset: Vector3) -> Transform3D:
 	return Transform3D(Basis(Vector3.UP, yaw), global_position + offset)
 
-func _probe(from: Transform3D, motion: Vector3) -> Dictionary:
-	var contact := KinematicCollision3D.new()
-	if not actor.test_move(from, motion, contact, collision_margin, true, actor.max_slides):
-		return {"clear": true, "normal": Vector3.ZERO}
+func _motion_contacts(from: Transform3D, motion: Vector3, ignored: Array[RID] = []) -> PhysicsTestMotionResult3D:
+	var query := PhysicsTestMotionParameters3D.new()
+	query.from = from
+	query.motion = motion
+	query.margin = collision_margin
+	query.recovery_as_collision = true
+	query.max_collisions = actor.max_slides
+	query.exclude_bodies = ignored
+	var contacts := PhysicsTestMotionResult3D.new()
+	PhysicsServer3D.body_test_motion(actor.get_rid(), query, contacts)
+	return contacts
+
+func _probe(from: Transform3D, motion: Vector3, ignored: Array[RID] = []) -> Dictionary:
+	var contact := _motion_contacts(from, motion, ignored)
 	# Inspect EVERY contact: a floor contact must not hide a later torso wall hit.
 	for index in range(contact.get_collision_count()):
-		var normal := contact.get_normal(index)
+		var normal := contact.get_collision_normal(index)
 		if normal.dot(Vector3.UP) < cos(profile.max_slope_rad):
 			return {"clear": false, "normal": normal}
 	return {"clear": true, "normal": Vector3.ZERO}
 
 func _is_clear_from(yaw: float, motion: Vector3, offset: Vector3) -> bool:
+	if _path_clear(yaw, motion, offset, {}):
+		return true
+	if peer_layer == 0:
+		return false
+	var touching := _peer_contacts(_pose(rotation.y, Vector3.ZERO))
+	if touching.is_empty():
+		return false
+	# An escape path can keep or reduce an existing contact. Any displacement
+	# into that body's separating plane still uses the normal blocking query.
+	for contact in touching.values():
+		for normal: Vector3 in contact.normals:
+			if motion.dot(normal) < 0.0 or offset.dot(normal) < 0.0:
+				return false
+	return _path_clear(yaw, motion, offset, touching)
+
+func _path_clear(yaw: float, motion: Vector3, offset: Vector3, touching: Dictionary) -> bool:
+	var ignored: Array[RID] = []
+	ignored.assign(touching.keys())
 	var candidate := _pose(yaw, offset)
-	if not _probe(candidate, Vector3.ZERO).clear or not _probe(candidate, motion).clear:
+	if not _pose_clear(candidate, touching, ignored) or not _probe(candidate, motion, ignored).clear:
 		return false
 	candidate.origin += motion
-	if not _probe(candidate, Vector3.ZERO).clear:
+	if not _pose_clear(candidate, touching, ignored):
 		return false
 	# Mother tests candidate poses for planning. Actual yaw/quick-turn/corner
 	# commits additionally prove all intermediate poses, including head/tail.
@@ -67,7 +97,32 @@ func _is_clear_from(yaw: float, motion: Vector3, offset: Vector3) -> bool:
 		var radius := profile.body_length_m / 2 + maxf(profile.tail_length_m, profile.head_extent_m.z) + profile.body_radius_m
 		var steps := maxi(1, ceili(absf(angle) * radius / profile.rotation_sweep_step_m))
 		for step in range(1, steps + 1):
-			if not _probe(_pose(rotation.y + angle * step / steps, offset), Vector3.ZERO).clear:
+			if not _pose_clear(_pose(rotation.y + angle * step / steps, offset), touching, ignored):
+				return false
+	return true
+
+func _peer_contacts(pose: Transform3D) -> Dictionary:
+	var result := _motion_contacts(pose, Vector3.ZERO)
+	var contacts := {}
+	for index in result.get_collision_count():
+		var other := result.get_collider(index) as CollisionObject3D
+		var normal := result.get_collision_normal(index)
+		if other == null or not (other.collision_layer & peer_layer) or normal.y >= cos(profile.max_slope_rad):
+			continue
+		var rid := other.get_rid()
+		var info: Dictionary = contacts.get(rid, {"depth": 0.0, "normals": []})
+		info.depth = maxf(info.depth, result.get_collision_depth(index))
+		info.normals.append(normal)
+		contacts[rid] = info
+	return contacts
+
+func _pose_clear(pose: Transform3D, touching: Dictionary, ignored: Array[RID]) -> bool:
+	if not _probe(pose, Vector3.ZERO, ignored).clear:
+		return false
+	if not touching.is_empty():
+		var contacts := _peer_contacts(pose)
+		for rid: RID in contacts:
+			if not touching.has(rid) or contacts[rid].depth > touching[rid].depth + actor.safe_margin:
 				return false
 	return true
 
