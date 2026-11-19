@@ -5,6 +5,7 @@ static var _legacy_id := 0
 var resolver = preload("res://scripts/level01/combat_resolver.gd").new()
 var sweep = preload("res://scripts/animal/mouth_sweep.gd").new()
 var actor: Node3D
+var legacy_attacker: Node3D
 var identity: Dictionary = {}
 var previous := Transform3D.IDENTITY
 var current := Transform3D.IDENTITY
@@ -15,12 +16,16 @@ var attack_profile: AnimalAttackProfile = preload("res://resources/animal/p06_at
 var _cancelled := false
 var _poses: Array[Transform3D] = []
 
-func configure(owner_actor: Node3D) -> void:
+func configure(owner_actor: Node3D, existing_resolver: Node = null) -> void:
 	actor = owner_actor
+	if existing_resolver != null:
+		resolver.free()
+		resolver = existing_resolver
+	else:
+		add_child(resolver)
 	use_attack_profile(actor.profile.attack_profile if actor is AnimalActor else attack_profile)
 	resolver.arc_degrees = settings.assist_arc_degrees
 	sweep.settings = settings
-	add_child(resolver)
 	resolver.contact_candidates = _contacts
 	previous = actor.global_transform
 	current = previous
@@ -80,7 +85,7 @@ func sample(_actor: Node, delta: float) -> Dictionary:
 	if actor is AnimalActor and actor.motor.action_path_tick == actor.last_tick:
 		# These poses were actually collision-solved; animation already clamps its clock.
 		_poses = actor.motor.action_path.duplicate()
-	resolver.advance(delta, actor, [], not _cancelled)
+	resolver.advance(delta, legacy_attacker if legacy_attacker != null else actor, [], not _cancelled)
 	previous = actor.global_transform
 	snapshot = resolver.last_result.duplicate()
 	return snapshot

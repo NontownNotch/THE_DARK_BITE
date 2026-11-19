@@ -684,7 +684,7 @@
     ],
     "calculation_dependencies": [],
     "data_source": "Godot displayed standing pose; CPU skinning sampled per vertex in actor-local metres",
-    "use_conditions": "P11 independent lab only. Body, head, tail are full World hulls.",
+    "use_conditions": "P11 independent lab and physical-water Main with native actors. Each uses its existing world torso as the core source.",
     "evidence_refs": [
         "logs/agent_workflow/p11_collision_fit/bounds.log"
     ],
@@ -698,11 +698,11 @@
     "maximum": 1,
     "step": 0.01,
     "range_scope": "Inspector interval",
-    "runtime_effective_value": "0.65 of torso x/z sizes, same y size; full hull versus target torso core. Existing contact allows retreat and turning within the original actor margin.",
+    "runtime_effective_value": "0.65 of torso x/z sizes, same y size and local offset. Main mother core is 0.676×0.55×1.04 m with local Z=-0.95 m. World rays exclude the core layer.",
     "scene_overrides": [
         {
             "file": "resources/animal/p11_collision_fit.tres",
-            "scope": "P11 lab",
+            "scope": "P11 lab and compatible physical-water Main",
             "value": 0.65
         }
     ],
@@ -713,6 +713,13 @@
             "after": 0.65,
             "reason": "Permit limited shell overlap",
             "approval": "PROPOSED exact value; formal UNKNOWN"
+        },
+        {
+            "date": "2026-11-19",
+            "before": 0.65,
+            "after": 0.65,
+            "reason": "Main uses the existing ratio and its previous torso geometry; close-contact regression verifies stop and release.",
+            "approval": "Source ratio retained; formal UNKNOWN"
         }
     ]
 },
@@ -1120,7 +1127,7 @@
         "purpose": "P10 independent Tegu experiment",
         "official_design_value": "UNKNOWN",
         "current_implementation_value": "[0.10,0.10,0.35] s and 0.32 m forward range shared by ground and surface. Surface selects swim_lunge_short and uses the same cumulative land knots.",
-        "runtime_effective_value": "Whole-action swept contact with one result; P10 map fixture verified floating strike and height preservation.",
+        "runtime_effective_value": "Existing 0.55 s short-lunge clock restored. Verified P10 swept contact and Main warning-to-surface-lunge.",
         "unit": "s / m / normalized phase",
         "data_type": "Resource authored values",
         "default_value": "N/A; experiment resource or exported property is the single tuning source",
@@ -1130,22 +1137,24 @@
         "step": "N/A",
         "formula": "F-P10-TEGU-MOTION",
         "calculation_dependencies": [],
-        "use_conditions": "P10 independent lab; animation also used by the P07 water lab. Production migration belongs to P14.",
+        "use_conditions": "P10 independent lab, P07 visuals, and opt-in Main with use_tegu_p10.",
         "affected_modules": [
             "scripts/animal/tegu_motor.gd",
             "scripts/animal/tegu_ai_port.gd",
             "scripts/animal/tegu_clip_builder.gd",
             "scripts/animal/tegu_combat.gd",
-            "scripts/animal/tegu_lab.gd"
+            "scripts/animal/tegu_lab.gd",
+            "scripts/core/game_loop.gd",
+            "tests/main_tegu_p10_test.gd"
         ],
         "data_source": "P10 adaptation of original rig and existing P05/P07/weak enemy defaults. Numeric approval UNKNOWN.",
-        "file_path": "resources/animal/tegu_p10_v1.tres",
+        "file_path": "resources/animal/p10_short_lunge_profile.tres",
         "scene_name": "tegu_lab",
         "node_path": "TeguLab",
-        "script_or_resource_property": "ShortLunge.phases_seconds / trajectory_phases / trajectory_meters",
-        "source_line": 8,
+        "script_or_resource_property": "phases_seconds / trajectory_phases / trajectory_meters",
+        "source_line": 9,
         "git_commit": "working tree P10",
-        "last_verified": "2026-11-18",
+        "last_verified": "2026-11-19",
         "history": [
             {
                 "git_commit": "working tree",
@@ -1162,6 +1171,22 @@
                 "reason": "Actual level approach patrol and nest strike occur at the surface.",
                 "before": "The short lunge accepted only Ground or Wade.",
                 "approval": "PROPOSED; formal UNKNOWN"
+            },
+            {
+                "git_commit": "b835615 + P14.3 workspace",
+                "date": "2026-11-19",
+                "before": "Serialized ShortLunge phases and trajectory missing in workspace resource.",
+                "after": "Restored reviewed P10 phases [0.10,0.10,0.35] s; normalized knots [0,0.22222222,1]; cumulative advance [0,0.32,0.32] m for ground and surface.",
+                "reason": "Recover shared action contract for P10 lab and Main migration.",
+                "approval": "Historical P10 values restored; formal UNKNOWN"
+            },
+            {
+                "git_commit": "working tree P14.4a",
+                "date": "2026-11-19",
+                "before": "P10 embedded ShortLunge resource lost serialized arrays again.",
+                "after": "The same reviewed values live in the sole external p10_short_lunge_profile.tres resource.",
+                "reason": "Keep the attack profile referenced independently of animation metadata saves.",
+                "approval": "Historical P10 values retained; formal UNKNOWN"
             }
         ],
         "design_status": "PROPOSED",
@@ -1176,9 +1201,10 @@
         "increase_effect": "Depends on field",
         "decrease_effect": "Depends on field",
         "source_hashes": {},
-        "verification_scope": "P10 three-instance rig, animation, land/water patrol, obstacle and semantic fixture tests; visual validation UNVERIFIED.",
+        "verification_scope": "P10 137/137, P10 map 12/12, Main opt-in 13/13 including the authored D approach and aquatic lunge. Visual and hardware UNVERIFIED.",
         "evidence": [
-            "logs/agent_workflow/p10/tegu_p10_test.log"
+            "logs/agent_workflow/p10/tegu_p10_test.log",
+            "logs/agent_workflow/p14_3_main_tegu/tegu-main-r2-engine.log"
         ]
     },
     {
@@ -1344,7 +1370,7 @@
     "purpose":  "Visual load and strike fitted to existing Resolver. No root displacement, hit range or cooldown change.",
     "official_design_value":  "UNKNOWN",
     "current_implementation_value":  "1.0 s clip, load .50 s, close .68 s. Pelvis down .105 m/back .055 m, drives forward .11 m, forepaws reach .075 m, neck pitch .19 rad. Swim pose: same clock, chest back 0.045 m then forward 0.18 m and up 0.035 m; forepaws extend 0.095 m and sweep down 0.06 m; neck strike pitch 0.10 rad.",
-    "runtime_effective_value":  "P09 Encounter uses its existing layered bite. P12 pairing reuses the swim clip and reads load, close and duration into the authoritative action phases. Visual UNVERIFIED.",
+    "runtime_effective_value":  "P09 Encounter uses its existing layered bite. P12 pairing reuses the swim clip markers. Opt-in Main samples closure on the original Resolver's accepted impact. Visual UNVERIFIED.",
     "unit":  "s / m / rad / normalized phase",
     "data_type":  "Dictionary",
     "default_value":  "N/A; authored at the single AnimationSet source",
@@ -1358,7 +1384,7 @@
                                      "PAR-ENCOUNTERS-JAGUAR-ATTACK_WINDUP",
                                      "PAR-PRESENTATION-P09-SWIM_HEAD_PITCH_RAD"
                                  ],
-    "use_conditions":  "P09 experimental actor; swim_bite also supplies the P11/P12 water pairing clock",
+    "use_conditions":  "P09 experimental actor and Main with use_jaguar_p09; swim_bite also supplies the experimental P11/P12 water pairing clock",
     "affected_modules":  [
                              "tools/animal_assets/author_jaguar_actions.py",
                              "tools/animal_assets/jaguar_action_poses.py",
@@ -1403,6 +1429,14 @@
                         "before": "Swim markers consumed by P09 Encounter",
                         "after": "Same markers also drive the P12 water pairing action clock",
                         "reason": "Synchronize published clip, Resolver and short bite reaction",
+                        "approval": "Formal values UNKNOWN; source values retained"
+                    },
+                    {
+                        "date": "2026-11-19",
+                        "git_commit": "working tree P14.4a",
+                        "before": "Encounter animation clock consumed by P09 lab",
+                        "after": "Same close marker sampled at accepted Main Encounter impact",
+                        "reason": "Reuse authored bite timing during production adoption",
                         "approval": "Formal values UNKNOWN; source values retained"
                     }
                 ],
@@ -23158,7 +23192,7 @@
         "purpose":  "配置SubResource/Zone_F的observation_anchors；位置/形状/光色等归场景，不自动等同玩法平衡。",
         "official_design_value":  "UNKNOWN",
         "current_implementation_value":  "PackedVector3Array(27, 0, -44)",
-        "runtime_effective_value":  "UNVERIFIED",
+        "runtime_effective_value":  "Main P09 uses the first F observation anchor for the native body's opening X/Z; real terrain determines Y.",
         "unit":  "混合/世界坐标；分量见源属性语义",
         "data_type":  "PackedVector3Array",
         "default_value":  "UNKNOWN（场景显式值不是引擎默认；若绑定脚本可追源ID）",
@@ -23263,7 +23297,7 @@
         "purpose":  "配置SubResource/Zone_F的scent_anchors；位置/形状/光色等归场景，不自动等同玩法平衡。",
         "official_design_value":  "UNKNOWN",
         "current_implementation_value":  "PackedVector3Array(27, 0, -45)",
-        "runtime_effective_value":  "UNVERIFIED",
+        "runtime_effective_value":  "Main P09 reaches the first F scent anchor via Territory before resuming autonomous patrol.",
         "unit":  "混合/世界坐标；分量见源属性语义",
         "data_type":  "PackedVector3Array",
         "default_value":  "UNKNOWN（场景显式值不是引擎默认；若绑定脚本可追源ID）",
@@ -25657,7 +25691,7 @@
         "purpose":  "配置SubResource/Mesh_mother的size；位置/形状/光色等归场景，不自动等同玩法平衡。",
         "official_design_value":  "UNKNOWN",
         "current_implementation_value":  "Vector3(1.6, 0.55, 2.8)",
-        "runtime_effective_value":  "UNVERIFIED",
+        "runtime_effective_value":  "Main P06 从本资源派生 (1.04, 0.55, 1.60) m，中心前移 0.95 m；旧 Motor 保留原盒。",
         "unit":  "m（当前世界坐标约定）",
         "data_type":  "Vector3",
         "default_value":  "UNKNOWN（场景显式值不是引擎默认；若绑定脚本可追源ID）",
@@ -30525,7 +30559,7 @@
         "calculation_dependencies":  [
 
                                      ],
-        "use_conditions":  "对应源码分支被调用时；原型启动Main及目标实例上下文见采样/引用",
+        "use_conditions":  "对应源码分支被调用时；原型启动Main及目标实例上下文见采样/引用; Main P10: 2.16 m/s (F-P14-MAIN-TEGU-PACE)",
         "affected_modules":  [
                                  "scripts/behavior/enemy.gd"
                              ],
@@ -30601,7 +30635,7 @@
         "calculation_dependencies":  [
 
                                      ],
-        "use_conditions":  "对应源码分支被调用时；原型启动Main及目标实例上下文见采样/引用",
+        "use_conditions":  "对应源码分支被调用时；原型启动Main及目标实例上下文见采样/引用; Main P10: 4.05 m/s (F-P14-MAIN-TEGU-PACE)",
         "affected_modules":  [
                                  "scripts/behavior/enemy.gd"
                              ],
@@ -30695,7 +30729,7 @@
         "calculation_dependencies":  [
 
                                      ],
-        "use_conditions":  "对应源码分支被调用时；原型启动Main及目标实例上下文见采样/引用",
+        "use_conditions":  "对应源码分支被调用时；原型启动Main及目标实例上下文见采样/引用; Main P10: 4.50 m/s cap (F-P14-MAIN-TEGU-PACE)",
         "affected_modules":  [
                                  "scripts/behavior/enemy.gd"
                              ],
@@ -31229,7 +31263,7 @@
         "calculation_dependencies":  [
 
                                      ],
-        "use_conditions":  "对应源码分支被调用时；原型启动Main及目标实例上下文见采样/引用",
+        "use_conditions":  "对应源码分支被调用时；原型启动Main及目标实例上下文见采样/引用; Main P10: 0.3704 s (F-P14-MAIN-TEGU-PACE)",
         "affected_modules":  [
                                  "scripts/behavior/enemy.gd"
                              ],
@@ -32083,7 +32117,7 @@
         "calculation_dependencies":  [
 
                                      ],
-        "use_conditions":  "对应源码分支被调用时；原型启动Main及目标实例上下文见采样/引用",
+        "use_conditions":  "对应源码分支被调用时；原型启动Main及目标实例上下文见采样/引用; Main P10: 1.1111 s (F-P14-MAIN-TEGU-PACE)",
         "affected_modules":  [
                                  "scripts/behavior/enemy.gd"
                              ],
@@ -32502,7 +32536,7 @@
                                          "PAR-ENCOUNTERS-ENEMY-NEST_DANGER_RADIUS",
                                          "PAR-ENCOUNTERS-ENEMY-RESOLVED_SECONDS"
                                      ],
-        "use_conditions":  "对应源码分支被调用时；原型启动Main及目标实例上下文见采样/引用",
+        "use_conditions":  "对应源码分支被调用时；原型启动Main及目标实例上下文见采样/引用; Main P10: 2.2222 s of effective pressure (F-P14-MAIN-TEGU-PACE)",
         "affected_modules":  [
                                  "scripts/behavior/enemy.gd"
                              ],
@@ -32676,7 +32710,7 @@
         "calculation_dependencies":  [
 
                                      ],
-        "use_conditions":  "对应源码分支被调用时；原型启动Main及目标实例上下文见采样/引用",
+        "use_conditions":  "对应源码分支被调用时；原型启动Main及目标实例上下文见采样/引用; Main P10: 1.0 s, also reused for escape retries (F-P14-MAIN-TEGU-PACE)",
         "affected_modules":  [
                                  "scripts/behavior/enemy.gd"
                              ],
@@ -91730,7 +91764,7 @@
     "purpose":  "P07独立水陆实验；Resource为唯一运行入口，不覆盖生产AI许可或P05/P06参数。",
     "official_design_value":  "UNKNOWN",
     "current_implementation_value":  "18.0",
-    "runtime_effective_value":  "Resource values unchanged; independently sampled defaults UNVERIFIED",
+    "runtime_effective_value":  "默认值保持，Main 可选 P07 试用使用同一设置，开场及跃咬后实测浮稳。",
     "unit":  "s^-2",
     "data_type":  "float",
     "default_value":  "18.0",
@@ -91831,7 +91865,7 @@
     "purpose":  "P07独立水陆实验；Resource为唯一运行入口，不覆盖生产AI许可或P05/P06参数。",
     "official_design_value":  "UNKNOWN",
     "current_implementation_value":  "8.0",
-    "runtime_effective_value":  "Resource values unchanged; independently sampled defaults UNVERIFIED",
+    "runtime_effective_value":  "默认值保持，Main 可选 P07 同源阻尼与 P06 动作接管通过定向运行。",
     "unit":  "s^-1",
     "data_type":  "float",
     "default_value":  "8.0",
@@ -91932,7 +91966,7 @@
     "purpose":  "P07独立水陆实验；Resource为唯一运行入口，不覆盖生产AI许可或P05/P06参数。",
     "official_design_value":  "UNKNOWN",
     "current_implementation_value":  "1.5",
-    "runtime_effective_value":  "Resource values unchanged; independently sampled defaults UNVERIFIED",
+    "runtime_effective_value":  "默认值保持。Main P06 平面水线限速和可选 P07 浮力限速复用此项。",
     "unit":  "m/s",
     "data_type":  "float",
     "default_value":  "1.5",
@@ -92567,7 +92601,7 @@
     "purpose":  "P07独立水陆实验；Resource为唯一运行入口，不覆盖生产AI许可或P05/P06参数。",
     "official_design_value":  "UNKNOWN",
     "current_implementation_value":  "0.65",
-    "runtime_effective_value":  "Resource values unchanged; independently sampled defaults UNVERIFIED",
+    "runtime_effective_value":  "实现值保持。Main 平面与可选 P07 使用 -0.135 m 可见水面和 0.55 m 躯干高。P07 浮稳目标 -0.2175 m，实测占比接近 0.65。",
     "unit":  "ratio (0..1)",
     "data_type":  "float",
     "default_value":  "0.65",
@@ -92868,7 +92902,7 @@
     "purpose":  "P07独立水陆实验；Resource为唯一运行入口，不覆盖生产AI许可或P05/P06参数。",
     "official_design_value":  "UNKNOWN",
     "current_implementation_value":  "1.0",
-    "runtime_effective_value":  "Resource values unchanged; independently sampled defaults UNVERIFIED",
+    "runtime_effective_value":  "P14.2c Main water fixture 21/22. Reverse dry landing passed. Forward bank_head_blocked. Authored shore UNVERIFIED.",
     "unit":  "m",
     "data_type":  "float",
     "default_value":  "1.0",
@@ -92880,7 +92914,7 @@
     "calculation_dependencies":  [
 
                                  ],
-    "use_conditions":  "animal_water_lab.tscn only; explicit horizontal WaterVolume; three species proxies",
+    "use_conditions":  "P07 standalone and opt-in Main P07 water; explicit horizontal WaterVolume",
     "affected_modules":  [
                              "scripts/animal/water_probe.gd",
                              "scripts/animal/water_motor.gd",
@@ -92894,7 +92928,10 @@
                              "scripts/animal/animal_actor.gd",
                              "scripts/animal/skeletal_animation_driver.gd",
                              "scripts/animal/animation_context.gd",
-                             "scripts/animal/adaptive_gait.gd"
+                             "scripts/animal/adaptive_gait.gd",
+                             "scripts/animal/main_mother_motor.gd",
+                             "scripts/animal/main_mother_avoidance.gd",
+                             "tests/main_mother_p07_water_test.gd"
                          ],
     "data_source":  "GDScript Resource @export default + explicit subresource overrides",
     "file_path":  "scripts/animal/water_settings.gd",
@@ -92928,7 +92965,8 @@
                         "reason":  "P07.5 bidirectional Bank and post-motion supported ground/wade classification; seed unchanged",
                         "approval":  "PROPOSED; official UNKNOWN",
                         "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace"
-                    }
+                    },
+                    {"date":"2026-11-19","before":"1.0","after":"1.0","reason":"P14.2c Main water fixture 21/22. Reverse dry landing passed. Forward bank_head_blocked. Authored shore UNVERIFIED.","approval":"PROPOSED; official UNKNOWN","git_commit":"b835615 + P14 workspace"}
                 ],
     "design_status":  "PROPOSED",
     "implementation_status":  "IMPLEMENTED",
@@ -92946,11 +92984,15 @@
 
                   ],
     "formula_ids":  [
-                        "F-P07-WATER"
+                        "F-P07-WATER",
+                        "F-P07-BANK"
                     ],
     "increase_effect":  "按单位改变请求/几何/布局；无通用单调平衡结论",
     "decrease_effect":  "同上；不可据展示推导实际碰撞或正式设计",
     "source_hashes":  {
+                          "tests/main_mother_p07_water_test.gd":  "70b5ff8bb3c3ec4c3b11e1d828323bb90e0793e4ec40107e1754ec285f73dc12",
+                          "scripts/animal/main_mother_avoidance.gd":  "d045d09b8567d7c91450a0efa076635ac14a007b61884042c46813c956ba6b71",
+                          "scripts/animal/main_mother_motor.gd":  "344338e88100906da62a3ca4de33567921aedb159a97036b9fe35981004f4444",
                           "scripts/animal/water_volume.gd":  "d14714f18c379923b8439e65e57b53da4df6ae218855ad114dada8b117759335",
                           "scripts/animal/water_animation_driver.gd":  "cc456d4011815a2648a32655b22205081790cde93ef17fbd5120170fa5d961d6",
                           "scripts/animal/water_lab.gd":  "d4eb09472375dd188ed922788aa99c33dc31b9f48fdde3d0ce7825403914ce9b",
@@ -92960,8 +93002,8 @@
                           "scripts/animal/skeletal_animation_driver.gd":  "0348344cbd38edb201828262bedbea5655e2f6e6b8af9a020b98d3bed10d87cf",
                           "scripts/animal/animation_context.gd":  "1d2ccf57968c5a92476be746e4aedd4483052c76595fa01815a1d99171040b9d",
                           "scripts/animal/adaptive_gait.gd":  "fcebd30b9cd609d8aad09a8128da421c93e1d84cc143d831cfb62bacad92928d",
-                          "scripts/animal/bank_transition.gd":  "a5db9e155274fa500c2e2c2f7c5624f1aa21c8e3ac51e475805fc078685dc009",
-                          "scripts/animal/water_motor.gd":  "754c229800da3af85d9af41b9f8e8884185049129e5efc64328664f3be86ff71",
+                          "scripts/animal/bank_transition.gd":  "d98ce5c33dfe5f9e1d788726d1b43b3c36f10faec8bf913e5d8faff976410c08",
+                          "scripts/animal/water_motor.gd":  "01fae68dc26b1a8034b078f8de101d925e075e72860128531991e745789fe3ca",
                           "scripts/animal/water_probe.gd":  "0e7d062a63c7c3464b5a03e7083f29923f78da60ae3a1e64c24c915914fa2e85",
                           "tests/animal_water_test.gd":  "1230f93bcad4ebf6eb882990f17ee88b0a590d4eaa895ae40265d3a3e48d6acd"
                       },
@@ -92976,7 +93018,7 @@
     "purpose":  "P07独立水陆实验；Resource为唯一运行入口，不覆盖生产AI许可或P05/P06参数。",
     "official_design_value":  "UNKNOWN",
     "current_implementation_value":  "0.6",
-    "runtime_effective_value":  "Resource values unchanged; independently sampled defaults UNVERIFIED",
+    "runtime_effective_value":  "P14.2c Main water fixture 21/22. Reverse dry landing passed. Forward bank_head_blocked. Authored shore UNVERIFIED.",
     "unit":  "m",
     "data_type":  "float",
     "default_value":  "0.6",
@@ -92988,7 +93030,7 @@
     "calculation_dependencies":  [
 
                                  ],
-    "use_conditions":  "animal_water_lab.tscn only; explicit horizontal WaterVolume; three species proxies",
+    "use_conditions":  "P07 standalone and opt-in Main P07 water; explicit horizontal WaterVolume",
     "affected_modules":  [
                              "scripts/animal/water_probe.gd",
                              "scripts/animal/water_motor.gd",
@@ -93002,7 +93044,10 @@
                              "scripts/animal/animal_actor.gd",
                              "scripts/animal/skeletal_animation_driver.gd",
                              "scripts/animal/animation_context.gd",
-                             "scripts/animal/adaptive_gait.gd"
+                             "scripts/animal/adaptive_gait.gd",
+                             "scripts/animal/main_mother_motor.gd",
+                             "scripts/animal/main_mother_avoidance.gd",
+                             "tests/main_mother_p07_water_test.gd"
                          ],
     "data_source":  "GDScript Resource @export default + explicit subresource overrides",
     "file_path":  "scripts/animal/water_settings.gd",
@@ -93028,7 +93073,8 @@
                         "reason":  "P07.2 support and Bank logic repaired; values unchanged. Human visual acceptance pending.",
                         "approval":  "PROPOSED; official UNKNOWN",
                         "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace"
-                    }
+                    },
+                    {"date":"2026-11-19","before":"0.6","after":"0.6","reason":"P14.2c Main water fixture 21/22. Reverse dry landing passed. Forward bank_head_blocked. Authored shore UNVERIFIED.","approval":"PROPOSED; official UNKNOWN","git_commit":"b835615 + P14 workspace"}
                 ],
     "design_status":  "PROPOSED",
     "implementation_status":  "IMPLEMENTED",
@@ -93046,14 +93092,18 @@
 
                   ],
     "formula_ids":  [
-                        "F-P07-WATER"
+                        "F-P07-WATER",
+                        "F-P07-BANK"
                     ],
     "increase_effect":  "按单位改变请求/几何/布局；无通用单调平衡结论",
     "decrease_effect":  "同上；不可据展示推导实际碰撞或正式设计",
     "source_hashes":  {
+                          "tests/main_mother_p07_water_test.gd":  "70b5ff8bb3c3ec4c3b11e1d828323bb90e0793e4ec40107e1754ec285f73dc12",
+                          "scripts/animal/main_mother_avoidance.gd":  "d045d09b8567d7c91450a0efa076635ac14a007b61884042c46813c956ba6b71",
+                          "scripts/animal/main_mother_motor.gd":  "344338e88100906da62a3ca4de33567921aedb159a97036b9fe35981004f4444",
                           "scripts/animal/water_probe.gd":  "d0707e997ad81d8f9d960c6b59de14dc0814f0a71153dd3df53632f529f76a86",
-                          "scripts/animal/water_motor.gd":  "ad732f7a237ed67a6f7a8d03595729c153606e2994c9229a5b0b88efc37c9761",
-                          "scripts/animal/bank_transition.gd":  "c74fdd87e4cb8cbc89e9f862e018c698844c619592079a984b7d91b7c7db69af",
+                          "scripts/animal/water_motor.gd":  "01fae68dc26b1a8034b078f8de101d925e075e72860128531991e745789fe3ca",
+                          "scripts/animal/bank_transition.gd":  "d98ce5c33dfe5f9e1d788726d1b43b3c36f10faec8bf913e5d8faff976410c08",
                           "scripts/animal/water_volume.gd":  "d14714f18c379923b8439e65e57b53da4df6ae218855ad114dada8b117759335",
                           "scripts/animal/water_animation_driver.gd":  "cc456d4011815a2648a32655b22205081790cde93ef17fbd5120170fa5d961d6",
                           "scripts/animal/water_lab.gd":  "d4eb09472375dd188ed922788aa99c33dc31b9f48fdde3d0ce7825403914ce9b",
@@ -93076,7 +93126,7 @@
     "purpose":  "P07独立水陆实验；Resource为唯一运行入口，不覆盖生产AI许可或P05/P06参数。",
     "official_design_value":  "UNKNOWN",
     "current_implementation_value":  "1.0",
-    "runtime_effective_value":  "Resource values unchanged; independently sampled defaults UNVERIFIED",
+    "runtime_effective_value":  "P14.2c Main water fixture 21/22. Reverse dry landing passed. Forward bank_head_blocked. Authored shore UNVERIFIED.",
     "unit":  "m/s",
     "data_type":  "float",
     "default_value":  "1.0",
@@ -93088,7 +93138,7 @@
     "calculation_dependencies":  [
 
                                  ],
-    "use_conditions":  "animal_water_lab.tscn only; explicit horizontal WaterVolume; three species proxies",
+    "use_conditions":  "P07 standalone and opt-in Main P07 water; explicit horizontal WaterVolume",
     "affected_modules":  [
                              "scripts/animal/water_probe.gd",
                              "scripts/animal/water_motor.gd",
@@ -93102,7 +93152,10 @@
                              "scripts/animal/animal_actor.gd",
                              "scripts/animal/skeletal_animation_driver.gd",
                              "scripts/animal/animation_context.gd",
-                             "scripts/animal/adaptive_gait.gd"
+                             "scripts/animal/adaptive_gait.gd",
+                             "scripts/animal/main_mother_motor.gd",
+                             "scripts/animal/main_mother_avoidance.gd",
+                             "tests/main_mother_p07_water_test.gd"
                          ],
     "data_source":  "GDScript Resource @export default + explicit subresource overrides",
     "file_path":  "scripts/animal/water_settings.gd",
@@ -93144,7 +93197,8 @@
                         "reason":  "P07.5 bidirectional Bank and post-motion supported ground/wade classification; seed unchanged",
                         "approval":  "PROPOSED; official UNKNOWN",
                         "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace"
-                    }
+                    },
+                    {"date":"2026-11-19","before":"1.0","after":"1.0","reason":"P14.2c Main water fixture 21/22. Reverse dry landing passed. Forward bank_head_blocked. Authored shore UNVERIFIED.","approval":"PROPOSED; official UNKNOWN","git_commit":"b835615 + P14 workspace"}
                 ],
     "design_status":  "PROPOSED",
     "implementation_status":  "IMPLEMENTED",
@@ -93168,6 +93222,9 @@
     "increase_effect":  "按单位改变请求/几何/布局；无通用单调平衡结论",
     "decrease_effect":  "同上；不可据展示推导实际碰撞或正式设计",
     "source_hashes":  {
+                          "tests/main_mother_p07_water_test.gd":  "70b5ff8bb3c3ec4c3b11e1d828323bb90e0793e4ec40107e1754ec285f73dc12",
+                          "scripts/animal/main_mother_avoidance.gd":  "d045d09b8567d7c91450a0efa076635ac14a007b61884042c46813c956ba6b71",
+                          "scripts/animal/main_mother_motor.gd":  "344338e88100906da62a3ca4de33567921aedb159a97036b9fe35981004f4444",
                           "scripts/animal/water_volume.gd":  "d14714f18c379923b8439e65e57b53da4df6ae218855ad114dada8b117759335",
                           "scripts/animal/water_animation_driver.gd":  "cc456d4011815a2648a32655b22205081790cde93ef17fbd5120170fa5d961d6",
                           "scripts/animal/water_lab.gd":  "d4eb09472375dd188ed922788aa99c33dc31b9f48fdde3d0ce7825403914ce9b",
@@ -93177,8 +93234,8 @@
                           "scripts/animal/skeletal_animation_driver.gd":  "0348344cbd38edb201828262bedbea5655e2f6e6b8af9a020b98d3bed10d87cf",
                           "scripts/animal/animation_context.gd":  "1d2ccf57968c5a92476be746e4aedd4483052c76595fa01815a1d99171040b9d",
                           "scripts/animal/adaptive_gait.gd":  "fcebd30b9cd609d8aad09a8128da421c93e1d84cc143d831cfb62bacad92928d",
-                          "scripts/animal/bank_transition.gd":  "a5db9e155274fa500c2e2c2f7c5624f1aa21c8e3ac51e475805fc078685dc009",
-                          "scripts/animal/water_motor.gd":  "754c229800da3af85d9af41b9f8e8884185049129e5efc64328664f3be86ff71",
+                          "scripts/animal/bank_transition.gd":  "d98ce5c33dfe5f9e1d788726d1b43b3c36f10faec8bf913e5d8faff976410c08",
+                          "scripts/animal/water_motor.gd":  "01fae68dc26b1a8034b078f8de101d925e075e72860128531991e745789fe3ca",
                           "scripts/animal/water_probe.gd":  "0e7d062a63c7c3464b5a03e7083f29923f78da60ae3a1e64c24c915914fa2e85",
                           "tests/animal_water_test.gd":  "1230f93bcad4ebf6eb882990f17ee88b0a590d4eaa895ae40265d3a3e48d6acd"
                       },
@@ -93193,7 +93250,7 @@
     "purpose":  "P07独立水陆实验；Resource为唯一运行入口，不覆盖生产AI许可或P05/P06参数。",
     "official_design_value":  "UNKNOWN",
     "current_implementation_value":  "5.0",
-    "runtime_effective_value":  "Resource values unchanged; independently sampled defaults UNVERIFIED",
+    "runtime_effective_value":  "P14.2c Main water fixture 21/22. Reverse dry landing passed. Forward bank_head_blocked. Authored shore UNVERIFIED.",
     "unit":  "s",
     "data_type":  "float",
     "default_value":  "5.0",
@@ -93205,7 +93262,7 @@
     "calculation_dependencies":  [
 
                                  ],
-    "use_conditions":  "animal_water_lab.tscn only; explicit horizontal WaterVolume; three species proxies",
+    "use_conditions":  "P07 standalone and opt-in Main P07 water; explicit horizontal WaterVolume",
     "affected_modules":  [
                              "scripts/animal/water_probe.gd",
                              "scripts/animal/water_motor.gd",
@@ -93219,7 +93276,10 @@
                              "scripts/animal/animal_actor.gd",
                              "scripts/animal/skeletal_animation_driver.gd",
                              "scripts/animal/animation_context.gd",
-                             "scripts/animal/adaptive_gait.gd"
+                             "scripts/animal/adaptive_gait.gd",
+                             "scripts/animal/main_mother_motor.gd",
+                             "scripts/animal/main_mother_avoidance.gd",
+                             "tests/main_mother_p07_water_test.gd"
                          ],
     "data_source":  "GDScript Resource @export default + explicit subresource overrides",
     "file_path":  "scripts/animal/water_settings.gd",
@@ -93245,7 +93305,8 @@
                         "reason":  "P07.2 support and Bank logic repaired; values unchanged. Human visual acceptance pending.",
                         "approval":  "PROPOSED; official UNKNOWN",
                         "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace"
-                    }
+                    },
+                    {"date":"2026-11-19","before":"5.0","after":"5.0","reason":"P14.2c Main water fixture 21/22. Reverse dry landing passed. Forward bank_head_blocked. Authored shore UNVERIFIED.","approval":"PROPOSED; official UNKNOWN","git_commit":"b835615 + P14 workspace"}
                 ],
     "design_status":  "PROPOSED",
     "implementation_status":  "IMPLEMENTED",
@@ -93263,14 +93324,18 @@
 
                   ],
     "formula_ids":  [
-                        "F-P07-WATER"
+                        "F-P07-WATER",
+                        "F-P07-BANK"
                     ],
     "increase_effect":  "按单位改变请求/几何/布局；无通用单调平衡结论",
     "decrease_effect":  "同上；不可据展示推导实际碰撞或正式设计",
     "source_hashes":  {
+                          "tests/main_mother_p07_water_test.gd":  "70b5ff8bb3c3ec4c3b11e1d828323bb90e0793e4ec40107e1754ec285f73dc12",
+                          "scripts/animal/main_mother_avoidance.gd":  "d045d09b8567d7c91450a0efa076635ac14a007b61884042c46813c956ba6b71",
+                          "scripts/animal/main_mother_motor.gd":  "344338e88100906da62a3ca4de33567921aedb159a97036b9fe35981004f4444",
                           "scripts/animal/water_probe.gd":  "d0707e997ad81d8f9d960c6b59de14dc0814f0a71153dd3df53632f529f76a86",
-                          "scripts/animal/water_motor.gd":  "ad732f7a237ed67a6f7a8d03595729c153606e2994c9229a5b0b88efc37c9761",
-                          "scripts/animal/bank_transition.gd":  "c74fdd87e4cb8cbc89e9f862e018c698844c619592079a984b7d91b7c7db69af",
+                          "scripts/animal/water_motor.gd":  "01fae68dc26b1a8034b078f8de101d925e075e72860128531991e745789fe3ca",
+                          "scripts/animal/bank_transition.gd":  "d98ce5c33dfe5f9e1d788726d1b43b3c36f10faec8bf913e5d8faff976410c08",
                           "scripts/animal/water_volume.gd":  "d14714f18c379923b8439e65e57b53da4df6ae218855ad114dada8b117759335",
                           "scripts/animal/water_animation_driver.gd":  "cc456d4011815a2648a32655b22205081790cde93ef17fbd5120170fa5d961d6",
                           "scripts/animal/water_lab.gd":  "d4eb09472375dd188ed922788aa99c33dc31b9f48fdde3d0ce7825403914ce9b",
@@ -93293,7 +93358,7 @@
     "purpose":  "P07独立水陆实验；Resource为唯一运行入口，不覆盖生产AI许可或P05/P06参数。",
     "official_design_value":  "UNKNOWN",
     "current_implementation_value":  "0.2",
-    "runtime_effective_value":  "Resource values unchanged; independently sampled defaults UNVERIFIED",
+    "runtime_effective_value":  "P14.2c Main water fixture 21/22. Reverse dry landing passed. Forward bank_head_blocked. Authored shore UNVERIFIED.",
     "unit":  "s",
     "data_type":  "float",
     "default_value":  "0.2",
@@ -93305,7 +93370,7 @@
     "calculation_dependencies":  [
 
                                  ],
-    "use_conditions":  "animal_water_lab.tscn only; explicit horizontal WaterVolume; three species proxies",
+    "use_conditions":  "P07 standalone and opt-in Main P07 water; explicit horizontal WaterVolume",
     "affected_modules":  [
                              "scripts/animal/water_probe.gd",
                              "scripts/animal/water_motor.gd",
@@ -93319,7 +93384,10 @@
                              "scripts/animal/animal_actor.gd",
                              "scripts/animal/skeletal_animation_driver.gd",
                              "scripts/animal/animation_context.gd",
-                             "scripts/animal/adaptive_gait.gd"
+                             "scripts/animal/adaptive_gait.gd",
+                             "scripts/animal/main_mother_motor.gd",
+                             "scripts/animal/main_mother_avoidance.gd",
+                             "tests/main_mother_p07_water_test.gd"
                          ],
     "data_source":  "GDScript Resource @export default + explicit subresource overrides",
     "file_path":  "scripts/animal/water_settings.gd",
@@ -93353,7 +93421,8 @@
                         "reason":  "P07.4 use held forward swim speed during bank approach and moving ground confirmation; seed unchanged",
                         "approval":  "PROPOSED; official UNKNOWN",
                         "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace"
-                    }
+                    },
+                    {"date":"2026-11-19","before":"0.2","after":"0.2","reason":"P14.2c Main water fixture 21/22. Reverse dry landing passed. Forward bank_head_blocked. Authored shore UNVERIFIED.","approval":"PROPOSED; official UNKNOWN","git_commit":"b835615 + P14 workspace"}
                 ],
     "design_status":  "PROPOSED",
     "implementation_status":  "IMPLEMENTED",
@@ -93377,8 +93446,11 @@
     "increase_effect":  "按单位改变请求/几何/布局；无通用单调平衡结论",
     "decrease_effect":  "同上；不可据展示推导实际碰撞或正式设计",
     "source_hashes":  {
+                          "tests/main_mother_p07_water_test.gd":  "70b5ff8bb3c3ec4c3b11e1d828323bb90e0793e4ec40107e1754ec285f73dc12",
+                          "scripts/animal/main_mother_avoidance.gd":  "d045d09b8567d7c91450a0efa076635ac14a007b61884042c46813c956ba6b71",
+                          "scripts/animal/main_mother_motor.gd":  "344338e88100906da62a3ca4de33567921aedb159a97036b9fe35981004f4444",
                           "scripts/animal/water_probe.gd":  "d0707e997ad81d8f9d960c6b59de14dc0814f0a71153dd3df53632f529f76a86",
-                          "scripts/animal/bank_transition.gd":  "c74fdd87e4cb8cbc89e9f862e018c698844c619592079a984b7d91b7c7db69af",
+                          "scripts/animal/bank_transition.gd":  "d98ce5c33dfe5f9e1d788726d1b43b3c36f10faec8bf913e5d8faff976410c08",
                           "scripts/animal/water_volume.gd":  "d14714f18c379923b8439e65e57b53da4df6ae218855ad114dada8b117759335",
                           "scripts/animal/water_animation_driver.gd":  "cc456d4011815a2648a32655b22205081790cde93ef17fbd5120170fa5d961d6",
                           "scripts/animal/water_lab.gd":  "d4eb09472375dd188ed922788aa99c33dc31b9f48fdde3d0ce7825403914ce9b",
@@ -93388,7 +93460,7 @@
                           "scripts/animal/skeletal_animation_driver.gd":  "0348344cbd38edb201828262bedbea5655e2f6e6b8af9a020b98d3bed10d87cf",
                           "scripts/animal/animation_context.gd":  "1d2ccf57968c5a92476be746e4aedd4483052c76595fa01815a1d99171040b9d",
                           "scripts/animal/adaptive_gait.gd":  "fcebd30b9cd609d8aad09a8128da421c93e1d84cc143d831cfb62bacad92928d",
-                          "scripts/animal/water_motor.gd":  "1c5bef1e5fc4be2aa4b14d888795479326f4896627693b3cf78b164b2c67bcd8",
+                          "scripts/animal/water_motor.gd":  "01fae68dc26b1a8034b078f8de101d925e075e72860128531991e745789fe3ca",
                           "tests/animal_water_test.gd":  "91ad17a1b431ea8404802c2493896204cf427fabb7ec1c5b842ffbc5a0c0558b"
                       },
     "verification_scope":  "P07.4 Godot headless 74/74. Lowest forward speed across the held-W default bank 2.5158 m/s (before ≈0); visual UNVERIFIED."
@@ -93402,7 +93474,7 @@
     "purpose":  "P07独立水陆实验；Resource为唯一运行入口，不覆盖生产AI许可或P05/P06参数。",
     "official_design_value":  "UNKNOWN",
     "current_implementation_value":  "0.5",
-    "runtime_effective_value":  "Resource values unchanged; independently sampled defaults UNVERIFIED",
+    "runtime_effective_value":  "P14.2c Main water fixture 21/22. Reverse dry landing passed. Forward bank_head_blocked. Authored shore UNVERIFIED.",
     "unit":  "s",
     "data_type":  "float",
     "default_value":  "0.5",
@@ -93414,7 +93486,7 @@
     "calculation_dependencies":  [
 
                                  ],
-    "use_conditions":  "animal_water_lab.tscn only; explicit horizontal WaterVolume; three species proxies",
+    "use_conditions":  "P07 standalone and opt-in Main P07 water; explicit horizontal WaterVolume",
     "affected_modules":  [
                              "scripts/animal/water_probe.gd",
                              "scripts/animal/water_motor.gd",
@@ -93428,7 +93500,10 @@
                              "scripts/animal/animal_actor.gd",
                              "scripts/animal/skeletal_animation_driver.gd",
                              "scripts/animal/animation_context.gd",
-                             "scripts/animal/adaptive_gait.gd"
+                             "scripts/animal/adaptive_gait.gd",
+                             "scripts/animal/main_mother_motor.gd",
+                             "scripts/animal/main_mother_avoidance.gd",
+                             "tests/main_mother_p07_water_test.gd"
                          ],
     "data_source":  "GDScript Resource @export default + explicit subresource overrides",
     "file_path":  "scripts/animal/water_settings.gd",
@@ -93454,7 +93529,8 @@
                         "reason":  "P07.2 support and Bank logic repaired; values unchanged. Human visual acceptance pending.",
                         "approval":  "PROPOSED; official UNKNOWN",
                         "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace"
-                    }
+                    },
+                    {"date":"2026-11-19","before":"0.5","after":"0.5","reason":"P14.2c Main water fixture 21/22. Reverse dry landing passed. Forward bank_head_blocked. Authored shore UNVERIFIED.","approval":"PROPOSED; official UNKNOWN","git_commit":"b835615 + P14 workspace"}
                 ],
     "design_status":  "PROPOSED",
     "implementation_status":  "IMPLEMENTED",
@@ -93472,14 +93548,18 @@
 
                   ],
     "formula_ids":  [
-                        "F-P07-WATER"
+                        "F-P07-WATER",
+                        "F-P07-BANK"
                     ],
     "increase_effect":  "按单位改变请求/几何/布局；无通用单调平衡结论",
     "decrease_effect":  "同上；不可据展示推导实际碰撞或正式设计",
     "source_hashes":  {
+                          "tests/main_mother_p07_water_test.gd":  "70b5ff8bb3c3ec4c3b11e1d828323bb90e0793e4ec40107e1754ec285f73dc12",
+                          "scripts/animal/main_mother_avoidance.gd":  "d045d09b8567d7c91450a0efa076635ac14a007b61884042c46813c956ba6b71",
+                          "scripts/animal/main_mother_motor.gd":  "344338e88100906da62a3ca4de33567921aedb159a97036b9fe35981004f4444",
                           "scripts/animal/water_probe.gd":  "d0707e997ad81d8f9d960c6b59de14dc0814f0a71153dd3df53632f529f76a86",
-                          "scripts/animal/water_motor.gd":  "ad732f7a237ed67a6f7a8d03595729c153606e2994c9229a5b0b88efc37c9761",
-                          "scripts/animal/bank_transition.gd":  "c74fdd87e4cb8cbc89e9f862e018c698844c619592079a984b7d91b7c7db69af",
+                          "scripts/animal/water_motor.gd":  "01fae68dc26b1a8034b078f8de101d925e075e72860128531991e745789fe3ca",
+                          "scripts/animal/bank_transition.gd":  "d98ce5c33dfe5f9e1d788726d1b43b3c36f10faec8bf913e5d8faff976410c08",
                           "scripts/animal/water_volume.gd":  "d14714f18c379923b8439e65e57b53da4df6ae218855ad114dada8b117759335",
                           "scripts/animal/water_animation_driver.gd":  "cc456d4011815a2648a32655b22205081790cde93ef17fbd5120170fa5d961d6",
                           "scripts/animal/water_lab.gd":  "d4eb09472375dd188ed922788aa99c33dc31b9f48fdde3d0ce7825403914ce9b",
@@ -93502,7 +93582,7 @@
     "purpose":  "P07独立水陆实验；Resource为唯一运行入口，不覆盖生产AI许可或P05/P06参数。",
     "official_design_value":  "UNKNOWN",
     "current_implementation_value":  "0.1",
-    "runtime_effective_value":  "Resource values unchanged; independently sampled defaults UNVERIFIED",
+    "runtime_effective_value":  "P14.2c Main water fixture 21/22. Reverse dry landing passed. Forward bank_head_blocked. Authored shore UNVERIFIED.",
     "unit":  "m",
     "data_type":  "float",
     "default_value":  "0.1",
@@ -93514,7 +93594,7 @@
     "calculation_dependencies":  [
 
                                  ],
-    "use_conditions":  "animal_water_lab.tscn only; explicit horizontal WaterVolume; three species proxies",
+    "use_conditions":  "P07 standalone and opt-in Main P07 water; explicit horizontal WaterVolume",
     "affected_modules":  [
                              "scripts/animal/water_probe.gd",
                              "scripts/animal/water_motor.gd",
@@ -93528,7 +93608,10 @@
                              "scripts/animal/animal_actor.gd",
                              "scripts/animal/skeletal_animation_driver.gd",
                              "scripts/animal/animation_context.gd",
-                             "scripts/animal/adaptive_gait.gd"
+                             "scripts/animal/adaptive_gait.gd",
+                             "scripts/animal/main_mother_motor.gd",
+                             "scripts/animal/main_mother_avoidance.gd",
+                             "tests/main_mother_p07_water_test.gd"
                          ],
     "data_source":  "GDScript Resource @export default + explicit subresource overrides",
     "file_path":  "scripts/animal/water_settings.gd",
@@ -93562,7 +93645,8 @@
                         "reason":  "P07.4 use held forward swim speed during bank approach and moving ground confirmation; seed unchanged",
                         "approval":  "PROPOSED; official UNKNOWN",
                         "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace"
-                    }
+                    },
+                    {"date":"2026-11-19","before":"0.1","after":"0.1","reason":"P14.2c Main water fixture 21/22. Reverse dry landing passed. Forward bank_head_blocked. Authored shore UNVERIFIED.","approval":"PROPOSED; official UNKNOWN","git_commit":"b835615 + P14 workspace"}
                 ],
     "design_status":  "PROPOSED",
     "implementation_status":  "IMPLEMENTED",
@@ -93586,8 +93670,11 @@
     "increase_effect":  "按单位改变请求/几何/布局；无通用单调平衡结论",
     "decrease_effect":  "同上；不可据展示推导实际碰撞或正式设计",
     "source_hashes":  {
+                          "tests/main_mother_p07_water_test.gd":  "70b5ff8bb3c3ec4c3b11e1d828323bb90e0793e4ec40107e1754ec285f73dc12",
+                          "scripts/animal/main_mother_avoidance.gd":  "d045d09b8567d7c91450a0efa076635ac14a007b61884042c46813c956ba6b71",
+                          "scripts/animal/main_mother_motor.gd":  "344338e88100906da62a3ca4de33567921aedb159a97036b9fe35981004f4444",
                           "scripts/animal/water_probe.gd":  "d0707e997ad81d8f9d960c6b59de14dc0814f0a71153dd3df53632f529f76a86",
-                          "scripts/animal/bank_transition.gd":  "c74fdd87e4cb8cbc89e9f862e018c698844c619592079a984b7d91b7c7db69af",
+                          "scripts/animal/bank_transition.gd":  "d98ce5c33dfe5f9e1d788726d1b43b3c36f10faec8bf913e5d8faff976410c08",
                           "scripts/animal/water_volume.gd":  "d14714f18c379923b8439e65e57b53da4df6ae218855ad114dada8b117759335",
                           "scripts/animal/water_animation_driver.gd":  "cc456d4011815a2648a32655b22205081790cde93ef17fbd5120170fa5d961d6",
                           "scripts/animal/water_lab.gd":  "d4eb09472375dd188ed922788aa99c33dc31b9f48fdde3d0ce7825403914ce9b",
@@ -93597,7 +93684,7 @@
                           "scripts/animal/skeletal_animation_driver.gd":  "0348344cbd38edb201828262bedbea5655e2f6e6b8af9a020b98d3bed10d87cf",
                           "scripts/animal/animation_context.gd":  "1d2ccf57968c5a92476be746e4aedd4483052c76595fa01815a1d99171040b9d",
                           "scripts/animal/adaptive_gait.gd":  "fcebd30b9cd609d8aad09a8128da421c93e1d84cc143d831cfb62bacad92928d",
-                          "scripts/animal/water_motor.gd":  "1c5bef1e5fc4be2aa4b14d888795479326f4896627693b3cf78b164b2c67bcd8",
+                          "scripts/animal/water_motor.gd":  "01fae68dc26b1a8034b078f8de101d925e075e72860128531991e745789fe3ca",
                           "tests/animal_water_test.gd":  "91ad17a1b431ea8404802c2493896204cf427fabb7ec1c5b842ffbc5a0c0558b"
                       },
     "verification_scope":  "P07.4 Godot headless 74/74. Lowest forward speed across the held-W default bank 2.5158 m/s (before ≈0); visual UNVERIFIED."
@@ -95299,5 +95386,203 @@
                                                  "resources/animal/p08_bite_settings.tres":  "c07cd80dd1667c36c30c03f01a6f1275300d1fa61d44db7e38b1ffba3d058cca"
                                              }
                        }
+},
+{
+    "parameter_id": "PAR-PRESENTATION-MAIN-MOTHER-P06-VISUAL-SCALE",
+    "chinese_name": "主关卡骨架母鳄展示倍率",
+    "english_name": "mother_p06_visual_scale",
+    "system": "presentation",
+    "category": "H",
+    "purpose": "均匀缩放 Main 的 P06 母鳄模型，并保持原水面姿态。展示倍率与逻辑碰撞盒独立。",
+    "official_design_value": "UNKNOWN",
+    "current_implementation_value": "2.5",
+    "runtime_effective_value": "Main P06 模型三轴 2.5，吻端对齐实图 -0.135 m 可见水线。GPU 画面 UNVERIFIED。",
+    "unit": "ratio",
+    "data_type": "float",
+    "default_value": "2.5",
+    "minimum": "UNKNOWN",
+    "maximum": "UNKNOWN",
+    "range_scope": "当前主关卡测试 2.5，其他倍率沿用各自的历史证据。",
+    "step": "N/A",
+    "formula": "N/A (模型原有缩放乘该倍率；同尺度换算浮姿轴深与支撑可达长度)",
+    "formula_ids": [],
+    "increase_effect": "可见母鳄放大",
+    "decrease_effect": "可见母鳄缩小",
+    "calculation_dependencies": ["PAR-PRESENTATION-P06-ANIMATION-SWIM_AXIS_DEPTH_M"],
+    "use_conditions": "Main use_mother_p06 已启用。",
+    "affected_modules": ["scripts/core/game_loop.gd", "scripts/animal/main_mother_bite.gd", "scripts/animal/skeletal_animation_driver.gd", "scripts/animal/adaptive_gait.gd", "tests/main_mother_p06_test.gd"],
+    "data_source": "Main 根节点导出的 GDScript 展示倍率",
+    "file_path": "scripts/core/game_loop.gd",
+    "scene_name": "main.tscn",
+    "node_path": "script",
+    "script_or_resource_property": "mother_p06_visual_scale",
+    "source_line": 18,
+    "git_commit": "b835615 + P14 workspace",
+    "last_verified": "2026-11-19",
+    "history": [
+        {"date": "2026-11-19", "before": "1.0 (原资源比例，无 Main 展示倍率字段)", "after": "2.0", "reason": "用户要求放大母体并贴合实际水面", "approval": "用户要求增大，具体倍率 PROPOSED", "git_commit": "b835615 + P14 workspace"},
+        {"date": "2026-11-19", "before": "2.0", "after": "2.5", "reason": "用户要求继续放大并纠正母体露出深度", "approval": "用户要求增大，具体倍率 PROPOSED", "git_commit": "b835615 + P14 workspace"}
+    ],
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "尺寸补修时 Main headless 骨架展示比例、实际水线、原碰撞盒和原 P06 攻击回归；当前躯干宽度另见 PAR-MOTHER-MAIN-P06-BODY-WIDTH-SCALE。实景比例及硬件 UNVERIFIED。"
+},
+{
+    "parameter_id": "PAR-MOTHER-MAIN-P06-BODY-WIDTH-SCALE",
+    "chinese_name": "Main P06 母鳄躯干碰撞宽度倍率",
+    "english_name": "mother_p06_body_width_scale",
+    "system": "mother",
+    "category": "H",
+    "purpose": "只收窄 Main P06 身体盒的横向尺寸。Motor 与 Waypoints 共用同一个实例盒。",
+    "official_design_value": "UNKNOWN",
+    "current_implementation_value": "0.65",
+    "runtime_effective_value": "Main P06 躯干宽 1.04 m，1.10 m 夹缝通过；旧 Motor 原尺寸。",
+    "unit": "ratio",
+    "data_type": "float",
+    "default_value": "0.65",
+    "minimum": "0.1",
+    "maximum": "1.0",
+    "range_scope": "Inspector 编辑范围；运行代码未另行钳位。",
+    "step": "0.01",
+    "formula": "F-P14-MOTHER-BODY-WIDTH",
+    "formula_ids": ["F-P14-MOTHER-BODY-WIDTH"],
+    "calculation_dependencies": ["PAR-PRESENTATION-MAIN-SIZE-2D12A37312"],
+    "increase_effect": "身体左右阻挡范围加宽",
+    "decrease_effect": "身体左右阻挡范围收窄",
+    "use_conditions": "Main use_mother_p06 已启用；绑定 Motor 时应用。",
+    "affected_modules": ["scripts/core/game_loop.gd", "scripts/animal/main_mother_motor.gd", "scripts/level01/waypoint_routes.gd", "tests/main_mother_p06_test.gd"],
+    "data_source": "Main 根节点导出的 GDScript 比例",
+    "file_path": "scripts/core/game_loop.gd",
+    "scene_name": "main.tscn",
+    "node_path": "script",
+    "script_or_resource_property": "mother_p06_body_width_scale",
+    "source_line": 19,
+    "git_commit": "b835615 + P14 workspace",
+    "last_verified": "2026-11-19",
+    "history": [
+        {"date": "2026-11-19", "before": "1.0 (原宽)", "after": "0.75", "reason": "用户要求减小母鳄身体两侧的碰撞盒", "approval": "用户要求收窄，具体倍率 PROPOSED", "git_commit": "b835615 + P14 workspace"},
+        {"date": "2026-11-19", "before": "0.75", "after": "0.65", "reason": "静浮躯干抽样与四肢伸出要求，保留少量横向余量", "approval": "具体倍率 PROPOSED", "git_commit": "b835615 + P14 workspace"}
+    ],
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "Main 54/54，包含共享实例盒、1.10 m 夹缝、调试显示及返航；视觉和硬件 UNVERIFIED。"
+},
+{
+    "parameter_id": "PAR-MOTHER-MAIN-P06-BODY-Z-BOUNDS-M",
+    "chinese_name": "Main P06 母鳄躯干盒前后边界",
+    "english_name": "mother_p06_body_z_bounds_m",
+    "system": "mother",
+    "category": "H",
+    "purpose": "使用前后局部 Z 边界生成母鳄躯干核心长度及中心偏移。",
+    "official_design_value": "UNKNOWN",
+    "current_implementation_value": "Vector2(-1.75, -0.15)",
+    "runtime_effective_value": "躯干长 1.60 m，中心局部 Z=-0.95 m。返航、线框和岸线取样使用同一偏移。",
+    "unit": "m",
+    "data_type": "Vector2",
+    "default_value": "Vector2(-1.75, -0.15)",
+    "minimum": "UNKNOWN",
+    "maximum": "UNKNOWN",
+    "range_scope": "坐标可交换。两值相等时沿用无偏移的原长度。",
+    "step": "N/A",
+    "formula": "F-P14-MOTHER-BODY-DEPTH",
+    "formula_ids": ["F-P14-MOTHER-BODY-DEPTH", "F-P07-BANK"],
+    "calculation_dependencies": ["PAR-PRESENTATION-MAIN-SIZE-2D12A37312"],
+    "increase_effect": "所改边界朝尾侧移动",
+    "decrease_effect": "所改边界朝吻侧移动",
+    "use_conditions": "Main P06 Motor 绑定时。",
+    "affected_modules": ["scripts/core/game_loop.gd", "scripts/animal/main_mother_motor.gd", "scripts/behavior/mother.gd", "scripts/animal/local_avoidance.gd", "scripts/level01/waypoint_routes.gd", "tests/main_mother_p06_test.gd"],
+    "data_source": "Main 导出的局部前后边界，依据躯干顶点抽样与 B 主渠返航。",
+    "file_path": "scripts/core/game_loop.gd",
+    "scene_name": "main.tscn",
+    "node_path": "script",
+    "script_or_resource_property": "mother_p06_body_z_bounds_m",
+    "source_line": 21,
+    "git_commit": "b835615 + P14 workspace",
+    "last_verified": "2026-11-19",
+    "history": [{"date": "2026-11-19", "before": "[-1.40, 1.40]（原 2.80 m 长盒，无局部偏移）", "after": "[-1.75, -0.15]", "reason": "移到躯干核心、缩短尾侧；更前试配使 B 主渠返航转点停滞", "approval": "用户要求缩短，具体边界 PROPOSED", "git_commit": "b835615 + P14 workspace"}],
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "平面 Main 54/54，含后退、路点偏移及 B 主渠实测。P07 夹具倒退落脚通过，前进受吻部检查中止。实图岸线、画面和硬件 UNVERIFIED。"
+},
+{
+    "parameter_id": "PAR-PRESENTATION-MAIN-TEGU-P10-VISUAL-SCALE",
+    "chinese_name": "主关卡 P10 泰加蜥展示倍率",
+    "english_name": "tegu_p10_visual_scale",
+    "system": "presentation",
+    "category": "H",
+    "purpose": "主关卡中泰加蜥的可见全长与幼体相近。",
+    "official_design_value": "用户要求幼体同等量级，精确倍率待人工确认",
+    "current_implementation_value": "1.3",
+    "runtime_effective_value": "OpenGL 蒙皮后蜥体长 1.573 m，幼体 1.575 m。",
+    "unit": "倍率",
+    "data_type": "float",
+    "default_value": "1.3",
+    "minimum": "UNKNOWN",
+    "maximum": "UNKNOWN",
+    "range_scope": "Main Inspector 可调",
+    "step": "N/A",
+    "formula": "F-P14-TEGU-DISPLAY-SCALE",
+    "formula_ids": ["F-P14-TEGU-DISPLAY-SCALE"],
+    "calculation_dependencies": [],
+    "increase_effect": "等比放大蜥模型",
+    "decrease_effect": "等比缩小蜥模型",
+    "use_conditions": "Main 启用 P10。",
+    "affected_modules": ["scripts/core/game_loop.gd", "scripts/animal/tegu_ai_port.gd", "tests/main_tegu_p10_test.gd"],
+    "data_source": "Main 对两只动物实际蒙皮后的轴向尺寸取样。",
+    "file_path": "scripts/core/game_loop.gd",
+    "scene_name": "main.tscn",
+    "node_path": "script",
+    "script_or_resource_property": "tegu_p10_visual_scale",
+    "source_line": 21,
+    "git_commit": "b835615 + P14 workspace",
+    "last_verified": "2026-11-19",
+    "history": [{"date": "2026-11-19", "before": "1.0", "after": "1.3", "reason": "幼体同等量级", "approval": "用户批准大小方向，精确倍率 PROPOSED", "git_commit": "P14 workspace"}],
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "Main OpenGL 蒙皮长度，画面观感与硬件 UNVERIFIED。"
+},
+{
+    "parameter_id": "PAR-ENCOUNTERS-MAIN-TEGU-P10-PACE-SCALE",
+    "chinese_name": "Main 泰加蜥活动倍率",
+    "english_name": "tegu_p10_pace_scale",
+    "system": "encounters",
+    "category": "H",
+    "purpose": "提高巡逻、接近、撤离和转向响应，缩短有效威慑与重新选择入口的等待。",
+    "official_design_value": "撤离速度不得超过母体最大持续移动速度；具体倍率 PROPOSED",
+    "current_implementation_value": "1.35",
+    "runtime_effective_value": "Main 巡逻 2.16 m/s、接近 4.05 m/s、逃离请求上限 4.50 m/s、持续有效压力 2.22 s。",
+    "unit": "倍率",
+    "data_type": "float",
+    "default_value": "1.35",
+    "minimum": 1.0,
+    "maximum": "UNKNOWN",
+    "range_scope": "运行时下限 1.0，运动请求另外按母体持续移速限幅",
+    "step": "N/A",
+    "formula": "F-P14-MAIN-TEGU-PACE",
+    "formula_ids": ["F-P14-MAIN-TEGU-PACE"],
+    "calculation_dependencies": [
+        "PAR-ENCOUNTERS-ENEMY-WANDER_SPEED",
+        "PAR-ENCOUNTERS-ENEMY-APPROACH_SPEED",
+        "PAR-ENCOUNTERS-ENEMY-FLEE_SPEED",
+        "PAR-ENCOUNTERS-ENEMY-ABANDON_PRESSURE_SECONDS",
+        "PAR-MOTHER-MOTHER-MOVE_SPEED",
+        "PAR-MOTHER-MOTHER-FORWARD_SPEED_MULTIPLIER"
+    ],
+    "use_conditions": "Main 启用 use_tegu_p10 时生成每实例参数，R 重建沿用同一配置。",
+    "affected_modules": ["scripts/core/game_loop.gd", "scripts/animal/tegu_ai_port.gd", "scripts/animal/water_motor.gd", "scripts/behavior/mother.gd"],
+    "increase_effect": "加快活动与响应，移动速度受母体上限约束。",
+    "decrease_effect": "延长等待并降低移动请求，倍率最低 1。",
+    "data_source": "Main Inspector 与原敌人、母体、P07 资源。",
+    "file_path": "scripts/core/game_loop.gd",
+    "scene_name": "main.tscn",
+    "node_path": "script",
+    "script_or_resource_property": "tegu_p10_pace_scale",
+    "source_line": 22,
+    "git_commit": "b835615 + P14 workspace",
+    "last_verified": "2026-11-19",
+    "history": [{"date":"2026-11-19","before":"1.0，无撤离上限派生或丢路径重规划","after":"1.35，按母体持续最大移速限幅","reason":"提高接近及撤离积极性","approval":"用户批准方向与速度上限，倍率 PROPOSED"}],
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "Main 实图夹具实测接近峰值 3.275 m/s、撤离峰值 3.184 m/s；视觉观感、硬件 UNVERIFIED。"
 }
 ]

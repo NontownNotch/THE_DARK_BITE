@@ -131,6 +131,7 @@
 | PAR-HISTORICAL-JAGUAR_MOTION-PATROL_PAUSE_SECONDS | 历史六点巡逻试作：PATROL_PAUSE_SECONDS | encounters/E | UNKNOWN | [Design](../systems/encounters/DESIGN.md#par-historical-jaguar_motion-patrol_pause_seconds) |
 | PAR-HISTORICAL-JAGUAR_MOTION-PATROL_RETRY_SECONDS | 历史六点巡逻试作：PATROL_RETRY_SECONDS | encounters/E | UNKNOWN | [Design](../systems/encounters/DESIGN.md#par-historical-jaguar_motion-patrol_retry_seconds) |
 | PAR-HISTORICAL-JAGUAR_MOTION-PATROL_SPEED | 历史六点巡逻试作：PATROL_SPEED | encounters/E | UNKNOWN | [Design](../systems/encounters/DESIGN.md#par-historical-jaguar_motion-patrol_speed) |
+| PAR-ENCOUNTERS-MAIN-TEGU-P10-PACE-SCALE | Main 泰加蜥活动倍率 | encounters/H | PROPOSED | [Design](../systems/encounters/DESIGN.md#par-encounters-main-tegu-p10-pace-scale) |
 | PAR-ENCOUNTERS-P08-BITE-ASSIST_ARC_DEGREES | P08命中容差 assist_arc_degrees | encounters/H | PROPOSED | [Design](../systems/encounters/DESIGN.md#par-encounters-p08-bite-assist_arc_degrees) |
 | PAR-ENCOUNTERS-P08-BITE-ASSIST_RANGE_M | P08命中容差 assist_range_m | encounters/H | PROPOSED | [Design](../systems/encounters/DESIGN.md#par-encounters-p08-bite-assist_range_m) |
 | PAR-ENCOUNTERS-P08-BITE-HURTBOX_MASK | P08实验咬击 hurtbox_mask | encounters/H | PROPOSED | [Design](../systems/encounters/DESIGN.md#par-encounters-p08-bite-hurtbox_mask) |
@@ -627,15 +628,19 @@
 | PAR-MOTHER-MOTHER-TURN_SLOWDOWN | 转弯减速比例 | mother/G | UNKNOWN | [Design](../systems/mother/DESIGN.md#par-mother-mother-turn_slowdown) |
 | PAR-MOTHER-MOTHER-TURN_SPEED | 最大转向角速度 | mother/G | UNKNOWN | [Design](../systems/mother/DESIGN.md#par-mother-mother-turn_speed) |
 | PAR-MOTHER-MOTHER-WAYPOINT_TOLERANCE | 抵达路点容差 | mother/G | UNKNOWN | [Design](../systems/mother/DESIGN.md#par-mother-mother-waypoint_tolerance) |
+| PAR-MOTHER-MAIN-P06-BODY-WIDTH-SCALE | Main P06 母鳄躯干碰撞宽度倍率 | mother/H | PROPOSED | [Design](../systems/mother/DESIGN.md#par-mother-main-p06-body-width-scale) |
+| PAR-MOTHER-MAIN-P06-BODY-Z-BOUNDS-M | Main P06 母鳄躯干盒前后边界 | mother/H | PROPOSED | [Design](../systems/mother/DESIGN.md#par-mother-main-p06-body-z-bounds-m) |
 | PAR-MOTHER-MOTHER-OBSTACLE_MASK | 实体障碍查询位标 | mother/J | UNKNOWN | [Design](../systems/mother/DESIGN.md#par-mother-mother-obstacle_mask) |
 | PAR-ASSET-ANIMATION_ARMATURE_ATAC_LAST_KEY-D04CC58410 | Armature&#124;ATAC：最后时间关键帧 | presentation/H | UNKNOWN | [Design](../systems/presentation/DESIGN.md#par-asset-animation_armature_atac_last_key-d04cc58410) |
 | PAR-ASSET-ANIMATION_ARMATURE_IDLE_LAST_KEY-10226B1F2B | Armature&#124;idle：最后时间关键帧 | presentation/H | UNKNOWN | [Design](../systems/presentation/DESIGN.md#par-asset-animation_armature_idle_last_key-10226b1f2b) |
 | PAR-ASSET-ANIMATION_ARMATURE_WALK_002_LAST_KEY-E47B6FEA49 | Armature&#124;WALK.002：最后时间关键帧 | presentation/H | UNKNOWN | [Design](../systems/presentation/DESIGN.md#par-asset-animation_armature_walk_002_last_key-e47b6fea49) |
 | PAR-PRESENTATION-ENEMY-COLLISION_RADIUS | 弱敌实际碰撞圆柱半径 | presentation/H | UNKNOWN | [Design](../systems/presentation/DESIGN.md#par-presentation-enemy-collision_radius) |
+| PAR-PRESENTATION-MAIN-MOTHER-P06-VISUAL-SCALE | 主关卡骨架母鳄展示倍率 | presentation/H | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-main-mother-p06-visual-scale) |
 | PAR-PRESENTATION-MAIN-SIZE-2D12A37312 | 场景属性：size | presentation/H | UNKNOWN | [Design](../systems/presentation/DESIGN.md#par-presentation-main-size-2d12a37312) |
 | PAR-PRESENTATION-MAIN-SIZE-527F81E549 | 场景属性：size | presentation/H | UNKNOWN | [Design](../systems/presentation/DESIGN.md#par-presentation-main-size-527f81e549) |
 | PAR-PRESENTATION-MAIN-SIZE-85172D6707 | 场景属性：size | presentation/H | UNKNOWN | [Design](../systems/presentation/DESIGN.md#par-presentation-main-size-85172d6707) |
 | PAR-PRESENTATION-MAIN-SIZE-9E1210B1FA | 场景属性：size | presentation/H | UNKNOWN | [Design](../systems/presentation/DESIGN.md#par-presentation-main-size-9e1210b1fa) |
+| PAR-PRESENTATION-MAIN-TEGU-P10-VISUAL-SCALE | 主关卡 P10 泰加蜥展示倍率 | presentation/H | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-main-tegu-p10-visual-scale) |
 | PAR-PRESENTATION-MOTHER-COLLISION_SIZE | 母体碰撞盒尺寸 | presentation/H | UNKNOWN | [Design](../systems/presentation/DESIGN.md#par-presentation-mother-collision_size) |
 | PAR-PRESENTATION-P06-ANIMATION-ACTION_BLEND_S | P06实验动画 action_blend_s | presentation/H | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p06-animation-action_blend_s) |
 | PAR-PRESENTATION-P06-ANIMATION-BANK_BLEND_S | P06实验动画 bank_blend_s | presentation/H | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p06-animation-bank_blend_s) |

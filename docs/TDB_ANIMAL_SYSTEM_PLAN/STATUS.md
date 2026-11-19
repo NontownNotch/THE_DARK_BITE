@@ -1,6 +1,38 @@
 # 动物系统任务交接
 
-## 当前 P13 — COMPLETE / USER_CONFIRMED（2026-11-19）
+## 当前 P14 — AUTO PASS / WAITING_MANUAL（2026-11-19）
+
+- Main 泰加蜥活动倍率 1.35，缩短有效施压与重新接近的等待，撤离卡路后重新规划。实测接近峰值 3.28 m/s、撤离 3.18 m/s，配置上限按母体持续最大移速 4.50 m/s。Main 20/20。[调速验收](TASK_HISTORY.md#p143-tegu-pace)。
+- P14.4b 近身核心已接 Main。许可目标能挡停前冲，原闭颌和恢复继续，结算一次命中、一次贴嘴与松口。后退可脱离，新墙仍阻挡。Main 近身 9/9、OpenGL 组合 30/30、P11 72/72、泰加蜥 17/17，导入通过。[最终自动验收](TASK_HISTORY.md#p144-close-contact)。
+
+- 泰加蜥 Main 展示倍率从 1.0 调到 1.3。OpenGL 蒙皮测得蜥 1.573 m、幼体 1.575 m。水面浮游与短扑通过，Main 泰加蜥 17/17、组合 30/30。[尺寸验收](TASK_HISTORY.md#p143-tegu-size)。
+- P13 美洲豹坡面已在 Main 的 F 区实测。四足支撑修正均渐入渐出，四条摆动腿保留原片段骨姿，胸盆最大合成倾角约 7.3°。主关卡 headless/OpenGL 各 30/30。[坡面实测](TASK_HISTORY.md#p144-jaguar-slope)。
+- P14.4b 同步 P09 比例、脚底、浮姿与追逐路径，接入 P11/P12 确认命中后的贴嘴和松口、浮稳前首击缓存，以及 P13 豹蜥坡面与死亡物理。Main headless/OpenGL 各 27/27，P09 40/40、P11 72/72、P12 25/25。[生产同步](TASK_HISTORY.md#p144-main-parity)。
+- P14.4a 修复 P09 豹出生卡住。沿 F 区原观察点到嗅探点，随后自主巡逻。OpenGL 实走约 18 m，组合 16/16、P09 伏击 43/43。[巡逻修复](TASK_HISTORY.md#p144-jaguar-patrol)。
+- P14.4a 修复 Main 已开 P09 仍退回旧模型。当前主场景 OpenGL 验证 4 个可见网格、301 骨骼、51 个片段，步态推进，蜥 P10 同时启用。组合 16/16，贴嘴、松口、画面观感和硬件待验。[资源修复](TASK_HISTORY.md#p144-jaguar-model)。
+- P14.4a 美洲豹 P09 已接 Main。Inspector `use_jaguar_p09` 默认关，也可用 `-- --main-jaguar-p09`。组合 16/16，旧/新两次伏击 41/41 与 43/43。组合测试覆盖真实弱敌死亡、活体绕过与 B 路实际返航。双角色贴嘴、松口、画面与硬件待验。[接入记录](TASK_HISTORY.md#p144-main-jaguar)。
+- P14.3 启动修复。泰加蜥资源缺失时回退到可玩的旧巡逻，已补回短扑与游泳字段。Main 15/15，实际 OpenGL 进入守护通过。[复现与验收](TASK_HISTORY.md#p143-start-crash)。
+- 用户取消后续岸线制作与验收。P14.3 泰加蜥已接入，Inspector `use_tegu_p10` 默认关，也可用 `-- --main-tegu-p10`。Main 13/13、旧路线 55/55、实验 137/137 与实图夹具 12/12、母体平面 54/54。覆盖真实水路预警、短扑、退出与受击死亡。画面及硬件待验。[接入记录](TASK_HISTORY.md#p143-main-tegu)。
+- P14.2c 岸线试用接入同一个 Main Motor 与 P07 资源，按实际躯干偏移找干地并扫掠吻部。Main 水陆 21/22，夹具倒退实际落干地，正向受吻部净空中止。关闭水陆开关的 P06 54/54，现有开关组合启动及导入 exit 0。实图岸线、被咬反馈、蜥/豹、画面和硬件未验收。[岸线验收](TASK_HISTORY.md#p142c-bank)。
+- P14.2c 可选 P07 竖向浮力和 P13 姿态试用已接 Main。Inspector `use_mother_p07_water`、`use_mother_p13_pose`，后者包含前者。Main 20/20、平面 P06 54/54、导入及开启后 12 帧通过。正式岸线、被咬反馈、蜥/豹和画面/硬件仍待验。[验收](TASK_HISTORY.md#p142c-main-water)。
+- P14.2b 躯干盒贴合。宽 1.20→1.04 m、长 2.80→1.60 m，后缘局部 Z 从 +1.40 到 -0.15 m。青色盒覆盖躯干核心并留部分前胸在线外，保护实图返航。Main 54/54、旧 Motor 61/61，线框和硬件 **UNVERIFIED**。[验收](TASK_HISTORY.md#p142b-torso-fit)。
+- P14.2b 碰撞盒补修。Main P06 身体宽 1.60→1.20 m，两侧各缩 0.20 m。B 可显示青色身体盒和橙色有效吻部探测。Main 50/50、旧 Motor 61/61。线框画面与硬件 **UNVERIFIED**。[验收](TASK_HISTORY.md#p142b-collision-width)。
+- P14.2b 自动避障补修。Main P06 用吻盒提前绕墙，转弯扫吻部弧线，已经贴墙可退出。B 返航重规划时沿原躯干盒走完。Main 42/42、旧 Motor 61/61、旧入口 53/53。贴墙网格、返航回退阶段和硬件 **UNVERIFIED**。[验收](TASK_HISTORY.md#p142b-head-avoidance)。
+- P14.2b 转向补修。陆地与水面按 Motor 实际角速度连续混入转向片，轻转小弯、重转大弯，转向周期随运动。Main 36/36、P06 动画 40/40、姿态 25/25、豹 909/909。蜥 22 项失败与基线相同，画面及硬件 **UNVERIFIED**。[验收](TASK_HISTORY.md#p142b-adaptive-turn)。
+- P14.2b 可见水面补修。母鳄展示 2→2.5 倍。Main 水面实际 -0.135 m，吻端及 Q 喷溅对齐该面，浮姿中心 -0.2175 m。主关卡 26/26；头、背、尾蒙皮在静浮及左右转弯抽样部分露出。实际画面和硬件 **UNVERIFIED**。[记录](TASK_HISTORY.md#p142b-visible-water)。
+- P14.2b 尺寸与水线补修。已启用的 Main P06 母鳄展示 1→2 倍。开场实测吻端贴水，逻辑中心水面下 8.25 cm，浅底碰撞限制下沉。Main 21/21，P06 攻击 29/29，旧入口 53/53。实验姿态有两项基线同样失败的转向断言。画面和硬件 **UNVERIFIED**。[补修记录](TASK_HISTORY.md#p142b-mother-waterline)。
+- P14.2b。Main 可用 Inspector `use_mother_p06` 或启动参数 `-- --main-mother-p06` 试用骨架母鳄，默认关闭。Space 或双扳机走 P06 同一陆上突咬/水面跃咬及 Main 原 Resolver，Q 水花接入同一骨架。新攻击 15/15，P08 86/86，平面 Motor 61/61，旧路径 53/53，导入及开启后的 Main 12 帧通过。
+- 实图开场水面、陆上支撑夹具、弱敌死亡和豹单次伏击均有自动证据。组合实玩、母幼比例、骨骼水线和硬件 **UNVERIFIED**。[攻击验收](TASK_HISTORY.md#p142b-mother-bite)。
+- P14.2a 母体平面 Motor 已接 Main。Inspector `use_mother_motor` 默认关，可用 Main 启动参数 `-- --main-mother-motor` 试用。原命名门面继续供镜头、PoseReceiver、区域和攻击读取。唯一位移噪声仍由 GameLoop 产生。
+- 新/旧路径实图 61/61 和 53/53。定点从 B 主渠、支渠实际返航，覆盖 T、R 代际、失焦暂停及取消攻击与水花。平面 Motor 的实图验收见 [接入记录](TASK_HISTORY.md#p142a-mother-motor)。
+- P14.1 尺寸补修。主关卡两只幼体的展示场景从 1→2.25 倍等比缩放，沿用脚底原点。51/51，导入和 Main 12 帧 exit 0。放大后的落脚、比例和遮挡 **UNVERIFIED**。[补修记录](TASK_HISTORY.md#p141-juvenile-scale)。
+- P14.1 幼体展示已接入 Main，自动 45/45。Main Inspector 的 `use_juvenile_visuals` 默认开启，关闭恢复原网格。两实例沿用已确认的 P04 幼体模型和 idle/alert，警报源、巢区、出生节点和母体返航目标沿用原场景。无新增数值。
+- 实图定点对照两套外观，原弱敌警报、键盘接近、Resolver 命中至弱敌死亡、J10 合法绕过及 B 水道逐帧返航到 COMPLETE 均通过。T 保留进度，重复 R 保留两只幼体且下一轮警报一次。Godot 导入与 Main 12 帧均 exit 0。
+- 画面 **UNVERIFIED**。在 Main 开场完成教学，检查两只幼体的母幼比例、脚底和遮挡。触发原弱敌警报，核对 idle/alert，接近解决威胁后观察自主返航。关闭开关对照，再重复 R。硬件 **UNVERIFIED**，完整人工遍历待验。
+- 关键文件 `game_loop.gd`、`juvenile_visual.gd`、`juvenile_visual.tscn`、`main_juvenile_visual_test.gd`。准确命令、环境诊断、完整文件清单在 `logs/agent_workflow/p14_1/`。见 [累计记录](TASK_HISTORY.md#p141-juvenile).
+- 余人工全流程、动画观感和实体手柄验收。岸线维持取消。
+
+## 历史 P13 — COMPLETE / USER_CONFIRMED（2026-11-19）
 
 - 用户确认 P13 完成，包含坡道步态、陆地与水面死亡、泰加蜥死亡缩放及激水花动画补修。[确认记录](TASK_HISTORY.md#p13-complete)
 

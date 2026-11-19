@@ -12,6 +12,8 @@ static func configure(actor: AnimalActor, seed: AnimalProfile, water: AnimalWate
 	profile.animation_set = animation_set
 	profile.attack_profile = animation_set.attack_profile
 	profile.rig_map = rig_map
+	if profile.capabilities.is_empty():
+		profile.capabilities = PackedStringArray(["walk", "run", "crawl", "swim", "bite"])
 	profile.main_movement_overrides = {
 		"move_speed": speed_mps, "forward_speed_multiplier": 1.0,
 		"turn_speed": turn_radps, "moving_turn_scale": 1.0, "stationary_turn_scale": 1.0,

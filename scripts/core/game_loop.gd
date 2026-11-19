@@ -11,6 +11,28 @@ enum State { GUARD, ALERT, APPROACH, DISENGAGE, RETURN }
 @export_range(0.0, 1.0) var pursuit_alignment: float = 0.75
 @export_range(0.0, 1.0) var safe_threat: float = 0.15
 @export var water_haptics: Resource = preload("res://scripts/feedback/water_feedback.gd").new()
+## Choose the planar Mother Motor when this Main instance starts.
+@export var use_mother_motor := false
+## Use the P06 animated bite on the Main Motor and the existing CombatResolver.
+@export var use_mother_p06 := false
+@export var use_mother_p07_water := false
+@export var use_mother_p13_pose := false
+@export var use_tegu_p10 := false
+@export var tegu_p10_visual_scale := 1.3
+@export var tegu_p10_pace_scale := 1.35
+@export var use_jaguar_p09 := false
+@export var mother_p13_pose_settings: Resource = preload("res://resources/animal/p13_terrain_pose.tres")
+@export var mother_p06_visual_scale := 2.5
+@export_range(0.1, 1.0, 0.01) var mother_p06_body_width_scale := 0.65
+## Local Z coordinates of the front and rear faces, in metres.
+@export var mother_p06_body_z_bounds_m := Vector2(-1.75, -0.15)
+@export var use_juvenile_visuals := true:
+	set(value):
+		if use_juvenile_visuals == value:
+			return
+		use_juvenile_visuals = value
+		if is_node_ready():
+			_apply_juvenile_visuals()
 
 @onready var gateway = $InputGateway
 @onready var mother = $MotherPlaceholder
@@ -40,9 +62,39 @@ var weak_events: Array[String] = []
 var _enemy_template := PackedScene.new()
 var _noise_debug_button: Button
 var jaguar_integration = preload("res://scripts/level01/jaguar_integration.gd").new()
+var _juvenile_visuals: Array[Node3D] = []
+var _mother_bite
+var _bite_reactions
+var _main_tegu_requested := false
+
+
+func _enter_tree() -> void:
+	_main_tegu_requested = use_tegu_p10 or "--main-tegu-p10" in OS.get_cmdline_user_args()
+	if _main_tegu_requested:
+		$EnemyPlaceholder.set_script(preload("res://scripts/animal/tegu_ai_port.gd"))
 
 
 func _ready() -> void:
+	var terrain_pose := use_mother_p13_pose or "--main-mother-p13-pose" in OS.get_cmdline_user_args()
+	var physical_water := terrain_pose or use_mother_p07_water or "--main-mother-p07-water" in OS.get_cmdline_user_args()
+	var p06 := physical_water or use_mother_p06 or "--main-mother-p06" in OS.get_cmdline_user_args()
+	var jaguar_p09 := use_jaguar_p09 or "--main-jaguar-p09" in OS.get_cmdline_user_args()
+	var water: AnimalWaterSettings = preload("res://resources/animal/p07_water_settings.tres")
+	if p06 or use_mother_motor or "--main-mother-motor" in OS.get_cmdline_user_args():
+		mother._motor = preload("res://scripts/animal/main_mother_motor.gd").install(
+			mother, p06, mother_p06_body_width_scale, mother_p06_body_z_bounds_m, physical_water)
+	if physical_water or _main_tegu_requested or jaguar_p09:
+		var plane: MeshInstance3D = $TerrainRoot/Water/FloodWater_NoCollision
+		var volume := AnimalWaterVolume.new()
+		volume.name = "MotherWaterVolume"
+		volume.settings = water
+		volume.size_m = (plane.mesh as PlaneMesh).size
+		volume.bottom_mask = mother.obstacle_mask if physical_water else 0
+		if _main_tegu_requested:
+			volume.bottom_mask |= enemy.obstacle_mask
+		if jaguar_p09:
+			volume.bottom_mask |= mother.routes.obstacle_mask
+		plane.add_child(volume)
 	director.name = "LevelDirector"
 	add_child(director)
 	var objective_ui = preload("res://scripts/ui/objective_ui.gd").new()
@@ -58,6 +110,8 @@ func _ready() -> void:
 	add_child(noise)
 	jaguar.name = "Jaguar"
 	add_child(jaguar)
+	if jaguar_p09:
+		jaguar.install_main_motor(water)
 	noise.noise_emitted.connect(jaguar.receive_noise)
 	splash.name = "SplashEscape"
 	add_child(splash)
@@ -74,6 +128,21 @@ func _ready() -> void:
 	combat.name = "CombatResolver"
 	add_child(combat)
 	combat.attack_resolved.connect(_on_attack_resolved)
+	if p06:
+		_mother_bite = preload("res://scripts/animal/main_mother_bite.gd").new()
+		add_child(_mother_bite)
+		if not _mother_bite.bind_main(self, mother._motor):
+			_mother_bite.queue_free()
+			_mother_bite = null
+		elif terrain_pose:
+			_mother_bite.bind_terrain_pose(mother_p13_pose_settings)
+	if jaguar.main_motor != null:
+		var mother_visual: Node3D = _mother_bite.actor.get_node("VisualRoot") if _mother_bite != null else mother.get_node("VisualRoot")
+		jaguar.main_motor.bind_display(mother, mother_visual)
+	if _mother_bite != null and physical_water and (jaguar.main_motor != null or _main_tegu_requested):
+		_bite_reactions = preload("res://scripts/animal/main_bite_reactions.gd").new()
+		add_child(_bite_reactions)
+		_bite_reactions.setup(self, mother_p13_pose_settings if terrain_pose else null)
 	assert(_enemy_template.pack(enemy) == OK)
 	_wire_enemy()
 	if OS.is_debug_build():
@@ -88,16 +157,52 @@ func _ready() -> void:
 		_noise_debug_button.position = button.position + Vector2(0, 36)
 		_noise_debug_button.pressed.connect(_toggle_movement_noise)
 		$DebugOverlay.add_child(_noise_debug_button)
+		if mother._motor != null:
+			var collision_button := Button.new()
+			collision_button.name = "MotherCollisionToggle"
+			collision_button.text = "B: 母体碰撞箱"
+			collision_button.tooltip_text = "青色：身体碰撞盒。橙色：吻部避障探测。"
+			collision_button.position = _noise_debug_button.position + Vector2(0, 36)
+			collision_button.pressed.connect(mother._motor.toggle_collision_debug)
+			$DebugOverlay.add_child(collision_button)
 	gateway.movement_noise_toggle_requested.connect(_toggle_movement_noise)
 	gateway.reset_requested.connect(reset_loop)
-	gateway.recalibration_requested.connect(mother.clear_motion)
-	gateway.recalibration_requested.connect(feedback.stop)
-	gateway.motion_interrupted.connect(mother.clear_motion)
-	gateway.motion_interrupted.connect(feedback.stop)
+	gateway.recalibration_requested.connect(_interrupt_motion)
+	gateway.motion_interrupted.connect(_interrupt_motion)
+	_apply_juvenile_visuals()
 	reset_loop()
 
 
+func _interrupt_motion() -> void:
+	if _bite_reactions != null:
+		_bite_reactions.clear_main()
+	mother.clear_motion()
+	jaguar.interrupt_main()
+	if _main_tegu_requested and _has_enemy():
+		enemy.interrupt_main()
+	feedback.stop()
+	if mother._motor != null:
+		combat.advance(0.0, mother, [], false)
+		splash.cancel_windup()
+	if _mother_bite != null:
+		_mother_bite.clear_terrain()
+		_mother_bite.clear_water_request()
+
+
+func _apply_juvenile_visuals() -> void:
+	if use_juvenile_visuals and _juvenile_visuals.is_empty():
+		var scene := preload("res://scenes/level01/juvenile_visual.tscn")
+		for anchor in [$Offspring1Placeholder, $Offspring2Placeholder]:
+			var display := scene.instantiate() as Node3D
+			anchor.add_child(display)
+			_juvenile_visuals.append(display)
+	for display in _juvenile_visuals:
+		display.set_enabled(use_juvenile_visuals, warning.visible)
+
+
 func reset_loop() -> void:
+	if _bite_reactions != null:
+		_bite_reactions.reset_main()
 	director.reset_level()
 	feedback.reset()
 	_ripple_elapsed = 0.0
@@ -117,6 +222,8 @@ func reset_loop() -> void:
 	_update_noise_debug()
 	splash.reset()
 	combat.reset()
+	if _mother_bite != null:
+		_mother_bite.clear()
 	weak_threat_cleared = false
 	weak_outcome.clear()
 	weak_events.clear()
@@ -126,22 +233,34 @@ func reset_loop() -> void:
 	_pulse_time = 0.0
 	_pursuit_elapsed = 0.0
 	warning.visible = false
+	for display in _juvenile_visuals:
+		display.reset_display()
 	attack_message = "Space: attack when in range"
 
 
 func _physics_process(delta: float) -> void:
 	var intent: Dictionary = gateway.read_intent()
 	var can_attack: bool = state != State.RETURN and director.phase in [director.Phase.GUARD, director.Phase.WARNING, director.Phase.APPROACH, director.Phase.FIRST_RESOLVED, director.Phase.SEARCH_ENCOUNTER]
+	if not can_attack and _mother_bite != null and not _mother_bite.identity.is_empty():
+		mother.clear_motion()
+		_mother_bite.clear()
+	if _mother_bite != null and (not can_attack or intent.get("motion_paused", false) or intent.source == "unfocused"):
+		_mother_bite.clear_water_request()
 	feedback.update_attack_controls(can_attack and gateway.mode == "live_hardware"
 		and intent.source != "unfocused" and not intent.get("motion_paused", false),
 		intent.get("attack_released", false))
 	if director.phase == director.Phase.INTRO:
 		combat.advance(delta, mother, [], false)
+		if _mother_bite != null:
+			mother.advance({"side": 0, "forward": 0.0}, delta)
+			_mother_bite.sample_terrain(delta)
 		return
 	if director.phase == director.Phase.LEARN:
 		combat.advance(delta, mother, [], false)
 		var before: Vector3 = mother.position
 		mother.advance(intent, delta)
+		if _mother_bite != null:
+			_mother_bite.sample_terrain(delta, intent.get("motion_paused", false) or intent.source == "unfocused")
 		mother.take_chained_attack() # Learning cannot retain an attack for the next phase.
 		director.observe_motion(mother.position.distance_to(before), mother.distance_to_offspring(offspring), intent)
 		_update_environment(delta, before, not intent.get("motion_paused", false) and intent.source != "unfocused")
@@ -152,7 +271,10 @@ func _physics_process(delta: float) -> void:
 		if _guard_elapsed >= guard_seconds:
 			enemy.start_approach()
 	if _has_enemy():
-		enemy.advance(offspring, delta)
+		if _main_tegu_requested:
+			enemy.advance_main(offspring, delta)
+		else:
+			enemy.advance(offspring, delta)
 	if _has_enemy() and enemy.behavior in [enemy.Behavior.HIT_REACT, enemy.Behavior.DEAD, enemy.Behavior.FLEE, enemy.Behavior.EXITED] and state in [State.ALERT, State.APPROACH]:
 		state = State.DISENGAGE
 		attack_message = "Weak enemy killed" if not enemy.last_hit.is_empty() else "Threat abandoning target"
@@ -163,14 +285,23 @@ func _physics_process(delta: float) -> void:
 	var context: Dictionary = $GameplayZones.get_exposure_at(mother.global_position)
 	noise.sample(mother.global_position, mother.position.distance_to(previous_position) / maxf(delta, 0.001),
 		false, delta, context.noise_multiplier, mother.get_instance_id())
-	splash.advance(intent, delta, can_attack and intent.source != "unfocused" and not intent.get("motion_paused", false))
+	var splash_available: bool = _mother_bite == null or combat.stage == combat.Stage.READY
+	splash.advance(intent, delta, can_attack and splash_available and intent.source != "unfocused" and not intent.get("motion_paused", false))
 	jaguar.advance(delta)
-	combat.advance(delta, mother, [enemy, jaguar] if _has_enemy() else [jaguar], can_attack)
+	if _mother_bite != null:
+		_mother_bite.advance_main(delta)
+		if _bite_reactions != null:
+			_bite_reactions.sample_main(delta, intent.get("motion_paused", false) or intent.source == "unfocused")
+		_mother_bite.sample_terrain(delta, intent.get("motion_paused", false) or intent.source == "unfocused")
+	else:
+		combat.advance(delta, mother, [enemy, jaguar] if _has_enemy() else [jaguar], can_attack)
 	jaguar.bypass.advance()
 	var chained_attack: String = mother.take_chained_attack()
 	if can_attack:
 		if not chained_attack.is_empty():
 			_try_attack(chained_attack)
+		elif _mother_bite != null and _mother_bite.take_water_request():
+			_try_attack()
 		elif intent.attack_pressed and not mother.is_dashing():
 			_try_attack(intent.get("attack_strength", "weak"))
 	if state == State.RETURN:
@@ -191,6 +322,8 @@ func _physics_process(delta: float) -> void:
 	warning.modulate = Color(1.0, 0.2, 0.05) if imminent else Color.WHITE
 	if warning.visible:
 		director.report_offspring_danger()
+	for display in _juvenile_visuals:
+		display.show_alarm(warning.visible)
 	director.observe_zone($GameplayZones.get_exposure_at(mother.global_position).zone_id)
 	director.advance(delta)
 	warning.modulate.a = 0.7 + 0.3 * sin(_pulse_time * 8.0)
@@ -257,6 +390,11 @@ func _update_pursuit(intent: Dictionary, previous_position: Vector3, delta: floa
 func _try_attack(strength: String = "weak") -> void:
 	if state == State.RETURN or director.phase not in [director.Phase.GUARD, director.Phase.WARNING, director.Phase.APPROACH, director.Phase.FIRST_RESOLVED, director.Phase.SEARCH_ENCOUNTER]:
 		return
+	if _mother_bite != null:
+		if _mother_bite.request_main():
+			attack_message = "WINDUP: charge bite"
+			feedback.attack_triggered("normal")
+		return
 	if combat.request_attack(strength):
 		attack_message = "WINDUP: short frontal attack"
 		feedback.attack_triggered(strength)
@@ -291,6 +429,8 @@ func _finish_cycle() -> void:
 func _on_mother_struck() -> void:
 	attack_message = "Jaguar contact: escape window"
 	feedback.emit_event("attack_weak")
+	if _mother_bite != null and jaguar.main_motor != null:
+		_mother_bite.show_jaguar_contact(jaguar.global_position)
 
 
 func _on_nest_threat() -> void:
@@ -345,6 +485,10 @@ func _has_enemy() -> bool:
 
 
 func _wire_enemy() -> void:
+	if _main_tegu_requested:
+		enemy.install_main(tegu_p10_visual_scale, tegu_p10_pace_scale, mother.continuous_speed_limit_mps())
+		if _bite_reactions != null and enemy.body != null:
+			_bite_reactions.bind_tegu(enemy.body)
 	noise.noise_emitted.connect(enemy.receive_noise)
 	enemy.enemy_started_threatening_nest.connect(_on_nest_threat)
 	enemy.enemy_attack_preparing.connect(func(): feedback.emit_event("offspring_warning"))
@@ -363,7 +507,11 @@ func _on_enemy_removed(reason: String, actor: Node3D) -> void:
 	weak_outcome = {"enemy_id": actor.enemy_id, "reason": reason, "position": actor.global_position,
 		"abandoned": actor.has_abandoned_target, "exit_confirmed": actor.exit_confirmed,
 		"attempt_count": actor.attempt_count, "abandon_reason": actor.abandon_reason, "last_hit": actor.last_hit.duplicate()}
+	noise.noise_emitted.disconnect(actor.receive_noise)
+	if _bite_reactions != null:
+		_bite_reactions.unbind_tegu(reason == "killed")
 	remove_child(actor)
+	actor.queue_free()
 	enemy = null
 
 
@@ -388,6 +536,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 				state = State.ALERT
 		KEY_U:
 			_debug_flee()
+		KEY_B:
+			if mother._motor == null:
+				return
+			mother._motor.toggle_collision_debug()
 		_:
 			return
 	get_viewport().set_input_as_handled()

@@ -35,14 +35,19 @@ func connect_states(machine: AnimationNodeStateMachine, names: Array, blend_s: f
 				edge.xfade_time = {"Wade": _settings.wade_blend_s, "SurfaceSwim": _settings.swim_blend_s, "Dive": _settings.dive_blend_s, "Dead": _settings.death_blend_s, "BankTransition": _settings.bank_blend_s}[to]
 			machine.add_transition(from, to, edge)
 
-func build(set_resource: AnimalAnimationSet, settings: AnimalAnimationSettings, skeleton: Skeleton3D, model: Node3D, player: AnimationPlayer, rig: AnimalRigMap = null) -> AnimationNodeBlendTree:
+func build(set_resource: AnimalAnimationSet, settings: AnimalAnimationSettings, skeleton: Skeleton3D, model: Node3D, player: AnimationPlayer, rig: AnimalRigMap = null, adaptive_turn := false) -> AnimationNodeBlendTree:
 	_set = set_resource
 	_settings = settings
 	var root := AnimationNodeBlendTree.new()
 	var base := AnimationNodeStateMachine.new()
 	var ground := AnimationNodeStateMachine.new()
 	var native := set_resource.gait_metadata.has("native_clips")
-	for pair in [["Idle", "idle_breathe"], ["Starting", "start"], ["Stop", "stop"], ["TurnL", "turn_L"], ["TurnR", "turn_R"]]:
+	var ground_clips := [["Idle", "idle_breathe"], ["Starting", "start"], ["Stop", "stop"]]
+	var ground_states := ["Idle", "Starting", "Move", "Stop", "Low"]
+	if not adaptive_turn:
+		ground_clips.append_array([["TurnL", "turn_L"], ["TurnR", "turn_R"]])
+		ground_states.append_array(["TurnL", "TurnR"])
+	for pair in ground_clips:
 		ground.add_node(pair[0], clip(pair[1], "parameters/Base/Ground/" + pair[0]))
 	var move := AnimationNodeBlendSpace1D.new()
 	move.min_space = -1.0
@@ -56,7 +61,6 @@ func build(set_resource: AnimalAnimationSet, settings: AnimalAnimationSettings, 
 	low.add_node(&"Move", clip("crawl", "parameters/Base/Ground/Low/Move"))
 	connect_states(low, ["Idle", "Move"], settings.gait_blend_s)
 	ground.add_node(&"Low", low)
-	var ground_states := ["Idle", "Starting", "Move", "Stop", "TurnL", "TurnR", "Low"]
 	if native and set_resource.clips.has(&"turn_walk_L") and set_resource.clips.has(&"turn_walk_R"):
 		for pair in [["ArcL", "turn_walk_L"], ["ArcR", "turn_walk_R"]]:
 			ground.add_node(pair[0], clip(pair[1], "parameters/Base/Ground/" + pair[0]))
@@ -96,6 +100,17 @@ func build(set_resource: AnimalAnimationSet, settings: AnimalAnimationSettings, 
 	base_names.append("SurfaceSwim")
 	connect_states(base, base_names, settings.wade_blend_s)
 	root.add_node(&"Base", base)
+	var locomotion := &"Base"
+	if adaptive_turn:
+		var pivot := AnimationNodeBlendSpace1D.new()
+		pivot.min_space = -1.0
+		pivot.add_blend_point(clip("turn_L", "parameters/GroundTurnPose/turn_L"), -1.0, -1, &"turn_L")
+		pivot.add_blend_point(clip("turn_R", "parameters/GroundTurnPose/turn_R"), 1.0, -1, &"turn_R")
+		root.add_node(&"GroundTurnPose", pivot)
+		root.add_node(&"GroundTurn", AnimationNodeBlend2.new())
+		root.connect_node(&"GroundTurn", 0, locomotion)
+		root.connect_node(&"GroundTurn", 1, &"GroundTurnPose")
+		locomotion = &"GroundTurn"
 	var actions := AnimationNodeStateMachine.new()
 	var action_names: Array = []
 	for alias in set_resource.clips:
@@ -104,7 +119,7 @@ func build(set_resource: AnimalAnimationSet, settings: AnimalAnimationSettings, 
 	connect_states(actions, action_names, settings.action_blend_s)
 	root.add_node(&"Actions", actions)
 	root.add_node(&"Action", AnimationNodeBlend2.new())
-	root.connect_node(&"Action", 0, &"Base")
+	root.connect_node(&"Action", 0, locomotion)
 	root.connect_node(&"Action", 1, &"Actions")
 	var previous := &"Action"
 	var masks := {"Hurt": ["chest", "neck_01", "scapula.L"], "HurtRight": ["chest", "neck_01", "scapula.R"], "Look": ["neck_01"], "Jaw": ["jaw"]}

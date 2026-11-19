@@ -21,6 +21,7 @@ var encounter_requested := false
 @onready var attack = $JaguarAttack
 @onready var receiver = $MotherReceiver
 var motion = preload("res://scripts/level01/jaguar_motion.gd").new()
+var main_motor
 var _loop: Node3D
 var _mother: Node3D
 var _noises: Array[Dictionary] = []
@@ -67,6 +68,26 @@ func _ready() -> void:
 	bypass.strong_encounter_bypassed.connect(func(): strong_encounter_bypassed.emit())
 	reset_actor()
 
+func install_main_motor(water: AnimalWaterSettings) -> void:
+	var motor = preload("res://scripts/animal/main_jaguar_motor.gd").new()
+	if not motor.install(self, water):
+		motor.free()
+		return
+	motion.queue_free()
+	motion = motor
+	main_motor = motor
+	add_child(motor)
+	routine.motion = motor
+	territory.path_projection = motor.navigation_point
+	stealth_hit_received.connect(motor.on_stealth_hit)
+	mesh = null
+	_nose.hide()
+
+func interrupt_main() -> void:
+	if main_motor != null:
+		attack.advance(0.0, self, [], false)
+		main_motor.body.release_control()
+
 func reset_actor() -> void:
 	_noises.clear()
 	active_in_level = true
@@ -84,7 +105,11 @@ func reset_actor() -> void:
 	investigation.reset(_loop.noise.current_time())
 	routine.zone_id = "F"
 	routine.completed = 0
+	if main_motor != null:
+		main_motor.reset_body()
 	routine.setup(self, territory, selector, motion)
+	if main_motor != null:
+		main_motor.start_opening_patrol(self)
 	_nose.rotation.x = 0
 	_reported_state = "ROUTINE"
 	_reported_confirmed = false
@@ -99,6 +124,9 @@ func receive_noise(event: Dictionary) -> void:
 		_noises.append(event.duplicate(true))
 
 func receive_attack(data: Dictionary) -> bool:
+	var combat = _loop.combat
+	if combat.is_committing_contact(self, _mother, data):
+		return health.receive_contact(data, combat, self, _mother)
 	return health.receive_attack(data)
 
 func receive_splash(origin: Vector3, forward: Vector3, duration: float) -> bool:
@@ -109,7 +137,13 @@ func receive_splash(origin: Vector3, forward: Vector3, duration: float) -> bool:
 	return true
 
 func advance(delta: float) -> void:
-	if not active_in_level or not is_finite(delta) or delta <= 0:
+	if not is_finite(delta) or delta <= 0:
+		return
+	if main_motor != null:
+		main_motor.start_step(self)
+	if not active_in_level:
+		if main_motor != null:
+			main_motor.finish_step(self, delta)
 		return
 	var clock: float = _loop.noise.current_time()
 	investigation.now = clock - delta
@@ -124,6 +158,8 @@ func advance(delta: float) -> void:
 		perception.receive_noise(event, self, clock, {}, get_instance_id())
 	_noises.clear()
 	_nose.rotation.x = -0.6 if encounter.state == "ATTACK_WINDUP" else 0.0
+	if main_motor != null:
+		main_motor.finish_step(self, delta)
 	_report_semantics()
 
 func guard_context() -> Dictionary:

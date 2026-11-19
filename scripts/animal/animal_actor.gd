@@ -35,7 +35,8 @@ func advance(delta: float, tick: int, reaction_locked := false) -> void:
 	# Intent -> capability/interruption -> authoritative time -> Motor -> sampling
 	if not owns_clock and state.action != &"None" and state.life == &"Alive":
 		state.action_time_s += delta
-	if reaction_locked:
+	var interaction := $InteractionParticipant
+	if reaction_locked or (interaction.has_method("locks_motion") and interaction.locks_motion()):
 		motor.stop(self)
 	elif animation.has_method("has_action_motion") and animation.has_action_motion():
 		if motor.advance_action(self, animation.motion, profile, tick, delta):

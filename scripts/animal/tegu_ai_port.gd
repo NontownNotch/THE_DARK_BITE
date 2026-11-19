@@ -1,10 +1,100 @@
 extends "res://scripts/behavior/enemy.gd"
 ## Legacy decisions, bounded waypoint intent, and a mirror of the actual Motor pose.
+const ActorScene = preload("res://scenes/tests/animal_actor.tscn")
+const Setup = preload("res://scripts/animal/tegu_actor_setup.gd")
+const LabProfile = preload("res://resources/animal/lab_config.tres")
+const Water = preload("res://resources/animal/p07_water_settings.tres")
 var body: AnimalActor
 var intent: AnimalIntent
 var _navigation_height: float
 var removal_reason := ""
 var _walk_requested := false
+var _main_mode := false
+var _main_tick := 0
+var _escape_stall_s := 0.0
+
+func install_main(visual_scale: float, pace_scale: float, mother_speed_mps: float) -> void:
+	_main_mode = true
+	var pace := maxf(1.0, pace_scale)
+	wander_speed = minf(wander_speed * pace, mother_speed_mps)
+	approach_speed = minf(approach_speed * pace, mother_speed_mps)
+	flee_speed = minf(flee_speed * pace, mother_speed_mps)
+	pause_seconds /= pace
+	reposition_seconds /= pace
+	abandon_pressure_seconds /= pace
+	var profile: AnimalProfile = LabProfile.profiles[2]
+	var attack: AnimalAttackProfile = Setup.animation_set.attack_profile
+	if attack == null or not attack.valid() or (not profile.capabilities.is_empty() and "swim" not in profile.capabilities):
+		push_warning("Main Tegu: invalid P10 short lunge or missing swim capability. Using legacy motion.")
+		return
+	var actor: AnimalActor = ActorScene.instantiate()
+	var water: AnimalWaterSettings = Water.duplicate()
+	water.speed_mps = maxf(wander_speed, maxf(flee_speed, approach_speed))
+	water.acceleration_mps2 *= pace
+	water.turn_speed_radps *= pace
+	water.turn_accel_radps2 *= pace
+	var motor_speed := maxf(0.001, maxf(wander_speed, maxf(approach_speed, flee_speed)))
+	Setup.configure(actor, profile, water, motor_speed, deg_to_rad(movement_turn_degrees_per_second))
+	actor.get_node("AnimalMotor").horizontal_speed_limit_mps = mother_speed_mps
+	actor.name = "TeguBody"
+	actor.top_level = true
+	actor.collision_layer = 0
+	actor.collision_mask = obstacle_mask
+	actor.position = spawn
+	var heading := patrol_points[1] - spawn
+	actor.rotation.y = atan2(-heading.x, -heading.z)
+	add_child(actor)
+	var driver = actor.get_node("AnimationDriver")
+	driver.visual_scale = visual_scale
+	driver.build(actor)
+	if not driver.available:
+		actor.queue_free()
+		return
+	var combat := actor.get_node("CombatAdapter")
+	combat.set_script(preload("res://scripts/animal/tegu_combat.gd"))
+	combat.settings = preload("res://resources/animal/p10_bite_settings.tres")
+	combat.configure(actor)
+	bind(actor)
+	_show_main_body()
+
+func advance_main(offspring: Vector3, dt: float) -> void:
+	if body == null:
+		advance(offspring, dt)
+		return
+	_main_tick += 1
+	drive(offspring, dt, _main_tick)
+	_retry_escape(dt)
+	if removal_reason == "killed":
+		var driver = body.get_node("AnimationDriver")
+		var death: Dictionary = driver.animation_set.gait_metadata.native_clips.get("death", {})
+		if driver._death_time_s < float(death.get("duration_s", 0.0)):
+			return
+	if not removal_reason.is_empty():
+		enemy_removed.emit(removal_reason)
+
+func interrupt_main() -> void:
+	if body != null:
+		body.release_control()
+
+func _retry_escape(dt: float) -> void:
+	if behavior != Behavior.FLEE or _at_exit or flee_speed <= 0.0:
+		_escape_stall_s = 0.0
+		return
+	if not _path.is_empty() and (body.motor.distance_m > 0.0 or not is_zero_approx(body.motor.angular_velocity_radps)):
+		_escape_stall_s = 0.0
+		return
+	_escape_stall_s += dt
+	if _escape_stall_s >= approach_replan_seconds:
+		_escape_stall_s = 0.0
+		var last := _path[-1] if not _path.is_empty() else Vector3.INF
+		_path.clear()
+		_plan_escape(last)
+
+func _show_main_body() -> void:
+	show()
+	layers = 0
+	get_node("VisualRoot").hide()
+	body.show()
 
 func bind(actor: AnimalActor) -> void:
 	body = actor
@@ -25,10 +115,14 @@ func sync_pose() -> void:
 func reset_actor() -> void:
 	super.reset_actor()
 	removal_reason = ""
+	_escape_stall_s = 0.0
 	if is_instance_valid(body):
 		body.reset_actor()
 		sync_pose()
-		hide()
+		if _main_mode:
+			_show_main_body()
+		else:
+			hide()
 
 func drive(offspring: Vector3, dt: float, tick: int) -> void:
 	sync_pose()
@@ -67,13 +161,17 @@ func drive(offspring: Vector3, dt: float, tick: int) -> void:
 	sync_pose()
 
 func _remove_actor(reason: String) -> void:
-	# The experiment retains the AI for reset and the body for death playback.
-	# Main's original receiver still consumes the same single removal signal.
+	if _main_mode and body == null:
+		super._remove_actor(reason)
+		return
 	removal_reason = reason
 	active_in_level = false
-	enemy_removed.emit(reason)
+	if not _main_mode:
+		enemy_removed.emit(reason)
 
 func _walk(speed: float, dt: float) -> bool:
+	if body == null:
+		return super._walk(speed, dt)
 	if _path.is_empty() or speed <= 0:
 		return false
 	while _index < _path.size():
@@ -95,8 +193,9 @@ func _walk(speed: float, dt: float) -> bool:
 					full_speed = body.motor.settings.speed_mps
 					braking = body.motor.settings.acceleration_mps2
 					remaining = steering.length()
-				var permitted_speed := sqrt(2 * braking * remaining)
-				intent.forward = minf(minf(speed, full_speed), minf(permitted_speed, remaining / dt)) / full_speed
+				if full_speed > 0.0:
+					var permitted_speed := sqrt(2 * braking * remaining)
+					intent.forward = minf(minf(speed, full_speed), minf(permitted_speed, remaining / dt)) / full_speed
 			return false
 		_index += 1
 	_path.clear()

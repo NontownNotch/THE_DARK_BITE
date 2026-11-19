@@ -28,6 +28,12 @@ func place(restart: bool = true) -> void:
 		game.reset_loop()
 	actor.global_position = spot
 	actor.rotation = Vector3.ZERO
+	if actor.main_motor != null:
+		var motor = actor.main_motor
+		motor.body.global_position = spot - Vector3.UP * motor._height_offset
+		motor.body.global_rotation = Vector3.ZERO
+		motor.clear_request()
+		motor.sync_proxy()
 	actor.encounter._stop()
 	game.mother.global_position = spot + Vector3(0, 0, 2)
 	game.mother.rotation = Vector3.ZERO
@@ -39,6 +45,11 @@ func strike() -> void:
 
 func run() -> void:
 	game = load("res://scenes/main.tscn").instantiate()
+	game.use_mother_motor = false
+	game.use_mother_p06 = false
+	game.use_mother_p07_water = false
+	game.use_mother_p13_pose = false
+	game.use_jaguar_p09 = "--p09-test" in OS.get_cmdline_user_args()
 	game.get_node("InputGateway").start_live = false
 	game.get_node("InputGateway").pose.port = 0
 	root.add_child(game)
@@ -55,6 +66,8 @@ func run() -> void:
 	strike()
 	check(actor.health.stealth_hit_count == 1 and actor.encounter.state == "HURT", "rear semantic impact gives 1/2 and stagger")
 	check(hurt == 1 and killed == 0, "one first-hit event")
+	if actor.main_motor != null:
+		check(actor.main_motor._driver.clock.alias == &"hurt_L", "P09 starts a skeletal hurt after the accepted ambush")
 	check(not game.combat.request_attack(), "cooldown prevents immediate attack")
 	check(not actor.receive_attack({"attack_id": game.combat.attack_id, "attacker_id": game.mother.get_instance_id()}), "same impact cannot replay")
 	check(not actor.receive_splash(game.mother.global_position, Vector3.FORWARD, 2.5), "splash cannot override hurt state")
@@ -88,6 +101,8 @@ func run() -> void:
 	check(actor._noises.is_empty(), "dead actor ignores noise")
 	tick(120)
 	check(actor.global_position == dead_position and not actor.perception.visible_now and actor.receiver.accepted_hits == 0, "dead actor stops motion perception and attacks")
+	if actor.main_motor != null:
+		check(actor.main_motor._driver._base_name == "Dead", "P09 samples the final death pose")
 	check(not actor.receive_splash(spot, Vector3.FORWARD, 2.5), "dead actor rejects splash")
 	game.combat.advance(1, game.mother, [])
 	strike()

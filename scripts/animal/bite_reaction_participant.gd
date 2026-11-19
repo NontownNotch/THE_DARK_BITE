@@ -10,16 +10,11 @@ var limp
 var terrain_pose: SkeletonModifier3D
 var areas: Array[Area3D] = []
 var coordinator
+var encounter_resolver
+var cancel_attack: Callable
 
 func configure(body: AnimalActor, owner_coordinator, hurtbox_layer: int) -> void:
-	actor = body
-	coordinator = owner_coordinator
-	driver = actor.get_node("AnimationDriver")
-	skeleton = driver.loader.skeleton
-	visual = actor.get_node("VisualRoot")
-	limp = preload("res://scripts/animal/bite_limp_pose.gd").new()
-	limp.configure(skeleton, actor.profile.rig_map)
-	skeleton.add_child(limp)
+	configure_visual(body, owner_coordinator)
 	receiver = preload("res://scripts/animal/bite_reaction_target.gd").new()
 	receiver.actor_id = actor.actor_id
 	receiver.on_accepted = func(data): coordinator.confirm_contact(self, data)
@@ -40,6 +35,19 @@ func configure(body: AnimalActor, owner_coordinator, hurtbox_layer: int) -> void
 		areas.append(area)
 	refresh()
 
+func configure_visual(body: AnimalActor, owner_coordinator) -> void:
+	actor = body
+	coordinator = owner_coordinator
+	driver = actor.get_node("AnimationDriver")
+	skeleton = driver.loader.skeleton
+	visual = actor.get_node("VisualRoot")
+	limp = preload("res://scripts/animal/bite_limp_pose.gd").new()
+	limp.configure(skeleton, actor.profile.rig_map)
+	skeleton.add_child(limp)
+
+func locks_motion() -> bool:
+	return coordinator.locked(self)
+
 func refresh() -> void:
 	receiver.spawn_generation = actor.spawn_generation
 	receiver.active_in_level = actor.state.life == &"Alive" and not actor.is_queued_for_deletion()
@@ -49,8 +57,11 @@ func sample(_body: Node, _delta: float) -> Dictionary:
 
 func mouth_position() -> Vector3:
 	var rig := actor.profile.rig_map
-	var bone := skeleton.find_bone(rig.socket_bones[&"Mouth"])
-	return skeleton.global_transform * skeleton.get_bone_global_pose(bone) * rig.socket_offsets[&"Mouth"].origin
+	var socket: StringName = &"Mouth" if rig.socket_bones.has(&"Mouth") else &"MouthSocket"
+	var bone := skeleton.find_bone(rig.socket_bones.get(socket, &""))
+	if bone < 0:
+		return actor.global_position
+	return skeleton.global_transform * skeleton.get_bone_global_pose(bone) * rig.socket_offsets.get(socket, Transform3D.IDENTITY).origin
 
 func closest_grip(mouth: Vector3) -> Dictionary:
 	var best := {}
@@ -99,6 +110,8 @@ func clear() -> void:
 		clear_attack()
 
 func clear_attack() -> void:
+	if cancel_attack.is_valid():
+		cancel_attack.call()
 	var port = actor.get_node_or_null("BiteReactionCombat")
 	if is_instance_valid(port) and port.resolver.is_inside_tree():
 		port.clear()

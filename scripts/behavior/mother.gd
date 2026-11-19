@@ -41,6 +41,7 @@ var _at_branch: bool = false
 var _branch_headings := Vector2.ZERO
 var _branch_choice: float = NAN
 var _body_shape := BoxShape3D.new()
+var _body_shape_offset := Vector3.ZERO
 var _avoid_heading: float = NAN
 var _avoid_goal: float = NAN
 var _avoid_side: float = 1.0
@@ -53,6 +54,10 @@ var _path_stall: float = 0.0
 var _path_best: float = INF
 var _path_retried: bool = false
 var _burst = preload("res://scripts/behavior/mother_burst.gd").new()
+var _motor
+var spawn_generation := 0
+## The Motor's virtual planner operates in world space.
+var return_points_in_world_space := false
 
 
 func _ready() -> void:
@@ -67,9 +72,13 @@ func _ready() -> void:
 
 
 func reset_actor() -> void:
+	spawn_generation += 1
 	_burst.clear(true)
-	position = home
-	rotation = _home_rotation
+	if _motor == null:
+		position = home
+		rotation = _home_rotation
+	else:
+		_motor.reset_main()
 	_yaw_rate = 0.0
 	_avoid_heading = NAN
 	_avoid_goal = NAN
@@ -82,17 +91,27 @@ func reset_actor() -> void:
 	set_branch_context(false)
 
 
+func continuous_speed_limit_mps() -> float:
+	var movement = _motor.avoidance if _motor != null else self
+	return maxf(0.0, movement.move_speed * maxf(1.0, movement.forward_speed_multiplier))
+
 func clear_motion() -> void:
 	# Linear travel is computed per advance, never stored in the speed settings.
 	_yaw_rate = 0.0
 	_burst.clear()
+	if _motor != null:
+		_motor.clear_main()
 
 
 func is_dashing() -> bool:
+	if _motor != null:
+		return _motor.avoidance.is_dashing()
 	return _burst.active == "dash"
 
 
 func take_chained_attack() -> String:
+	if _motor != null:
+		return _motor.avoidance.take_chained_attack()
 	return _burst.take_attack()
 
 
@@ -105,6 +124,8 @@ func set_branch_context(narrow_junction: bool, left_yaw: float = 0.0, right_yaw:
 	_at_branch = narrow_junction
 	_branch_headings = Vector2(left_yaw, right_yaw)
 	_branch_choice = NAN
+	if _motor != null:
+		_motor.set_branch_context(narrow_junction, left_yaw, right_yaw)
 
 
 func begin_return(center: Vector3, radius: float) -> void:
@@ -114,6 +135,9 @@ func begin_return(center: Vector3, radius: float) -> void:
 	_return_radius = radius
 	_yaw_rate = 0.0
 	_path_retried = false
+	if _motor != null:
+		_motor.begin_main_return(center, radius)
+		return
 	_request_return_path()
 
 
@@ -124,7 +148,7 @@ func _request_return_path() -> void:
 	_path_best = INF
 	return_path_reason = "local_only"
 	if is_instance_valid(routes):
-		var target := get_parent_node_3d().to_global(_return_center)
+		var target := _return_center if return_points_in_world_space else get_parent_node_3d().to_global(_return_center)
 		target.y = global_position.y
 		var result: Dictionary = routes.request_path(global_position, target, "mother")
 		return_path_reason = result.reason
@@ -132,6 +156,8 @@ func _request_return_path() -> void:
 
 
 func advance(intent: Dictionary, delta: float) -> bool:
+	if _motor != null:
+		return _motor.advance_main(intent, delta)
 	if intent.get("motion_paused", false):
 		clear_motion()
 		return false
@@ -153,7 +179,7 @@ func advance(intent: Dictionary, delta: float) -> bool:
 				_return_index += 1
 				_path_best = INF
 				_path_stall = 0.0
-			target = get_parent_node_3d().to_local(_return_points[_return_index])
+			target = _return_points[_return_index] if return_points_in_world_space else get_parent_node_3d().to_local(_return_points[_return_index])
 			distance = position.distance_to(target)
 			if distance < _path_best-0.03:
 				_path_stall = 0.0
@@ -404,7 +430,7 @@ func _shape_query(yaw: float, motion: Vector3, offset: Vector3) -> PhysicsShapeQ
 	query.shape = _body_shape
 	query.collision_mask = obstacle_mask
 	query.margin = collision_margin
-	query.transform = global_transform * Transform3D(Basis(Vector3.UP, yaw - rotation.y), Vector3.ZERO)
+	query.transform = (global_transform * Transform3D(Basis(Vector3.UP, yaw - rotation.y), Vector3.ZERO)).translated_local(_body_shape_offset)
 	query.transform.origin += get_parent_node_3d().global_basis * offset if get_parent_node_3d() != null else offset
 	query.motion = get_parent_node_3d().global_basis * motion if get_parent_node_3d() != null else motion
 	return query

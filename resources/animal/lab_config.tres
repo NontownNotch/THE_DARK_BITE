@@ -1,20 +1,23 @@
-[gd_resource type="Resource" script_class="AnimalLabConfig" load_steps=14 format=3]
+[gd_resource type="Resource" script_class="AnimalLabConfig" format=3 uid="uid://b5slf8k4m3b3r"]
 
-[ext_resource type="Script" path="res://scripts/animal/lab_config.gd" id="1"]
-[ext_resource type="Script" path="res://scripts/animal/animal_profile.gd" id="2"]
-[ext_resource type="Script" path="res://scripts/animal/rig_map.gd" id="3"]
-[ext_resource type="Script" path="res://scripts/animal/animation_set.gd" id="4"]
-[ext_resource type="Script" path="res://scripts/animal/attack_profile.gd" id="5"]
-[ext_resource type="Script" path="res://scripts/animal/interaction_profile.gd" id="6"]
+[ext_resource type="Script" uid="uid://bmps3crkwhs0y" path="res://scripts/animal/lab_config.gd" id="1"]
+[ext_resource type="Script" uid="uid://b60xvslp3r8gd" path="res://scripts/animal/animal_profile.gd" id="2"]
+[ext_resource type="Script" uid="uid://bor0woac6x4ws" path="res://scripts/animal/rig_map.gd" id="3"]
+[ext_resource type="Script" uid="uid://dfeo5ayxsrby3" path="res://scripts/animal/animation_set.gd" id="4"]
+[ext_resource type="Script" uid="uid://cpe0dg61lrj2q" path="res://scripts/animal/attack_profile.gd" id="5"]
+[ext_resource type="Script" uid="uid://c8k8uwlkfd3jj" path="res://scripts/animal/interaction_profile.gd" id="6"]
+
+[sub_resource type="Resource" id="Animations"]
+script = ExtResource("4")
+
+[sub_resource type="Resource" id="Attack"]
+script = ExtResource("5")
+
+[sub_resource type="Resource" id="Interaction"]
+script = ExtResource("6")
 
 [sub_resource type="Resource" id="Rig"]
 script = ExtResource("3")
-[sub_resource type="Resource" id="Animations"]
-script = ExtResource("4")
-[sub_resource type="Resource" id="Attack"]
-script = ExtResource("5")
-[sub_resource type="Resource" id="Interaction"]
-script = ExtResource("6")
 
 [sub_resource type="Resource" id="Caiman"]
 script = ExtResource("2")
@@ -22,11 +25,14 @@ rig_map = SubResource("Rig")
 animation_set = SubResource("Animations")
 attack_profile = SubResource("Attack")
 interaction_profile = SubResource("Interaction")
-capabilities = PackedStringArray("walk", "run", "crawl", "swim", "dive", "bite", "grab", "drag", "roll")
 
 [sub_resource type="Resource" id="Jaguar"]
 script = ExtResource("2")
 species_id = &"jaguar"
+body_size_m = Vector3(0.8, 0.7, 1.6)
+head_extent_m = Vector3(0.5, 0.5, 0.5)
+tail_length_m = 1.0
+limb_size_m = Vector3(0.2, 0.65, 0.25)
 acceleration_mps2 = 6.0
 braking_mps2 = 8.0
 turn_speed_radps = 2.443461
@@ -36,30 +42,24 @@ rig_map = SubResource("Rig")
 animation_set = SubResource("Animations")
 attack_profile = SubResource("Attack")
 interaction_profile = SubResource("Interaction")
-capabilities = PackedStringArray("walk", "run", "swim", "bite", "pounce")
-body_size_m = Vector3(0.8, 0.7, 1.6)
-head_extent_m = Vector3(0.5, 0.5, 0.5)
-tail_length_m = 1.0
-limb_size_m = Vector3(0.2, 0.65, 0.25)
 placeholder_color = Color(0.85, 0.22, 0.08, 1)
 
 [sub_resource type="Resource" id="Tegu"]
 script = ExtResource("2")
 species_id = &"tegu"
-acceleration_mps2 = 4.0
-braking_mps2 = 6.0
-turn_speed_radps = 2.967060
-turn_accel_radps2 = 8.901180
-turn_brake_radps2 = 11.868240
-rig_map = SubResource("Rig")
-animation_set = SubResource("Animations")
-attack_profile = SubResource("Attack")
-interaction_profile = SubResource("Interaction")
-capabilities = PackedStringArray("walk", "run", "crawl", "swim", "bite")
 body_size_m = Vector3(0.6, 0.3, 1.2)
 head_extent_m = Vector3(0.4, 0.25, 0.4)
 tail_length_m = 0.9
 limb_size_m = Vector3(0.2, 0.2, 0.3)
+acceleration_mps2 = 4.0
+braking_mps2 = 6.0
+turn_speed_radps = 2.96706
+turn_accel_radps2 = 8.90118
+turn_brake_radps2 = 11.86824
+rig_map = SubResource("Rig")
+animation_set = SubResource("Animations")
+attack_profile = SubResource("Attack")
+interaction_profile = SubResource("Interaction")
 placeholder_color = Color(0.9, 0.32, 0.08, 1)
 
 [resource]

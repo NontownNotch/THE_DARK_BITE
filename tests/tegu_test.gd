@@ -18,6 +18,12 @@ func _initialize() -> void:
 
 func run() -> void:
 	game = load("res://scenes/main.tscn").instantiate()
+	game.use_mother_motor = false
+	game.use_mother_p06 = false
+	game.use_mother_p07_water = false
+	game.use_mother_p13_pose = false
+	game.use_tegu_p10 = false
+	game.use_jaguar_p09 = false
 	game.get_node("InputGateway").pose.port = 0
 	root.add_child(game)
 	game.set_physics_process(false)
@@ -95,7 +101,8 @@ func run() -> void:
 	ticks(180)
 	check(resolved_events == 1 and enemy.behavior == enemy.Behavior.EXITED and game.completed_cycles == 1,
 		"removed actor neither respawns nor double-counts completed encounter")
-	var expected_phase = game.director.Phase.THREAT_FADING if game.jaguar.cleared else game.director.Phase.SEARCH_ENCOUNTER
+	var strong_cleared: bool = game.jaguar.bypass.completed or not game.jaguar.active_in_level
+	var expected_phase = game.director.Phase.THREAT_FADING if strong_cleared else game.director.Phase.SEARCH_ENCOUNTER
 	check(game.director.phase == expected_phase, "F03 consumes actual flee resolution; E04 advances only after its semantic clearance")
 	# C defers guardian-boundary work; keyboard remains available after removal.
 	game.mother.global_position = Vector3(0, 0.35, -6)

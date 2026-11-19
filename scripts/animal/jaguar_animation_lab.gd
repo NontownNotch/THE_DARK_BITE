@@ -21,7 +21,10 @@ static func make_profile(config: AnimalLabConfig) -> AnimalProfile:
 	profile.attack_profile = profile.animation_set.attack_profile
 	profile.rig_map = load("res://assets/models/animals/jaguar/p09/jaguar_native_review_v3.rig.tres")
 	profile.capabilities = profile.capabilities.duplicate()
-	profile.capabilities.append("crawl") # Shared low-stance semantic, actual clip = stalk.
+	if profile.capabilities.is_empty():
+		profile.capabilities = PackedStringArray(["walk", "run", "swim", "bite", "pounce"])
+	if not "crawl" in profile.capabilities:
+		profile.capabilities.append("crawl") # Shared low-stance semantic, actual clip = stalk.
 	return profile
 
 func _ready() -> void:

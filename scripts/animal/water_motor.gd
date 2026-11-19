@@ -1,6 +1,7 @@
 extends AnimalMotor
 ## P07 opt-in Motor. Ground path delegates to exact P05 implementation.
 var settings: AnimalWaterSettings
+var horizontal_speed_limit_mps := INF
 var bank = preload("res://scripts/animal/bank_transition.gd").new()
 
 func configure(actor: CharacterBody3D, p: AnimalProfile) -> void:
@@ -69,28 +70,23 @@ func advance(actor: CharacterBody3D, intent: AnimalIntent, p: AnimalProfile, tic
 	if bank.active:
 		probe.mode = &"BankTransition"
 		bank.elapsed_s += dt
-		var toward: Vector3 = bank.target - actor.global_position
-		var heading: Vector3 = -actor.global_basis.z * bank.travel_sign
-		var forward_speed := maxf(forward * bank.travel_sign, 0.0) * settings.speed_mps
-		var distance_to_landing := toward.dot(heading)
-		landing = distance_to_landing <= settings.bank_arrival_m
-		if landing:
-			# Confirm support while continuing past the validated landing point.
-			actor.velocity = heading * forward_speed
-			actor.velocity.y = -p.gravity_mps2 * dt
-		else:
-			actor.velocity = (toward / dt).limit_length(maxf(settings.bank_speed_mps, forward_speed))
+		landing = bank.landing(actor, settings)
+		actor.velocity = bank.motion_velocity(actor, p, settings, forward, dt)
 	else:
 		probe.mode = &"SurfaceSwim"
-		var acceleration := -p.gravity_mps2
 		if probe.snapshot.surface_m != null:
 			# Buoyancy takes over from an ended or interrupted attack trajectory.
 			action_airborne = false
-			var goal: float = probe.snapshot.surface_m + p.body_size_m.y * (0.5 - settings.float_fraction)
-			acceleration = settings.spring_per_s2 * (goal - actor.global_position.y) - settings.vertical_damping_per_s * actor.velocity.y
-		actor.velocity.y = clampf(actor.velocity.y + acceleration * dt, -settings.vertical_limit_mps, settings.vertical_limit_mps)
+			actor.velocity.y = settings.buoyant_speed(actor.global_position.y, probe.snapshot.surface_m, p.body_size_m.y, actor.velocity.y, dt)
+		else:
+			actor.velocity.y = clampf(actor.velocity.y - p.gravity_mps2 * dt, -settings.vertical_limit_mps, settings.vertical_limit_mps)
 	var next_pose := actor.global_transform
-	next_pose.origin += actor.velocity.slide(Vector3.UP) * dt
+	var horizontal_step := actor.velocity.slide(Vector3.UP)
+	if is_finite(horizontal_speed_limit_mps):
+		horizontal_step = horizontal_step.limit_length(horizontal_speed_limit_mps)
+		actor.velocity.x = horizontal_step.x
+		actor.velocity.z = horizontal_step.z
+	next_pose.origin += horizontal_step * dt
 	if motion_constraint.is_valid() and not motion_constraint.call(actor.global_transform, next_pose):
 		actor.velocity.x = 0.0
 		actor.velocity.z = 0.0

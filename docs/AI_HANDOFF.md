@@ -1,11 +1,12 @@
-# AI_HANDOFF
-- 2026-11-19 P13 COMPLETE / USER_CONFIRMED。沿用 P13 82/82、Main J08 41/41、导入及实验场 12 帧通过。
-- F6 `scenes/tests/animal_terrain_pose_lab.tscn`。数字 7/8/9 选三物种坡道，W/S 行进、A/D 转向，B 切基线，R 重走，Y 死亡，U + IJKL 看向。
-- 1–6 选既有配对，Space 自动闭颌、短时贴嘴松软、松口。豹只咬鳄，鳄可咬豹和蜥。致死先展示被咬，再进入死亡表现。
-- `pose_settings` 控脚、胸盆、Look、尾和死亡物理。TerrainPose 在结算后改展示骨，死亡三物理骨接管。Reset 恢复碰撞和骨姿。
-- 正式关卡水域按 Q，原母鳄模型蓄势、压水、回姿。P13 按 7、N，浮游后按 G，观察骨架母鳄胸、颈和尾。喷溅与动作相位同源。日志 `logs/agent_workflow/p13_splash/`。
-- 水中死亡演示。7/8/9 选物种，N 切水面，Y 等浮游后播放死亡并进入布娃娃，R 重演。泰加蜥死亡接管保留原骨骼尺度。复用 `water_settings`。日志 `logs/agent_workflow/p13_death_water/`。
-- 鳄坡道复用 P06 速度、步频，W/S 实测 0.684/0.706–0.707 m/s 且保持对应动作。豹、蜥摆动保留原动作，支撑脚锁渐变。补修日志 `logs/agent_workflow/p13_gait/`。
-- 画面及硬件 UNVERIFIED。人工检查同坡路线、边缘急转、入水、死亡与松口。尾部射线为中心线。键位日志 `logs/agent_workflow/p13_keys/`。
-- [P13 用户确认](TDB_ANIMAL_SYSTEM_PLAN/TASK_HISTORY.md#p13-complete) · [P13 验收](TDB_ANIMAL_SYSTEM_PLAN/TASK_HISTORY.md#p13-terrain-pose)
-- P14 待授权，接入生产前保留 Resolver、Coordinator、Motor 的所有权及现有角色能力。
+﻿# AI_HANDOFF
+- 2026-11-19 P14 AUTO PASS / WAITING_MANUAL。泰加蜥 Main 活动倍率 1.35，受压后更快撤离并重规划卡路。实际接近 3.28 m/s、撤离 3.18 m/s 峰值，撤离上限取母体持续移速 4.50 m/s。Main 20/20。
+- Inspector 开 `use_mother_p07_water` 测浮力，开 `use_mother_p13_pose` 同时启用二者。也可用 `-- --main-mother-p13-pose`，Main 场景现有启用状态保留。
+- Main P06 青色躯干盒宽 1.04 m、长 1.60 m、局部 Z 中心 -0.95 m。B 查看线框，前胸保留返航转身余量。Main 54/54、旧 Motor 61/61，导入和 12 帧通过。画面与硬件待验。
+- 母鳄陆地/水面按实际转速混合轻转与重转，动作相位随运动，松手渐退。Main 36/36、P06 动画 40/40、姿态 25/25、豹 909/909。F6 核轻点与持续 A/D。
+- Main 已保存启用 P06。母鳄展示 2→2.5 倍，Inspector `mother_p06_visual_scale`。实图水面 -0.135 m 统一驱动浮姿、吻端及喷溅，中心 -0.2175 m。Main 26/26，实景和硬件待验。
+- Main Inspector `use_mother_motor` 启用平面 Motor，`use_mother_p06` 同时启用骨架和 P06 攻击。脚本默认关闭，当前 Main 场景已保存开启。Godot 也可用启动参数 `-- --main-mother-p06`。
+- 平面 Motor 61/61、旧路径 53/53。B 主渠和支渠实际抵达，R 代际、T 进度、模拟失焦过关。Main 场景文件保留。
+- F6 Main，Inspector `use_juvenile_visuals` 默认开，关可恢复原方盒。两只幼体消费现有警报选 idle/alert，仍以原两出生节点中点为守护及返航目标。
+- 幼体长宽高 2.25 倍。画面及硬件 UNVERIFIED。F6 Main 完成教学后核 Space/Q、母幼比例和水线，再走返航、R/T。
+- 关键入口 `game_loop.gd`、`main_mother_motor.gd`、`main_mother_bite.gd`。命令、完整清单、证书与退出诊断见 `logs/agent_workflow/p14_2a/` 和 `p14_2b/`。
+- F6 完成教学，在 E 区跟进泰加蜥，复测主动接近、连续施压后撤及确实到达出口。整局观感、硬件待验。[调速记录](TDB_ANIMAL_SYSTEM_PLAN/TASK_HISTORY.md#p143-tegu-pace)，日志 `logs/agent_workflow/p14_tegu_pace/`。

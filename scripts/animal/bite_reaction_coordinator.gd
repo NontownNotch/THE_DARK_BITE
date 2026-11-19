@@ -26,8 +26,8 @@ func confirm_contact(victim, hit: Dictionary) -> void:
 		return
 	if not pending.is_empty() or not active.is_empty():
 		return
-	var clock = source.driver.clock
-	if clock.alias == &"" or clock.identity.get("attack_id") != hit.attack_id:
+	var clock := _clock(source)
+	if clock.is_empty() or clock.attack_id != hit.attack_id:
 		return
 	var marker: Dictionary = clock.spec.markers_s
 	var closure := float(marker.get("land", marker.get("active_end", marker.get("close", clock.time_s))))
@@ -39,7 +39,23 @@ func confirm_contact(victim, hit: Dictionary) -> void:
 	pending = {"source": source, "victim": victim, "attacker": source.actor.identity(),
 		"target": victim.actor.identity(), "alias": clock.alias, "contact": clock.time_s,
 		"begin": begin, "end": end, "grip": grip,
-		"surface": clock.alias == source.actor.profile.attack_profile.water_action_id}
+		"surface": clock.surface}
+
+func _clock(participant) -> Dictionary:
+	var resolver = participant.encounter_resolver
+	if resolver != null:
+		var time: float = participant.driver.encounter_bite_time_s
+		if time < 0.0:
+			return {}
+		var surface: bool = participant.actor.state.locomotion == &"SurfaceSwim"
+		var alias := &"swim_bite" if surface else &"bite"
+		return {"alias": alias, "time_s": time, "attack_id": resolver.attack_id, "surface": surface,
+			"spec": participant.driver.animation_set.gait_metadata.clips[String(alias)]}
+	var clock = participant.driver.clock
+	if clock.alias == &"":
+		return {}
+	return {"alias": clock.alias, "time_s": clock.time_s, "attack_id": clock.identity.get("attack_id"),
+		"spec": clock.spec, "surface": clock.alias == participant.actor.profile.attack_profile.water_action_id}
 
 func locked(participant: Node) -> bool:
 	return active.get("victim") == participant
@@ -50,8 +66,8 @@ func advance(tick: int, delta: float) -> void:
 	if not pending.is_empty():
 		if not _valid(pending):
 			_clear_pending()
-		elif pending.source.driver.clock.time_s >= pending.begin:
-			if pending.source.driver.clock.time_s < pending.end:
+		elif _clock(pending.source).time_s >= pending.begin:
+			if _clock(pending.source).time_s < pending.end:
 				_begin(tick)
 				pending.clear()
 			elif pending.contact >= pending.end and not pending.has("terminal_preview"):
@@ -62,12 +78,12 @@ func advance(tick: int, delta: float) -> void:
 			else:
 				_clear_pending()
 		else:
-			var time: float = pending.source.driver.clock.time_s
+			var time: float = _clock(pending.source).time_s
 			if not _place_visual(pending, _visual_weight(pending, time, delta), 0.0, 0.0):
 				pending.victim.show_reaction(Vector3.ZERO, 0.0, 0.0, 0.0)
 	if active.is_empty():
 		return
-	var time: float = active.source.driver.clock.time_s
+	var time: float = _clock(active.source).time_s
 	if time >= float(active.end):
 		_release(&"action_release")
 		return
@@ -120,8 +136,8 @@ func _valid(pair: Dictionary) -> bool:
 			return false
 		if side == &"victim" and probe.mode == &"Airborne":
 			return false
-	var clock = pair.source.driver.clock
-	return clock.alias == pair.alias and clock.identity.get("attack_id") == pair.attacker.attack_id
+	var clock := _clock(pair.source)
+	return not clock.is_empty() and clock.alias == pair.alias and clock.attack_id == pair.attacker.attack_id
 
 func _begin(tick: int) -> void:
 	var source = pending.source

@@ -14,6 +14,13 @@ func _ready() -> void:
 	host.process_mode = Node.PROCESS_MODE_DISABLED
 	add_child(host)
 	level = load("res://scenes/main.tscn").instantiate()
+	# The private world drives the original receivers and its own actor bodies.
+	level.use_jaguar_p09 = false
+	level.use_tegu_p10 = false
+	level.use_mother_motor = false
+	level.use_mother_p06 = false
+	level.use_mother_p07_water = false
+	level.use_mother_p13_pose = false
 	var input = level.get_node("InputGateway")
 	input.start_live = false
 	input.pose.port = 0

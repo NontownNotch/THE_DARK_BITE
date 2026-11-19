@@ -1,5 +1,9 @@
 # 母体运动与自主性
 
+母鳄的躯干盒围住身体核心，两侧为躯干留少量余量，四肢可以伸出，尾侧在躯干后缘收住。前胸外缘留在躯干盒之外，为狭窄水道的实际返航留出转身空间。
+
+主关卡母鳄会在吻部接近墙时提前调整路线。已经贴住时可后退或沿墙离开，遇到狭窄返航转点时优先保证身体实到幼体目标。
+
 2026-11-18 P05实验消费增量：用户要求完全使用主游戏移动策略，新实验LocalAvoidance直接继承本系统Mother及MotherBurst，复用实际策略方法/原默认值，不再维护近似绕行算法。生产源码、参数值、Main场景及自主返回流程均未改；只在实验Motor适配整身碰撞、重力/坡度及虚拟→实际位姿提交。新增继承消费证据不改变下方设计批准/冲突状态；实验旧a/b和避障种子不再控制当前运动。新Resource main_movement_overrides默认空，来源仍为本系统导出参数，27个轨迹/几何/短动作检查通过，实体设备/视觉待验。
 
 - Document ID: PK-M05-DESIGN
@@ -87,6 +91,13 @@ J11复用已有门槛，公式保持PROPOSED，未批准新的平衡数值。视
 | <a id="par-mother-mother-turn_speed"></a>**PAR-MOTHER-MOTHER-TURN_SPEED**<br>最大转向角速度<br>配置最大转向角速度；适用对象与分支见来源、使用条件和关联公式。 | 1.0 → 1.0 | Main/MotherPlaceholder=1.0 | rad/s<br>UNKNOWN | ↑相应速度/变化率/幅度更高；须区分控制输入、角色速度和反馈幅度。<br>↓相应变化更慢/更弱；实际结果还受限幅、状态、碰撞约束。 | UNKNOWN / VERIFIED |
 | <a id="par-mother-mother-waypoint_tolerance"></a>**PAR-MOTHER-MOTHER-WAYPOINT_TOLERANCE**<br>抵达路点容差<br>配置抵达路点容差；适用对象与分支见来源、使用条件和关联公式。 | 0.3 → 0.3 | Main/MotherPlaceholder=0.3 | m（按当前世界坐标约定）<br>UNKNOWN | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / VERIFIED |
 
+### 类别 H
+
+| ID／名称／用途 | 默认 → 当前实现 | 运行时有效值 | 单位／范围 | 增大／减小 | 设计／实现状态 |
+|---|---|---|---|---|---|
+| <a id="par-mother-main-p06-body-width-scale"></a>**PAR-MOTHER-MAIN-P06-BODY-WIDTH-SCALE**<br>Main P06 母鳄躯干碰撞宽度倍率<br>只收窄 Main P06 身体盒的横向尺寸。Motor 与 Waypoints 共用同一个实例盒。 | 0.65 → 0.65 | Main P06 躯干宽 1.04 m，1.10 m 夹缝通过；旧 Motor 原尺寸。 | ratio<br>0.1…1.0 | ↑身体左右阻挡范围加宽<br>↓身体左右阻挡范围收窄 | PROPOSED / VERIFIED |
+| <a id="par-mother-main-p06-body-z-bounds-m"></a>**PAR-MOTHER-MAIN-P06-BODY-Z-BOUNDS-M**<br>Main P06 母鳄躯干盒前后边界<br>使用前后局部 Z 边界生成母鳄躯干核心长度及中心偏移。 | Vector2(-1.75, -0.15) → Vector2(-1.75, -0.15) | 躯干长 1.60 m，中心局部 Z=-0.95 m。返航、线框和岸线取样使用同一偏移。 | m<br>UNKNOWN | ↑所改边界朝尾侧移动<br>↓所改边界朝吻侧移动 | PROPOSED / VERIFIED |
+
 ### 类别 J
 
 | ID／名称／用途 | 默认 → 当前实现 | 运行时有效值 | 单位／范围 | 增大／减小 | 设计／实现状态 |
@@ -152,6 +163,48 @@ J11复用已有门槛，公式保持PROPOSED，未批准新的平衡数值。视
 输入参数ID：PAR-MOTHER-MOTHER-DASH_DISTANCE、PAR-MOTHER-MOTHER-DASH_SECONDS、PAR-MOTHER-MOTHER-QUICK_TURN_SECONDS、PAR-MOTHER-MOTHER-BURST_TURN_STEP、PAR-MOTHER-MOTHER-BURST_COOLDOWN。输出是上述表达式的结果；不是另一个独立维护的配置值。
 
 代码来源：scripts/behavior/mother_burst.gd:advance。公式状态：UNKNOWN；UNVERIFIED（除另列启动采样值外）。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
+
+#### F-P14-MOTHER-HEAD-AVOIDANCE — 主关卡母鳄吻部避障扫掠
+
+沿用拟合头盒及展示倍率构成只供避障的前部探测，原身体碰撞盒仍提供关卡碰撞与路点判定。
+
+计算顺序：probe_size = fitted_head_box.size * display_scale; probe_center_xz = fitted_head_box.center_xz * display_scale; turn_steps = max(1,ceil(abs(delta_yaw)*head_reach/rotation_sweep_step_m))
+
+取整：旋转子段向上取整；距离用米、角度用弧度。。限制：使用拟合代理盒。整网格弯身和攻击位移未纳入该探测。。条件：Main 母鳄 P06 平面移动。。
+
+例子：展示 2.5 倍时，拟合头盒前端约伸到根前方 3.59 m，现躯干盒前端 1.75 m。
+
+输入参数ID：PAR-WORLD-P11-HULL-CAIMAN、PAR-PRESENTATION-MAIN-MOTHER-P06-VISUAL-SCALE、PAR-WORLD-ANIMAL_LAB-PROFILE-ROTATION_SWEEP_STEP_M、PAR-MOTHER-MOTHER-PATH_STALL_SECONDS。输出是上述表达式的结果；不是另一个独立维护的配置值。
+
+代码来源：scripts/animal/main_mother_avoidance.gd resources/animal/p11_collision_fit.tres tests/main_mother_p06_test.gd。公式状态：PROPOSED；定向扫掠、脱困、B 返航通过；全图视觉和硬件 UNVERIFIED。。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
+
+#### F-P14-MOTHER-BODY-WIDTH — 主关卡母鳄躯干碰撞宽度
+
+P06 从原 Mesh_mother 尺寸派生身体盒。物理推进和路点查询共享该实例盒。
+
+计算顺序：body_box_width = authored_size.x * width_scale
+
+取整：浮点米制，不取整。。限制：只应用于 Main 的 P06 母鳄。。条件：主关卡启用 P06，绑定时应用。。
+
+例子：原横向 1.6 m × 0.65 得到 1.04 m；相对上一版 1.20 m，每侧再收 0.08 m。
+
+输入参数ID：PAR-PRESENTATION-MAIN-SIZE-2D12A37312、PAR-MOTHER-MAIN-P06-BODY-WIDTH-SCALE。输出是上述表达式的结果；不是另一个独立维护的配置值。
+
+代码来源：scripts/core/game_loop.gd scripts/animal/main_mother_motor.gd scripts/level01/waypoint_routes.gd tests/main_mother_p06_test.gd。公式状态：PROPOSED；Main 1.10 m 夹缝和 B 返航通过，画面与硬件 UNVERIFIED。。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
+
+#### F-P14-MOTHER-BODY-DEPTH — 母鳄躯干盒前后边界与扫掠位置
+
+原根坐标仍服务意向与返航目标，躯干盒在路点旋转和物理扫掠中使用同一局部偏移。
+
+计算顺序：depth=abs(rear_z-front_z); center_z=(front_z+rear_z)/2; box_origin=root_world_position+yaw_basis*Vector3(0,0,center_z)
+
+取整：浮点米制，不取整。。限制：两边界相等时沿用原深度和零偏移。仅 Main P06。。条件：主关卡启用 P06，绑定和扫掠时。。
+
+例子：前 -1.75 m、后 -0.15 m，长度 1.60 m，中心 -0.95 m。
+
+输入参数ID：PAR-MOTHER-MAIN-P06-BODY-Z-BOUNDS-M、PAR-WORLD-ANIMAL_LAB-PROFILE-ROTATION_SWEEP_STEP_M。输出是上述表达式的结果；不是另一个独立维护的配置值。
+
+代码来源：scripts/animal/main_mother_motor.gd scripts/behavior/mother.gd scripts/animal/local_avoidance.gd scripts/level01/waypoint_routes.gd。公式状态：PROPOSED；主关卡实图返航与后退夹具通过，画面及硬件 UNVERIFIED。。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
 
 ### 改数值之前
 

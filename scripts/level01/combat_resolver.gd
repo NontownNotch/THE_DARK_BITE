@@ -1,4 +1,5 @@
 extends Node
+signal contact_accepted(receiver: Node3D, data: Dictionary)
 ## Consumes semantic presses; resolves once at ACTIVE entry using current poses.
 
 signal attack_resolved(result: Dictionary)
@@ -182,6 +183,7 @@ func _resolve_contacts(attacker: Node3D, final := true) -> void:
 		_contact_attacker = null
 		if accepted:
 			hits = 1
+			contact_accepted.emit(target, data)
 			break
 	if hits == 0 and not final:
 		return

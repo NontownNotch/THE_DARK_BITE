@@ -15,6 +15,7 @@ var _action_vertical_speed: float = 0.0
 ## Read-only executed path for same-tick combat sweeps, including water arc knots.
 var action_path: Array[Transform3D] = []
 var action_path_tick := -1
+var action_peer_contact: Dictionary = {}
 ## Optional local AI permission policy; no target/perception information.
 var motion_constraint: Callable
 ## Opt-in experimental policy. Eligible bodies can stop travel without cancelling the attack clock.
@@ -37,6 +38,9 @@ func configure(actor: CharacterBody3D, p: AnimalProfile) -> void:
 		actor.add_child(shape)
 	add_child(avoidance)
 	avoidance.bind(actor, p)
+
+func world_mask(actor: CharacterBody3D) -> int:
+	return actor.collision_mask & ~avoidance.peer_layer
 
 func advance(actor: CharacterBody3D, intent: AnimalIntent, p: AnimalProfile, tick: int, dt: float) -> void:
 	assert(tick > _last_tick, "Actor advanced twice in one physical tick")
@@ -82,7 +86,7 @@ func advance(actor: CharacterBody3D, intent: AnimalIntent, p: AnimalProfile, tic
 	actor.velocity.x = desired_velocity_mps.x
 	actor.velocity.z = desired_velocity_mps.z
 	actor.velocity.y = minf(actor.velocity.y, 0) if actor.is_on_floor() and not action_airborne else actor.velocity.y - p.gravity_mps2 * dt
-	var ray := PhysicsRayQueryParameters3D.create(before + proposed, before + proposed - Vector3.UP * (p.body_size_m.y / 2 + p.floor_snap_m), actor.collision_mask, [actor.get_rid()])
+	var ray := PhysicsRayQueryParameters3D.create(before + proposed, before + proposed - Vector3.UP * (p.body_size_m.y / 2 + p.floor_snap_m), world_mask(actor), [actor.get_rid()])
 	actor.floor_snap_length = p.floor_snap_m if not actor.get_world_3d().direct_space_state.intersect_ray(ray).is_empty() else 0.0
 	actor.move_and_slide()
 	action_airborne = action_airborne and not actor.is_on_floor()
@@ -104,6 +108,7 @@ func advance_action(actor: CharacterBody3D, motion, p: AnimalProfile, tick: int,
 	_last_tick = tick
 	action_path = [actor.global_transform]
 	action_path_tick = tick
+	action_peer_contact.clear()
 	if not actor.accepts_identity(motion.identity) or motion.identity.attack_id != actor.state.attack_id:
 		stop(actor)
 		last_rejection = &"stale_action"
@@ -193,11 +198,15 @@ func _attack_peer_fraction(actor: CharacterBody3D, height: float, horizontal: Ve
 
 func _blocks_attack(actor: CharacterBody3D, motion, collision: KinematicCollision3D) -> bool:
 	var candidates := get_attack_contact_bodies()
+	var contact := {}
 	for index in collision.get_collision_count():
 		if collision.get_normal(index).dot(Vector3.UP) >= cos(actor.floor_max_angle):
 			continue
 		if not candidates.has(collision.get_collider_rid(index)):
 			return true
+		if contact.is_empty():
+			contact = {"rid": collision.get_collider_rid(index), "point": collision.get_position(index)}
+	action_peer_contact = contact
 	motion.contact_stopped = true
 	return false
 
@@ -251,6 +260,7 @@ func stop(actor: CharacterBody3D) -> void:
 func reset_pose(actor: CharacterBody3D, spawn_pose: Transform3D) -> void:
 	action_path.clear()
 	action_path_tick = -1
+	action_peer_contact.clear()
 	action_airborne = false
 	_action_driven = false
 	_action_vertical_speed = 0.0

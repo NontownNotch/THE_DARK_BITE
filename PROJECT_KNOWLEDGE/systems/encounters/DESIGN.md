@@ -1,5 +1,11 @@
 # P12 咬合伤害（2026-11-19）
 
+主关卡可选用美洲豹 P09 骨架。豹仍按既有感知、原路线许可、两次合格伏击及合法绕过规则参与遭遇。豹确认咬到母鳄时，母鳄按来袭方向播放受击反馈。
+
+主关卡启用物理水面和骨架时，确认咬击会触发短暂贴嘴与自动松口。母鳄入水尚未浮稳时可缓存一次咬击，浮稳后出招。P13 启用时，豹和蜥的死亡动作结束后由限位物理骨接管。
+
+母鳄前冲碰到合规目标的躯干核心时会停住，闭颌、恢复和松口继续按原攻击时钟播放。命中仍须通过朝向、遮挡和受击资格检查。
+
 新增第 6 组水面配对。美洲豹贴着水面前冲，咬住面向它的母鳄，受理后沿原游泳咬击动作松口。鳄鱼短时贴嘴并松软摆动，恢复后继续浮游。美洲豹仍只攻击鳄鱼。
 
 母鳄的咬合可接触蜥和豹，豹的扑咬只接触鳄鱼。豹的伏击要经过侧后、未确认、非视觉干扰和重新接近检查。墙后接触无效。受理后才按攻击时钟进入短时贴嘴和松软骨姿，随后自动松口。母鳄被扑咬后保持原生命和关卡结果。弱敌真实撤离与死亡、豹绕过与死亡分别记录，搜索结束只更新诊断。
@@ -72,6 +78,10 @@ J11当前：J08/J09/J10已由用户在tracker标PASS。豹确认/追击/失锁/�
 调试游戏中可按H或点击屏幕“H: 移动噪声开/关”切换主角移动发声，方便隔离测试背后接近；键盘和MediaPipe移动共用此开关。默认发声，R恢复发声；静音只阻止新的移动NoiseEvent，原声音时钟继续、旧线索仍有效、视觉仍正常。攻击和水花继续发声，不更改普通声音半径/阈值/传播公式，也不关闭环境音效或触觉。仅debug build开放操作；发布版无按钮、H无效。16项定向、输入126/感知47回归0失败，import/Main12退出0；按键和按钮真实显示/摄像头/硬件体验UNVERIFIED。
 
 ## 弱敌泰加蜥
+
+主关卡的泰加蜥更快接近幼体，持续有效威慑后更早撤离。撤离卡住会尝试其他可达出口。撤离速度以母鳄最大持续移动速度为上限。
+
+主关卡可试用 P10 骨架和运动。原遭遇仍决定接近、换入口、发出幼体预警和有效撤离。水面短扑在原警报倒计时后触发。受到母鳄有效攻击时先播放受击和死亡，再移除并提交弱敌死亡结果。
 
 泰加蜥从岸边活动并尝试接近幼体。它发现母体会躲避、重新考虑入口；一次绕开不表示已经放弃。持续有效靠近、阻断或近距离威慑可使它放弃；它实际走到退出点并在幼体危险范围外停留约3秒，才算非杀伤解除。也可以有效攻击杀死它。
 
@@ -290,6 +300,7 @@ flowchart LR
 
 | ID／名称／用途 | 默认 → 当前实现 | 运行时有效值 | 单位／范围 | 增大／减小 | 设计／实现状态 |
 |---|---|---|---|---|---|
+| <a id="par-encounters-main-tegu-p10-pace-scale"></a>**PAR-ENCOUNTERS-MAIN-TEGU-P10-PACE-SCALE**<br>Main 泰加蜥活动倍率<br>提高巡逻、接近、撤离和转向响应，缩短有效威慑与重新选择入口的等待。 | 1.35 → 1.35 | Main 巡逻 2.16 m/s、接近 4.05 m/s、逃离请求上限 4.50 m/s、持续有效压力 2.22 s。 | 倍率<br>1.0…UNKNOWN | ↑加快活动与响应，移动速度受母体上限约束。<br>↓延长等待并降低移动请求，倍率最低 1。 | PROPOSED：撤离速度不得超过母体最大持续移动速度；具体倍率 PROPOSED / VERIFIED |
 | <a id="par-encounters-p08-bite-assist_arc_degrees"></a>**PAR-ENCOUNTERS-P08-BITE-ASSIST_ARC_DEGREES**<br>P08命中容差 assist_arc_degrees<br>Forgiving full-action swept mouth and forward sector; target geometry is separate from attack tolerance. | 90.0 → 90.0 | UNVERIFIED numeric property dump; new defaults exercised in P08.4 86 behavior checks | deg<br>UNKNOWN | ↑UNKNOWN<br>↓UNKNOWN | PROPOSED / IMPLEMENTED |
 | <a id="par-encounters-p08-bite-assist_range_m"></a>**PAR-ENCOUNTERS-P08-BITE-ASSIST_RANGE_M**<br>P08命中容差 assist_range_m<br>Forgiving full-action swept mouth and forward sector; target geometry is separate from attack tolerance. | 1.9 → 1.9 | UNVERIFIED numeric property dump; new defaults exercised in P08.4 86 behavior checks | m<br>UNKNOWN | ↑UNKNOWN<br>↓UNKNOWN | PROPOSED / IMPLEMENTED |
 | <a id="par-encounters-p08-bite-hurtbox_mask"></a>**PAR-ENCOUNTERS-P08-BITE-HURTBOX_MASK**<br>P08实验咬击 hurtbox_mask<br>Independent P08 logic mouth sweep. Resource is sole runtime entry; no production migration. | 128 → 128 | UNVERIFIED numeric property dump; current defaults exercised by P08.2 82 behavior checks | bitmask<br>UNKNOWN | ↑UNKNOWN<br>↓UNKNOWN | PROPOSED / IMPLEMENTED |
@@ -313,7 +324,7 @@ flowchart LR
 | <a id="par-encounters-enemy-obstacle_mask"></a>**PAR-ENCOUNTERS-ENEMY-OBSTACLE_MASK**<br>实体障碍查询位标<br>配置实体障碍查询位标；适用对象与分支见来源、使用条件和关联公式。 | 1 → 1 | Main/EnemyPlaceholder=1 | bitmask（位标）<br>N/A…N/A | ↑N/A（编码/选择值，不能按大或小调平衡）<br>↓N/A（编码/选择值，不能按大或小调平衡） | UNKNOWN / VERIFIED |
 | <a id="par-encounters-noise_emitter-swim_interval"></a>**PAR-ENCOUNTERS-NOISE_EMITTER-SWIM_INTERVAL**<br>移动水声发送间隔<br>配置移动水声发送间隔；适用对象与分支见来源、使用条件和关联公式。 | 0.4 → 0.4 | Main/NoiseEmitter=0.4 | bitmask（位标）<br>N/A…N/A | ↑N/A（编码/选择值，不能按大或小调平衡）<br>↓N/A（编码/选择值，不能按大或小调平衡） | UNKNOWN / VERIFIED |
 | <a id="par-encounters-p09-bite-mouth_offset_m"></a>**PAR-ENCOUNTERS-P09-BITE-MOUTH_OFFSET_M**<br>mouth_offset_m（P09实验）<br>Experimental P09 mouth proxy reused by the P11/P12 pairing lab, including the water pairing | Inherited bite_settings.gd mouth_offset_m=Vector3(0,0,-1.3); this P09 Resource explicitly overrides it → Vector3(-0.004741446, 0.038516426, -0.581660509) | P09 land pounce and P12 Jaguar surface bite confirm one unobstructed hit; visual/hardware UNVERIFIED. | m (actor local)<br>N/A mixed units…N/A mixed units | ↑Depends on the selected field; no monotonic difficulty claim<br>↓Depends on the selected field; no monotonic difficulty claim | PROPOSED / IMPLEMENTED |
-| <a id="par-encounters-p10-tegu-attack_profile"></a>**PAR-ENCOUNTERS-P10-TEGU-ATTACK_PROFILE**<br>泰加蜥短扑时序与累计轨迹<br>P10 independent Tegu experiment | N/A; experiment resource or exported property is the single tuning source → [0.10,0.10,0.35] s and 0.32 m forward range shared by ground and surface. Surface selects swim_lunge_short and uses the same cumulative land knots. | Whole-action swept contact with one result; P10 map fixture verified floating strike and height preservation. | s / m / normalized phase<br>N/A…N/A | ↑Depends on field<br>↓Depends on field | PROPOSED / IMPLEMENTED |
+| <a id="par-encounters-p10-tegu-attack_profile"></a>**PAR-ENCOUNTERS-P10-TEGU-ATTACK_PROFILE**<br>泰加蜥短扑时序与累计轨迹<br>P10 independent Tegu experiment | N/A; experiment resource or exported property is the single tuning source → [0.10,0.10,0.35] s and 0.32 m forward range shared by ground and surface. Surface selects swim_lunge_short and uses the same cumulative land knots. | Existing 0.55 s short-lunge clock restored. Verified P10 swept contact and Main warning-to-surface-lunge. | s / m / normalized phase<br>N/A…N/A | ↑Depends on field<br>↓Depends on field | PROPOSED / IMPLEMENTED |
 | <a id="par-encounters-p10-tegu-mouth_proxy"></a>**PAR-ENCOUNTERS-P10-TEGU-MOUTH_PROXY**<br>泰加蜥短扑嘴域<br>P10 independent Tegu experiment | N/A; experiment resource or exported property is the single tuning source → Offset (0,0.06,-0.57); sweep radius .09; forward assist range zero; rear tolerance .09; lab target radius .09. | Ground offset (0,0.06,-0.57) m; surface Y adds the P10.1 display lift to 0.16 m. Sweep radius, assist range, rear tolerance and target radius retain their resource values. | m<br>N/A…N/A | ↑Depends on field<br>↓Depends on field | PROPOSED / IMPLEMENTED |
 | <a id="par-encounters-perception_component-occluder_mask"></a>**PAR-ENCOUNTERS-PERCEPTION_COMPONENT-OCCLUDER_MASK**<br>视线遮挡查询位标<br>配置视线遮挡查询位标；适用对象与分支见来源、使用条件和关联公式。 | 4 → 4 | Main/EnemyPlaceholder/PerceptionComponent=4; Main/Jaguar/PerceptionComponent=5 | bitmask（位标）<br>N/A…N/A | ↑N/A（编码/选择值，不能按大或小调平衡）<br>↓N/A（编码/选择值，不能按大或小调平衡） | UNKNOWN / OVERRIDDEN |
 | <a id="par-encounters-perception_test-collision_layer-17852b2de3"></a>**PAR-ENCOUNTERS-PERCEPTION_TEST-COLLISION_LAYER-17852B2DE3**<br>场景属性：collision_layer<br>配置Observer的collision_layer；位置/形状/光色等归场景，不自动等同玩法平衡。 | UNKNOWN（场景显式值不是引擎默认；若绑定脚本可追源ID） → 4 | UNVERIFIED | bitmask（位标）<br>N/A…N/A | ↑按该属性分量改变摆放/形状/显示；方向取决于轴和对象，不能一概当作更强。<br>↓反向改变对应分量；会间接影响通行、视线或构图，需人工核对。 | UNKNOWN / IMPLEMENTED |
@@ -362,13 +373,13 @@ flowchart LR
 
 计算顺序：request_mps=min(ai_speed_mps,medium_max_mps,sqrt(2*medium_braking_mps2*aim_range_m),aim_range_m/dt); land_speed=move_toward(last_speed,request_mps,rate_mps2*dt); cycle_hz=abs(measured_velocity dot forward)/(mixed_stride_m*display_scale); duration_s=sum(phases_seconds); displacement=locked_basis*(cumulative(t)-cumulative(prev)); surface_mouth_y=base_mouth_y+surface_reveal_m; exit=abandoned AND arrived AND continuous_outside>=resolved_seconds
 
-取整：Float32 authored profile marks; normalized phase [0,1]; collision before contact。限制：One complete authored map approach and exit verified. Visual and hardware UNVERIFIED.。条件：Independent P10 lab and Tegu visuals in P07; no new production parameters.。
+取整：Float32 authored profile marks; normalized phase [0,1]; collision before contact。限制：One complete authored map approach and exit verified. Visual and hardware UNVERIFIED.。条件：Independent P10 lab, P07 visuals, and Main with use_tegu_p10; no new production tuning values.。
 
 例子：0.10 + 0.10 + 0.35 = 0.55 s; surface mouth Y=0.06+0.10=0.16 m. Tested D–G approach traveled 69.06 m; confirmed E exit ended within the original 0.04 m tolerance.
 
-输入参数ID：PAR-PRESENTATION-P10-TEGU-CLIP_METADATA、PAR-PRESENTATION-P10-TEGU-REVIEW_SCALES、PAR-ENCOUNTERS-P10-TEGU-ATTACK_PROFILE、PAR-ENCOUNTERS-P10-TEGU-MOUTH_PROXY、PAR-ENCOUNTERS-ENEMY-WANDER_SPEED、PAR-ENCOUNTERS-ENEMY-APPROACH_SPEED、PAR-ENCOUNTERS-ENEMY-FLEE_SPEED、PAR-ENCOUNTERS-ENEMY-WAYPOINT_TOLERANCE、PAR-WORLD-P07-WATER-SPEED_MPS、PAR-WORLD-P07-WATER-ACCELERATION_MPS2、PAR-ENCOUNTERS-ENEMY-MOVEMENT_ALIGNMENT_DEGREES、PAR-ENCOUNTERS-ENEMY-RESOLVED_SECONDS、PAR-PRESENTATION-P10-TEGU-SURFACE_REVEAL_M。输出是上述表达式的结果；不是另一个独立维护的配置值。
+输入参数ID：PAR-PRESENTATION-P10-TEGU-CLIP_METADATA、PAR-PRESENTATION-P10-TEGU-REVIEW_SCALES、PAR-ENCOUNTERS-P10-TEGU-ATTACK_PROFILE、PAR-ENCOUNTERS-P10-TEGU-MOUTH_PROXY、PAR-ENCOUNTERS-ENEMY-WANDER_SPEED、PAR-ENCOUNTERS-ENEMY-APPROACH_SPEED、PAR-ENCOUNTERS-ENEMY-FLEE_SPEED、PAR-ENCOUNTERS-ENEMY-WAYPOINT_TOLERANCE、PAR-WORLD-P07-WATER-SPEED_MPS、PAR-WORLD-P07-WATER-ACCELERATION_MPS2、PAR-ENCOUNTERS-ENEMY-MOVEMENT_ALIGNMENT_DEGREES、PAR-ENCOUNTERS-ENEMY-MOVEMENT_TURN_DEGREES_PER_SECOND、PAR-ENCOUNTERS-ENEMY-RESOLVED_SECONDS、PAR-PRESENTATION-P10-TEGU-SURFACE_REVEAL_M。输出是上述表达式的结果；不是另一个独立维护的配置值。
 
-代码来源：scripts/animal/tegu_motor.gd scripts/animal/tegu_ai_port.gd scripts/animal/tegu_clip_builder.gd scripts/animal/tegu_combat.gd scripts/animal/tegu_lab.gd。公式状态：PROPOSED；IMPLEMENTED_TARGETED_CHECKS。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
+代码来源：scripts/animal/tegu_motor.gd scripts/animal/tegu_ai_port.gd scripts/animal/tegu_clip_builder.gd scripts/animal/tegu_combat.gd resources/animal/p10_short_lunge_profile.tres scripts/animal/tegu_lab.gd scripts/core/game_loop.gd tests/main_tegu_p10_test.gd。公式状态：PROPOSED；IMPLEMENTED_TARGETED_CHECKS。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
 
 #### F-COMBAT-CYCLE — 攻击时段与冷却合并
 
@@ -565,6 +576,20 @@ Only CombatResolver commits. Collect all Area contacts before stable sort; one a
 输入参数ID：PAR-ENCOUNTERS-P08-BITE-MOUTH_OFFSET_M、PAR-ENCOUNTERS-P08-BITE-MOUTH_RADIUS_M、PAR-ENCOUNTERS-P08-BITE-ROTATION_STEP_RAD、PAR-ENCOUNTERS-P08-BITE-HURTBOX_MASK、PAR-ENCOUNTERS-P08-BITE-MAX_ROTATION_STEPS、PAR-ENCOUNTERS-COMBAT_RESOLVER-WINDUP_SECONDS、PAR-ENCOUNTERS-COMBAT_RESOLVER-ACTIVE_SECONDS、PAR-ENCOUNTERS-COMBAT_RESOLVER-RECOVERY_SECONDS、PAR-ENCOUNTERS-COMBAT_RESOLVER-ATTACK_COOLDOWN、PAR-ENCOUNTERS-COMBAT_RESOLVER-ATTACK_RADIUS、PAR-ENCOUNTERS-COMBAT_RESOLVER-ARC_DEGREES、PAR-ENCOUNTERS-COMBAT_RESOLVER-OBSTACLE_MASK、PAR-ENCOUNTERS-COMBAT_RESOLVER-STRONG_STRENGTH、PAR-WORLD-P06-ATTACK-MOTION、PAR-WORLD-ANIMAL_LAB-CONFIG-FIXTURE_POSITIONS_M、PAR-WORLD-ANIMAL_LAB-CONFIG-FIXTURE_SIZES_M、PAR-WORLD-ANIMAL_LAB-PROFILE-BODY_SIZE_M、PAR-ENCOUNTERS-P08-BITE-ASSIST_RANGE_M、PAR-ENCOUNTERS-P08-BITE-ASSIST_ARC_DEGREES、PAR-ENCOUNTERS-P08-BITE-TARGET_RADIUS_M、PAR-ENCOUNTERS-P08-BITE-MOUTH_REAR_TOLERANCE_M。输出是上述表达式的结果；不是另一个独立维护的配置值。
 
 代码来源：scripts/animal/bite_settings.gd;resources/animal/p08_bite_settings.tres;scripts/animal/mouth_sweep.gd;scripts/animal/bite_adapter.gd;scripts/animal/bite_event_bridge.gd;scripts/animal/bite_lab.gd;scripts/animal/bite_target.gd;scripts/level01/combat_resolver.gd;tests/animal_bite_test.gd;resources/animal/p06_attack_profile.tres;scripts/animal/animal_motor.gd。公式状态：PROPOSED；P08.4 86/86 headless, import/startup12 exit0; 40deg assist + cover, explicit mouth-rear cap, full-action timing and water arc retained. Visual/feel/hardware UNVERIFIED.。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
+
+#### F-P14-MAIN-TEGU-PACE — Main 泰加蜥活动倍率与撤离速度上限
+
+
+
+计算顺序：pace=max(1,tegu_p10_pace_scale); cap=max(0,mother.move_speed*max(1,mother.forward_speed_multiplier)); goal=min(base_speed*pace,cap); wait=base_wait/pace; allowable_swim_velocity_xz=limit_length(planar_request,cap)
+
+取整：No rounding at runtime; evidence shown to 0.001 m/s.。限制：Uses continuous movement only. Threat resolution still requires actual exit and outside dwell.。条件：Main with use_tegu_p10.。
+
+例子：min(4.0*1.35,3.0*1.5)=4.5 m/s; measured escape peak 3.184 m/s on the authored route.
+
+输入参数ID：PAR-ENCOUNTERS-MAIN-TEGU-P10-PACE-SCALE、PAR-ENCOUNTERS-ENEMY-WANDER_SPEED、PAR-ENCOUNTERS-ENEMY-APPROACH_SPEED、PAR-ENCOUNTERS-ENEMY-FLEE_SPEED、PAR-ENCOUNTERS-ENEMY-ABANDON_PRESSURE_SECONDS、PAR-ENCOUNTERS-ENEMY-PAUSE_SECONDS、PAR-ENCOUNTERS-ENEMY-REPOSITION_SECONDS、PAR-ENCOUNTERS-ENEMY-APPROACH_REPLAN_SECONDS、PAR-MOTHER-MOTHER-MOVE_SPEED、PAR-MOTHER-MOTHER-FORWARD_SPEED_MULTIPLIER。输出是上述表达式的结果；不是另一个独立维护的配置值。
+
+代码来源：scripts/behavior/enemy.gd scripts/behavior/mother.gd scripts/core/game_loop.gd scripts/animal/tegu_ai_port.gd scripts/animal/water_motor.gd。公式状态：PROPOSED；VERIFIED_TARGETED_MAIN。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
 
 ### 改数值之前
 

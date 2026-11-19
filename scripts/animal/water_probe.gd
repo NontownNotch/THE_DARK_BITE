@@ -3,6 +3,8 @@ extends Node
 signal water_edge(event: Dictionary)
 var available := true
 var settings: AnimalWaterSettings
+var sample_center_m := Vector3.ZERO
+var commit_during_actor_tick := true
 var snapshot: Dictionary = {}
 var samples: Array[Dictionary] = []
 var mode: StringName = &"Ground"
@@ -22,14 +24,14 @@ func measure(actor: AnimalActor) -> Dictionary:
 	var shallow_points := 0
 	var p := actor.profile
 	for fraction in [-1.0 / 3, 0.0, 1.0 / 3]:
-		var point := actor.global_transform * Vector3(0, 0, p.body_size_m.z * fraction)
+		var point := actor.global_transform * (sample_center_m + Vector3(0, 0, p.body_size_m.z * fraction))
 		var water: Dictionary = {}
 		for volume in get_tree().get_nodes_in_group(&"animal_water_volumes"):
 			var found: Dictionary = volume.sample_at(point, [actor.get_rid()])
 			if not found.is_empty() and (water.is_empty() or found.height_m > water.height_m):
 				water = found
 		var foot := point - Vector3.UP * p.body_size_m.y / 2
-		var ray := PhysicsRayQueryParameters3D.create(point, foot - Vector3.UP * p.floor_snap_m, actor.collision_mask, [actor.get_rid()])
+		var ray := PhysicsRayQueryParameters3D.create(point, foot - Vector3.UP * p.floor_snap_m, actor.motor.world_mask(actor), [actor.get_rid()])
 		var hit := actor.get_world_3d().direct_space_state.intersect_ray(ray)
 		# Contact below the usable floating waterline is deep bed, not Wade.
 		var support_height := foot.y
@@ -54,7 +56,10 @@ func measure(actor: AnimalActor) -> Dictionary:
 		for index in range(actor.get_slide_collision_count()):
 			var contact := actor.get_slide_collision(index)
 			var owner: Object = contact.get_local_shape()
-			if owner == actor.get_node("BodyCollision") and contact.get_normal().dot(Vector3.UP) >= cos(p.max_slope_rad):
+			var collider := contact.get_collider() as CollisionObject3D
+			var ground := (collider != null and collider.collision_layer & actor.motor.world_mask(actor)
+				and contact.get_normal().dot(Vector3.UP) >= cos(p.max_slope_rad))
+			if owner == actor.get_node("BodyCollision") and ground:
 				torso_floor = true
 	return {"wet": wet > 0, "fraction": total / samples.size(), "supported": supported >= 2 or torso_floor,
 		"surface_m": height / wet if wet > 0 else null, "points": samples.duplicate(true)}
@@ -104,7 +109,9 @@ func sample(actor: AnimalActor, dt: float) -> Dictionary:
 	snapshot.ik_weight = ik_weight
 	return snapshot
 
-func commit_edge(actor: AnimalActor) -> void:
+func commit_edge(actor: AnimalActor, after_main_resolution := false) -> void:
+	if not commit_during_actor_tick and not after_main_resolution:
+		return
 	if snapshot.wet != _wet:
 		_wet = snapshot.wet
 		edge_id += 1

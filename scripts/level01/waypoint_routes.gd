@@ -16,6 +16,7 @@ var _keys: Dictionary = {}
 var _terrain: Node3D
 var _space: PhysicsDirectSpaceState3D
 var _shape: Shape3D
+var _shape_offset := Vector3.ZERO
 var _edge_cache: Dictionary = {}
 var _jaguar_batch := false
 var _batch_points: Array[Vector3] = []
@@ -81,6 +82,7 @@ func request_path(from: Vector3, to: Vector3, role: String = "mother", allowed: 
 		return _result(false, "unsupported_role: " + role)
 	_space = get_world_3d().direct_space_state
 	_shape = get_parent()._body_shape if role == "mother" else SphereShape3D.new()
+	_shape_offset = get_parent()._body_shape_offset if role == "mother" else Vector3.ZERO
 	if role == "jaguar":
 		_shape.radius = jaguar_radius
 	if not _jaguar_batch or role != "jaguar":
@@ -175,11 +177,13 @@ func _clear(from: Vector3, to: Vector3, role: String, allowed: Callable = Callab
 		query.shape = _shape
 		query.collision_mask = obstacle_mask
 		query.margin = 0.015
-		query.transform = Transform3D(Basis(Vector3.UP,yaw),previous)
+		var basis := Basis(Vector3.UP, yaw)
+		var offset := basis * _shape_offset
+		query.transform = Transform3D(basis, previous + offset)
 		query.motion = direction
 		if not _space.intersect_shape(query,1).is_empty() or _space.cast_motion(query)[0] < 1.0:
 			return false
-		query.transform.origin = point
+		query.transform.origin = point + offset
 		query.motion = Vector3.ZERO
 		if not _space.intersect_shape(query,1).is_empty():
 			return false

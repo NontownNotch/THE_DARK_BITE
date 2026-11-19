@@ -1,5 +1,17 @@
 # 镜头、模型与UI技术实现
 
+P14.2c 开启 `use_mother_p13_pose` 可试用脚底支撑、胸盆贴地和尾部避障。依赖实图 P07 支撑权重，复用 `mother_p13_pose_settings` 原资源。Main 在攻击结算后采样显示骨，松开水面支撑或触发水花时退出相应修正，复位清锚点。
+
+母鳄 P06 陆地转向以连续混合层叠加原转身片，水面用实际角速度一次混入左右弯身。方向切换使用带符号的渐变权重，取样相位跟随真实转速及水面移动。Motor 保持位姿所有权，AnimationTree 的攻击层保留优先级。轻转/重转的骨骼幅度、换向、释放和初始水线在 Main 通过定向验证。
+
+Main 母鳄展示倍率由 Inspector 的 `mother_p06_visual_scale` 提供。混合旋转与显示尺度分开计算，足支撑可达范围与浮姿轴深跟随显示比例。骨架浮姿、Motor 和 Q 喷溅读取可见水面的世界高度，旧碰撞盒不随展示放大。静浮和双向转弯样本的头、背、尾均有部分蒙皮顶点露出。
+
+P14.2b。Main 的 `use_mother_p06` 启用共享骨架、AnimationTree、P06 步态和同钟攻击。水面动作由原水域资格选择。Q 水花由原 SplashEscape 驱动同一骨架的胸、颈和尾。自动校验动画绑定和动作推进，实景水线和比例待人工。
+
+主关卡幼体的展示比例由 `juvenile_visual.tscn` 根节点 Transform 提供。现为 2.25 倍等比缩放，脚底对齐由原锚点计算。51 项自动检查通过，画面比例和遮挡待验。
+
+P14.1。Main 的 `use_juvenile_visuals` 控制 `juvenile_visual.tscn`。两只幼体复用 `juvenile_p04_v1.tres`，各自绑定骨骼和动画播放器。各展示节点的局部原点对齐旧网格底，原网格渲染层在关闭时恢复。动画只读 `OffspringWarning.visible`，R 重播 idle。演出实例无碰撞和信号接线，返航继续使用旧节点中点。Main 定点 45/45，画面与硬件待验。
+
 激水花表现由 `SplashEscape` 的受理、释放及回姿相位驱动，回姿时长读取既有粒子寿命。主关卡动原模型子节点并原位复位，P13 用 SkeletonModifier3D 修改胸、颈、尾，在咬合姿态优先时让出骨骼。粒子和声音特效位于水线，噪声位置与干扰查询沿用原角色位置。Inspector 的 `SplashEscape.pose_settings` 是幅度入口，两处共用同一资源。
 
 P13 死亡补修。物理模拟接管前缓存原骨骼缩放，展示 Modifier 在模拟器之后恢复缩放，保留物理骨的世界位置和方向。每个物理骨消费显式水位并按球形碰撞半径估算浸没率，复用 P07 的浮游占比、弹簧与阻尼。重置清除模拟、浮力和展示覆盖。
@@ -147,3 +159,5 @@ AnimalVisual为@tool Node3D，导出model_scene/scale/height/yaw/tint，展示�
 ObjectiveUI运行时Control只订阅Director.objective_changed。DebugOverlay生成F1文本与独立PosePreview CanvasLayer，HTTPRequest拉取127.0.0.1:5056/preview.jpg，用Image解码衍生JPEG成纹理。预览与调试面板独立隐藏，不参与输入就绪判定。
 
 HapticLab的运行时UI在独立场景，详见feedback；无正式Outcome画面。F3/F4/开发快捷可改变调试状态，测试时须说明使用情况。
+
+Main 泰加蜥与幼体采用相近的展示体长。Main 的 `tegu_p10_visual_scale` 在 P10 骨架和步态初始化前应用，量尺以实际蒙皮后的可见尺寸为准。

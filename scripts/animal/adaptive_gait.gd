@@ -23,6 +23,8 @@ var _attack_surface_pose := Transform3D.IDENTITY
 var _surface_recovery: float = 0.0
 var _moving := false
 var external_foot_ik := false
+var sample_surface_height: Callable
+var _display_scale := 1.0
 var _direction: float = 1.0
 const EPS := 0.000001
 
@@ -31,6 +33,7 @@ func configure(actor: AnimalActor, model: Node3D, skeleton: Skeleton3D, settings
 	_model = model
 	_sk = skeleton
 	_settings = settings
+	_display_scale = actor.get_node("AnimationDriver").visual_scale
 	if settings.gait_preferred_cadence_hz <= 0 or settings.gait_support_fraction <= 0 or settings.gait_support_fraction >= 1 or settings.gait_reach_ratio <= 0 or settings.gait_reach_ratio >= 1 or settings.foot_probe_distance_m <= 0:
 		last_rejection = "invalid_adaptive_gait_settings"
 		push_error(last_rejection)
@@ -77,7 +80,7 @@ func configure(actor: AnimalActor, model: Node3D, skeleton: Skeleton3D, settings
 		var shoulder_actor: Vector3 = actor.global_transform.affine_inverse() * skeleton.global_transform * a
 		var offset := rest_actor.origin - shoulder_actor
 		# Reserve the same reach fraction again for animated shoulder/body excursion.
-		var reach := (a.distance_to(b) + b.distance_to(c)) * settings.gait_reach_ratio * settings.gait_reach_ratio
+		var reach := (a.distance_to(b) + b.distance_to(c)) * _display_scale * settings.gait_reach_ratio * settings.gait_reach_ratio
 		var half_stroke := sqrt(maxf(EPS, reach * reach - offset.x * offset.x - offset.y * offset.y)) - absf(offset.z)
 		max_stride_m = minf(max_stride_m, maxf(EPS, 2 * half_stroke / settings.gait_support_fraction))
 		var flat_forward := rest_actor.basis.y
@@ -114,7 +117,7 @@ func advance_motion(speed: float, signed_speed: float, angular_speed: float, dt:
 	phase_total += dt * cadence_hz
 
 func sample(actor: AnimalActor, dt: float) -> Dictionary:
-	if not available:
+	if _feet.is_empty():
 		return contact
 	var driver = actor.get_node("AnimationDriver")
 	var probe: AnimalWaterProbe = driver.physical_water
@@ -123,7 +126,7 @@ func sample(actor: AnimalActor, dt: float) -> Dictionary:
 	var surface: bool = locomotion == &"SurfaceSwim"
 	var transition: bool = driver._base_name in ["Dive", "BankTransition"]
 	water_weight = move_toward(water_weight, driver.context.surface_fraction(driver), dt / _settings.swim_blend_s)
-	var surface_m := _settings.swim_water_level_m
+	var surface_m: float = sample_surface_height.call() if sample_surface_height.is_valid() else _settings.swim_water_level_m
 	var surface_root_m := actor.global_position.y
 	if probe != null:
 		water_weight = probe.water_weight
@@ -143,19 +146,20 @@ func sample(actor: AnimalActor, dt: float) -> Dictionary:
 		swim_normal = -swim_normal
 	_swim_basis = Basis(Quaternion(swim_normal, Vector3.UP)) * _neutral_basis
 	_swim_axis_height = (_swim_basis * head).y
-	_model.basis = _land_basis.slerp(_swim_basis, water_weight) if land or surface or transition else _neutral_basis
-	var surface_height := surface_m - surface_root_m - _swim_axis_height - _settings.swim_axis_depth_m
+	_model.basis = _blend_model_basis(_land_basis, _swim_basis, water_weight) if land or surface or transition else _neutral_basis
+	var axis_depth := _settings.swim_axis_depth_m * _display_scale
+	var surface_height := surface_m - surface_root_m - _swim_axis_height - axis_depth
 	_model.position.y = lerpf(_land_height, surface_height, water_weight) if land or surface or transition else -actor.profile.body_size_m.y / 2
 	_surface_recovery = move_toward(_surface_recovery, 0.0, dt / _settings.swim_blend_s)
 	if surface and _surface_recovery > 0:
-		_model.basis = _model.basis.slerp(_attack_surface_pose.basis, _surface_recovery)
+		_model.basis = _blend_model_basis(_model.basis, _attack_surface_pose.basis, _surface_recovery)
 		_model.position.y = lerpf(_model.position.y, _attack_surface_pose.origin.y, _surface_recovery)
 	if surface and not transition and driver.clock.alias == &"" and actor.state.life == &"Alive":
 		head_alignment.sample(surface_m, water_weight * (1 - _surface_recovery))
 	if external_foot_ik:
 		clear()
 		return contact
-	if not land or actor.state.life != &"Alive" or driver.motion.active or driver.clock.alias in [&"hurt_L", &"hurt_R", &"roll"] or not actor.motor.grounded(actor):
+	if not available or not land or actor.state.life != &"Alive" or driver.motion.active or driver.clock.alias in [&"hurt_L", &"hurt_R", &"roll"] or not actor.motor.grounded(actor):
 		clear()
 		return contact
 	last_rejection = ""
@@ -188,6 +192,11 @@ func sample(actor: AnimalActor, dt: float) -> Dictionary:
 		var error := solve(foot, world, weight)
 		contact[name] = {"planted": planted, "target": world, "error_m": error, "phase": phase}
 	return contact
+
+func _blend_model_basis(from: Basis, to: Basis, weight: float) -> Basis:
+	var rotation := from.get_rotation_quaternion().slerp(to.get_rotation_quaternion(), weight)
+	var scale := from.get_scale().lerp(to.get_scale(), weight)
+	return Basis(rotation) * Basis.from_scale(scale)
 
 func solve(foot: Dictionary, world: Vector3, weight: float = 1.0) -> float:
 	var upper := _sk.get_bone_global_pose(foot.upper)

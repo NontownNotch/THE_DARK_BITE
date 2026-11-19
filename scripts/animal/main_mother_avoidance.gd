@@ -1,0 +1,112 @@
+extends "res://scripts/animal/local_avoidance.gd"
+## Advisory snout sweep for the enlarged Main visual. The torso stays authoritative.
+const Fit = preload("res://resources/animal/p11_collision_fit.tres")
+var _head_body: CharacterBody3D
+var _head_offset := Vector3.ZERO
+var _head_reach := 0.0
+
+
+func bind_head(display_scale: float) -> void:
+	var bounds: AABB = Fit.hulls[&"caiman"][1]
+	_head_offset = bounds.get_center() * display_scale
+	# The fitted resource is a standing pose. Center the height on the Main
+	# body so the same probe covers the floating head at the lowered waterline.
+	_head_offset.y = 0.0
+	_head_reach = maxf(absf(bounds.position.z), absf(bounds.end.z)) * display_scale
+	_head_body = CharacterBody3D.new()
+	_head_body.name = "HeadProbe"
+	_head_body.collision_layer = 0
+	_head_body.collision_mask = actor.collision_mask
+	var collider := CollisionShape3D.new()
+	collider.shape = BoxShape3D.new()
+	collider.shape.size = bounds.size * display_scale
+	_head_body.add_child(collider)
+	add_child(_head_body)
+
+
+func _head_pose(pose: Transform3D) -> Transform3D:
+	return pose.translated_local(_head_offset)
+
+func _head_guard_enabled() -> bool:
+	# A mandatory route can contain bends laid out for the original torso.
+	# Use the existing stall/replan gate before falling back to that safe body.
+	return _head_body != null and not (returning and _path_retried)
+
+func bank_head_clear(from: Transform3D, motion: Vector3) -> bool:
+	if not _head_guard_enabled():
+		return true
+	return _head_step_clear(_head_pose(from), _head_pose(from.translated(motion)))
+
+
+func _head_contacts(pose: Transform3D, motion: Vector3, ignored: Array[RID] = []) -> Dictionary:
+	var query := PhysicsTestMotionParameters3D.new()
+	query.from = pose
+	query.motion = motion
+	query.margin = collision_margin
+	query.recovery_as_collision = true
+	query.max_collisions = actor.max_slides
+	query.exclude_bodies = ignored
+	var result := PhysicsTestMotionResult3D.new()
+	PhysicsServer3D.body_test_motion(_head_body.get_rid(), query, result)
+	var walls := {}
+	for index in result.get_collision_count():
+		var normal := result.get_collision_normal(index)
+		if normal.dot(Vector3.UP) >= cos(profile.max_slope_rad):
+			continue
+		var rid := result.get_collider_rid(index)
+		var hit: Dictionary = walls.get(rid, {"depth": 0.0, "normals": []})
+		hit.depth = maxf(hit.depth, result.get_collision_depth(index))
+		normal.y = 0.0
+		hit.normals.append(normal)
+		walls[rid] = hit
+	return walls
+
+
+func _head_step_clear(from: Transform3D, to: Transform3D) -> bool:
+	var motion := to.origin - from.origin
+	var current := _head_contacts(from, Vector3.ZERO)
+	var permitted: Array[RID] = []
+	for rid: RID in current:
+		for normal: Vector3 in current[rid].normals:
+			if motion.dot(normal) < 0.0:
+				return false
+		permitted.append(rid)
+	if not motion.is_zero_approx() and not _head_contacts(from, motion, permitted).is_empty():
+		return false
+	var destination := _head_contacts(to, Vector3.ZERO)
+	for rid: RID in destination:
+		if not current.has(rid) or destination[rid].depth > current[rid].depth + collision_margin:
+			return false
+	return true
+
+
+func _path_clear(yaw: float, motion: Vector3, offset: Vector3, touching: Dictionary) -> bool:
+	if not super._path_clear(yaw, motion, offset, touching):
+		return false
+	if not _head_guard_enabled():
+		return true
+	var from := _head_pose(_pose(rotation.y, Vector3.ZERO))
+	if not motion.is_zero_approx():
+		var candidate := _head_pose(_pose(yaw, offset))
+		if not _head_contacts(candidate, Vector3.ZERO).is_empty() and not _head_step_clear(from, candidate):
+			return false
+		return _head_step_clear(candidate, candidate.translated(motion))
+	var turn := angle_difference(rotation.y, yaw)
+	var steps := maxi(1, ceili(absf(turn) * _head_reach / profile.rotation_sweep_step_m))
+	for index in range(1, steps + 1):
+		var t := float(index) / steps
+		var next := _head_pose(_pose(rotation.y + turn * t, offset * t))
+		if not _head_step_clear(from, next):
+			return false
+		from = next
+	return true
+
+
+func _contact_tangent(yaw: float, motion: Vector3) -> Vector3:
+	if _head_guard_enabled() and not motion.is_zero_approx():
+		var walls := _head_contacts(_head_pose(_pose(yaw, Vector3.ZERO)), motion)
+		for hit in walls.values():
+			for normal: Vector3 in hit.normals:
+				if motion.dot(normal) < 0.0:
+					return motion.slide(normal.normalized())
+	return super._contact_tangent(yaw, motion)

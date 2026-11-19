@@ -1,5 +1,11 @@
 # 镜头、动物展示与界面
 
+母鳄在陆地和水面都按实际转弯调整动作。轻转只带小幅姿态变化，转得快时弯身更明显。松开方向后逐渐回到站立、走路或直游姿势，左右换向连续过渡。
+
+主关卡骨架母鳄沿可见水面静浮。水线穿过头部上半区，背和部分尾部露出，转向时保留浮姿，跃咬后返回水面。放大后的母幼比例和贴岸画面需在编辑器对照。
+
+2026-11-19 P14.1。主关卡的两只幼体使用 P04 各自播放的 idle 和 alert。既有巢区警报出现时进入警觉，解除后回到待机。母体仍守护原出生布局的中心。关卡可切回方盒外观以对照比例、脚底和遮挡。
+
 2026-11-19 激水花。母鳄先蓄势，随后在实际喷溅帧压向水面，尾部顺着水花回摆，最后恢复原姿态。正式关卡可见旧母鳄模型的压身动作，P13 能看胸、颈和尾的骨骼动作。
 
 2026-11-19 P13 水中死亡演示。动物浮游后播放死亡动作，随后胸、骨盆和头成为受水面浮力与阻尼作用的物理骨。死亡前后的动物模型保持同一尺度。实验场用 N 切换坡道和水面，Y 触发死亡，R 重演。
@@ -203,10 +209,12 @@ Godot显示Python处理后的JPEG预览，不读取摄像头原始帧；预览�
 | <a id="par-asset-animation_armature_idle_last_key-10226b1f2b"></a>**PAR-ASSET-ANIMATION_ARMATURE_IDLE_LAST_KEY-10226B1F2B**<br>Armature&#124;idle：最后时间关键帧<br>从GLB输入accessor实际读取的时间上界；AnimationPlayer当前禁用，不代表已接动作时长 | N/A（源资源记录；不是脚本默认） → 1.60000002384186 | N/A（源资源配置/关键帧元数据；非游戏运行测量） | s<br>UNKNOWN | ↑专用数值须结合使用分支/公式分析，不推断统一效果。<br>↓同上；修改前核对依赖。 | UNKNOWN / VERIFIED |
 | <a id="par-asset-animation_armature_walk_002_last_key-e47b6fea49"></a>**PAR-ASSET-ANIMATION_ARMATURE_WALK_002_LAST_KEY-E47B6FEA49**<br>Armature&#124;WALK.002：最后时间关键帧<br>从GLB输入accessor实际读取的时间上界；AnimationPlayer当前禁用，不代表已接动作时长 | N/A（源资源记录；不是脚本默认） → 1.63333332538605 | N/A（源资源配置/关键帧元数据；非游戏运行测量） | s<br>UNKNOWN | ↑专用数值须结合使用分支/公式分析，不推断统一效果。<br>↓同上；修改前核对依赖。 | UNKNOWN / VERIFIED |
 | <a id="par-presentation-enemy-collision_radius"></a>**PAR-PRESENTATION-ENEMY-COLLISION_RADIUS**<br>弱敌实际碰撞圆柱半径<br>由Placeholder网格AABB的水平对角线一半产生，不取蜥蜴视觉模型大小 | N/A（由网格形状运行时计算） → 0.781024992465973 | 0.781024992465973 | m<br>UNKNOWN | ↑扩大对应查询/到达/影响范围；不同用途对难度可能相反，按公式判断。<br>↓缩小对应范围；可能改变识别、退出证明或可达性。 | UNKNOWN / VERIFIED |
-| <a id="par-presentation-main-size-2d12a37312"></a>**PAR-PRESENTATION-MAIN-SIZE-2D12A37312**<br>场景属性：size<br>配置SubResource/Mesh_mother的size；位置/形状/光色等归场景，不自动等同玩法平衡。 | UNKNOWN（场景显式值不是引擎默认；若绑定脚本可追源ID） → Vector3(1.6, 0.55, 2.8) | UNVERIFIED | m（当前世界坐标约定）<br>UNKNOWN | ↑按该属性分量改变摆放/形状/显示；方向取决于轴和对象，不能一概当作更强。<br>↓反向改变对应分量；会间接影响通行、视线或构图，需人工核对。 | UNKNOWN / IMPLEMENTED |
+| <a id="par-presentation-main-mother-p06-visual-scale"></a>**PAR-PRESENTATION-MAIN-MOTHER-P06-VISUAL-SCALE**<br>主关卡骨架母鳄展示倍率<br>均匀缩放 Main 的 P06 母鳄模型，并保持原水面姿态。展示倍率与逻辑碰撞盒独立。 | 2.5 → 2.5 | Main P06 模型三轴 2.5，吻端对齐实图 -0.135 m 可见水线。GPU 画面 UNVERIFIED。 | ratio<br>UNKNOWN | ↑可见母鳄放大<br>↓可见母鳄缩小 | PROPOSED / VERIFIED |
+| <a id="par-presentation-main-size-2d12a37312"></a>**PAR-PRESENTATION-MAIN-SIZE-2D12A37312**<br>场景属性：size<br>配置SubResource/Mesh_mother的size；位置/形状/光色等归场景，不自动等同玩法平衡。 | UNKNOWN（场景显式值不是引擎默认；若绑定脚本可追源ID） → Vector3(1.6, 0.55, 2.8) | Main P06 从本资源派生 (1.04, 0.55, 1.60) m，中心前移 0.95 m；旧 Motor 保留原盒。 | m（当前世界坐标约定）<br>UNKNOWN | ↑按该属性分量改变摆放/形状/显示；方向取决于轴和对象，不能一概当作更强。<br>↓反向改变对应分量；会间接影响通行、视线或构图，需人工核对。 | UNKNOWN / IMPLEMENTED |
 | <a id="par-presentation-main-size-527f81e549"></a>**PAR-PRESENTATION-MAIN-SIZE-527F81E549**<br>场景属性：size<br>配置SubResource/Mesh_ground的size；位置/形状/光色等归场景，不自动等同玩法平衡。 | UNKNOWN（场景显式值不是引擎默认；若绑定脚本可追源ID） → Vector3(28, 0.2, 28) | UNVERIFIED | m（当前世界坐标约定）<br>UNKNOWN | ↑按该属性分量改变摆放/形状/显示；方向取决于轴和对象，不能一概当作更强。<br>↓反向改变对应分量；会间接影响通行、视线或构图，需人工核对。 | UNKNOWN / IMPLEMENTED |
 | <a id="par-presentation-main-size-85172d6707"></a>**PAR-PRESENTATION-MAIN-SIZE-85172D6707**<br>场景属性：size<br>配置SubResource/Mesh_threat的size；位置/形状/光色等归场景，不自动等同玩法平衡。 | UNKNOWN（场景显式值不是引擎默认；若绑定脚本可追源ID） → Vector3(1, 0.65, 1.2) | UNVERIFIED | m（当前世界坐标约定）<br>UNKNOWN | ↑按该属性分量改变摆放/形状/显示；方向取决于轴和对象，不能一概当作更强。<br>↓反向改变对应分量；会间接影响通行、视线或构图，需人工核对。 | UNKNOWN / IMPLEMENTED |
 | <a id="par-presentation-main-size-9e1210b1fa"></a>**PAR-PRESENTATION-MAIN-SIZE-9E1210B1FA**<br>场景属性：size<br>配置SubResource/Mesh_hatchling的size；位置/形状/光色等归场景，不自动等同玩法平衡。 | UNKNOWN（场景显式值不是引擎默认；若绑定脚本可追源ID） → Vector3(0.5, 0.35, 0.9) | UNVERIFIED | m（当前世界坐标约定）<br>UNKNOWN | ↑按该属性分量改变摆放/形状/显示；方向取决于轴和对象，不能一概当作更强。<br>↓反向改变对应分量；会间接影响通行、视线或构图，需人工核对。 | UNKNOWN / IMPLEMENTED |
+| <a id="par-presentation-main-tegu-p10-visual-scale"></a>**PAR-PRESENTATION-MAIN-TEGU-P10-VISUAL-SCALE**<br>主关卡 P10 泰加蜥展示倍率<br>主关卡中泰加蜥的可见全长与幼体相近。 | 1.3 → 1.3 | OpenGL 蒙皮后蜥体长 1.573 m，幼体 1.575 m。 | 倍率<br>UNKNOWN | ↑等比放大蜥模型<br>↓等比缩小蜥模型 | PROPOSED：用户要求幼体同等量级，精确倍率待人工确认 / VERIFIED |
 | <a id="par-presentation-mother-collision_size"></a>**PAR-PRESENTATION-MOTHER-COLLISION_SIZE**<br>母体碰撞盒尺寸<br>复制Placeholder Mesh AABB，不随VisualRoot模型缩放改变 | N/A（由网格形状运行时计算） → Vector3(1.6, 0.55, 2.8) | Vector3(1.6, 0.55, 2.8) | m（宽高长）<br>UNKNOWN | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / VERIFIED |
 | <a id="par-presentation-p06-animation-action_blend_s"></a>**PAR-PRESENTATION-P06-ANIMATION-ACTION_BLEND_S**<br>P06实验动画 action_blend_s<br>P06.1母体AnimationTree混合/实验显示；不改变战斗、运动或生命规则。 | 0.04 → 0.04 | Behavior uses Resource defaults:40 targeted checks PASS; independent scalar capture UNVERIFIED. | s<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
 | <a id="par-presentation-p06-animation-bank_blend_s"></a>**PAR-PRESENTATION-P06-ANIMATION-BANK_BLEND_S**<br>P06实验动画 bank_blend_s<br>P06.1母体AnimationTree混合/实验显示；不改变战斗、运动或生命规则。 | 0.20 → 0.20 | Behavior uses Resource defaults:40 targeted checks PASS; independent scalar capture UNVERIFIED. | s<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
@@ -368,7 +376,7 @@ Godot显示Python处理后的JPEG预览，不读取摄像头原始帧；预览�
 | <a id="par-presentation-p03-rig-mother-points"></a>**PAR-PRESENTATION-P03-RIG-MOTHER-POINTS**<br>P03 MOTHER points 暂定几何<br>独立P03实验绑定/被动RigMap元数据，不接生产碰撞或伤害 | N/A offline explicit geometry → {"root":[0,0,0],"pelvis":[-0.075,0.18,-0.16],"spine_01":[-0.075,0.20,-0.29],"spine_02":[-0.075,0.23,-0.43],"spine_03":[-0.075,0.25,-0.57],"spine_04":[-0.075,0.27,-0.69],"chest":[-0…（完整值见注册表） | Verified isolated exported skin/posed hand matrix; production UNVERIFIED | m (Godot XYZ)<br>UNKNOWN | ↑Geometry dependent; not a balance multiplier<br>↓Geometry dependent | PROPOSED / VERIFIED |
 | <a id="par-presentation-p04-juvenile-animation-metadata"></a>**PAR-PRESENTATION-P04-JUVENILE-ANIMATION-METADATA**<br>P04 juvenile 动画制作与片段元数据<br>Offline clip generation and isolated inspection only; no production behavior changes | N/A; authoritative authoring Resource only → {"role":"juvenile","source_blend":"tools/animal_assets/rig_sources/juvenile_tripo_v2.blend","model":"assets/models/animals/rigged/juvenile_tripo_v2.glb","fps":30,"output_version":"…（完整值见注册表） | Isolated Godot preview: 2 clips sampled at5 phases/39heads; PASS1mm; no production animation integration | Composite: s, m, m/s, rad, dimensionless normalized phases; named fields explicit<br>UNKNOWN | ↑Depends on dictionary field; no global tuning interpretation<br>↓Depends on dictionary field | PROPOSED / VERIFIED |
 | <a id="par-presentation-p04-mother-animation-metadata"></a>**PAR-PRESENTATION-P04-MOTHER-ANIMATION-METADATA**<br>P04 mother 动画制作与片段元数据<br>Offline clip generation and isolated inspection only; no production behavior changes | N/A; authoritative authoring Resource only → {"role":"mother","source_blend":"tools/animal_assets/rig_sources/caiman_tripo_v2.blend","model":"assets/models/animals/rigged/caiman_tripo_v2.glb","fps":30,"output_version":"v4","c…（完整值见注册表） | Isolated Godot preview: 30 clips sampled at5 phases/39heads; PASS1mm; no production animation integration | Composite: s, m, m/s, rad, dimensionless normalized phases; named fields explicit<br>UNKNOWN | ↑Depends on dictionary field; no global tuning interpretation<br>↓Depends on dictionary field | PROPOSED / VERIFIED |
-| <a id="par-presentation-p09-bite_load_metadata"></a>**PAR-PRESENTATION-P09-BITE_LOAD_METADATA**<br>美洲豹咬击蓄力参数<br>Visual load and strike fitted to existing Resolver. No root displacement, hit range or cooldown change. | N/A; authored at the single AnimationSet source → 1.0 s clip, load .50 s, close .68 s. Pelvis down .105 m/back .055 m, drives forward .11 m, forepaws reach .075 m, neck pitch .19 rad. Swim pose: same clock, chest back 0.045 m then…（完整值见注册表） | P09 Encounter uses its existing layered bite. P12 pairing reuses the swim clip and reads load, close and duration into the authoritative action phases. Visual UNVERIFIED. | s / m / rad / normalized phase<br>N/A mixed units…N/A mixed units | ↑Depends on dictionary field; no global tuning interpretation<br>↓Depends on dictionary field | PROPOSED / IMPLEMENTED |
+| <a id="par-presentation-p09-bite_load_metadata"></a>**PAR-PRESENTATION-P09-BITE_LOAD_METADATA**<br>美洲豹咬击蓄力参数<br>Visual load and strike fitted to existing Resolver. No root displacement, hit range or cooldown change. | N/A; authored at the single AnimationSet source → 1.0 s clip, load .50 s, close .68 s. Pelvis down .105 m/back .055 m, drives forward .11 m, forepaws reach .075 m, neck pitch .19 rad. Swim pose: same clock, chest back 0.045 m then…（完整值见注册表） | P09 Encounter uses its existing layered bite. P12 pairing reuses the swim clip markers. Opt-in Main samples closure on the original Resolver's accepted impact. Visual UNVERIFIED. | s / m / rad / normalized phase<br>N/A mixed units…N/A mixed units | ↑Depends on dictionary field; no global tuning interpretation<br>↓Depends on dictionary field | PROPOSED / IMPLEMENTED |
 | <a id="par-presentation-p09-encounter-length_match"></a>**PAR-PRESENTATION-P09-ENCOUNTER-LENGTH_MATCH**<br>关卡实验豹对齐母鳄展示长度<br>Uniform presentation size derived from actual visible mother length and v3 Jaguar reference bounds. Logical shape is independent. | 1.0 fallback if a visible mother mesh or positive length is unavailable → 0.5 * 7.18930904015761 m / 1.4165270924568176 m = 2.53765320777893 on current map, giving 3.59465452007881 m | Godot measured 3.59465452007881 m visible Jaguar length; body shape and sole anchor retained | dimensionless scale<br>N/A mixed units…N/A mixed units | ↑Larger visible model only<br>↓Smaller visible model only | PROPOSED / IMPLEMENTED |
 | <a id="par-presentation-p09-jaguar-animation-metadata"></a>**PAR-PRESENTATION-P09-JAGUAR-ANIMATION-METADATA**<br>美洲豹原rig动作元数据（P09实验）<br>唯一Resource同时驱动离线制作与共享AnimationDriver；不覆盖生产AI/攻击参数 | N/A; authoritative authoring Resource only → {"unsupported_aliases":["dive_enter","dive_loop","surface"],"role":"jaguar","model":"assets/models/animals/jaguar/p09/jaguar_native_review_v3.glb","rig_report":"assets/models/anima…（完整值见注册表） | Validated 32 clips and linked consumers headlessly; Godot visual UNVERIFIED | Composite: s, m, m/s, rad, dimensionless normalized phases; named fields explicit<br>N/A mixed units…N/A mixed units | ↑Depends on dictionary field; no global tuning interpretation<br>↓Depends on dictionary field | PROPOSED / IMPLEMENTED |
 | <a id="par-presentation-p09-jaguar-rig-geometry"></a>**PAR-PRESENTATION-P09-JAGUAR-RIG-GEOMETRY**<br>bones;socket_bones;socket_offsets（P09实验）<br>Experimental P09 only; existing production movement/perception/water permissions unchanged | N/A; isolated Resource definition/override only → [gd_resource type="Resource" script_class="AnimalRigMap" format=3]  [ext_resource type="Script" path="res://scripts/animal/rig_map.gd" id="1_vj0p1"]  [resource] script = ExtResourc…（完整值见注册表） | 3441 exported rig/pose/sole/roundtrip checks passed; visual fit UNVERIFIED | bone-local m / basis<br>N/A mixed units…N/A mixed units | ↑Depends on the selected field; no monotonic difficulty claim<br>↓Depends on the selected field; no monotonic difficulty claim | PROPOSED / IMPLEMENTED |
@@ -482,13 +490,13 @@ Godot显示Python处理后的JPEG预览，不读取摄像头原始帧；预览�
 
 计算顺序：start=max(hit_time, close_or_land); end=min(start+duration, action_end); fade=(end-start)/2; weight=smoothstep(0,max(fade,start-hit_time),time-hit_time+dt)*smoothstep(0,fade,end-time); offset=clearance_checked(limit_length(ground_clamped(mouth-grip),reach)*weight); limp=sin(PI*(time-start)/(end-start)) during [start,end)
 
-取整：秒和米不取整；物理 tick 离散采样。。限制：闭颌松软反馈受动作结束限制，位移受距离和碰撞检查限制。末帧反馈在下一物理帧复位。。条件：P11 standalone confirmed bite reaction.。
+取整：秒和米不取整；物理 tick 离散采样。。限制：闭颌松软反馈受动作结束限制，位移受距离和碰撞检查限制。末帧反馈在下一物理帧复位。。条件：Standalone P11 or physical-water Main with native participants. Main uses accepted damage and the P06 action or P09 encounter clock.。
 
 例子：P06 在 0.35 s 命中、0.50 s 闭颌时，模型同帧开始移动，至 0.50 s 贴合权重达 1；释放段至 0.68 s 渐回。
 
 输入参数ID：PAR-PRESENTATION-P11-BITE-REACTION-SECONDS、PAR-PRESENTATION-P11-BITE-REACTION-REACH_M、PAR-PRESENTATION-P11-BITE-REACTION-LIMP_ANGLE_RAD。输出是上述表达式的结果；不是另一个独立维护的配置值。
 
-代码来源：scripts/animal/bite_reaction_coordinator.gd scripts/animal/bite_limp_pose.gd resources/animal/p11_bite_reaction.tres。公式状态：；。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
+代码来源：scripts/animal/bite_reaction_coordinator.gd scripts/animal/main_bite_reactions.gd scripts/animal/bite_limp_pose.gd resources/animal/p11_bite_reaction.tres。公式状态：；。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
 
 #### F-P10-TEGU-SURFACE — 蜥蜴浮游展示高度与转向混合
 
@@ -699,6 +707,34 @@ Offline pose authoring only. Curve amplitudes/axes/timings in mother AnimationSe
 输入参数ID：PAR-PRESENTATION-P06-ANIMATION-LOOK_YAW_LIMIT_RAD、PAR-PRESENTATION-P06-ANIMATION-LOOK_PITCH_LIMIT_RAD、PAR-PRESENTATION-P06-ANIMATION-IDLE_JAW_OPEN_RAD、PAR-PRESENTATION-P06-ANIMATION-SWIM_BLEND_S、PAR-PRESENTATION-P06-ANIMATION-BANK_BLEND_S、PAR-PRESENTATION-P06-ANIMATION-DIVE_BLEND_S、PAR-PRESENTATION-P06-MOTHER-ANIMATION-OVERRIDES。输出是上述表达式的结果；不是另一个独立维护的配置值。
 
 代码来源：scripts/animal/animation_settings.gd;scripts/animal/local_pose_graph.gd;scripts/animal/animation_context.gd;scripts/animal/animation_graph.gd;scripts/animal/skeletal_animation_driver.gd;scripts/animal/animation_clip_loader.gd;scripts/animal/adaptive_gait.gd;scripts/animal/animal_intent.gd;scripts/animal/animation_lab.gd;tests/animal_animation_remaining_test.gd。公式状态：PROPOSED；34 remaining+94 regression checks PASS; generation reset restarts death clock。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
+
+#### F-P06-ADAPTIVE-TURN — 母鳄按实际转角采样转向动画
+
+Motor 实际角速度决定方向、幅度和取样进度，陆地与水面沿用原资源的转向片段。
+
+计算顺序：signed_turn = sign(omega)*clamp((abs(omega)-idle_threshold)/(limit-idle_threshold),0,1); weight = move_toward(previous,signed_turn,dt/blend_s); clip contribution = abs(weight); land phase += abs(signed_turn)*dt/clip_duration; water phase += max(swim_speed_ratio,abs(signed_turn))*dt/reference_duration
+
+取整：浮点弧度每秒、秒、状态权重；循环相位取 1 的余数。。限制：低于已有死区时幅度为零；转速上限不超过死区时不计算归一化。目标权重最大为 1。。条件：P06 母鳄，陆地及涉水叠加转身，水面叠加游泳转向。非母鳄仍沿用各自动画路径。。
+
+例子：Main 上限 1 rad/s、死区 0.05 rad/s，实际 0.25 和 0.80 rad/s 分别得到约 0.211 和 0.789 的稳定权重。
+
+输入参数ID：PAR-PRESENTATION-P06-ANIMATION-TURN_IDLE_THRESHOLD_RADPS、PAR-PRESENTATION-P06-ANIMATION-TURN_BLEND_S、PAR-PRESENTATION-P06-ANIMATION-SWIM_BLEND_S、PAR-MOTHER-MOTHER-TURN_SPEED、PAR-WORLD-P07-WATER-TURN_SPEED_RADPS。输出是上述表达式的结果；不是另一个独立维护的配置值。
+
+代码来源：scripts/animal/animation_graph.gd scripts/animal/skeletal_animation_driver.gd tests/main_mother_p06_test.gd。公式状态：PROPOSED；Main 实际骨骼幅度、相位、换向和释放通过。GPU 画面与硬件 UNVERIFIED。。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
+
+#### F-P14-TEGU-DISPLAY-SCALE — Main 泰加蜥展示体长
+
+
+
+计算顺序：display_length = posed_unscaled_length * tegu_p10_visual_scale
+
+取整：Main uses scale 1.3. Bounds reported to 0.001 m.。限制：Only the visible model; measurements refer to the sampled pose.。条件：Main with use_tegu_p10.。
+
+例子：1.210 * 1.3 = 1.573 m, compared with the current 1.575 m juvenile.
+
+输入参数ID：PAR-PRESENTATION-MAIN-TEGU-P10-VISUAL-SCALE。输出是上述表达式的结果；不是另一个独立维护的配置值。
+
+代码来源：scripts/core/game_loop.gd scripts/animal/tegu_ai_port.gd scripts/animal/skeletal_animation_driver.gd scenes/level01/juvenile_visual.tscn。公式状态：PROPOSED；VERIFIED_OPENGL_SKINNED_BOUNDS。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
 
 ### 改数值之前
 

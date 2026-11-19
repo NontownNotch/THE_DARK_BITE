@@ -1,0 +1,85 @@
+extends JaguarMotionAdapter
+## Runs the native body while the original encounter keeps its attack clock.
+const ActorScene = preload("res://scenes/tests/animal_actor.tscn")
+const ProfileFactory = preload("res://scripts/animal/jaguar_animation_lab.gd")
+const LabProfiles = preload("res://resources/animal/lab_config.tres")
+var _tick := 0
+var _driver
+var _opening_goal: Variant
+var display = preload("res://scripts/animal/jaguar_encounter_display.gd").new()
+
+func install(ai, water: AnimalWaterSettings) -> bool:
+	var profile: AnimalProfile = ProfileFactory.make_profile(LabProfiles)
+	if profile.attack_profile == null or not profile.attack_profile.valid() or "swim" not in profile.capabilities:
+		push_warning("Main Jaguar: invalid P09 action or swim profile. Using legacy motion.")
+		return false
+	var native_body: AnimalActor = ActorScene.instantiate()
+	native_body.name = "JaguarBody"
+	native_body.top_level = true
+	native_body.profile = profile
+	native_body.collision_layer = 0
+	native_body.collision_mask = ai.motion.routes.obstacle_mask
+	var opening_zone = ai.territory.get_zone("F")
+	var spawn: Vector3 = ai.motion.home
+	if opening_zone != null and not opening_zone.observation_anchors.is_empty() and not opening_zone.scent_anchors.is_empty():
+		spawn = ai.territory.ground(opening_zone.observation_anchors[0])
+		_opening_goal = ai.territory.ground(opening_zone.scent_anchors[0])
+		native_body.rotation.y = atan2(spawn.x - _opening_goal.x, spawn.z - _opening_goal.z)
+	native_body.position = spawn
+	native_body.position.y += profile.body_size_m.y / 2 - ai.motion.routes.jaguar_height
+	_driver = native_body.get_node("AnimationDriver")
+	_driver.set_script(preload("res://scripts/animal/skeletal_animation_driver.gd"))
+	native_body.get_node("GroundingSolver").set_script(preload("res://scripts/animal/native_gait_support.gd"))
+	var settings := water.duplicate() as AnimalWaterSettings
+	settings.speed_mps = float(profile.animation_set.gait_metadata.native_clips.swim.reference_speed_mps)
+	var motor := native_body.get_node("AnimalMotor")
+	motor.set_script(preload("res://scripts/animal/water_motor.gd"))
+	motor.settings = settings
+	var probe := native_body.get_node("WaterProbe")
+	probe.set_script(preload("res://scripts/animal/water_probe.gd"))
+	probe.settings = settings
+	ai.add_child(native_body)
+	_driver.build(native_body)
+	if not _driver.available:
+		native_body.queue_free()
+		return false
+	bind(native_body, ai, ai.motion.routes, ai.motion.nest, ai.territory.allowed)
+	return true
+
+func reset_body() -> void:
+	body.reset_actor()
+	clear_request()
+	sync_proxy()
+
+func start_opening_patrol(ai) -> void:
+	if _opening_goal == null:
+		return
+	var path: Dictionary = ai.territory.request_path(ai.global_position, _opening_goal)
+	if path.ok and not path.points.is_empty():
+		ai.routine._start_path(path.points, "SCENT_CHECK")
+
+func start_step(ai) -> void:
+	begin_ai_tick()
+	crouch_requested = ai.encounter.state == "STALK_MOTHER" or ai.routine.state == "STALK"
+
+func bind_display(mother: Node3D, visual: Node3D) -> void:
+	display.configure(body, _driver, mother, visual)
+
+func navigation_point(point: Vector3) -> Vector3:
+	# Old territory routes expect their own terrain height, even when only
+	# one end of a pursuit is in water or the native body stands on a slope.
+	return routes._surface(point)
+
+func finish_step(ai, delta: float) -> void:
+	finish_ai_tick(delta)
+	_driver.follow_encounter_bite(ai.attack)
+	_tick += 1
+	body.advance(delta, _tick, ai.encounter.state == "HURT")
+	display.sample(body, _driver)
+	record_feedback()
+
+func on_stealth_hit(_count: int) -> void:
+	if actor.active_in_level:
+		_driver.request(&"hurt_L", true)
+	else:
+		body.state.life = &"Dead"

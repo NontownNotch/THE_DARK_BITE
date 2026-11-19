@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/level01/juvenile_visual.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/animal/juvenile_p04_v1.tres" id="2"]
+
+[node name="JuvenileVisual" type="Node3D"]
+transform = Transform3D(2.25, 0, 0, 0, 2.25, 0, 0, 0, 2.25, 0, 0, 0)
+script = ExtResource("1")
+animation_set = ExtResource("2")

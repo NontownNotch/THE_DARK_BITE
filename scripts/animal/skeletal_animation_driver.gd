@@ -28,6 +28,8 @@ var _move_blend: float = 0.0
 var visual_action_time_s: float = 0.0
 var swim_speed_weight: float = 0.0
 var swim_turn_weight: float = 0.0
+var ground_turn_weight: float = 0.0
+var _adaptive_turn := false
 var swim_phase := 0.0
 var turn_phase := 0.0
 var encounter_bite_time_s := -1.0
@@ -39,6 +41,7 @@ var context = preload("res://scripts/animal/animation_context.gd").new()
 var animation_set: AnimalAnimationSet
 var _seen_generation: int = -1
 var physical_water: AnimalWaterProbe
+var visual_scale := 1.0
 
 func local_hurt(direction: String) -> void:
 	context.hurt_direction = "R" if direction == "R" else "L"
@@ -64,7 +67,8 @@ func build(actor: AnimalActor) -> void:
 	for child in visual.get_children():
 		if child is GeometryInstance3D or child is Label3D:
 			child.visible = false
-	# P04 metre model unchanged; no visual rescaling of logical collision.
+	# Scale the model before gait support captures its neutral basis and feet.
+	loader.model.scale *= visual_scale
 	loader.model.position.y = -actor.profile.body_size_m.y / 2
 	var support = actor.get_node("GroundingSolver")
 	if support.has_method("configure"):
@@ -73,7 +77,8 @@ func build(actor: AnimalActor) -> void:
 	loader.model.add_child(tree)
 	tree.anim_player = tree.get_path_to(loader.player)
 	tree.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
-	tree.tree_root = graph.build(animation_set, settings, loader.skeleton, loader.model, loader.player, actor.profile.rig_map)
+	_adaptive_turn = actor.profile.species_id == &"caiman" and not animation_set.gait_metadata.has("native_clips")
+	tree.tree_root = graph.build(animation_set, settings, loader.skeleton, loader.model, loader.player, actor.profile.rig_map, _adaptive_turn)
 	errors.append_array(graph.errors)
 	tree.active = true
 	var paths: Dictionary = {}
@@ -243,7 +248,7 @@ func sample(actor: AnimalActor, delta: float) -> Dictionary:
 		target = "Stop"
 	elif _ground_name == "Stop" and _ground_time_s < float(spec.stop.duration_s):
 		target = "Stop"
-	elif absf(actor.motor.angular_velocity_radps) > settings.turn_idle_threshold_radps:
+	elif not _adaptive_turn and absf(actor.motor.angular_velocity_radps) > settings.turn_idle_threshold_radps:
 		target = "TurnL" if actor.motor.angular_velocity_radps > 0 else "TurnR"
 	if native and target_base == "Ground":
 		var omega := actor.motor.angular_velocity_radps
@@ -284,6 +289,18 @@ func sample(actor: AnimalActor, delta: float) -> Dictionary:
 	var swim_reference: float = spec.swim_fast.reference_speed_mps
 	var swim_speed := clampf(speed / swim_reference, 0.0, 1.0) if swim_reference > 0 else 0.0
 	var swim_turn := clampf(actor.motor.angular_velocity_radps / _swim_turn_limit(actor), -1.0, 1.0)
+	if _adaptive_turn:
+		var omega := actor.motor.angular_velocity_radps
+		var land_limit: float = actor.motor.avoidance.turn_speed
+		var land_turn := _turn_amount(omega, land_limit) if target_base in ["Ground", "Wade"] else 0.0
+		ground_turn_weight = move_toward(ground_turn_weight, land_turn, delta / settings.turn_blend_s)
+		tree.set("parameters/GroundTurnPose/blend_position", -signf(ground_turn_weight))
+		tree.set("parameters/GroundTurn/blend_amount", absf(ground_turn_weight))
+		var turn_clip: Dictionary = spec.turn_L if ground_turn_weight >= 0.0 else spec.turn_R
+		turn_phase = fposmod(turn_phase + absf(land_turn) * delta / float(turn_clip.duration_s), 1.0)
+		swim_turn = _turn_amount(omega, _swim_turn_limit(actor)) if target_base == "SurfaceSwim" else 0.0
+		if target_base == "SurfaceSwim":
+			swim_phase = fposmod(swim_phase + maxf(swim_speed, absf(swim_turn)) * delta / float(spec.swim_slow.duration_s), 1.0)
 	if native and target_base == "SurfaceSwim":
 		var turn_speed_at_body := absf(actor.motor.angular_velocity_radps) * actor.profile.body_radius_m
 		var stroke_rate := clampf(maxf(speed, turn_speed_at_body) / swim_reference, 0, 1) if swim_reference > 0 else 0.0
@@ -325,6 +342,8 @@ func sample(actor: AnimalActor, delta: float) -> Dictionary:
 			time = turn_phase * float(meta.duration_s)
 		elif native and path.begins_with("parameters/Base/Wade/"):
 			time = gait_phase * float(meta.duration_s)
+		elif path.begins_with("parameters/GroundTurnPose/"):
+			time = turn_phase * float(meta.duration_s)
 		elif path.begins_with("parameters/Base/Ground/Low/"):
 			time = gait_phase * float(meta.duration_s) if path.contains("/Move/") else 0.0
 		elif path.begins_with("parameters/Base/Dive/") or path.begins_with("parameters/Base/BankTransition/"):
@@ -334,9 +353,9 @@ func sample(actor: AnimalActor, delta: float) -> Dictionary:
 		elif path.begins_with("parameters/Encounter"):
 			time = encounter_bite_time_s if encounter_bite_time_s >= 0.0 else float(meta.duration_s)
 		elif path.begins_with("parameters/Base/SurfaceSwim/"):
-			if native and alias != "float_idle":
+			if (native or _adaptive_turn) and alias != "float_idle":
 				time = swim_phase * float(meta.duration_s)
-			elif not native:
+			elif not native and not _adaptive_turn:
 				time = fposmod(_ambient_time_s / float(spec.swim_slow.duration_s), 1.0) * float(meta.duration_s)
 		elif alias == "death":
 			time = minf(_death_time_s, float(meta.duration_s))
@@ -353,13 +372,25 @@ func sample(actor: AnimalActor, delta: float) -> Dictionary:
 	return snapshot
 
 func _swim_turn_limit(actor: AnimalActor) -> float:
+	if _adaptive_turn and physical_water != null:
+		return physical_water.settings.turn_speed_radps
 	return actor.motor.avoidance.turn_speed
 
+func _turn_amount(omega: float, limit: float) -> float:
+	var threshold := settings.turn_idle_threshold_radps
+	if limit <= threshold:
+		return 0.0
+	return signf(omega) * clampf(inverse_lerp(threshold, limit, absf(omega)), 0.0, 1.0)
+
 func _swim_turn_mix() -> Vector2:
-	return Vector2(-swim_turn_weight, absf(swim_turn_weight))
+	var direction := signf(swim_turn_weight) if _adaptive_turn else swim_turn_weight
+	return Vector2(-direction, absf(swim_turn_weight))
 
 func clear() -> void:
 	turn_phase = 0.0
+	if _adaptive_turn:
+		ground_turn_weight = 0.0
+		swim_turn_weight = 0.0
 	encounter_bite_time_s = -1.0
 	encounter_bite_weight = 0.0
 	swim_phase = 0.0

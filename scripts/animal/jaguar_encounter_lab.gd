@@ -15,10 +15,16 @@ var _shore_test := false
 var _walk_goal := Vector3.ZERO
 var jaguar_display_scale := 1.0
 var mother_visible_length_m := 0.0
-var _visual_dry_y := 0.0
+var display = preload("res://scripts/animal/jaguar_encounter_display.gd").new()
 
 func _ready() -> void:
 	level = load("res://scenes/main.tscn").instantiate()
+	level.use_jaguar_p09 = false
+	level.use_tegu_p10 = false
+	level.use_mother_motor = false
+	level.use_mother_p06 = false
+	level.use_mother_p07_water = false
+	level.use_mother_p13_pose = false
 	var input = level.get_node("InputGateway")
 	input.start_live = false
 	input.pose.port = 0
@@ -65,36 +71,13 @@ func _ready() -> void:
 	label.position = Vector2(16, 16)
 
 func _match_mother_length(animation: Node) -> void:
-	var model: Node3D = animation.loader.model
-	_visual_dry_y = model.position.y
-	var visible := AABB()
-	var sampled := false
-	var mother: Node3D = level.mother
-	var to_mother := mother.global_transform.affine_inverse()
-	for mesh: MeshInstance3D in mother.get_node("VisualRoot").find_children("*", "MeshInstance3D", true, false):
-		if mesh.mesh != null and mesh.is_visible_in_tree():
-			var bounds: AABB = (to_mother * mesh.global_transform) * mesh.get_aabb()
-			visible = visible.merge(bounds) if sampled else bounds
-			sampled = true
-	var metadata: Dictionary = body.profile.animation_set.gait_metadata
-	var report: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://" + str(metadata.rig_report)))
-	var rest_bounds: Array = report.diagnostic_samples[0].blender_xyz_bounds_m
-	var jaguar_length := float(rest_bounds[1][1]) - float(rest_bounds[1][0])
-	if not sampled or visible.size.z <= 0.0 or jaguar_length <= 0.0:
-		return
-	mother_visible_length_m = visible.size.z
-	jaguar_display_scale = mother_visible_length_m * float(metadata.encounter_mother_length_ratio) / jaguar_length
-	model.scale = Vector3.ONE * jaguar_display_scale
-	_visual_dry_y -= float(rest_bounds[2][0]) * jaguar_display_scale
-	model.position.y = _visual_dry_y
+	display.configure(body, animation, level.mother, level.mother.get_node("VisualRoot"))
+	jaguar_display_scale = display.scale
+	mother_visible_length_m = display.mother_length_m
 
 func _update_display_waterline(animation: Node) -> void:
-	if not animation.available:
-		return
-	var model: Node3D = animation.loader.model
-	var probe: AnimalWaterProbe = body.get_node("WaterProbe")
-	var pivot := body.profile.body_size_m.y * probe.settings.float_fraction
-	model.position.y = _visual_dry_y + (1.0 - jaguar_display_scale) * pivot * probe.water_weight
+	if animation.available:
+		display.sample(body, animation)
 
 func _bind_water() -> void:
 	var plane: MeshInstance3D = level.get_node("TerrainRoot/Water/FloodWater_NoCollision")

@@ -241,10 +241,19 @@ func _abandon_target(reason: String) -> void:
 	_path.clear()
 	_plan_failed = false
 	enemy_repelled.emit()
+	_plan_escape()
+
+func _plan_escape(last := Vector3.INF) -> void:
 	var exits: Array[Vector3] = [_routes.anchor("E"), _routes.anchor("F"), _routes.anchor("G")]
 	if perception.has_last_known:
 		var known: Vector3 = perception.last_known_position
 		exits.sort_custom(func(a: Vector3, b: Vector3): return a.distance_squared_to(known) > b.distance_squared_to(known))
+	if last.is_finite():
+		for destination in exits:
+			if Vector2(destination.x, destination.z).is_equal_approx(Vector2(last.x, last.z)):
+				exits.erase(destination)
+				exits.append(destination)
+				break
 	for destination in exits:
 		destination.y = global_position.y
 		if _plan(destination):

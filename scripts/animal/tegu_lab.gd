@@ -21,6 +21,10 @@ var bridge = preload("res://scripts/animal/bite_event_bridge.gd").new()
 
 func _ready() -> void:
 	level = load("res://scenes/main.tscn").instantiate()
+	# This lab owns its injected water and its independently reviewed settings.
+	level.use_mother_p07_water = false
+	level.use_mother_p13_pose = false
+	level.use_tegu_p10 = false
 	var input = level.get_node("InputGateway")
 	input.start_live = false
 	input.pose.port = 0

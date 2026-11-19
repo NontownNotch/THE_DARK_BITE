@@ -11,6 +11,7 @@ var participant: Node
 var actor_layer: int
 var actor_mask: int
 var core_layer: int
+var bone_layer: int
 var world_layer: int
 var engaged := false
 var attempted := false
@@ -40,14 +41,15 @@ class PreserveDisplayScale extends SkeletonModifier3D:
 		for id in order:
 			sk.set_bone_global_pose(id, result[id])
 
-func configure(part: Node, config: Resource, layer: int, volume: AnimalWaterVolume) -> void:
+func configure(part: Node, config: Resource, layer: int, volume: AnimalWaterVolume, physical_layer := -1) -> void:
 	participant = part
 	settings = config
 	world_layer = layer
 	water = volume
 	actor_layer = part.actor.collision_layer
 	actor_mask = part.actor.collision_mask
-	core_layer = part.peer_core.collision_layer
+	core_layer = part.peer_core.collision_layer if is_instance_valid(part.peer_core) else 0
+	bone_layer = core_layer if physical_layer < 0 else physical_layer
 
 func sample() -> void:
 	if engaged:
@@ -67,9 +69,10 @@ func sample() -> void:
 	var actor: AnimalActor = participant.actor
 	actor.collision_layer = 0
 	actor.collision_mask = 0
-	participant.peer_core.collision_layer = 0
+	if is_instance_valid(participant.peer_core):
+		participant.peer_core.collision_layer = 0
 	for bone in bones:
-		bone.collision_layer = core_layer
+		bone.collision_layer = bone_layer
 		bone.collision_mask = world_layer
 	engaged = true
 	simulator.active = true
@@ -140,5 +143,6 @@ func clear() -> void:
 	if engaged:
 		participant.actor.collision_layer = actor_layer
 		participant.actor.collision_mask = actor_mask
-		participant.peer_core.collision_layer = core_layer
+		if is_instance_valid(participant.peer_core):
+			participant.peer_core.collision_layer = core_layer
 	engaged = false

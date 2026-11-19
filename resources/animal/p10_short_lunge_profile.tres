@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="AnimalAttackProfile" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/animal/attack_profile.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+action_id = &"lunge_short"
+water_action_id = &"swim_lunge_short"
+phases_seconds = PackedFloat32Array(0.1, 0.1, 0.35)
+trajectory_meters = PackedVector3Array(0, 0, 0, 0, 0, -0.32, 0, 0, -0.32)
+trajectory_phases = PackedFloat32Array(0, 0.22222222, 1)
+hit_rules = {"reuse_land_trajectory_on_surface": true}
+cancel_rules = PackedStringArray("wall", "death", "reset", "hurt")

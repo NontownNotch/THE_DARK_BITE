@@ -5,6 +5,7 @@ var actor: CharacterBody3D
 var profile: AnimalProfile
 ## Enabled only by the fitted collision lab.
 var peer_layer: int = 0
+var rotation_sweep_offset_m := 0.0
 var state: StringName:
 	get:
 		return StringName(Motion.keys()[motion_state])
@@ -94,7 +95,7 @@ func _path_clear(yaw: float, motion: Vector3, offset: Vector3, touching: Diction
 	# commits additionally prove all intermediate poses, including head/tail.
 	if motion.is_zero_approx():
 		var angle := angle_difference(rotation.y, yaw)
-		var radius := profile.body_length_m / 2 + maxf(profile.tail_length_m, profile.head_extent_m.z) + profile.body_radius_m
+		var radius := profile.body_length_m / 2 + maxf(profile.tail_length_m, profile.head_extent_m.z) + profile.body_radius_m + rotation_sweep_offset_m
 		var steps := maxi(1, ceili(absf(angle) * radius / profile.rotation_sweep_step_m))
 		for step in range(1, steps + 1):
 			if not _pose_clear(_pose(rotation.y + angle * step / steps, offset), touching, ignored):

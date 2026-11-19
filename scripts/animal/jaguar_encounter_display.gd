@@ -1,0 +1,35 @@
+extends RefCounted
+## P09 encounter-only proportions and display waterline.
+var scale := 1.0
+var mother_length_m := 0.0
+var _dry_y := 0.0
+
+func configure(body: AnimalActor, animation, mother: Node3D, mother_visual: Node3D) -> void:
+	var model: Node3D = animation.loader.model
+	_dry_y = model.position.y
+	var visible := AABB()
+	var sampled := false
+	var to_mother := mother.global_transform.affine_inverse()
+	for mesh: MeshInstance3D in mother_visual.find_children("*", "MeshInstance3D", true, false):
+		if mesh.mesh != null and mesh.is_visible_in_tree():
+			var bounds: AABB = (to_mother * mesh.global_transform) * mesh.get_aabb()
+			visible = visible.merge(bounds) if sampled else bounds
+			sampled = true
+	var metadata: Dictionary = body.profile.animation_set.gait_metadata
+	var report = JSON.parse_string(FileAccess.get_file_as_string("res://" + str(metadata.rig_report)))
+	if not sampled or visible.size.z <= 0.0 or not report is Dictionary:
+		return
+	var bounds: Array = report.diagnostic_samples[0].blender_xyz_bounds_m
+	var length := float(bounds[1][1]) - float(bounds[1][0])
+	if length <= 0.0:
+		return
+	mother_length_m = visible.size.z
+	scale = mother_length_m * float(metadata.encounter_mother_length_ratio) / length
+	model.scale = Vector3.ONE * scale
+	_dry_y -= float(bounds[2][0]) * scale
+	model.position.y = _dry_y
+
+func sample(body: AnimalActor, animation) -> void:
+	var probe: AnimalWaterProbe = body.get_node("WaterProbe")
+	var pivot := body.profile.body_size_m.y * probe.settings.float_fraction
+	animation.loader.model.position.y = _dry_y + (1.0 - scale) * pivot * probe.water_weight

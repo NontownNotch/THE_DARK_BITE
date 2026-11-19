@@ -35,6 +35,12 @@ func run() -> void:
 	lab.set_physics_process(false)
 	a = lab.actors[0]
 	b = lab.actors[1]
+	# This fixture exercises swimming even when the editor profile is land-only.
+	var profile := a.profile.duplicate() as AnimalProfile
+	if not "swim" in profile.capabilities:
+		profile.capabilities.append("swim")
+	a.profile = profile
+	b.profile = profile
 	d = a.get_node("AnimationDriver")
 	e = b.get_node("AnimationDriver")
 	await physics_frame
@@ -93,7 +99,8 @@ func run() -> void:
 	check(d._ground_name == "Idle" and d.playback_rate == 0, "resolved blocked zero speed stops gait")
 	a.motor.angular_velocity_radps = 0.2
 	sample(0)
-	check(d._ground_name == "TurnL", "resolved turn drives turn state")
+	check(d._ground_name == "Idle" and d.ground_turn_weight > 0.0 and d.ground_turn_weight < 1.0,
+		"resolved turn blends into the existing locomotion state")
 	a.motor.angular_velocity_radps = 0
 	for mode in [&"Wade", &"SurfaceSwim", &"Dive", &"Airborne", &"BankTransition", &"Ground"]:
 		d.simulated_water = mode

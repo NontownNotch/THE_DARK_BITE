@@ -193,12 +193,14 @@
     ],
     "rounding": "Authored boxes rounded to 0.001 m. No runtime rounding.",
     "limits": "The world uses all three boxes. At an existing peer contact, sampled depth may not exceed its initial value plus the actor's existing safe margin.",
-    "use_conditions": "P11 collision lab Only.",
+    "use_conditions": "P11 lab and physical-water Main with native actors. Main keeps its production world hull and optionally forwards a same-tick legal core contact to Resolver.",
     "example": "Jaguar torso .346 m wide × 0.65 = .2249 m wide peer core.",
     "sources": [
         "scripts/animal/bite_collision_fit.gd",
         "resources/animal/p11_collision_fit.tres",
         "scripts/animal/animal_motor.gd",
+        "scripts/animal/main_bite_reactions.gd",
+        "scripts/animal/main_mother_bite.gd",
         "scripts/animal/local_avoidance.gd"
     ],
     "parameter_ids": [
@@ -206,7 +208,8 @@
         "PAR-WORLD-P11-HULL-JAGUAR",
         "PAR-WORLD-P11-HULL-TEGU",
         "PAR-WORLD-P11-PEER-CORE-HORIZONTAL-RATIO",
-        "PAR-WORLD-ANIMAL_LAB-PROFILE-COLLISION_MARGIN_M"
+        "PAR-WORLD-ANIMAL_LAB-PROFILE-COLLISION_MARGIN_M",
+        "PAR-MOTHER-MAIN-P06-BODY-Z-BOUNDS-M"
     ]
 },
 {
@@ -221,10 +224,11 @@
     ],
     "rounding": "秒和米不取整；物理 tick 离散采样。",
     "limits": "闭颌松软反馈受动作结束限制，位移受距离和碰撞检查限制。末帧反馈在下一物理帧复位。",
-    "use_conditions": "P11 standalone confirmed bite reaction.",
+    "use_conditions": "Standalone P11 or physical-water Main with native participants. Main uses accepted damage and the P06 action or P09 encounter clock.",
     "example": "P06 在 0.35 s 命中、0.50 s 闭颌时，模型同帧开始移动，至 0.50 s 贴合权重达 1；释放段至 0.68 s 渐回。",
     "sources": [
         "scripts/animal/bite_reaction_coordinator.gd",
+        "scripts/animal/main_bite_reactions.gd",
         "scripts/animal/bite_limp_pose.gd",
         "resources/animal/p11_bite_reaction.tres"
     ],
@@ -277,14 +281,18 @@
     "operations": [
         "Plan through original navigation and preserve original entrance scoring/memory.",
         "For surface steering, join aligned samples within one body length. Intermediate samples use body-radius tolerance; terminal arrival uses the legacy waypoint tolerance. Apply the active medium's acceleration and compound collision.",
-        "Sweep the actual path through the shared Resolver, stopping on wall/hurt/reset/death."
+        "Sweep the actual path through the shared Resolver, stopping on wall/hurt/reset/death.",
+        "In opt-in Main, preserve the existing nest threat event and defer killed removal until the P10 death clip is sampled to its duration."
     ],
     "sources": [
         "scripts/animal/tegu_motor.gd",
         "scripts/animal/tegu_ai_port.gd",
         "scripts/animal/tegu_clip_builder.gd",
         "scripts/animal/tegu_combat.gd",
-        "scripts/animal/tegu_lab.gd"
+        "resources/animal/p10_short_lunge_profile.tres",
+        "scripts/animal/tegu_lab.gd",
+        "scripts/core/game_loop.gd",
+        "tests/main_tegu_p10_test.gd"
     ],
     "parameter_ids": [
         "PAR-PRESENTATION-P10-TEGU-CLIP_METADATA",
@@ -298,10 +306,11 @@
         "PAR-WORLD-P07-WATER-SPEED_MPS",
         "PAR-WORLD-P07-WATER-ACCELERATION_MPS2",
         "PAR-ENCOUNTERS-ENEMY-MOVEMENT_ALIGNMENT_DEGREES",
+        "PAR-ENCOUNTERS-ENEMY-MOVEMENT_TURN_DEGREES_PER_SECOND",
         "PAR-ENCOUNTERS-ENEMY-RESOLVED_SECONDS",
         "PAR-PRESENTATION-P10-TEGU-SURFACE_REVEAL_M"
     ],
-    "use_conditions": "Independent P10 lab and Tegu visuals in P07; no new production parameters.",
+    "use_conditions": "Independent P10 lab, P07 visuals, and Main with use_tegu_p10; no new production tuning values.",
     "example": "0.10 + 0.10 + 0.35 = 0.55 s; surface mouth Y=0.06+0.10=0.16 m. Tested D–G approach traveled 69.06 m; confirmed E exit ended within the original 0.04 m tolerance.",
     "rounding": "Float32 authored profile marks; normalized phase [0,1]; collision before contact",
     "limits": "One complete authored map approach and exit verified. Visual and hardware UNVERIFIED.",
@@ -330,6 +339,7 @@
                     "scripts/animal/pounce_preflight.gd",
                     "tools/animal_assets/author_jaguar_actions.py",
                     "scripts/animal/jaguar_encounter_lab.gd",
+                    "scripts/animal/main_jaguar_motor.gd",
                     "scripts/animal/water_motor.gd",
                     "scripts/animal/skeletal_animation_driver.gd",
                     "resources/animal/jaguar_p09_v1.tres",
@@ -337,7 +347,7 @@
                 ],
     "rounding":  "PackedFloat32 profile arrays; exact fractional author frame endpoints; phase clamp [0,1]; gait playback uses existing .65-1.45 limits; loop contact wrap intervals split",
     "title":  "豹同钟动作、逻辑轨迹与原AI许可",
-    "use_conditions":  "Independent P09 lab and P07 Jaguar presentation only; Main unchanged",
+    "use_conditions":  "P09 lab and P07 Jaguar presentation. Opt-in Main also shares the P09 encounter scale, foot-height anchor, float correction, chase path projection, and Encounter bite clock. Experimental standalone pounce arc remains a lab path.",
     "operations":  [
                        "Clock first; prescriptive arc height only for explicit flag; old gravity path unchanged",
                        "Whole-action single-target contact through existing resolver; blocked/dead/reset cancel",
@@ -352,7 +362,8 @@
                        "Bake positive neck_01 pitch into the four water clips only. Retain neck_01 from swim base while blending EncounterBite.",
                        "Preserve the same smoothed forward blend for foot phase and pose. Scale stride by visual scale. Use distinct pivot and sharp moving turn states.",
                        "Grounded Encounter bite plays whole-body load and reach. SurfaceSwim overlays chest, head, jaw and forelegs. Neck base, tail and rear legs remain in the physical swim state.",
-                       "Project both navigation endpoints onto the route surface when the opt-in P09 body is swimming or transitioning. All territory path callers keep original permit checks."
+                       "Project both navigation endpoints onto the route surface when the opt-in P09 body is swimming or transitioning. All territory path callers keep original permit checks.",
+                       "Main P09 opening: first F observation anchor grounds the native spawn; native root Y equals projected route Y minus jaguar_height plus body height divided by two. Face and request the first F scent anchor through Territory. Restore the native pose before planning on R."
                    ],
     "formula_id":  "F-P09-JAGUAR-MOTION",
     "parameter_ids":  [
@@ -365,7 +376,10 @@
                           "PAR-ENCOUNTERS-JAGUAR-ATTACK_WINDUP",
                           "PAR-PRESENTATION-P09-SWIM_HEAD_PITCH_RAD",
                           "PAR-PRESENTATION-P09-TURN_STEP_METADATA",
-                          "PAR-PRESENTATION-P09-BITE_LOAD_METADATA"
+                          "PAR-PRESENTATION-P09-BITE_LOAD_METADATA",
+                          "PAR-TERRITORY-JAGUAR_TERRITORY-OBSERVATION_ANCHORS-E7BF1EC9B0",
+                          "PAR-TERRITORY-JAGUAR_TERRITORY-SCENT_ANCHORS-D95C605A5D",
+                          "PAR-WORLD-WAYPOINT_ROUTES-JAGUAR_HEIGHT"
                       ],
     "history":  [
                     {
@@ -2566,11 +2580,107 @@
     "version":  "P07_5_2026-11-18"
 },
 {
+    "formula_id": "F-P14-MOTHER-WATERLINE",
+    "system": "world",
+    "title": "Main 母体浮姿目标高度",
+    "explanation": "主关卡复用 P07 计算目标高度。实际根高度由原碰撞盒的竖向扫掠决定，展示缩放只影响姿态。",
+    "expression": "goal_y = surface_y + body_h * (0.5 - float_fraction); dy = clamp(goal_y - current_y, -vertical_limit_mps * dt, +vertical_limit_mps * dt); sweep existing body by dy",
+    "operations": ["读取 TerrainRoot/Water/FloodWater_NoCollision 的世界高度，与 Q 水花视效及骨架共用。", "使用原逻辑盒高度与 P07 比例计算中心目标。", "按实际步长限速，通过原碰撞盒求解；动作位移优先。"],
+    "rounding": "浮点米制；步长为秒；不取整。",
+    "limits": "碰撞可提前停止竖移；主关卡这部分只调整水面高度。",
+    "use_conditions": "Main P06 位于原合规水域，且当前由普通 Motor 移动。",
+    "example": "实际开场可见水面 -0.135 m，逻辑盒高 0.55 m，浸没占比 0.65，中心高度 -0.2175 m。水域资格仍使用 0.0 m 原判定阈值。",
+    "sources": ["scenes/level01/terrain.tscn", "scripts/animal/main_mother_bite.gd", "scripts/animal/main_mother_motor.gd", "scripts/level01/splash_escape.gd", "resources/animal/p07_water_settings.tres"],
+    "parameter_ids": ["PAR-WORLD-P07-WATER-FLOAT_FRACTION", "PAR-WORLD-P07-WATER-VERTICAL_LIMIT_MPS", "PAR-ENCOUNTERS-SPLASH_ESCAPE-WATER_HEIGHT", "PAR-PRESENTATION-MAIN-SIZE-2D12A37312"],
+    "design_status": "PROPOSED",
+    "runtime_status": "Main 开场定向实测通过，实景、完整岸线和硬件 UNVERIFIED。"
+},
+{
+    "formula_id": "F-P14-MAIN-P07-BUOYANCY",
+    "system": "world",
+    "title": "主关卡母体 P07 竖向浮力",
+    "explanation": "试用开关开启时，从可见平面和实际躯干盒取三点。P07 判定浸没和支撑，Main Motor 在原水平路径后求竖向速度与碰撞。",
+    "expression": "goal=surface+height*(0.5-float_fraction); vy_next=clamp(vy+(spring*(goal-y)-vertical_damping*vy)*dt,-limit,limit); collision-sweep(vy_next*dt); if blocked vy=0",
+    "operations": ["沿实际碰撞盒中心偏移取三点并按 P07 门槛确认支撑或浮游。", "沿用 P07 设置积分竖向速度；P06 动作时钟有位移优先权。", "实际位姿再驱动 P13 支撑权重，Main 在战斗后提交一次水域边沿。"],
+    "rounding": "米、秒及浮点；与 P07 实验场共享公式。",
+    "limits": "仅主关卡母体可选物理水面。水平避障仍保留当前 Motor，未启用 BankTransition。",
+    "use_conditions": "Main 开启 use_mother_p07_water 或 use_mother_p13_pose。",
+    "example": "可见水面 -0.135 m，躯干高 0.55 m，浮游占比 0.65，目标高 -0.2175 m。浅棚支撑先拦截下沉时进入 Wade。",
+    "sources": ["scripts/animal/main_mother_motor.gd", "scripts/animal/water_probe.gd", "scripts/animal/water_settings.gd", "scripts/animal/main_mother_bite.gd", "tests/main_mother_p07_water_test.gd"],
+    "parameter_ids": ["PAR-WORLD-P07-WATER-FLOAT_FRACTION", "PAR-WORLD-P07-WATER-SPRING_PER_S2", "PAR-WORLD-P07-WATER-VERTICAL_DAMPING_PER_S", "PAR-WORLD-P07-WATER-VERTICAL_LIMIT_MPS", "PAR-MOTHER-MAIN-P06-BODY-Z-BOUNDS-M"],
+    "design_status": "PROPOSED",
+    "runtime_status": "Main 20/20，含实图 B 返航和浅棚支撑。完整岸线、实景和硬件 UNVERIFIED。"
+},
+{
+    "formula_id": "F-P06-ADAPTIVE-TURN",
+    "system": "presentation",
+    "title": "母鳄按实际转角采样转向动画",
+    "explanation": "Motor 实际角速度决定方向、幅度和取样进度，陆地与水面沿用原资源的转向片段。",
+    "expression": "signed_turn = sign(omega)*clamp((abs(omega)-idle_threshold)/(limit-idle_threshold),0,1); weight = move_toward(previous,signed_turn,dt/blend_s); clip contribution = abs(weight); land phase += abs(signed_turn)*dt/clip_duration; water phase += max(swim_speed_ratio,abs(signed_turn))*dt/reference_duration",
+    "operations": ["先读取实际角速度和当前状态的转速上限。", "用已有阈值映射到连续权重，左右片只负责方向，逐帧混入一次。", "按实际转向和水面速度推进循环，保留攻击层优先级。"],
+    "rounding": "浮点弧度每秒、秒、状态权重；循环相位取 1 的余数。",
+    "limits": "低于已有死区时幅度为零；转速上限不超过死区时不计算归一化。目标权重最大为 1。",
+    "use_conditions": "P06 母鳄，陆地及涉水叠加转身，水面叠加游泳转向。非母鳄仍沿用各自动画路径。",
+    "example": "Main 上限 1 rad/s、死区 0.05 rad/s，实际 0.25 和 0.80 rad/s 分别得到约 0.211 和 0.789 的稳定权重。",
+    "sources": ["scripts/animal/animation_graph.gd", "scripts/animal/skeletal_animation_driver.gd", "tests/main_mother_p06_test.gd"],
+    "parameter_ids": ["PAR-PRESENTATION-P06-ANIMATION-TURN_IDLE_THRESHOLD_RADPS", "PAR-PRESENTATION-P06-ANIMATION-TURN_BLEND_S", "PAR-PRESENTATION-P06-ANIMATION-SWIM_BLEND_S", "PAR-MOTHER-MOTHER-TURN_SPEED", "PAR-WORLD-P07-WATER-TURN_SPEED_RADPS"],
+    "design_status": "PROPOSED",
+    "runtime_status": "Main 实际骨骼幅度、相位、换向和释放通过。GPU 画面与硬件 UNVERIFIED。"
+},
+{
+    "formula_id": "F-P14-MOTHER-HEAD-AVOIDANCE",
+    "system": "mother",
+    "title": "主关卡母鳄吻部避障扫掠",
+    "explanation": "沿用拟合头盒及展示倍率构成只供避障的前部探测，原身体碰撞盒仍提供关卡碰撞与路点判定。",
+    "expression": "probe_size = fitted_head_box.size * display_scale; probe_center_xz = fitted_head_box.center_xz * display_scale; turn_steps = max(1,ceil(abs(delta_yaw)*head_reach/rotation_sweep_step_m))",
+    "operations": ["按身体姿态扫掠吻部的平移和转向弧。", "滤去支撑面。现有重叠只允许不加深的沿墙或离墙方向。", "返航触发原停滞重规划后以躯干盒完成路线，结束后恢复吻部探测。"],
+    "rounding": "旋转子段向上取整；距离用米、角度用弧度。",
+    "limits": "使用拟合代理盒。整网格弯身和攻击位移未纳入该探测。",
+    "use_conditions": "Main 母鳄 P06 平面移动。",
+    "example": "展示 2.5 倍时，拟合头盒前端约伸到根前方 3.59 m，现躯干盒前端 1.75 m。",
+    "sources": ["scripts/animal/main_mother_avoidance.gd", "resources/animal/p11_collision_fit.tres", "tests/main_mother_p06_test.gd"],
+    "parameter_ids": ["PAR-WORLD-P11-HULL-CAIMAN", "PAR-PRESENTATION-MAIN-MOTHER-P06-VISUAL-SCALE", "PAR-WORLD-ANIMAL_LAB-PROFILE-ROTATION_SWEEP_STEP_M", "PAR-MOTHER-MOTHER-PATH_STALL_SECONDS"],
+    "design_status": "PROPOSED",
+    "runtime_status": "定向扫掠、脱困、B 返航通过；全图视觉和硬件 UNVERIFIED。"
+},
+{
+    "formula_id": "F-P14-MOTHER-BODY-WIDTH",
+    "system": "mother",
+    "title": "主关卡母鳄躯干碰撞宽度",
+    "explanation": "P06 从原 Mesh_mother 尺寸派生身体盒。物理推进和路点查询共享该实例盒。",
+    "expression": "body_box_width = authored_size.x * width_scale",
+    "operations": ["读取原母体盒尺度。", "仅将 X 轴乘 Main P06 倍率。", "将同一实例盒用于 Motor 与 Waypoints，并以该盒生成线框。"],
+    "rounding": "浮点米制，不取整。",
+    "limits": "只应用于 Main 的 P06 母鳄。",
+    "use_conditions": "主关卡启用 P06，绑定时应用。",
+    "example": "原横向 1.6 m × 0.65 得到 1.04 m；相对上一版 1.20 m，每侧再收 0.08 m。",
+    "sources": ["scripts/core/game_loop.gd", "scripts/animal/main_mother_motor.gd", "scripts/level01/waypoint_routes.gd", "tests/main_mother_p06_test.gd"],
+    "parameter_ids": ["PAR-PRESENTATION-MAIN-SIZE-2D12A37312", "PAR-MOTHER-MAIN-P06-BODY-WIDTH-SCALE"],
+    "design_status": "PROPOSED",
+    "runtime_status": "Main 1.10 m 夹缝和 B 返航通过，画面与硬件 UNVERIFIED。"
+},
+{
+    "formula_id": "F-P14-MOTHER-BODY-DEPTH",
+    "system": "mother",
+    "title": "母鳄躯干盒前后边界与扫掠位置",
+    "explanation": "原根坐标仍服务意向与返航目标，躯干盒在路点旋转和物理扫掠中使用同一局部偏移。",
+    "expression": "depth=abs(rear_z-front_z); center_z=(front_z+rear_z)/2; box_origin=root_world_position+yaw_basis*Vector3(0,0,center_z)",
+    "operations": ["由局部边界计算长度和中心。", "用当前朝向旋转中心偏移并扫描位姿。", "转向采样半径计入碰撞中心偏移。"],
+    "rounding": "浮点米制，不取整。",
+    "limits": "两边界相等时沿用原深度和零偏移。仅 Main P06。",
+    "use_conditions": "主关卡启用 P06，绑定和扫掠时。",
+    "example": "前 -1.75 m、后 -0.15 m，长度 1.60 m，中心 -0.95 m。",
+    "sources": ["scripts/animal/main_mother_motor.gd", "scripts/behavior/mother.gd", "scripts/animal/local_avoidance.gd", "scripts/level01/waypoint_routes.gd"],
+    "parameter_ids": ["PAR-MOTHER-MAIN-P06-BODY-Z-BOUNDS-M", "PAR-WORLD-ANIMAL_LAB-PROFILE-ROTATION_SWEEP_STEP_M"],
+    "design_status": "PROPOSED",
+    "runtime_status": "主关卡实图返航与后退夹具通过，画面及硬件 UNVERIFIED。"
+},
+{
     "formula_id":  "F-P07-BANK",
     "system":  "world",
     "title":  "P07 BANK 支撑浸没滞回与受碰撞约束求解",
     "explanation":  "胸腹盆三点，深度未知保持null；显式水平水体。Motor唯一写根，Animation/IK仅消费权重；坡岸先验空再推进。",
-    "expression":  "Validate bank via headroom, compound downcast, dry footing and swept path. direction=sign(forward); lead=headLength for forward, tailLength for reverse; reach=bodyLength/2+lead+bankReach; heading=bodyForward*direction; f=max(forward*direction,0)*swimSpeed; resolve approach and moving landing along validated direction; continuous floor contact for stable_s then Ground.",
+    "expression":  "Validate bank via headroom, compound downcast, dry footing and swept path. direction=sign(forward); lead=headLength for forward, tailLength for reverse; reach=bodyLength/2-bodyCenterZ*direction+lead+bankReach. Heading=bodyForward*direction. Approach speed cap=max(bankSpeed,max(forward*direction,0)*swimSpeed); landing retains directional motion. Main independently sweeps its snout and requires stable dry support before Ground.",
     "parameter_ids":  [
                           "PAR-WORLD-P07-WATER-BANK_REACH_M",
                           "PAR-WORLD-P07-WATER-BANK_RISE_M",
@@ -2590,7 +2700,8 @@
                           "PAR-WORLD-P07-LAYOUT-CAIMAN_BODY_SIZE_M",
                           "PAR-WORLD-P07-LAYOUT-CAIMAN_HEAD_EXTENT_M",
                           "PAR-WORLD-P07-LAYOUT-CAIMAN_TAIL_LENGTH_M",
-                          "PAR-WORLD-P07-WATER-SPEED_MPS"
+                          "PAR-WORLD-P07-WATER-SPEED_MPS",
+                          "PAR-MOTHER-MAIN-P06-BODY-Z-BOUNDS-M"
                       ],
     "sources":  "scripts/animal/water_probe.gd;scripts/animal/water_motor.gd;scripts/animal/bank_transition.gd;scripts/animal/water_volume.gd;scripts/animal/water_animation_driver.gd;scripts/animal/water_lab.gd;tests/animal_water_test.gd;scripts/animal/water_settings.gd;scripts/animal/water_lab_config.gd;scripts/animal/animal_actor.gd;scripts/animal/skeletal_animation_driver.gd;scripts/animal/animation_context.gd;scripts/animal/adaptive_gait.gd",
     "operations":  [
@@ -2600,11 +2711,11 @@
                    ],
     "rounding":  "Float SI; strict enter \u003e .55 / exit \u003c .35; majority \u003e=2 of 3 support; dt in seconds; no rounding",
     "limits":  "Explicit horizontal static water only. Caiman uses P06 skeleton. Jaguar and tegu remain articulated proxies. Visual/hardware UNVERIFIED.",
-    "use_conditions":  "P07 standalone lab",
+    "use_conditions":  "P07 standalone lab; Main with use_mother_p07_water or use_mother_p13_pose",
     "example":  "Full forward uses 2.6 m/s for approach and horizontal settling request. Actual default held-W route measured min 2.5158 m/s over the bank and landing, versus near zero previously.",
     "design_status":  "PROPOSED",
-    "runtime_status":  "P07.5 Godot headless 77/77. Reverse shore: composite landing completes; Ground-\u003eWade lag 13-\u003e0 ticks. Visual UNVERIFIED.",
-    "version":  "P07_5_2026-11-18"
+    "runtime_status":  "P07.5 historical 77/77. P14.2c Main bank fixture 21/22: reverse dry landing passed, forward bank_head_blocked. Main planar 54/54. Authored shoreline traversal and visual UNVERIFIED.",
+    "version":  "P14_2c_2026-11-19"
 },
 {
     "formula_id":  "F-P08-BITE",
@@ -2701,5 +2812,46 @@
                         "runtime_status":  "P08.3 82/82 headless, import/startup12 exit0; 50deg assist + cover, full-action timing and water arc retained. Visual/feel/hardware UNVERIFIED."
                     }
                 ]
+},
+{
+    "formula_id": "F-P14-TEGU-DISPLAY-SCALE",
+    "system": "presentation",
+    "title": "Main 泰加蜥展示体长",
+    "expression": "display_length = posed_unscaled_length * tegu_p10_visual_scale",
+    "parameter_ids": ["PAR-PRESENTATION-MAIN-TEGU-P10-VISUAL-SCALE"],
+    "sources": ["scripts/core/game_loop.gd", "scripts/animal/tegu_ai_port.gd", "scripts/animal/skeletal_animation_driver.gd", "scenes/level01/juvenile_visual.tscn"],
+    "operations": ["Apply uniform model scale before gait initialization; preserve the logical hull and the dry origin."],
+    "rounding": "Main uses scale 1.3. Bounds reported to 0.001 m.",
+    "limits": "Only the visible model; measurements refer to the sampled pose.",
+    "use_conditions": "Main with use_tegu_p10.",
+    "example": "1.210 * 1.3 = 1.573 m, compared with the current 1.575 m juvenile.",
+    "design_status": "PROPOSED",
+    "runtime_status": "VERIFIED_OPENGL_SKINNED_BOUNDS"
+},
+{
+    "formula_id": "F-P14-MAIN-TEGU-PACE",
+    "system": "encounters",
+    "title": "Main 泰加蜥活动倍率与撤离速度上限",
+    "expression": "pace=max(1,tegu_p10_pace_scale); cap=max(0,mother.move_speed*max(1,mother.forward_speed_multiplier)); goal=min(base_speed*pace,cap); wait=base_wait/pace; allowable_swim_velocity_xz=limit_length(planar_request,cap)",
+    "parameter_ids": [
+        "PAR-ENCOUNTERS-MAIN-TEGU-P10-PACE-SCALE",
+        "PAR-ENCOUNTERS-ENEMY-WANDER_SPEED",
+        "PAR-ENCOUNTERS-ENEMY-APPROACH_SPEED",
+        "PAR-ENCOUNTERS-ENEMY-FLEE_SPEED",
+        "PAR-ENCOUNTERS-ENEMY-ABANDON_PRESSURE_SECONDS",
+        "PAR-ENCOUNTERS-ENEMY-PAUSE_SECONDS",
+        "PAR-ENCOUNTERS-ENEMY-REPOSITION_SECONDS",
+        "PAR-ENCOUNTERS-ENEMY-APPROACH_REPLAN_SECONDS",
+        "PAR-MOTHER-MOTHER-MOVE_SPEED",
+        "PAR-MOTHER-MOTHER-FORWARD_SPEED_MULTIPLIER"
+    ],
+    "sources": ["scripts/behavior/enemy.gd", "scripts/behavior/mother.gd", "scripts/core/game_loop.gd", "scripts/animal/tegu_ai_port.gd", "scripts/animal/water_motor.gd"],
+    "operations": ["Apply to the Main actor instance. A stalled retreat retries the existing exits at the old approach replan interval."],
+    "rounding": "No rounding at runtime; evidence shown to 0.001 m/s.",
+    "limits": "Uses continuous movement only. Threat resolution still requires actual exit and outside dwell.",
+    "use_conditions": "Main with use_tegu_p10.",
+    "example": "min(4.0*1.35,3.0*1.5)=4.5 m/s; measured escape peak 3.184 m/s on the authored route.",
+    "design_status": "PROPOSED",
+    "runtime_status": "VERIFIED_TARGETED_MAIN"
 }
 ]

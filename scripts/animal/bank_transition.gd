@@ -23,7 +23,9 @@ func request(actor: AnimalActor, s: AnimalWaterSettings, direction: float = 1.0)
 		return false
 	var pose := actor.global_transform
 	var leading_extent := p.tail_length_m if direction < 0 else p.head_extent_m.z
-	pose.origin += -actor.global_basis.z * signf(direction) * (p.body_size_m.z / 2 + leading_extent + s.bank_reach_m)
+	var sample_center: Vector3 = actor.get_node("WaterProbe").sample_center_m
+	var footprint_reach := p.body_size_m.z / 2 - sample_center.z * signf(direction)
+	pose.origin += -actor.global_basis.z * signf(direction) * (footprint_reach + leading_extent + s.bank_reach_m)
 	pose.origin.y += s.bank_rise_m
 	if not clear_pose(actor, pose):
 		reason = "bank_body_space"
@@ -39,19 +41,20 @@ func request(actor: AnimalActor, s: AnimalWaterSettings, direction: float = 1.0)
 	if target.y - actor.global_position.y > s.bank_rise_m:
 		reason = "bank_too_high"
 		return false
-	var ray := PhysicsRayQueryParameters3D.create(target, target - Vector3.UP * (p.body_size_m.y / 2 + s.bank_rise_m), actor.collision_mask, [actor.get_rid()])
+	var support_center := target + actor.global_basis * sample_center
+	var ray := PhysicsRayQueryParameters3D.create(support_center, support_center - Vector3.UP * (p.body_size_m.y / 2 + s.bank_rise_m), actor.motor.world_mask(actor), [actor.get_rid()])
 	var space := actor.get_world_3d().direct_space_state
 	var floor_hit := space.intersect_ray(ray)
 	if floor_hit.is_empty() or floor_hit.normal.dot(Vector3.UP) < cos(p.max_slope_rad):
 		reason = "bank_unstable_footing"
 		return false
 	for volume in actor.get_tree().get_nodes_in_group(&"animal_water_volumes"):
-		var water: Dictionary = volume.surface_at(target)
+		var water: Dictionary = volume.surface_at(support_center)
 		if not water.is_empty() and float(water.height_m) > floor_hit.position.y:
 			reason = "bank_still_underwater"
 			return false
 	for z in [-p.body_size_m.z / 3, p.body_size_m.z / 3]:
-		var point: Vector3 = target + actor.global_basis * Vector3(0, 0, z)
+		var point: Vector3 = support_center + actor.global_basis * Vector3(0, 0, z)
 		ray.from = point
 		ray.to = point - Vector3.UP * (p.body_size_m.y / 2 + s.bank_rise_m)
 		var hit := space.intersect_ray(ray)
@@ -78,6 +81,16 @@ func request(actor: AnimalActor, s: AnimalWaterSettings, direction: float = 1.0)
 	stable_s = 0
 	reason = "bank_validated"
 	return true
+
+func landing(actor: CharacterBody3D, settings: AnimalWaterSettings) -> bool:
+	var heading := -actor.global_basis.z * travel_sign
+	return (target - actor.global_position).dot(heading) <= settings.bank_arrival_m
+
+func motion_velocity(actor: CharacterBody3D, profile: AnimalProfile, settings: AnimalWaterSettings, forward: float, delta: float) -> Vector3:
+	var speed := maxf(forward * travel_sign, 0.0) * settings.speed_mps
+	if landing(actor, settings):
+		return -actor.global_basis.z * travel_sign * speed - Vector3.UP * profile.gravity_mps2 * delta
+	return ((target - actor.global_position) / delta).limit_length(maxf(settings.bank_speed_mps, speed))
 
 func clear_pose(actor: AnimalActor, pose: Transform3D) -> bool:
 	for child in actor.get_children():

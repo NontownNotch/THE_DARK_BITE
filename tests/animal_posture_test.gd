@@ -41,6 +41,10 @@ func run() -> void:
 	root.add_child(lab)
 	lab.set_physics_process(false)
 	actor = lab.actors[0]
+	# The swim assertions below use their own capability, not the editor profile.
+	actor.profile = actor.profile.duplicate() as AnimalProfile
+	if not "swim" in actor.profile.capabilities:
+		actor.profile.capabilities.append("swim")
 	driver = actor.get_node("AnimationDriver")
 	support = actor.get_node("GroundingSolver")
 	sk = driver.loader.skeleton

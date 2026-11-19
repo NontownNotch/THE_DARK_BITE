@@ -70,7 +70,8 @@ func actual_progress_squared() -> float:
 func record_feedback() -> void:
 	_progress_sq = (body.global_position - _before).slide(Vector3.UP).length_squared()
 	_before = body.global_position
-	if body.motor.last_rejection != &"" and is_zero_approx(_progress_sq):
+	var still := is_zero_approx(_progress_sq) and is_zero_approx(body.motor.angular_velocity_radps)
+	if _submitted and body.motor.last_rejection != &"" and still:
 		reason = "path_unreachable: Motor " + str(body.motor.last_rejection)
 		points.clear()
 	sync_proxy()

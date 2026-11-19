@@ -18,11 +18,13 @@ var world_layer: int
 var _support_clip := ""
 
 func configure(participant: Node, config: Resource, layer: int) -> void:
+	configure_actor(participant.actor, participant.driver, participant.skeleton, config, layer)
+
+func configure_actor(actor: AnimalActor, animation_driver: Node, sk: Skeleton3D, config: Resource, layer: int) -> void:
 	settings = config
-	driver = participant.driver
+	driver = animation_driver
 	world_layer = layer
-	var sk: Skeleton3D = participant.skeleton
-	var rig: AnimalRigMap = participant.actor.profile.rig_map
+	var rig := actor.profile.rig_map
 	pelvis = sk.find_bone(rig.bones.get(&"pelvis", &""))
 	chest = sk.find_bone(rig.bones.get(&"chest", &""))
 	for front in [true, false]:

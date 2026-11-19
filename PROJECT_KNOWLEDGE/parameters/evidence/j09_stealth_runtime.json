@@ -1,28 +1,11 @@
 {
-  "p09_regression": {
-    "date":  "2026-11-18",
-    "task":  "P09",
-    "checks":  41,
-    "failures":  0,
-    "scope":  "Same controlled legacy J09 regression; no new visual/hardware confirmation",
-    "command_log":  "logs/agent_workflow/p09_continue/commands.log"
-},
-  "checks": 41,
-  "defaults": {
-    "alert_check_scale": 0.5,
-    "ambush_angle": 180,
-    "required_hits": 2,
-    "stagger_seconds": 1.2
-  },
-  "failures": 0,
-  "scope": "real Main isolated keyboard/no hardware; controlled impact poses and AI ticks; manual WAITING_TEST",
-  "source_sha256": {
-    "scripts/level01/jaguar_stealth_health.gd": "7C3748C80F369B314011D5E2737D8E01CDF041EB270C1F146AD33DA6830B5BAA",
-    "scripts/level01/jaguar_actor.gd": "148EAECD2C2A9CF8DC94A74D577194E7653C801702D37DB0F1EBBF5F24786D73",
-    "scripts/level01/jaguar_encounter.gd": "7ACE0DCB8571E48F2FE8B2D0423ACC028E427C3AE8753C9D0CA8883A27D23BC2",
-    "scripts/level01/combat_resolver.gd": "BEE531FABB89FFC0D6B0908BA69D1C677C07C8858F7E8E70AF087D4DD34A1F26",
-    "scripts/level01/jaguar_search.gd": "B0D7310ADDE7B4E57D54FBBDD9AECC17443A1A9D79E9EE1E91C8E953C6FE744B",
-    "tests/jaguar_stealth_test.gd": "7947C190BEA4F26110AD3C04ED81E2A8A39121DE25DD3154D20A9CF3B011DBD3"
-  },
-  "verification": "41 checks/0 failures; J08 35/Main33/Search27/Combat25 regressions passed; import and Main12 exit0. Six manual WAITING_TEST, visuals/traversal/hardware UNVERIFIED."
+	"checks": 43,
+	"defaults": {
+		"alert_check_scale": 0.5,
+		"ambush_angle": 180.0,
+		"required_hits": 2,
+		"stagger_seconds": 1.2
+	},
+	"failures": 0,
+	"scope": "real Main isolated keyboard/no hardware; controlled impact poses and AI ticks; manual WAITING_TEST"
 }
