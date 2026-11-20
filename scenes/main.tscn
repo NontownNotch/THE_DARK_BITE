@@ -49,7 +49,7 @@ use_jaguar_p09 = true
 script = ExtResource("3_input")
 
 [node name="Ground" type="MeshInstance3D" parent="." unique_id=775399890]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.24, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.9, 0)
 material_override = SubResource("Mat_ground")
 mesh = SubResource("Mesh_ground")
 

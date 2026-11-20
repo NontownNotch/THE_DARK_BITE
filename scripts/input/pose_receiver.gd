@@ -15,6 +15,8 @@ signal pose_changed(side: int, tracking_lost: bool, quality: float)
 @export var source_max_age_seconds := 0.3
 @export_node_path("Node3D") var mother_context_path := NodePath("../../MotherPlaceholder")
 @export var neutral_context_interval_seconds := 0.1
+@export_range(1.0, 50.0, 0.5) var head_shake_sweep_degrees := 18.0
+@export_range(0.1, 1.0, 0.01) var head_shake_window_seconds := 0.45
 
 var side: int = 0
 var turn: float = 0.0
@@ -38,6 +40,8 @@ var _revision := -1
 var _await_revision := -1
 var _context_sent_ms := -1
 var _context_allowed := false
+var _head_yaw_samples: Array[Array] = []
+var _head_shake_ms := -1
 
 
 func _ready() -> void:
@@ -191,6 +195,8 @@ func _accept(data: Variant, now: int) -> void:
 		return
 	seq = int(data.seq)
 	_last_packet_ms = now
+	if data.v != 3 or data.session != _session or data.revision != _revision or now - _last_valid_ms >= _valid_budget_ms:
+		clear_head_shake()
 	_valid_budget_ms = minf(timeout_seconds, source_max_age_seconds) * 1000 if data.v >= 2 else timeout_seconds * 1000
 	if data.v >= 2:
 		if data.session != _session:
@@ -207,6 +213,41 @@ func _accept(data: Variant, now: int) -> void:
 		return
 	_last_valid_ms = now - ceili(float(extra.get("age", 0.0)))
 	_publish(int(data.side), false, float(data.quality), float(data.get("x", data.side)), float(data.forward) if data.v == 3 else 0.0)
+	var yaw: Variant = data.get("head_yaw_deg")
+	if data.v == 3 and _number(yaw) and absf(float(yaw)) <= 50.0:
+		_sample_head_yaw(float(yaw), int(data.capture_id))
+	else:
+		clear_head_shake()
+
+
+func _sample_head_yaw(yaw: float, captured_ns: int) -> void:
+	var oldest_ns := captured_ns - roundi(head_shake_window_seconds * 1e9)
+	while not _head_yaw_samples.is_empty() and int(_head_yaw_samples[0][0]) < oldest_ns:
+		_head_yaw_samples.pop_front()
+	var right_peak := yaw
+	var left_peak := yaw
+	# Search back for two opposite sweeps in capture order within one window.
+	for index in range(_head_yaw_samples.size() - 1, -1, -1):
+		var earlier := float(_head_yaw_samples[index][1])
+		if (right_peak - maxf(earlier, yaw) >= head_shake_sweep_degrees
+				or minf(earlier, yaw) - left_peak >= head_shake_sweep_degrees):
+			_head_yaw_samples.clear()
+			_head_shake_ms = _last_valid_ms
+			break
+		right_peak = maxf(right_peak, earlier)
+		left_peak = minf(left_peak, earlier)
+	_head_yaw_samples.append([captured_ns, yaw])
+
+
+func take_head_shake() -> bool:
+	var pending := _head_shake_ms >= 0 and Time.get_ticks_msec() - _head_shake_ms < _valid_budget_ms
+	_head_shake_ms = -1
+	return pending
+
+
+func clear_head_shake() -> void:
+	_head_yaw_samples.clear()
+	_head_shake_ms = -1
 
 
 func _continuous(data: Dictionary) -> Dictionary:
@@ -239,6 +280,8 @@ func _check_timeout(now: int) -> void:
 
 
 func _publish(next_side: int, lost: bool, next_quality: float, next_turn: float = NAN, next_forward: float = 0.0) -> void:
+	if lost:
+		clear_head_shake()
 	var value := 0.0 if lost else (float(next_side) if is_nan(next_turn) else next_turn)
 	var changed := side != next_side or tracking_lost != lost or quality != next_quality or turn != value or forward != next_forward
 	side = next_side

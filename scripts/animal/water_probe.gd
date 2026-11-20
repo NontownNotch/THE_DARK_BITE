@@ -23,6 +23,8 @@ func measure(actor: AnimalActor) -> Dictionary:
 	var height := 0.0
 	var shallow_points := 0
 	var p := actor.profile
+	var torso: CollisionShape3D = actor.get_node("BodyCollision")
+	var torso_size: Vector3 = (torso.shape as BoxShape3D).size
 	for fraction in [-1.0 / 3, 0.0, 1.0 / 3]:
 		var point := actor.global_transform * (sample_center_m + Vector3(0, 0, p.body_size_m.z * fraction))
 		var water: Dictionary = {}
@@ -31,10 +33,13 @@ func measure(actor: AnimalActor) -> Dictionary:
 			if not found.is_empty() and (water.is_empty() or found.height_m > water.height_m):
 				water = found
 		var foot := point - Vector3.UP * p.body_size_m.y / 2
-		var ray := PhysicsRayQueryParameters3D.create(point, foot - Vector3.UP * p.floor_snap_m, actor.motor.world_mask(actor), [actor.get_rid()])
+		# Ground support follows the fitted torso, including its offset from the root.
+		var support_point := torso.global_transform * Vector3(0, 0, torso_size.z * fraction)
+		var support_foot := support_point - Vector3.UP * torso_size.y / 2
+		var ray := PhysicsRayQueryParameters3D.create(support_point, support_foot - Vector3.UP * p.floor_snap_m, actor.motor.world_mask(actor), [actor.get_rid()])
 		var hit := actor.get_world_3d().direct_space_state.intersect_ray(ray)
 		# Contact below the usable floating waterline is deep bed, not Wade.
-		var support_height := foot.y
+		var support_height := support_foot.y
 		if not water.is_empty():
 			support_height = maxf(support_height, float(water.height_m) - p.body_size_m.y * settings.float_fraction)
 			if water.bottom_known and float(water.bottom_m) >= support_height - p.floor_snap_m:

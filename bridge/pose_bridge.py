@@ -165,6 +165,7 @@ class CameraSource:
         self.last_ms, self.preview_time, self.preview_open = -1, 0.0, False
         self.inference_ms = 0.0
         self.observation = (None, None, 0.0, None)
+        self.head_yaw_deg = None
         self.thread = threading.Thread(target=self._capture, daemon=True)
         self.thread.start()
 
@@ -192,6 +193,7 @@ class CameraSource:
         captured_ns, frame = latest
         captured = captured_ns / 1e9
         self.frame, self.points = frame, None
+        self.head_yaw_deg = None
         self.inferred_shoulder = -1
         self.face_points, self.face_axes = [], []
         self.face_status = 'NO FACE'
@@ -222,7 +224,8 @@ class CameraSource:
                 if face_visible(face.face_landmarks[0], self.c.edge_margin, self.c.face_visible_fraction):
                     try:
                         matrix = face.facial_transformation_matrixes[0]
-                        center = head_angles(matrix)
+                        pitch, roll, self.head_yaw_deg = head_angles(matrix, include_yaw=True)
+                        center = (pitch, roll)
                         self.face_axes = [(float(matrix[0][i]), -float(matrix[1][i])) for i in range(3)]
                         self.face_status = 'OK' if all(0 <= p.x <= 1 and 0 <= p.y <= 1 for p in face.face_landmarks[0]) else 'EDGE'
                         if recovered:
@@ -458,6 +461,8 @@ def main():
                     overwritten=source.overwritten if source else 0, discarded=source.discarded if source else 0)
                 packet.update(neutral_state=tracker.shoulders.neutral_state, shoulder_neutral=tracker.shoulders.neutral,
                               neutral_reason=tracker.shoulders.neutral_reason, neutral_progress=round(tracker.shoulders.neutral_progress,3))
+                if source and tracker.head_valid and source.head_yaw_deg is not None:
+                    packet['head_yaw_deg'] = round(source.head_yaw_deg, 3)
                 sender.sendto(json.dumps(packet, allow_nan=False).encode(), ('127.0.0.1', 5055))
                 print(json.dumps(packet), flush=True)
                 if source:

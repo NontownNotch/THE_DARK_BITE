@@ -62,6 +62,7 @@ func _ready() -> void:
 
 
 func set_live(enabled: bool) -> void:
+	pose.clear_head_shake()
 	_quick_turn_armed = false
 	camera_look_requested.emit(0.0, false, 0.0)
 	motion_interrupted.emit()
@@ -113,6 +114,7 @@ func read_intent() -> Dictionary:
 		_motion_was_ready = ready
 		pose._check_timeout(Time.get_ticks_msec())
 	if _await_neutral and _calibration_blocks(keyboard):
+		pose.clear_head_shake()
 		_quick_turn_armed = false
 		camera_look_requested.emit(0.0, false, 0.0)
 		controller.clear_drive_intent()
@@ -120,6 +122,8 @@ func read_intent() -> Dictionary:
 		return {"side": 0, "turn": 0.0, "forward": 0.0, "attack_pressed": false, "source": source, "motion_paused": true}
 	if mode == "live_hardware":
 		keyboard = _live_intent(keyboard, _sample, pose.tracking_lost, pose.side, pose.turn, pose.forward)
+		var head_shake: bool = pose.take_head_shake()
+		keyboard.splash_escape = keyboard.splash_escape or head_shake
 	source = keyboard.source
 	_publish_camera_look()
 	return keyboard
@@ -140,6 +144,7 @@ func _publish_camera_look() -> void:
 
 
 func recalibrate_inputs() -> void:
+	pose.clear_head_shake()
 	_quick_turn_armed = false
 	camera_look_requested.emit(0.0, false, 0.0)
 	_armed = false
@@ -255,6 +260,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		KEY_T:
 			recalibrate_inputs()
 		KEY_R:
+			pose.clear_head_shake()
 			_quick_turn_armed = false
 			camera_look_requested.emit(0.0, false, 0.0)
 			_armed = false
@@ -277,6 +283,7 @@ func debug_text() -> String:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		pose.clear_head_shake()
 		_quick_turn_armed = false
 		camera_look_requested.emit(0.0, false, 0.0)
 		_focused = false
@@ -285,6 +292,7 @@ func _notification(what: int) -> void:
 		_armed = false
 		note = "Focus paused: preview continues; return to game for fresh input."
 	elif what == NOTIFICATION_APPLICATION_FOCUS_IN:
+		pose.clear_head_shake()
 		_focused = true
 
 

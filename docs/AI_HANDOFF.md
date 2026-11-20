@@ -1,12 +1,12 @@
 ﻿# AI_HANDOFF
-- 2026-11-19 P14 AUTO PASS / WAITING_MANUAL。泰加蜥 Main 活动倍率 1.35，受压后更快撤离并重规划卡路。实际接近 3.28 m/s、撤离 3.18 m/s 峰值，撤离上限取母体持续移速 4.50 m/s。Main 20/20。
+- 2026-11-20 P15.2。冷导入 61.17 s，Windows PCK 启动及三攻击资源通过。实验 P07/P13/水咬 77/82/40、J10 32、Main 30 项全过。F6 `animal_stress_lab.tscn` 切三档，按 Windows 清单复核正式 EXE、逐镜画面与设备。详见 [P15 状态](TDB_ANIMAL_SYSTEM_PLAN/STATUS.md)，录像和包 `logs/agent_workflow/p15_2/`。
+- 2026-11-19 摇头水花接入 Main。校准后 0.45 s 内两段反向横摆各 ≥18°，与 Q 共用水域、前摇和冷却。F6 开启 live，入水后对比快速摇头、慢转头、点头和 Q。关键文件 `bridge/pose_bridge.py`、`scripts/input/pose_receiver.gd`、`scripts/core/input_gateway.gd`。Main 导入/12 帧、摇头 12 项、接收器、Python 32 项及参数检查通过。原 J08 7 项仍与基线相同。摄像头、Python 3.11 实跑及画面 UNVERIFIED。命令见 `logs/agent_workflow/head_shake/`。
+- 2026-11-19 A 区保留一层 P07 半透明主水面。在 `terrain.tscn` 隐藏 `A_NestShallow`，在 `main.tscn` 将无碰撞的 `Ground` 顶面从 -0.14 m 降到 -0.80 m。GPU 对照确认被挡的水下标记现可见并带水色，导入和 Main 12 帧退出 0。F6 Main 游过 A 区巢边复核动态观感（UNVERIFIED）。截图与日志 `logs/agent_workflow/a_water_visibility/`。
+- 2026-11-19 P14 AUTO PASS / WAITING_MANUAL。泰加蜥 Main 活动倍率 1.35，受压后更快撤离并重规划卡路。实际接近 3.28 m/s、撤离 3.18 m/s 峰值，撤离上限取母体持续移速 4.50 m/s。Main 20/20。F6 完成教学后在 E 区复测主动接近、连续施压后撤及到达出口。整局观感、硬件待验。[调速记录](TDB_ANIMAL_SYSTEM_PLAN/TASK_HISTORY.md#p143-tegu-pace)，日志 `logs/agent_workflow/p14_tegu_pace/`。
 - Inspector 开 `use_mother_p07_water` 测浮力，开 `use_mother_p13_pose` 同时启用二者。也可用 `-- --main-mother-p13-pose`，Main 场景现有启用状态保留。
 - Main P06 青色躯干盒宽 1.04 m、长 1.60 m、局部 Z 中心 -0.95 m。B 查看线框，前胸保留返航转身余量。Main 54/54、旧 Motor 61/61，导入和 12 帧通过。画面与硬件待验。
 - 母鳄陆地/水面按实际转速混合轻转与重转，动作相位随运动，松手渐退。Main 36/36、P06 动画 40/40、姿态 25/25、豹 909/909。F6 核轻点与持续 A/D。
 - Main 已保存启用 P06。母鳄展示 2→2.5 倍，Inspector `mother_p06_visual_scale`。实图水面 -0.135 m 统一驱动浮姿、吻端及喷溅，中心 -0.2175 m。Main 26/26，实景和硬件待验。
 - Main Inspector `use_mother_motor` 启用平面 Motor，`use_mother_p06` 同时启用骨架和 P06 攻击。脚本默认关闭，当前 Main 场景已保存开启。Godot 也可用启动参数 `-- --main-mother-p06`。
 - 平面 Motor 61/61、旧路径 53/53。B 主渠和支渠实际抵达，R 代际、T 进度、模拟失焦过关。Main 场景文件保留。
-- F6 Main，Inspector `use_juvenile_visuals` 默认开，关可恢复原方盒。两只幼体消费现有警报选 idle/alert，仍以原两出生节点中点为守护及返航目标。
-- 幼体长宽高 2.25 倍。画面及硬件 UNVERIFIED。F6 Main 完成教学后核 Space/Q、母幼比例和水线，再走返航、R/T。
-- 关键入口 `game_loop.gd`、`main_mother_motor.gd`、`main_mother_bite.gd`。命令、完整清单、证书与退出诊断见 `logs/agent_workflow/p14_2a/` 和 `p14_2b/`。
-- F6 完成教学，在 E 区跟进泰加蜥，复测主动接近、连续施压后撤及确实到达出口。整局观感、硬件待验。[调速记录](TDB_ANIMAL_SYSTEM_PLAN/TASK_HISTORY.md#p143-tegu-pace)，日志 `logs/agent_workflow/p14_tegu_pace/`。
+- Main Inspector `use_juvenile_visuals` 默认开，关恢复方盒。两只幼体展示 2.25 倍，按警报选 idle/alert，原两出生节点中点为守护及返航目标。画面及硬件 UNVERIFIED。F6 完成教学后核 Space/Q、母幼比例、水线、返航与 R/T。关键入口 `game_loop.gd`、`main_mother_motor.gd`、`main_mother_bite.gd`，日志 `logs/agent_workflow/p14_2a/` 和 `p14_2b/`。

@@ -3,16 +3,16 @@
 [ext_resource type="PackedScene" path="res://scenes/level01/cover_dressing.tscn" id="1_s03_cover"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_re4gt"]
-cull_mode = 2
-albedo_color = Color(0.035, 0.12, 0.18, 1)
-roughness = 0.96
+transparency = 1
+albedo_color = Color(0.02, 0.38, 0.48, 0.45)
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_ykh34"]
 size = Vector2(95, 75)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_6ufv6"]
+transparency = 1
 cull_mode = 2
-albedo_color = Color(0.065, 0.19, 0.22, 1)
+albedo_color = Color(0.02, 0.38, 0.48, 0.45)
 roughness = 0.96
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_oq4n0"]
@@ -18942,6 +18942,7 @@ mesh = SubResource("PlaneMesh_ykh34")
 [node name="Banks" type="Node3D" parent="." unique_id=1567081891]
 
 [node name="A_NestShallow" type="MeshInstance3D" parent="Banks" unique_id=469343440]
+visible = false
 material_override = SubResource("StandardMaterial3D_6ufv6")
 mesh = SubResource("ArrayMesh_oq4n0")
 

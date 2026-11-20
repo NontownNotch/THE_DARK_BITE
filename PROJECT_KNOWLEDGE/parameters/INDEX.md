@@ -480,6 +480,8 @@
 | PAR-FLOW-LEVEL_DIRECTOR-LEARN_DISTANCE | 教学要求累计路程 | flow/A | UNKNOWN | [Design](../systems/flow/DESIGN.md#par-flow-level_director-learn_distance) |
 | PAR-FLOW-LEVEL_DIRECTOR-LEARN_NEST_RADIUS | 教学要求离巢距离 | flow/A | UNKNOWN | [Design](../systems/flow/DESIGN.md#par-flow-level_director-learn_nest_radius) |
 | PAR-FLOW-LEVEL_DIRECTOR-ALL_ACTIONS | 教学五动作完成位标 | flow/J | UNKNOWN | [Design](../systems/flow/DESIGN.md#par-flow-level_director-all_actions) |
+| PAR-INPUT-POSE_RECEIVER-HEAD_SHAKE_SWEEP_DEGREES | 摇头触发水花的单程偏航差 | input/A | PROPOSED | [Design](../systems/input/DESIGN.md#par-input-pose_receiver-head_shake_sweep_degrees) |
+| PAR-INPUT-POSE_RECEIVER-HEAD_SHAKE_WINDOW_SECONDS | 双向摇头的最长识别窗口 | input/A | PROPOSED | [Design](../systems/input/DESIGN.md#par-input-pose_receiver-head_shake_window_seconds) |
 | PAR-INPUT-INPUT_GATEWAY-ATTACK_COOLDOWN | 攻击冷却 | input/C | UNKNOWN | [Design](../systems/input/DESIGN.md#par-input-input_gateway-attack_cooldown) |
 | PAR-INPUT-INPUT_GATEWAY-STRONG_THRESHOLD | 强攻击触发门槛 | input/C | UNKNOWN | [Design](../systems/input/DESIGN.md#par-input-input_gateway-strong_threshold) |
 | PAR-INPUT-INPUT_GATEWAY-TRIGGER_PRESS | 双扳机触发门槛 | input/C | UNKNOWN | [Design](../systems/input/DESIGN.md#par-input-input_gateway-trigger_press) |

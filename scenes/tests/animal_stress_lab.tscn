@@ -1,0 +1,7 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/tests/animal_terrain_pose_lab.tscn" id="1"]
+[ext_resource type="Script" path="res://scripts/animal/stress_lab.gd" id="2"]
+
+[node name="AnimalStressLab" instance=ExtResource("1")]
+script = ExtResource("2")

@@ -50,7 +50,8 @@ config/interaction.json          调试参数/阶段阈值（如确需）
 - 动态肩部中立的只读上下文例外：PoseReceiver按配置NodePath读取母体returning，经自有stdin发neutral_context(allowed,sent_unix_ms)心跳；不改行为/关卡状态。Python租约<350ms且明确非RETURN才允许修正，未知/失效冻结；外部桥接缺上下文也冻结。UDP仅额外附neutral_state/shoulder_neutral诊断，原运动合约不变。
 - Python 每 50–100ms 向本地 `127.0.0.1:5055` 发送单行 UTF-8 JSON。**不能广播、不能发送摄像头原始画面**。
 - 示例：`{"v":1,"seq":17,"side":-1,"quality":0.90,"valid":true}`。
-- 当前桥接发v3：Face矩阵Pitch控制forward，Pose 11/12双肩中点相对中立横向位移/固定校准肩宽控制x；Roll不控制转向，不读髋部。头/肩通道独立校准，丢脸清forward、丢肩清x；valid/calibrated为至少一通道可用，失效通道必须为0；整帧过期/相机失联两轴归零。v3必填forward，旧包forward=0；网关不使用手柄俯仰进退并屏蔽突进与甩动/Q请求，仅L1+R1可发quick_turn_pressed。其余v2字段：`x∈[-1,1]`、`session`、`revision`、`calibrated`、`paused`、`capture_id`、`capture_age_ms`和`sent_unix_ms`；完整规则见CONTROL_SPEC，接收器不二次肩宽归一化。
+- 当前桥接发v3：Face矩阵Pitch控制forward，Pose 11/12双肩中点相对中立横向位移/固定校准肩宽控制x；Roll不控制转向，不读髋部。头/肩通道独立校准，丢脸清forward、丢肩清x；valid/calibrated为至少一通道可用，失效通道必须为0；整帧过期/相机失联两轴归零。v3必填forward，旧包forward=0；网关不使用手柄俯仰进退并屏蔽突进与手柄甩动，仅L1+R1可发quick_turn_pressed。其余v2字段：`x∈[-1,1]`、`session`、`revision`、`calibrated`、`paused`、`capture_id`、`capture_age_ms`和`sent_unix_ms`；完整规则见CONTROL_SPEC，接收器不二次肩宽归一化。
+- 可选 head_yaw_deg 由已校准且有效的面部通道发送，PoseReceiver 按 capture_id（单调采集纳秒）识别双向横摆。旧包仍可驱动原两轴。
 - 仅最新帧进入推理；接收器同时检查采集年龄、同机UTC发送到接收的年龄、接收后本地等待，总预算300ms。Python/Godot单调时钟零点不比较；UTC回跳/未来包保守失效，重复capture_id不刷新有效期，预览不参与就绪判断。
 - Python采集/识别并在内存标注缩小预览；自动启动通过127.0.0.1:5056 HTTP向Godot调试UI提供JPEG，V开关显示，独立CLI保留OpenCV窗口。不经UDP传图、不落盘；Godot不接触原始摄像头帧。失焦时网关输出零意向但保持识别/预览；回游戏仅使用新鲜输入，扳机必须先释放。F2关闭及正常退出只清理自有进程。
 - 侧向：左=-1、中立=0、右=+1（实际镜像以现场校准为准）。
@@ -63,4 +64,4 @@ config/interaction.json          调试参数/阶段阈值（如确需）
 - 推荐 `signal` 触发语义事件；不引入全局事件总线、ECS、DI 框架或数据库。
 
 ## J08当前接口（2026-11-16）
-GameLoop动态组合SplashEscape；InputGateway.read_intent的splash_escape为桌面Q默认边沿，映射可配置，不改DualSense。顺序NoiseEmitter.sample推进共享时钟→SplashEscape.advance→Jaguar.observe→Encounter.advance→排队hearing。SplashEscape只请求意向，不修改母体移动；实际水域/冷却/前摇后经Actor.receive_splash调用既有J04定向射线。Encounter独占JaguarDisruption.advance，挂起常规行为并保持攻击冷却，后退复用Map/Motion许可与实际扫掠，恢复后走真实连续确认或已听快照调查/J07冻结点搜索。NoiseEmitter.emit_splash沿共享兼容总线发事件；本地粒子/水声无硬件直连、无伤害/伏击计数。Main场景不变；详情Jaguar 13当前交接与encounters IMPLEMENTATION。
+GameLoop动态组合SplashEscape；InputGateway.read_intent的splash_escape合并桌面Q与摄像头快速反向摇头的一次性边沿，Q映射可配置。顺序NoiseEmitter.sample推进共享时钟→SplashEscape.advance→Jaguar.observe→Encounter.advance→排队hearing。SplashEscape只请求意向，不修改母体移动；实际水域/冷却/前摇后经Actor.receive_splash调用既有J04定向射线。Encounter独占JaguarDisruption.advance，挂起常规行为并保持攻击冷却，后退复用Map/Motion许可与实际扫掠，恢复后走真实连续确认或已听快照调查/J07冻结点搜索。NoiseEmitter.emit_splash沿共享兼容总线发事件；本地粒子/水声无硬件直连、无伤害/伏击计数。Main场景不变；详情Jaguar 13当前交接与encounters IMPLEMENTATION。

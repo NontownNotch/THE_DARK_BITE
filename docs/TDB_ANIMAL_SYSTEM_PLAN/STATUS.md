@@ -1,6 +1,20 @@
 # 动物系统任务交接
 
-## 当前 P14 — AUTO PASS / WAITING_MANUAL（2026-11-19）
+## 当前 P15.2 — 自动验收通过，正式 EXE 与人工待验（2026-11-20）
+
+- 恢复实验鳄/豹游泳能力。支撑及贴地吸附使用实际拟合的躯干，J10 对齐兼容母鳄与豹的伏击坐标。无已登记数值改动。P07 77/77，P11 陆 72/72、水 40/40，P13 Windows 82/82，J10 32/32，Main 组合 30/30。已取消的 Main 正向岸线夹具维持 21/22。
+- 冷导入 61.17 s。Windows 预设成功输出 PCK；独立包 OpenGL 与 headless Main 12 帧，三物种攻击资源有效。缺正式导出模板，EXE **UNVERIFIED**。K 母鳄 10 秒及三物种坡/水/死亡录像、PCK 和准确命令见 `logs/agent_workflow/p15_2/`。
+- [Windows 清单与人工复现](WINDOWS_ACCEPTANCE.md) · [调参与第四物种](MANUAL_TUNING.md) · [署名与资产余项](ATTRIBUTION.md) · [变更与累计结果](TASK_HISTORY.md#p152-close)。逐镜画面、摄像头、实体手柄及触觉待验。只停在 P15。
+
+## 历史 P15.1 — 初测 PARTIAL（2026-11-20）
+
+- F6 `scenes/tests/animal_stress_lab.tscn`。1 鳄、1 豹、4 蜥，Inspector **Tegu land inertia** 切 Baseline/Heavy/Agile。仅实验蜥陆地惯性引用现有加速/制动源。水陆实验新增生成槽 Profile 选择接口。生产配置与体型参数未调。
+- Windows 1920×1080 RTX 4060 Laptop，热测帧间隔 P95 5.54 ms，物理回调 5.01 ms，姿态采样 0.43 ms，渲染 GPU 1.45 ms。已有缓存导入与两个场景 12 帧退出 0。Main 组合/蜥/近身 30/20/9 项全过。J09/J11 41/47 项全过。
+- P07 47/77、P13 66/82、J10 30/32。水咬 8/34，改动前后的同命令对照失败条目一致。原件与历史结论保留。
+- [调参和第四物种](MANUAL_TUNING.md) · [Windows 验收矩阵](WINDOWS_ACCEPTANCE.md) · [资产署名与缺口](ATTRIBUTION.md) · [完整文件清单和拆批](TASK_HISTORY.md#p151-handoff)。命令及退出码 `logs/agent_workflow/p15/commands.log`。
+- 初测余项已在 P15.2 分别复验并更新。
+
+## 前置 P14 — AUTO PASS / WAITING_MANUAL（2026-11-19）
 
 - Main 泰加蜥活动倍率 1.35，缩短有效施压与重新接近的等待，撤离卡路后重新规划。实测接近峰值 3.28 m/s、撤离 3.18 m/s，配置上限按母体持续最大移速 4.50 m/s。Main 20/20。[调速验收](TASK_HISTORY.md#p143-tegu-pace)。
 - P14.4b 近身核心已接 Main。许可目标能挡停前冲，原闭颌和恢复继续，结算一次命中、一次贴嘴与松口。后退可脱离，新墙仍阻挡。Main 近身 9/9、OpenGL 组合 30/30、P11 72/72、泰加蜥 17/17，导入通过。[最终自动验收](TASK_HISTORY.md#p144-close-contact)。

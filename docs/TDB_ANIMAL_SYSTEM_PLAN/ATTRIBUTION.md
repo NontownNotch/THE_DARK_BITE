@@ -1,5 +1,16 @@
 ﻿# 第三方占位模型署名
 
+## P15 Windows 随包署名与资产余项（2026-11-20）
+
+| 运行资产 | 来源与派生 |
+|---|---|
+| 母鳄 `caiman_tripo_v2.glb`、P04/P06 动画 | NHMWien / Natural History Museum Vienna 黑凯门鳄扫描。工程重新绑骨、制作动作，并用用户提供的 Tripo 候选拟合口腔、绑定到头颌。原 ZIP、贴图与派生哈希见清单。旧网格署名见下。 |
+| 幼体 `juvenile_tripo_v2.glb`、P04 idle/alert | DigitalLife3D 的居氏侏儒凯门鳄幼体，实际物种为 *Paleosuchus palpebrosus*。工程去扫描底板、重绑前爪、制作动作，并拟合 Tripo 口腔。来源与内嵌 CC BY-NC 4.0 见下。 |
+| 美洲豹 P09 v3、P09 AnimationSet | Ear.Rodriguez 的 Jaguar。原 GLB 内嵌 CC BY 4.0。工程保留原材质，适配舌根、喉部权重与四足支撑并制作新片段。 |
+| 泰加蜥 P10 与旧蜥网格 | Froggreen 的 Lizard（原内部命名 tuatara），内嵌 CC BY 4.0。工程以该选用网格派生 P10 动作与口部、足底插槽适配。 |
+
+源链接、原始字节和哈希随 [资产清单](ASSET_MANIFEST.md) 与 [JSON 清单](ASSET_MANIFEST.json) 保留。Tripo 口腔仅记录用户提供与生成器已有元数据，收据和费用历史仍 UNKNOWN。本轮未取得新资产。待验实景包括母幼口缘与闭颌接缝、幼体扫描边缘、豹四足/颌舌变形和蜥近岸浮游。幼体渲染成本及完整导出运行待实测。
+
 ## P02.3幼体接收与派生说明（2026-11-17）
 
 新增原始幼体：`assets/models/animals/black_caiman_child/model_32_-_cuviers_dwarf_caiman.glb`。内嵌作者DigitalLife3D（https://sketchfab.com/DigitalLife3D），来源：https://sketchfab.com/3d-models/model-32-cuviers-dwarf-caiman-cfded694ed2e4d078c498fd2d5aed4ee ，内嵌CC-BY-NC-4.0及 http://creativecommons.org/licenses/by-nc/4.0/ 。只保留既有元数据，不设许可审核前置；原下载日期未知，接收日2026-11-17。实际源物种按作者为Paleosuchus palpebrosus，不冒称黑凯门鳄。

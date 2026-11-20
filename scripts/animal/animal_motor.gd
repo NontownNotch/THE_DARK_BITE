@@ -86,7 +86,11 @@ func advance(actor: CharacterBody3D, intent: AnimalIntent, p: AnimalProfile, tic
 	actor.velocity.x = desired_velocity_mps.x
 	actor.velocity.z = desired_velocity_mps.z
 	actor.velocity.y = minf(actor.velocity.y, 0) if actor.is_on_floor() and not action_airborne else actor.velocity.y - p.gravity_mps2 * dt
-	var ray := PhysicsRayQueryParameters3D.create(before + proposed, before + proposed - Vector3.UP * (p.body_size_m.y / 2 + p.floor_snap_m), world_mask(actor), [actor.get_rid()])
+	var torso: CollisionShape3D = actor.get_node("BodyCollision")
+	var torso_center := before + proposed + actor.global_basis * torso.position
+	var torso_half_height := (torso.shape as BoxShape3D).size.y / 2.0
+	var ray := PhysicsRayQueryParameters3D.create(torso_center,
+		torso_center - Vector3.UP * (torso_half_height + p.floor_snap_m), world_mask(actor), [actor.get_rid()])
 	actor.floor_snap_length = p.floor_snap_m if not actor.get_world_3d().direct_space_state.intersect_ray(ray).is_empty() else 0.0
 	actor.move_and_slide()
 	action_airborne = action_airborne and not actor.is_on_floor()

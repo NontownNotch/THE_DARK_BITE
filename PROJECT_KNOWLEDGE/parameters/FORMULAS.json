@@ -1,5 +1,27 @@
 [
 {
+    "formula_id": "F-INPUT-HEAD-SHAKE-SPLASH",
+    "system": "input",
+    "title": "快速反向摇头产生水花意向",
+    "explanation": "在有效的面部偏航采样中查找依次出现的起点、反转点和当前点。两段方向相反且都达到角差门槛后，网关取得一次水花意向。",
+    "expression": "end_ns-start_ns <= round(window_s*1e9) and (pivot-max(start,end) >= sweep_deg or min(start,end)-pivot >= sweep_deg)",
+    "operations": ["舍弃窗口外的采样。", "按采集顺序检验任一反转峰或谷是否同时达到两段角差。", "清除已使用的采样并提交可消费一次的水花边沿。"],
+    "rounding": "桥接偏航角发送至千分之一度。时间窗口转为整数纳秒，边界计入。",
+    "limits": "面部偏航绝对值受现有 50° 上限约束。丢脸、过期、会话或校准变化、输入中断都清除候选。水域和冷却由 J08 另行判定。",
+    "use_conditions": "聚焦且有效的 live 输入，UDP v3 提供已校准的面部偏航。",
+    "example": "0 ms 的 0°、225 ms 的 18°、450 ms 的 0° 达到门槛，消费一次意向。相同角度拖到 520 ms 则超窗。",
+    "sources": "bridge/head_pose.py / bridge/pose_bridge.py / scripts/input/pose_receiver.gd / scripts/core/input_gateway.gd / tests/jaguar_splash_test.gd",
+    "parameter_ids": [
+        "PAR-INPUT-POSE_RECEIVER-HEAD_SHAKE_SWEEP_DEGREES",
+        "PAR-INPUT-POSE_RECEIVER-HEAD_SHAKE_WINDOW_SECONDS",
+        "PAR-INPUT-HEAD_POSE-MAX_FACE_YAW",
+        "PAR-INPUT-POSE_RECEIVER-TIMEOUT_SECONDS",
+        "PAR-INPUT-POSE_RECEIVER-SOURCE_MAX_AGE_SECONDS"
+    ],
+    "design_status": "PROPOSED",
+    "runtime_status": "Main 合成 UDP 检查通过；摄像头 UNVERIFIED。"
+},
+{
     "formula_id": "F-P13-SPLASH-POSE",
     "system": "presentation",
     "title": "激水花的蓄力、落点与回姿",

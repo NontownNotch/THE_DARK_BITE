@@ -253,6 +253,17 @@ class PoseBridgeTest(unittest.TestCase):
         self.assertAlmostEqual(roll,15.)
         with self.assertRaises(ValueError): head_angles([[0]*4]*4)
 
+    def test_matrix_yaw_is_independent_of_pitch_and_roll(self):
+        from head_pose import head_angles
+        for degrees in (-25, 25):
+            yaw = math.radians(degrees)
+            cosine, sine = math.cos(yaw), math.sin(yaw)
+            matrix = [[cosine, 0, sine, 0], [0, 1, 0, 0],
+                      [-sine, 0, cosine, 0], [0, 0, 0, 1]]
+            pitch, roll, measured = head_angles(matrix, include_yaw=True)
+            self.assertEqual((pitch, roll), (0., 0.))
+            self.assertAlmostEqual(measured, degrees)
+
     def test_face_partial_edge_gate(self):
         inside = [SimpleNamespace(x=.3, y=.4)]*80
         edge = [SimpleNamespace(x=-.03, y=.4)]*20

@@ -11,6 +11,9 @@ func _ready() -> void:
 	config.spawn_points_m.assign(layout.spawn_points_m)
 	super._ready()
 
+func profile_for_slot(index: int) -> AnimalProfile:
+	return config.profiles[index / 2]
+
 func spawn_actor(index: int) -> void:
 	var actor: AnimalActor = ActorScene.instantiate()
 	actor.get_node("AnimalMotor").set_script(preload("res://scripts/animal/water_motor.gd"))
@@ -19,7 +22,7 @@ func spawn_actor(index: int) -> void:
 	actor.get_node("WaterProbe").settings = water_settings
 	actor.get_node("WaterProbe").water_edge.connect(func(_event): water_events += 1)
 	actor.get_node("AnimationDriver").set_script(preload("res://scripts/animal/water_animation_driver.gd"))
-	actor.profile = config.profiles[index / 2]
+	actor.profile = profile_for_slot(index)
 	if actor.profile.species_id == &"caiman":
 		actor.profile = actor.profile.duplicate()
 		actor.profile.body_size_m = layout.caiman_body_size_m
@@ -34,8 +37,6 @@ func spawn_actor(index: int) -> void:
 		actor.profile.animation_set = load("res://resources/animal/jaguar_p09_v1.tres")
 		actor.profile.attack_profile = actor.profile.animation_set.attack_profile
 		actor.profile.rig_map = load("res://assets/models/animals/jaguar/p09/jaguar_native_review_v3.rig.tres")
-		actor.profile.capabilities = actor.profile.capabilities.duplicate()
-		actor.profile.capabilities.append("crawl")
 		actor.get_node("AnimationDriver").set_script(preload("res://scripts/animal/skeletal_animation_driver.gd"))
 		actor.get_node("GroundingSolver").set_script(preload("res://scripts/animal/native_gait_support.gd"))
 	elif actor.profile.species_id == &"tegu":

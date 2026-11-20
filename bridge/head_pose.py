@@ -4,7 +4,7 @@ import math
 import statistics
 
 
-def head_angles(matrix):
+def head_angles(matrix, *, include_yaw=False):
     """Canonical->camera Rz*Ry*Rx rotation; positive pitch points down."""
     if len(matrix) != 4 or any(len(row) != 4 for row in matrix):
         raise ValueError('Expected 4x4 face transform')
@@ -16,8 +16,9 @@ def head_angles(matrix):
     r = [[float(matrix[i][c])/lengths[c] for c in range(3)] for i in range(3)]
     if abs(r[2][0]) > math.sin(math.radians(50)):
         raise ValueError('Face yaw exceeds 50 degrees')
-    return (math.degrees(math.atan2(r[2][1], r[2][2])),
-            math.degrees(math.atan2(r[1][0], r[0][0])))
+    pitch_roll = (math.degrees(math.atan2(r[2][1], r[2][2])),
+                  math.degrees(math.atan2(r[1][0], r[0][0])))
+    return (*pitch_roll, math.degrees(math.asin(-r[2][0]))) if include_yaw else pitch_roll
 
 
 class IntentFilter:

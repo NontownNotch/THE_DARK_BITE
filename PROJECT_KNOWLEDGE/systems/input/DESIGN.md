@@ -21,7 +21,7 @@
 
 W/S前后、A/D转向、Space攻击始终可接管相应动作；F2切为纯键盘，再按恢复live。方向键观察镜头。L2和R2同时超过20%形成一次攻击请求，两者都回到10%以下才能重新触发；触发当帧两者较小值超过85%才是强档。缓慢按下通常先触发弱档，之后按深不会让这次请求自动变强。
 
-L1+R1可请求一次180°急转，须双释放才可再触发。Shift突进、Q急转和甩动动作入口当前关闭。没有可用的Q水花操作。
+L1+R1可请求一次180°急转，须双释放才可再触发。开启摄像头并完成校准后，快速左右或右左摆头可请求一次甩水花。Q 也可请求同一动作。母体在水里且动作可用时才会甩出水花。缓慢转头、单向转头和点头都不会触发。摄像头手感待实机验证。
 
 T只重新校准并冻结母体运动，保留位置与关卡进度；敌人和计时仍继续。R是整关重置并重校准。校准后要回中并释放移动键/攻击键/肩键/扳机，避免旧输入突然恢复动作。
 
@@ -56,6 +56,13 @@ Python负责摄像头原始画面；Godot接UDP数值，另可显示已标注的
 ### 怎样读表
 
 类别：A玩法，C战斗，E敌人与AI，G移动物理，H场景碰撞动画，I界面/视觉与感官表现，J技术配置，K调试。位置、索引、协议号与文件统计不是通用平衡旋钮。范围如来自export_range只约束Inspector编辑提示，代码另有clamp时才是运行限制。
+
+### 类别 A
+
+| ID／名称／用途 | 默认 → 当前实现 | 运行时有效值 | 单位／范围 | 增大／减小 | 设计／实现状态 |
+|---|---|---|---|---|---|
+| <a id="par-input-pose_receiver-head_shake_sweep_degrees"></a>**PAR-INPUT-POSE_RECEIVER-HEAD_SHAKE_SWEEP_DEGREES**<br>摇头触发水花的单程偏航差<br>相反方向的两段横摆各自须达到的角差 | 18.0 → 18.0 | 18.0，Main 合成 UDP v3 手势边界通过。摄像头 UNVERIFIED。 | degree<br>1.0…50.0 | ↑每一程需要更大的横摆<br>↓较小的反向横摆即可触发 | PROPOSED / VERIFIED |
+| <a id="par-input-pose_receiver-head_shake_window_seconds"></a>**PAR-INPUT-POSE_RECEIVER-HEAD_SHAKE_WINDOW_SECONDS**<br>双向摇头的最长识别窗口<br>用采集时间限制两段相反横摆的总时长 | 0.45 → 0.45 | 0.45，Main 合成 UDP v3 手势边界通过。摄像头 UNVERIFIED。 | s<br>0.1…1.0 | ↑允许动作更慢<br>↓需要更快完成反向横摆 | PROPOSED / VERIFIED |
 
 ### 类别 C
 
@@ -198,6 +205,20 @@ Python负责摄像头原始画面；Godot接UDP数值，另可显示已标注的
 ### 本系统公式与计算案例
 
 下列例子是说明运算步骤，不是新批准的设计值。每个公式的参数依赖由FORMULAS.json中的Parameter ID关联；同一参数修改后必须复核所有引用它的公式。
+
+#### F-INPUT-HEAD-SHAKE-SPLASH — 快速反向摇头产生水花意向
+
+在有效的面部偏航采样中查找依次出现的起点、反转点和当前点。两段方向相反且都达到角差门槛后，网关取得一次水花意向。
+
+计算顺序：end_ns-start_ns <= round(window_s*1e9) and (pivot-max(start,end) >= sweep_deg or min(start,end)-pivot >= sweep_deg)
+
+取整：桥接偏航角发送至千分之一度。时间窗口转为整数纳秒，边界计入。。限制：面部偏航绝对值受现有 50° 上限约束。丢脸、过期、会话或校准变化、输入中断都清除候选。水域和冷却由 J08 另行判定。。条件：聚焦且有效的 live 输入，UDP v3 提供已校准的面部偏航。。
+
+例子：0 ms 的 0°、225 ms 的 18°、450 ms 的 0° 达到门槛，消费一次意向。相同角度拖到 520 ms 则超窗。
+
+输入参数ID：PAR-INPUT-POSE_RECEIVER-HEAD_SHAKE_SWEEP_DEGREES、PAR-INPUT-POSE_RECEIVER-HEAD_SHAKE_WINDOW_SECONDS、PAR-INPUT-HEAD_POSE-MAX_FACE_YAW、PAR-INPUT-POSE_RECEIVER-TIMEOUT_SECONDS、PAR-INPUT-POSE_RECEIVER-SOURCE_MAX_AGE_SECONDS。输出是上述表达式的结果；不是另一个独立维护的配置值。
+
+代码来源：bridge/head_pose.py / bridge/pose_bridge.py / scripts/input/pose_receiver.gd / scripts/core/input_gateway.gd / tests/jaguar_splash_test.gd。公式状态：PROPOSED；Main 合成 UDP 检查通过；摄像头 UNVERIFIED。。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
 
 #### F-INPUT-TRIGGER — 双扳机单次攻击及强弱档
 

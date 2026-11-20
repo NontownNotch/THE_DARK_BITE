@@ -1,3 +1,9 @@
+## P15 六角色压力场（2026-11-20）
+
+`scenes/tests/animal_stress_lab.tscn` 复用 P13 调度、模型与姿态。生成槽可覆盖所选 Profile。阵容 1 鳄、1 豹、4 蜥，由现有 Motor 各推进一次。三档蜥陆地惯性引用已登记的实验 Profile 数值并在实验实例生效。Windows 热测、冷导入待验与复现命令见 [Windows 验收](../../../docs/TDB_ANIMAL_SYSTEM_PLAN/WINDOWS_ACCEPTANCE.md)。
+
+P15.2 恢复鳄、豹实验 Profile 的原设计水面能力，岸上支撑和贴地吸附读取当次已安装的躯干 BoxShape3D 尺寸及偏移，补齐 P11 拟合与 P13 坡面共享的几何来源。浮力用已校准的实验水陆尺寸。P07 77/77，P13 Windows 82/82。独立冷导入与 Windows PCK 已验证。
+
 ## P14 主关卡母体实图水面试用（2026-11-19）
 
 P14 Main 近身同行阻挡由当前躯干盒以 P11 比例派生，保留局部中心和高度。脚底、水底与支撑射线继续查地形层。同行已贴合时可减小接触深度，不放行新墙。

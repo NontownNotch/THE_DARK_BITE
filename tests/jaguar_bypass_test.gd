@@ -37,8 +37,26 @@ func strike() -> void:
 	check(game.combat.request_attack("strong"), "real resolver accepts attack")
 	game.combat.advance(.16, game.mother, [actor])
 
+func place_ambush(spot: Vector3) -> void:
+	actor.global_position = spot
+	actor.rotation = Vector3.ZERO
+	if actor.main_motor != null:
+		var motor = actor.main_motor
+		motor.body.global_position = spot - Vector3.UP * motor._height_offset
+		motor.body.global_rotation = Vector3.ZERO
+		motor.clear_request()
+		motor.sync_proxy()
+	actor.encounter._stop()
+	game.mother.global_position = spot + Vector3(0, 0, 2)
+	game.mother.rotation = Vector3.ZERO
+
 func run() -> void:
 	game = load("res://scenes/main.tscn").instantiate()
+	# This fixture advances the legacy Resolver directly, without the P06 action clock.
+	game.use_mother_motor = false
+	game.use_mother_p06 = false
+	game.use_mother_p07_water = false
+	game.use_mother_p13_pose = false
 	game.get_node("InputGateway").start_live = false
 	game.get_node("InputGateway").pose.port = 0
 	root.add_child(game)
@@ -122,16 +140,13 @@ func run() -> void:
 	game.director.start_level()
 	game.director.finish_learning(true)
 	var spot: Vector3 = actor.motion.home
-	game.mother.global_position = spot + Vector3(0, 0, 2)
-	game.mother.rotation = Vector3.ZERO
+	place_ambush(spot)
 	strike()
 	game.mother.global_position = game.mother.routes.anchor("A")
 	for i in 80:
 		actor.advance(1.0 / 60)
 	check(actor.health.rearmed, "real unseen departure after stagger rearms")
-	actor.global_position = spot
-	actor.rotation = Vector3.ZERO
-	game.mother.global_position = spot + Vector3(0, 0, 2)
+	place_ambush(spot)
 	game.combat.advance(2, game.mother, [])
 	strike()
 	check(kills == 1 and game.director.strong_outcome == "strong_encounter_killed", "real two-hit death records separate killed outcome")

@@ -52,7 +52,7 @@
 | P14.2 | 母体 Motor、返航与生产动画/攻击 | AUTO PASS / WAITING_MANUAL | [平面 Motor](#p142a-mother-motor) · [P06 攻击](#p142b-mother-bite) · [浮力和姿态](#p142c-main-water) · [历史岸线试用，已取消](#p142c-bank) |
 | P14.3 | 蜥 Motor、动作与遭遇 | AUTO PASS / WAITING_VISUAL | [Main 接入与撤离/死亡证据](#p143-main-tegu) |
 | P14.4 | 豹 Motor、动作、伤害及主关卡组合验收 | AUTO PASS / WAITING_MANUAL | [P14.4a 豹接入](#p144-main-jaguar)，[P14.4b 生产反馈与碰撞](#p144-close-contact) |
-| P15 | 调参、性能与Windows交付 | NOT_STARTED | — |
+| P15 | 调参、性能与Windows交付 | AUTO PASS / WAITING_MANUAL（正式 EXE 待验） | [初测](#p151-handoff) · [续批](#p152-close) |
 
 ## 累计完成与验收记录
 
@@ -956,3 +956,19 @@ SurfaceSwim用每tick动画头尾轴校平，并将头参考压到水平面下.0
 
 - Main 活动倍率 1.35。巡逻 1.60→2.16 m/s 请求，接近 3.00→4.05 m/s 请求，持续有效施压 3.00→2.22 s。水中提高加速和转向响应。撤离请求由原 4.00 m/s 提升到母体持续移速上限，当前为 4.50 m/s。短冲未计入。受阻或丢路线后按现有规划间隔重试出口。
 - 原实际出口与区外驻留证据保留。实图测试峰值 3.275 m/s 接近、3.184 m/s 撤离。模拟丢路线后重新选路并真实退出。Main 20/20、原路径 55/55、P10 地图 12/12、组合 30/30，Godot 导入及 OpenGL 启动通过。实际手感与硬件 UNVERIFIED。参数 `tegu_p10_pace_scale`，日志及文件清单见 `logs/agent_workflow/p14_tegu_pace/`。
+
+<a id="p151-handoff"></a>
+### 2026-11-20 P15.1 — 预设、压力测量及 Windows 交付手册（PARTIAL）
+
+- 实际文件共 11 个。`scripts/animal/{water_lab.gd,stress_lab.gd,stress_lab.gd.uid}`、`scenes/tests/animal_stress_lab.tscn`、本目录 `{MANUAL_TUNING,WINDOWS_ACCEPTANCE,ATTRIBUTION,STATUS,TASK_HISTORY}.md`、`docs/AI_HANDOFF.md`、`PROJECT_KNOWLEDGE/systems/world/IMPLEMENTATION.md`。
+- 既有骨架与姿态调度的六角色压力入口，三档只派生蜥陆地加速/制动。实验生成槽可选 Profile。未改生产场景、运行依赖和已登记参数源值。压力场三档有实际行程。Windows 1080p 帧间隔 P95 5.54 ms，GPU P95 1.45 ms。热启动全程 17.60 s，已有缓存的导入 11.57 s。
+- Main 30/30、20/20、9/9。J09 41/41，J11 47/47，J10 30/32（旧双击死亡与提前死亡结果断言）。P07 47/77、P13 66/82、水咬 8/34。水咬单独用改动前 WaterLab 与当前 WaterLab 在 60 Hz 重放，26 项失败相同。P07/P13/J10 未做基线归因。关联启动退出 0。日志见 `logs/agent_workflow/p15/`。测试累计触及五分钟预算。
+- P15.2 待补。定位独立实验的水陆、坡死、咬合及 J10 失败，以 K 固定镜头复验完整流程。核体型对碰撞、导航、镜头、脚和攻击采样的实际派生，补冷导入、首次出画、动画分项和导出实机。导出模板缺失。视觉及 USB DualSense、摄像头、触觉均 UNVERIFIED。随包署名和第四物种步骤已经交付。未启动下一批。
+
+<a id="p152-close"></a>
+### 2026-11-20 P15.2 — 实验修复、K 实录与 Windows 数据包
+
+- P07/P11 缺失鳄豹游泳能力配置。P13 鳄实际躯干与根偏移导致地面支撑和下坡吸附漏探。两条探测读取同一已装躯干盒，轨迹、浮力设计值和 hurtbox 保留。J10 旧兼容攻击路径显式选定，两个伏击均把根与 P09 Motor 对齐至试验点。没有新增稳定数值 ID。
+- P07 77/77，P11 陆 72/72、水 40/40，P13 Windows 82/82，J10 32/32，Main 组合 30/30。Main 岸线旧夹具 21/22，正向吻部净空阻断与 P14 对照一致，该制作和验收已取消。K 输出 AVI，含母鳄侧面匀速 10 秒和两角度实测，以及三物种坡、浮、死亡与重置。完整逐镜目测和实体硬件均 UNVERIFIED。
+- 冷导入 61.17 s，独立 Windows PCK 经 OpenGL 及 headless Main 12 帧退出 0。首包丢数组的失败保留。关闭文本资源二进制化后确认包内三套 AttackProfile 有效。随包署名与清单。首帧/动画分项、主地图持续性能和缺模板的正式 EXE UNVERIFIED。未发布。
+- 本续批文件共 13 个。`export_presets.cfg`、`project.godot`、`resources/animal/lab_config.tres`、`scripts/animal/{animal_motor,water_probe,water_lab}.gd`、`tests/jaguar_bypass_test.gd`、本目录 `{MANUAL_TUNING,WINDOWS_ACCEPTANCE,STATUS,TASK_HISTORY}.md`、`docs/AI_HANDOFF.md`、`PROJECT_KNOWLEDGE/systems/world/IMPLEMENTATION.md`。准确命令、失败和输出见 `logs/agent_workflow/p15_2/`。停止于 P15。

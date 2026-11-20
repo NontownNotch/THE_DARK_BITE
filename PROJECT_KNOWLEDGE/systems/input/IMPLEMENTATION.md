@@ -1,5 +1,7 @@
 # 输入的技术实现
 
+2026-11-19 摇头水花。Python 在脸部通道有效时随 UDP v3 发送可选 `head_yaw_deg`。PoseReceiver 按 `capture_id` 的采集时序识别双向横摆并保存一次性边沿，InputGateway 只在聚焦并可用的 live 模式将它合入 `splash_escape`。缺少面部偏航、超时、会话或校准代际变化都会清空候选。F2、T、R 和失焦/回焦也丢弃候选。水域和动作许可仍由 Main 的 SplashEscape 路径判定。摄像头实测 UNVERIFIED。
+
 2026-11-16 改键修复：原F8会触发编辑器停止运行，现用H（定向检查项目现有绑定未占用）；按钮与文档同步。改键17项/Input126均0失败，import/Main12退出0；旧16项/47感知为前序结果。本次真实编辑器操作UNVERIFIED；命令logs/agent_workflow/noise-key-h-commands.log。
 
 2026-11-16 移动噪声调试键：InputGateway._unhandled_key_input在debug build、游戏聚焦、H首次按下时发movement_noise_toggle_requested；echo/松键不触发。GameLoop连接至_toggle_movement_noise，与运行时MovementNoiseToggle按钮复用逻辑。NoiseEmitter.movement_muted默认false，只门控sample的移动声音分支，时钟/攻击/emit_splash不变；reset恢复false并更新按钮文字。此布尔值是临时调试状态，无新平衡数值/阈值/参数默认变更；不改主场景或母体运动。16项定向、Input126/Perception47均0失败，import/Main12退出0；视觉/实体硬件UNVERIFIED；精确命令logs/agent_workflow/noise-toggle-commands.log。
