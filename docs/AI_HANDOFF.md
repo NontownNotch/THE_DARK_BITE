@@ -1,4 +1,5 @@
 ﻿# AI_HANDOFF
+- 2026-11-21 O01 主线加宽、绕后收窄并贯通隐蔽洞。实测主线 10–12 m、东侧窄段 4.6 m、洞宽 3.2 m。Godot 4.7.2 导入、12 帧、定向 53/53。F6 `res://scenes/opening/opening_bay.tscn`，W/S 前后、A/D 转向、R 重来。[试玩单](opening/PLAYTEST.md)人工复验 UNVERIFIED，[俯视图](opening/BAY_MAP.svg)。下一任务 O02。命令与证据 `logs/agent_workflow/o01_cave/`。
 - 2026-11-20 已将 P00–P15 设计要点归入八个系统 DESIGN 正文。链接、生成数值区和文档差异检查见 `logs/agent_workflow/p_design_docs/`。下一步按 [Windows 人工清单](TDB_ANIMAL_SYSTEM_PLAN/WINDOWS_ACCEPTANCE.md) 在 Main 核完整遭遇和返航，逐镜复核动作，再验正式 EXE 与实体设备。
 - 2026-11-20 P15.2。冷导入 61.17 s，Windows PCK 启动及三攻击资源通过。实验 P07/P13/水咬 77/82/40、J10 32、Main 30 项全过。F6 `animal_stress_lab.tscn` 切三档，按 Windows 清单复核正式 EXE、逐镜画面与设备。详见 [P15 状态](TDB_ANIMAL_SYSTEM_PLAN/STATUS.md)，录像和包 `logs/agent_workflow/p15_2/`。
 - 2026-11-19 摇头水花接入 Main。校准后 0.45 s 内两段反向横摆各 ≥18°，与 Q 共用水域、前摇和冷却。F6 开启 live，入水后对比快速摇头、慢转头、点头和 Q。关键文件 `bridge/pose_bridge.py`、`scripts/input/pose_receiver.gd`、`scripts/core/input_gateway.gd`。Main 导入/12 帧、摇头 12 项、接收器、Python 32 项及参数检查通过。原 J08 7 项仍与基线相同。摄像头、Python 3.11 实跑及画面 UNVERIFIED。命令见 `logs/agent_workflow/head_shake/`。
@@ -8,5 +9,4 @@
 - Main P06 青色躯干盒宽 1.04 m、长 1.60 m、局部 Z 中心 -0.95 m。B 查看线框，前胸保留返航转身余量。Main 54/54、旧 Motor 61/61，导入和 12 帧通过。画面与硬件待验。
 - 母鳄陆地/水面按实际转速混合轻转与重转，动作相位随运动，松手渐退。Main 36/36、P06 动画 40/40、姿态 25/25、豹 909/909。F6 核轻点与持续 A/D。
 - Main 已保存启用 P06。母鳄展示 2→2.5 倍，Inspector `mother_p06_visual_scale`。实图水面 -0.135 m 统一驱动浮姿、吻端及喷溅，中心 -0.2175 m。Main 26/26，实景和硬件待验。
-- Main Inspector `use_mother_motor` 启用平面 Motor，`use_mother_p06` 同时启用骨架和 P06 攻击。脚本默认关闭，当前 Main 已保存开启，也可用 `-- --main-mother-p06`。平面 Motor 61/61、旧路径 53/53，覆盖 B 主渠和支渠抵达、R、T 和模拟失焦。
-- Main Inspector `use_juvenile_visuals` 默认开，关恢复方盒。两只幼体展示 2.25 倍，按警报选 idle/alert，原两出生节点中点为守护及返航目标。画面及硬件 UNVERIFIED。F6 完成教学后核 Space/Q、母幼比例、水线、返航与 R/T。关键入口 `game_loop.gd`、`main_mother_motor.gd`、`main_mother_bite.gd`，日志 `logs/agent_workflow/p14_2a/` 和 `p14_2b/`。
+- Main Inspector `use_mother_motor` 启用平面 Motor，`use_mother_p06` 同时启用骨架和 P06 攻击。脚本默认关闭，当前 Main 已保存开启，也可用 `-- --main-mother-p06`。平面 Motor 61/61、旧路径 53/53，覆盖 B 主渠和支渠抵达、R、T 和模拟失焦。 Main Inspector `use_juvenile_visuals` 默认开，关恢复方盒。两只幼体展示 2.25 倍，按警报选 idle/alert，原两出生节点中点为守护及返航目标。画面及硬件 UNVERIFIED。F6 完成教学后核 Space/Q、母幼比例、水线、返航与 R/T。关键入口 `game_loop.gd`、`main_mother_motor.gd`、`main_mother_bite.gd`，日志 `logs/agent_workflow/p14_2a/` 和 `p14_2b/`。

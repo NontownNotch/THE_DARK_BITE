@@ -1,0 +1,655 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/opening/opening_bay.gd" id="1_bay"]
+[ext_resource type="Script" path="res://scripts/core/input_gateway.gd" id="2_input"]
+[ext_resource type="Script" path="res://scripts/animal/water_volume.gd" id="3_water"]
+
+[sub_resource type="Environment" id="Environment"]
+background_mode = 1
+background_color = Color(0.0980, 0.1529, 0.1765, 1)
+
+[sub_resource type="StandardMaterial3D" id="Land"]
+shading_mode = 0
+albedo_color = Color(0.4078, 0.3608, 0.2863, 1)
+
+[sub_resource type="StandardMaterial3D" id="JaguarLand"]
+shading_mode = 0
+albedo_color = Color(0.5529, 0.4118, 0.3020, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mud"]
+shading_mode = 0
+albedo_color = Color(0.3137, 0.2235, 0.1765, 1)
+
+[sub_resource type="StandardMaterial3D" id="MudRidge"]
+shading_mode = 0
+albedo_color = Color(0.4431, 0.3059, 0.2235, 1)
+
+[sub_resource type="StandardMaterial3D" id="Deep"]
+shading_mode = 0
+albedo_color = Color(0.0824, 0.2549, 0.3412, 1)
+
+[sub_resource type="StandardMaterial3D" id="Shallow"]
+shading_mode = 0
+albedo_color = Color(0.3216, 0.5490, 0.5137, 1)
+
+[sub_resource type="StandardMaterial3D" id="RefugeFloor"]
+shading_mode = 0
+albedo_color = Color(0.1451, 0.3686, 0.3961, 1)
+
+[sub_resource type="StandardMaterial3D" id="Reed"]
+shading_mode = 0
+albedo_color = Color(0.3882, 0.5137, 0.4039, 1)
+
+[sub_resource type="StandardMaterial3D" id="Water"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.2353, 0.5725, 0.6275, 0.34)
+
+[sub_resource type="StandardMaterial3D" id="White"]
+shading_mode = 0
+albedo_color = Color(0.9490, 0.9216, 0.8000, 1)
+
+[sub_resource type="StandardMaterial3D" id="WhiteCore"]
+shading_mode = 0
+albedo_color = Color(0.8118, 0.7725, 0.6549, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mother"]
+shading_mode = 0
+albedo_color = Color(0.0353, 0.1686, 0.2078, 1)
+
+[sub_resource type="StandardMaterial3D" id="Nose"]
+shading_mode = 0
+albedo_color = Color(0.4824, 0.7255, 0.6824, 1)
+
+[sub_resource type="StandardMaterial3D" id="Eyes"]
+shading_mode = 0
+albedo_color = Color(0.7961, 0.8510, 0.6784, 1)
+
+[sub_resource type="StandardMaterial3D" id="Young"]
+shading_mode = 0
+albedo_color = Color(0.3176, 0.6824, 0.6902, 1)
+
+[sub_resource type="StandardMaterial3D" id="Tegu"]
+shading_mode = 0
+albedo_color = Color(0.9059, 0.6039, 0.3255, 1)
+
+[sub_resource type="StandardMaterial3D" id="Jaguar"]
+shading_mode = 0
+albedo_color = Color(0.9529, 0.4353, 0.2980, 1)
+
+[sub_resource type="StandardMaterial3D" id="Exit"]
+shading_mode = 0
+albedo_color = Color(0.4902, 0.7137, 0.6902, 1)
+
+[sub_resource type="BoxMesh" id="Driftwood"]
+material = SubResource("White")
+size = Vector3(0.64, 0.32, 4.46)
+
+[sub_resource type="BoxMesh" id="DriftwoodFork"]
+material = SubResource("WhiteCore")
+size = Vector3(0.24, 0.19, 1.5)
+
+[sub_resource type="BoxMesh" id="Eye"]
+material = SubResource("Eyes")
+size = Vector3(0.13, 0.055, 0.18)
+
+[sub_resource type="BoxMesh" id="Hatchling"]
+material = SubResource("Young")
+size = Vector3(0.75, 0.39, 1.58)
+
+[sub_resource type="BoxMesh" id="TeguBlock"]
+material = SubResource("Tegu")
+size = Vector3(0.59, 0.37, 1.57)
+
+[sub_resource type="BoxMesh" id="JaguarBlock"]
+material = SubResource("Jaguar")
+size = Vector3(0.86, 1.75, 3.54)
+
+[sub_resource type="BoxMesh" id="ReedStem"]
+material = SubResource("Reed")
+size = Vector3(0.23, 1.5, 0.24)
+
+[sub_resource type="BoxMesh" id="ExitPost"]
+material = SubResource("Exit")
+size = Vector3(0.42, 0.82, 0.42)
+
+[sub_resource type="PlaneMesh" id="Surface"]
+material = SubResource("Water")
+size = Vector2(52, 148)
+
+[sub_resource type="BoxShape3D" id="ProbeHull"]
+size = Vector3(1.88, 0.44, 7)
+
+[sub_resource type="BoxShape3D" id="EdgeShape"]
+size = Vector3(10.6, 2, 0.6)
+
+[sub_resource type="Curve3D" id="Juveniles"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -2.05, 0.075, -10.55, 0, 0, 0, 0, 0, 0, -1.45, 0.075, -4.6, 0, 0, 0, 0, 0, 0, -1.2, 0.075, 1, 0, 0, 0, 0, 0, 0, -1.2, 0.075, 14, 0, 0, 0, 0, 0, 0, -1.2, 0.075, 24, 0, 0, 0, 0, 0, 0, -1.35, 0.075, 33, 0, 0, 0, 0, 0, 0, -2.2, 0.075, 40, 0, 0, 0, 0, 0, 0, -3.3, 0.075, 49, 0, 0, 0, 0, 0, 0, -5.15, 0.075, 55, 0, 0, 0, 0, 0, 0, -5.25, 0.075, 68, 0, 0, 0, 0, 0, 0, -5.9, 0.075, 77, 0, 0, 0, 0, 0, 0, -5.9, 0.075, 83.5),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 12
+
+[sub_resource type="Curve3D" id="JaguarRetreat"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 6.5, 0.61, 30.5, 0, 0, 0, 0, 0, 0, 11, 0.61, 30.5, 0, 0, 0, 0, 0, 0, 15.5, 0.61, 30.5, 0, 0, 0, 0, 0, 0, 19, 0.61, 27, 0, 0, 0, 0, 0, 0, 25, 0.61, 26),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0)
+}
+point_count = 5
+
+[sub_resource type="Curve3D" id="MudBypass"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -4.7, 0.075, 82.5, 0, 0, 0, 0, 0, 0, -4.2, 0.075, 73.6, 0, 0, 0, 0, 0, 0, 2, 0.075, 73.6, 0, 0, 0, 0, 0, 0, 11, 0.075, 73.6, 0, 0, 0, 0, 0, 0, 18, 0.075, 73.6, 0, 0, 0, 0, 0, 0, 16.35, 0.075, 65, 0, 0, 0, 0, 0, 0, 16.8, 0.075, 59.5, 0, 0, 0, 0, 0, 0, 18.4, 0.075, 52.7, 0, 0, 0, 0, 0, 0, 16.8, 0.075, 46.3, 0, 0, 0, 0, 0, 0, 17.4, 0.075, 37.1),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 10
+
+[sub_resource type="Curve3D" id="Downstream"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -4.7, 0.075, 82.5, 0, 0, 0, 0, 0, 0, -4.5, 0.075, 93, 0, 0, 0, 0, 0, 0, -4.5, 0.075, 107, 0, 0, 0, 0, 0, 0, -4.5, 0.075, 120),
+"tilts": PackedFloat32Array(0, 0, 0, 0)
+}
+point_count = 4
+
+[sub_resource type="Curve3D" id="Coast"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0.075, -8, 0, 0, 0, 0, 0, 0, 0, 0.075, 1, 0, 0, 0, 0, 0, 0, 0, 0.075, 14, 0, 0, 0, 0, 0, 0, 0, 0.075, 23, 0, 0, 0, 0, 0, 0, 0.1, 0.075, 31, 0, 0, 0, 0, 0, 0, -0.95, 0.075, 37.8, 0, 0, 0, 0, 0, 0, -1.7, 0.075, 43.4, 0, 0, 0, 0, 0, 0, -2.5, 0.075, 47, 0, 0, 0, 0, 0, 0, -4, 0.075, 52, 0, 0, 0, 0, 0, 0, -4, 0.075, 63, 0, 0, 0, 0, 0, 0, -4.2, 0.075, 72, 0, 0, 0, 0, 0, 0, -4.7, 0.075, 82.5),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 12
+
+[sub_resource type="Curve3D" id="CaveReturn"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 17.4, 0.075, 37.1, 0, 0, 0, 0, 0, 0, 16.8, 0.075, 46.3, 0, 0, 0, 0, 0, 0, 18.4, 0.075, 52.7, 0, 0, 0, 0, 0, 0, 13.8, 0.075, 52.7, 0, 0, 0, 0, 0, 0, 7, 0.075, 52.7, 0, 0, 0, 0, 0, 0, 1, 0.075, 52.7, 0, 0, 0, 0, 0, 0, -5.2, 0.075, 52.7),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 7
+
+[node name="OpeningBay" type="Node3D"]
+script = ExtResource("1_bay")
+
+[node name="Bay" type="Node3D" parent="."]
+
+[node name="Terrain" type="Node3D" parent="Bay"]
+
+[node name="NorthwestBank" type="CSGPolygon3D" parent="Bay/Terrain"]
+position = Vector3(0, 0.55, 0)
+rotation = Vector3(-1.570796, 0, 0)
+polygon = PackedVector2Array(-19, 24, 33, 24, 33, 20, -19, 20)
+depth = 2.5
+material = SubResource("Land")
+use_collision = true
+collision_layer = 1
+collision_mask = 0
+
+[node name="WestBank" type="CSGPolygon3D" parent="Bay/Terrain"]
+position = Vector3(0, 0.55, 0)
+rotation = Vector3(-1.570796, 0, 0)
+polygon = PackedVector2Array(-19, 20, -7.5, 20, -7.5, 3, -6.5, -3, -6.5, -22, -7.5, -29, -7.5, -39, -8, -45, -11, -51, -11, -67, -12, -74, -12, -83, -11.5, -90, -11.5, -124, -19, -124)
+depth = 2.5
+material = SubResource("Land")
+use_collision = true
+collision_layer = 1
+collision_mask = 0
+
+[node name="EastBank" type="CSGPolygon3D" parent="Bay/Terrain"]
+position = Vector3(0, 0.55, 0)
+rotation = Vector3(-1.570796, 0, 0)
+polygon = PackedVector2Array(5, 20, 33, 20, 33, -124, -1.5, -124, -1.5, -90, -0.5, -83, 0.8, -80, 4, -75.8, 11.5, -75.8, 14, -77.5, 15.3, -80, 21.5, -80, 22.5, -76, 22.5, -72, 19.1, -66, 19.1, -58.5, 22.3, -55, 22.3, -50.5, 19.1, -46, 21.9, -41.5, 22, -37, 22, -30, 17, -30, 14, -28, 5.75, -28, 4.5, -26, 3.5, -20, 3.5, -3, 5, 4)
+depth = 2.5
+material = SubResource("Land")
+use_collision = true
+collision_layer = 1
+collision_mask = 0
+
+[node name="JaguarShelf" type="CSGPolygon3D" parent="Bay/Terrain"]
+position = Vector3(0, 0.57, 0)
+rotation = Vector3(-1.570796, 0, 0)
+polygon = PackedVector2Array(4.5, -26, 10, -25, 14, -26, 17, -28, 17, -32, 14, -35, 12.8, -38.9, 11.2, -40.3, 7.3, -40.3, 6.7, -36.4, 5.2, -34, 4.5, -31)
+depth = 2.5
+material = SubResource("JaguarLand")
+use_collision = true
+collision_layer = 1
+collision_mask = 0
+
+[node name="MudBank" type="CSGPolygon3D" parent="Bay/Terrain"]
+position = Vector3(0, 2.5, 0)
+rotation = Vector3(-1.570796, 0, 0)
+polygon = PackedVector2Array(1.45, -39, 12, -39, 14.5, -43, 14.5, -60, 13.5, -65, 13.5, -69, 10, -70, 0, -69.5, -1, -66, -1, -52, 1.6, -47, 1.45, -43)
+depth = 3.8
+material = SubResource("Mud")
+use_collision = true
+collision_layer = 1
+collision_mask = 0
+
+[node name="CaveCut" type="CSGBox3D" parent="Bay/Terrain/MudBank"]
+position = Vector3(6.5, -52.7, -2.675)
+operation = 2
+size = Vector3(18, 3.2, 2.65)
+material = SubResource("MudRidge")
+
+[node name="MudRidge" type="CSGPolygon3D" parent="Bay/Terrain"]
+position = Vector3(0, 2.77, 0)
+rotation = Vector3(-1.570796, 0, 0)
+polygon = PackedVector2Array(2.3, -40, 11.5, -40, 13.6, -43.6, 13.6, -59.5, 12.5, -65, 12.45, -68, 9.8, -69, 0.8, -68.5, -0.15, -65.4, -0.1, -52.5, 2.45, -47, 2.3, -43)
+depth = 0.31
+material = SubResource("MudRidge")
+
+[node name="DeepBed" type="CSGPolygon3D" parent="Bay/Terrain"]
+position = Vector3(0, -1.15, 0)
+rotation = Vector3(-1.570796, 0, 0)
+polygon = PackedVector2Array(-19, 24, 33, 24, 33, -124, -19, -124)
+depth = 0.35
+material = SubResource("Deep")
+use_collision = true
+collision_layer = 2
+collision_mask = 0
+
+[node name="ShallowBed" type="CSGPolygon3D" parent="Bay/Terrain"]
+position = Vector3(0, -0.25, 0)
+rotation = Vector3(-1.570796, 0, 0)
+polygon = PackedVector2Array(-1.8, -26, 3.35, -24.6, 5.2, -27.8, 5.05, -34.5, 2.25, -36, -1.5, -35.8, -2, -30)
+depth = 1.1
+material = SubResource("Shallow")
+use_collision = true
+collision_layer = 2
+collision_mask = 0
+
+[node name="RefugeBed" type="CSGPolygon3D" parent="Bay/Terrain"]
+position = Vector3(0, -0.65, 0)
+rotation = Vector3(-1.570796, 0, 0)
+polygon = PackedVector2Array(-11.7, -75.5, -1, -75.5, 0.5, -79.5, -0.8, -86, -1.5, -89.5, -10.4, -89.5, -11.8, -84)
+depth = 0.65
+material = SubResource("RefugeFloor")
+use_collision = true
+collision_layer = 2
+collision_mask = 0
+
+[node name="OutletEnd" type="StaticBody3D" parent="Bay/Terrain"]
+position = Vector3(-6.5, 0, 124.05)
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Bay/Terrain/OutletEnd"]
+shape = SubResource("EdgeShape")
+
+[node name="Water" type="Node3D" parent="Bay"]
+position = Vector3(7, 0, 50)
+script = ExtResource("3_water")
+
+[node name="Surface" type="MeshInstance3D" parent="Bay/Water"]
+position = Vector3(0, 0, 0)
+mesh = SubResource("Surface")
+
+[node name="Props" type="Node3D" parent="Bay"]
+
+[node name="Whitewood" type="MeshInstance3D" parent="Bay/Props"]
+position = Vector3(-3.7, 0.16, -12.5)
+rotation = Vector3(0, -0.69, 0)
+mesh = SubResource("Driftwood")
+
+[node name="WhitewoodFork" type="MeshInstance3D" parent="Bay/Props"]
+position = Vector3(-3.0525, 0.2, -13.1825)
+rotation = Vector3(0, 0.59, 0)
+mesh = SubResource("DriftwoodFork")
+
+[node name="Reed1" type="MeshInstance3D" parent="Bay/Props"]
+position = Vector3(-11.85, 0.26, 76.1)
+mesh = SubResource("ReedStem")
+
+[node name="Reed2" type="MeshInstance3D" parent="Bay/Props"]
+position = Vector3(-11.58, 0.4, 76.7)
+rotation = Vector3(0, 0.41, 0)
+mesh = SubResource("ReedStem")
+
+[node name="Reed3" type="MeshInstance3D" parent="Bay/Props"]
+position = Vector3(-11.3, 0.54, 78)
+rotation = Vector3(0, 0.82, 0)
+mesh = SubResource("ReedStem")
+
+[node name="Reed4" type="MeshInstance3D" parent="Bay/Props"]
+position = Vector3(-11.75, 0.26, 79.4)
+rotation = Vector3(0, 1.23, 0)
+mesh = SubResource("ReedStem")
+
+[node name="Reed5" type="MeshInstance3D" parent="Bay/Props"]
+position = Vector3(-11.4, 0.4, 80.2)
+rotation = Vector3(0, 1.64, 0)
+mesh = SubResource("ReedStem")
+
+[node name="Reed6" type="MeshInstance3D" parent="Bay/Props"]
+position = Vector3(-11.35, 0.54, 81.8)
+rotation = Vector3(0, 2.05, 0)
+mesh = SubResource("ReedStem")
+
+[node name="Reed7" type="MeshInstance3D" parent="Bay/Props"]
+position = Vector3(-11.65, 0.26, 82.6)
+rotation = Vector3(0, 2.46, 0)
+mesh = SubResource("ReedStem")
+
+[node name="Reed8" type="MeshInstance3D" parent="Bay/Props"]
+position = Vector3(0.62, 0.4, 80.8)
+rotation = Vector3(0, 2.8699999999999997, 0)
+mesh = SubResource("ReedStem")
+
+[node name="Reed9" type="MeshInstance3D" parent="Bay/Props"]
+position = Vector3(0.22, 0.54, 81.7)
+rotation = Vector3(0, 3.28, 0)
+mesh = SubResource("ReedStem")
+
+[node name="Reed10" type="MeshInstance3D" parent="Bay/Props"]
+position = Vector3(0.04, 0.26, 82.7)
+rotation = Vector3(0, 3.69, 0)
+mesh = SubResource("ReedStem")
+
+[node name="Reed11" type="MeshInstance3D" parent="Bay/Props"]
+position = Vector3(-0.47, 0.4, 83.1)
+rotation = Vector3(0, 4.1, 0)
+mesh = SubResource("ReedStem")
+
+[node name="Reed12" type="MeshInstance3D" parent="Bay/Props"]
+position = Vector3(-0.72, 0.54, 84.5)
+rotation = Vector3(0, 4.51, 0)
+mesh = SubResource("ReedStem")
+
+[node name="Reed13" type="MeshInstance3D" parent="Bay/Props"]
+position = Vector3(-0.82, 0.26, 86)
+rotation = Vector3(0, 4.92, 0)
+mesh = SubResource("ReedStem")
+
+[node name="Reed14" type="MeshInstance3D" parent="Bay/Props"]
+position = Vector3(-1.1, 0.4, 87.4)
+rotation = Vector3(0, 5.33, 0)
+mesh = SubResource("ReedStem")
+
+[node name="MouthReed1" type="MeshInstance3D" parent="Bay/Props"]
+position = Vector3(-1.58, 0.36, 54.42)
+mesh = SubResource("ReedStem")
+
+[node name="MouthReed2" type="MeshInstance3D" parent="Bay/Props"]
+position = Vector3(-1.17, 0.4, 54.95)
+mesh = SubResource("ReedStem")
+
+[node name="MouthReed3" type="MeshInstance3D" parent="Bay/Props"]
+position = Vector3(-1.22, 0.42, 50.64)
+mesh = SubResource("ReedStem")
+
+[node name="MouthReed4" type="MeshInstance3D" parent="Bay/Props"]
+position = Vector3(14.9, 0.43, 50.76)
+mesh = SubResource("ReedStem")
+
+[node name="MouthReed5" type="MeshInstance3D" parent="Bay/Props"]
+position = Vector3(15.1, 0.34, 54.65)
+mesh = SubResource("ReedStem")
+
+[node name="MouthReed6" type="MeshInstance3D" parent="Bay/Props"]
+position = Vector3(14.72, 0.37, 55.05)
+mesh = SubResource("ReedStem")
+
+[node name="OutletLeft" type="MeshInstance3D" parent="Bay/Props"]
+position = Vector3(-11.2, 0.4, 120)
+mesh = SubResource("ExitPost")
+
+[node name="OutletRight" type="MeshInstance3D" parent="Bay/Props"]
+position = Vector3(-1.8, 0.4, 120)
+mesh = SubResource("ExitPost")
+
+[node name="Blocking" type="Node3D" parent="Bay"]
+
+[node name="Dropout" type="MeshInstance3D" parent="Bay/Blocking"]
+position = Vector3(-2.05, 0.2, -10.55)
+rotation = Vector3(0, 0.5, 0)
+mesh = SubResource("Hatchling")
+
+[node name="SecondJuvenile" type="MeshInstance3D" parent="Bay/Blocking"]
+position = Vector3(-1.45, 0.2, -4.6)
+rotation = Vector3(0, 0.3, 0)
+mesh = SubResource("Hatchling")
+
+[node name="TeguEntrance" type="MeshInstance3D" parent="Bay/Blocking"]
+position = Vector3(-8.8, 0.735, -17.2)
+rotation = Vector3(0, -1.89, 0)
+mesh = SubResource("TeguBlock")
+
+[node name="JaguarBank" type="MeshInstance3D" parent="Bay/Blocking"]
+position = Vector3(6.5, 1.445, 30.5)
+rotation = Vector3(0, 1.92, 0)
+mesh = SubResource("JaguarBlock")
+
+[node name="Marks" type="Node3D" parent="Bay"]
+
+[node name="Whitewood" type="Marker3D" parent="Bay/Marks"]
+position = Vector3(-3.7, 0, -12.5)
+
+[node name="Dropout" type="Marker3D" parent="Bay/Marks"]
+position = Vector3(-2.05, 0, -10.55)
+
+[node name="TeguEntrance" type="Marker3D" parent="Bay/Marks"]
+position = Vector3(-8.8, 0, -17.2)
+
+[node name="JaguarBank" type="Marker3D" parent="Bay/Marks"]
+position = Vector3(6.5, 0, 30.5)
+
+[node name="QuickTurn" type="Marker3D" parent="Bay/Marks"]
+position = Vector3(0, 0, -8)
+
+[node name="Shoal" type="Marker3D" parent="Bay/Marks"]
+position = Vector3(0.1, 0, 31)
+
+[node name="ShoalApproach" type="Marker3D" parent="Bay/Marks"]
+position = Vector3(3.15, 0, 30.65)
+
+[node name="Refuge" type="Marker3D" parent="Bay/Marks"]
+position = Vector3(-4.7, 0, 82.5)
+
+[node name="MudCover" type="Marker3D" parent="Bay/Marks"]
+position = Vector3(0, 0, 44.7)
+
+[node name="RearReveal" type="Marker3D" parent="Bay/Marks"]
+position = Vector3(17.4, 0, 37.1)
+
+[node name="DownstreamExit" type="Marker3D" parent="Bay/Marks"]
+position = Vector3(-4.5, 0, 120)
+
+[node name="Start" type="Marker3D" parent="Bay/Marks"]
+position = Vector3(0, 0, 8)
+
+[node name="BypassBend" type="Marker3D" parent="Bay/Marks"]
+position = Vector3(18, 0, 73.6)
+
+[node name="CaveBend" type="Marker3D" parent="Bay/Marks"]
+position = Vector3(18.4, 0, 52.7)
+
+[node name="CaveCenter" type="Marker3D" parent="Bay/Marks"]
+position = Vector3(7, 0, 52.7)
+
+[node name="CaveMainMouth" type="Marker3D" parent="Bay/Marks"]
+position = Vector3(-5.2, 0, 52.7)
+
+[node name="Routes" type="Node3D" parent="Bay"]
+
+[node name="Juveniles" type="Path3D" parent="Bay/Routes"]
+curve = SubResource("Juveniles")
+
+[node name="JaguarRetreat" type="Path3D" parent="Bay/Routes"]
+curve = SubResource("JaguarRetreat")
+
+[node name="MudBypass" type="Path3D" parent="Bay/Routes"]
+curve = SubResource("MudBypass")
+
+[node name="Downstream" type="Path3D" parent="Bay/Routes"]
+curve = SubResource("Downstream")
+
+[node name="Coast" type="Path3D" parent="Bay/Routes"]
+curve = SubResource("Coast")
+
+[node name="CaveReturn" type="Path3D" parent="Bay/Routes"]
+curve = SubResource("CaveReturn")
+
+[node name="MotherProbe" type="CharacterBody3D" parent="Bay"]
+position = Vector3(0, 0.18, 8)
+rotation = Vector3(0, 0, 0)
+collision_layer = 0
+safe_margin = 0.01
+motion_mode = 1
+
+[node name="Hull" type="CollisionShape3D" parent="Bay/MotherProbe"]
+shape = SubResource("ProbeHull")
+
+[node name="Silhouette" type="CSGPolygon3D" parent="Bay/MotherProbe"]
+position = Vector3(0, 0.22, 0)
+rotation = Vector3(-1.570796, 0, 0)
+polygon = PackedVector2Array(0, 3.5, 0.43244, 3.1, 0.50256, 2.4, 0.75969, 1.9, 0.748, 0.65, 0.935, 0.15, 0.52594, -0.2, 0.50256, -0.8, 0.23375, -1.75, 0.15194, -3.5, -0.15194, -3.5, -0.25712, -1.75, -0.52594, -0.8, -0.52594, -0.2, -0.935, 0.15, -0.748, 0.65, -0.75969, 1.9, -0.50256, 2.4, -0.43244, 3.1)
+depth = 0.39
+material = SubResource("Mother")
+
+[node name="Nose" type="CSGPolygon3D" parent="Bay/MotherProbe"]
+position = Vector3(0, 0.23, 0)
+rotation = Vector3(-1.570796, 0, 0)
+polygon = PackedVector2Array(0, 3.44, 0.29, 3.08, 0.13, 3.13, -0.15, 3.13, -0.29, 3.08)
+depth = 0.03
+material = SubResource("Nose")
+
+[node name="LeftEye" type="MeshInstance3D" parent="Bay/MotherProbe"]
+position = Vector3(-0.32, 0.25, -2.65)
+mesh = SubResource("Eye")
+
+[node name="RightEye" type="MeshInstance3D" parent="Bay/MotherProbe"]
+position = Vector3(0.32, 0.25, -2.65)
+mesh = SubResource("Eye")
+
+[node name="CaveCue" type="Label3D" parent="Bay/MotherProbe"]
+visible = false
+position = Vector3(0, 3.05, 0)
+billboard = 1
+pixel_size = 0.075
+modulate = Color(0.66, 0.9, 0.84, 1)
+text = "◇"
+font_size = 36
+outline_size = 9
+
+[node name="InputGateway" type="Node" parent="Bay"]
+script = ExtResource("2_input")
+start_live = false
+
+[node name="Camera" type="Camera3D" parent="Bay"]
+position = Vector3(7, 54, 50)
+rotation = Vector3(-1.570796, 0, 0)
+projection = 1
+current = true
+size = 160.0
+environment = SubResource("Environment")
+
+[node name="Signs" type="Node3D" parent="Bay"]
+
+[node name="Tegu" type="Label3D" parent="Bay/Signs"]
+position = Vector3(-10.3, 3.3, -18.8)
+billboard = 1
+no_depth_test = true
+pixel_size = 0.083
+font_size = 32
+outline_size = 10
+text = "蜥入口"
+
+[node name="Whitewood" type="Label3D" parent="Bay/Signs"]
+position = Vector3(-4.4, 3.3, -14.9)
+billboard = 1
+no_depth_test = true
+pixel_size = 0.083
+font_size = 32
+outline_size = 10
+text = "白木"
+
+[node name="Dropout" type="Label3D" parent="Bay/Signs"]
+position = Vector3(-7, 3.3, -9.9)
+billboard = 1
+no_depth_test = true
+pixel_size = 0.083
+font_size = 32
+outline_size = 10
+text = "掉队点"
+
+[node name="Turn" type="Label3D" parent="Bay/Signs"]
+position = Vector3(5.95, 3.3, -7)
+billboard = 1
+no_depth_test = true
+pixel_size = 0.083
+font_size = 32
+outline_size = 10
+text = "掉头水面"
+
+[node name="Jaguar" type="Label3D" parent="Bay/Signs"]
+position = Vector3(10.3, 3.3, 28)
+billboard = 1
+no_depth_test = true
+pixel_size = 0.083
+font_size = 32
+outline_size = 10
+text = "反向豹岸"
+
+[node name="Shallows" type="Label3D" parent="Bay/Signs"]
+position = Vector3(-4.95, 3.3, 32)
+billboard = 1
+no_depth_test = true
+pixel_size = 0.083
+font_size = 32
+outline_size = 10
+text = "浅滩"
+
+[node name="Mud" type="Label3D" parent="Bay/Signs"]
+position = Vector3(6.95, 3.3, 60)
+billboard = 1
+no_depth_test = true
+pixel_size = 0.083
+font_size = 32
+outline_size = 10
+text = "绕后泥岸"
+
+[node name="Retreat" type="Label3D" parent="Bay/Signs"]
+position = Vector3(23.5, 3.3, 23.5)
+billboard = 1
+no_depth_test = true
+pixel_size = 0.083
+font_size = 32
+outline_size = 10
+text = "豹退路"
+
+[node name="Refuge" type="Label3D" parent="Bay/Signs"]
+position = Vector3(-9.9, 3.3, 82.7)
+billboard = 1
+no_depth_test = true
+pixel_size = 0.083
+font_size = 32
+outline_size = 10
+text = "避难湾"
+
+[node name="Reentry" type="Label3D" parent="Bay/Signs"]
+position = Vector3(22.9, 3.3, 37.1)
+billboard = 1
+no_depth_test = true
+pixel_size = 0.083
+font_size = 32
+outline_size = 10
+text = "侧后露头"
+
+[node name="Outlet" type="Label3D" parent="Bay/Signs"]
+position = Vector3(1, 3.3, 120)
+billboard = 1
+no_depth_test = true
+pixel_size = 0.083
+font_size = 32
+outline_size = 10
+text = "下游出口"
+
+[node name="Overlay" type="CanvasLayer" parent="."]
+
+[node name="Controls" type="Label" parent="Overlay"]
+offset_left = 22.0
+offset_top = 18.0
+theme_override_font_sizes/font_size = 20
+text = "W/S 前进 / 后退    A/D 转向    R 重来"
+
+[node name="Depth" type="Label" parent="Overlay"]
+offset_left = 22.0
+offset_top = 48.0
+theme_override_font_sizes/font_size = 18
+text = "水深"

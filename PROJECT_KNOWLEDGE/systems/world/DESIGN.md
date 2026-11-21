@@ -1,5 +1,13 @@
 # 洪泛地图、遮蔽与路线
 
+## O01 独立开场新浅湾
+
+白木是掉队幼体旁的辨向标记。蜥从白木一侧贴岸来，豹岸在转身后的另一侧。主池留出整只母鳄掉头的空间，浅色水底提示豹岸旁可以借水。西侧水路通向芦苇湾和下游，幼体沿水撤入湾，豹沿东侧干岸退走。
+
+实心泥岸盖住湾外的绕行水路，从外侧转过去才露出豹的侧后方。露头处也给整身留了转弯空间，可以沿原路回湾。[俯视简图](../../../docs/opening/BAY_MAP.svg) · [试玩单](../../../docs/opening/PLAYTEST.md)
+
+场地按 Main 实际展示的动物体型布置。白木、浅滩、避难湾和下游由较宽的西侧主水道串联。东侧绕后水道更窄，转角、洞口前和露头处留出掉头空间。泥岸中段的芦苇遮着低洞，两侧在水面连通。穿洞时洞顶遮住母鳄，俯视画面用小菱形标她的位置。豹岸仍贴近浅滩。
+
 ## P 系列设计｜通道、浮游与近身空间
 
 - **尺寸与通道（P00、P01、P05、P14）**。体型以地图空间为准。墙角和窄渠要考虑吻部转弯扫过的空间，也要让整个躯干通过。动物已贴住另一只时可以沿接触面转开或后退；墙和其他新遇到的障碍仍会挡住去路。
@@ -275,6 +283,21 @@ flowchart LR
 | <a id="par-world-gameplay_zones-zone_priority-7ece8dc8d8"></a>**PAR-WORLD-GAMEPLAY_ZONES-ZONE_PRIORITY-7ECE8DC8D8**<br>重叠区域优先级<br>配置重叠区域优先级；适用对象与分支见来源、使用条件和关联公式。 | 10 → 40 | UNVERIFIED | UNKNOWN<br>UNKNOWN | ↑按该属性分量改变摆放/形状/显示；方向取决于轴和对象，不能一概当作更强。<br>↓反向改变对应分量；会间接影响通行、视线或构图，需人工核对。 | UNKNOWN / OVERRIDDEN |
 | <a id="par-world-gameplay_zones-zone_priority-be5c81ee27"></a>**PAR-WORLD-GAMEPLAY_ZONES-ZONE_PRIORITY-BE5C81EE27**<br>重叠区域优先级<br>配置重叠区域优先级；适用对象与分支见来源、使用条件和关联公式。 | 10 → 10 | UNVERIFIED | UNKNOWN<br>UNKNOWN | ↑按该属性分量改变摆放/形状/显示；方向取决于轴和对象，不能一概当作更强。<br>↓反向改变对应分量；会间接影响通行、视线或构图，需人工核对。 | UNKNOWN / OVERRIDDEN |
 | <a id="par-world-gameplay_zones-zone_priority-dc0f5e3946"></a>**PAR-WORLD-GAMEPLAY_ZONES-ZONE_PRIORITY-DC0F5E3946**<br>重叠区域优先级<br>配置重叠区域优先级；适用对象与分支见来源、使用条件和关联公式。 | 10 → 20 | UNVERIFIED | UNKNOWN<br>UNKNOWN | ↑按该属性分量改变摆放/形状/显示；方向取决于轴和对象，不能一概当作更强。<br>↓反向改变对应分量；会间接影响通行、视线或构图，需人工核对。 | UNKNOWN / OVERRIDDEN |
+| <a id="par-world-opening-bay-cave-position"></a>**PAR-WORLD-OPENING-BAY-CAVE-POSITION**<br>隐蔽洞口开挖位置<br>洞口位于泥岸中段。局部 Y 指向世界 -Z，局部 Z 指向世界 +Y。 | Vector3(6.5, -52.7, -2.675) → Vector3(6.5, -52.7, -2.675) | 泥岸顶 2.50 m，加本地 Z 中心 -2.675 m 及半高 1.325 m，洞顶实测高于水面 1.15 m。 | m<br>UNKNOWN | ↑取决于相邻岸线与局部轴。<br>↓取决于相邻岸线与局部轴。 | PROPOSED / VERIFIED |
+| <a id="par-world-opening-bay-cave-size"></a>**PAR-WORLD-OPENING-BAY-CAVE-SIZE**<br>隐蔽洞口开挖尺寸<br>洞宽、纵穿长度及开挖高度。 | Vector3(18, 3.2, 2.65) → Vector3(18, 3.2, 2.65) | 物理测得净宽 3.20 m。开挖高度包含水下余量，净出水空间见洞顶。 | m<br>UNKNOWN | ↑取决于相邻岸线与局部轴。<br>↓取决于相邻岸线与局部轴。 | PROPOSED / VERIFIED |
+| <a id="par-world-opening-bay-deep-bed-y"></a>**PAR-WORLD-OPENING-BAY-DEEP-BED-Y**<br>主池和下游水底高度<br>主池及下游复用同一水底。 | -1.15 → -1.15 | 快转水面与下游点水深抽样约 1.15 m。 | m<br>UNKNOWN | ↑取决于场景内相邻岸线和实际通行包络。<br>↓取决于场景内相邻岸线和实际通行包络。 | PROPOSED / IMPLEMENTED |
+| <a id="par-world-opening-bay-hull-size"></a>**PAR-WORLD-OPENING-BAY-HULL-SIZE**<br>母鳄灰盒通行体积<br>覆盖 Main 静态与抽样水面姿势的水平包络，垂直尺寸供灰盒水面碰撞。 | Vector3(1.88, 0.44, 7) → Vector3(1.88, 0.44, 7) | Main 水面姿态宽 1.87003 m、长 6.99777 m；灰盒快转水面和绕后露头逐角物理查询通过。 | m<br>UNKNOWN | ↑取决于场景内相邻岸线和实际通行包络。<br>↓取决于场景内相邻岸线和实际通行包络。 | PROPOSED / IMPLEMENTED |
+| <a id="par-world-opening-bay-jaguar-size"></a>**PAR-WORLD-OPENING-BAY-JAGUAR-SIZE**<br>美洲豹灰盒展示尺寸<br>灰盒以 Main 当前启用的展示体型摆放。 | Vector3(0.86, 1.75, 3.54) → Vector3(0.86, 1.75, 3.54) | 灰盒实例与 Main 抽样尺寸误差小于 1 厘米。 | m<br>UNKNOWN | ↑扩大视觉占据范围。<br>↓缩小视觉占据范围。 | PROPOSED / VERIFIED |
+| <a id="par-world-opening-bay-juvenile-size"></a>**PAR-WORLD-OPENING-BAY-JUVENILE-SIZE**<br>幼体灰盒展示尺寸<br>灰盒以 Main 当前启用的展示体型摆放。 | Vector3(0.75, 0.39, 1.58) → Vector3(0.75, 0.39, 1.58) | 灰盒实例与 Main 抽样尺寸误差小于 1 厘米。 | m<br>UNKNOWN | ↑扩大视觉占据范围。<br>↓缩小视觉占据范围。 | PROPOSED / VERIFIED |
+| <a id="par-world-opening-bay-mud-bank-y"></a>**PAR-WORLD-OPENING-BAY-MUD-BANK-Y**<br>绕后泥岸碰撞顶面高度<br>相对湾根的实心泥岸高度，用以阻断豹视线。 | 2.5 → 2.5 | 生产豹感知的两条身体射线在遮蔽点均命中泥岸，开阔水域可见。 | m<br>UNKNOWN | ↑取决于场景内相邻岸线和实际通行包络。<br>↓取决于场景内相邻岸线和实际通行包络。 | PROPOSED / IMPLEMENTED |
+| <a id="par-world-opening-bay-probe-safe-margin"></a>**PAR-WORLD-OPENING-BAY-PROBE-SAFE-MARGIN**<br>开场代理碰撞余量<br>让移动和转向检查使用同一灰盒碰撞余量，初始值按生产母鳄的碰撞余量搭设。 | 0.01 → 0.01 | 代理移动调用 CharacterBody3D，转向的形状查询读取同一实例属性。 | m<br>UNKNOWN | ↑以更大余量验通行和转向。<br>↓以更小余量验通行和转向。 | PROPOSED / IMPLEMENTED |
+| <a id="par-world-opening-bay-probe-speed"></a>**PAR-WORLD-OPENING-BAY-PROBE-SPEED**<br>灰盒试走速度<br>供 O01 键盘代理测试通行。 | 4.0 → 4.0 | 键盘意向走完浅滩、下游及绕后往返；速度值静态读出。 | m/s<br>UNKNOWN | ↑取决于场景内相邻岸线和实际通行包络。<br>↓取决于场景内相邻岸线和实际通行包络。 | PROPOSED / IMPLEMENTED |
+| <a id="par-world-opening-bay-probe-turn"></a>**PAR-WORLD-OPENING-BAY-PROBE-TURN**<br>灰盒试走转速<br>供 O01 键盘代理测试，意向逐帧查询转向后的形状。 | 135.0 → 135.0 | 键盘意向在掉头水面原地调头；转速值静态读出。 | deg/s<br>UNKNOWN | ↑取决于场景内相邻岸线和实际通行包络。<br>↓取决于场景内相邻岸线和实际通行包络。 | PROPOSED / IMPLEMENTED |
+| <a id="par-world-opening-bay-refuge-bed-y"></a>**PAR-WORLD-OPENING-BAY-REFUGE-BED-Y**<br>避难湾水底高度<br>测试湾内较浅的水下地坪。 | -0.65 → -0.65 | 湾中心水深抽样约 0.65 m。 | m<br>UNKNOWN | ↑取决于场景内相邻岸线和实际通行包络。<br>↓取决于场景内相邻岸线和实际通行包络。 | PROPOSED / IMPLEMENTED |
+| <a id="par-world-opening-bay-shallow-bed-y"></a>**PAR-WORLD-OPENING-BAY-SHALLOW-BED-Y**<br>浅滩水底高度<br>相对湾根，水面局部高度为零。浅滩水下地形颜色与底面相合。 | -0.25 → -0.25 | 浅滩水深抽样约 0.25 m。 | m<br>UNKNOWN | ↑取决于场景内相邻岸线和实际通行包络。<br>↓取决于场景内相邻岸线和实际通行包络。 | PROPOSED / IMPLEMENTED |
+| <a id="par-world-opening-bay-tegu-size"></a>**PAR-WORLD-OPENING-BAY-TEGU-SIZE**<br>泰加蜥灰盒展示尺寸<br>灰盒以 Main 当前启用的展示体型摆放。 | Vector3(0.59, 0.37, 1.57) → Vector3(0.59, 0.37, 1.57) | 灰盒实例与 Main 抽样尺寸误差小于 1 厘米。 | m<br>UNKNOWN | ↑扩大视觉占据范围。<br>↓缩小视觉占据范围。 | PROPOSED / VERIFIED |
+| <a id="par-world-opening-bay-water-bottom-mask"></a>**PAR-WORLD-OPENING-BAY-WATER-BOTTOM-MASK**<br>灰盒水底采样掩码<br>水底用第 2 层，地形阻挡与泥岸视线使用第 1 层。 | 2 → 2 | 共用水深采样在四个水中标记点均命中水底。 | physics layer bitmask<br>UNKNOWN | ↑取决于场景内相邻岸线和实际通行包络。<br>↓取决于场景内相邻岸线和实际通行包络。 | PROPOSED / IMPLEMENTED |
+| <a id="par-world-opening-bay-water-size"></a>**PAR-WORLD-OPENING-BAY-WATER-SIZE**<br>开场水面范围<br>显示平面尺寸同时传给共享水体，定义水深采样的矩形范围。岸下矩形重叠区域由实心地形分隔。 | Vector2(52, 148) → Vector2(52, 148) | 碰撞实测主水道 10–12 m、掉头处 12.5 m、下游 10 m。东侧窄段 4.6 m，南侧绕行横段 5.9 m。标记点距离继续为 43.7、51.7、37.5 m。 | m<br>UNKNOWN | ↑取决于场景内相邻岸线和实际通行包络。<br>↓取决于场景内相邻岸线和实际通行包络。 | PROPOSED / IMPLEMENTED |
 | <a id="par-world-p06-attack-motion"></a>**PAR-WORLD-P06-ATTACK-MOTION**<br>P06嘴尖/蓄力突咬 p06_attack_motion<br>P06按次自动蓄力突咬；地面1m/水中1.3m和.45m跃起，Motor碰撞约束，阶段/轨迹唯一Resource来源；无伤害结算。 | N/A; single P06 Resource values, class defaults empty → {"action_id":"\u0026\"charge_lunge\"","water_action_id":"\u0026\"surface_charge_lunge\"","phases_seconds":"PackedFloat32Array(0.3, 0.2, 0.6)","trajectory_phases":"PackedFloat32Arra…（完整值见注册表） | Current29 checksPASS:waterRootpeak.2500877m,forward1.3002455m;ground1.0000005m,timingmarkersunchanged;tippeak.4097mabovesurface;landing/cancel/wall/readonlypassed. | s / normalized phase / metres<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
 | <a id="par-world-p07-layout-caiman_body_size_m"></a>**PAR-WORLD-P07-LAYOUT-CAIMAN_BODY_SIZE_M**<br>P07鳄鱼碰撞 caiman_body_size_m<br>P07独立水陆实验；Resource为唯一运行入口，不覆盖生产AI许可或P05/P06参数。 | Vector3(0.74, 0.55, 1.30) → Vector3(0.74, 0.55, 1.30) | Vector3(0.74, 0.55, 1.30) | m<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
 | <a id="par-world-p07-layout-caiman_head_extent_m"></a>**PAR-WORLD-P07-LAYOUT-CAIMAN_HEAD_EXTENT_M**<br>P07鳄鱼碰撞 caiman_head_extent_m<br>P07独立水陆实验；Resource为唯一运行入口，不覆盖生产AI许可或P05/P06参数。 | Vector3(0.35, 0.30, 0.80) → Vector3(0.35, 0.30, 0.80) | Vector3(0.35, 0.30, 0.80) | m<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |

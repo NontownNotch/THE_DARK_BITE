@@ -1030,6 +1030,21 @@
 | PAR-WORLD-GAMEPLAY_ZONES-ZONE_PRIORITY-7ECE8DC8D8 | 重叠区域优先级 | world/H | UNKNOWN | [Design](../systems/world/DESIGN.md#par-world-gameplay_zones-zone_priority-7ece8dc8d8) |
 | PAR-WORLD-GAMEPLAY_ZONES-ZONE_PRIORITY-BE5C81EE27 | 重叠区域优先级 | world/H | UNKNOWN | [Design](../systems/world/DESIGN.md#par-world-gameplay_zones-zone_priority-be5c81ee27) |
 | PAR-WORLD-GAMEPLAY_ZONES-ZONE_PRIORITY-DC0F5E3946 | 重叠区域优先级 | world/H | UNKNOWN | [Design](../systems/world/DESIGN.md#par-world-gameplay_zones-zone_priority-dc0f5e3946) |
+| PAR-WORLD-OPENING-BAY-CAVE-POSITION | 隐蔽洞口开挖位置 | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-opening-bay-cave-position) |
+| PAR-WORLD-OPENING-BAY-CAVE-SIZE | 隐蔽洞口开挖尺寸 | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-opening-bay-cave-size) |
+| PAR-WORLD-OPENING-BAY-DEEP-BED-Y | 主池和下游水底高度 | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-opening-bay-deep-bed-y) |
+| PAR-WORLD-OPENING-BAY-HULL-SIZE | 母鳄灰盒通行体积 | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-opening-bay-hull-size) |
+| PAR-WORLD-OPENING-BAY-JAGUAR-SIZE | 美洲豹灰盒展示尺寸 | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-opening-bay-jaguar-size) |
+| PAR-WORLD-OPENING-BAY-JUVENILE-SIZE | 幼体灰盒展示尺寸 | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-opening-bay-juvenile-size) |
+| PAR-WORLD-OPENING-BAY-MUD-BANK-Y | 绕后泥岸碰撞顶面高度 | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-opening-bay-mud-bank-y) |
+| PAR-WORLD-OPENING-BAY-PROBE-SAFE-MARGIN | 开场代理碰撞余量 | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-opening-bay-probe-safe-margin) |
+| PAR-WORLD-OPENING-BAY-PROBE-SPEED | 灰盒试走速度 | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-opening-bay-probe-speed) |
+| PAR-WORLD-OPENING-BAY-PROBE-TURN | 灰盒试走转速 | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-opening-bay-probe-turn) |
+| PAR-WORLD-OPENING-BAY-REFUGE-BED-Y | 避难湾水底高度 | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-opening-bay-refuge-bed-y) |
+| PAR-WORLD-OPENING-BAY-SHALLOW-BED-Y | 浅滩水底高度 | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-opening-bay-shallow-bed-y) |
+| PAR-WORLD-OPENING-BAY-TEGU-SIZE | 泰加蜥灰盒展示尺寸 | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-opening-bay-tegu-size) |
+| PAR-WORLD-OPENING-BAY-WATER-BOTTOM-MASK | 灰盒水底采样掩码 | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-opening-bay-water-bottom-mask) |
+| PAR-WORLD-OPENING-BAY-WATER-SIZE | 开场水面范围 | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-opening-bay-water-size) |
 | PAR-WORLD-P06-ATTACK-MOTION | P06嘴尖/蓄力突咬 p06_attack_motion | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-p06-attack-motion) |
 | PAR-WORLD-P07-LAYOUT-CAIMAN_BODY_SIZE_M | P07鳄鱼碰撞 caiman_body_size_m | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-p07-layout-caiman_body_size_m) |
 | PAR-WORLD-P07-LAYOUT-CAIMAN_HEAD_EXTENT_M | P07鳄鱼碰撞 caiman_head_extent_m | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-p07-layout-caiman_head_extent_m) |
