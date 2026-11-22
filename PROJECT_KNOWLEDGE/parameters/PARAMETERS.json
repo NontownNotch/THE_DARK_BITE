@@ -35076,6 +35076,12 @@
                                         "context":  "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/MotherPlaceholder",
                                         "value":  3.0,
                                         "kind":  "export_after_ready"
+                                    },
+                                    {
+                                        "context": "O02 独立浅湾键盘定向",
+                                        "value": 3,
+                                        "scope": "O02 Motor 复用默认。W 前进定向通过。数值静态核对。",
+                                        "source": "tests/opening_controls_test.gd"
                                     }
                                 ],
     "unit":  "m/s",
@@ -35131,6 +35137,14 @@
                         "reason":  "P05 now directly inherits production Mother; add consumer provenance only. Production source/default/approval unchanged",
                         "approval":  "No numeric approval inferred",
                         "after":  "3.0"
+                    },
+                    {
+                        "date": "2026-11-22",
+                        "git_commit": "a196e157 + O02 workspace",
+                        "before": "原入口",
+                        "after": "原值及 O02 独立实例",
+                        "reason": "O02 Motor 复用默认。W 前进定向通过。数值静态核对。",
+                        "approval": "沿用实现，正式设计状态保持"
                     }
                 ],
     "design_status":  "UNKNOWN",
@@ -35214,6 +35228,12 @@
                           "line":  156,
                           "text":  "KEY_C: mother.move_speed = fast_test_speed",
                           "binding":  "symbol-match candidate; object identity not assumed"
+                      },
+                      {
+                          "file": "scripts/opening/opening_controls.gd",
+                          "node": "OpeningControls",
+                          "binding": "MotherMotor → LocalAvoidance → Mother / MotherBurst",
+                          "scope": "O02 独立浅湾键盘定向"
                       }
                   ],
     "formula_ids":  [
@@ -35249,6 +35269,12 @@
                                         "context":  "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/MotherPlaceholder",
                                         "value":  1.5,
                                         "kind":  "export_after_ready"
+                                    },
+                                    {
+                                        "context": "O02 独立浅湾键盘定向",
+                                        "value": 1.5,
+                                        "scope": "O02 Motor 复用默认。前进无转弯时的名义速度为 3×1.5＝4.5 m/s，此项为静态推导。",
+                                        "source": "tests/opening_controls_test.gd"
                                     }
                                 ],
     "unit":  "无量纲（含比例/权重/门槛，非全部0–1）",
@@ -35303,6 +35329,14 @@
                         "reason":  "P05 now directly inherits production Mother; add consumer provenance only. Production source/default/approval unchanged",
                         "approval":  "No numeric approval inferred",
                         "after":  "1.5"
+                    },
+                    {
+                        "date": "2026-11-22",
+                        "git_commit": "a196e157 + O02 workspace",
+                        "before": "原入口",
+                        "after": "原值及 O02 独立实例",
+                        "reason": "O02 Motor 复用默认。前进无转弯时的名义速度为 3×1.5＝4.5 m/s，此项为静态推导。",
+                        "approval": "沿用实现，正式设计状态保持"
                     }
                 ],
     "design_status":  "UNKNOWN",
@@ -35331,6 +35365,12 @@
                           "line":  201,
                           "text":  "var reference: float = maxf(mother.move_speed * mother.forward_speed_multiplier, 0.001)",
                           "binding":  "symbol-match candidate; object identity not assumed"
+                      },
+                      {
+                          "file": "scripts/opening/opening_controls.gd",
+                          "node": "OpeningControls",
+                          "binding": "MotherMotor → LocalAvoidance → Mother / MotherBurst",
+                          "scope": "O02 独立浅湾键盘定向"
                       }
                   ],
     "formula_ids":  [
@@ -35468,6 +35508,12 @@
                                         "context":  "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/MotherPlaceholder",
                                         "value":  1.0,
                                         "kind":  "export_after_ready"
+                                    },
+                                    {
+                                        "context": "O02 独立浅湾键盘定向",
+                                        "value": 1,
+                                        "scope": "O02 Motor 复用默认。速度值静态核对。",
+                                        "source": "tests/opening_controls_test.gd"
                                     }
                                 ],
     "unit":  "rad/s",
@@ -35553,6 +35599,14 @@
                         "reason":  "P05 now directly inherits production Mother; add consumer provenance only. Production source/default/approval unchanged",
                         "approval":  "No numeric approval inferred",
                         "after":  "1.0"
+                    },
+                    {
+                        "date": "2026-11-22",
+                        "git_commit": "a196e157 + O02 workspace",
+                        "before": "原入口",
+                        "after": "原值及 O02 独立实例",
+                        "reason": "O02 Motor 复用默认。速度值静态核对。",
+                        "approval": "沿用实现，正式设计状态保持"
                     }
                 ],
     "design_status":  "UNKNOWN",
@@ -35598,6 +35652,12 @@
                           "line":  258,
                           "text":  "var next_yaw := rotate_toward(rotation.y, body_yaw, turn_speed * delta)",
                           "binding":  "symbol-match candidate; object identity not assumed"
+                      },
+                      {
+                          "file": "scripts/opening/opening_controls.gd",
+                          "node": "OpeningControls",
+                          "binding": "MotherMotor → LocalAvoidance → Mother / MotherBurst",
+                          "scope": "O02 独立浅湾键盘定向"
                       }
                   ],
     "formula_ids":  [
@@ -37772,6 +37832,12 @@
                                         "context":  "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/MotherPlaceholder",
                                         "value":  0.45,
                                         "kind":  "export_after_ready"
+                                    },
+                                    {
+                                        "context": "O02 独立浅湾键盘定向",
+                                        "value": 0.45,
+                                        "scope": "在空旷水面完成半圈，近墙中途停止。",
+                                        "source": "tests/opening_controls_test.gd"
                                     }
                                 ],
     "unit":  "s",
@@ -37819,6 +37885,14 @@
                         "reason":  "P05 now directly inherits production Mother; add consumer provenance only. Production source/default/approval unchanged",
                         "approval":  "No numeric approval inferred",
                         "after":  "0.45"
+                    },
+                    {
+                        "date": "2026-11-22",
+                        "git_commit": "a196e157 + O02 workspace",
+                        "before": "原入口",
+                        "after": "原值及 O02 独立实例",
+                        "reason": "在空旷水面完成半圈，近墙中途停止。",
+                        "approval": "沿用实现，正式设计状态保持"
                     }
                 ],
     "design_status":  "UNKNOWN",
@@ -37841,6 +37915,12 @@
                           "line":  63,
                           "text":  "var angle: float = minf(_remaining, PI / maxf(0.01, body.quick_turn_seconds) * dt)",
                           "binding":  "symbol-match candidate; object identity not assumed"
+                      },
+                      {
+                          "file": "scripts/opening/opening_controls.gd",
+                          "node": "OpeningControls",
+                          "binding": "MotherMotor → LocalAvoidance → Mother / MotherBurst",
+                          "scope": "O02 独立浅湾键盘定向"
                       }
                   ],
     "formula_ids":  [
@@ -37875,6 +37955,12 @@
                                         "context":  "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/MotherPlaceholder",
                                         "value":  1.0,
                                         "kind":  "export_after_ready"
+                                    },
+                                    {
+                                        "context": "O02 独立浅湾键盘定向",
+                                        "value": 1,
+                                        "scope": "按住 E 跨过原冷却，仅开始一次。松键再按可重触发。",
+                                        "source": "tests/opening_controls_test.gd"
                                     }
                                 ],
     "unit":  "UNKNOWN",
@@ -37922,6 +38008,14 @@
                         "reason":  "P05 now directly inherits production Mother; add consumer provenance only. Production source/default/approval unchanged",
                         "approval":  "No numeric approval inferred",
                         "after":  "1.0"
+                    },
+                    {
+                        "date": "2026-11-22",
+                        "git_commit": "a196e157 + O02 workspace",
+                        "before": "原入口",
+                        "after": "原值及 O02 独立实例",
+                        "reason": "按住 E 跨过原冷却，仅开始一次。松键再按可重触发。",
+                        "approval": "沿用实现，正式设计状态保持"
                     }
                 ],
     "design_status":  "UNKNOWN",
@@ -37944,6 +38038,12 @@
                           "line":  40,
                           "text":  "_cooldown = body.burst_cooldown",
                           "binding":  "symbol-match candidate; object identity not assumed"
+                      },
+                      {
+                          "file": "scripts/opening/opening_controls.gd",
+                          "node": "OpeningControls",
+                          "binding": "MotherMotor → LocalAvoidance → Mother / MotherBurst",
+                          "scope": "O02 独立浅湾键盘定向"
                       }
                   ],
     "formula_ids":  [
@@ -37978,6 +38078,12 @@
                                         "context":  "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/MotherPlaceholder",
                                         "value":  0.05,
                                         "kind":  "export_after_ready"
+                                    },
+                                    {
+                                        "context": "O02 独立浅湾键盘定向",
+                                        "value": 0.05,
+                                        "scope": "原角步进上限，近墙扫掠拒绝中间朝向。数值静态核对。",
+                                        "source": "tests/opening_controls_test.gd"
                                     }
                                 ],
     "unit":  "rad",
@@ -38025,6 +38131,14 @@
                         "reason":  "P05 now directly inherits production Mother; add consumer provenance only. Production source/default/approval unchanged",
                         "approval":  "No numeric approval inferred",
                         "after":  "0.05"
+                    },
+                    {
+                        "date": "2026-11-22",
+                        "git_commit": "a196e157 + O02 workspace",
+                        "before": "原入口",
+                        "after": "原值及 O02 独立实例",
+                        "reason": "原角步进上限，近墙扫掠拒绝中间朝向。数值静态核对。",
+                        "approval": "沿用实现，正式设计状态保持"
                     }
                 ],
     "design_status":  "UNKNOWN",
@@ -38047,6 +38161,12 @@
                           "line":  66,
                           "text":  "var step: float = minf(angle, maxf(0.001, body.burst_turn_step))",
                           "binding":  "symbol-match candidate; object identity not assumed"
+                      },
+                      {
+                          "file": "scripts/opening/opening_controls.gd",
+                          "node": "OpeningControls",
+                          "binding": "MotherMotor → LocalAvoidance → Mother / MotherBurst",
+                          "scope": "O02 独立浅湾键盘定向"
                       }
                   ],
     "formula_ids":  [
@@ -48654,6 +48774,14 @@
                             "symbol":  "pitch_degrees",
                             "operation":  "+",
                             "expression":  "20.0"
+                        },
+                        {
+                            "date": "2026-11-22",
+                            "git_commit": "a196e157 + O02 workspace",
+                            "before": "20.0",
+                            "after": 28,
+                            "reason": "从母鳄身后朝向水面，跟随构图待人工复核。",
+                            "approval": "O02 实例提案，生产默认未改"
                         }
                     ],
         "design_status":  "UNKNOWN",
@@ -48663,8 +48791,16 @@
                       ""
                   ],
         "scene_overrides":  [
-
-                            ],
+            {
+                "file": "scenes/opening/opening_controls.tscn",
+                "line": 40,
+                "node": "OpeningControls/Bay/CameraRig",
+                "property": "pitch_degrees",
+                "value": 28,
+                "scope": "从母鳄身后朝向水面，跟随构图待人工复核。",
+                "design_status": "PROPOSED"
+            }
+        ],
         "runtime_assignments":  [
 
                                 ],
@@ -48972,6 +49108,12 @@
                                             "context":  "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/CameraRig",
                                             "value":  "Vector3(4.2, 0, 1.2)",
                                             "kind":  "export_after_ready"
+                                        },
+                                        {
+                                            "context": "O02 独立浅湾键盘定向",
+                                            "value": "Vector3(8.0, 0.0, 1.4)",
+                                            "scope": "读取该配置并验证相机追踪实际位移和朝向。人工构图 UNVERIFIED。",
+                                            "source": "tests/opening_controls_test.gd"
                                         }
                                     ],
         "unit":  "混合/世界坐标；分量见源属性语义",
@@ -49024,6 +49166,14 @@
                             "symbol":  "default_profile",
                             "operation":  "+",
                             "expression":  "Vector3(4.2, 0.0, 1.2)"
+                        },
+                        {
+                            "date": "2026-11-22",
+                            "git_commit": "a196e157 + O02 workspace",
+                            "before": "Vector3(4.2, 0.0, 1.2)",
+                            "after": "Vector3(8.0, 0.0, 1.4)",
+                            "reason": "开场湾默认跟随取景，追踪距离与实际构图分别验证。",
+                            "approval": "O02 实例提案，生产默认未改"
                         }
                     ],
         "design_status":  "UNKNOWN",
@@ -49033,8 +49183,16 @@
                       ""
                   ],
         "scene_overrides":  [
-
-                            ],
+            {
+                "file": "scenes/opening/opening_controls.tscn",
+                "line": 41,
+                "node": "OpeningControls/Bay/CameraRig",
+                "property": "default_profile",
+                "value": "Vector3(8.0, 0.0, 1.4)",
+                "scope": "开场湾默认跟随取景，追踪距离与实际构图分别验证。",
+                "design_status": "PROPOSED"
+            }
+        ],
         "runtime_assignments":  [
 
                                 ],
@@ -51254,6 +51412,14 @@
                             "symbol":  "collision_mask",
                             "operation":  "+",
                             "expression":  "21"
+                        },
+                        {
+                            "date": "2026-11-22",
+                            "git_commit": "a196e157 + O02 workspace",
+                            "before": "21",
+                            "after": 1,
+                            "reason": "新湾用实际岸墙层缩臂，开场碰撞配置静态核对。",
+                            "approval": "O02 实例提案，生产默认未改"
                         }
                     ],
         "design_status":  "UNKNOWN",
@@ -51265,8 +51431,16 @@
                       "affected_modules含同名词法候选；确认的跨模块计算以formula_ids/calculation_dependencies及已审计覆盖说明为准。"
                   ],
         "scene_overrides":  [
-
-                            ],
+            {
+                "file": "scenes/opening/opening_controls.tscn",
+                "line": 16,
+                "node": "OpeningControls/Bay/CameraRig",
+                "property": "collision_mask",
+                "value": 1,
+                "scope": "新湾用实际岸墙层缩臂，开场碰撞配置静态核对。",
+                "design_status": "PROPOSED"
+            }
+        ],
         "runtime_assignments":  [
                                     {
                                         "file":  "scripts/behavior/enemy.gd",
@@ -52087,6 +52261,14 @@
                             "symbol":  "overview_position",
                             "operation":  "+",
                             "expression":  "Vector3(-0.5, 100.0, -22.5)"
+                        },
+                        {
+                            "date": "2026-11-22",
+                            "git_commit": "a196e157 + O02 workspace",
+                            "before": "Vector3(-0.5, 100.0, -22.5)",
+                            "after": "Vector3(7, 54, 50)",
+                            "reason": "继承灰盒俯视相机中心，F4 构图待人工复核。",
+                            "approval": "O02 实例提案，生产默认未改"
                         }
                     ],
         "design_status":  "UNKNOWN",
@@ -52096,8 +52278,16 @@
                       ""
                   ],
         "scene_overrides":  [
-
-                            ],
+            {
+                "file": "scenes/opening/opening_controls.tscn",
+                "line": 43,
+                "node": "OpeningControls/Bay/CameraRig",
+                "property": "overview_position",
+                "value": "Vector3(7, 54, 50)",
+                "scope": "继承灰盒俯视相机中心，F4 构图待人工复核。",
+                "design_status": "PROPOSED"
+            }
+        ],
         "runtime_assignments":  [
 
                                 ],
@@ -52169,6 +52359,14 @@
                             "symbol":  "overview_size",
                             "operation":  "+",
                             "expression":  "125.0"
+                        },
+                        {
+                            "date": "2026-11-22",
+                            "git_commit": "a196e157 + O02 workspace",
+                            "before": "125.0",
+                            "after": 160,
+                            "reason": "继承灰盒俯视取景，F4 构图待人工复核。",
+                            "approval": "O02 实例提案，生产默认未改"
                         }
                     ],
         "design_status":  "UNKNOWN",
@@ -52178,8 +52376,16 @@
                       ""
                   ],
         "scene_overrides":  [
-
-                            ],
+            {
+                "file": "scenes/opening/opening_controls.tscn",
+                "line": 44,
+                "node": "OpeningControls/Bay/CameraRig",
+                "property": "overview_size",
+                "value": 160,
+                "scope": "继承灰盒俯视取景，F4 构图待人工复核。",
+                "design_status": "PROPOSED"
+            }
+        ],
         "runtime_assignments":  [
 
                                 ],
@@ -52589,6 +52795,12 @@
                                             "node":  "/root/Main/Jaguar/JaguarAttack",
                                             "source":  "parameters/evidence/jaguar_main_runtime.json",
                                             "value":  0.7
+                                        },
+                                        {
+                                            "context": "O02 独立浅湾键盘定向",
+                                            "value": 0.3,
+                                            "scope": "本湾绑定生产 P06 咬合资源。前摇、单次结算及进入就绪已有定向验证。",
+                                            "source": "tests/opening_controls_test.gd"
                                         }
                                     ],
         "unit":  "s",
@@ -52662,7 +52874,15 @@
                         },
             {"date":"2026-11-18","before":"0.15","after":"0.15","reason":"P08 opt-in candidate provider, unchanged defaults, old Combat25/25. Source hash/evidence apply only to this scope.","approval":"No design approval change"},
             {"date":"2026-11-18","before":"0.15","after":"0.15","reason":"P08.1 reuses P06 land/surface actions; one normal attack tier. No seed changes. Old production branch remains separate.","approval":"User confirms action/unified-tier intent only; existing numeric approval unchanged"},
-            {"date":"2026-11-18","before":"0.15","after":"0.15","reason":"P08.2 full-action continuous candidates; radius widened, front-sector assistance, actual Motor path; target geometry split/preserved","approval":"User approves expanded detection intent; exact new values PROPOSED, official UNKNOWN"}
+            {"date":"2026-11-18","before":"0.15","after":"0.15","reason":"P08.2 full-action continuous candidates; radius widened, front-sector assistance, actual Motor path; target geometry split/preserved","approval":"User approves expanded detection intent; exact new values PROPOSED, official UNKNOWN"},
+                        {
+                            "date": "2026-11-22",
+                            "git_commit": "a196e157 + O02 workspace",
+                            "before": "原入口",
+                            "after": "原值及 O02 独立实例",
+                            "reason": "本湾绑定生产 P06 咬合资源。前摇、单次结算及进入就绪已有定向验证。",
+                            "approval": "沿用实现，正式设计状态保持"
+                        }
         ],
         "design_status":  "UNKNOWN",
         "implementation_status":  "VERIFIED",
@@ -52689,7 +52909,15 @@
                                 }
                             ],
         "runtime_assignments":  [
-            {"file":"scripts/animal/bite_adapter.gd","scope":"P08.1 only; production default unchanged","expression":"actor.profile.attack_profile.phases_seconds[0]","validation":"P08.1 55/55 and legacy Combat25/25; P06 land/surface actions, full land motion, normal strength, phase/resource equality and cancel tested; visual/hardware UNVERIFIED"}
+            {"file":"scripts/animal/bite_adapter.gd","scope":"P08.1 only; production default unchanged","expression":"actor.profile.attack_profile.phases_seconds[0]","validation":"P08.1 55/55 and legacy Combat25/25; P06 land/surface actions, full land motion, normal strength, phase/resource equality and cancel tested; visual/hardware UNVERIFIED"},
+            {
+                "file": "scripts/animal/bite_adapter.gd",
+                "node": "OpeningControls / CombatResolver",
+                "property": "windup_seconds",
+                "value": 0.3,
+                "source": "resources/animal/p06_attack_profile.tres / phases_seconds[0]",
+                "scope": "O02 独立浅湾键盘定向"
+            }
         ],
         "use_sites":  [
                           {
@@ -52727,6 +52955,12 @@
                           {
                               "file":  "scripts/level01/jaguar_stealth_health.gd",
                               "binding":  "J09 reuses mother resolver geometry/cooldown/single impact; JaguarAttack overrides unchanged"
+                          },
+                          {
+                              "file": "scripts/opening/opening_controls.gd",
+                              "node": "OpeningControls",
+                              "binding": "MainMotherBite → BiteAdapter.use_attack_profile",
+                              "scope": "O02 独立浅湾键盘定向"
                           }
                       ],
         "formula_ids":  [
@@ -52767,6 +53001,12 @@
                                             "node":  "/root/Main/Jaguar/JaguarAttack",
                                             "source":  "parameters/evidence/jaguar_main_runtime.json",
                                             "value":  0.0
+                                        },
+                                        {
+                                            "context": "O02 独立浅湾键盘定向",
+                                            "value": 0.2,
+                                            "scope": "本湾绑定生产 P06 咬合资源。前摇、单次结算及进入就绪已有定向验证。",
+                                            "source": "tests/opening_controls_test.gd"
                                         }
                                     ],
         "unit":  "s",
@@ -52840,7 +53080,15 @@
                         },
             {"date":"2026-11-18","before":"0.18","after":"0.18","reason":"P08 opt-in candidate provider, unchanged defaults, old Combat25/25. Source hash/evidence apply only to this scope.","approval":"No design approval change"},
             {"date":"2026-11-18","before":"0.18","after":"0.18","reason":"P08.1 reuses P06 land/surface actions; one normal attack tier. No seed changes. Old production branch remains separate.","approval":"User confirms action/unified-tier intent only; existing numeric approval unchanged"},
-            {"date":"2026-11-18","before":"0.18","after":"0.18","reason":"P08.2 full-action continuous candidates; radius widened, front-sector assistance, actual Motor path; target geometry split/preserved","approval":"User approves expanded detection intent; exact new values PROPOSED, official UNKNOWN"}
+            {"date":"2026-11-18","before":"0.18","after":"0.18","reason":"P08.2 full-action continuous candidates; radius widened, front-sector assistance, actual Motor path; target geometry split/preserved","approval":"User approves expanded detection intent; exact new values PROPOSED, official UNKNOWN"},
+                        {
+                            "date": "2026-11-22",
+                            "git_commit": "a196e157 + O02 workspace",
+                            "before": "原入口",
+                            "after": "原值及 O02 独立实例",
+                            "reason": "本湾绑定生产 P06 咬合资源。前摇、单次结算及进入就绪已有定向验证。",
+                            "approval": "沿用实现，正式设计状态保持"
+                        }
         ],
         "design_status":  "UNKNOWN",
         "implementation_status":  "VERIFIED",
@@ -52867,7 +53115,15 @@
                                 }
                             ],
         "runtime_assignments":  [
-            {"file":"scripts/animal/bite_adapter.gd","scope":"P08.1 only; production default unchanged","expression":"actor.profile.attack_profile.phases_seconds[1]","validation":"P08.1 55/55 and legacy Combat25/25; P06 land/surface actions, full land motion, normal strength, phase/resource equality and cancel tested; visual/hardware UNVERIFIED"}
+            {"file":"scripts/animal/bite_adapter.gd","scope":"P08.1 only; production default unchanged","expression":"actor.profile.attack_profile.phases_seconds[1]","validation":"P08.1 55/55 and legacy Combat25/25; P06 land/surface actions, full land motion, normal strength, phase/resource equality and cancel tested; visual/hardware UNVERIFIED"},
+            {
+                "file": "scripts/animal/bite_adapter.gd",
+                "node": "OpeningControls / CombatResolver",
+                "property": "active_seconds",
+                "value": 0.2,
+                "source": "resources/animal/p06_attack_profile.tres / phases_seconds[1]",
+                "scope": "O02 独立浅湾键盘定向"
+            }
         ],
         "use_sites":  [
                           {
@@ -52893,6 +53149,12 @@
                           {
                               "file":  "scripts/level01/jaguar_stealth_health.gd",
                               "binding":  "J09 reuses mother resolver geometry/cooldown/single impact; JaguarAttack overrides unchanged"
+                          },
+                          {
+                              "file": "scripts/opening/opening_controls.gd",
+                              "node": "OpeningControls",
+                              "binding": "MainMotherBite → BiteAdapter.use_attack_profile",
+                              "scope": "O02 独立浅湾键盘定向"
                           }
                       ],
         "formula_ids":  [
@@ -52933,6 +53195,12 @@
                                             "node":  "/root/Main/Jaguar/JaguarAttack",
                                             "source":  "parameters/evidence/jaguar_main_runtime.json",
                                             "value":  2.0
+                                        },
+                                        {
+                                            "context": "O02 独立浅湾键盘定向",
+                                            "value": 0.6,
+                                            "scope": "本湾绑定生产 P06 咬合资源。前摇、单次结算及进入就绪已有定向验证。",
+                                            "source": "tests/opening_controls_test.gd"
                                         }
                                     ],
         "unit":  "s",
@@ -53006,7 +53274,15 @@
                         },
             {"date":"2026-11-18","before":"0.45","after":"0.45","reason":"P08 opt-in candidate provider, unchanged defaults, old Combat25/25. Source hash/evidence apply only to this scope.","approval":"No design approval change"},
             {"date":"2026-11-18","before":"0.45","after":"0.45","reason":"P08.1 reuses P06 land/surface actions; one normal attack tier. No seed changes. Old production branch remains separate.","approval":"User confirms action/unified-tier intent only; existing numeric approval unchanged"},
-            {"date":"2026-11-18","before":"0.45","after":"0.45","reason":"P08.2 full-action continuous candidates; radius widened, front-sector assistance, actual Motor path; target geometry split/preserved","approval":"User approves expanded detection intent; exact new values PROPOSED, official UNKNOWN"}
+            {"date":"2026-11-18","before":"0.45","after":"0.45","reason":"P08.2 full-action continuous candidates; radius widened, front-sector assistance, actual Motor path; target geometry split/preserved","approval":"User approves expanded detection intent; exact new values PROPOSED, official UNKNOWN"},
+                        {
+                            "date": "2026-11-22",
+                            "git_commit": "a196e157 + O02 workspace",
+                            "before": "原入口",
+                            "after": "原值及 O02 独立实例",
+                            "reason": "本湾绑定生产 P06 咬合资源。前摇、单次结算及进入就绪已有定向验证。",
+                            "approval": "沿用实现，正式设计状态保持"
+                        }
         ],
         "design_status":  "UNKNOWN",
         "implementation_status":  "VERIFIED",
@@ -53033,7 +53309,15 @@
                                 }
                             ],
         "runtime_assignments":  [
-            {"file":"scripts/animal/bite_adapter.gd","scope":"P08.1 only; production default unchanged","expression":"actor.profile.attack_profile.phases_seconds[2]","validation":"P08.1 55/55 and legacy Combat25/25; P06 land/surface actions, full land motion, normal strength, phase/resource equality and cancel tested; visual/hardware UNVERIFIED"}
+            {"file":"scripts/animal/bite_adapter.gd","scope":"P08.1 only; production default unchanged","expression":"actor.profile.attack_profile.phases_seconds[2]","validation":"P08.1 55/55 and legacy Combat25/25; P06 land/surface actions, full land motion, normal strength, phase/resource equality and cancel tested; visual/hardware UNVERIFIED"},
+            {
+                "file": "scripts/animal/bite_adapter.gd",
+                "node": "OpeningControls / CombatResolver",
+                "property": "recovery_seconds",
+                "value": 0.6,
+                "source": "resources/animal/p06_attack_profile.tres / phases_seconds[2]",
+                "scope": "O02 独立浅湾键盘定向"
+            }
         ],
         "use_sites":  [
                           {
@@ -53053,6 +53337,12 @@
                           {
                               "file":  "scripts/level01/jaguar_stealth_health.gd",
                               "binding":  "J09 reuses mother resolver geometry/cooldown/single impact; JaguarAttack overrides unchanged"
+                          },
+                          {
+                              "file": "scripts/opening/opening_controls.gd",
+                              "node": "OpeningControls",
+                              "binding": "MainMotherBite → BiteAdapter.use_attack_profile",
+                              "scope": "O02 独立浅湾键盘定向"
                           }
                       ],
         "formula_ids":  [
@@ -53093,6 +53383,12 @@
                                             "node":  "/root/Main/Jaguar/JaguarAttack",
                                             "source":  "parameters/evidence/jaguar_main_runtime.json",
                                             "value":  2.7
+                                        },
+                                        {
+                                            "context": "O02 独立浅湾键盘定向",
+                                            "value": 0.8,
+                                            "scope": "O02 导出项 0.8 秒。P06 此实例按 max(0.8, 0.3+0.2+0.6) 计算最短下次可用时间，实测出招、恢复及长按不重放。",
+                                            "source": "tests/opening_controls_test.gd"
                                         }
                                     ],
         "unit":  "UNKNOWN",
@@ -53168,7 +53464,15 @@
                         },
             {"date":"2026-11-18","before":"0.8","after":"0.8","reason":"P08 opt-in candidate provider, unchanged defaults, old Combat25/25. Source hash/evidence apply only to this scope.","approval":"No design approval change"},
             {"date":"2026-11-18","before":"0.8","after":"0.8","reason":"P08.1 reuses P06 land/surface actions; one normal attack tier. No seed changes. Old production branch remains separate.","approval":"User confirms action/unified-tier intent only; existing numeric approval unchanged"},
-            {"date":"2026-11-18","before":"0.8","after":"0.8","reason":"P08.2 full-action continuous candidates; radius widened, front-sector assistance, actual Motor path; target geometry split/preserved","approval":"User approves expanded detection intent; exact new values PROPOSED, official UNKNOWN"}
+            {"date":"2026-11-18","before":"0.8","after":"0.8","reason":"P08.2 full-action continuous candidates; radius widened, front-sector assistance, actual Motor path; target geometry split/preserved","approval":"User approves expanded detection intent; exact new values PROPOSED, official UNKNOWN"},
+                        {
+                            "date": "2026-11-22",
+                            "git_commit": "a196e157 + O02 workspace",
+                            "before": "原入口",
+                            "after": "原值及 O02 独立实例",
+                            "reason": "O02 导出项 0.8 秒。P06 此实例按 max(0.8, 0.3+0.2+0.6) 计算最短下次可用时间，实测出招、恢复及长按不重放。",
+                            "approval": "沿用实现，正式设计状态保持"
+                        }
         ],
         "design_status":  "UNKNOWN",
         "implementation_status":  "VERIFIED",
@@ -53246,6 +53550,12 @@
                           {
                               "file":  "scripts/level01/jaguar_stealth_health.gd",
                               "binding":  "J09 reuses mother resolver geometry/cooldown/single impact; JaguarAttack overrides unchanged"
+                          },
+                          {
+                              "file": "scripts/opening/opening_controls.gd",
+                              "node": "OpeningControls",
+                              "binding": "MainMotherBite → CombatResolver",
+                              "scope": "O02 独立浅湾键盘定向"
                           }
                       ],
         "formula_ids":  [
@@ -80760,6 +81070,12 @@
                                             "context":  "J08_REAL_MAIN_KEYBOARD_NO_HARDWARE",
                                             "source":  "parameters/evidence/j08_splash_runtime.json",
                                             "value":  0.2
+                                        },
+                                        {
+                                            "context": "O02 独立浅湾键盘定向",
+                                            "value": 0.2,
+                                            "scope": "按 Q 后先蓄势，随后发出水花。",
+                                            "source": "tests/opening_controls_test.gd"
                                         }
                                     ],
         "unit":  "s",
@@ -80813,6 +81129,14 @@
                             "reason":  "J08 requested implementation; initial candidate only",
                             "before":  "NOT_IMPLEMENTED",
                             "approval":  "PROPOSED / formal UNKNOWN"
+                        },
+                        {
+                            "date": "2026-11-22",
+                            "git_commit": "a196e157 + O02 workspace",
+                            "before": "原入口",
+                            "after": "原值及 O02 独立实例",
+                            "reason": "按 Q 后先蓄势，随后发出水花。",
+                            "approval": "沿用实现，正式设计状态保持"
                         }
                     ],
         "design_status":  "PROPOSED",
@@ -80830,6 +81154,12 @@
                           {
                               "binding":  "J08 production exported property",
                               "file":  "scripts/level01/splash_escape.gd"
+                          },
+                          {
+                              "file": "scripts/opening/opening_controls.gd",
+                              "node": "OpeningControls",
+                              "binding": "SplashEscape；本湾水深大于零时允许蓄势和发出",
+                              "scope": "O02 独立浅湾键盘定向"
                           }
                       ],
         "formula_ids":  [
@@ -80966,6 +81296,12 @@
                                             "context":  "J08_REAL_MAIN_KEYBOARD_NO_HARDWARE",
                                             "source":  "parameters/evidence/j08_splash_runtime.json",
                                             "value":  9.0
+                                        },
+                                        {
+                                            "context": "O02 独立浅湾键盘定向",
+                                            "value": 9,
+                                            "scope": "首次水花后再次按 Q 被现有冷却拒绝。",
+                                            "source": "tests/opening_controls_test.gd"
                                         }
                                     ],
         "unit":  "s",
@@ -81019,6 +81355,14 @@
                             "reason":  "J08 requested implementation; initial candidate only",
                             "before":  "NOT_IMPLEMENTED",
                             "approval":  "PROPOSED / formal UNKNOWN"
+                        },
+                        {
+                            "date": "2026-11-22",
+                            "git_commit": "a196e157 + O02 workspace",
+                            "before": "原入口",
+                            "after": "原值及 O02 独立实例",
+                            "reason": "首次水花后再次按 Q 被现有冷却拒绝。",
+                            "approval": "沿用实现，正式设计状态保持"
                         }
                     ],
         "design_status":  "PROPOSED",
@@ -81036,6 +81380,12 @@
                           {
                               "binding":  "J08 production exported property",
                               "file":  "scripts/level01/splash_escape.gd"
+                          },
+                          {
+                              "file": "scripts/opening/opening_controls.gd",
+                              "node": "OpeningControls",
+                              "binding": "SplashEscape；本湾水深大于零时允许蓄势和发出",
+                              "scope": "O02 独立浅湾键盘定向"
                           }
                       ],
         "formula_ids":  [
@@ -81588,6 +81938,12 @@
                                             "context":  "J08_REAL_MAIN_KEYBOARD_NO_HARDWARE",
                                             "source":  "parameters/evidence/j08_splash_runtime.json",
                                             "value":  81
+                                        },
+                                        {
+                                            "context": "O02 独立浅湾键盘定向",
+                                            "value": 81,
+                                            "scope": "O02 按 Q 触发甩水且航向不变。",
+                                            "source": "tests/opening_controls_test.gd"
                                         }
                                     ],
         "unit":  "Godot physical Key enum",
@@ -81641,6 +81997,14 @@
                             "reason":  "J08 requested implementation; initial candidate only",
                             "before":  "NOT_IMPLEMENTED",
                             "approval":  "PROPOSED / formal UNKNOWN"
+                        },
+                        {
+                            "date": "2026-11-22",
+                            "git_commit": "a196e157 + O02 workspace",
+                            "before": "原入口",
+                            "after": "原值及 O02 独立实例",
+                            "reason": "O02 按 Q 触发甩水且航向不变。",
+                            "approval": "沿用实现，正式设计状态保持"
                         }
                     ],
         "design_status":  "PROPOSED",
@@ -81658,6 +82022,12 @@
                           {
                               "binding":  "J08 production exported property",
                               "file":  "scripts/core/input_gateway.gd"
+                          },
+                          {
+                              "file": "scripts/opening/opening_controls.gd",
+                              "node": "OpeningControls",
+                              "binding": "InputGateway 的 splash_escape 映射",
+                              "scope": "O02 独立浅湾键盘定向"
                           }
                       ],
         "formula_ids":  [
@@ -95717,7 +96087,7 @@
     "purpose": "显示平面尺寸同时传给共享水体，定义水深采样的矩形范围。岸下矩形重叠区域由实心地形分隔。",
     "official_design_value": "UNKNOWN",
     "current_implementation_value": "Vector2(52, 148)",
-    "runtime_effective_value": "碰撞实测主水道 10–12 m、掉头处 12.5 m、下游 10 m。东侧窄段 4.6 m，南侧绕行横段 5.9 m。标记点距离继续为 43.7、51.7、37.5 m。",
+    "runtime_effective_value": "主水道断面 10–12 m。最新绕后断面为东侧直段 2.90 m、下方横段 4.10 m。",
     "unit": "m",
     "data_type": "Vector2",
     "default_value": "Vector2(52, 148)",
@@ -95743,7 +96113,7 @@
     "script_or_resource_property": "size",
     "source_line": 118,
     "git_commit": "e7c5dd9 + O01 workspace",
-    "last_verified": "2026-11-21",
+    "last_verified": "2026-11-22",
     "scene_overrides": [],
     "runtime_assignments": [],
     "use_sites": [],
@@ -95756,9 +96126,47 @@
             "approval": "首版提案 PROPOSED",
             "git_commit": "e7c5dd9 + O01 workspace"
         },
-        {"date":"2026-11-21","before":"Vector2(47, 46)","after":"Vector2(82.25, 80.5)","reason":"用户反馈场地偏小，平面两轴乘 1.75，水深沿用首版","approval":"放大方向来自用户，具体倍率 PROPOSED","git_commit":"e7c5dd9 + O01 尺度迭代"},
-        {"date":"2026-11-21","before":"Vector2(82.25, 80.5)","after":"Vector2(52, 148)","reason":"按反馈改为纵向窄水道，拉开排演点距离","approval":"方向来自用户，具体尺寸 PROPOSED","git_commit":"e7c5dd9 + O01 线性水道"},
-        {"date":"2026-11-21","before":"主道 6–9 m、东侧窄段 7 m、下游 6 m","after":"主道 10–12 m、东侧窄段 4.6 m、下游 10 m；水面平面尺寸保持","reason":"区分主线与绕行水道，并在泥岸穿洞","approval":"方向来自用户，具体尺寸 PROPOSED","git_commit":"e7c5dd9 + O01 隐蔽洞"}
+        {
+            "date": "2026-11-21",
+            "before": "Vector2(47, 46)",
+            "after": "Vector2(82.25, 80.5)",
+            "reason": "用户反馈场地偏小，平面两轴乘 1.75，水深沿用首版",
+            "approval": "放大方向来自用户，具体倍率 PROPOSED",
+            "git_commit": "e7c5dd9 + O01 尺度迭代"
+        },
+        {
+            "date": "2026-11-21",
+            "before": "Vector2(82.25, 80.5)",
+            "after": "Vector2(52, 148)",
+            "reason": "按反馈改为纵向窄水道，拉开排演点距离",
+            "approval": "方向来自用户，具体尺寸 PROPOSED",
+            "git_commit": "e7c5dd9 + O01 线性水道"
+        },
+        {
+            "date": "2026-11-21",
+            "before": "主道 6–9 m、东侧窄段 7 m、下游 6 m",
+            "after": "主道 10–12 m、东侧窄段 4.6 m、下游 10 m；水面平面尺寸保持",
+            "reason": "区分主线与绕行水道，并在泥岸穿洞",
+            "approval": "方向来自用户，具体尺寸 PROPOSED",
+            "git_commit": "e7c5dd9 + O01 隐蔽洞"
+        },
+        {
+            "date": "2026-11-22",
+            "git_commit": "a196e157 + O01 绕后隧道",
+            "before": "碰撞实测主水道 10–12 m、掉头处 12.5 m、下游 10 m。东侧窄段 4.6 m，南侧绕行横段 5.9 m。标记点距离继续为 43.7、51.7、37.5 m。",
+            "after": "主水道断面 10–12 m。东侧直段 3.40 m、下方横段 4.70 m，另见开场绕后窄段岸线。",
+            "reason": "绕后岸线收窄，水面尺寸保留。",
+            "approval": "具体场景尺寸为提案"
+        },
+        {
+            "date": "2026-11-22",
+            "git_commit": "a196e157 + O01 再收窄绕后",
+            "before": "Vector2(52, 148)",
+            "after": "Vector2(52, 148)",
+            "previous_runtime": "主水道断面 10–12 m。东侧直段 3.40 m、下方横段 4.70 m，另见开场绕后窄段岸线。",
+            "reason": "进一步收窄绕后直段和下方横段，供窄渠游行复验。",
+            "approval": "具体几何数值继续作为提案"
+        }
     ],
     "design_status": "PROPOSED",
     "implementation_status": "IMPLEMENTED",
@@ -96363,17 +96771,19 @@
     "category": "H",
     "purpose": "洞宽、纵穿长度及开挖高度。",
     "official_design_value": "UNKNOWN",
-    "current_implementation_value": "Vector3(18, 3.2, 2.65)",
-    "runtime_effective_value": "物理测得净宽 3.20 m。开挖高度包含水下余量，净出水空间见洞顶。",
+    "current_implementation_value": "CSGPolygon3D 长 18 m、深 2.65 m、洞身宽 3.2 m，东端 3 m 线性扩至开挖外缘 4.9 m",
+    "runtime_effective_value": "洞身 3.20 m，东口取样 x=14.3 m 宽 4.22 m。键盘实际双向通过。",
     "unit": "m",
-    "data_type": "Vector3",
-    "default_value": "Vector3(18, 3.2, 2.65)",
+    "data_type": "CSGPolygon3D polygon + depth",
+    "default_value": "CSGPolygon3D 长 18 m、深 2.65 m、洞身宽 3.2 m，东端 3 m 线性扩至开挖外缘 4.9 m",
     "minimum": "UNKNOWN",
     "maximum": "UNKNOWN",
     "range_scope": "灰盒碰撞配置；具体数值提案。",
     "step": "N/A",
     "formula": "N/A（CSG 场景属性）",
-    "formula_ids": [],
+    "formula_ids": [
+        "F-O02-CAVE-MOUTH"
+    ],
     "calculation_dependencies": [],
     "increase_effect": "取决于相邻岸线与局部轴。",
     "decrease_effect": "取决于相邻岸线与局部轴。",
@@ -96387,13 +96797,19 @@
     "file_path": "scenes/opening/opening_bay.tscn",
     "scene_name": "opening_bay.tscn",
     "node_path": "Bay/Terrain/MudBank/CaveCut",
-    "script_or_resource_property": "size",
+    "script_or_resource_property": "polygon",
     "source_line": 228,
     "git_commit": "e7c5dd9 + O01 隐蔽洞",
-    "last_verified": "2026-11-21",
+    "last_verified": "2026-11-22",
     "scene_overrides": [],
     "runtime_assignments": [],
-    "use_sites": [],
+    "use_sites": [
+        {
+            "file": "scenes/opening/opening_bay.tscn",
+            "node": "Bay/Routes/CaveReturn",
+            "binding": "绕后曲线终点与原洞路线起点重合"
+        }
+    ],
     "history": [
         {
             "date": "2026-11-21",
@@ -96402,11 +96818,31 @@
             "reason": "绕后水道可穿过实心泥岸接回主线。",
             "approval": "方向来自用户，尺寸与轴位 PROPOSED",
             "git_commit": "e7c5dd9 + O01 隐蔽洞"
+        },
+        {
+            "date": "2026-11-22",
+            "git_commit": "a196e157 + O01 直连回程洞",
+            "before": "Vector3(18, 3.2, 2.65)",
+            "after": "Vector3(18, 3.2, 2.65)",
+            "reason": "回程洞几何复用，入口成为绕后的唯一延续。",
+            "approval": "已按负责人说明更正路线拓扑"
+        },
+        {
+            "date": "2026-11-22",
+            "git_commit": "a196e157 + O02 回程洞局部引导",
+            "before": "Vector3(18, 3.2, 2.65)",
+            "after": "CSGPolygon3D 长 18 m、深 2.65 m、洞身宽 3.2 m，东端 3 m 线性扩至开挖外缘 4.9 m",
+            "reason": "直角接缝迁移为单体渐宽减法开挖，洞身和西口尺寸保留。",
+            "approval": "具体数值仍为提案"
         }
     ],
     "design_status": "PROPOSED",
     "implementation_status": "VERIFIED",
-    "verification_scope": "物理测得两洞口贯通、低顶遮挡视线。键盘双向穿行并接回主线。人工发现性与实际操控 UNVERIFIED。"
+    "verification_scope": "洞身 3.20 m，东口取样 x=14.3 m 宽 4.22 m。键盘实际双向通过。 人工游行 UNVERIFIED。",
+    "proposed_design_value": "CSGPolygon3D 长 18 m、深 2.65 m、洞身宽 3.2 m，东端 3 m 线性扩至开挖外缘 4.9 m",
+    "migration_aliases": [
+        "CaveCut.size"
+    ]
 },
 {
     "parameter_id": "PAR-WORLD-OPENING-BAY-CAVE-POSITION",
@@ -96416,17 +96852,19 @@
     "category": "H",
     "purpose": "洞口位于泥岸中段。局部 Y 指向世界 -Z，局部 Z 指向世界 +Y。",
     "official_design_value": "UNKNOWN",
-    "current_implementation_value": "Vector3(6.5, -52.7, -2.675)",
-    "runtime_effective_value": "泥岸顶 2.50 m，加本地 Z 中心 -2.675 m 及半高 1.325 m，洞顶实测高于水面 1.15 m。",
+    "current_implementation_value": "Vector3(6.5, -52.7, -1.35)",
+    "runtime_effective_value": "减法基准由箱体中心移到多边形顶面。世界洞顶仍为 1.15 m。",
     "unit": "m",
     "data_type": "Vector3",
-    "default_value": "Vector3(6.5, -52.7, -2.675)",
+    "default_value": "Vector3(6.5, -52.7, -1.35)",
     "minimum": "UNKNOWN",
     "maximum": "UNKNOWN",
     "range_scope": "灰盒碰撞配置；具体数值提案。",
     "step": "N/A",
     "formula": "N/A（CSG 场景属性）",
-    "formula_ids": [],
+    "formula_ids": [
+        "F-O02-CAVE-MOUTH"
+    ],
     "calculation_dependencies": [
         "PAR-WORLD-OPENING-BAY-MUD-BANK-Y",
         "PAR-WORLD-OPENING-BAY-CAVE-SIZE"
@@ -96446,10 +96884,16 @@
     "script_or_resource_property": "position",
     "source_line": 226,
     "git_commit": "e7c5dd9 + O01 隐蔽洞",
-    "last_verified": "2026-11-21",
+    "last_verified": "2026-11-22",
     "scene_overrides": [],
     "runtime_assignments": [],
-    "use_sites": [],
+    "use_sites": [
+        {
+            "file": "scenes/opening/opening_bay.tscn",
+            "node": "Bay/Routes/CaveReturn",
+            "binding": "绕后曲线终点与原洞路线起点重合"
+        }
+    ],
     "history": [
         {
             "date": "2026-11-21",
@@ -96458,10 +96902,1144 @@
             "reason": "绕后水道可穿过实心泥岸接回主线。",
             "approval": "方向来自用户，尺寸与轴位 PROPOSED",
             "git_commit": "e7c5dd9 + O01 隐蔽洞"
+        },
+        {
+            "date": "2026-11-22",
+            "git_commit": "a196e157 + O01 直连回程洞",
+            "before": "Vector3(6.5, -52.7, -2.675)",
+            "after": "Vector3(6.5, -52.7, -2.675)",
+            "reason": "回程洞几何复用，入口成为绕后的唯一延续。",
+            "approval": "已按负责人说明更正路线拓扑"
+        },
+        {
+            "date": "2026-11-22",
+            "git_commit": "a196e157 + O02 回程洞局部引导",
+            "before": "Vector3(6.5, -52.7, -2.675)",
+            "after": "Vector3(6.5, -52.7, -1.35)",
+            "reason": "保持洞顶和底板标高，多边形从顶面向下挤出。",
+            "approval": "具体数值仍为提案"
         }
     ],
     "design_status": "PROPOSED",
     "implementation_status": "VERIFIED",
-    "verification_scope": "物理测得两洞口贯通、低顶遮挡视线。键盘双向穿行并接回主线。人工发现性与实际操控 UNVERIFIED。"
+    "verification_scope": "物理测得两洞口贯通、低顶遮挡视线。键盘双向穿行并接回主线。人工发现性与实际操控 UNVERIFIED。",
+    "proposed_design_value": "Vector3(6.5, -52.7, -1.35)"
+},
+{
+    "parameter_id": "PAR-INPUT-INPUT_GATEWAY-OPENING-QUICK-TURN-KEY",
+    "chinese_name": "开场键盘快转键",
+    "english_name": "OPENING_QUICK_TURN_KEY",
+    "system": "input",
+    "category": "E",
+    "purpose": "键盘给出一次快转意向。",
+    "official_design_value": "UNKNOWN",
+    "proposed_design_value": "KEY_E",
+    "current_implementation_value": "KEY_E",
+    "runtime_effective_value": "E 启动快转，长按不连发，松按再武装。Q 仍只甩水。",
+    "unit": "physical key",
+    "data_type": "Key",
+    "default_value": "KEY_E",
+    "minimum": "UNKNOWN",
+    "maximum": "UNKNOWN",
+    "range_scope": "O02 独立配置",
+    "step": "N/A",
+    "formula": "N/A（复用已有公式或直接配置）",
+    "formula_ids": [],
+    "calculation_dependencies": [],
+    "use_conditions": "仅启用独立开场操作的 InputGateway。",
+    "affected_modules": [
+        "scripts/core/input_gateway.gd",
+        "tests/opening_controls_test.gd"
+    ],
+    "data_source": "O02 源定义",
+    "file_path": "scripts/core/input_gateway.gd",
+    "scene_name": "opening_controls.tscn",
+    "node_path": "script",
+    "script_or_resource_property": "OPENING_QUICK_TURN_KEY",
+    "source_line": 10,
+    "git_commit": "a196e157 + O02 workspace",
+    "last_verified": "2026-11-22",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [],
+    "history": [
+        {
+            "date": "2026-11-22",
+            "git_commit": "a196e157 + O02 workspace",
+            "before": "N/A",
+            "after": "KEY_E",
+            "reason": "键盘给出一次快转意向。",
+            "approval": "O02 实例提案"
+        }
+    ],
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "O02 独立浅湾键盘定向。实际画面和设备 UNVERIFIED。"
+},
+{
+    "parameter_id": "PAR-MOTHER-OPENING-P06-MESH-BOUNDS",
+    "chinese_name": "开场母鳄基础躯干与构图盒",
+    "english_name": "size",
+    "system": "mother",
+    "category": "H",
+    "purpose": "给 Motor 提供基础盒并给随行镜头提供取景参考。",
+    "official_design_value": "UNKNOWN",
+    "proposed_design_value": "Vector3(1.6, 0.55, 2.8)",
+    "current_implementation_value": "Vector3(1.6, 0.55, 2.8)",
+    "runtime_effective_value": "基础盒静态核对，最终躯干 1.04×0.55×1.60 m 实际读出。",
+    "unit": "m",
+    "data_type": "Vector3",
+    "default_value": "Vector3(1.6, 0.55, 2.8)",
+    "minimum": "UNKNOWN",
+    "maximum": "UNKNOWN",
+    "range_scope": "O02 独立配置",
+    "step": "N/A",
+    "formula": "F-P14-MOTHER-BODY-WIDTH",
+    "formula_ids": [
+        "F-P14-MOTHER-BODY-WIDTH"
+    ],
+    "calculation_dependencies": [
+        "PAR-MOTHER-OPENING-P06-BODY-WIDTH-SCALE"
+    ],
+    "use_conditions": "O02 母鳄装配时。",
+    "affected_modules": [
+        "scenes/opening/opening_controls.tscn",
+        "tests/opening_controls_test.gd"
+    ],
+    "data_source": "O02 实例，参考 PAR-PRESENTATION-MAIN-SIZE-2D12A37312",
+    "file_path": "scenes/opening/opening_controls.tscn",
+    "scene_name": "opening_controls.tscn",
+    "node_path": "SubResource(MotherBounds)",
+    "script_or_resource_property": "size",
+    "source_line": 9,
+    "git_commit": "a196e157 + O02 workspace",
+    "last_verified": "2026-11-22",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [],
+    "history": [
+        {
+            "date": "2026-11-22",
+            "git_commit": "a196e157 + O02 workspace",
+            "before": "N/A",
+            "after": "Vector3(1.6, 0.55, 2.8)",
+            "reason": "给 Motor 提供基础盒并给随行镜头提供取景参考。",
+            "approval": "O02 实例提案"
+        }
+    ],
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "O02 独立浅湾键盘定向。实际画面和设备 UNVERIFIED。"
+},
+{
+    "parameter_id": "PAR-MOTHER-OPENING-P06-BODY-WIDTH-SCALE",
+    "chinese_name": "开场 P06 躯干盒横向倍率",
+    "english_name": "mother_body_width_scale",
+    "system": "mother",
+    "category": "H",
+    "purpose": "由基础盒横宽得到开场母鳄的躯干宽度。",
+    "official_design_value": "UNKNOWN",
+    "proposed_design_value": 0.65,
+    "current_implementation_value": 0.65,
+    "runtime_effective_value": "实际读出躯干横宽 1.04 m＝1.60×0.65。",
+    "unit": "ratio",
+    "data_type": "float",
+    "default_value": 0.65,
+    "minimum": "UNKNOWN",
+    "maximum": "UNKNOWN",
+    "range_scope": "O02 独立配置",
+    "step": "N/A",
+    "formula": "F-P14-MOTHER-BODY-WIDTH",
+    "formula_ids": [
+        "F-P14-MOTHER-BODY-WIDTH"
+    ],
+    "calculation_dependencies": [
+        "PAR-MOTHER-OPENING-P06-MESH-BOUNDS"
+    ],
+    "use_conditions": "O02 Motor 装配时。",
+    "affected_modules": [
+        "scripts/opening/opening_controls.gd",
+        "tests/opening_controls_test.gd"
+    ],
+    "data_source": "O02 实例，参考 PAR-MOTHER-MAIN-P06-BODY-WIDTH-SCALE",
+    "file_path": "scripts/opening/opening_controls.gd",
+    "scene_name": "opening_controls.tscn",
+    "node_path": "script",
+    "script_or_resource_property": "mother_body_width_scale",
+    "source_line": 12,
+    "git_commit": "a196e157 + O02 workspace",
+    "last_verified": "2026-11-22",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [],
+    "history": [
+        {
+            "date": "2026-11-22",
+            "git_commit": "a196e157 + O02 workspace",
+            "before": "N/A",
+            "after": 0.65,
+            "reason": "由基础盒横宽得到开场母鳄的躯干宽度。",
+            "approval": "O02 实例提案"
+        }
+    ],
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "O02 独立浅湾键盘定向。实际画面和设备 UNVERIFIED。"
+},
+{
+    "parameter_id": "PAR-MOTHER-OPENING-P06-BODY-Z-BOUNDS-M",
+    "chinese_name": "开场 P06 躯干前后边界",
+    "english_name": "mother_body_z_bounds_m",
+    "system": "mother",
+    "category": "H",
+    "purpose": "限定开场母鳄躯干盒的纵向尺寸与偏移。",
+    "official_design_value": "UNKNOWN",
+    "proposed_design_value": "Vector2(-1.75, -0.15)",
+    "current_implementation_value": "Vector2(-1.75, -0.15)",
+    "runtime_effective_value": "实际读出体长 1.60 m，盒中心局部 Z 为 -0.95 m。",
+    "unit": "m",
+    "data_type": "Vector2",
+    "default_value": "Vector2(-1.75, -0.15)",
+    "minimum": "UNKNOWN",
+    "maximum": "UNKNOWN",
+    "range_scope": "O02 独立配置",
+    "step": "N/A",
+    "formula": "F-P14-MOTHER-BODY-DEPTH",
+    "formula_ids": [
+        "F-P14-MOTHER-BODY-DEPTH"
+    ],
+    "calculation_dependencies": [
+        "PAR-WORLD-ANIMAL_LAB-PROFILE-ROTATION_SWEEP_STEP_M"
+    ],
+    "use_conditions": "O02 Motor 装配时。",
+    "affected_modules": [
+        "scripts/opening/opening_controls.gd",
+        "tests/opening_controls_test.gd"
+    ],
+    "data_source": "O02 实例，参考 PAR-MOTHER-MAIN-P06-BODY-Z-BOUNDS-M",
+    "file_path": "scripts/opening/opening_controls.gd",
+    "scene_name": "opening_controls.tscn",
+    "node_path": "script",
+    "script_or_resource_property": "mother_body_z_bounds_m",
+    "source_line": 13,
+    "git_commit": "a196e157 + O02 workspace",
+    "last_verified": "2026-11-22",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [],
+    "history": [
+        {
+            "date": "2026-11-22",
+            "git_commit": "a196e157 + O02 workspace",
+            "before": "N/A",
+            "after": "Vector2(-1.75, -0.15)",
+            "reason": "限定开场母鳄躯干盒的纵向尺寸与偏移。",
+            "approval": "O02 实例提案"
+        }
+    ],
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "O02 独立浅湾键盘定向。实际画面和设备 UNVERIFIED。"
+},
+{
+    "parameter_id": "PAR-PRESENTATION-OPENING-P06-VISUAL-SCALE",
+    "chinese_name": "开场 P06 母鳄展示倍率",
+    "english_name": "mother_visual_scale",
+    "system": "presentation",
+    "category": "H",
+    "purpose": "沿用 P06 骨架展示尺度及配套吻部探测标定。",
+    "official_design_value": "UNKNOWN",
+    "proposed_design_value": 2.5,
+    "current_implementation_value": 2.5,
+    "runtime_effective_value": "P06 装配与交互定向通过。倍率静态核对，画面 UNVERIFIED。",
+    "unit": "ratio",
+    "data_type": "float",
+    "default_value": 2.5,
+    "minimum": "UNKNOWN",
+    "maximum": "UNKNOWN",
+    "range_scope": "O02 独立配置",
+    "step": "N/A",
+    "formula": "F-P14-MOTHER-HEAD-AVOIDANCE",
+    "formula_ids": [
+        "F-P14-MOTHER-HEAD-AVOIDANCE"
+    ],
+    "calculation_dependencies": [
+        "PAR-WORLD-P11-HULL-CAIMAN"
+    ],
+    "use_conditions": "O02 P06 骨架可用时。",
+    "affected_modules": [
+        "scripts/opening/opening_controls.gd",
+        "tests/opening_controls_test.gd"
+    ],
+    "data_source": "O02 实例，参考 PAR-PRESENTATION-MAIN-MOTHER-P06-VISUAL-SCALE",
+    "file_path": "scripts/opening/opening_controls.gd",
+    "scene_name": "opening_controls.tscn",
+    "node_path": "script",
+    "script_or_resource_property": "mother_visual_scale",
+    "source_line": 11,
+    "git_commit": "a196e157 + O02 workspace",
+    "last_verified": "2026-11-22",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [],
+    "history": [
+        {
+            "date": "2026-11-22",
+            "git_commit": "a196e157 + O02 workspace",
+            "before": "N/A",
+            "after": 2.5,
+            "reason": "沿用 P06 骨架展示尺度及配套吻部探测标定。",
+            "approval": "O02 实例提案"
+        }
+    ],
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "O02 独立浅湾键盘定向。实际画面和设备 UNVERIFIED。"
+},
+{
+    "parameter_id": "PAR-WORLD-OPENING-BAY-BYPASS-BANK-OUTLINE",
+    "chinese_name": "开场绕后窄段岸线",
+    "english_name": "polygon",
+    "system": "world",
+    "category": "H",
+    "purpose": "开场绕后窄段岸线",
+    "official_design_value": "UNKNOWN",
+    "proposed_design_value": "原东段内缘 x=17.4（z 60–64），回折直段内缘约 x=17.25–17.6（z 72–86），湾后南岸 z=94.1（x 4–11.5），岸帽 x=14.2（z 43.7–48.5）",
+    "current_implementation_value": "原东段内缘 x=17.4（z 60–64），回折直段内缘约 x=17.25–17.6（z 72–86），湾后南岸 z=94.1（x 4–11.5），岸帽 x=14.2（z 43.7–48.5）",
+    "default_value": "原东段内缘 x=17.4（z 60–64），回折直段内缘约 x=17.25–17.6（z 72–86），湾后南岸 z=94.1（x 4–11.5），岸帽 x=14.2（z 43.7–48.5）",
+    "runtime_effective_value": "新增回折直段在 z=76、84 实测 4.10、4.43 m。旧轮廓静态算得 9.00、9.65 m。湾后横段及原东段仍实测 4.10、2.90 m。",
+    "unit": "m",
+    "data_type": "PackedVector2Array",
+    "minimum": "UNKNOWN",
+    "maximum": "UNKNOWN",
+    "range_scope": "独立开场灰盒配置",
+    "step": "N/A",
+    "formula": "N/A（复合轮廓）",
+    "formula_ids": [],
+    "calculation_dependencies": [],
+    "use_conditions": "独立浅湾与继承该地图的操作入口。",
+    "affected_modules": [
+        "scenes/opening/opening_bay.tscn",
+        "tests/opening_bay_test.gd",
+        "tests/opening_controls_test.gd"
+    ],
+    "data_source": "场景节点及 Godot 定向碰撞检查",
+    "file_path": "scenes/opening/opening_bay.tscn",
+    "scene_name": "opening_bay.tscn",
+    "node_path": "Bay/Terrain/EastBank",
+    "script_or_resource_property": "polygon",
+    "source_line": 198,
+    "git_commit": "a196e157 + O01 绕后隧道",
+    "last_verified": "2026-11-22",
+    "history": [
+        {
+            "date": "2026-11-22",
+            "git_commit": "a196e157 + O01 绕后隧道",
+            "before": "东段内缘 x=19.1，南横段内缘 z=75.8",
+            "after": "东段内缘 x=17.9（世界 z 58.5–66），南横段内缘 z=74.6（x 4–11.5）",
+            "reason": "缩窄绕后通路，在尽头增加低顶隧道。",
+            "approval": "具体场景尺寸为提案"
+        },
+        {
+            "date": "2026-11-22",
+            "git_commit": "a196e157 + O01 直连回程洞",
+            "before": "东段内缘 x=17.9（世界 z 58.5–66），南横段内缘 z=74.6（x 4–11.5）",
+            "after": "东段内缘 x=17.9（世界 z 58.5–66），南横段内缘 z=74.6（x 4–11.5），岸帽内缘 x=14.2（世界 z 43.7–48.5）",
+            "reason": "岸线与泥岸合拢，封住回程洞以北的旧延长段。",
+            "approval": "岸线尺寸为提案"
+        },
+        {
+            "date": "2026-11-22",
+            "git_commit": "a196e157 + O01 再收窄绕后",
+            "before": "东段内缘 x=17.9（世界 z 58.5–66），南横段内缘 z=74.6（x 4–11.5），岸帽内缘 x=14.2（世界 z 43.7–48.5）",
+            "after": "东段内缘 x=17.4（世界 z 60–64，两端渐宽），南横段内缘 z=74.0（x 4–11.5），岸帽内缘 x=14.2（世界 z 43.7–48.5）",
+            "previous_runtime": "东侧仍为 3.40 m，横段 4.70 m。碰撞射线验证原北延段在游泳高度封闭。",
+            "reason": "进一步收窄绕后直段和下方横段，供窄渠游行复验。",
+            "approval": "具体几何数值继续作为提案"
+        },
+        {
+            "date": "2026-11-22",
+            "git_commit": "a196e157 + O01 湾后入口",
+            "before": "东段内缘 x=17.4（世界 z 60–64，两端渐宽），南横段内缘 z=74.0（x 4–11.5），岸帽内缘 x=14.2（世界 z 43.7–48.5）",
+            "previous_runtime": "东侧窄直段实测 3.40→2.90 m，下方横段 4.70→4.10 m。原回程洞和北侧封口实测保持可用。",
+            "after": "东段内缘 x=17.4（世界 z 60–64，两端渐宽），湾后南岸内缘 z=94.1（x 4–11.5），岸帽内缘 x=14.2（世界 z 43.7–48.5）",
+            "reason": "绕后入口移到芦苇湾下游侧。",
+            "approval": "入口方向已确认，具体几何为提案"
+        },
+        {
+            "date": "2026-11-22",
+            "git_commit": "a196e157 + O01 湾后回折段收窄",
+            "before": "东段内缘 x=17.4（世界 z 60–64，两端渐宽），湾后南岸内缘 z=94.1（x 4–11.5），岸帽内缘 x=14.2（世界 z 43.7–48.5）",
+            "previous_runtime": "东段 2.90 m，湾后横段 4.10 m。旧入口由泥岸封住，下游主线通行。",
+            "after": "原东段内缘 x=17.4（z 60–64），回折直段内缘约 x=17.25–17.6（z 72–86），湾后南岸 z=94.1（x 4–11.5），岸帽 x=14.2（z 43.7–48.5）",
+            "reason": "收窄入口后移时增宽的东侧回折段，保留湾后转角。",
+            "approval": "具体尺寸为提案"
+        }
+    ],
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [],
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "新增回折直段在 z=76、84 实测 4.10、4.43 m。旧轮廓静态算得 9.00、9.65 m。湾后横段及原东段仍实测 4.10、2.90 m。 键盘双向走完整路线。人工游行 UNVERIFIED。"
+},
+{
+    "parameter_id": "PAR-WORLD-OPENING-BAY-BYPASS-TUNNEL-POSITION",
+    "chinese_name": "绕后隧道中心",
+    "english_name": "position",
+    "system": "world",
+    "category": "H",
+    "purpose": "绕后隧道中心",
+    "official_design_value": "UNKNOWN",
+    "proposed_design_value": "Vector3(17.4, 0.45, 43.3)",
+    "current_implementation_value": "N/A（已退役）",
+    "default_value": "Vector3(17.4, 0.45, 43.3)",
+    "runtime_effective_value": "独立隧道已拆除，前版实测留在历史。",
+    "unit": "m",
+    "data_type": "Vector3",
+    "minimum": "UNKNOWN",
+    "maximum": "UNKNOWN",
+    "range_scope": "独立开场灰盒配置",
+    "step": "N/A",
+    "formula": "F-OPENING-BAY-TUNNEL-CLEARANCE",
+    "formula_ids": [
+        "F-OPENING-BAY-TUNNEL-CLEARANCE"
+    ],
+    "calculation_dependencies": [
+        "PAR-WORLD-OPENING-BAY-BYPASS-TUNNEL-SHELL",
+        "PAR-WORLD-OPENING-BAY-BYPASS-TUNNEL-BORE-SIZE",
+        "PAR-WORLD-OPENING-BAY-BYPASS-TUNNEL-BORE-OFFSET"
+    ],
+    "use_conditions": "独立浅湾与继承该地图的操作入口。",
+    "affected_modules": [
+        "scenes/opening/opening_bay.tscn",
+        "tests/opening_bay_test.gd",
+        "tests/opening_controls_test.gd"
+    ],
+    "data_source": "场景节点及 Godot 定向碰撞检查",
+    "file_path": "scenes/opening/opening_bay.tscn",
+    "scene_name": "opening_bay.tscn",
+    "node_path": "Bay/Terrain/BypassTunnel",
+    "script_or_resource_property": "position",
+    "source_line": "N/A",
+    "git_commit": "a196e157 + O01 绕后隧道",
+    "last_verified": "2026-11-22",
+    "history": [
+        {
+            "date": "2026-11-22",
+            "git_commit": "a196e157 + O01 绕后隧道",
+            "before": "无末端隧道",
+            "after": "Vector3(17.4, 0.45, 43.3)",
+            "reason": "缩窄绕后通路，在尽头增加低顶隧道。",
+            "approval": "具体场景尺寸为提案"
+        },
+        {
+            "date": "2026-11-22",
+            "git_commit": "a196e157 + O01 直连回程洞",
+            "before": "Vector3(17.4, 0.45, 43.3)",
+            "after": "退役",
+            "reason": "绕后缩短后直接接回原回程洞。",
+            "previous_source_line": 232,
+            "approval": "已按负责人说明更正路线拓扑"
+        }
+    ],
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [],
+    "design_status": "DEPRECATED",
+    "implementation_status": "NOT_IMPLEMENTED",
+    "verification_scope": "历史值留档。当前路线使用已有回程洞。"
+},
+{
+    "parameter_id": "PAR-WORLD-OPENING-BAY-BYPASS-TUNNEL-SHELL",
+    "chinese_name": "绕后隧道外廓",
+    "english_name": "size",
+    "system": "world",
+    "category": "H",
+    "purpose": "绕后隧道外廓",
+    "official_design_value": "UNKNOWN",
+    "proposed_design_value": "Vector3(4.9, 3.4, 5)",
+    "current_implementation_value": "N/A（已退役）",
+    "default_value": "Vector3(4.9, 3.4, 5)",
+    "runtime_effective_value": "独立隧道已拆除，前版实测留在历史。",
+    "unit": "m",
+    "data_type": "Vector3",
+    "minimum": "UNKNOWN",
+    "maximum": "UNKNOWN",
+    "range_scope": "独立开场灰盒配置",
+    "step": "N/A",
+    "formula": "F-OPENING-BAY-TUNNEL-CLEARANCE",
+    "formula_ids": [
+        "F-OPENING-BAY-TUNNEL-CLEARANCE"
+    ],
+    "calculation_dependencies": [
+        "PAR-WORLD-OPENING-BAY-BYPASS-TUNNEL-POSITION",
+        "PAR-WORLD-OPENING-BAY-BYPASS-TUNNEL-BORE-SIZE",
+        "PAR-WORLD-OPENING-BAY-BYPASS-TUNNEL-BORE-OFFSET"
+    ],
+    "use_conditions": "独立浅湾与继承该地图的操作入口。",
+    "affected_modules": [
+        "scenes/opening/opening_bay.tscn",
+        "tests/opening_bay_test.gd",
+        "tests/opening_controls_test.gd"
+    ],
+    "data_source": "场景节点及 Godot 定向碰撞检查",
+    "file_path": "scenes/opening/opening_bay.tscn",
+    "scene_name": "opening_bay.tscn",
+    "node_path": "Bay/Terrain/BypassTunnel",
+    "script_or_resource_property": "size",
+    "source_line": "N/A",
+    "git_commit": "a196e157 + O01 绕后隧道",
+    "last_verified": "2026-11-22",
+    "history": [
+        {
+            "date": "2026-11-22",
+            "git_commit": "a196e157 + O01 绕后隧道",
+            "before": "无末端隧道",
+            "after": "Vector3(4.9, 3.4, 5)",
+            "reason": "缩窄绕后通路，在尽头增加低顶隧道。",
+            "approval": "具体场景尺寸为提案"
+        },
+        {
+            "date": "2026-11-22",
+            "git_commit": "a196e157 + O01 直连回程洞",
+            "before": "Vector3(4.9, 3.4, 5)",
+            "after": "退役",
+            "reason": "绕后缩短后直接接回原回程洞。",
+            "previous_source_line": 233,
+            "approval": "已按负责人说明更正路线拓扑"
+        }
+    ],
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [],
+    "design_status": "DEPRECATED",
+    "implementation_status": "NOT_IMPLEMENTED",
+    "verification_scope": "历史值留档。当前路线使用已有回程洞。"
+},
+{
+    "parameter_id": "PAR-WORLD-OPENING-BAY-BYPASS-TUNNEL-BORE-SIZE",
+    "chinese_name": "绕后隧道开挖尺寸",
+    "english_name": "size",
+    "system": "world",
+    "category": "H",
+    "purpose": "绕后隧道开挖尺寸",
+    "official_design_value": "UNKNOWN",
+    "proposed_design_value": "Vector3(3.4, 2.65, 7)",
+    "current_implementation_value": "N/A（已退役）",
+    "default_value": "Vector3(3.4, 2.65, 7)",
+    "runtime_effective_value": "独立隧道已拆除，前版实测留在历史。",
+    "unit": "m",
+    "data_type": "Vector3",
+    "minimum": "UNKNOWN",
+    "maximum": "UNKNOWN",
+    "range_scope": "独立开场灰盒配置",
+    "step": "N/A",
+    "formula": "F-OPENING-BAY-TUNNEL-CLEARANCE",
+    "formula_ids": [
+        "F-OPENING-BAY-TUNNEL-CLEARANCE"
+    ],
+    "calculation_dependencies": [
+        "PAR-WORLD-OPENING-BAY-BYPASS-TUNNEL-POSITION",
+        "PAR-WORLD-OPENING-BAY-BYPASS-TUNNEL-SHELL",
+        "PAR-WORLD-OPENING-BAY-BYPASS-TUNNEL-BORE-OFFSET"
+    ],
+    "use_conditions": "独立浅湾与继承该地图的操作入口。",
+    "affected_modules": [
+        "scenes/opening/opening_bay.tscn",
+        "tests/opening_bay_test.gd",
+        "tests/opening_controls_test.gd"
+    ],
+    "data_source": "场景节点及 Godot 定向碰撞检查",
+    "file_path": "scenes/opening/opening_bay.tscn",
+    "scene_name": "opening_bay.tscn",
+    "node_path": "Bay/Terrain/BypassTunnel/Bore",
+    "script_or_resource_property": "size",
+    "source_line": "N/A",
+    "git_commit": "a196e157 + O01 绕后隧道",
+    "last_verified": "2026-11-22",
+    "history": [
+        {
+            "date": "2026-11-22",
+            "git_commit": "a196e157 + O01 绕后隧道",
+            "before": "无末端隧道",
+            "after": "Vector3(3.4, 2.65, 7)",
+            "reason": "缩窄绕后通路，在尽头增加低顶隧道。",
+            "approval": "具体场景尺寸为提案"
+        },
+        {
+            "date": "2026-11-22",
+            "git_commit": "a196e157 + O01 直连回程洞",
+            "before": "Vector3(3.4, 2.65, 7)",
+            "after": "退役",
+            "reason": "绕后缩短后直接接回原回程洞。",
+            "previous_source_line": 242,
+            "approval": "已按负责人说明更正路线拓扑"
+        }
+    ],
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [],
+    "design_status": "DEPRECATED",
+    "implementation_status": "NOT_IMPLEMENTED",
+    "verification_scope": "历史值留档。当前路线使用已有回程洞。"
+},
+{
+    "parameter_id": "PAR-WORLD-OPENING-BAY-BYPASS-TUNNEL-BORE-OFFSET",
+    "chinese_name": "绕后隧道开挖偏移",
+    "english_name": "position",
+    "system": "world",
+    "category": "H",
+    "purpose": "绕后隧道开挖偏移",
+    "official_design_value": "UNKNOWN",
+    "proposed_design_value": "Vector3(0, -0.625, 0)",
+    "current_implementation_value": "N/A（已退役）",
+    "default_value": "Vector3(0, -0.625, 0)",
+    "runtime_effective_value": "独立隧道已拆除，前版实测留在历史。",
+    "unit": "m",
+    "data_type": "Vector3",
+    "minimum": "UNKNOWN",
+    "maximum": "UNKNOWN",
+    "range_scope": "独立开场灰盒配置",
+    "step": "N/A",
+    "formula": "F-OPENING-BAY-TUNNEL-CLEARANCE",
+    "formula_ids": [
+        "F-OPENING-BAY-TUNNEL-CLEARANCE"
+    ],
+    "calculation_dependencies": [
+        "PAR-WORLD-OPENING-BAY-BYPASS-TUNNEL-POSITION",
+        "PAR-WORLD-OPENING-BAY-BYPASS-TUNNEL-SHELL",
+        "PAR-WORLD-OPENING-BAY-BYPASS-TUNNEL-BORE-SIZE"
+    ],
+    "use_conditions": "独立浅湾与继承该地图的操作入口。",
+    "affected_modules": [
+        "scenes/opening/opening_bay.tscn",
+        "tests/opening_bay_test.gd",
+        "tests/opening_controls_test.gd"
+    ],
+    "data_source": "场景节点及 Godot 定向碰撞检查",
+    "file_path": "scenes/opening/opening_bay.tscn",
+    "scene_name": "opening_bay.tscn",
+    "node_path": "Bay/Terrain/BypassTunnel/Bore",
+    "script_or_resource_property": "position",
+    "source_line": "N/A",
+    "git_commit": "a196e157 + O01 绕后隧道",
+    "last_verified": "2026-11-22",
+    "history": [
+        {
+            "date": "2026-11-22",
+            "git_commit": "a196e157 + O01 绕后隧道",
+            "before": "无末端隧道",
+            "after": "Vector3(0, -0.625, 0)",
+            "reason": "缩窄绕后通路，在尽头增加低顶隧道。",
+            "approval": "具体场景尺寸为提案"
+        },
+        {
+            "date": "2026-11-22",
+            "git_commit": "a196e157 + O01 直连回程洞",
+            "before": "Vector3(0, -0.625, 0)",
+            "after": "退役",
+            "reason": "绕后缩短后直接接回原回程洞。",
+            "previous_source_line": 240,
+            "approval": "已按负责人说明更正路线拓扑"
+        }
+    ],
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [],
+    "design_status": "DEPRECATED",
+    "implementation_status": "NOT_IMPLEMENTED",
+    "verification_scope": "历史值留档。当前路线使用已有回程洞。"
+},
+{
+    "parameter_id": "PAR-WORLD-OPENING-BAY-BYPASS-ROUTE-POINTS",
+    "chinese_name": "开场绕后路线端点",
+    "english_name": "_data.points",
+    "system": "world",
+    "category": "H",
+    "purpose": "给开场走向与调试路线提供场景锚点。",
+    "official_design_value": "UNKNOWN",
+    "proposed_design_value": "起点 (-4.5, 0.075, 92.05)，终点 (15.95, 0.075, 61.5)，8 点，回折中线 x=15.25（z=84）、x=15.55（z=73.6）",
+    "current_implementation_value": "起点 (-4.5, 0.075, 92.05)，终点 (15.95, 0.075, 61.5)，8 点，回折中线 x=15.25（z=84）、x=15.55（z=73.6）",
+    "default_value": "起点 (-4.5, 0.075, 92.05)，终点 (15.95, 0.075, 61.5)，8 点，回折中线 x=15.25（z=84）、x=15.55（z=73.6）",
+    "runtime_effective_value": "折线静态长度 54.74 m，中心线随岸线调整，仍接原回程洞引导曲线。",
+    "unit": "m",
+    "data_type": "Curve3D anchors",
+    "minimum": "UNKNOWN",
+    "maximum": "UNKNOWN",
+    "range_scope": "场景路线提案",
+    "step": "N/A",
+    "formula": "N/A（场景锚点）",
+    "formula_ids": [],
+    "calculation_dependencies": [
+        "PAR-WORLD-OPENING-BAY-CAVE-ROUTE-POINTS"
+    ],
+    "use_conditions": "独立开场湾，灰盒及继承的操作场景。",
+    "affected_modules": [
+        "scenes/opening/opening_bay.tscn",
+        "tests/opening_bay_test.gd",
+        "tests/opening_controls_test.gd"
+    ],
+    "data_source": "场景曲线锚点与 Godot 键盘验收",
+    "file_path": "scenes/opening/opening_bay.tscn",
+    "scene_name": "opening_bay.tscn",
+    "node_path": "SubResource(MudBypass)",
+    "script_or_resource_property": "_data.points",
+    "source_line": 142,
+    "git_commit": "a196e157 + O01 直连回程洞",
+    "last_verified": "2026-11-22",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [],
+    "history": [
+        {
+            "date": "2026-11-22",
+            "git_commit": "a196e157 + O01 直连回程洞",
+            "before": "11 点，旧衔接点 Vector3(17.4, 0.075, 37.1)",
+            "after": "起点 Vector3(-4.7, 0.075, 82.5)，终点 Vector3(18.4, 0.075, 52.7)，8 点",
+            "reason": "缩短绕后并把原洞入口作为直接衔接。",
+            "approval": "路线拓扑已确认，具体坐标为提案"
+        },
+        {
+            "date": "2026-11-22",
+            "git_commit": "a196e157 + O01 再收窄绕后",
+            "before": "起点 Vector3(-4.7, 0.075, 82.5)，终点 Vector3(18.4, 0.075, 52.7)，8 点",
+            "after": "起点 Vector3(-4.7, 0.075, 82.5)，终点 Vector3(18.4, 0.075, 52.7)，8 点，东段对齐 x=15.95，南段对齐 z=72",
+            "previous_runtime": "两条曲线在洞口共用平面位置 (18.4, 52.7)。静态折线长 53.85 m，键盘可按该走向接进原洞。",
+            "reason": "进一步收窄绕后直段和下方横段，供窄渠游行复验。",
+            "approval": "具体几何数值继续作为提案"
+        },
+        {
+            "date": "2026-11-22",
+            "git_commit": "a196e157 + O02 回程洞局部引导",
+            "before": "起点 Vector3(-4.7, 0.075, 82.5)，终点 Vector3(18.4, 0.075, 52.7)，8 点，东段对齐 x=15.95，南段对齐 z=72",
+            "after": "起点 (-4.7, 0.075, 82.5)，终点 (15.95, 0.075, 61.5)，7 点",
+            "reason": "两条曲线在直段衔接，前瞻曲线带母鳄提前减速转入。",
+            "approval": "具体数值仍为提案"
+        },
+        {
+            "date": "2026-11-22",
+            "git_commit": "a196e157 + O01 湾后入口",
+            "before": "起点 (-4.7, 0.075, 82.5)，终点 (15.95, 0.075, 61.5)，7 点",
+            "previous_runtime": "末端切线与回程洞曲线在东侧窄段对齐。",
+            "after": "起点 (-4.5, 0.075, 92.05)，终点 (15.95, 0.075, 61.5)，8 点，湾后横段对齐 z=92.05",
+            "reason": "绕后入口移到芦苇湾下游侧。",
+            "approval": "入口方向已确认，具体几何为提案"
+        },
+        {
+            "date": "2026-11-22",
+            "git_commit": "a196e157 + O01 湾后回折段收窄",
+            "before": "起点 (-4.5, 0.075, 92.05)，终点 (15.95, 0.075, 61.5)，8 点，湾后横段对齐 z=92.05",
+            "previous_runtime": "起点在避难湾南缘之后。沿湾后折线长 54.50 m，与原入洞曲线接续。键盘双向通过。",
+            "after": "起点 (-4.5, 0.075, 92.05)，终点 (15.95, 0.075, 61.5)，8 点，回折中线 x=15.25（z=84）、x=15.55（z=73.6）",
+            "reason": "收窄入口后移时增宽的东侧回折段，保留湾后转角。",
+            "approval": "具体尺寸为提案"
+        }
+    ],
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "折线静态长度 54.74 m，中心线随岸线调整，仍接原回程洞引导曲线。 正式母鳄走通收窄段。人工游行 UNVERIFIED。"
+},
+{
+    "parameter_id": "PAR-WORLD-OPENING-BAY-CAVE-ROUTE-POINTS",
+    "chinese_name": "开场回程洞路线端点",
+    "english_name": "_data.points",
+    "system": "world",
+    "category": "H",
+    "purpose": "给开场走向与调试路线提供场景锚点。",
+    "official_design_value": "UNKNOWN",
+    "proposed_design_value": "起点 (15.95, 0.075, 61.5)，终点 (-5.2, 0.075, 52.7)，7 点",
+    "current_implementation_value": "起点 (15.95, 0.075, 61.5)，终点 (-5.2, 0.075, 52.7)，7 点",
+    "default_value": "起点 (15.95, 0.075, 61.5)，终点 (-5.2, 0.075, 52.7)，7 点",
+    "runtime_effective_value": "沿缓弯进入洞身后直向西出口；实际偏离中心的键盘前进通过。",
+    "unit": "m",
+    "data_type": "Curve3D anchors",
+    "minimum": "UNKNOWN",
+    "maximum": "UNKNOWN",
+    "range_scope": "场景路线提案",
+    "step": "N/A",
+    "formula": "N/A（场景锚点）",
+    "formula_ids": [],
+    "calculation_dependencies": [
+        "PAR-WORLD-OPENING-BAY-BYPASS-ROUTE-POINTS"
+    ],
+    "use_conditions": "独立开场湾，灰盒及继承的操作场景。",
+    "affected_modules": [
+        "scenes/opening/opening_bay.tscn",
+        "tests/opening_bay_test.gd",
+        "tests/opening_controls_test.gd"
+    ],
+    "data_source": "场景曲线锚点与 Godot 键盘验收",
+    "file_path": "scenes/opening/opening_bay.tscn",
+    "scene_name": "opening_bay.tscn",
+    "node_path": "SubResource(CaveReturn)",
+    "script_or_resource_property": "_data.points",
+    "source_line": 163,
+    "git_commit": "a196e157 + O01 直连回程洞",
+    "last_verified": "2026-11-22",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [],
+    "history": [
+        {
+            "date": "2026-11-22",
+            "git_commit": "a196e157 + O01 直连回程洞",
+            "before": "7 点，旧衔接点 Vector3(17.4, 0.075, 37.1)",
+            "after": "起点 Vector3(18.4, 0.075, 52.7)，终点 Vector3(-5.2, 0.075, 52.7)，5 点",
+            "reason": "缩短绕后并把原洞入口作为直接衔接。",
+            "approval": "路线拓扑已确认，具体坐标为提案"
+        },
+        {
+            "date": "2026-11-22",
+            "git_commit": "a196e157 + O02 回程洞局部引导",
+            "before": "起点 Vector3(18.4, 0.075, 52.7)，终点 Vector3(-5.2, 0.075, 52.7)，5 点",
+            "after": "起点 (15.95, 0.075, 61.5)，终点 (-5.2, 0.075, 52.7)，7 点",
+            "reason": "两条曲线在直段衔接，前瞻曲线带母鳄提前减速转入。",
+            "approval": "具体数值仍为提案"
+        }
+    ],
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "沿缓弯进入洞身后直向西出口；实际偏离中心的键盘前进通过。 人工游行 UNVERIFIED。"
+},
+{
+    "parameter_id": "PAR-WORLD-OPENING-BAY-CAVE-GUIDE-CAPTURE-DISTANCE-M",
+    "chinese_name": "洞口引导横向捕获距离",
+    "english_name": "capture_distance_m",
+    "system": "world",
+    "category": "G",
+    "purpose": "水平位置离曲线超过此值时释放引导。",
+    "official_design_value": "UNKNOWN",
+    "proposed_design_value": 1.2,
+    "current_implementation_value": 1.2,
+    "default_value": 1.2,
+    "runtime_effective_value": "开场正式母鳄键盘自动转入、穿洞、松开及重新进入通过。实体操控 UNVERIFIED。",
+    "unit": "m",
+    "data_type": "float",
+    "minimum": "UNKNOWN",
+    "maximum": "UNKNOWN",
+    "range_scope": "源值提案",
+    "step": "N/A",
+    "formula": "F-O02-CAVE-GUIDE",
+    "formula_ids": [
+        "F-O02-CAVE-GUIDE"
+    ],
+    "calculation_dependencies": [
+        "PAR-WORLD-OPENING-BAY-CAVE-GUIDE-LOOKAHEAD-M",
+        "PAR-WORLD-OPENING-BAY-CAVE-GUIDE-STEERING-GAIN",
+        "PAR-WORLD-OPENING-BAY-CAVE-GUIDE-FORWARD-LIMIT"
+    ],
+    "use_conditions": "仅 O02，前进并接近东侧入洞曲线。",
+    "affected_modules": [
+        "scripts/opening/return_cave_guide.gd",
+        "scenes/opening/opening_bay.tscn",
+        "tests/opening_controls_test.gd"
+    ],
+    "data_source": "Path3D 脚本导出值与 Godot 定向测试",
+    "file_path": "scripts/opening/return_cave_guide.gd",
+    "scene_name": "opening_controls.tscn",
+    "node_path": "OpeningControls/Bay/Routes/CaveReturn",
+    "script_or_resource_property": "capture_distance_m",
+    "source_line": 4,
+    "git_commit": "a196e157 + O02 回程洞局部引导",
+    "last_verified": "2026-11-22",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [],
+    "history": [
+        {
+            "date": "2026-11-22",
+            "git_commit": "a196e157 + O02 回程洞局部引导",
+            "before": "N/A",
+            "after": 1.2,
+            "reason": "水平位置离曲线超过此值时释放引导。",
+            "approval": "引导参数提案"
+        }
+    ],
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "开场正式母鳄键盘自动转入、穿洞、松开及重新进入通过。实体操控 UNVERIFIED。"
+},
+{
+    "parameter_id": "PAR-WORLD-OPENING-BAY-CAVE-GUIDE-LOOKAHEAD-M",
+    "chinese_name": "洞口引导预瞄距离",
+    "english_name": "lookahead_m",
+    "system": "world",
+    "category": "G",
+    "purpose": "取曲线前方的目标并估计后续弯角。",
+    "official_design_value": "UNKNOWN",
+    "proposed_design_value": 0.85,
+    "current_implementation_value": 0.85,
+    "default_value": 0.85,
+    "runtime_effective_value": "开场正式母鳄键盘自动转入、穿洞、松开及重新进入通过。实体操控 UNVERIFIED。",
+    "unit": "m",
+    "data_type": "float",
+    "minimum": "UNKNOWN",
+    "maximum": "UNKNOWN",
+    "range_scope": "源值提案",
+    "step": "N/A",
+    "formula": "F-O02-CAVE-GUIDE",
+    "formula_ids": [
+        "F-O02-CAVE-GUIDE"
+    ],
+    "calculation_dependencies": [
+        "PAR-WORLD-OPENING-BAY-CAVE-GUIDE-CAPTURE-DISTANCE-M",
+        "PAR-WORLD-OPENING-BAY-CAVE-GUIDE-STEERING-GAIN",
+        "PAR-WORLD-OPENING-BAY-CAVE-GUIDE-FORWARD-LIMIT"
+    ],
+    "use_conditions": "仅 O02，前进并接近东侧入洞曲线。",
+    "affected_modules": [
+        "scripts/opening/return_cave_guide.gd",
+        "scenes/opening/opening_bay.tscn",
+        "tests/opening_controls_test.gd"
+    ],
+    "data_source": "Path3D 脚本导出值与 Godot 定向测试",
+    "file_path": "scripts/opening/return_cave_guide.gd",
+    "scene_name": "opening_controls.tscn",
+    "node_path": "OpeningControls/Bay/Routes/CaveReturn",
+    "script_or_resource_property": "lookahead_m",
+    "source_line": 5,
+    "git_commit": "a196e157 + O02 回程洞局部引导",
+    "last_verified": "2026-11-22",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [],
+    "history": [
+        {
+            "date": "2026-11-22",
+            "git_commit": "a196e157 + O02 回程洞局部引导",
+            "before": "N/A",
+            "after": 0.85,
+            "reason": "取曲线前方的目标并估计后续弯角。",
+            "approval": "引导参数提案"
+        }
+    ],
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "开场正式母鳄键盘自动转入、穿洞、松开及重新进入通过。实体操控 UNVERIFIED。"
+},
+{
+    "parameter_id": "PAR-WORLD-OPENING-BAY-CAVE-GUIDE-STEERING-GAIN",
+    "chinese_name": "洞口引导航向增益",
+    "english_name": "steering_gain",
+    "system": "world",
+    "category": "G",
+    "purpose": "航向误差转为规范转向，同时参与转弯减速。",
+    "official_design_value": "UNKNOWN",
+    "proposed_design_value": 2.5,
+    "current_implementation_value": 2.5,
+    "default_value": 2.5,
+    "runtime_effective_value": "开场正式母鳄键盘自动转入、穿洞、松开及重新进入通过。实体操控 UNVERIFIED。",
+    "unit": "1/rad",
+    "data_type": "float",
+    "minimum": "UNKNOWN",
+    "maximum": "UNKNOWN",
+    "range_scope": "源值提案",
+    "step": "N/A",
+    "formula": "F-O02-CAVE-GUIDE",
+    "formula_ids": [
+        "F-O02-CAVE-GUIDE"
+    ],
+    "calculation_dependencies": [
+        "PAR-WORLD-OPENING-BAY-CAVE-GUIDE-CAPTURE-DISTANCE-M",
+        "PAR-WORLD-OPENING-BAY-CAVE-GUIDE-LOOKAHEAD-M",
+        "PAR-WORLD-OPENING-BAY-CAVE-GUIDE-FORWARD-LIMIT"
+    ],
+    "use_conditions": "仅 O02，前进并接近东侧入洞曲线。",
+    "affected_modules": [
+        "scripts/opening/return_cave_guide.gd",
+        "scenes/opening/opening_bay.tscn",
+        "tests/opening_controls_test.gd"
+    ],
+    "data_source": "Path3D 脚本导出值与 Godot 定向测试",
+    "file_path": "scripts/opening/return_cave_guide.gd",
+    "scene_name": "opening_controls.tscn",
+    "node_path": "OpeningControls/Bay/Routes/CaveReturn",
+    "script_or_resource_property": "steering_gain",
+    "source_line": 6,
+    "git_commit": "a196e157 + O02 回程洞局部引导",
+    "last_verified": "2026-11-22",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [],
+    "history": [
+        {
+            "date": "2026-11-22",
+            "git_commit": "a196e157 + O02 回程洞局部引导",
+            "before": "N/A",
+            "after": 2.5,
+            "reason": "航向误差转为规范转向，同时参与转弯减速。",
+            "approval": "引导参数提案"
+        }
+    ],
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "开场正式母鳄键盘自动转入、穿洞、松开及重新进入通过。实体操控 UNVERIFIED。"
+},
+{
+    "parameter_id": "PAR-WORLD-OPENING-BAY-CAVE-GUIDE-FORWARD-LIMIT",
+    "chinese_name": "洞口急弯前进意向上限",
+    "english_name": "forward_limit",
+    "system": "world",
+    "category": "G",
+    "purpose": "仅在完全降速的弯角，作为前进意向限幅。",
+    "official_design_value": "UNKNOWN",
+    "proposed_design_value": 0.3,
+    "current_implementation_value": 0.3,
+    "default_value": 0.3,
+    "runtime_effective_value": "开场正式母鳄键盘自动转入、穿洞、松开及重新进入通过。实体操控 UNVERIFIED。",
+    "unit": "ratio",
+    "data_type": "float",
+    "minimum": 0,
+    "maximum": 1,
+    "range_scope": "Inspector 编辑范围",
+    "step": "N/A",
+    "formula": "F-O02-CAVE-GUIDE",
+    "formula_ids": [
+        "F-O02-CAVE-GUIDE"
+    ],
+    "calculation_dependencies": [
+        "PAR-WORLD-OPENING-BAY-CAVE-GUIDE-CAPTURE-DISTANCE-M",
+        "PAR-WORLD-OPENING-BAY-CAVE-GUIDE-LOOKAHEAD-M",
+        "PAR-WORLD-OPENING-BAY-CAVE-GUIDE-STEERING-GAIN"
+    ],
+    "use_conditions": "仅 O02，前进并接近东侧入洞曲线。",
+    "affected_modules": [
+        "scripts/opening/return_cave_guide.gd",
+        "scenes/opening/opening_bay.tscn",
+        "tests/opening_controls_test.gd"
+    ],
+    "data_source": "Path3D 脚本导出值与 Godot 定向测试",
+    "file_path": "scripts/opening/return_cave_guide.gd",
+    "scene_name": "opening_controls.tscn",
+    "node_path": "OpeningControls/Bay/Routes/CaveReturn",
+    "script_or_resource_property": "forward_limit",
+    "source_line": 7,
+    "git_commit": "a196e157 + O02 回程洞局部引导",
+    "last_verified": "2026-11-22",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [],
+    "history": [
+        {
+            "date": "2026-11-22",
+            "git_commit": "a196e157 + O02 回程洞局部引导",
+            "before": "N/A",
+            "after": 0.3,
+            "reason": "仅在完全降速的弯角，作为前进意向限幅。",
+            "approval": "引导参数提案"
+        }
+    ],
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "开场正式母鳄键盘自动转入、穿洞、松开及重新进入通过。实体操控 UNVERIFIED。"
+},
+{
+    "parameter_id": "PAR-WORLD-OPENING-BAY-BYPASS-MUD-OUTLINE",
+    "chinese_name": "湾后绕行泥岸轮廓",
+    "english_name": "polygon",
+    "system": "world",
+    "category": "H",
+    "purpose": "湾后绕行泥岸轮廓",
+    "official_design_value": "UNKNOWN",
+    "proposed_design_value": "南端世界 z=90（x 4–11.5），东缘沿绕行水路延伸，西缘接原湾岸线",
+    "current_implementation_value": "南端世界 z=90（x 4–11.5），东缘沿绕行水路延伸，西缘接原湾岸线",
+    "default_value": "南端世界 z=90（x 4–11.5），东缘沿绕行水路延伸，西缘接原湾岸线",
+    "runtime_effective_value": "旧入口（z=72）被实体阻挡，湾后横段实测 4.10 m。",
+    "unit": "m",
+    "data_type": "PackedVector2Array",
+    "minimum": "UNKNOWN",
+    "maximum": "UNKNOWN",
+    "range_scope": "独立开场地形提案",
+    "step": "N/A",
+    "formula": "N/A（场景锚点及碰撞轮廓）",
+    "formula_ids": [],
+    "calculation_dependencies": [
+        "PAR-WORLD-OPENING-BAY-BYPASS-BANK-OUTLINE"
+    ],
+    "use_conditions": "O01/O02 独立开场湾。",
+    "affected_modules": [
+        "scenes/opening/opening_bay.tscn",
+        "tests/opening_bay_test.gd",
+        "tests/opening_controls_test.gd"
+    ],
+    "data_source": "Godot 场景锚点和定向碰撞查询",
+    "file_path": "scenes/opening/opening_bay.tscn",
+    "scene_name": "opening_bay.tscn",
+    "node_path": "Bay/Terrain/MudBank",
+    "script_or_resource_property": "polygon",
+    "source_line": 218,
+    "git_commit": "a196e157 + O01 湾后入口",
+    "last_verified": "2026-11-22",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [],
+    "history": [
+        {
+            "date": "2026-11-22",
+            "git_commit": "a196e157 + O01 湾后入口",
+            "before": "入口在湾前 z=72",
+            "after": "南端世界 z=90（x 4–11.5），东缘沿绕行水路延伸，西缘接原湾岸线",
+            "reason": "入口移到湾的下游侧。",
+            "approval": "具体位置与断面为提案"
+        }
+    ],
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "旧入口（z=72）被实体阻挡，湾后横段实测 4.10 m。 人工游行 UNVERIFIED。"
+},
+{
+    "parameter_id": "PAR-WORLD-OPENING-BAY-BYPASS-ENTRY-POSITION",
+    "chinese_name": "湾后绕行入口路点",
+    "english_name": "position",
+    "system": "world",
+    "category": "H",
+    "purpose": "湾后绕行入口路点",
+    "official_design_value": "UNKNOWN",
+    "proposed_design_value": "Vector3(-4.5, 0, 92.05)",
+    "current_implementation_value": "Vector3(-4.5, 0, 92.05)",
+    "default_value": "Vector3(-4.5, 0, 92.05)",
+    "runtime_effective_value": "比避难湾浅色水底南缘 z=89.5 向下游 2.55 m。实际分支横向开通。",
+    "unit": "m",
+    "data_type": "Vector3",
+    "minimum": "UNKNOWN",
+    "maximum": "UNKNOWN",
+    "range_scope": "独立开场地形提案",
+    "step": "N/A",
+    "formula": "N/A（场景锚点及碰撞轮廓）",
+    "formula_ids": [],
+    "calculation_dependencies": [
+        "PAR-WORLD-OPENING-BAY-BYPASS-ROUTE-POINTS"
+    ],
+    "use_conditions": "O01/O02 独立开场湾。",
+    "affected_modules": [
+        "scenes/opening/opening_bay.tscn",
+        "tests/opening_bay_test.gd",
+        "tests/opening_controls_test.gd"
+    ],
+    "data_source": "Godot 场景锚点和定向碰撞查询",
+    "file_path": "scenes/opening/opening_bay.tscn",
+    "scene_name": "opening_bay.tscn",
+    "node_path": "Bay/Marks/BypassEntrance",
+    "script_or_resource_property": "position",
+    "source_line": 466,
+    "git_commit": "a196e157 + O01 湾后入口",
+    "last_verified": "2026-11-22",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [],
+    "history": [
+        {
+            "date": "2026-11-22",
+            "git_commit": "a196e157 + O01 湾后入口",
+            "before": "入口在湾前 z=72",
+            "after": "Vector3(-4.5, 0, 92.05)",
+            "reason": "入口移到湾的下游侧。",
+            "approval": "具体位置与断面为提案"
+        }
+    ],
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "比避难湾浅色水底南缘 z=89.5 向下游 2.55 m。实际分支横向开通。 人工游行 UNVERIFIED。"
 }
 ]

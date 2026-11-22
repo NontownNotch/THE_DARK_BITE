@@ -9,7 +9,7 @@ var failures: int = 0
 var sender := PacketPeerUDP.new()
 
 class PreviewHost extends Node:
-	var gateway := {"mode": "live_hardware", "pose": {"preview_enabled": true,
+	var gateway := {"mode": "live_hardware", "pose_enabled": true, "pose": {"preview_enabled": true,
 		"bridge_pid": 1, "tracking_lost": true, "preview_port": 15056}}
 
 
@@ -151,6 +151,17 @@ func _preview_test() -> void:
 	overlay._refresh_preview(0.0)
 	_check(not overlay._preview_panel.visible and overlay._preview_image.texture == null, "V hides preview and clears image")
 	_check(host.gateway.mode == "live_hardware", "V leaves Pose mode enabled")
+	overlay._input(event)
+	overlay._refresh_preview(0.0)
+	overlay._preview_received(HTTPRequest.RESULT_SUCCESS, 200, PackedStringArray(), jpeg)
+	_check(overlay._preview_image.texture != null, "re-enabled preview accepts a new image")
+	host.gateway.pose_enabled = false
+	overlay._refresh_preview(0.0)
+	_check(not overlay._preview_panel.visible and overlay._preview_image.texture == null,
+		"USB-only mode hides the panel and clears the previous image")
+	host.gateway.pose_enabled = true
+	overlay._refresh_preview(0.0)
+	_check(overlay._preview_panel.visible, "restoring the camera mode shows the panel again")
 	host.queue_free()
 	await process_frame
 

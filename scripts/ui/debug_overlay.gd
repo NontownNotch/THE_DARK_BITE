@@ -7,6 +7,10 @@ extends CanvasLayer
 @export var controller_status: String = "UNVERIFIED (not initialized)"
 @export var feedback_status: String = "OFF (not initialized)"
 @export var panel_offset: Vector2 = Vector2(16, 16)
+@export_range(0.0, 1.0) var status_width_ratio := 0.0
+@export_multiline var controls_hint := (
+	"W/S: forward/back | A/D: gradual turn | Space: attack\n"
+	+ "F1: panel | V: camera preview | live: Pose left/right + pitch forward/back + L2/R2 attack")
 
 var _label: Label
 var _preview_layer: CanvasLayer
@@ -42,7 +46,15 @@ func _ready() -> void:
 		mode_status, state_status, pose_status, controller_status, feedback_status
 	]
 	margin.add_child(label)
+	if status_width_ratio > 0.0:
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		get_viewport().size_changed.connect(_fit_status_width)
+		_fit_status_width()
 	_create_preview()
+
+
+func _fit_status_width() -> void:
+	_label.custom_minimum_size.x = get_viewport().get_visible_rect().size.x * status_width_ratio
 
 
 func _create_preview() -> void:
@@ -84,7 +96,7 @@ func _refresh_preview(delta: float) -> void:
 		return
 	var gateway = get_parent().gateway
 	var pose = gateway.pose
-	_preview_panel.visible = pose.preview_enabled and gateway.mode == "live_hardware"
+	_preview_panel.visible = pose.preview_enabled and gateway.mode == "live_hardware" and gateway.pose_enabled
 	if not _preview_panel.visible or pose.bridge_pid != _preview_pid:
 		_preview_http.cancel_request()
 		_preview_waiting = false
@@ -118,8 +130,7 @@ func _preview_received(result: int, code: int, _headers: PackedStringArray, body
 func _refresh() -> void:
 	if not get_parent().is_node_ready() or not get_parent().has_method("debug_text"):
 		return
-	_label.text = ("W/S: forward/back | A/D: gradual turn | Space: attack\n"
-		+ "F1: panel | V: camera preview | live: Pose left/right + pitch forward/back + L2/R2 attack\n"
+	_label.text = (controls_hint + "\n"
 		+ get_parent().gateway.debug_text() + "\n"
 		+ get_parent().debug_text())
 

@@ -79,7 +79,7 @@ var _look_idle := Vector2.ZERO
 var _look_received_ms := -1000
 @onready var mother: Node3D = get_node(mother_path)
 @onready var camera: Camera3D = get_node(camera_path)
-@onready var zones: Node3D = get_node(zones_path)
+@onready var zones: Node3D = get_node(zones_path) if not zones_path.is_empty() else null
 @onready var arm: SpringArm3D = $SpringArm3D
 
 
@@ -226,7 +226,7 @@ func _create_canopy_proxies() -> void:
 
 
 func _select_profile() -> Vector3:
-	var zone: String = zones.get_exposure_at(mother.global_position).zone_id
+	var zone: String = zones.get_exposure_at(mother.global_position).zone_id if zones != null else ""
 	profile_id = "RETURN" if mother.get("returning") == true else zone
 	# Narrow/covered geometry takes priority over return framing for safe passage.
 	if zone in ["B", "G"]:

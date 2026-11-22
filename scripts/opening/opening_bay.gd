@@ -19,13 +19,18 @@ const ROUTE_DASH_SPACING_M := 0.85
 
 
 func _ready() -> void:
+	_setup_bay()
+	gateway.reset_requested.connect(_reset_probe)
+
+
+func _setup_bay() -> void:
 	water.settings = WaterSettings
 	water.size_m = ($Bay/Water/Surface.mesh as PlaneMesh).size
 	water.bottom_mask = water_bottom_mask
-	gateway.reset_requested.connect(_reset_probe)
 	_draw_route($Bay/Routes/Juveniles, Color("#72d0cd"))
 	_draw_route($Bay/Routes/JaguarRetreat, Color("#ff9d60"))
 	_draw_route($Bay/Routes/MudBypass, Color("#96b6b0"))
+	_draw_route($Bay/Routes/CaveReturn, Color("#d4d6a3"))
 	_draw_route($Bay/Routes/Downstream, Color("#94b9d1"))
 
 
@@ -37,10 +42,15 @@ func _physics_process(delta: float) -> void:
 		probe.rotation.y = yaw
 	probe.velocity = -probe.global_basis.z * float(intent.forward) * probe_speed_mps
 	probe.move_and_slide()
-	var roof_ray := PhysicsRayQueryParameters3D.create(probe.global_position, cave_cue.global_position, probe.collision_mask)
+	_update_bay_readouts(probe, probe.collision_mask)
+
+
+func _update_bay_readouts(body: Node3D, obstacle_mask: int) -> void:
+	var cue_position := body.global_position + Vector3.UP * cave_cue.position.y
+	var roof_ray := PhysicsRayQueryParameters3D.create(body.global_position, cue_position, obstacle_mask)
 	var overhead := get_world_3d().direct_space_state.intersect_ray(roof_ray)
 	cave_cue.visible = overhead.get("collider") == mud_bank
-	var sample: Dictionary = water.sample_at(probe.global_position)
+	var sample: Dictionary = water.sample_at(body.global_position)
 	if sample.get("bottom_known", false):
 		var depth := float(sample.depth_m)
 		depth_label.text = "水深 %.2f 米" % depth if depth > 0.0 else "岸上"

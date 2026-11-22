@@ -5,6 +5,8 @@
 - **进退与绕障（P05、P14）**。W/S 表达向前或向后，A/D 表达转向，进退时也能转。母鳄会用吻部提前探墙、用躯干判断能否通过。贴墙时可以沿边走或后退腾出空间，通道太窄就停。动画按实际转动幅度表现轻弯或重弯。
 - **游动与出招（P06、P07、P14）**。目前以水面游泳为主。轻转时身体微弯，持续转向时弯得更明显；一次咬击先张嘴蓄势，再突进闭口，水里会跃出水面再落回。普通走动、返航和攻击各有自己的节奏。
 - **回到幼体身边（P14）**。威胁降低、母鳄离幼体太远时，她会接过方向，沿可走的路线回到两只幼体所在的巢区。验收时看母鳄是否实际游过 B 区主渠或支渠并抵达照料范围。完整手玩仍待复核。
+- **独立浅湾（O02）**。新湾使用生产母鳄的运动和实体扫掠。水面空旷时一次快转掉头半圈，岸边会在接触前停下。按住快转不会在冷却后继续转。屏幕上的母鳄跟随实际执行的位姿。
+- **回程洞局部引导（O02）**。沿东侧窄道保持前进，母鳄会主动沿弯道减速转进洞口，摆正后恢复直游。松开前进结束引导，主动转向可以接管。碰撞检查继续决定实际能走的路径。
 
 [母鳄主关卡接入与返航记录](../../../docs/TDB_ANIMAL_SYSTEM_PLAN/STATUS.md) · [守护流程](../flow/DESIGN.md)
 
@@ -77,26 +79,26 @@ J11复用已有门槛，公式保持PROPOSED，未批准新的平衡数值。视
 | <a id="par-mother-mother-avoidance_angle"></a>**PAR-MOTHER-MOTHER-AVOIDANCE_ANGLE**<br>局部绕障角度<br>配置局部绕障角度；适用对象与分支见来源、使用条件和关联公式。 | 0.8 → 0.8 | Main/MotherPlaceholder=0.8 | rad<br>UNKNOWN | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / VERIFIED |
 | <a id="par-mother-mother-avoidance_min_speed"></a>**PAR-MOTHER-MOTHER-AVOIDANCE_MIN_SPEED**<br>避障最低速度比例<br>配置避障最低速度比例；适用对象与分支见来源、使用条件和关联公式。 | 0.4 → 0.4 | Main/MotherPlaceholder=0.4 | UNKNOWN<br>0.1…1.0 | ↑相应速度/变化率/幅度更高；须区分控制输入、角色速度和反馈幅度。<br>↓相应变化更慢/更弱；实际结果还受限幅、状态、碰撞约束。 | UNKNOWN / VERIFIED |
 | <a id="par-mother-mother-avoidance_turn_limit"></a>**PAR-MOTHER-MOTHER-AVOIDANCE_TURN_LIMIT**<br>绕障转向限制<br>配置绕障转向限制；适用对象与分支见来源、使用条件和关联公式。 | 0.8 → 0.8 | Main/MotherPlaceholder=0.8 | rad<br>0.1…1.5 | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / VERIFIED |
-| <a id="par-mother-mother-burst_cooldown"></a>**PAR-MOTHER-MOTHER-BURST_COOLDOWN**<br>短动作冷却<br>配置短动作冷却；适用对象与分支见来源、使用条件和关联公式。 | 1.0 → 1.0 | Main/MotherPlaceholder=1.0 | UNKNOWN<br>UNKNOWN | ↑相应动作/更新更迟或更少；与其他阶段总时长同时约束。<br>↓更早/更频繁；不保证能绕过其他冷却或释放门槛。 | UNKNOWN / VERIFIED |
-| <a id="par-mother-mother-burst_turn_step"></a>**PAR-MOTHER-MOTHER-BURST_TURN_STEP**<br>急转碰撞检查角步长<br>配置急转碰撞检查角步长；适用对象与分支见来源、使用条件和关联公式。 | 0.05 → 0.05 | Main/MotherPlaceholder=0.05 | rad<br>0.01…0.05 | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / VERIFIED |
+| <a id="par-mother-mother-burst_cooldown"></a>**PAR-MOTHER-MOTHER-BURST_COOLDOWN**<br>短动作冷却<br>配置短动作冷却；适用对象与分支见来源、使用条件和关联公式。 | 1.0 → 1.0 | Main/MotherPlaceholder=1.0; O02 独立浅湾键盘定向=1 | UNKNOWN<br>UNKNOWN | ↑相应动作/更新更迟或更少；与其他阶段总时长同时约束。<br>↓更早/更频繁；不保证能绕过其他冷却或释放门槛。 | UNKNOWN / VERIFIED |
+| <a id="par-mother-mother-burst_turn_step"></a>**PAR-MOTHER-MOTHER-BURST_TURN_STEP**<br>急转碰撞检查角步长<br>配置急转碰撞检查角步长；适用对象与分支见来源、使用条件和关联公式。 | 0.05 → 0.05 | Main/MotherPlaceholder=0.05; O02 独立浅湾键盘定向=0.05 | rad<br>0.01…0.05 | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / VERIFIED |
 | <a id="par-mother-mother-collision_margin"></a>**PAR-MOTHER-MOTHER-COLLISION_MARGIN**<br>碰撞查询安全边距<br>配置碰撞查询安全边距；适用对象与分支见来源、使用条件和关联公式。 | 0.01 → 0.01 | Main/MotherPlaceholder=0.01 | m（按当前世界坐标约定）<br>0.001…0.1 | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / VERIFIED |
 | <a id="par-mother-mother-corner_release_distance"></a>**PAR-MOTHER-MOTHER-CORNER_RELEASE_DISTANCE**<br>卡角让位最大距离<br>配置卡角让位最大距离；适用对象与分支见来源、使用条件和关联公式。 | 0.25 → 0.25 | Main/MotherPlaceholder=0.25 | m（按当前世界坐标约定）<br>0.05…0.5 | ↑扩大对应查询/到达/影响范围；不同用途对难度可能相反，按公式判断。<br>↓缩小对应范围；可能改变识别、退出证明或可达性。 | UNKNOWN / VERIFIED |
 | <a id="par-mother-mother-corner_release_speed"></a>**PAR-MOTHER-MOTHER-CORNER_RELEASE_SPEED**<br>卡角让位速度<br>配置卡角让位速度；适用对象与分支见来源、使用条件和关联公式。 | 0.8 → 0.8 | Main/MotherPlaceholder=0.8 | m/s<br>0.1…1.5 | ↑相应速度/变化率/幅度更高；须区分控制输入、角色速度和反馈幅度。<br>↓相应变化更慢/更弱；实际结果还受限幅、状态、碰撞约束。 | UNKNOWN / VERIFIED |
 | <a id="par-mother-mother-dash_distance"></a>**PAR-MOTHER-MOTHER-DASH_DISTANCE**<br>突进距离<br>配置突进距离；适用对象与分支见来源、使用条件和关联公式。 | 5.0 → 5.0 | Main/MotherPlaceholder=5.0 | m（按当前世界坐标约定）<br>UNKNOWN | ↑扩大对应查询/到达/影响范围；不同用途对难度可能相反，按公式判断。<br>↓缩小对应范围；可能改变识别、退出证明或可达性。 | UNKNOWN / VERIFIED |
 | <a id="par-mother-mother-dash_seconds"></a>**PAR-MOTHER-MOTHER-DASH_SECONDS**<br>突进持续时间<br>配置突进持续时间；适用对象与分支见来源、使用条件和关联公式。 | 0.35 → 0.35 | Main/MotherPlaceholder=0.35 | s<br>UNKNOWN | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / VERIFIED |
-| <a id="par-mother-mother-forward_speed_multiplier"></a>**PAR-MOTHER-MOTHER-FORWARD_SPEED_MULTIPLIER**<br>向前移动倍率<br>配置向前移动倍率；适用对象与分支见来源、使用条件和关联公式。 | 1.5 → 1.5 | Main/MotherPlaceholder=1.5 | 无量纲（含比例/权重/门槛，非全部0–1）<br>UNKNOWN | ↑相应速度/变化率/幅度更高；须区分控制输入、角色速度和反馈幅度。<br>↓相应变化更慢/更弱；实际结果还受限幅、状态、碰撞约束。 | UNKNOWN / VERIFIED |
+| <a id="par-mother-mother-forward_speed_multiplier"></a>**PAR-MOTHER-MOTHER-FORWARD_SPEED_MULTIPLIER**<br>向前移动倍率<br>配置向前移动倍率；适用对象与分支见来源、使用条件和关联公式。 | 1.5 → 1.5 | Main/MotherPlaceholder=1.5; O02 独立浅湾键盘定向=1.5 | 无量纲（含比例/权重/门槛，非全部0–1）<br>UNKNOWN | ↑相应速度/变化率/幅度更高；须区分控制输入、角色速度和反馈幅度。<br>↓相应变化更慢/更弱；实际结果还受限幅、状态、碰撞约束。 | UNKNOWN / VERIFIED |
 | <a id="par-mother-mother-look_ahead"></a>**PAR-MOTHER-MOTHER-LOOK_AHEAD**<br>避障最短前探距离<br>配置避障最短前探距离；适用对象与分支见来源、使用条件和关联公式。 | 1.5 → 1.5 | Main/MotherPlaceholder=1.5 | m（按当前世界坐标约定）<br>UNKNOWN | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / VERIFIED |
-| <a id="par-mother-mother-move_speed"></a>**PAR-MOTHER-MOTHER-MOVE_SPEED**<br>母体基础移动速度<br>配置母体基础移动速度；适用对象与分支见来源、使用条件和关联公式。 | 3.0 → 3.0 | Main/MotherPlaceholder=3.0 | m/s<br>UNKNOWN | ↑相应速度/变化率/幅度更高；须区分控制输入、角色速度和反馈幅度。<br>↓相应变化更慢/更弱；实际结果还受限幅、状态、碰撞约束。 | UNKNOWN / OVERRIDDEN |
+| <a id="par-mother-mother-move_speed"></a>**PAR-MOTHER-MOTHER-MOVE_SPEED**<br>母体基础移动速度<br>配置母体基础移动速度；适用对象与分支见来源、使用条件和关联公式。 | 3.0 → 3.0 | Main/MotherPlaceholder=3.0; O02 独立浅湾键盘定向=3 | m/s<br>UNKNOWN | ↑相应速度/变化率/幅度更高；须区分控制输入、角色速度和反馈幅度。<br>↓相应变化更慢/更弱；实际结果还受限幅、状态、碰撞约束。 | UNKNOWN / OVERRIDDEN |
 | <a id="par-mother-mother-moving_turn_scale"></a>**PAR-MOTHER-MOTHER-MOVING_TURN_SCALE**<br>移动中转向倍率<br>配置移动中转向倍率；适用对象与分支见来源、使用条件和关联公式。 | 1.0 → 1.0 | Main/MotherPlaceholder=1.0 | UNKNOWN<br>0.1…1.0 | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / VERIFIED |
 | <a id="par-mother-mother-path_stall_seconds"></a>**PAR-MOTHER-MOTHER-PATH_STALL_SECONDS**<br>路径停滞重规划等待<br>配置路径停滞重规划等待；适用对象与分支见来源、使用条件和关联公式。 | 5.0 → 5.0 | Main/MotherPlaceholder=5.0 | s<br>UNKNOWN | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / VERIFIED |
-| <a id="par-mother-mother-quick_turn_seconds"></a>**PAR-MOTHER-MOTHER-QUICK_TURN_SECONDS**<br>急转持续时间<br>配置急转持续时间；适用对象与分支见来源、使用条件和关联公式。 | 0.45 → 0.45 | Main/MotherPlaceholder=0.45 | s<br>UNKNOWN | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / VERIFIED |
+| <a id="par-mother-mother-quick_turn_seconds"></a>**PAR-MOTHER-MOTHER-QUICK_TURN_SECONDS**<br>急转持续时间<br>配置急转持续时间；适用对象与分支见来源、使用条件和关联公式。 | 0.45 → 0.45 | Main/MotherPlaceholder=0.45; O02 独立浅湾键盘定向=0.45 | s<br>UNKNOWN | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / VERIFIED |
 | <a id="par-mother-mother-return_speed"></a>**PAR-MOTHER-MOTHER-RETURN_SPEED**<br>自主返回速度<br>配置自主返回速度；适用对象与分支见来源、使用条件和关联公式。 | 3.6 → 3.6 | Main/MotherPlaceholder=3.6 | rad/s<br>UNKNOWN | ↑相应速度/变化率/幅度更高；须区分控制输入、角色速度和反馈幅度。<br>↓相应变化更慢/更弱；实际结果还受限幅、状态、碰撞约束。 | UNKNOWN / VERIFIED |
 | <a id="par-mother-mother-stationary_turn_scale"></a>**PAR-MOTHER-MOTHER-STATIONARY_TURN_SCALE**<br>原地转向倍率<br>配置原地转向倍率；适用对象与分支见来源、使用条件和关联公式。 | 0.8 → 0.8 | Main/MotherPlaceholder=0.8 | UNKNOWN<br>0.1…1.0 | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / VERIFIED |
 | <a id="par-mother-mother-steering_brake"></a>**PAR-MOTHER-MOTHER-STEERING_BRAKE**<br>转向卸力角加速度<br>配置转向卸力角加速度；适用对象与分支见来源、使用条件和关联公式。 | 1.8 → 1.8 | Main/MotherPlaceholder=1.8 | rad/s²<br>UNKNOWN | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / VERIFIED |
 | <a id="par-mother-mother-steering_response"></a>**PAR-MOTHER-MOTHER-STEERING_RESPONSE**<br>起转角加速度<br>配置起转角加速度；适用对象与分支见来源、使用条件和关联公式。 | 1.2 → 1.2 | Main/MotherPlaceholder=1.2 | rad/s²<br>UNKNOWN | ↑相应速度/变化率/幅度更高；须区分控制输入、角色速度和反馈幅度。<br>↓相应变化更慢/更弱；实际结果还受限幅、状态、碰撞约束。 | UNKNOWN / VERIFIED |
 | <a id="par-mother-mother-turn_intent_threshold"></a>**PAR-MOTHER-MOTHER-TURN_INTENT_THRESHOLD**<br>新转向意向门槛<br>配置新转向意向门槛；适用对象与分支见来源、使用条件和关联公式。 | 0.1 → 0.1 | Main/MotherPlaceholder=0.1 | UNKNOWN<br>0.01…0.5 | ↑抬高对应比较门槛；进入/退出和大于/小于判定不能混同。<br>↓降低比较门槛，可能更易触发或更难退出；详见源码条件。 | UNKNOWN / VERIFIED |
 | <a id="par-mother-mother-turn_slowdown"></a>**PAR-MOTHER-MOTHER-TURN_SLOWDOWN**<br>转弯减速比例<br>配置转弯减速比例；适用对象与分支见来源、使用条件和关联公式。 | 0.2 → 0.2 | Main/MotherPlaceholder=0.2 | UNKNOWN<br>0.0…0.5 | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / VERIFIED |
-| <a id="par-mother-mother-turn_speed"></a>**PAR-MOTHER-MOTHER-TURN_SPEED**<br>最大转向角速度<br>配置最大转向角速度；适用对象与分支见来源、使用条件和关联公式。 | 1.0 → 1.0 | Main/MotherPlaceholder=1.0 | rad/s<br>UNKNOWN | ↑相应速度/变化率/幅度更高；须区分控制输入、角色速度和反馈幅度。<br>↓相应变化更慢/更弱；实际结果还受限幅、状态、碰撞约束。 | UNKNOWN / VERIFIED |
+| <a id="par-mother-mother-turn_speed"></a>**PAR-MOTHER-MOTHER-TURN_SPEED**<br>最大转向角速度<br>配置最大转向角速度；适用对象与分支见来源、使用条件和关联公式。 | 1.0 → 1.0 | Main/MotherPlaceholder=1.0; O02 独立浅湾键盘定向=1 | rad/s<br>UNKNOWN | ↑相应速度/变化率/幅度更高；须区分控制输入、角色速度和反馈幅度。<br>↓相应变化更慢/更弱；实际结果还受限幅、状态、碰撞约束。 | UNKNOWN / VERIFIED |
 | <a id="par-mother-mother-waypoint_tolerance"></a>**PAR-MOTHER-MOTHER-WAYPOINT_TOLERANCE**<br>抵达路点容差<br>配置抵达路点容差；适用对象与分支见来源、使用条件和关联公式。 | 0.3 → 0.3 | Main/MotherPlaceholder=0.3 | m（按当前世界坐标约定）<br>UNKNOWN | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / VERIFIED |
 
 ### 类别 H
@@ -105,6 +107,9 @@ J11复用已有门槛，公式保持PROPOSED，未批准新的平衡数值。视
 |---|---|---|---|---|---|
 | <a id="par-mother-main-p06-body-width-scale"></a>**PAR-MOTHER-MAIN-P06-BODY-WIDTH-SCALE**<br>Main P06 母鳄躯干碰撞宽度倍率<br>只收窄 Main P06 身体盒的横向尺寸。Motor 与 Waypoints 共用同一个实例盒。 | 0.65 → 0.65 | Main P06 躯干宽 1.04 m，1.10 m 夹缝通过；旧 Motor 原尺寸。 | ratio<br>0.1…1.0 | ↑身体左右阻挡范围加宽<br>↓身体左右阻挡范围收窄 | PROPOSED / VERIFIED |
 | <a id="par-mother-main-p06-body-z-bounds-m"></a>**PAR-MOTHER-MAIN-P06-BODY-Z-BOUNDS-M**<br>Main P06 母鳄躯干盒前后边界<br>使用前后局部 Z 边界生成母鳄躯干核心长度及中心偏移。 | Vector2(-1.75, -0.15) → Vector2(-1.75, -0.15) | 躯干长 1.60 m，中心局部 Z=-0.95 m。返航、线框和岸线取样使用同一偏移。 | m<br>UNKNOWN | ↑所改边界朝尾侧移动<br>↓所改边界朝吻侧移动 | PROPOSED / VERIFIED |
+| <a id="par-mother-opening-p06-body-width-scale"></a>**PAR-MOTHER-OPENING-P06-BODY-WIDTH-SCALE**<br>开场 P06 躯干盒横向倍率<br>由基础盒横宽得到开场母鳄的躯干宽度。 | 0.65 → 0.65 | 实际读出躯干横宽 1.04 m＝1.60×0.65。 | ratio<br>UNKNOWN | ↑UNKNOWN<br>↓UNKNOWN | PROPOSED / VERIFIED |
+| <a id="par-mother-opening-p06-body-z-bounds-m"></a>**PAR-MOTHER-OPENING-P06-BODY-Z-BOUNDS-M**<br>开场 P06 躯干前后边界<br>限定开场母鳄躯干盒的纵向尺寸与偏移。 | Vector2(-1.75, -0.15) → Vector2(-1.75, -0.15) | 实际读出体长 1.60 m，盒中心局部 Z 为 -0.95 m。 | m<br>UNKNOWN | ↑UNKNOWN<br>↓UNKNOWN | PROPOSED / VERIFIED |
+| <a id="par-mother-opening-p06-mesh-bounds"></a>**PAR-MOTHER-OPENING-P06-MESH-BOUNDS**<br>开场母鳄基础躯干与构图盒<br>给 Motor 提供基础盒并给随行镜头提供取景参考。 | Vector3(1.6, 0.55, 2.8) → Vector3(1.6, 0.55, 2.8) | 基础盒静态核对，最终躯干 1.04×0.55×1.60 m 实际读出。 | m<br>UNKNOWN | ↑UNKNOWN<br>↓UNKNOWN | PROPOSED / VERIFIED |
 
 ### 类别 J
 
@@ -178,27 +183,27 @@ J11复用已有门槛，公式保持PROPOSED，未批准新的平衡数值。视
 
 计算顺序：probe_size = fitted_head_box.size * display_scale; probe_center_xz = fitted_head_box.center_xz * display_scale; turn_steps = max(1,ceil(abs(delta_yaw)*head_reach/rotation_sweep_step_m))
 
-取整：旋转子段向上取整；距离用米、角度用弧度。。限制：使用拟合代理盒。整网格弯身和攻击位移未纳入该探测。。条件：Main 母鳄 P06 平面移动。。
+取整：旋转子段向上取整；距离用米、角度用弧度。。限制：使用拟合代理盒。整网格弯身和攻击位移未纳入该探测。。条件：Main 或 O02 的母鳄 P06 平面移动。返航回退规则用于 Main。。
 
 例子：展示 2.5 倍时，拟合头盒前端约伸到根前方 3.59 m，现躯干盒前端 1.75 m。
 
-输入参数ID：PAR-WORLD-P11-HULL-CAIMAN、PAR-PRESENTATION-MAIN-MOTHER-P06-VISUAL-SCALE、PAR-WORLD-ANIMAL_LAB-PROFILE-ROTATION_SWEEP_STEP_M、PAR-MOTHER-MOTHER-PATH_STALL_SECONDS。输出是上述表达式的结果；不是另一个独立维护的配置值。
+输入参数ID：PAR-WORLD-P11-HULL-CAIMAN、PAR-PRESENTATION-MAIN-MOTHER-P06-VISUAL-SCALE、PAR-PRESENTATION-OPENING-P06-VISUAL-SCALE、PAR-WORLD-ANIMAL_LAB-PROFILE-ROTATION_SWEEP_STEP_M、PAR-MOTHER-MOTHER-PATH_STALL_SECONDS。输出是上述表达式的结果；不是另一个独立维护的配置值。
 
-代码来源：scripts/animal/main_mother_avoidance.gd resources/animal/p11_collision_fit.tres tests/main_mother_p06_test.gd。公式状态：PROPOSED；定向扫掠、脱困、B 返航通过；全图视觉和硬件 UNVERIFIED。。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
+代码来源：scripts/animal/main_mother_avoidance.gd resources/animal/p11_collision_fit.tres tests/main_mother_p06_test.gd tests/opening_controls_test.gd。公式状态：PROPOSED；定向扫掠、脱困、B 返航通过；全图视觉和硬件 UNVERIFIED。。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
 
-#### F-P14-MOTHER-BODY-WIDTH — 主关卡母鳄躯干碰撞宽度
+#### F-P14-MOTHER-BODY-WIDTH — P06 母鳄躯干碰撞宽度
 
-P06 从原 Mesh_mother 尺寸派生身体盒。物理推进和路点查询共享该实例盒。
+P06 从场景母体盒尺寸派生身体盒。Main 的物理推进和路点查询共享该实例盒。
 
 计算顺序：body_box_width = authored_size.x * width_scale
 
-取整：浮点米制，不取整。。限制：只应用于 Main 的 P06 母鳄。。条件：主关卡启用 P06，绑定时应用。。
+取整：浮点米制，不取整。。限制：应用于 Main 与 O02 的 P06 母鳄。。条件：P06 Motor 装配时。。
 
-例子：原横向 1.6 m × 0.65 得到 1.04 m；相对上一版 1.20 m，每侧再收 0.08 m。
+例子：Main 及 O02 的基础横宽 1.6 m × 0.65 得到 1.04 m。相对 Main 上一版 1.20 m，每侧收 0.08 m。
 
-输入参数ID：PAR-PRESENTATION-MAIN-SIZE-2D12A37312、PAR-MOTHER-MAIN-P06-BODY-WIDTH-SCALE。输出是上述表达式的结果；不是另一个独立维护的配置值。
+输入参数ID：PAR-PRESENTATION-MAIN-SIZE-2D12A37312、PAR-MOTHER-MAIN-P06-BODY-WIDTH-SCALE、PAR-MOTHER-OPENING-P06-MESH-BOUNDS、PAR-MOTHER-OPENING-P06-BODY-WIDTH-SCALE。输出是上述表达式的结果；不是另一个独立维护的配置值。
 
-代码来源：scripts/core/game_loop.gd scripts/animal/main_mother_motor.gd scripts/level01/waypoint_routes.gd tests/main_mother_p06_test.gd。公式状态：PROPOSED；Main 1.10 m 夹缝和 B 返航通过，画面与硬件 UNVERIFIED。。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
+代码来源：scripts/core/game_loop.gd scripts/animal/main_mother_motor.gd scripts/level01/waypoint_routes.gd tests/main_mother_p06_test.gd scenes/opening/opening_controls.tscn tests/opening_controls_test.gd。公式状态：PROPOSED；Main 1.10 m 夹缝和 B 返航通过，O02 读出 1.04 m 并验证碰撞掉头。人工画面与硬件 UNVERIFIED。。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
 
 #### F-P14-MOTHER-BODY-DEPTH — 母鳄躯干盒前后边界与扫掠位置
 
@@ -206,13 +211,13 @@ P06 从原 Mesh_mother 尺寸派生身体盒。物理推进和路点查询共享
 
 计算顺序：depth=abs(rear_z-front_z); center_z=(front_z+rear_z)/2; box_origin=root_world_position+yaw_basis*Vector3(0,0,center_z)
 
-取整：浮点米制，不取整。。限制：两边界相等时沿用原深度和零偏移。仅 Main P06。。条件：主关卡启用 P06，绑定和扫掠时。。
+取整：浮点米制，不取整。。限制：两边界相等时沿用原深度和零偏移。适用于 Main 与 O02 的 P06。。条件：P06 Motor 绑定和扫掠时。。
 
-例子：前 -1.75 m、后 -0.15 m，长度 1.60 m，中心 -0.95 m。
+例子：Main 与 O02 均取前 -1.75 m、后 -0.15 m，长度 1.60 m，中心 -0.95 m。
 
-输入参数ID：PAR-MOTHER-MAIN-P06-BODY-Z-BOUNDS-M、PAR-WORLD-ANIMAL_LAB-PROFILE-ROTATION_SWEEP_STEP_M。输出是上述表达式的结果；不是另一个独立维护的配置值。
+输入参数ID：PAR-MOTHER-MAIN-P06-BODY-Z-BOUNDS-M、PAR-MOTHER-OPENING-P06-BODY-Z-BOUNDS-M、PAR-WORLD-ANIMAL_LAB-PROFILE-ROTATION_SWEEP_STEP_M。输出是上述表达式的结果；不是另一个独立维护的配置值。
 
-代码来源：scripts/animal/main_mother_motor.gd scripts/behavior/mother.gd scripts/animal/local_avoidance.gd scripts/level01/waypoint_routes.gd。公式状态：PROPOSED；主关卡实图返航与后退夹具通过，画面及硬件 UNVERIFIED。。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
+代码来源：scripts/animal/main_mother_motor.gd scripts/behavior/mother.gd scripts/animal/local_avoidance.gd scripts/level01/waypoint_routes.gd tests/opening_controls_test.gd。公式状态：PROPOSED；主关卡实图返航与后退夹具通过。O02 读出长度和中心，实体快转与咬合碰撞通过。人工画面及硬件 UNVERIFIED。。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
 
 ### 改数值之前
 

@@ -486,6 +486,7 @@
 | PAR-INPUT-INPUT_GATEWAY-STRONG_THRESHOLD | 强攻击触发门槛 | input/C | UNKNOWN | [Design](../systems/input/DESIGN.md#par-input-input_gateway-strong_threshold) |
 | PAR-INPUT-INPUT_GATEWAY-TRIGGER_PRESS | 双扳机触发门槛 | input/C | UNKNOWN | [Design](../systems/input/DESIGN.md#par-input-input_gateway-trigger_press) |
 | PAR-INPUT-INPUT_GATEWAY-TRIGGER_RELEASE | 双扳机重新武装门槛 | input/C | UNKNOWN | [Design](../systems/input/DESIGN.md#par-input-input_gateway-trigger_release) |
+| PAR-INPUT-INPUT_GATEWAY-OPENING-QUICK-TURN-KEY | 开场键盘快转键 | input/E | PROPOSED | [Design](../systems/input/DESIGN.md#par-input-input_gateway-opening-quick-turn-key) |
 | PAR-INPUT-INPUT_GATEWAY-SPLASH_KEY | J08水花 splash_key | input/E | PROPOSED | [Design](../systems/input/DESIGN.md#par-input-input_gateway-splash_key) |
 | PAR-INPUT-DUALSENSE_ADAPTER-CALIBRATION_DROPOUT_SECONDS | 手柄校准失效容忍 | input/J | UNKNOWN | [Design](../systems/input/DESIGN.md#par-input-dualsense_adapter-calibration_dropout_seconds) |
 | PAR-INPUT-DUALSENSE_ADAPTER-CALIBRATION_POSE_TOLERANCE_DEGREES | 手柄中立姿态容差 | input/J | UNKNOWN | [Design](../systems/input/DESIGN.md#par-input-dualsense_adapter-calibration_pose_tolerance_degrees) |
@@ -632,6 +633,9 @@
 | PAR-MOTHER-MOTHER-WAYPOINT_TOLERANCE | 抵达路点容差 | mother/G | UNKNOWN | [Design](../systems/mother/DESIGN.md#par-mother-mother-waypoint_tolerance) |
 | PAR-MOTHER-MAIN-P06-BODY-WIDTH-SCALE | Main P06 母鳄躯干碰撞宽度倍率 | mother/H | PROPOSED | [Design](../systems/mother/DESIGN.md#par-mother-main-p06-body-width-scale) |
 | PAR-MOTHER-MAIN-P06-BODY-Z-BOUNDS-M | Main P06 母鳄躯干盒前后边界 | mother/H | PROPOSED | [Design](../systems/mother/DESIGN.md#par-mother-main-p06-body-z-bounds-m) |
+| PAR-MOTHER-OPENING-P06-BODY-WIDTH-SCALE | 开场 P06 躯干盒横向倍率 | mother/H | PROPOSED | [Design](../systems/mother/DESIGN.md#par-mother-opening-p06-body-width-scale) |
+| PAR-MOTHER-OPENING-P06-BODY-Z-BOUNDS-M | 开场 P06 躯干前后边界 | mother/H | PROPOSED | [Design](../systems/mother/DESIGN.md#par-mother-opening-p06-body-z-bounds-m) |
+| PAR-MOTHER-OPENING-P06-MESH-BOUNDS | 开场母鳄基础躯干与构图盒 | mother/H | PROPOSED | [Design](../systems/mother/DESIGN.md#par-mother-opening-p06-mesh-bounds) |
 | PAR-MOTHER-MOTHER-OBSTACLE_MASK | 实体障碍查询位标 | mother/J | UNKNOWN | [Design](../systems/mother/DESIGN.md#par-mother-mother-obstacle_mask) |
 | PAR-ASSET-ANIMATION_ARMATURE_ATAC_LAST_KEY-D04CC58410 | Armature&#124;ATAC：最后时间关键帧 | presentation/H | UNKNOWN | [Design](../systems/presentation/DESIGN.md#par-asset-animation_armature_atac_last_key-d04cc58410) |
 | PAR-ASSET-ANIMATION_ARMATURE_IDLE_LAST_KEY-10226B1F2B | Armature&#124;idle：最后时间关键帧 | presentation/H | UNKNOWN | [Design](../systems/presentation/DESIGN.md#par-asset-animation_armature_idle_last_key-10226b1f2b) |
@@ -644,6 +648,7 @@
 | PAR-PRESENTATION-MAIN-SIZE-9E1210B1FA | 场景属性：size | presentation/H | UNKNOWN | [Design](../systems/presentation/DESIGN.md#par-presentation-main-size-9e1210b1fa) |
 | PAR-PRESENTATION-MAIN-TEGU-P10-VISUAL-SCALE | 主关卡 P10 泰加蜥展示倍率 | presentation/H | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-main-tegu-p10-visual-scale) |
 | PAR-PRESENTATION-MOTHER-COLLISION_SIZE | 母体碰撞盒尺寸 | presentation/H | UNKNOWN | [Design](../systems/presentation/DESIGN.md#par-presentation-mother-collision_size) |
+| PAR-PRESENTATION-OPENING-P06-VISUAL-SCALE | 开场 P06 母鳄展示倍率 | presentation/H | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-opening-p06-visual-scale) |
 | PAR-PRESENTATION-P06-ANIMATION-ACTION_BLEND_S | P06实验动画 action_blend_s | presentation/H | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p06-animation-action_blend_s) |
 | PAR-PRESENTATION-P06-ANIMATION-BANK_BLEND_S | P06实验动画 bank_blend_s | presentation/H | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p06-animation-bank_blend_s) |
 | PAR-PRESENTATION-P06-ANIMATION-DEATH_BLEND_S | P06实验动画 death_blend_s | presentation/H | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-p06-animation-death_blend_s) |
@@ -919,6 +924,10 @@
 | PAR-TERRITORY-JAGUAR_UTILITY_TEST-UTILITY_PANEL_LEFT | 调试面板左偏移 | territory/K | PROPOSED | [Design](../systems/territory/DESIGN.md#par-territory-jaguar_utility_test-utility_panel_left) |
 | PAR-TERRITORY-JAGUAR_UTILITY_TEST-UTILITY_PANEL_TOP | 调试面板上偏移 | territory/K | PROPOSED | [Design](../systems/territory/DESIGN.md#par-territory-jaguar_utility_test-utility_panel_top) |
 | PAR-TERRITORY-JAGUAR_UTILITY_TEST-UTILITY_UI_LAYER | 绘制层顺序 | territory/K | PROPOSED | [Design](../systems/territory/DESIGN.md#par-territory-jaguar_utility_test-utility_ui_layer) |
+| PAR-WORLD-OPENING-BAY-CAVE-GUIDE-CAPTURE-DISTANCE-M | 洞口引导横向捕获距离 | world/G | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-opening-bay-cave-guide-capture-distance-m) |
+| PAR-WORLD-OPENING-BAY-CAVE-GUIDE-FORWARD-LIMIT | 洞口急弯前进意向上限 | world/G | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-opening-bay-cave-guide-forward-limit) |
+| PAR-WORLD-OPENING-BAY-CAVE-GUIDE-LOOKAHEAD-M | 洞口引导预瞄距离 | world/G | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-opening-bay-cave-guide-lookahead-m) |
+| PAR-WORLD-OPENING-BAY-CAVE-GUIDE-STEERING-GAIN | 洞口引导航向增益 | world/G | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-opening-bay-cave-guide-steering-gain) |
 | PAR-WORLD-WAYPOINT_ROUTES-CLEAR_SAMPLE_STEP | 路径通行采样间距 | world/G | UNKNOWN | [Design](../systems/world/DESIGN.md#par-world-waypoint_routes-clear_sample_step) |
 | PAR-WORLD-WAYPOINT_ROUTES-QUERY_MARGIN | 路径球体查询边距 | world/G | UNKNOWN | [Design](../systems/world/DESIGN.md#par-world-waypoint_routes-query_margin) |
 | PAR-WORLD-ANIMAL_LAB-CONFIG-ACTOR_LAYER | 动物实验场 actor_layer | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-animal_lab-config-actor_layer) |
@@ -1030,7 +1039,16 @@
 | PAR-WORLD-GAMEPLAY_ZONES-ZONE_PRIORITY-7ECE8DC8D8 | 重叠区域优先级 | world/H | UNKNOWN | [Design](../systems/world/DESIGN.md#par-world-gameplay_zones-zone_priority-7ece8dc8d8) |
 | PAR-WORLD-GAMEPLAY_ZONES-ZONE_PRIORITY-BE5C81EE27 | 重叠区域优先级 | world/H | UNKNOWN | [Design](../systems/world/DESIGN.md#par-world-gameplay_zones-zone_priority-be5c81ee27) |
 | PAR-WORLD-GAMEPLAY_ZONES-ZONE_PRIORITY-DC0F5E3946 | 重叠区域优先级 | world/H | UNKNOWN | [Design](../systems/world/DESIGN.md#par-world-gameplay_zones-zone_priority-dc0f5e3946) |
+| PAR-WORLD-OPENING-BAY-BYPASS-BANK-OUTLINE | 开场绕后窄段岸线 | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-opening-bay-bypass-bank-outline) |
+| PAR-WORLD-OPENING-BAY-BYPASS-ENTRY-POSITION | 湾后绕行入口路点 | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-opening-bay-bypass-entry-position) |
+| PAR-WORLD-OPENING-BAY-BYPASS-MUD-OUTLINE | 湾后绕行泥岸轮廓 | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-opening-bay-bypass-mud-outline) |
+| PAR-WORLD-OPENING-BAY-BYPASS-ROUTE-POINTS | 开场绕后路线端点 | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-opening-bay-bypass-route-points) |
+| PAR-WORLD-OPENING-BAY-BYPASS-TUNNEL-BORE-OFFSET | 绕后隧道开挖偏移 | world/H | DEPRECATED | [Design](../systems/world/DESIGN.md#par-world-opening-bay-bypass-tunnel-bore-offset) |
+| PAR-WORLD-OPENING-BAY-BYPASS-TUNNEL-BORE-SIZE | 绕后隧道开挖尺寸 | world/H | DEPRECATED | [Design](../systems/world/DESIGN.md#par-world-opening-bay-bypass-tunnel-bore-size) |
+| PAR-WORLD-OPENING-BAY-BYPASS-TUNNEL-POSITION | 绕后隧道中心 | world/H | DEPRECATED | [Design](../systems/world/DESIGN.md#par-world-opening-bay-bypass-tunnel-position) |
+| PAR-WORLD-OPENING-BAY-BYPASS-TUNNEL-SHELL | 绕后隧道外廓 | world/H | DEPRECATED | [Design](../systems/world/DESIGN.md#par-world-opening-bay-bypass-tunnel-shell) |
 | PAR-WORLD-OPENING-BAY-CAVE-POSITION | 隐蔽洞口开挖位置 | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-opening-bay-cave-position) |
+| PAR-WORLD-OPENING-BAY-CAVE-ROUTE-POINTS | 开场回程洞路线端点 | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-opening-bay-cave-route-points) |
 | PAR-WORLD-OPENING-BAY-CAVE-SIZE | 隐蔽洞口开挖尺寸 | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-opening-bay-cave-size) |
 | PAR-WORLD-OPENING-BAY-DEEP-BED-Y | 主池和下游水底高度 | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-opening-bay-deep-bed-y) |
 | PAR-WORLD-OPENING-BAY-HULL-SIZE | 母鳄灰盒通行体积 | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-opening-bay-hull-size) |

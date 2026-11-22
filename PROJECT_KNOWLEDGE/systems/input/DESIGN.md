@@ -5,6 +5,7 @@
 - **移动与观察**。W/S 是沿动物身体向前或倒退，A/D 转动身体。转动镜头可以单独看周围，不会把动物一并转过去。P05 的相机朝向移动只供实验场对照。
 - **一套咬击**。主关卡当前骨架母鳄用 Space 或同时按 L2+R2 请求一次咬击，陆上突咬，水面跃咬。按深或按久也走同一套动作。双扳机要松开才能发下一次请求。启用物理水面时，入水尚未浮稳的一次咬击请求会保留至浮稳。
 - **甩水花**。Q 和完成摄像头校准后快速左右摇头请求同一个动作，遵守相同水域、准备时间和冷却规则。键盘可以独立演示整关。摄像头识别和手柄手感仍待实机验证。
+- **独立浅湾（O02）**。默认键盘。W/S 进退，A/D 转向，E 请求一次快转，Space 咬合，Q 甩水。F2 开摄像头，F3 切 USB 手柄模式。双肩键快转、双扳机咬合。切回焦点后先松键并回中，按住 E 或肩键组合只发一次。键位用于开场排演文案。
 
 [动作与水面输入验收](../../../docs/TDB_ANIMAL_SYSTEM_PLAN/STATUS.md) · [声画反馈](../feedback/DESIGN.md)
 
@@ -85,7 +86,8 @@ Python负责摄像头原始画面；Godot接UDP数值，另可显示已标注的
 
 | ID／名称／用途 | 默认 → 当前实现 | 运行时有效值 | 单位／范围 | 增大／减小 | 设计／实现状态 |
 |---|---|---|---|---|---|
-| <a id="par-input-input_gateway-splash_key"></a>**PAR-INPUT-INPUT_GATEWAY-SPLASH_KEY**<br>J08水花 splash_key<br>Splash Escape semantic ability / Jaguar targeted disorientation; existing movement and hardware unchanged | 81 → 81 | J08_REAL_MAIN_KEYBOARD_NO_HARDWARE=81 | Godot physical Key enum<br>UNKNOWN | ↑See F-J08-SPLASH branch, not uniformly monotonic<br>↓See F-J08-SPLASH runtime bounds | PROPOSED / VERIFIED |
+| <a id="par-input-input_gateway-opening-quick-turn-key"></a>**PAR-INPUT-INPUT_GATEWAY-OPENING-QUICK-TURN-KEY**<br>开场键盘快转键<br>键盘给出一次快转意向。 | KEY_E → KEY_E | E 启动快转，长按不连发，松按再武装。Q 仍只甩水。 | physical key<br>UNKNOWN | ↑UNKNOWN<br>↓UNKNOWN | PROPOSED / VERIFIED |
+| <a id="par-input-input_gateway-splash_key"></a>**PAR-INPUT-INPUT_GATEWAY-SPLASH_KEY**<br>J08水花 splash_key<br>Splash Escape semantic ability / Jaguar targeted disorientation; existing movement and hardware unchanged | 81 → 81 | J08_REAL_MAIN_KEYBOARD_NO_HARDWARE=81; O02 独立浅湾键盘定向=81 | Godot physical Key enum<br>UNKNOWN | ↑See F-J08-SPLASH branch, not uniformly monotonic<br>↓See F-J08-SPLASH runtime bounds | PROPOSED / VERIFIED |
 
 ### 类别 J
 

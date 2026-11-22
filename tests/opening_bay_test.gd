@@ -39,6 +39,8 @@ func run() -> void:
 	check_water()
 	check_cover()
 	check_cave()
+	check_bypass_end()
+	check_bypass_entrance()
 	check_species_routes()
 
 	probe.transform = spawn
@@ -52,21 +54,38 @@ func run() -> void:
 		"keyboard reverses heading in place at the turn pocket")
 	check(await travel(route_points("Coast")), "keyboard reaches shallows and refuge by the coast")
 
-	var bypass := route_points("MudBypass")
-	bypass.reverse()
-	var outward := await travel(route_points("MudBypass"))
-	check(outward, "keyboard rounds the mud bank and reaches the rear opening")
-	var cave := route_points("CaveReturn")
+	var outbound := route_points("MudBypass")
 	var cue: Label3D = probe.get_node("CaveCue")
-	var inside := outward and await travel(cave.slice(0, 5))
+	var straight_entry := outbound.size() - 2
+	var at_rear_turn := await travel(outbound.slice(0, 4))
+	# Aim down the new lane before the long probe reaches its exact turn waypoint.
+	var lined_up := at_rear_turn and await drive_to(outbound[4], 0.8)
+	# Turn toward the straight in the approach pocket before the long hull reaches the pinch.
+	var aligned := lined_up and await travel(outbound.slice(5, straight_entry))
+	aligned = aligned and await drive_to(outbound[straight_entry], 0.5)
+	var cave_bend := global_xz(mark("CaveBend"))
+	var alignment := Vector2(outbound[-1].x, 59.5)
+	var at_cave := aligned and await travel(outbound.slice(straight_entry + 1))
+	at_cave = at_cave and await drive_to(alignment) and await drive_to(cave_bend)
+	check(at_cave and not cue.visible, "keyboard reaches the original cave at the end of the shortened bypass")
+	var bypass := outbound.duplicate()
+	bypass.reverse()
+	var cave := route_points("CaveReturn")
+	check(outbound[-1].is_equal_approx(cave[0]), "bypass ends exactly where the curved cave approach starts")
+	# Inside the old cave the hull must stay aligned instead of turning to hit each exact waypoint.
+	var inside := at_cave and await travel(cave.slice(3, 5), 0.32)
 	check(inside and cue.visible, "keyboard enters the cave and the overhead cue tracks the hidden hull")
-	var rejoined := inside and await travel(cave.slice(5))
+	var rejoined := inside and await travel(cave.slice(5), 0.32)
 	check(rejoined and not cue.visible, "keyboard leaves the cave onto the main reach and removes the cue")
 	check(rejoined and await drive_to(Vector2(-6, 61)), "keyboard can continue along the main reach after the cave exit")
 	cave.reverse()
-	var back_through_cave := rejoined and await travel(cave)
+	var back_through_cave := rejoined and await drive_to(cave[0])
+	back_through_cave = back_through_cave and await travel(cave.slice(1, 4), 0.32) and await drive_to(cave_bend)
 	check(back_through_cave, "the cave also connects from the main reach to the east bypass")
-	check(back_through_cave and await travel(bypass), "keyboard backtracks around the bank and returns to refuge")
+	# Use the far end of the straight to align while the hull is still in the wider approach.
+	var return_to_lane := back_through_cave and await drive_to(alignment, 1.0)
+	var at_junction := return_to_lane and await travel(bypass.slice(1), 0.32)
+	check(at_junction and await drive_to(global_xz(mark("Refuge"))), "keyboard returns to refuge through the new downstream junction")
 	check(await travel(route_points("Downstream")), "keyboard reaches downstream from refuge")
 
 	print("O01: %d/%d checks passed" % [checks - failures, checks])
@@ -113,7 +132,7 @@ func check_footprint() -> void:
 	query.shape = hull
 	query.collision_mask = probe.collision_mask
 	query.margin = probe.safe_margin
-	for point_name in ["QuickTurn", "Refuge", "BypassBend", "RearReveal", "CaveBend", "CaveMainMouth"]:
+	for point_name in ["QuickTurn", "Refuge", "BypassEntrance", "BypassBend", "CaveBend", "CaveMainMouth"]:
 		var clear := true
 		var center := mark(point_name) + Vector3.UP * probe.position.y
 		for degrees in range(0, 360, 2):
@@ -125,8 +144,9 @@ func check_footprint() -> void:
 		"quick-turn pocket": [mark("QuickTurn"), 12.5],
 		"shoal": [mark("Shoal"), 12.0],
 		"west reach": [Vector3(-4, 0, 58), 10.0],
-		"east bypass": [Vector3(16.8, 0, 59.5), 4.6],
-		"rear opening": [mark("RearReveal"), 8.65],
+		"east bypass": [Vector3(15.95, 0, 60), 2.9],
+		"rear bypass south reach": [Vector3(15.25, 0, 84), 4.43],
+		"rear bypass north reach": [Vector3(15.55, 0, 76), 4.1],
 		"refuge": [mark("Refuge"), 11.7],
 		"downstream": [mark("DownstreamExit"), 10.0],
 	}
@@ -137,12 +157,28 @@ func check_footprint() -> void:
 		var width: float = 0.0 if left.is_empty() or right.is_empty() else right.position.x - left.position.x
 		print("%s cross-section: %.2f m" % [section, width])
 		check(absf(width - sections[section][1]) < 0.15, "%s has the planned cross-section" % section)
-	var lower := Vector3(8, probe.position.y, 73.6)
+	var lower := Vector3(8, probe.position.y, mark("BypassEntrance").z)
 	var north := hit(lower, lower + Vector3.FORWARD * 10.0, probe.collision_mask)
 	var south := hit(lower, lower + Vector3.BACK * 10.0, probe.collision_mask)
 	var lower_width: float = 0.0 if north.is_empty() or south.is_empty() else south.position.z - north.position.z
 	print("lower bypass cross-section: %.2f m" % lower_width)
-	check(absf(lower_width - 5.9) < 0.15, "lower bypass narrows on its crosswise stretch too")
+	check(absf(lower_width - 4.1) < 0.15, "lower bypass narrows on its crosswise stretch too")
+
+
+func check_bypass_entrance() -> void:
+	var entrance := mark("BypassEntrance")
+	var bed := terrain.get_node("RefugeBed") as CSGPolygon3D
+	var bay_end := -bed.polygon[0].y
+	for vertex in bed.polygon:
+		bay_end = maxf(bay_end, -vertex.y)
+	var swim_height := Vector3.UP * probe.position.y
+	var point := entrance + swim_height
+	check(entrance.z > bay_end and global_xz(entrance).is_equal_approx(route_points("MudBypass")[0])
+		and hit(point, point + Vector3.RIGHT * 16.0, probe.collision_mask).is_empty(),
+		"the actual branch mouth is past the refuge and joins the main channel")
+	var former := Vector3(-4.2, probe.position.y, 72.0)
+	check(hit(former, former + Vector3.RIGHT * 16.0, probe.collision_mask).get("collider") == terrain.get_node("MudBank"),
+		"solid mud closes the previous upstream connection")
 
 
 func check_landmarks() -> void:
@@ -186,13 +222,9 @@ func check_cover() -> void:
 		var impact := hit(ray.from, ray.to, perception.occluder_mask)
 		blocked = blocked and ray.blocked and impact.get("collider") == mud
 	check(blocked, "actual mud collider blocks both production leopard rays")
-	var rear := mark("RearReveal") + Vector3.UP * 0.33
-	check(hit(jaguar.to_global(perception.eye_offset), rear, perception.occluder_mask).is_empty(),
-		"rear emergence has a clear physical sightline from behind the leopard")
-	var west := Vector3(0, probe.position.y, rear.z)
-	var east := Vector3(rear.x, probe.position.y, rear.z)
-	check(hit(west, east, probe.collision_mask).get("collider") == terrain.get_node("JaguarShelf"),
-		"solid leopard bank separates the west reach and north end of the bypass")
+	var entrance := mark("CaveBend") + Vector3.UP * 0.33
+	check(not hit(jaguar.to_global(perception.eye_offset), entrance, perception.occluder_mask).is_empty(),
+		"the shortened bypass stays screened from the leopard bank")
 	check(absf(float(water.sample_at(shoal_position).get("depth_m", -1)) - 0.25) < 0.001
 		and perception.apply_visual_interference(jaguar, shoal_position, Vector3.RIGHT, 1.0),
 		"enlarged bay retains a shallow-water point within the existing splash sightline and range")
@@ -217,6 +249,14 @@ func check_cave() -> void:
 		"solid roof and bank conceal the crossing at eye height")
 	check(absf(float(water.sample_at(center).get("depth_m", -1)) - 1.15) < 0.001,
 		"the covered crossing is continuous water above the existing bed")
+	var mouth := Vector3(14.3, center.y, center.z)
+	var mouth_north := hit(mouth, mouth + Vector3.FORWARD * 4.0, probe.collision_mask)
+	var mouth_south := hit(mouth, mouth + Vector3.BACK * 4.0, probe.collision_mask)
+	var walls_found := not mouth_north.is_empty() and not mouth_south.is_empty()
+	var mouth_width: float = mouth_south.position.z - mouth_north.position.z if walls_found else 0.0
+	print("east cave mouth width: %.2f m" % mouth_width)
+	check(mouth_width > 4.0 and mouth_north.get("collider") == mud and mouth_south.get("collider") == mud,
+		"the submerged tunnel mouth is flared while the original interior width remains")
 
 
 func check_species_routes() -> void:
@@ -231,6 +271,19 @@ func check_species_routes() -> void:
 		leopard_dry = leopard_dry and not support.is_empty() and support.position.y > water.position.y
 	check(juvenile_points.size() > 2 and leopard_points.size() > 2
 		and juveniles_wet and leopard_dry, "juveniles have water waypoints and leopard has a separate dry retreat")
+
+
+func check_bypass_end() -> void:
+	var bank := terrain.get_node("EastBank")
+	var mud := terrain.get_node("MudBank")
+	var sealed := true
+	for lane_x in [14.6, 18.4, 22.1]:
+		var point := Vector3(lane_x, probe.position.y, 51.0)
+		sealed = sealed and hit(point, point + Vector3.FORWARD * 6.0, probe.collision_mask).get("collider") == bank
+	check(sealed, "the east bank closes the former northern continuation at swim height")
+	var across := Vector3(22.2, probe.position.y, 48.0)
+	check(hit(across, across + Vector3.LEFT * 10.0, probe.collision_mask).get("collider") in [bank, mud],
+		"the bank meets the mud island across the former route")
 
 
 func reset() -> void:
@@ -252,17 +305,17 @@ func verify_half_turn() -> bool:
 	return probe.position.distance_to(origin) < 0.05 and absf(angle_difference(heading, probe.rotation.y)) > deg_to_rad(175)
 
 
-func travel(points: PackedVector2Array) -> bool:
+func travel(points: PackedVector2Array, arrival_radius := 0.23) -> bool:
 	for point in points:
-		if not await drive_to(point):
+		if not await drive_to(point, arrival_radius):
 			return false
 	return true
 
 
-func drive_to(target: Vector2) -> bool:
+func drive_to(target: Vector2, arrival_radius := 0.23) -> bool:
 	for _step in range(310):
 		var direction := target - global_xz(probe.global_position)
-		if direction.length() < 0.23:
+		if direction.length() < arrival_radius:
 			return true
 		var angle := angle_difference(probe.rotation.y, atan2(-direction.x, -direction.y))
 		var action := "intent_forward"

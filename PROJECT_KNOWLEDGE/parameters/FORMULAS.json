@@ -2658,28 +2658,28 @@
     "operations": ["按身体姿态扫掠吻部的平移和转向弧。", "滤去支撑面。现有重叠只允许不加深的沿墙或离墙方向。", "返航触发原停滞重规划后以躯干盒完成路线，结束后恢复吻部探测。"],
     "rounding": "旋转子段向上取整；距离用米、角度用弧度。",
     "limits": "使用拟合代理盒。整网格弯身和攻击位移未纳入该探测。",
-    "use_conditions": "Main 母鳄 P06 平面移动。",
+    "use_conditions": "Main 或 O02 的母鳄 P06 平面移动。返航回退规则用于 Main。",
     "example": "展示 2.5 倍时，拟合头盒前端约伸到根前方 3.59 m，现躯干盒前端 1.75 m。",
-    "sources": ["scripts/animal/main_mother_avoidance.gd", "resources/animal/p11_collision_fit.tres", "tests/main_mother_p06_test.gd"],
-    "parameter_ids": ["PAR-WORLD-P11-HULL-CAIMAN", "PAR-PRESENTATION-MAIN-MOTHER-P06-VISUAL-SCALE", "PAR-WORLD-ANIMAL_LAB-PROFILE-ROTATION_SWEEP_STEP_M", "PAR-MOTHER-MOTHER-PATH_STALL_SECONDS"],
+    "sources": ["scripts/animal/main_mother_avoidance.gd", "resources/animal/p11_collision_fit.tres", "tests/main_mother_p06_test.gd", "tests/opening_controls_test.gd"],
+    "parameter_ids": ["PAR-WORLD-P11-HULL-CAIMAN", "PAR-PRESENTATION-MAIN-MOTHER-P06-VISUAL-SCALE", "PAR-PRESENTATION-OPENING-P06-VISUAL-SCALE", "PAR-WORLD-ANIMAL_LAB-PROFILE-ROTATION_SWEEP_STEP_M", "PAR-MOTHER-MOTHER-PATH_STALL_SECONDS"],
     "design_status": "PROPOSED",
     "runtime_status": "定向扫掠、脱困、B 返航通过；全图视觉和硬件 UNVERIFIED。"
 },
 {
     "formula_id": "F-P14-MOTHER-BODY-WIDTH",
     "system": "mother",
-    "title": "主关卡母鳄躯干碰撞宽度",
-    "explanation": "P06 从原 Mesh_mother 尺寸派生身体盒。物理推进和路点查询共享该实例盒。",
+    "title": "P06 母鳄躯干碰撞宽度",
+    "explanation": "P06 从场景母体盒尺寸派生身体盒。Main 的物理推进和路点查询共享该实例盒。",
     "expression": "body_box_width = authored_size.x * width_scale",
-    "operations": ["读取原母体盒尺度。", "仅将 X 轴乘 Main P06 倍率。", "将同一实例盒用于 Motor 与 Waypoints，并以该盒生成线框。"],
+    "operations": ["读取场景母体盒尺度。", "将 X 轴乘对应场景的 P06 倍率。", "Main 将实例盒同时用于 Motor、Waypoints 和调试线框。O02 将实例盒用于 Motor。"],
     "rounding": "浮点米制，不取整。",
-    "limits": "只应用于 Main 的 P06 母鳄。",
-    "use_conditions": "主关卡启用 P06，绑定时应用。",
-    "example": "原横向 1.6 m × 0.65 得到 1.04 m；相对上一版 1.20 m，每侧再收 0.08 m。",
-    "sources": ["scripts/core/game_loop.gd", "scripts/animal/main_mother_motor.gd", "scripts/level01/waypoint_routes.gd", "tests/main_mother_p06_test.gd"],
-    "parameter_ids": ["PAR-PRESENTATION-MAIN-SIZE-2D12A37312", "PAR-MOTHER-MAIN-P06-BODY-WIDTH-SCALE"],
+    "limits": "应用于 Main 与 O02 的 P06 母鳄。",
+    "use_conditions": "P06 Motor 装配时。",
+    "example": "Main 及 O02 的基础横宽 1.6 m × 0.65 得到 1.04 m。相对 Main 上一版 1.20 m，每侧收 0.08 m。",
+    "sources": ["scripts/core/game_loop.gd", "scripts/animal/main_mother_motor.gd", "scripts/level01/waypoint_routes.gd", "tests/main_mother_p06_test.gd", "scenes/opening/opening_controls.tscn", "tests/opening_controls_test.gd"],
+    "parameter_ids": ["PAR-PRESENTATION-MAIN-SIZE-2D12A37312", "PAR-MOTHER-MAIN-P06-BODY-WIDTH-SCALE", "PAR-MOTHER-OPENING-P06-MESH-BOUNDS", "PAR-MOTHER-OPENING-P06-BODY-WIDTH-SCALE"],
     "design_status": "PROPOSED",
-    "runtime_status": "Main 1.10 m 夹缝和 B 返航通过，画面与硬件 UNVERIFIED。"
+    "runtime_status": "Main 1.10 m 夹缝和 B 返航通过，O02 读出 1.04 m 并验证碰撞掉头。人工画面与硬件 UNVERIFIED。"
 },
 {
     "formula_id": "F-P14-MOTHER-BODY-DEPTH",
@@ -2689,13 +2689,13 @@
     "expression": "depth=abs(rear_z-front_z); center_z=(front_z+rear_z)/2; box_origin=root_world_position+yaw_basis*Vector3(0,0,center_z)",
     "operations": ["由局部边界计算长度和中心。", "用当前朝向旋转中心偏移并扫描位姿。", "转向采样半径计入碰撞中心偏移。"],
     "rounding": "浮点米制，不取整。",
-    "limits": "两边界相等时沿用原深度和零偏移。仅 Main P06。",
-    "use_conditions": "主关卡启用 P06，绑定和扫掠时。",
-    "example": "前 -1.75 m、后 -0.15 m，长度 1.60 m，中心 -0.95 m。",
-    "sources": ["scripts/animal/main_mother_motor.gd", "scripts/behavior/mother.gd", "scripts/animal/local_avoidance.gd", "scripts/level01/waypoint_routes.gd"],
-    "parameter_ids": ["PAR-MOTHER-MAIN-P06-BODY-Z-BOUNDS-M", "PAR-WORLD-ANIMAL_LAB-PROFILE-ROTATION_SWEEP_STEP_M"],
+    "limits": "两边界相等时沿用原深度和零偏移。适用于 Main 与 O02 的 P06。",
+    "use_conditions": "P06 Motor 绑定和扫掠时。",
+    "example": "Main 与 O02 均取前 -1.75 m、后 -0.15 m，长度 1.60 m，中心 -0.95 m。",
+    "sources": ["scripts/animal/main_mother_motor.gd", "scripts/behavior/mother.gd", "scripts/animal/local_avoidance.gd", "scripts/level01/waypoint_routes.gd", "tests/opening_controls_test.gd"],
+    "parameter_ids": ["PAR-MOTHER-MAIN-P06-BODY-Z-BOUNDS-M", "PAR-MOTHER-OPENING-P06-BODY-Z-BOUNDS-M", "PAR-WORLD-ANIMAL_LAB-PROFILE-ROTATION_SWEEP_STEP_M"],
     "design_status": "PROPOSED",
-    "runtime_status": "主关卡实图返航与后退夹具通过，画面及硬件 UNVERIFIED。"
+    "runtime_status": "主关卡实图返航与后退夹具通过。O02 读出长度和中心，实体快转与咬合碰撞通过。人工画面及硬件 UNVERIFIED。"
 },
 {
     "formula_id":  "F-P07-BANK",
@@ -2875,5 +2875,87 @@
     "example": "min(4.0*1.35,3.0*1.5)=4.5 m/s; measured escape peak 3.184 m/s on the authored route.",
     "design_status": "PROPOSED",
     "runtime_status": "VERIFIED_TARGETED_MAIN"
+},
+{
+    "formula_id": "F-OPENING-BAY-TUNNEL-CLEARANCE",
+    "system": "world",
+    "title": "绕后末端隧道净宽和顶高",
+    "explanation": "外廓减去纵向贯穿的洞孔，在水面以上保留实体顶盖。",
+    "expression": "roof_y = shell_y + bore_offset_y + bore_size.y / 2; center_width = bore_size.x; covered_length = shell_size.z",
+    "operations": [
+        "沿长度方向以略长的洞孔切穿外廓两端。",
+        "局部偏移加至外廓中心，再加洞孔半高得到洞顶标高。"
+    ],
+    "rounding": "浮点米制，测量输出到两位小数。",
+    "limits": "净宽指洞中央，入口处须另查岸线和通行。",
+    "use_conditions": "2026-11-22 首次末端隧道增补的历史实例。",
+    "example": "洞顶高出水面 0.45 − 0.625 + 2.65 / 2 = 1.15 m，中央宽 3.40 m，覆盖长 5 m。",
+    "sources": [
+        "scenes/opening/opening_bay.tscn",
+        "tests/opening_bay_test.gd",
+        "tests/opening_controls_test.gd"
+    ],
+    "parameter_ids": [
+        "PAR-WORLD-OPENING-BAY-BYPASS-TUNNEL-POSITION",
+        "PAR-WORLD-OPENING-BAY-BYPASS-TUNNEL-SHELL",
+        "PAR-WORLD-OPENING-BAY-BYPASS-TUNNEL-BORE-SIZE",
+        "PAR-WORLD-OPENING-BAY-BYPASS-TUNNEL-BORE-OFFSET"
+    ],
+    "design_status": "DEPRECATED",
+    "runtime_status": "历史独立末端隧道，当前场景已拆除。留档计算案例。"
+},
+{
+    "formula_id": "F-O02-CAVE-MOUTH",
+    "system": "world",
+    "title": "回程洞东口渐宽与顶高",
+    "explanation": "原箱形洞身尺寸迁移到多边形，靠东端的洞口逐渐外扩。",
+    "expression": "roof_world_y = mud_y + cut_local_z; mouth_width = lerp(3.2, 4.9, clamp((x - 12.5) / 3, 0, 1))",
+    "operations": [
+        "保持顶面，再向下挤出 2.65 m。",
+        "从局部转为世界 x，在线性扩展区插值窄边与外缘。"
+    ],
+    "rounding": "浮点米制。",
+    "limits": "开挖外缘 4.9 m，实岸边界可能提前截断。",
+    "use_conditions": "O01/O02 回程洞。",
+    "example": "x=14.3 m 处净宽 3.2+1.7×0.6=4.22 m，实际射线同值。顶高 2.5−1.35=1.15 m。",
+    "sources": [
+        "scenes/opening/opening_bay.tscn",
+        "tests/opening_bay_test.gd"
+    ],
+    "parameter_ids": [
+        "PAR-WORLD-OPENING-BAY-CAVE-SIZE",
+        "PAR-WORLD-OPENING-BAY-CAVE-POSITION"
+    ],
+    "design_status": "PROPOSED",
+    "runtime_status": "Godot 碰撞断面与完整键盘穿洞通过。人工观感 UNVERIFIED。"
+},
+{
+    "formula_id": "F-O02-CAVE-GUIDE",
+    "system": "world",
+    "title": "回程洞前瞻转向和随弯降速",
+    "explanation": "按曲线的最近弧长取前方目标，用相邻两个弦方向估计弯角，并按朝向误差修正前进。",
+    "expression": "target=sample(s+lookahead); turn=clamp(-yaw_error*gain,-1,1); slow=clamp(max(abs(yaw_error),bend)*gain,0,1); forward=min(user_forward,lerp(1,limit,slow))*max(0,cos(yaw_error))",
+    "operations": [
+        "先判前进、人工转向和曲线横距。",
+        "估计朝向误差与未来弯角，取较大值限制前进。",
+        "将意向交生产 Motor 和碰撞扫掠。"
+    ],
+    "rounding": "浮点弧度与米制。",
+    "limits": "仅该段正向引导，松开与主动转向会退出。",
+    "use_conditions": "O02 东侧绕后到了回程洞曲线附近。",
+    "example": "误差 0.3 rad 且未来弯角较小时，cap=0.475。满输入乘 cos(0.3) 得前进意向约 0.454。",
+    "sources": [
+        "scripts/opening/return_cave_guide.gd",
+        "scenes/opening/opening_bay.tscn",
+        "tests/opening_controls_test.gd"
+    ],
+    "parameter_ids": [
+        "PAR-WORLD-OPENING-BAY-CAVE-GUIDE-CAPTURE-DISTANCE-M",
+        "PAR-WORLD-OPENING-BAY-CAVE-GUIDE-LOOKAHEAD-M",
+        "PAR-WORLD-OPENING-BAY-CAVE-GUIDE-STEERING-GAIN",
+        "PAR-WORLD-OPENING-BAY-CAVE-GUIDE-FORWARD-LIMIT"
+    ],
+    "design_status": "PROPOSED",
+    "runtime_status": "偏离中心 0.25 m、松开再按、穿洞与手动优先通过。人体输入实机 UNVERIFIED。"
 }
 ]

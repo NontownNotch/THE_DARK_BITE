@@ -1,6 +1,7 @@
 extends "res://scripts/animal/bite_adapter.gd"
 ## Maps legacy targets to the production Resolver without installing another clock.
 var _game
+var _splash
 var _driver
 var _target_stamp: Array = []
 var _terrain_pose
@@ -9,9 +10,15 @@ var _water_request := false
 
 func bind_main(game, motor) -> bool:
 	_game = game
+	return bind_actor(game.mother, motor, game.combat, game.splash,
+		game.get_node("TerrainRoot/Water/FloodWater_NoCollision"), game.mother_p06_visual_scale)
+
+
+func bind_actor(mother: Node3D, motor, combat: Node, splash, surface: Node3D, display_scale: float) -> bool:
+	_splash = splash
 	_driver = motor.body.get_node("AnimationDriver")
-	_driver.visual_scale = game.mother_p06_visual_scale
-	motor.sample_surface_height = game.splash.surface_height_m
+	_driver.visual_scale = display_scale
+	motor.sample_surface_height = splash.surface_height_m
 	motor.body.get_node("GroundingSolver").sample_surface_height = motor.sample_surface_height
 	_driver.build(motor.body)
 	if not _driver.available:
@@ -19,14 +26,16 @@ func bind_main(game, motor) -> bool:
 		motor.use_p06 = false
 		motor.body.get_node("VisualRoot").hide()
 		return false
-	configure(motor.body, game.combat)
+	configure(motor.body, combat)
 	actor.resetting.connect(clear_water_request)
-	legacy_attacker = game.mother
-	game.splash.surface_plane = game.get_node("TerrainRoot/Water/FloodWater_NoCollision")
-	motor.sample_water = game.splash.water_allowed
+	legacy_attacker = mother
+	splash.surface_plane = surface
+	motor.sample_water = splash.water_allowed
 	motor.bind_head_guard(_driver.visual_scale)
-	game.splash.pose.bind_skeleton(actor, _driver.loader.skeleton, actor.profile.rig_map)
-	game.mother.get_node("VisualRoot").hide()
+	splash.pose.bind_skeleton(actor, _driver.loader.skeleton, actor.profile.rig_map)
+	var fallback := mother.get_node_or_null("VisualRoot") as Node3D
+	if fallback != null:
+		fallback.hide()
 	return true
 
 func bind_terrain_pose(settings: Resource) -> void:
@@ -75,7 +84,7 @@ func request_main() -> bool:
 	var profile := attack_profile
 	var medium: StringName = actor.state.locomotion if _driver.physical_water != null else _driver.simulated_water
 	var alias := profile.water_action_id if medium == &"SurfaceSwim" else profile.action_id
-	if _driver.clock.alias != &"" or _game.splash.pending or actor.state.interaction_peer != null or resolver.stage != resolver.Stage.READY:
+	if _driver.clock.alias != &"" or _splash.pending or actor.state.interaction_peer != null or resolver.stage != resolver.Stage.READY:
 		return false
 	var probe: AnimalWaterProbe = _driver.physical_water
 	if probe != null and probe.snapshot.get("wet", false) and (medium == &"Airborne" or (medium == &"SurfaceSwim" and probe.water_weight < 1.0)):
@@ -97,7 +106,8 @@ func request_main() -> bool:
 func advance_main(delta: float) -> void:
 	if identity.is_empty():
 		return
-	_sync_targets()
+	if _game != null:
+		_sync_targets()
 	sample(actor, delta)
 	if resolver.stage == resolver.Stage.READY:
 		identity.clear()

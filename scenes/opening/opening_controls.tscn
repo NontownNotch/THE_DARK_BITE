@@ -1,0 +1,90 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/opening/opening_bay.tscn" id="1_bay"]
+[ext_resource type="Script" path="res://scripts/opening/opening_controls.gd" id="2_controls"]
+[ext_resource type="Script" path="res://scripts/behavior/mother.gd" id="3_mother"]
+[ext_resource type="Script" path="res://scripts/level01/camera_rig.gd" id="4_camera"]
+[ext_resource type="Script" path="res://scripts/ui/debug_overlay.gd" id="5_debug"]
+[ext_resource type="Script" path="res://scripts/opening/return_cave_guide.gd" id="6_cave"]
+
+[sub_resource type="BoxMesh" id="MotherBounds"]
+size = Vector3(1.6, 0.55, 2.8)
+
+[node name="OpeningControls" instance=ExtResource("1_bay")]
+script = ExtResource("2_controls")
+
+[node name="MotherProbe" parent="Bay" index="8"]
+visible = false
+collision_mask = 0
+
+[node name="InputGateway" parent="Bay" index="9"]
+opening_controls = true
+pose_mother_path = NodePath("../Mother")
+
+[node name="Camera" parent="Bay" index="10"]
+projection = 0
+
+[node name="Signs" parent="Bay" index="11"]
+visible = false
+
+[node name="CaveReturn" parent="Bay/Routes" index="5"]
+script = ExtResource("6_cave")
+
+[node name="Mother" type="MeshInstance3D" parent="Bay"]
+position = Vector3(0, 0.18, 8)
+layers = 0
+mesh = SubResource("MotherBounds")
+script = ExtResource("3_mother")
+
+[node name="CameraRig" type="Node3D" parent="Bay"]
+script = ExtResource("4_camera")
+mother_path = NodePath("../Mother")
+camera_path = NodePath("../Camera")
+zones_path = NodePath("")
+foliage_path = NodePath("")
+pitch_degrees = 28.0
+default_profile = Vector3(8.0, 0.0, 1.4)
+collision_mask = 1
+overview_position = Vector3(7, 54, 50)
+overview_size = 160.0
+
+[node name="SpringArm3D" type="SpringArm3D" parent="Bay/CameraRig"]
+
+[node name="Sun" type="DirectionalLight3D" parent="Bay"]
+rotation = Vector3(-0.8, -0.45, 0)
+light_color = Color(0.62, 0.9, 1, 1)
+light_energy = 1.6
+
+[node name="Controls" parent="Overlay" index="0"]
+text = "W 前进 · S 后退 · A/D 转向
+E 快转 · Space 咬合 · Q 甩水"
+theme_override_colors/font_outline_color = Color(0.04, 0.08, 0.09, 1)
+theme_override_constants/outline_size = 6
+
+[node name="Depth" parent="Overlay" index="1"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 22.0
+offset_top = -38.0
+offset_bottom = -12.0
+theme_override_colors/font_outline_color = Color(0.04, 0.08, 0.09, 1)
+theme_override_constants/outline_size = 6
+
+[node name="Action" type="Label" parent="Overlay"]
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 22.0
+offset_top = -66.0
+offset_bottom = -40.0
+theme_override_colors/font_outline_color = Color(0.04, 0.08, 0.09, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 18
+
+[node name="DebugOverlay" type="CanvasLayer" parent="."]
+visible = false
+script = ExtResource("5_debug")
+status_width_ratio = 0.4
+controls_hint = "W/S 进退 · A/D 转向 · E 快转 · Space 咬合 · Q 甩水
+F1 参数 · V 摄像头预览 · B 碰撞线框 · F4 俯视
+F2 摄像头 · F3 USB · T 校准 · R 重来"
