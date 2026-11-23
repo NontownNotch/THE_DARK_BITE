@@ -4,15 +4,18 @@ extends "res://scripts/opening/opening_controls.gd"
 const Flow = preload("res://scripts/opening/opening_flow.gd")
 const Events = preload("res://scripts/opening/opening_events.gd")
 const AlarmCues = preload("res://scripts/opening/opening_alarm_cues.gd")
+const BeatPreview = preload("res://scripts/opening/opening_beat_preview.gd")
 const PAUSED_INTENT := {"source": "opening_hold", "motion_paused": true,
 	"side": 0, "turn": 0.0, "forward": 0.0, "attack_pressed": false}
+const TURN_ACTION_IDLE := {"source": "opening_turn", "side": 0, "turn": 0.0, "forward": 0.0}
+const JAGUAR_DISCOVERY_SUBTITLE := "被美洲豹发现后，攻击无法对美洲豹造成伤害"
 
 @export var juvenile_call: AudioStream
 @export_range(0.6, 1.0, 0.01) var rescue_body_screen_bottom := 0.76
 @export var alarm_push_seconds := 5.6
 @export var forward_dim_fade_seconds := 0.4
 
-enum Tutorial { NONE, FORWARD, ATTACK }
+enum Tutorial { NONE, FORWARD, ATTACK, TURN }
 
 @onready var _rescue_shot: Camera3D = $Reveal/Rescue
 @onready var _camera_ready_hold: Timer = $Reveal/CameraReadyHold
@@ -20,6 +23,7 @@ enum Tutorial { NONE, FORWARD, ATTACK }
 @onready var _alarm_letter: Label = $Overlay/AlarmLetter
 @onready var _forward_dim: ColorRect = $Overlay/ForwardDim
 @onready var rescue = $WhitewoodRescue
+@onready var counter = $JaguarCounter
 
 var flow := Flow.new()
 var events := Events.new()
@@ -34,6 +38,9 @@ var _forward_fade: Tween
 var _tutorial := Tutorial.NONE
 var _attack_locked := false
 var _pending_attack: Dictionary = {}
+var _pending_turn: Dictionary = {}
+var _turn_lesson_scope := Vector3i.ZERO
+var _preview_active := false
 
 
 func _ready() -> void:
@@ -45,11 +52,13 @@ func _ready() -> void:
 	$Bay/Routes/JaguarRetreat.hide()
 	rescue.bind(self)
 	rescue.reset_encounter()
+	counter.bind(self)
 	_stage_calibration()
 	_rescue_shot.look_at(rescue.dropout.global_position.lerp(rescue.water_entry.global_position, 0.4))
 	_alarm_closeup = _rescue_shot.global_transform
 	_alarm_closeup_fov = _rescue_shot.fov
 	gateway.reveal_skip_requested.connect(_opening_confirmed)
+	gateway.opening_beat_requested.connect(_jump_to_beat)
 	_camera_ready_hold.timeout.connect(_finish_calibration.bind(&"live"))
 	gateway.motion_interrupted.connect(_camera_ready_hold.stop)
 	gateway.recalibration_requested.connect(_camera_ready_hold.stop)
@@ -66,6 +75,13 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if flow.expected() == &"turn_completed_facing_jaguar" and not _attack_locked and _turn_lesson_scope != flow.ticket():
+		_turn_lesson_scope = flow.ticket()
+		gateway.require_fresh_opening_turn()
+		camera_rig.camera.make_current()
+		camera_rig.set_process_unhandled_key_input(false)
+		_pause_for_tutorial(Tutorial.TURN, "按下 L1 + R1 快速转身")
+		return
 	var waiting := flow.expected() == &"calibration_ready"
 	var rescue_frame: Camera3D
 	if flow.expected() == &"juvenile_danger_started" or rescue.playing_water_approach():
@@ -78,8 +94,11 @@ func _physics_process(delta: float) -> void:
 			_finish_calibration(&"live")
 		elif _camera_ready_hold.is_stopped():
 			_camera_ready_hold.start()
-	_advance_controls(PAUSED_INTENT if paused else rescue.steer(intent), delta)
-	if _attack_locked and combat.stage == combat.Stage.READY and (not _bite_available or bite._driver.clock.alias.is_empty()):
+	var previous: Transform3D = mother.global_transform
+	var attack_before: int = combat.attack_id
+	_advance_controls(PAUSED_INTENT if paused else counter.steer(rescue.steer(intent), delta), delta)
+	counter.advance(intent if not paused else PAUSED_INTENT, previous, delta, combat.attack_id != attack_before)
+	if _attack_locked and mother_attack_finished():
 		_unlock_attack()
 		if flow.expected() == &"tegu_hit" and rescue.tegu.accepted_attack_id == 0:
 			_pause_for_attack()
@@ -90,7 +109,22 @@ func _physics_process(delta: float) -> void:
 	$Bay/Routes.visible = map_signs.visible
 
 
+func mother_attack_finished() -> bool:
+	return combat.stage == combat.Stage.READY and (not _bite_available or bite._driver.clock.alias.is_empty())
+
+
+func set_jaguar_discovery_subtitle(visible: bool) -> void:
+	_objective.text = JAGUAR_DISCOVERY_SUBTITLE if visible else ""
+	_objective.visible = visible
+
+
 func _read_gameplay_intent(allow_camera_look: bool) -> Dictionary:
+	if not _pending_turn.is_empty():
+		var turn_intent := _pending_turn
+		_pending_turn = {}
+		return turn_intent
+	if flow.expected() == &"turn_completed_facing_jaguar" and mother._motor.avoidance._burst.active == "turn":
+		return TURN_ACTION_IDLE
 	if not _attack_locked:
 		return gateway.read_intent(allow_camera_look, flow.expected() == &"tegu_approached")
 	if _pending_attack.is_empty():
@@ -101,7 +135,7 @@ func _read_gameplay_intent(allow_camera_look: bool) -> Dictionary:
 
 
 func _holding_after_rescue() -> bool:
-	return flow.beat == Flow.Beat.SECOND_THREAT or flow.expected() in [&"tegu_withdrawn", &"juveniles_regrouped"]
+	return flow.expected() in [&"tegu_withdrawn", &"juveniles_regrouped"]
 
 
 func _unlock_attack() -> void:
@@ -116,13 +150,33 @@ func _unlock_attack() -> void:
 
 
 func _reset_actions() -> void:
+	_preview_active = false
+	_clear_opening()
+	flow.restart()
+
+
+func _jump_to_beat(index: int) -> void:
+	# Defer pause and actor changes until the keyboard event has been dispatched.
+	_enter_preview.call_deferred(index)
+
+
+func _enter_preview(index: int) -> void:
+	_preview_active = true
+	_clear_opening()
+	flow.restart(index)
+	BeatPreview.arrange(self, index)
+	_update_controls_hint()
+
+
+func _clear_opening() -> void:
 	_clear_tutorial_pause()
+	_pending_turn = {}
 	_unlock_attack()
 	_camera_ready_hold.stop()
 	super._reset_actions()
 	rescue.reset_encounter()
+	counter.reset()
 	_stage_calibration()
-	flow.restart()
 
 
 func _stage_calibration() -> void:
@@ -188,19 +242,25 @@ func _pause_for_tutorial(tutorial: Tutorial, prompt: String) -> void:
 
 func _read_tutorial_input() -> void:
 	_update_controls_hint()
-	if _tutorial == Tutorial.FORWARD:
-		var intent: Dictionary = gateway.read_intent(false, true)
-		if float(intent.forward) <= 0.0:
-			return
-	else:
-		var intent: Dictionary = gateway.read_opening_attack_intent()
-		feedback.update_attack_controls(intent.source == "live_hardware", intent.get("attack_released", false))
-		if not intent.attack_pressed:
-			return
-		_pending_attack = intent
-		_attack_locked = true
-		gateway.set_process_unhandled_key_input(false)
-		set_process_unhandled_key_input(false)
+	match _tutorial:
+		Tutorial.FORWARD:
+			var intent: Dictionary = gateway.read_intent(false, true)
+			if float(intent.forward) <= 0.0:
+				return
+		Tutorial.ATTACK:
+			var intent: Dictionary = gateway.read_opening_attack_intent()
+			feedback.update_attack_controls(intent.source == "live_hardware", intent.get("attack_released", false))
+			if not intent.attack_pressed:
+				return
+			_pending_attack = intent
+			_attack_locked = true
+			gateway.set_process_unhandled_key_input(false)
+			set_process_unhandled_key_input(false)
+		Tutorial.TURN:
+			var intent: Dictionary = gateway.read_opening_turn_intent()
+			if not intent.quick_turn_pressed:
+				return
+			_pending_turn = intent
 	_release_tutorial_pause()
 	_fade_forward_dim(0.0)
 	_objective.hide()
@@ -269,9 +329,9 @@ func _advance_from_danger(event: Dictionary) -> void:
 
 func _update_gate(scope: Vector3i, prompt: String) -> void:
 	var carry_alarm := _scope.x == scope.x and _scope.y == Flow.Beat.STRAGGLER and scope.y == Flow.Beat.RESCUE
-	var show_subtitles := flow.beat == Flow.Beat.STRAGGLER or flow.beat == Flow.Beat.SECOND_THREAT
-	_objective.visible = show_subtitles
+	var show_subtitles := flow.beat in [Flow.Beat.STRAGGLER, Flow.Beat.SECOND_THREAT]
 	_objective.text = prompt if show_subtitles else ""
+	_objective.visible = not _objective.text.is_empty()
 	action_label.visible = flow.beat == Flow.Beat.STRAGGLER
 	if _scope == scope: # A retry updates the prompt while the same gate stays active.
 		return
@@ -284,9 +344,12 @@ func _update_gate(scope: Vector3i, prompt: String) -> void:
 		return
 	if not carry_alarm:
 		_frame_rescue(null)
-	_interrupt_actions()
+	# A bite on the same tick as arrival belongs to the response window.
+	if flow.expected() != &"jaguar_counter_hit":
+		_interrupt_actions()
 	events.set_scope(Vector3i.ZERO if flow.beat == Flow.Beat.COMPLETE else scope, carry_alarm)
-	gateway.require_fresh_opening_intent()
+	if flow.expected() != &"jaguar_counter_hit":
+		gateway.require_fresh_opening_intent()
 	camera_rig.set_process_unhandled_key_input(flow.beat != Flow.Beat.STRAGGLER
 		and flow.expected() != &"tegu_approached" and _rescue_frame == null and not _holding_after_rescue())
 
@@ -309,11 +372,30 @@ func _frame_rescue(shot: Camera3D) -> void:
 func _update_controls_hint() -> void:
 	controls.visible = not debug_overlay.visible
 	controls.text = "F2 摄像头 · F3 USB · T 校准 · R 重来"
+	if OS.is_debug_build():
+		controls.text += "\nShift+1–9 跳幕"
+		if _preview_active and flow.beat < Flow.Beat.COMPLETE:
+			controls.text += " · 试玩第 %d 幕" % (flow.beat + 1)
+			if flow.beat >= Flow.Beat.SPLASH:
+				controls.text += " · %s（玩法待接入）" % BeatPreview.TITLES[flow.beat]
 	match _tutorial:
 		Tutorial.FORWARD:
 			controls.text += "\nW 前进"
 		Tutorial.ATTACK:
 			controls.text += "\nSpace 攻击"
+	match flow.expected():
+		&"turn_completed_facing_jaguar":
+			controls.text += "\nE 快转" + (" · L1+R1 快转" if gateway.controller.connected() else "")
+		&"jaguar_approached":
+			controls.text += "\nW/S 前后 · Space 攻击 · E 快转"
+			if gateway.mode == "live_hardware" and gateway.pose_enabled:
+				controls.text += " · 低头前进"
+		&"jaguar_counter_hit":
+			controls.text += "\nW 接近 · S 后退 · Space 攻击 · E 快转" if counter._retry else "\nS 后退 · Space 攻击 · E 快转"
+	if flow.beat == Flow.Beat.SPLASH:
+		controls.text += "\nW/S 前后 · Space 攻击 · E 快转"
+	elif flow.beat > Flow.Beat.SPLASH:
+		controls.text += "\nW/S 前后 · A/D 转向"
 	if flow.expected() != &"calibration_ready":
 		return
 	var live: bool = gateway.mode == "live_hardware"

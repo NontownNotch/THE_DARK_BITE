@@ -5,7 +5,7 @@ signal lifecycle(action: StringName, ticket: Vector3i, detail: StringName)
 signal gate_changed(ticket: Vector3i, prompt: String)
 signal finished
 
-enum Beat { STRAGGLER, RESCUE, SECOND_THREAT, TURN, COUNTER,
+enum Beat { STRAGGLER, RESCUE, SECOND_THREAT, APPROACH, COUNTER,
 	SPLASH, ESCORT, AMBUSH, REUNION, COMPLETE }
 
 # Each gate has a result, its prompt, and what to show after a confirmed miss.
@@ -21,28 +21,27 @@ const BEATS := [
 		[&"juveniles_regrouped", "等小家伙游回同伴身边。", ""],
 	],
 	[
-		[&"juvenile_group_alarm_resolved", "（身后的幼体群发出警报）", ""],
+		[&"turn_completed_facing_jaguar", "（身后的幼体群发出警报）", "找一块能转身的水面，再试一次。"],
 	],
 	[
-		[&"turn_completed_facing_jaguar", "快速转身。", "找一块能转身的水面，再试一次。"],
-		[&"jaguar_approached", "迎上去。", "朝它再接近一点。"],
+		[&"jaguar_approached", "", ""],
 	],
 	[
-		[&"jaguar_counter_hit", "留意豹压低的肩和视线。", "它扑空了。重新接近。"],
-		[&"mother_recovered_in_shallows", "等母鳄在浅水里恢复行动。", ""],
+		[&"jaguar_counter_hit", "", ""],
+		[&"mother_recovered_in_shallows", "", ""],
 	],
 	[
-		[&"jaguar_sight_disrupted", "在浅水里，朝它甩水。", "回到浅水里，朝豹再甩一次。"],
+		[&"jaguar_sight_disrupted", "", ""],
 	],
 	[
-		[&"all_juveniles_in_refuge", "带它们进芦苇湾，等最后一只赶上。", "回头带上队尾，再进芦苇湾。"],
+		[&"all_juveniles_in_refuge", "", ""],
 	],
 	[
-		[&"jaguar_ambush_hit", "穿过湾，从芦苇旁绕回去。", "退回泥岸后挡住视线，再绕一次。"],
-		[&"jaguar_exited_alive", "等豹沿岸退走。", ""],
+		[&"jaguar_ambush_hit", "", ""],
+		[&"jaguar_exited_alive", "", ""],
 	],
 	[
-		[&"mother_reunited", "松开操作。它们在湾里等你。", ""],
+		[&"mother_reunited", "", ""],
 	],
 ]
 
@@ -53,7 +52,7 @@ var _changing := false
 var _seen: Dictionary[StringName, bool] = {}
 
 
-func restart() -> void:
+func restart(start: Beat = Beat.STRAGGLER) -> void:
 	if _changing:
 		return
 	_changing = true
@@ -61,7 +60,7 @@ func restart() -> void:
 		lifecycle.emit(&"leave", ticket(), &"restart")
 	_run += 1
 	_seen.clear()
-	_enter(Beat.STRAGGLER)
+	_enter(start)
 	_changing = false
 
 
@@ -108,7 +107,7 @@ func _enter(next: Beat) -> void:
 	_gate = 0
 	if beat == Beat.COMPLETE:
 		lifecycle.emit(&"finished", ticket(), &"mother_reunited")
-		gate_changed.emit(ticket(), "母鳄已回到幼体身边。R 重来。")
+		gate_changed.emit(ticket(), "")
 		finished.emit()
 		return
 	lifecycle.emit(&"enter", ticket(), expected())

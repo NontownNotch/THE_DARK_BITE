@@ -496,6 +496,10 @@
 | PAR-FLOW-OPENING-RESCUE-JUVENILE-WAYPOINTS | 白木救援会合点 | flow/H | PROPOSED | [Design](../systems/flow/DESIGN.md#par-flow-opening-rescue-juvenile-waypoints) |
 | PAR-FLOW-OPENING-WHITEWOOD-SHOAL-DISTANCE | 独立开场浅滩到白木距离 | flow/H | CONFIRMED | [Design](../systems/flow/DESIGN.md#par-flow-opening-whitewood-shoal-distance) |
 | PAR-FLOW-OPENING-CAMERA-READY-HOLD-SECONDS | 摄像头校准成功后停留 | flow/I | CONFIRMED | [Design](../systems/flow/DESIGN.md#par-flow-opening-camera-ready-hold-seconds) |
+| PAR-FLOW-OPENING-JAGUAR-LAUNCH-POSITION | 开场豹反扑起点 | flow/I | PROPOSED | [Design](../systems/flow/DESIGN.md#par-flow-opening-jaguar-launch-position) |
+| PAR-FLOW-OPENING-JAGUAR-RESPONSE-WINDOW-SECONDS | 开场面对豹的先手窗口 | flow/I | PROPOSED | [Design](../systems/flow/DESIGN.md#par-flow-opening-jaguar-response-window-seconds) |
+| PAR-FLOW-OPENING-JAGUAR-SHALLOWS-POSITION | 开场母鳄侧退浅水参考点 | flow/I | PROPOSED | [Design](../systems/flow/DESIGN.md#par-flow-opening-jaguar-shallows-position) |
+| PAR-FLOW-OPENING-JAGUAR-SHORE-POSITION | 开场豹入水前的岸边路点 | flow/I | PROPOSED | [Design](../systems/flow/DESIGN.md#par-flow-opening-jaguar-shore-position) |
 | PAR-FLOW-OPENING-RESCUE-BITE-GAP-M | 白木救援咬合前外缘间距 | flow/I | PROPOSED | [Design](../systems/flow/DESIGN.md#par-flow-opening-rescue-bite-gap-m) |
 | PAR-FLOW-OPENING-REVEAL-SECONDS | 开场揭示的排演时长 | flow/I | DEPRECATED | [Design](../systems/flow/DESIGN.md#par-flow-opening-reveal-seconds) |
 | PAR-FLOW-LEVEL_DIRECTOR-ALL_ACTIONS | 教学五动作完成位标 | flow/J | UNKNOWN | [Design](../systems/flow/DESIGN.md#par-flow-level_director-all_actions) |

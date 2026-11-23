@@ -156,6 +156,16 @@ func clear_main() -> void:
 	body.release_control()
 
 
+func advance_recoil(displacement: Vector3, delta: float) -> Vector3:
+	var before := body.global_position
+	avoidance.sync_pose()
+	var fraction: float = avoidance._safe_fraction(body.global_rotation.y, displacement)
+	body.global_position += displacement * fraction
+	_record_motion(before, body.global_rotation.y, delta)
+	_publish_pose()
+	return body.global_position - before
+
+
 func begin_main_return(center: Vector3, radius: float) -> void:
 	avoidance.sync_pose()
 	var world_center: Vector3 = _facade.get_parent_node_3d().to_global(center)

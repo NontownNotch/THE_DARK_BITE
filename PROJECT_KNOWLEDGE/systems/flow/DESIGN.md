@@ -8,7 +8,13 @@ O01 先开放新湾试走。可从白木转向豹岸，沿浅滩进芦苇湾，�
 
 九幕共用独立入口。键盘按 Enter 确认开场，随后松开提前按住的键再行动。幼体在等待教学操作时受保护，失手留在当前一步并可重试。R 回到第一幕，T 重校准并保留当前进度。
 
-第 1–2 幕先在豹岸浅滩等待校准。四只幼体原地面向母鳄，摄像头就绪后保留五秒跟随视角。镜头从母鳄背后缓慢推近白木，顶部字幕收起，蜥入水时右上显示 **A**，掉队幼体回望并激起水纹。蜥正对它到位后立即交回跟随并暂停，显示「低头以前进」。低头或按 W 后无字幕接近。母鳄在蜥前停住时再次暂停渐暗，显示「按下 L2 + R2 以攻击」。双扳机或空格直接开始咬合。掉队幼体在咬中时起游，以较缓的速度游回四只同伴身边。收招后母鳄停在原地，镜头继续跟随。等蜥退开且幼体归队后显示「（身后的幼体群发出警报）」，当前排演停在这里，按 R 可重来。[开场试玩单](../../../docs/opening/PLAYTEST.md)
+调试运行可以按 Shift 和数字 1–9 从对应幕试玩。第 1–5 幕接续正常操作，第 6–9 幕可先检查排演位置。R 重新从正常开场开始。[跳幕试玩单](../../../docs/opening/PLAYTEST.md#跳幕试玩)
+
+第 1–2 幕先在豹岸浅滩等待校准。四只幼体原地面向母鳄，摄像头就绪后保留五秒跟随视角。镜头从母鳄背后缓慢推近白木，顶部字幕收起，蜥入水时右上显示 **A**，掉队幼体回望并激起水纹。蜥正对它到位后立即交回跟随并暂停，显示「低头以前进」。低头或按 W 后无字幕接近。母鳄在蜥前停住时再次暂停渐暗，显示「按下 L2 + R2 以攻击」。双扳机或空格直接开始咬合。掉队幼体在咬中时起游，以较缓的速度游回四只同伴身边。收招后母鳄留在原地，等蜥退开且幼体归队。
+
+第 3–5 幕从幼体群的警报开始。画面定格渐暗，显示「按下 L1 + R1 快速转身」。按 E 或同时按 L1+R1，母鳄在跟随镜头内快转。转完后沿用跟随视角，豹沿岸入水并开始划水，玩家可以同时前进。母鳄自动朝豹接近，在双方攻击范围内止步。豹浮在水面盯住母鳄后前探咬击，咬空会游回，咬中后母鳄侧退浅水并恢复行动。按 R 可重来。[开场试玩单](../../../docs/opening/PLAYTEST.md)
+
+第 4 幕起由动物动作和镜头表现遭遇，操作栏继续显示按键。双方进入攻击范围后，豹留出先手窗口。母鳄先出手时显示「被美洲豹发现后，攻击无法对美洲豹造成伤害」，豹等母鳄收招才反击。玩家等到窗口结束时，豹直接反击，画面无字幕。
 
 首只幼体真正遇险时，出现右上角 **A** 和幼体身边的水纹，静音或没接手柄也能开始救援。危险解除后收起警报，重开后只显示这一轮发生的警报。
 
@@ -116,8 +122,12 @@ J11复用既有门槛接通Jaguar守护/自主回归；旧弱敌返航开关仍�
 | ID／名称／用途 | 默认 → 当前实现 | 运行时有效值 | 单位／范围 | 增大／减小 | 设计／实现状态 |
 |---|---|---|---|---|---|
 | <a id="par-flow-opening-camera-ready-hold-seconds"></a>**PAR-FLOW-OPENING-CAMERA-READY-HOLD-SECONDS**<br>摄像头校准成功后停留<br>摄像头就绪后，开场保留普通跟随视角，再切白木特写。改模式、重校准、重开及追踪中断会清除未完成停留。 | 5.0 → 5.0 | 模拟摄像头包验证 4.9 s 仍在浅滩，届满后切镜。实机 UNVERIFIED。 | s<br>UNKNOWN | ↑适用场景内增加数值<br>↓适用场景内减少数值 | CONFIRMED：5.0 / VERIFIED |
+| <a id="par-flow-opening-jaguar-launch-position"></a>**PAR-FLOW-OPENING-JAGUAR-LAUNCH-POSITION**<br>开场豹反扑起点<br>已有浅滩锚点提供豹入水及反扑的水平坐标，根高度取水面与身体浮姿。 | Vector3(3.15, 0, 30.65) → Vector3(3.15, 0, 30.65) | 浅水起扑根高度由浮姿推导为 -0.105 m。Godot 4.7.2 回放实测此处水深约 0.25 m。人工观感 UNVERIFIED。 | m<br>UNKNOWN | ↑沿相应世界坐标轴移动锚点。<br>↓沿相应世界坐标轴反向移动锚点。 | PROPOSED / IMPLEMENTED |
+| <a id="par-flow-opening-jaguar-response-window-seconds"></a>**PAR-FLOW-OPENING-JAGUAR-RESPONSE-WINDOW-SECONDS**<br>开场面对豹的先手窗口<br>双方进入攻击范围且豹持续确认母鳄后，等待母鳄开始一次实际攻击。超时直接反击，若母鳄出手则等其收招再反击。 | 2.0 → 2.0 | 2.0 s 默认，60 Hz 键盘回放验证超时反击和窗口内出手延后反击。窗口节奏与字幕观感 UNVERIFIED。 | s<br>0…UNKNOWN | ↑母鳄有更久的先手时间。<br>↓母鳄的先手时间更短，等待时豹更早反击。 | PROPOSED / IMPLEMENTED |
+| <a id="par-flow-opening-jaguar-shallows-position"></a>**PAR-FLOW-OPENING-JAGUAR-SHALLOWS-POSITION**<br>开场母鳄侧退浅水参考点<br>浅水备用落点，其实际水深加碰撞余量用于验证豹入水和母鳄恢复。 | Vector3(0.6, 0, 28.1) → Vector3(0.6, 0, 28.1) | Godot 4.7.2 回放确认约 0.25 m 浅水可起扑，母鳄实际侧退后恢复行动。人工观感 UNVERIFIED。 | m<br>UNKNOWN | ↑沿相应世界坐标轴移动锚点。<br>↓沿相应世界坐标轴反向移动锚点。 | PROPOSED / IMPLEMENTED |
+| <a id="par-flow-opening-jaguar-shore-position"></a>**PAR-FLOW-OPENING-JAGUAR-SHORE-POSITION**<br>开场豹入水前的岸边路点<br>豹经过岸边，再沿同一岸高走到浅水路点上方后下沉入水。 | Vector3(4.95, 0.57, 29.9) → Vector3(4.95, 0.57, 29.9) | 岸边锚点另加豹碰撞球半径，生产场景跟随镜头回放验证由岸入水。人工观感 UNVERIFIED。 | m<br>UNKNOWN | ↑沿对应世界坐标正向移动岸边路点。<br>↓沿对应世界坐标负向移动岸边路点。 | PROPOSED / IMPLEMENTED |
 | <a id="par-flow-opening-rescue-bite-gap-m"></a>**PAR-FLOW-OPENING-RESCUE-BITE-GAP-M**<br>白木救援咬合前外缘间距<br>接近教学停住时，在母鳄吻端与泰加蜥朝母鳄的外缘之间预留空隙。 | 0.25 → 0.25 | 定向回放中心间距 4.4489 m，吻部碰撞包络至蜥受击盒的水平间隔 0.2378 m。实咬命中。 | m<br>UNKNOWN | ↑更早停住，过大时可能超出实际突咬行程<br>↓停点更近，过小时可能会发生外缘重叠 | PROPOSED / IMPLEMENTED |
-| <a id="par-flow-opening-reveal-seconds"></a>**PAR-FLOW-OPENING-REVEAL-SECONDS**<br>开场揭示的排演时长<br>旧版另一岸豹镜头的配时。保留场景中的排演值与历史。 | 2.5 → 2.5 | 旧计时器仍在场景中。开场自动回放验证归队后计时器保持停止，当前字幕等待实际撤离和归队。 | s<br>UNKNOWN | ↑当前开场无运行影响<br>↓当前开场无运行影响 | DEPRECATED / NOT_IMPLEMENTED |
+| <a id="par-flow-opening-reveal-seconds"></a>**PAR-FLOW-OPENING-REVEAL-SECONDS**<br>开场揭示的排演时长<br>历史同框揭示时长。开场现沿用跟随视角。 | 2.5 → 2.5 | 2.5 s 保留在历史场景节点上。开场快转后由跟随镜头连续展示入水，回放通过。 | s<br>UNKNOWN | ↑仅影响历史排演配置。<br>↓仅影响历史排演配置。 | DEPRECATED / NOT_IMPLEMENTED |
 
 ### 类别 J
 
@@ -128,6 +138,20 @@ J11复用既有门槛接通Jaguar守护/自主回归；旧弱敌返航开关仍�
 ### 本系统公式与计算案例
 
 下列例子是说明运算步骤，不是新批准的设计值。每个公式的参数依赖由FORMULAS.json中的Parameter ID关联；同一参数修改后必须复核所有引用它的公式。
+
+#### F-FLOW-OPENING-JAGUAR-COUNTER — 浅水接近、双方停距与反扑恢复
+
+
+
+计算顺序：mother_reach = min(resolver_radius, snout_offset + mouth_radius + jaguar_body_radius); jaguar_reach_to_root = jaguar_radius + torso_front; reach = min(mother_reach, jaguar_reach_to_root); stop_xz = sqrt(max(0, reach^2 - height_gap^2)); forward_cap = clamp((distance_xz - stop_xz + collision_margin) / max(max_speed * dt, collision_margin), 0, 1); water_root_y = surface_y + body_height * (0.5 - float_fraction); response_remaining_next = max(0, response_remaining - dt); water_bite_offset_y = 0; water_bite_xz = min(profile_water_end_xz, stalk_speed * travel_time); clip_time_at_contact = swim_bite.close; recoil_speed = torso_length / recovery
+
+取整：距离以米计，时间以秒计。扇形总角度减半再从度换成弧度。逐物理帧跨过相应边界时结算，无整米取整。。限制：前进和扑行系数限幅 [0,1]。入水和恢复要求深度为正，且不超过参考深度加现有碰撞余量。。条件：独立开场第 3–5 幕。旧关沿用原实例值和判定。。
+
+例子：母鳄吻端 3.5875 m + 扫掠半径 0.40 m + 豹碰撞半径 0.35 m = 4.3375 m。回放停点根距 4.3275 m，豹到母鳄躯干前缘 2.5787 m，属于豹的 2.80 m 范围。扑行 0.40 s × 1.2 m/s = 0.48 m，蓄力 0.25 s。侧退计划速度 1.60 m ÷ 0.45 s ≈ 3.56 m/s，回放侧移 1.5407 m。
+
+输入参数ID：PAR-FLOW-OPENING-JAGUAR-LAUNCH-POSITION、PAR-FLOW-OPENING-JAGUAR-SHORE-POSITION、PAR-FLOW-OPENING-JAGUAR-SHALLOWS-POSITION、PAR-FLOW-OPENING-JAGUAR-RESPONSE-WINDOW-SECONDS、PAR-ENCOUNTERS-COMBAT_RESOLVER-ATTACK_RADIUS、PAR-ENCOUNTERS-COMBAT_RESOLVER-ARC_DEGREES、PAR-ENCOUNTERS-COMBAT_RESOLVER-WINDUP_SECONDS、PAR-ENCOUNTERS-COMBAT_RESOLVER-ACTIVE_SECONDS、PAR-ENCOUNTERS-COMBAT_RESOLVER-RECOVERY_SECONDS、PAR-ENCOUNTERS-COMBAT_RESOLVER-ATTACK_COOLDOWN、PAR-ENCOUNTERS-JAGUAR_PERCEPTION-CONFIRMATION_SECONDS、PAR-ENCOUNTERS-JAGUAR_MOTHER_RECEIVER-PROTECTION_SECONDS、PAR-MOTHER-MOTHER-QUICK_TURN_SECONDS、PAR-MOTHER-MOTHER-COLLISION_MARGIN、PAR-MOTHER-OPENING-P06-BODY-Z-BOUNDS-M、PAR-MOTHER-MOTHER-MOVE_SPEED、PAR-MOTHER-MOTHER-FORWARD_SPEED_MULTIPLIER、PAR-ENCOUNTERS-P08-BITE-MOUTH_OFFSET_M、PAR-ENCOUNTERS-P08-BITE-MOUTH_RADIUS_M、PAR-TERRITORY-JAGUAR_ROUTINE-STALK_SPEED、PAR-WORLD-ANIMAL_LAB-PROFILE-BODY_SIZE_M、PAR-WORLD-P07-WATER-FLOAT_FRACTION、PAR-PRESENTATION-P09-BITE_LOAD_METADATA、PAR-PRESENTATION-P09-JAGUAR-ANIMATION-METADATA、PAR-WORLD-P09-POUNCE-PROFILE。输出是上述表达式的结果；不是另一个独立维护的配置值。
+
+代码来源：scenes/opening/opening_sequence.tscn / scenes/opening/opening_bay.tscn / resources/animal/jaguar_p09_v1.tres / scripts/opening/opening_sequence.gd / scripts/opening/opening_counter.gd / scripts/opening/opening_jaguar.gd / scripts/animal/main_mother_motor.gd / tests/opening_rescue_test.gd。公式状态：PROPOSED；60 Hz 开场回放实测水咬闭颌与接触对齐、未出手约 2 s 后直接反击。窗口内出手时，原定截止时点可以跨过，豹要等母鳄完成收招。实际前向接触被拒绝。人工画面与设备 UNVERIFIED。。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
 
 #### F-FLOW-OPENING-WHITEWOOD-SHOAL-DISTANCE — 浅滩到白木按平面距离减半
 

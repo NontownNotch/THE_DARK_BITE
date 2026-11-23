@@ -1274,14 +1274,246 @@
     ]
 },
 {
+    "parameter_id": "PAR-FLOW-OPENING-JAGUAR-RESPONSE-WINDOW-SECONDS",
+    "chinese_name": "开场面对豹的先手窗口",
+    "system": "flow",
+    "category": "I",
+    "purpose": "双方进入攻击范围且豹持续确认母鳄后，等待母鳄开始一次实际攻击。超时直接反击，若母鳄出手则等其收招再反击。",
+    "file_path": "scripts/opening/opening_counter.gd",
+    "node_path": "script",
+    "source_line": 10,
+    "script_or_resource_property": "response_window_seconds",
+    "unit": "s",
+    "data_type": "float",
+    "default_value": "2.0",
+    "current_implementation_value": "2.0",
+    "minimum": "0",
+    "maximum": "UNKNOWN",
+    "step": "UNKNOWN",
+    "range_scope": "运行时将负值归零",
+    "scene_overrides": [],
+    "official_design_value": "UNKNOWN",
+    "design_status": "PROPOSED",
+    "implementation_status": "IMPLEMENTED",
+    "runtime_effective_value": "2.0 s 默认，60 Hz 键盘回放验证超时反击和窗口内出手延后反击。窗口节奏与字幕观感 UNVERIFIED。",
+    "increase_effect": "母鳄有更久的先手时间。",
+    "decrease_effect": "母鳄的先手时间更短，等待时豹更早反击。",
+    "git_commit": "3721836 + O05 workspace",
+    "last_verified": "2026-11-24",
+    "data_source": "scripts/opening/opening_counter.gd",
+    "evidence_refs": [
+        "logs/agent_workflow/o05_counter_attack_window/timeout-engine.log",
+        "logs/agent_workflow/o05_counter_attack_window/respond-engine.log"
+    ],
+    "formula_ids": [
+        "F-FLOW-OPENING-JAGUAR-COUNTER"
+    ],
+    "calculation_dependencies": [
+        "PAR-FLOW-OPENING-JAGUAR-LAUNCH-POSITION",
+        "PAR-ENCOUNTERS-JAGUAR_PERCEPTION-CONFIRMATION_SECONDS",
+        "PAR-ENCOUNTERS-COMBAT_RESOLVER-WINDUP_SECONDS",
+        "PAR-ENCOUNTERS-COMBAT_RESOLVER-RECOVERY_SECONDS",
+        "PAR-ENCOUNTERS-COMBAT_RESOLVER-ATTACK_COOLDOWN"
+    ],
+    "history": [
+        {
+            "date": "2026-11-24",
+            "before": "到位后立即反击",
+            "after": "先手窗口 2.0 s",
+            "reason": "等待母鳄出手，实际出手时在其收招后反击。",
+            "approval": "PROPOSED"
+        }
+    ]
+},
+{
+    "parameter_id": "PAR-FLOW-OPENING-JAGUAR-SHORE-POSITION",
+    "chinese_name": "开场豹入水前的岸边路点",
+    "system": "flow",
+    "category": "I",
+    "purpose": "豹经过岸边，再沿同一岸高走到浅水路点上方后下沉入水。",
+    "file_path": "scenes/opening/opening_sequence.tscn",
+    "node_path": "OpeningSequence/JaguarCounter/Launch",
+    "source_line": 101,
+    "script_or_resource_property": "position",
+    "unit": "m",
+    "data_type": "Vector3",
+    "default_value": "Vector3(4.95, 0.57, 29.9)",
+    "current_implementation_value": "Vector3(4.95, 0.57, 29.9)",
+    "minimum": "UNKNOWN",
+    "maximum": "UNKNOWN",
+    "step": "UNKNOWN",
+    "range_scope": "UNKNOWN",
+    "scene_overrides": [],
+    "official_design_value": "UNKNOWN",
+    "design_status": "PROPOSED",
+    "implementation_status": "IMPLEMENTED",
+    "runtime_effective_value": "岸边锚点另加豹碰撞球半径，生产场景跟随镜头回放验证由岸入水。人工观感 UNVERIFIED。",
+    "increase_effect": "沿对应世界坐标正向移动岸边路点。",
+    "decrease_effect": "沿对应世界坐标负向移动岸边路点。",
+    "git_commit": "3721836 + O05 workspace",
+    "last_verified": "2026-11-24",
+    "data_source": "scenes/opening/opening_sequence.tscn",
+    "evidence_refs": [
+        "tests/opening_rescue_test.gd",
+        "logs/agent_workflow/o05_live_water_approach/retry-contact-engine.log"
+    ],
+    "formula_ids": [
+        "F-FLOW-OPENING-JAGUAR-COUNTER"
+    ],
+    "calculation_dependencies": [
+        "PAR-FLOW-OPENING-JAGUAR-LAUNCH-POSITION",
+        "PAR-WORLD-ANIMAL_LAB-PROFILE-BODY_SIZE_M",
+        "PAR-TERRITORY-JAGUAR_ROUTINE-STALK_SPEED"
+    ],
+    "history": [
+        {
+            "date": "2026-11-24",
+            "before": "原岸上反扑位置",
+            "after": "原坐标沿用作入水前岸边路点",
+            "reason": "跟随视角中让豹经岸边进入浅水。",
+            "approval": "PROPOSED"
+        }
+    ]
+},
+{
+    "parameter_id": "PAR-FLOW-OPENING-JAGUAR-LAUNCH-POSITION",
+    "chinese_name": "开场豹反扑起点",
+    "system": "flow",
+    "category": "I",
+    "purpose": "已有浅滩锚点提供豹入水及反扑的水平坐标，根高度取水面与身体浮姿。",
+    "file_path": "scenes/opening/opening_bay.tscn",
+    "node_path": "OpeningBay/Bay/Marks/ShoalApproach",
+    "source_line": 448,
+    "script_or_resource_property": "position",
+    "unit": "m",
+    "data_type": "Vector3",
+    "default_value": "Vector3(3.15, 0, 30.65)",
+    "current_implementation_value": "Vector3(3.15, 0, 30.65)",
+    "minimum": "UNKNOWN",
+    "maximum": "UNKNOWN",
+    "step": "UNKNOWN",
+    "range_scope": "UNKNOWN",
+    "scene_overrides": [],
+    "official_design_value": "UNKNOWN",
+    "design_status": "PROPOSED",
+    "implementation_status": "IMPLEMENTED",
+    "runtime_effective_value": "浅水起扑根高度由浮姿推导为 -0.105 m。Godot 4.7.2 回放实测此处水深约 0.25 m。人工观感 UNVERIFIED。",
+    "increase_effect": "沿相应世界坐标轴移动锚点。",
+    "decrease_effect": "沿相应世界坐标轴反向移动锚点。",
+    "git_commit": "3721836 + O05 workspace",
+    "last_verified": "2026-11-24",
+    "data_source": "scenes/opening/opening_bay.tscn",
+    "evidence_refs": [
+        "tests/opening_rescue_test.gd",
+        "logs/agent_workflow/o05_jaguar_counter/rescue-r3-engine.log",
+        "logs/agent_workflow/o05_live_water_approach/retry-contact-engine.log"
+    ],
+    "formula_ids": [
+        "F-FLOW-OPENING-JAGUAR-COUNTER"
+    ],
+    "calculation_dependencies": [
+        "PAR-ENCOUNTERS-COMBAT_RESOLVER-ATTACK_RADIUS",
+        "PAR-ENCOUNTERS-COMBAT_RESOLVER-ARC_DEGREES",
+        "PAR-ENCOUNTERS-COMBAT_RESOLVER-WINDUP_SECONDS",
+        "PAR-ENCOUNTERS-COMBAT_RESOLVER-ACTIVE_SECONDS",
+        "PAR-ENCOUNTERS-COMBAT_RESOLVER-RECOVERY_SECONDS",
+        "PAR-ENCOUNTERS-COMBAT_RESOLVER-ATTACK_COOLDOWN",
+        "PAR-ENCOUNTERS-JAGUAR_PERCEPTION-CONFIRMATION_SECONDS",
+        "PAR-ENCOUNTERS-JAGUAR_MOTHER_RECEIVER-PROTECTION_SECONDS",
+        "PAR-MOTHER-MOTHER-QUICK_TURN_SECONDS",
+        "PAR-MOTHER-MOTHER-WAYPOINT_TOLERANCE",
+        "PAR-MOTHER-MOTHER-COLLISION_MARGIN",
+        "PAR-MOTHER-OPENING-P06-BODY-Z-BOUNDS-M",
+        "PAR-WORLD-P09-POUNCE-PROFILE",
+        "PAR-WORLD-P07-WATER-FLOAT_FRACTION",
+        "PAR-WORLD-ANIMAL_LAB-PROFILE-BODY_SIZE_M"
+    ],
+    "history": [
+        {
+            "date": "2026-11-24",
+            "before": "N/A",
+            "after": "Vector3(4.95, 0.57, 29.9)",
+            "reason": "O05 另一岸反扑和浅水恢复摆位。",
+            "approval": "PROPOSED"
+        },
+        {
+            "date": "2026-11-24",
+            "before": "Vector3(4.95, 0.57, 29.9) 岸上",
+            "after": "Vector3(3.15, 0, 30.65) 浅滩锚点",
+            "reason": "豹进入浅水后才起扑，沿用既有 ShoalApproach。",
+            "approval": "PROPOSED"
+        }
+    ]
+},
+{
+    "parameter_id": "PAR-FLOW-OPENING-JAGUAR-SHALLOWS-POSITION",
+    "chinese_name": "开场母鳄侧退浅水参考点",
+    "system": "flow",
+    "category": "I",
+    "purpose": "浅水备用落点，其实际水深加碰撞余量用于验证豹入水和母鳄恢复。",
+    "file_path": "scenes/opening/opening_sequence.tscn",
+    "node_path": "OpeningSequence/JaguarCounter/Shallows",
+    "source_line": 104,
+    "script_or_resource_property": "position",
+    "unit": "m",
+    "data_type": "Vector3",
+    "default_value": "Vector3(0.6, 0, 28.1)",
+    "current_implementation_value": "Vector3(0.6, 0, 28.1)",
+    "minimum": "UNKNOWN",
+    "maximum": "UNKNOWN",
+    "step": "UNKNOWN",
+    "range_scope": "UNKNOWN",
+    "scene_overrides": [],
+    "official_design_value": "UNKNOWN",
+    "design_status": "PROPOSED",
+    "implementation_status": "IMPLEMENTED",
+    "runtime_effective_value": "Godot 4.7.2 回放确认约 0.25 m 浅水可起扑，母鳄实际侧退后恢复行动。人工观感 UNVERIFIED。",
+    "increase_effect": "沿相应世界坐标轴移动锚点。",
+    "decrease_effect": "沿相应世界坐标轴反向移动锚点。",
+    "git_commit": "3721836 + O05 workspace",
+    "last_verified": "2026-11-24",
+    "data_source": "scenes/opening/opening_sequence.tscn",
+    "evidence_refs": [
+        "tests/opening_rescue_test.gd",
+        "logs/agent_workflow/o05_jaguar_counter/rescue-r3-engine.log"
+    ],
+    "formula_ids": [
+        "F-FLOW-OPENING-JAGUAR-COUNTER"
+    ],
+    "calculation_dependencies": [
+        "PAR-ENCOUNTERS-COMBAT_RESOLVER-ATTACK_RADIUS",
+        "PAR-ENCOUNTERS-COMBAT_RESOLVER-ARC_DEGREES",
+        "PAR-ENCOUNTERS-COMBAT_RESOLVER-WINDUP_SECONDS",
+        "PAR-ENCOUNTERS-COMBAT_RESOLVER-ACTIVE_SECONDS",
+        "PAR-ENCOUNTERS-COMBAT_RESOLVER-RECOVERY_SECONDS",
+        "PAR-ENCOUNTERS-COMBAT_RESOLVER-ATTACK_COOLDOWN",
+        "PAR-ENCOUNTERS-JAGUAR_PERCEPTION-CONFIRMATION_SECONDS",
+        "PAR-ENCOUNTERS-JAGUAR_MOTHER_RECEIVER-PROTECTION_SECONDS",
+        "PAR-MOTHER-MOTHER-QUICK_TURN_SECONDS",
+        "PAR-MOTHER-MOTHER-WAYPOINT_TOLERANCE",
+        "PAR-MOTHER-MOTHER-COLLISION_MARGIN",
+        "PAR-MOTHER-OPENING-P06-BODY-Z-BOUNDS-M",
+        "PAR-WORLD-P09-POUNCE-PROFILE"
+    ],
+    "history": [
+        {
+            "date": "2026-11-24",
+            "before": "N/A",
+            "after": "Vector3(0.6, 0, 28.1)",
+            "reason": "O05 另一岸反扑和浅水恢复摆位。",
+            "approval": "PROPOSED"
+        }
+    ]
+},
+{
     "parameter_id":  "PAR-FLOW-OPENING-REVEAL-SECONDS",
     "chinese_name":  "开场揭示的排演时长",
     "system":  "flow",
     "category":  "I",
-    "purpose":  "旧版另一岸豹镜头的配时。保留场景中的排演值与历史。",
+    "purpose":  "历史同框揭示时长。开场现沿用跟随视角。",
     "file_path":  "scenes/opening/opening_sequence.tscn",
     "node_path":  "OpeningSequence/Reveal/ShotTimer",
-    "source_line":  135,
+    "source_line":  146,
     "script_or_resource_property":  "wait_time",
     "unit":  "s",
     "data_type":  "float",
@@ -1297,20 +1529,21 @@
     "official_design_value":  "UNKNOWN",
     "design_status":  "DEPRECATED",
     "implementation_status":  "NOT_IMPLEMENTED",
-    "runtime_effective_value":  "旧计时器仍在场景中。开场自动回放验证归队后计时器保持停止，当前字幕等待实际撤离和归队。",
-    "increase_effect":  "当前开场无运行影响",
-    "decrease_effect":  "当前开场无运行影响",
-    "git_commit":  "56ed4b6 + O04 group alarm workspace",
+    "runtime_effective_value":  "2.5 s 保留在历史场景节点上。开场快转后由跟随镜头连续展示入水，回放通过。",
+    "increase_effect":  "仅影响历史排演配置。",
+    "decrease_effect":  "仅影响历史排演配置。",
+    "git_commit":  "3721836 + O05 workspace",
     "last_verified":  "2026-11-24",
     "data_source":  "scenes/opening/opening_sequence.tscn",
     "evidence_refs":  [
                           "logs/agent_workflow/o03_opening_flow/flow-test-engine.log",
                           "logs/agent_workflow/o04_calibration/opening_flow-engine.log",
-                          "logs/agent_workflow/o04_group_alarm/rescue-engine.log"
+                          "logs/agent_workflow/o04_group_alarm/rescue-engine.log",
+                          "logs/agent_workflow/o05_jaguar_counter/rescue-r3-engine.log",
+                          "logs/agent_workflow/o05_turn_before_reveal/natural-engine.log",
+                          "logs/agent_workflow/o05_turn_before_reveal/skip-engine.log"
                       ],
-    "formula_ids":  [
-
-                    ],
+    "formula_ids":  [],
     "calculation_dependencies":  [
 
                                  ],
@@ -1334,6 +1567,27 @@
                         "before":  "2.5 s 豹镜头",
                         "after":  "运行停用，保留原场景值 2.5 s",
                         "reason":  "用户要求取消豹镜头，改为原视角幼体群警报字幕。",
+                        "approval":  "DEPRECATED"
+                    },
+                    {
+                        "date":  "2026-11-24",
+                        "before":  "运行停用",
+                        "after":  "2.5 s，重新接入豹与幼体同框",
+                        "reason":  "O05 恢复豹揭示并保持母鳄原朝向。",
+                        "approval":  "PROPOSED"
+                    },
+                    {
+                        "date":  "2026-11-24",
+                        "before":  "归队后启动 2.5 s",
+                        "after":  "快转后启动 2.5 s",
+                        "reason":  "调整母鳄转身和美洲豹出场的顺序，镜头时长沿用排演值。",
+                        "approval":  "PROPOSED"
+                    },
+                    {
+                        "date":  "2026-11-24",
+                        "before":  "快转后启动 2.5 s",
+                        "after":  "停用并保留场景原值",
+                        "reason":  "用户要求转身后沿用跟随镜头，允许边看豹入水边移动。",
                         "approval":  "DEPRECATED"
                     }
                 ]
@@ -2775,7 +3029,7 @@
     "purpose":  "Visual load and strike fitted to existing Resolver. No root displacement, hit range or cooldown change.",
     "official_design_value":  "UNKNOWN",
     "current_implementation_value":  "1.0 s clip, load .50 s, close .68 s. Pelvis down .105 m/back .055 m, drives forward .11 m, forepaws reach .075 m, neck pitch .19 rad. Swim pose: same clock, chest back 0.045 m then forward 0.18 m and up 0.035 m; forepaws extend 0.095 m and sweep down 0.06 m; neck strike pitch 0.10 rad.",
-    "runtime_effective_value":  "P09 Encounter uses its existing layered bite. P12 pairing reuses the swim clip markers. Opt-in Main samples closure on the original Resolver's accepted impact. Visual UNVERIFIED.",
+    "runtime_effective_value":  "P09 Encounter uses its existing layered bite. P12 pairing reuses the swim clip markers. Opt-in Main samples closure on the original Resolver's accepted impact. O05 开场将水咬片段的 0.68 s 闭颌标记对齐原 0.65 s 接触时点，双向接触回放已验。画面 UNVERIFIED。",
     "unit":  "s / m / rad / normalized phase",
     "data_type":  "Dictionary",
     "default_value":  "N/A; authored at the single AnimationSet source",
@@ -3214,7 +3468,7 @@
     "purpose":  "Experimental P09 only; existing production movement/perception/water permissions unchanged",
     "official_design_value":  "UNKNOWN",
     "current_implementation_value":  "[gd_resource type=\"Resource\" script_class=\"AnimalAttackProfile\" load_steps=2 format=3]\n\n[ext_resource type=\"Script\" path=\"res://scripts/animal/attack_profile.gd\" id=\"1\"]\n\n[resource]\nscript = ExtResource(\"1\")\naction_id = \u0026\"pounce\"\nphases_seconds = PackedFloat32Array(0.25, 0.4, 0.45)\ntrajectory_phases = PackedFloat32Array(0, 0.35, 0.7, 1)\ntrajectory_meters = PackedVector3Array(0, 0, 0, 0, 0.6, -0.7, 0, 0.35, -1.5, 0, 0, -2)\nwater_trajectory_meters = PackedVector3Array(0, 0, 0, 0, 0.6, -0.7, 0, 0.35, -1.5, 0, 0, -2)\nhit_rules = {\"trajectory_owns_height\": true, \"requires_landing\": true}\ncancel_rules = PackedStringArray(\"blocked\", \"dead\", \"reset\", \"despawn\", \"focus_lost\")\n",
-    "runtime_effective_value":  "P09 land remains unchanged. P12 water pairing projects land knots onto the horizontal plane and derives timing from the existing swim_bite clip. Water placement and hardware visually UNVERIFIED.",
+    "runtime_effective_value":  "P09 land remains unchanged. P12 water pairing projects land knots onto the horizontal plane and derives timing from the existing swim_bite clip. O05 使用原相位和水中路点的水平投影，闭颌帧对齐现有接触时点，键盘回放已验。画面和硬件 UNVERIFIED。",
     "unit":  "s / m / normalized phase / flags",
     "data_type":  "Resource metadata",
     "default_value":  "N/A; isolated Resource definition/override only",
@@ -3228,7 +3482,7 @@
                                      "PAR-WORLD-ANIMAL_LAB-PROFILE-COLLISION_MARGIN_M",
                                      "PAR-WORLD-ANIMAL_LAB-PROFILE-GRAVITY_MPS2"
                                  ],
-    "use_conditions":  "Independent P09 lab only",
+    "use_conditions":  "P09 lab and O05 opening water bite use their respective local bindings.",
     "affected_modules":  [
                              "scripts/animal/jaguar_animation_lab.gd",
                              "scripts/animal/jaguar_lab_combat.gd",
@@ -53789,6 +54043,7 @@
         "official_design_value":  "UNKNOWN",
         "current_implementation_value":  "2.8",
         "runtime_effective_value":  [
+                                        {"context":"O05 开场豹反扑","value":2.8,"scope":"开场豹使用默认距离，旧关豹覆盖仍为 2.5 m。 数值从来源推导，独立场景键盘回放验证结算。","source":"logs/agent_workflow/o05_jaguar_counter/counter-retry-engine.log"},
                                         {
                                             "context":  "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/CombatResolver",
                                             "value":  2.8,
@@ -53850,6 +54105,7 @@
         "git_commit":  "296df9b2b67526bdf9a038cf0c8d9099790445b5",
         "last_verified":  "2026-11-15",
         "history":  [
+                        {"date":"2026-11-24","commit":"3721836 + O05 workspace","before":"无开场豹实例","after":"2.8","reason":"开场豹使用默认距离，旧关豹覆盖仍为 2.5 m。","approval":"PROPOSED"},
                         {
                             "commit":  "9afa991cb4f4f7a02422dcb473598e98897ed6c3",
                             "date":  "2026-11-04T16:56:20+08:00",
@@ -53983,6 +54239,7 @@
                           }
                       ],
         "formula_ids":  [
+                            "F-FLOW-OPENING-JAGUAR-COUNTER",
                             "F-COMBAT-ARC",
                             "F-J06-ENCOUNTER",
                             "F-J09-STEALTH",
@@ -54152,6 +54409,7 @@
         "official_design_value":  "UNKNOWN",
         "current_implementation_value":  "0.15",
         "runtime_effective_value":  [
+                                        {"context":"O05 开场豹反扑","value":0.65,"scope":"P09 蓄力与扑行秒数之和。 数值从来源推导，独立场景键盘回放验证结算。","source":"logs/agent_workflow/o05_jaguar_counter/counter-retry-engine.log"},
                                         {
                                             "context":  "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/CombatResolver",
                                             "value":  0.15,
@@ -54212,6 +54470,7 @@
         "git_commit":  "296df9b2b67526bdf9a038cf0c8d9099790445b5",
         "last_verified":  "2026-11-15",
         "history":  [
+                        {"date":"2026-11-24","commit":"3721836 + O05 workspace","before":"无开场豹实例","after":"0.65","reason":"P09 蓄力与扑行秒数之和。","approval":"PROPOSED"},
                         {
                             "commit":  "9afa991cb4f4f7a02422dcb473598e98897ed6c3",
                             "date":  "2026-11-04T16:56:20+08:00",
@@ -54337,6 +54596,7 @@
                           }
                       ],
         "formula_ids":  [
+                            "F-FLOW-OPENING-JAGUAR-COUNTER",
                             "F-COMBAT-CYCLE",
                             "F-J06-ENCOUNTER",
                             "F-J09-STEALTH",
@@ -54358,6 +54618,7 @@
         "official_design_value":  "UNKNOWN",
         "current_implementation_value":  "0.18",
         "runtime_effective_value":  [
+                                        {"context":"O05 开场豹反扑","value":0,"scope":"扑行末端单次裁定。 数值从来源推导，独立场景键盘回放验证结算。","source":"logs/agent_workflow/o05_jaguar_counter/counter-retry-engine.log"},
                                         {
                                             "context":  "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/CombatResolver",
                                             "value":  0.18,
@@ -54418,6 +54679,7 @@
         "git_commit":  "296df9b2b67526bdf9a038cf0c8d9099790445b5",
         "last_verified":  "2026-11-15",
         "history":  [
+                        {"date":"2026-11-24","commit":"3721836 + O05 workspace","before":"无开场豹实例","after":"0","reason":"扑行末端单次裁定。","approval":"PROPOSED"},
                         {
                             "commit":  "9afa991cb4f4f7a02422dcb473598e98897ed6c3",
                             "date":  "2026-11-04T16:56:20+08:00",
@@ -54531,6 +54793,7 @@
                           }
                       ],
         "formula_ids":  [
+                            "F-FLOW-OPENING-JAGUAR-COUNTER",
                             "F-COMBAT-CYCLE",
                             "F-J06-ENCOUNTER",
                             "F-J09-STEALTH",
@@ -54552,6 +54815,7 @@
         "official_design_value":  "UNKNOWN",
         "current_implementation_value":  "0.45",
         "runtime_effective_value":  [
+                                        {"context":"O05 开场豹反扑","value":0.45,"scope":"使用 P09 恢复段。 数值从来源推导，独立场景键盘回放验证结算。","source":"logs/agent_workflow/o05_jaguar_counter/counter-retry-engine.log"},
                                         {
                                             "context":  "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/CombatResolver",
                                             "value":  0.45,
@@ -54612,6 +54876,7 @@
         "git_commit":  "296df9b2b67526bdf9a038cf0c8d9099790445b5",
         "last_verified":  "2026-11-15",
         "history":  [
+                        {"date":"2026-11-24","commit":"3721836 + O05 workspace","before":"无开场豹实例","after":"0.45","reason":"使用 P09 恢复段。","approval":"PROPOSED"},
                         {
                             "commit":  "9afa991cb4f4f7a02422dcb473598e98897ed6c3",
                             "date":  "2026-11-04T16:56:20+08:00",
@@ -54719,6 +54984,7 @@
                           }
                       ],
         "formula_ids":  [
+                            "F-FLOW-OPENING-JAGUAR-COUNTER",
                             "F-COMBAT-CYCLE",
                             "F-J06-ENCOUNTER",
                             "F-J09-STEALTH",
@@ -54740,6 +55006,7 @@
         "official_design_value":  "UNKNOWN",
         "current_implementation_value":  "0.8",
         "runtime_effective_value":  [
+                                        {"context":"O05 开场豹反扑","value":1.1,"scope":"P09 蓄力、扑行及恢复总时长。 数值从来源推导，独立场景键盘回放验证结算。","source":"logs/agent_workflow/o05_jaguar_counter/counter-retry-engine.log"},
                                         {
                                             "context":  "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/CombatResolver",
                                             "value":  0.8,
@@ -54802,6 +55069,7 @@
         "git_commit":  "296df9b2b67526bdf9a038cf0c8d9099790445b5",
         "last_verified":  "2026-11-15",
         "history":  [
+                        {"date":"2026-11-24","commit":"3721836 + O05 workspace","before":"无开场豹实例","after":"1.1","reason":"P09 蓄力、扑行及恢复总时长。","approval":"PROPOSED"},
                         {
                             "commit":  "9afa991cb4f4f7a02422dcb473598e98897ed6c3",
                             "date":  "2026-11-04T16:56:20+08:00",
@@ -54932,6 +55200,7 @@
                           }
                       ],
         "formula_ids":  [
+                            "F-FLOW-OPENING-JAGUAR-COUNTER",
                             "F-COMBAT-CYCLE",
                             "F-J06-ENCOUNTER",
                             "F-J09-STEALTH",

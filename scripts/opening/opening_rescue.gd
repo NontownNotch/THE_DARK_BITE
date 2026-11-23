@@ -105,11 +105,42 @@ func reset_encounter() -> void:
 		var juvenile := _shoal_juveniles[index]
 		juvenile.global_position = _slot(index).global_position
 		_face(juvenile, calibration_mother.global_position - juvenile.global_position)
+		juvenile.get_node("JuvenileVisual").reset_display()
 
 
 func begin_whitewood() -> void:
 	_approach = Approach.LAND
 	tegu.show()
+
+
+func stage_rescue_preview() -> void:
+	_place_tegu_at_whitewood()
+	_approach = Approach.READY
+	_face(dropout, tegu.global_position - dropout.global_position)
+	_dropout_visual.show_alarm(true)
+	_alarm_started = _opening.report_juvenile_danger(_flow.ticket(), &"whitewood/alarm",
+		dropout, tegu, dropout.global_position, true, "白木旁的小家伙")
+	tegu_positioned.emit()
+
+
+func stage_regrouped_preview() -> Transform3D:
+	_place_tegu_at_whitewood()
+	var pose := calibration_mother.global_transform
+	var toward := (_threat.global_position - pose.origin).slide(Vector3.UP).normalized()
+	var stop := _threat.global_position - toward * _bite_stop_distance()
+	pose.origin = Vector3(stop.x, pose.origin.y, stop.z)
+	pose.basis = Basis.looking_at(toward)
+	tegu.global_position = _exit.global_position
+	tegu.hide()
+	dropout.global_position = _regroup.global_position
+	return pose
+
+
+func _place_tegu_at_whitewood() -> void:
+	tegu.show()
+	tegu.global_position = _threat.global_position
+	tegu.swim_to(_threat.global_position, dropout.global_position, 0.0)
+	tegu.hold(0.0)
 
 
 func whitewood_travel_seconds() -> float:
@@ -253,6 +284,22 @@ func _report(result: StringName, id: StringName) -> void:
 
 func _slot(index: int) -> Node3D:
 	return _calibration_group.get_child(index) as Node3D
+
+
+func regrouped_juveniles() -> Array[MeshInstance3D]:
+	var group := _shoal_juveniles.duplicate()
+	group.append(dropout)
+	return group
+
+
+func alert_group_at(point: Vector3) -> Vector3:
+	var group := regrouped_juveniles()
+	var center := Vector3.ZERO
+	for juvenile in group:
+		_face(juvenile, point - juvenile.global_position)
+		juvenile.get_node("JuvenileVisual").show_alarm(true)
+		center += juvenile.global_position
+	return center / group.size()
 
 
 func _face(juvenile: Node3D, heading: Vector3) -> void:

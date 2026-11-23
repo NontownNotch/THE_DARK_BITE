@@ -95,14 +95,15 @@ func _run() -> void:
 	_check(not bay.events.report_jaguar_sight(next_rescue, &"old_lost", jaguar, bay.mother, point, false)
 		and bay.events.report_jaguar_sight(bay.flow.ticket(), &"current_lost", jaguar, bay.mother, point, false)
 		and _sight.back() == &"jaguar_lost_sight", "later beats reject old vision deliveries while keeping valid sight state")
-	var subtitles_hidden := true
+	var stage_captions_match := true
 	for step in 16:
 		var result: StringName = bay.flow.expected()
 		if result.is_empty():
 			break
-		subtitles_hidden = (bay.flow.report(bay.flow.ticket(), result, StringName("caption_fixture/%s" % result))
-			and not bay._objective.visible and not bay.action_label.visible and subtitles_hidden)
-	_check(subtitles_hidden and bay.flow.expected().is_empty(), "all later fixture gates and completion hide subtitles")
+		var advanced: bool = bay.flow.report(bay.flow.ticket(), result, StringName("caption_fixture/%s" % result))
+		stage_captions_match = (stage_captions_match and advanced and not bay._objective.visible
+			and bay._objective.text.is_empty() and not bay.action_label.visible)
+	_check(stage_captions_match and bay.flow.expected().is_empty(), "after the quick-turn prompt, every later gate and completion stay caption-free")
 	bay.queue_free()
 	await process_frame
 	print("O03 events %d/%d passed" % [_checks - _failures, _checks])

@@ -3,6 +3,7 @@ extends SceneTree
 
 const Opening = preload("res://scenes/opening/opening_sequence.tscn")
 const SharedBiteSettings = preload("res://resources/animal/p08_bite_settings.tres")
+const JaguarClips = preload("res://resources/animal/jaguar_p09_v1.tres")
 
 class TriggerOutput extends "res://scripts/input/dualsense_triggers.gd":
 	var modes: Array[String] = []
@@ -16,10 +17,12 @@ class TestTriggers extends "res://scripts/input/dualsense_adapter.gd":
 	var attached := false
 	var left := 0.0
 	var right := 0.0
+	var l1 := false
+	var r1 := false
 	func _init() -> void:
 		adaptive_triggers = TriggerOutput.new()
 	func sample(_delta: float) -> Dictionary:
-		return {"connected": attached, "left": left, "right": right}
+		return {"connected": attached, "left": left, "right": right, "l1": l1, "r1": r1}
 	func update_attack_feedback(ready: bool, controls_released: bool = true) -> void:
 		adaptive_triggers.set_ready(ready and attached, controls_released)
 	func request_attack_trigger(strong: bool, gain: float) -> bool:
@@ -59,7 +62,7 @@ func _run() -> void:
 	var new_distance := (whitewood - shoal).slide(Vector3.UP).length()
 	var mother_at_shoal: Vector3 = _bay.mother.global_position
 	var tegu_start: Vector3 = rescue.tegu.global_position
-	var jaguar: MeshInstance3D = _bay.get_node("Bay/Blocking/JaguarBank")
+	var jaguar = _bay.counter.jaguar
 	_check(_bay._bite_available, "uses the production P06 bite")
 	_check(_bay.bite.settings != SharedBiteSettings and SharedBiteSettings.mouth_offset_m == shared_mouth
 		and _bay.bite.sweep.settings == _bay.bite.settings, "the opening fits its own sweep without changing the shared bite settings")
@@ -315,7 +318,7 @@ func _run() -> void:
 				_key(KEY_W, true)
 			held_in_place = held_in_place and _bay.mother.global_transform.is_equal_approx(hold_pose)
 		kept_follow = kept_follow and root.get_camera_3d() == follow and not jaguar.visible
-		if _bay.flow.expected() == &"juvenile_group_alarm_resolved":
+		if _bay.flow.expected() == &"turn_completed_facing_jaguar":
 			break
 		waited_for_group_alarm = waited_for_group_alarm and not _bay._objective.visible
 		if rescue._retreat_leg == 0 and rescue.tegu.global_position.distance_to(bite_position) > 0.01:
@@ -335,25 +338,14 @@ func _run() -> void:
 		"attack, retreat and the group alarm keep the gameplay camera with the jaguar hidden")
 	_check(rescue._retreat_leg == 3 and _bay.alarm_cues._markers.is_empty() and not _bay._alarm_letter.visible,
 		"the tegu actually leaves and the first alarm clears")
-	_check(waited_for_group_alarm and _bay.flow.expected() == &"juvenile_group_alarm_resolved"
+	_check(waited_for_group_alarm and _bay.flow.expected() == &"turn_completed_facing_jaguar"
 		and _group_stays_at_shoal(juveniles, shoal_starts)
 		and rescue.dropout.global_position.is_equal_approx(regroup_position),
 		"the replacement alarm waits for the straggler to reach the shoal")
-	_check(not paused and not dim.visible and _bay._objective.visible and not _bay.action_label.visible
-		and _bay._objective.text == "（身后的幼体群发出警报）", "the group alarm is a subtitle in the live scene")
-	var alarm_scope: Vector3i = _bay.flow.ticket()
-	var attack_id: int = _bay.combat.attack_id
-	await _tap(KEY_ENTER)
-	await _tap(KEY_F4)
-	await _tap(KEY_E)
-	await _tap(KEY_SPACE)
-	await _tap(KEY_Q)
-	await _frames(180)
-	_key(KEY_W, false)
-	_check(_bay.flow.ticket() == alarm_scope and _bay._objective.visible and root.get_camera_3d() == follow
-		and _bay.get_node("Reveal/ShotTimer").is_stopped() and not jaguar.visible
-		and _bay.mother.global_transform.is_equal_approx(hold_pose) and _bay.combat.attack_id == attack_id
-		and not _bay.splash.pending, "time and gameplay inputs leave the mother and alarm at the hold")
+	await _frames(3)
+	_check(paused and dim.visible and _bay._objective.visible and not _bay.action_label.visible
+		and _bay._objective.text == "按下 L1 + R1 快速转身", "the rescue hands off to the quick-turn pause with the exact subtitle")
+	await _test_jaguar_counter(hold_pose, follow, triggers)
 	await _tap(KEY_R)
 	_check(not jaguar.visible and rescue.dropout.global_position == dropout and rescue.dropout.get_instance_id() == dropout_id
 		and rescue.companion.global_position == shoal_starts[0]
@@ -424,6 +416,205 @@ func _check_pause_ui(lesson: String, frozen_position: Vector3) -> void:
 	gateway.pose.preview_enabled = previous_preview
 	gateway.pose_enabled = previous_pose
 	gateway.mode = previous_mode
+
+
+func _test_jaguar_counter(rescue_pose: Transform3D, follow: Camera3D, triggers: TestTriggers) -> void:
+	var counter = _bay.counter
+	var jaguar = counter.jaguar
+	var mother = _bay.mother
+	var direct := "--direct-counter" in OS.get_cmdline_user_args()
+	_key(KEY_W, false)
+	_check(root.get_camera_3d() == follow and mother.global_transform.is_equal_approx(rescue_pose)
+		and not jaguar.visible and "W 前进" not in _bay.controls.text, "the rescue ends behind the mother with the leopard offstage")
+	_key(KEY_RIGHT, true)
+	_key(KEY_W, true)
+	for key in [KEY_S, KEY_A, KEY_D, KEY_Q, KEY_SPACE, KEY_F4]:
+		await _tap(key)
+	await _tap(KEY_ENTER)
+	await _frames(150)
+	_key(KEY_RIGHT, false)
+	_key(KEY_W, false)
+	_check(_bay.flow.expected() == &"turn_completed_facing_jaguar" and mother.global_transform.is_equal_approx(rescue_pose)
+		and paused and root.get_camera_3d() == follow and not jaguar.visible
+		and is_equal_approx(_bay._forward_dim.self_modulate.a, 1.0),
+		"movement, bite, splash, camera, Enter and waiting leave the dimmed turn lesson paused")
+
+	var blocker := StaticBody3D.new()
+	blocker.disable_mode = CollisionObject3D.DISABLE_MODE_KEEP_ACTIVE
+	var hull := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(0.25, 1.0, 0.25)
+	hull.shape = box
+	blocker.add_child(hull)
+	_bay.add_child(blocker)
+	blocker.global_position = rescue_pose * Vector3(-1.15, 0.1, -0.9)
+	await _frames(4)
+	if triggers != null:
+		_bay.gateway.mode = "live_hardware"
+		triggers.l1 = true
+		triggers.r1 = true
+		await _frames(3)
+		_check(paused, "shoulders already held when the controller starts polling cannot lift the pause")
+		triggers.l1 = false
+		triggers.r1 = false
+		await _frames(3)
+		triggers.l1 = true
+		await _frames(3)
+		_check(paused and mother.global_transform.is_equal_approx(rescue_pose), "one shoulder button leaves the quick-turn lesson paused")
+		triggers.r1 = true
+		await _frames(3)
+		_check(not paused and not _bay._objective.visible, "both shoulder buttons lift the pause and clear the quick-turn subtitle")
+		triggers.l1 = false
+		triggers.r1 = false
+		_bay.gateway.mode = "keyboard_demo"
+	else:
+		_key(KEY_E, true)
+		await _frames(3)
+		_check(not paused and not _bay._objective.visible, "E lifts the pause and clears the quick-turn subtitle")
+		_key(KEY_E, false)
+	await _frames(38)
+	_check(_bay.flow.expected() == &"turn_completed_facing_jaguar" and "再试一次" in _bay._objective.text
+		and not jaguar.visible, "a collision-stopped quick turn cannot reveal the leopard")
+	blocker.queue_free()
+	mother._motor.reset_main_at(rescue_pose)
+	await _frames(45)
+	await _tap(KEY_E)
+	_check(mother.motion_state == mother.Motion.QUICK_TURN and not jaguar.visible and root.get_camera_3d() == follow,
+		"the follow camera shows the mother turning before the leopard appears")
+	await _wait_for(&"jaguar_approached", 65)
+	var turned_pose: Transform3D = mother.global_transform
+	_check(is_equal_approx(absf(angle_difference(rescue_pose.basis.get_euler().y, mother.global_rotation.y)), PI)
+		and root.get_camera_3d() == follow and jaguar.visible and "W/S 前后" in _bay.controls.text
+		and not _bay._objective.visible, "the physical turn starts the approach in the same follow camera")
+	_key(KEY_A, true)
+	await _tap(KEY_Q)
+	_key(KEY_A, false)
+	_key(KEY_D, true)
+	await _frames(12)
+	_check(mother.global_transform.is_equal_approx(turned_pose) and jaguar.attack.attack_id == 0
+		and not _bay.splash.pending and is_zero_approx(_bay.splash.cooldown),
+		"standing, lateral input and splash cannot move the mother or begin the counter")
+	var first_launch: Vector3 = jaguar.launch
+	var shared_camera := true
+	var moved_together := false
+	var entry_in_frame := false
+	var stroked_in_water := false
+	var last_jaguar: Vector3 = jaguar.global_position
+	var last_mother: Vector3 = mother.global_position
+	_key(KEY_W, true)
+	for frame in 380:
+		if _bay.flow.expected() == &"jaguar_counter_hit":
+			break
+		await physics_frame
+		shared_camera = shared_camera and root.get_camera_3d() == follow
+		entry_in_frame = entry_in_frame or (jaguar.global_position.y < _bay.water.global_position.y
+			and follow.is_position_in_frustum(jaguar.global_position))
+		stroked_in_water = stroked_in_water or (jaguar._touching_water() and jaguar.loader.player.current_animation == &"swim")
+		moved_together = moved_together or (not jaguar.at_launch()
+			and jaguar.global_position.distance_to(last_jaguar) > 0.001
+			and mother.global_position.distance_to(last_mother) > 0.001)
+		last_jaguar = jaguar.global_position
+		last_mother = mother.global_position
+	_key(KEY_D, false)
+	_check(shared_camera and moved_together and entry_in_frame,
+		"the follow camera frames the jaguar entering the water while the mother can advance")
+	_check(stroked_in_water, "water contact switches the advancing jaguar to its swimming strokes")
+	var at_contact: Vector3 = mother.global_position
+	var root_gap: float = at_contact.distance_to(jaguar.global_position)
+	print("Opening mutual reach: root gap=%.4f mother reach=%.4f jaguar gap to torso=%.4f jaguar reach=%.4f water depth=%s" % [
+		root_gap, counter._mother_attack_range(), jaguar.global_position.distance_to(jaguar.mother_contact_point(mother)),
+		jaguar.attack.attack_radius, _bay.water.sample_at(jaguar.global_position).get("depth_m")])
+	_check(_bay.flow.expected() == &"jaguar_counter_hit" and counter._within_both_ranges()
+		and root_gap > counter._mother_attack_range() - mother.waypoint_tolerance
+		and jaguar.global_position.y < _bay.water.global_position.y and counter._in_shallows(jaguar.global_position),
+		"the approach stops at mutual reach with the jaguar physically in shallow water")
+	await _frames(4)
+	_key(KEY_W, false)
+	_check((mother.global_position - at_contact).slide(Vector3.UP).length() < 0.01,
+		"holding forward at mutual reach cannot move through the jaguar")
+	_check(counter._response == counter.Response.AVAILABLE and jaguar.attack.attack_id == 0
+		and jaguar.loader.player.current_animation == &"float_idle" and not _bay._objective.visible,
+		"the confirmed jaguar stops and floats while the player's response window is open")
+	var remaining_frames := ceili(counter._response_seconds_left * Engine.physics_ticks_per_second)
+	if direct:
+		# Take the option near the end of the window so the original deadline occurs during the bite.
+		await _frames(maxi(0, remaining_frames - 12))
+		var previous_attack: int = _bay.combat.attack_id
+		await _tap(KEY_SPACE)
+		var warning := "被美洲豹发现后，攻击无法对美洲豹造成伤害"
+		_check(_bay.combat.attack_id > previous_attack and _bay._objective.visible and _bay._objective.text == warning,
+			"the accepted mother bite shows the exact warning about being discovered")
+		var waited_for_bite := true
+		for frame in 120:
+			if jaguar.attack.attack_id > 0:
+				break
+			waited_for_bite = waited_for_bite and not _bay.mother_attack_finished() and _bay._objective.text == warning
+			await physics_frame
+		_check(waited_for_bite and _bay.mother_attack_finished() and jaguar.attack.attack_id == 1 and not _bay._objective.visible,
+			"the jaguar waits past the deadline until the mother's animation and attack finish")
+		_check(_bay.combat.last_result.get("hits") == 0 and _bay.combat.last_result.get("reason") == "target_rejected"
+			and (mother.global_position - at_contact).slide(Vector3.UP).length() < 0.01,
+			"the mother's actual contact at mutual range is rejected after discovery")
+	else:
+		var acted_at := 0
+		var no_caption := true
+		for frame in remaining_frames + 5:
+			if jaguar.attack.attack_id > 0:
+				break
+			await physics_frame
+			acted_at += 1
+			no_caption = no_caption and not _bay._objective.visible
+		_check(jaguar.attack.attack_id == 1 and abs(acted_at - remaining_frames) <= 1 and no_caption,
+			"with no player attack the jaguar attacks at the deadline without a subtitle")
+	_check(jaguar.senses.target_confirmed and jaguar.loader.player.current_animation == &"swim_bite"
+		and follow.is_position_in_frustum(jaguar.global_position) and not _bay._objective.visible,
+		"the follow camera shows the confirmed jaguar using a water bite without a subtitle")
+	if not direct:
+		_key(KEY_S, true)
+		var stayed_at_surface := true
+		for frame in 45:
+			await physics_frame
+			stayed_at_surface = stayed_at_surface and is_equal_approx(jaguar.global_position.y, first_launch.y)
+		_key(KEY_S, false)
+		_check(stayed_at_surface, "the water bite keeps the jaguar's root at its swimming height")
+		_check(_bay.flow.expected() == &"jaguar_counter_hit" and jaguar.attack.last_result.get("hits") == 0
+			and counter._retry and jaguar.receiver.accepted_hits == 0 and jaguar.global_position.distance_to(first_launch) > mother.waypoint_tolerance
+			and not _bay._objective.visible and "W 接近" in _bay.controls.text,
+			"backing away yields a miss and leaves the retry available without subtitles")
+		var swam_back := false
+		for frame in 125:
+			await physics_frame
+			swam_back = swam_back or jaguar.loader.player.current_animation == &"swim"
+		_check(jaguar.attack.attack_id == 1 and _bay.flow.expected() == &"jaguar_counter_hit",
+			"waiting after a miss cannot start another attack")
+		_check(jaguar.at_launch() and swam_back and jaguar.loader.player.current_animation == &"float_idle",
+			"a miss is followed by swimming back and floating at the launch point")
+		_key(KEY_W, true)
+	await _wait_for(&"mother_recovered_in_shallows", 320)
+	_key(KEY_W, false)
+	var attempt_count := 1 if direct else 2
+	_check(_bay.flow.expected() == &"mother_recovered_in_shallows" and jaguar.receiver.accepted_hits == 1
+		and jaguar.attack.attack_id == attempt_count and jaguar.attack.last_result.get("hits") == 1
+		and not _bay._objective.visible, "the actual pounce contact settles once without a recovery subtitle")
+	var close: float = JaguarClips.gait_metadata.native_clips.swim_bite.markers_s.close
+	_check(absf(jaguar.loader.player.current_animation_position - close) <= 1.0 / Engine.physics_ticks_per_second,
+		"the water bite closes at confirmed contact")
+	await _wait_for(&"jaguar_sight_disrupted", 120)
+	var recovered: Vector3 = mother.global_position
+	var push: Vector3 = (recovered - counter._hit_origin).slide(Vector3.UP)
+	print("Opening recoil: horizontal=%.4f lateral=%.4f" % [push.length(), absf(mother.global_basis.x.dot(push))])
+	_check(_bay.flow.expected() == &"jaguar_sight_disrupted" and counter._in_shallows(recovered)
+		and absf(mother.global_basis.x.dot(push)) > mother.collision_margin
+		and jaguar.loader.player.current_animation == &"float_idle",
+		"the swept retreat restores control in shallow water while the jaguar floats")
+	await _frames(3)
+	_key(KEY_S, true)
+	await _frames(14)
+	_key(KEY_S, false)
+	await _frames(70)
+	_check(mother.global_position.distance_to(recovered) > 0.1 and jaguar.receiver.accepted_hits == 1
+		and jaguar.attack.attack_id == attempt_count and _bay.flow.expected() == &"jaguar_sight_disrupted",
+		"the mother moves again and the counter cannot settle a second hit")
 
 
 func _gap_to_hurtbox(rescue, use_head: bool) -> float:

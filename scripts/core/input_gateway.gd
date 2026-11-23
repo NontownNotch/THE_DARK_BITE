@@ -7,6 +7,7 @@ signal motion_interrupted
 signal movement_noise_toggle_requested
 signal camera_look_requested(value: float, enabled: bool, pitch_value: float)
 signal reveal_skip_requested
+signal opening_beat_requested(index: int)
 
 const OPENING_QUICK_TURN_KEY := KEY_E
 const KEY_BINDINGS := {
@@ -51,6 +52,7 @@ var _motion_was_ready := false
 
 
 func _ready() -> void:
+	set_process_input(opening_reveals and OS.is_debug_build())
 	if not InputMap.has_action("splash_escape"):
 		InputMap.add_action("splash_escape")
 		var splash := InputEventKey.new()
@@ -147,9 +149,7 @@ func read_intent(allow_camera_look := true, forward_only := false) -> Dictionary
 		source = "recalibrating / motion stopped"
 		return {"side": 0, "turn": 0.0, "forward": 0.0, "attack_pressed": false, "source": source, "motion_paused": true}
 	if opening_controls:
-		var held := Input.is_action_pressed("intent_quick_turn")
-		keyboard.quick_turn_pressed = not forward_only and _keyboard_turn_armed and Input.is_action_just_pressed("intent_quick_turn")
-		_keyboard_turn_armed = not held
+		keyboard.quick_turn_pressed = _read_keyboard_quick_turn(not forward_only)
 	if mode == "live_hardware":
 		keyboard = _live_intent(keyboard, _sample, not pose_enabled or pose.tracking_lost, pose.side, pose.turn, pose.forward, forward_only)
 		if pose_enabled:
@@ -189,6 +189,29 @@ func require_fresh_opening_intent() -> void:
 func require_fresh_opening_attack() -> void:
 	require_fresh_opening_intent()
 	_opening_attack_key_armed = not Input.is_action_pressed("intent_attack")
+
+
+func require_fresh_opening_turn() -> void:
+	require_fresh_opening_intent()
+	_keyboard_turn_armed = not Input.is_action_pressed("intent_quick_turn")
+	camera_look_requested.emit(0.0, false, 0.0)
+
+
+func read_opening_turn_intent() -> Dictionary:
+	var intent := {"source": mode if _focused else "unfocused",
+		"side": 0, "turn": 0.0, "forward": 0.0, "quick_turn_pressed": false}
+	if not _focused:
+		return intent
+	var keyboard_turn := _read_keyboard_quick_turn()
+	var shoulder_turn: bool = mode == "live_hardware" and _quick_turn(controller.sample(get_physics_process_delta_time()))
+	intent.quick_turn_pressed = keyboard_turn or shoulder_turn
+	return intent
+
+
+func _read_keyboard_quick_turn(allow_press := true) -> bool:
+	var pressed := allow_press and _keyboard_turn_armed and Input.is_action_just_pressed("intent_quick_turn")
+	_keyboard_turn_armed = not Input.is_action_pressed("intent_quick_turn")
+	return pressed
 
 
 func read_opening_attack_intent(allow_press := true) -> Dictionary:
@@ -341,6 +364,17 @@ func _connection_changed(id: int, connected: bool) -> void:
 		_armed = false
 		note = "Controller disconnected; camera movement + Space remain available."
 
+
+
+func _input(event: InputEvent) -> void:
+	if not _focused or not event is InputEventKey or not event.pressed or event.echo:
+		return
+	if not event.shift_pressed or event.ctrl_pressed or event.meta_pressed or event.alt_pressed:
+		return
+	var key: int = event.physical_keycode if event.physical_keycode else event.keycode
+	if key >= KEY_1 and key <= KEY_9:
+		get_viewport().set_input_as_handled()
+		opening_beat_requested.emit(key - KEY_1)
 
 
 func _unhandled_key_input(event: InputEvent) -> void:

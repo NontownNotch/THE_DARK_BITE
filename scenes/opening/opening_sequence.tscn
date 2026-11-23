@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://scripts/opening/opening_sequence.gd" id="2_sequence"]
 [ext_resource type="Script" path="res://scripts/opening/opening_rescue.gd" id="3_rescue"]
 [ext_resource type="Script" path="res://scripts/opening/opening_tegu.gd" id="4_tegu"]
+[ext_resource type="Script" path="res://scripts/opening/opening_counter.gd" id="5_counter"]
 
 [sub_resource type="BoxShape3D" id="TeguHurtbox"]
 size = Vector3(0.59, 0.37, 1.57)
@@ -93,6 +94,15 @@ position = Vector3(-9.6, 0.735, 20.2)
 [node name="Regroup" type="Marker3D" parent="WhitewoodRescue"]
 position = Vector3(0.6, 0.2, 25.8)
 
+[node name="JaguarCounter" type="Node3D" parent="."]
+script = ExtResource("5_counter")
+
+[node name="Launch" type="Marker3D" parent="JaguarCounter"]
+position = Vector3(4.95, 0.57, 29.9)
+
+[node name="Shallows" type="Marker3D" parent="JaguarCounter"]
+position = Vector3(0.6, 0, 28.1)
+
 [node name="Objective" type="Label" parent="Overlay"]
 z_index = 2
 anchors_preset = 5
@@ -132,6 +142,7 @@ fov = 58.0
 position = Vector3(0, 5, 21)
 
 [node name="ShotTimer" type="Timer" parent="Reveal"]
+process_callback = 0
 wait_time = 2.5
 one_shot = true
 
