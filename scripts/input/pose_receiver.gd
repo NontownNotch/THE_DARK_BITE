@@ -38,6 +38,7 @@ var _session := ""
 var _capture_id := -1.0
 var _revision := -1
 var _await_revision := -1
+var _calibrated_tracking := false
 var _context_sent_ms := -1
 var _context_allowed := false
 var _head_yaw_samples: Array[Array] = []
@@ -163,6 +164,10 @@ func calibrate_bridge() -> bool:
 	return pipe.get_error() == OK
 
 
+func has_calibrated_tracking() -> bool:
+	return _calibrated_tracking and not tracking_lost
+
+
 func _accept(data: Variant, now: int) -> void:
 	if not data is Dictionary:
 		return
@@ -208,6 +213,7 @@ func _accept(data: Variant, now: int) -> void:
 	var ready: bool = data.valid and data.quality >= (minimum_tracking_quality if data.v >= 2 else minimum_quality)
 	if data.v >= 2:
 		ready = ready and data.calibrated and not data.paused and extra.age < _valid_budget_ms
+	_calibrated_tracking = ready and data.v >= 2
 	if not ready:
 		_publish(0, true, 0.0)
 		return

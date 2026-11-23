@@ -1,5 +1,1344 @@
 [
 {
+    "parameter_id": "PAR-ENCOUNTERS-OPENING-TEGU-SWIM-RETREAT-SPEED-MPS",
+    "chinese_name": "开场蜥水中撤离速度",
+    "system": "encounters",
+    "category": "H",
+    "purpose": "蜥受到实际咬击后，从就位点沿水面回到入水点。",
+    "file_path": "scripts/opening/opening_tegu.gd",
+    "node_path": "OpeningSequence/Bay/Blocking/TeguEntrance",
+    "source_line": 12,
+    "script_or_resource_property": "swim_retreat_speed_mps",
+    "unit": "m/s",
+    "data_type": "float",
+    "default_value": "6.0",
+    "current_implementation_value": "6.0",
+    "formula_ids": [
+        "F-FLOW-OPENING-WHITEWOOD-RESCUE"
+    ],
+    "calculation_dependencies": [
+        "PAR-ENCOUNTERS-OPENING-RESCUE-TEGU-WAYPOINTS"
+    ],
+    "increase_effect": "水中撤离更快",
+    "decrease_effect": "水中撤离更慢",
+    "minimum": "UNKNOWN",
+    "maximum": "UNKNOWN",
+    "step": "UNKNOWN",
+    "range_scope": "UNKNOWN",
+    "scene_overrides": [],
+    "official_design_value": "UNKNOWN",
+    "design_status": "PROPOSED",
+    "implementation_status": "IMPLEMENTED",
+    "runtime_effective_value": "原水段约 2.37→1.19 s，定向摄取位移帧验证；不含受击反应时间。",
+    "git_commit": "O04 workspace",
+    "last_verified": "2026-11-24",
+    "data_source": "scripts/opening/opening_tegu.gd",
+    "evidence_refs": [
+        "logs/agent_workflow/o04_shoal_hold/opening_rescue-engine.log"
+    ],
+    "history": [
+        {
+            "date": "2026-11-24",
+            "before": "3.0，共用陆段速度",
+            "after": "6.0，独立水段",
+            "reason": "保持路线，按要求将水中撤离时间减半",
+            "approval": "时间比例 CONFIRMED；速度按路线推导"
+        }
+    ]
+},
+{
+    "parameter_id":  "PAR-ENCOUNTERS-OPENING-TEGU-SWIM-APPROACH-SPEED-MPS",
+    "chinese_name":  "开场蜥水中接近速度",
+    "system":  "encounters",
+    "category":  "H",
+    "purpose":  "确认入水后沿水面游向就位点并持续面向掉队幼体。",
+    "file_path":  "scripts/opening/opening_tegu.gd",
+    "node_path":  "OpeningSequence/Bay/Blocking/TeguEntrance",
+    "source_line":  11,
+    "script_or_resource_property":  "swim_approach_speed_mps",
+    "unit":  "m/s",
+    "default_value":  "2.9",
+    "current_implementation_value":  "2.9",
+    "formula_ids":  [
+                        "F-FLOW-OPENING-WHITEWOOD-RESCUE"
+                    ],
+    "calculation_dependencies":  [
+                                     "PAR-ENCOUNTERS-OPENING-RESCUE-TEGU-WAYPOINTS"
+                                 ],
+    "increase_effect":  "更快游到就位点",
+    "decrease_effect":  "水中接近持续更久",
+    "data_type":  "float",
+    "minimum":  "UNKNOWN",
+    "maximum":  "UNKNOWN",
+    "step":  "UNKNOWN",
+    "range_scope":  "UNKNOWN",
+    "scene_overrides":  [
+
+                        ],
+    "official_design_value":  "UNKNOWN",
+    "design_status":  "PROPOSED",
+    "implementation_status":  "IMPLEMENTED",
+    "runtime_effective_value":  "同一水段用时约减半，从 4.91 s 到 2.46 s；固定帧动作检查通过。",
+    "git_commit":  "O04 workspace",
+    "last_verified":  "2026-11-24",
+    "data_source":  "scripts/opening/opening_tegu.gd",
+    "evidence_refs":  [
+                          "logs/agent_workflow/o04_water_alarm/accept-opening_rescue-engine.log",
+                          "logs/agent_workflow/o04_shoal_hold/opening_rescue-engine.log"
+                      ],
+    "history":  [
+                    {
+                        "date":  "2026-11-24",
+                        "before":  "N/A",
+                        "after":  "1.45",
+                        "reason":  "确认入水后沿水面游向就位点并持续面向掉队幼体。",
+                        "approval":  "PROPOSED"
+                    },
+                    {
+                        "date":  "2026-11-24",
+                        "before":  "1.45",
+                        "after":  "2.9",
+                        "reason":  "保持路线，按要求将水中接近时间减半",
+                        "approval":  "时间比例 CONFIRMED；速度按路线推导"
+                    }
+                ]
+},
+{
+    "parameter_id": "PAR-FLOW-OPENING-RESCUE-BITE-GAP-M",
+    "chinese_name": "白木救援咬合前外缘间距",
+    "system": "flow",
+    "category": "I",
+    "purpose": "接近教学停住时，在母鳄吻端与泰加蜥朝母鳄的外缘之间预留空隙。",
+    "file_path": "scripts/opening/opening_rescue.gd",
+    "node_path": "OpeningSequence/WhitewoodRescue",
+    "source_line": 14,
+    "script_or_resource_property": "bite_gap_m",
+    "unit": "m",
+    "data_type": "float",
+    "default_value": "0.25",
+    "current_implementation_value": "0.25",
+    "minimum": "UNKNOWN",
+    "maximum": "UNKNOWN",
+    "step": "UNKNOWN",
+    "range_scope": "UNKNOWN",
+    "scene_overrides": [],
+    "official_design_value": "UNKNOWN",
+    "design_status": "PROPOSED",
+    "implementation_status": "IMPLEMENTED",
+    "runtime_effective_value": "定向回放中心间距 4.4489 m，吻部碰撞包络至蜥受击盒的水平间隔 0.2378 m。实咬命中。",
+    "increase_effect": "更早停住，过大时可能超出实际突咬行程",
+    "decrease_effect": "停点更近，过小时可能会发生外缘重叠",
+    "formula_ids": ["F-FLOW-OPENING-WHITEWOOD-RESCUE"],
+    "calculation_dependencies": ["PAR-WORLD-P11-HULL-CAIMAN", "PAR-WORLD-P11-HULL-TEGU", "PAR-ENCOUNTERS-OPENING-RESCUE-TEGU-HURTBOX-SIZE"],
+    "git_commit": "O04 workspace",
+    "last_verified": "2026-11-24",
+    "data_source": "scripts/opening/opening_rescue.gd",
+    "evidence_refs": ["logs/agent_workflow/o04_bite_clearance/rescue-engine.log"],
+    "history": [{"date": "2026-11-24", "before": "N/A", "after": "0.25", "reason": "用户要求停在蜥前留空且能实际咬中。间距为试用值。", "approval": "PROPOSED"}]
+},
+{
+    "parameter_id": "PAR-PRESENTATION-OPENING-FORWARD-DIM-OPACITY",
+    "chinese_name": "开场教学暗层不透明度",
+    "system": "presentation",
+    "category": "I",
+    "purpose": "前进和咬合教学暂停时将整幅画面压暗，保留顶部教学字幕的原亮度。",
+    "file_path": "scenes/opening/opening_sequence.tscn",
+    "node_path": "OpeningSequence/Overlay/ForwardDim",
+    "source_line": 152,
+    "script_or_resource_property": "color.a",
+    "unit": "normalized opacity",
+    "data_type": "float",
+    "default_value": "0.55",
+    "current_implementation_value": "0.55",
+    "minimum": "0.0",
+    "maximum": "1.0",
+    "step": "UNKNOWN",
+    "range_scope": "0 为透明，1 为不透明黑色的视觉语义",
+    "scene_overrides": [],
+    "official_design_value": "UNKNOWN",
+    "design_status": "PROPOSED",
+    "implementation_status": "IMPLEMENTED",
+    "runtime_effective_value": "切回母鳄暂停及母鳄到达咬合位暂停共用此峰值。恢复时从当前透明度淡出，重开或离场清理。",
+    "increase_effect": "底图变暗",
+    "decrease_effect": "保留更多底图亮度",
+    "formula_ids": [],
+    "calculation_dependencies": [],
+    "git_commit": "O04 workspace",
+    "last_verified": "2026-11-24",
+    "data_source": "scenes/opening/opening_sequence.tscn",
+    "evidence_refs": ["logs/agent_workflow/o04_forward_pause/rescue-engine.log", "logs/agent_workflow/o04_forward_fade/rescue-engine.log", "logs/agent_workflow/o04_attack_pause/window-engine.log"],
+    "history": [
+        {"date": "2026-11-24", "before": "N/A", "after": "0.55", "reason": "用户要求暂停时整体加暗，透明度为试用值。", "approval": "PROPOSED"},
+        {"date": "2026-11-24", "before": "0.55", "after": "0.55", "reason": "咬合教学复用已有暗层。", "approval": "PROPOSED"}
+    ]
+},
+{
+    "parameter_id": "PAR-PRESENTATION-OPENING-FORWARD-DIM-FADE-SECONDS",
+    "chinese_name": "开场教学暗层渐变时长",
+    "system": "presentation",
+    "category": "I",
+    "purpose": "前进和咬合教学暂停都使用同样的暗层渐入和渐出时长。",
+    "file_path": "scripts/opening/opening_sequence.gd",
+    "node_path": "OpeningSequence",
+    "source_line": 16,
+    "script_or_resource_property": "forward_dim_fade_seconds",
+    "unit": "s",
+    "data_type": "float",
+    "default_value": "0.4",
+    "current_implementation_value": "0.4",
+    "minimum": "UNKNOWN",
+    "maximum": "UNKNOWN",
+    "step": "UNKNOWN",
+    "range_scope": "UNKNOWN",
+    "scene_overrides": [],
+    "official_design_value": "UNKNOWN",
+    "design_status": "PROPOSED",
+    "implementation_status": "IMPLEMENTED",
+    "runtime_effective_value": "使用正弦缓动。切回或到位后先留一帧，再用 0.4 s 渐暗。对应操作立即恢复，暗层在 0.4 s 内退去。",
+    "increase_effect": "渐变更慢",
+    "decrease_effect": "渐变更快",
+    "formula_ids": [],
+    "calculation_dependencies": [],
+    "git_commit": "O04 workspace",
+    "last_verified": "2026-11-24",
+    "data_source": "scripts/opening/opening_sequence.gd",
+    "evidence_refs": ["logs/agent_workflow/o04_forward_fade/rescue-engine.log", "logs/agent_workflow/o04_attack_pause/window-engine.log"],
+    "history": [
+        {"date": "2026-11-24", "before": "0", "after": "0.4", "reason": "用户要求切镜后平滑进入变暗，离开暗层时也平滑。时长为试用值。", "approval": "PROPOSED"},
+        {"date": "2026-11-24", "before": "0.4", "after": "0.4", "reason": "咬合教学复用已有渐变时长。", "approval": "PROPOSED"}
+    ]
+},
+{
+    "parameter_id":  "PAR-PRESENTATION-OPENING-ALARM-PUSH-SECONDS",
+    "chinese_name":  "白木警报推镜时长",
+    "system":  "presentation",
+    "category":  "I",
+    "purpose":  "从实时跟随镜头推近幼体和蜥，蜥到位时即时交回跟随。",
+    "file_path":  "scripts/opening/opening_sequence.gd",
+    "node_path":  "OpeningSequence",
+    "source_line":  15,
+    "script_or_resource_property":  "alarm_push_seconds",
+    "unit":  "s",
+    "default_value":  "5.6",
+    "current_implementation_value":  "5.6",
+    "formula_ids":  [
+                        "F-FLOW-OPENING-WHITEWOOD-RESCUE"
+                    ],
+    "calculation_dependencies":  [
+                                     "PAR-ENCOUNTERS-OPENING-RESCUE-TEGU-WAYPOINTS",
+                                     "PAR-ENCOUNTERS-OPENING-RESCUE-TEGU-APPROACH-SPEED-MPS",
+                                     "PAR-ENCOUNTERS-OPENING-TEGU-SWIM-APPROACH-SPEED-MPS"
+                                 ],
+    "increase_effect":  "推镜更慢",
+    "decrease_effect":  "推镜更快",
+    "data_type":  "float",
+    "minimum":  "UNKNOWN",
+    "maximum":  "UNKNOWN",
+    "step":  "UNKNOWN",
+    "range_scope":  "UNKNOWN",
+    "scene_overrides":  [
+
+                        ],
+    "official_design_value":  "UNKNOWN",
+    "design_status":  "PROPOSED",
+    "implementation_status":  "IMPLEMENTED",
+    "runtime_effective_value":  "5.6 s。镜头先行，蜥的出场延迟由原路线和游速推导。完成推镜后仍在蜥就位同帧交回跟随。",
+    "git_commit":  "O04 workspace",
+    "last_verified":  "2026-11-24",
+    "data_source":  "scripts/opening/opening_sequence.gd",
+    "evidence_refs":  [
+                          "logs/agent_workflow/o04_water_alarm/accept-opening_rescue-engine.log",
+                          "logs/agent_workflow/o04_shoal_hold/opening_rescue-engine.log",
+                          "logs/agent_workflow/o04_double_push/rescue-engine.log"
+                      ],
+    "history":  [
+                    {
+                        "date":  "2026-11-24",
+                        "before":  "N/A",
+                        "after":  "2.0",
+                        "reason":  "从实时跟随镜头推近幼体和蜥，蜥到位时即时交回跟随。",
+                        "approval":  "PROPOSED"
+                    },
+                    {
+                        "date":  "2026-11-24",
+                        "before":  "2.0",
+                        "after":  "2.8",
+                        "reason":  "放慢推镜并保留就位即交接",
+                        "approval":  "PROPOSED"
+                    },
+                    {
+                        "date":  "2026-11-24",
+                        "before":  "2.8",
+                        "after":  "5.6",
+                        "reason":  "用户要求以当前时长为基准减慢一倍，保留原水路用时和就位即切",
+                        "approval":  "PROPOSED"
+                    }
+                ]
+},
+{
+    "system":  "flow",
+    "file_path":  "scenes/opening/opening_sequence.tscn",
+    "minimum":  "UNKNOWN",
+    "maximum":  "UNKNOWN",
+    "step":  "UNKNOWN",
+    "range_scope":  "UNKNOWN",
+    "scene_overrides":  [
+
+                        ],
+    "design_status":  "CONFIRMED",
+    "implementation_status":  "VERIFIED",
+    "git_commit":  "O04 workspace",
+    "last_verified":  "2026-11-24",
+    "data_source":  "2026-11-24 负责人明确要求；OpeningSequence",
+    "increase_effect":  "适用场景内增加数值",
+    "decrease_effect":  "适用场景内减少数值",
+    "parameter_id":  "PAR-FLOW-OPENING-CAMERA-READY-HOLD-SECONDS",
+    "chinese_name":  "摄像头校准成功后停留",
+    "category":  "I",
+    "purpose":  "摄像头就绪后，开场保留普通跟随视角，再切白木特写。改模式、重校准、重开及追踪中断会清除未完成停留。",
+    "node_path":  "OpeningSequence/Reveal/CameraReadyHold",
+    "source_line":  140,
+    "script_or_resource_property":  "wait_time",
+    "unit":  "s",
+    "data_type":  "float",
+    "default_value":  "5.0",
+    "current_implementation_value":  "5.0",
+    "official_design_value":  "5.0",
+    "runtime_effective_value":  "模拟摄像头包验证 4.9 s 仍在浅滩，届满后切镜。实机 UNVERIFIED。",
+    "evidence_refs":  [
+                          "logs/agent_workflow/o04_spacing_hold/opening_flow-engine.log"
+                      ],
+    "formula_ids":  [
+
+                    ],
+    "calculation_dependencies":  [
+
+                                 ],
+    "history":  [
+                    {
+                        "date":  "2026-11-24",
+                        "before":  "0",
+                        "after":  "5.0",
+                        "reason":  "负责人指定校准成功后继续停留五秒，适用于摄像头模式",
+                        "approval":  "CONFIRMED"
+                    }
+                ]
+},
+{
+    "system": "flow",
+    "file_path": "scenes/opening/opening_sequence.tscn",
+    "minimum": "UNKNOWN",
+    "maximum": "UNKNOWN",
+    "step": "UNKNOWN",
+    "range_scope": "UNKNOWN",
+    "scene_overrides": [],
+    "design_status": "CONFIRMED",
+    "implementation_status": "VERIFIED",
+    "git_commit": "O04 workspace",
+    "last_verified": "2026-11-24",
+    "data_source": "2026-11-24 负责人明确要求；OpeningSequence",
+    "increase_effect": "适用场景内增加数值",
+    "decrease_effect": "适用场景内减少数值",
+    "parameter_id": "PAR-FLOW-OPENING-WHITEWOOD-SHOAL-DISTANCE",
+    "chinese_name": "独立开场浅滩到白木距离",
+    "category": "H",
+    "purpose": "按原浅滩标记与白木中心的水平直线距衡量，旧入口与浅滩地形保持原样。",
+    "node_path": "OpeningSequence/Bay/Props/Whitewood",
+    "source_line": 21,
+    "script_or_resource_property": "position relative to Bay/Marks/Shoal",
+    "unit": "m",
+    "data_type": "derived float",
+    "default_value": "21.8332 m",
+    "current_implementation_value": "21.8332 m",
+    "official_design_value": "原距离的 50%",
+    "runtime_effective_value": "原 43.6657 m → 21.8332 m，场景断言在双倍差 0.02 m 以内。",
+    "evidence_refs": [
+        "logs/agent_workflow/o04_spacing_hold/opening_rescue-engine.log"
+    ],
+    "formula_ids": [
+        "F-FLOW-OPENING-WHITEWOOD-SHOAL-DISTANCE"
+    ],
+    "calculation_dependencies": [],
+    "history": [
+        {
+            "date": "2026-11-24",
+            "before": "43.6657 m",
+            "after": "21.8332 m",
+            "reason": "负责人要求现有浅滩到白木缩短一半",
+            "approval": "比例 CONFIRMED，具体摆位 PROPOSED"
+        }
+    ]
+},
+{
+    "parameter_id":  "PAR-FLOW-OPENING-CALIBRATION-GROUP-SLOTS",
+    "chinese_name":  "豹岸浅滩幼体待机摆位",
+    "system":  "flow",
+    "category":  "H",
+    "purpose":  "四只幼体在浅滩原地面向母鳄，白木警报和归队阶段沿用原始站位。",
+    "file_path":  "scenes/opening/opening_sequence.tscn",
+    "node_path":  "OpeningSequence/WhitewoodRescue/CalibrationGroup",
+    "source_line":  66,
+    "script_or_resource_property":  "position + marker positions",
+    "unit":  "m",
+    "data_type":  "Vector3[5]",
+    "default_value":  "中心 (0.65, 0.2, 27.1)；局部 (-1.55, 0, -0.56)、(1.58, 0, -1.02)、(-0.78, 0, 1.24)、(0.44, 0, 0.57)",
+    "current_implementation_value":  "中心 (0.65, 0.2, 27.1)；局部 (-1.55, 0, -0.56)、(1.58, 0, -1.02)、(-0.78, 0, 1.24)、(0.44, 0, 0.57)",
+    "minimum":  "UNKNOWN",
+    "maximum":  "UNKNOWN",
+    "step":  "UNKNOWN",
+    "range_scope":  "UNKNOWN",
+    "scene_overrides":  [
+
+                        ],
+    "official_design_value":  "UNKNOWN",
+    "design_status":  "PROPOSED",
+    "implementation_status":  "IMPLEMENTED",
+    "runtime_effective_value":  "静音窗口回放及定向检查确认四只在警报与归队前后留在初始位置。",
+    "increase_effect":  "按相对浅滩与跟随取景调整",
+    "decrease_effect":  "按相对浅滩与跟随取景调整",
+    "git_commit":  "56ed4b6 + O04 workspace",
+    "last_verified":  "2026-11-24",
+    "data_source":  "scenes/opening/opening_sequence.tscn",
+    "evidence_refs":  [
+                          "logs/agent_workflow/o04_shoal_blocking/accept-rescue-engine.log",
+                          "logs/agent_workflow/o04_shoal_hold/opening_rescue-engine.log"
+                      ],
+    "formula_ids":  [
+
+                    ],
+    "calculation_dependencies":  [
+                                     "PAR-WORLD-OPENING-BAY-SHALLOW-BED-Y",
+                                     "PAR-FLOW-OPENING-CALIBRATION-MOTHER-POSITION"
+                                 ],
+    "history":  [
+                    {
+                        "date":  "2026-11-23",
+                        "before":  "闭合游线",
+                        "after":  "四个摆位，面向母鳄",
+                        "reason":  "负责人要求校准时原地面向母鳄；具体位置为排演提案",
+                        "approval":  "PROPOSED"
+                    },
+                    {
+                        "date":  "2026-11-24",
+                        "before":  "中心 (0.65, 0.2, 27.1)；局部 (-1.45, 0, -0.6)、(1.45, 0, -0.6)、(-0.65, 0, 0.8)、(0.65, 0, 0.8)",
+                        "after":  "中心 (0.65, 0.2, 27.1)；局部 (-1.55, 0, -0.56)、(1.58, 0, -1.02)、(-0.78, 0, 1.24)、(0.44, 0, 0.57)",
+                        "reason":  "负责人要求四只排列更不规则，保持同在浅滩面对母鳄",
+                        "approval":  "PROPOSED"
+                    },
+                    {
+                        "date":  "2026-11-24",
+                        "before":  "等候后移去下游会合点",
+                        "after":  "全段留在浅滩原位",
+                        "reason":  "按要求固定另外‘四只’幼体在初始站位",
+                        "approval":  "PROPOSED"
+                    }
+                ]
+},
+{
+    "parameter_id": "PAR-FLOW-OPENING-CALIBRATION-JUVENILE-COUNT",
+    "chinese_name": "豹岸校准幼体数量",
+    "system": "flow",
+    "category": "H",
+    "purpose": "校准等待时浅滩幼体的总数，从场景站位得出。白木旁的掉队幼体单独计。",
+    "file_path": "scenes/opening/opening_sequence.tscn",
+    "node_path": "OpeningSequence/WhitewoodRescue/CalibrationGroup",
+    "source_line": 66,
+    "script_or_resource_property": "marker child count",
+    "unit": "只",
+    "data_type": "int",
+    "default_value": "4",
+    "current_implementation_value": "4",
+    "minimum": "N/A",
+    "maximum": "N/A",
+    "step": "1",
+    "range_scope": "场景派生；原 Inspector 字段 calibration_juvenile_count 已迁移",
+    "scene_overrides": [],
+    "official_design_value": "4",
+    "design_status": "CONFIRMED",
+    "implementation_status": "VERIFIED",
+    "runtime_effective_value": "开场四只幼体在浅滩原地面向母体，白木旁另有一只掉队者。",
+    "increase_effect": "增加浅滩幼体及会合人数",
+    "decrease_effect": "减少浅滩幼体及会合人数",
+    "git_commit": "56ed4b6 + O04 workspace",
+    "last_verified": "2026-11-23",
+    "data_source": "2026-11-23 负责人明确要求浅滩一共四只幼体；OpeningSequence",
+    "evidence_refs": [
+        "logs/agent_workflow/o04_calibration/four-opening_rescue-engine.log",
+        "logs/agent_workflow/o04_shoal_blocking/accept-rescue-engine.log"
+    ],
+    "formula_ids": [],
+    "calculation_dependencies": ["PAR-FLOW-OPENING-CALIBRATION-GROUP-SLOTS"],
+    "history": [
+        {
+            "date": "2026-11-23",
+            "before": "2",
+            "after": "4",
+            "reason": "负责人明确指定浅滩待机群体数量",
+            "approval": "CONFIRMED"
+        },
+        {
+            "date": "2026-11-23",
+            "before": "4，Inspector 导出",
+            "after": "4，由场景固定站位派生",
+            "reason": "四只等待幼体与白木掉队者分别摆位",
+            "approval": "CONFIRMED"
+        }
+    ]
+},
+{
+    "parameter_id":  "PAR-FLOW-OPENING-CALIBRATION-MOTHER-POSITION",
+    "chinese_name":  "豹岸校准母体起点",
+    "system":  "flow",
+    "category":  "H",
+    "purpose":  "母鳄停在浅滩稍下游，运镜交回时保持原位。玩家给出意向后才移动。",
+    "file_path":  "scenes/opening/opening_sequence.tscn",
+    "node_path":  "OpeningSequence/WhitewoodRescue/CalibrationMother",
+    "source_line":  64,
+    "script_or_resource_property":  "position",
+    "unit":  "m",
+    "data_type":  "Vector3",
+    "default_value":  "Vector3(0.65, 0.18, 32.05)",
+    "current_implementation_value":  "Vector3(0.65, 0.18, 32.05)",
+    "minimum":  "UNKNOWN",
+    "maximum":  "UNKNOWN",
+    "step":  "UNKNOWN",
+    "range_scope":  "UNKNOWN",
+    "scene_overrides":  [
+
+                        ],
+    "official_design_value":  "UNKNOWN",
+    "design_status":  "PROPOSED",
+    "implementation_status":  "IMPLEMENTED",
+    "runtime_effective_value":  "舞台无位移；跟随镜头从相同位置交回输入，W 完成实际接近。",
+    "increase_effect":  "按相对浅滩与正常取景核对",
+    "decrease_effect":  "按相对浅滩与正常取景核对",
+    "git_commit":  "56ed4b6 + O04 workspace",
+    "last_verified":  "2026-11-24",
+    "data_source":  "scenes/opening/opening_sequence.tscn",
+    "evidence_refs":  [
+                          "logs/agent_workflow/o04_calibration/four-opening_rescue-engine.log",
+                          "logs/agent_workflow/o04_shoal_hold/opening_rescue-engine.log"
+                      ],
+    "formula_ids":  [
+
+                    ],
+    "calculation_dependencies":  [
+                                     "PAR-WORLD-OPENING-BAY-SHALLOW-BED-Y"
+                                 ],
+    "history":  [
+                    {
+                        "date":  "2026-11-23",
+                        "before":  "N/A",
+                        "after":  "Vector3(0.3, 0.18, 39.5)",
+                        "reason":  "停在现有豹岸浅滩下游，沿母体原朝向看上游，结束校准后恢复原白木救援位置。",
+                        "approval":  "PROPOSED"
+                    },
+                    {
+                        "date":  "2026-11-23",
+                        "before":  "Vector3(0.3, 0.18, 39.5)",
+                        "after":  "Vector3(0.65, 0.18, 32.05)",
+                        "reason":  "按要求将母体整身放回现有浅滩，并保持在四只幼体的下游",
+                        "approval":  "位置数值 PROPOSED"
+                    },
+                    {
+                        "date":  "2026-11-24",
+                        "before":  "就位时移至救援摆位",
+                        "after":  "保持浅滩原地交回",
+                        "reason":  "按要求取消导演的位置切换",
+                        "approval":  "PROPOSED"
+                    }
+                ]
+},
+{
+    "parameter_id": "PAR-FLOW-OPENING-CALIBRATION-SWIM-CURVE",
+    "chinese_name": "豹岸浅滩幼体校准游线",
+    "system": "flow",
+    "category": "H",
+    "purpose": "旧版浅滩闭合游线，已由 PAR-FLOW-OPENING-CALIBRATION-GROUP-SLOTS 静态站位替代。",
+    "file_path": "scenes/opening/opening_sequence.tscn",
+    "node_path": "CalibrationSwim",
+    "source_line": 13,
+    "script_or_resource_property": "_data.points",
+    "unit": "m",
+    "data_type": "Curve3D",
+    "default_value": "(-0.8, 0.2, 27.1) → (0.65, 0.2, 26.07) → (2.1, 0.2, 27.1) → (0.65, 0.2, 28.13) → 起点；切线场景内定义",
+    "current_implementation_value": "N/A，已停用",
+    "minimum": "UNKNOWN",
+    "maximum": "UNKNOWN",
+    "step": "UNKNOWN",
+    "range_scope": "UNKNOWN",
+    "scene_overrides": [],
+    "official_design_value": "UNKNOWN",
+    "design_status": "DEPRECATED",
+    "implementation_status": "NOT_IMPLEMENTED",
+    "runtime_effective_value": "原曲线保留为历史证据，现使用固定站位。",
+    "increase_effect": "按相对浅滩与正常取景核对",
+    "decrease_effect": "按相对浅滩与正常取景核对",
+    "git_commit": "56ed4b6 + O04 workspace",
+    "last_verified": "2026-11-23",
+    "data_source": "scenes/opening/opening_sequence.tscn",
+    "evidence_refs": [
+        "logs/agent_workflow/o04_calibration/four-opening_rescue-engine.log"
+    ],
+    "formula_ids": [
+        "F-FLOW-OPENING-CALIBRATION-SWIM"
+    ],
+    "calculation_dependencies": [
+        "PAR-WORLD-OPENING-BAY-SHALLOW-BED-Y"
+    ],
+    "history": [
+        {
+            "date": "2026-11-23",
+            "before": "N/A",
+            "after": "(-1.15, 0.2, 30.4) → (0.5, 0.2, 27.95) → (2.15, 0.2, 30.4) → (0.5, 0.2, 32.85) → 起点；切线场景内定义",
+            "reason": "两只幼体错开半圈，在已有浅滩内循环。游线往河心收，避免岸体挡住首屏。",
+            "approval": "PROPOSED"
+        },
+        {
+            "date": "2026-11-23",
+            "before": "(-1.15, 0.2, 30.4) → (0.5, 0.2, 27.95) → (2.15, 0.2, 30.4) → (0.5, 0.2, 32.85) → 起点；切线场景内定义",
+            "after": "(-0.8, 0.2, 27.1) → (0.65, 0.2, 26.07) → (2.1, 0.2, 27.1) → (0.65, 0.2, 28.13) → 起点；切线场景内定义",
+            "reason": "把四只幼体移到母体前方，给母体整身留出下游浅水",
+            "approval": "路线数值 PROPOSED"
+        },
+        {
+            "date": "2026-11-23",
+            "before": "闭合游线",
+            "after": "停用，改固定站位",
+            "reason": "负责人要求等待时面向母鳄并保持位置",
+            "approval": "DEPRECATED"
+        }
+    ]
+},
+{
+    "parameter_id":  "PAR-FLOW-OPENING-RESCUE-ALARM-DISTANCE-M",
+    "chinese_name":  "白木蜥撤离警戒距离",
+    "system":  "flow",
+    "category":  "H",
+    "purpose":  "蜥抵达岸上出口后，确认距白木原警报位置的水平距离超出警戒范围。",
+    "file_path":  "scripts/opening/opening_rescue.gd",
+    "node_path":  "OpeningSequence/WhitewoodRescue",
+    "source_line":  12,
+    "script_or_resource_property":  "alarm_distance_m",
+    "unit":  "m",
+    "data_type":  "float",
+    "default_value":  "3.4",
+    "current_implementation_value":  "3.4",
+    "minimum":  "UNKNOWN",
+    "maximum":  "UNKNOWN",
+    "step":  "UNKNOWN",
+    "range_scope":  "UNKNOWN",
+    "scene_overrides":  [
+
+                        ],
+    "official_design_value":  "UNKNOWN",
+    "design_status":  "PROPOSED",
+    "implementation_status":  "IMPLEMENTED",
+    "runtime_effective_value":  "掉队幼体提前回到浅滩时警报仍保留，蜥确认离开白木后解除。",
+    "increase_effect":  "撤离后需离白木原警报点更远才解除",
+    "decrease_effect":  "撤离后较近处可解除",
+    "git_commit":  "56ed4b6 + O04 workspace",
+    "last_verified":  "2026-11-24",
+    "data_source":  "scripts/opening/opening_rescue.gd",
+    "evidence_refs":  [
+                          "logs/agent_workflow/o04_rescue/final-opening_rescue-engine.log",
+                          "logs/agent_workflow/o04_quick_regroup/rescue-engine.log"
+                      ],
+    "formula_ids":  [
+                        "F-FLOW-OPENING-WHITEWOOD-RESCUE"
+                    ],
+    "calculation_dependencies":  [
+
+                                 ],
+    "history":  [
+                    {
+                        "date":  "2026-11-22",
+                        "before":  "N/A",
+                        "after":  "3.4",
+                        "reason":  "蜥与掉队幼体的水平距离达到门槛后触发警报；实际退至岸上终点并超出同一范围才解除。",
+                        "approval":  "PROPOSED"
+                    },
+                    {
+                        "date":  "2026-11-24",
+                        "before":  "3.4，触发与解除",
+                        "after":  "3.4，仅解除",
+                        "reason":  "警报改由入水触发",
+                        "approval":  "PROPOSED"
+                    },
+                    {
+                        "date":  "2026-11-24",
+                        "before":  "3.4，从掉队幼体的当前位置量起",
+                        "after":  "3.4，从白木原警报位置量起",
+                        "reason":  "幼体先归队，仍按同一个白木警戒区域判定蜥是否撤离",
+                        "approval":  "PROPOSED"
+                    }
+                ]
+},
+{
+    "parameter_id":  "PAR-FLOW-OPENING-RESCUE-ALARM-READ-SECONDS",
+    "chinese_name":  "白木警报阅读时间",
+    "system":  "flow",
+    "category":  "H",
+    "purpose":  "历史固定停留时长。蜥正对幼体到位后立即交接。",
+    "file_path":  "scripts/opening/opening_rescue.gd",
+    "node_path":  "OpeningSequence/WhitewoodRescue",
+    "source_line":  8,
+    "script_or_resource_property":  "alarm_read_seconds",
+    "unit":  "s",
+    "data_type":  "float",
+    "default_value":  "2.8",
+    "current_implementation_value":  "N/A，已停用",
+    "minimum":  "UNKNOWN",
+    "maximum":  "UNKNOWN",
+    "step":  "UNKNOWN",
+    "range_scope":  "UNKNOWN",
+    "scene_overrides":  [
+
+                        ],
+    "official_design_value":  "UNKNOWN",
+    "design_status":  "DEPRECATED",
+    "implementation_status":  "NOT_IMPLEMENTED",
+    "runtime_effective_value":  "历史固定停留时长。蜥正对幼体到位后立即交接。",
+    "increase_effect":  "警报画面停留更久",
+    "decrease_effect":  "较早交回镜头和操作",
+    "git_commit":  "56ed4b6 + O04 workspace",
+    "last_verified":  "2026-11-22",
+    "data_source":  "scripts/opening/opening_rescue.gd",
+    "evidence_refs":  [
+                          "logs/agent_workflow/o04_rescue/final-opening_rescue-engine.log"
+                      ],
+    "formula_ids":  [
+
+                    ],
+    "calculation_dependencies":  [
+
+                                 ],
+    "history":  [
+                    {
+                        "date":  "2026-11-22",
+                        "before":  "N/A",
+                        "after":  "2.8",
+                        "reason":  "真实警报开始后保留构图，到期交回控制。威胁本身保持等待玩家。",
+                        "approval":  "PROPOSED"
+                    },
+                    {
+                        "date":  "2026-11-24",
+                        "before":  "2.8",
+                        "after":  "停用",
+                        "reason":  "到位即交接",
+                        "approval":  "DEPRECATED"
+                    }
+                ]
+},
+{
+    "parameter_id":  "PAR-FLOW-OPENING-RESCUE-JUVENILE-SWIM-SPEED-MPS",
+    "chinese_name":  "白木幼体归队游速",
+    "system":  "flow",
+    "category":  "H",
+    "purpose":  "本次咬合真实命中后，掉队幼体以此速度往浅滩游，最后一帧落在会合点。",
+    "file_path":  "scripts/opening/opening_rescue.gd",
+    "node_path":  "OpeningSequence/WhitewoodRescue",
+    "source_line":  13,
+    "script_or_resource_property":  "juvenile_swim_speed_mps",
+    "unit":  "m/s",
+    "data_type":  "float",
+    "default_value":  "8.0",
+    "current_implementation_value":  "8.0",
+    "minimum":  "UNKNOWN",
+    "maximum":  "UNKNOWN",
+    "step":  "UNKNOWN",
+    "range_scope":  "UNKNOWN",
+    "scene_overrides":  [
+
+                        ],
+    "official_design_value":  "UNKNOWN",
+    "design_status":  "PROPOSED",
+    "implementation_status":  "VERIFIED",
+    "runtime_effective_value":  "独立开场键盘及模拟双扳机均测得约 14.59 m 用 110 物理帧（1.8333 s，60 Hz）。视觉节奏仍待人工验收。",
+    "increase_effect":  "同一路径更早归队",
+    "decrease_effect":  "同一路径更晚归队",
+    "git_commit":  "56ed4b6 + O04 slower juvenile workspace",
+    "last_verified":  "2026-11-24",
+    "data_source":  "scripts/opening/opening_rescue.gd",
+    "evidence_refs":  [
+                          "logs/agent_workflow/o04_rescue/final-opening_rescue-engine.log",
+                          "logs/agent_workflow/o04_calibration/four-opening_rescue-engine.log",
+                          "logs/agent_workflow/o04_quick_regroup/rescue-engine.log",
+                          "logs/agent_workflow/o04_slower_juvenile/rescue-engine.log",
+                          "logs/agent_workflow/o04_slower_juvenile/triggers-engine.log"
+                      ],
+    "formula_ids":  [
+                        "F-FLOW-OPENING-WHITEWOOD-RESCUE"
+                    ],
+    "calculation_dependencies":  [
+                                     "PAR-FLOW-OPENING-RESCUE-JUVENILE-WAYPOINTS"
+                                 ],
+    "history":  [
+                    {
+                        "date":  "2026-11-22",
+                        "before":  "N/A",
+                        "after":  "1.65",
+                        "reason":  "同行者继续前游，掉队者等实际撤离后才向会合点游动。",
+                        "approval":  "PROPOSED"
+                    },
+                    {
+                        "date":  "2026-11-23",
+                        "before":  "1.65",
+                        "after":  "1.65",
+                        "reason":  "同速用于现有浅滩校准群体",
+                        "approval":  "PROPOSED"
+                    },
+                    {
+                        "date":  "2026-11-24",
+                        "before":  "1.65 恒定游速",
+                        "after":  "1.65 作为按剩余攻击时间推导速度的下限",
+                        "reason":  "幼体在攻击命中后快速回浅滩，收招前实际到位",
+                        "approval":  "PROPOSED"
+                    },
+                    {
+                        "date":  "2026-11-24",
+                        "before":  "1.65 下限；实际 20.8466 m/s",
+                        "after":  "恒定 8.0 m/s，末帧落到会合点",
+                        "reason":  "按用户要求减慢逃离；保留命中后起游，精确速度为试调值。",
+                        "approval":  "PROPOSED"
+                    }
+                ]
+},
+{
+    "parameter_id": "PAR-ENCOUNTERS-OPENING-RESCUE-TEGU-APPROACH-SPEED-MPS",
+    "chinese_name": "开场蜥沿岸接近速度",
+    "system": "encounters",
+    "category": "H",
+    "purpose": "仅白木救援，蜥从岸上朝浅水推进。",
+    "file_path": "scripts/opening/opening_tegu.gd",
+    "node_path": "OpeningSequence/Bay/Blocking/TeguEntrance",
+    "source_line": 7,
+    "script_or_resource_property": "approach_speed_mps",
+    "unit": "m/s",
+    "data_type": "float",
+    "default_value": "2.2",
+    "current_implementation_value": "2.2",
+    "minimum": "UNKNOWN",
+    "maximum": "UNKNOWN",
+    "step": "UNKNOWN",
+    "range_scope": "UNKNOWN",
+    "scene_overrides": [],
+    "official_design_value": "UNKNOWN",
+    "design_status": "PROPOSED",
+    "implementation_status": "IMPLEMENTED",
+    "runtime_effective_value": "独立开场键盘场景回归覆盖行为；节奏和观感由设计者验收（UNVERIFIED）。",
+    "increase_effect": "更快靠近幼体",
+    "decrease_effect": "更晚靠近幼体",
+    "git_commit": "56ed4b6 + O04 workspace",
+    "last_verified": "2026-11-22",
+    "data_source": "scripts/opening/opening_tegu.gd",
+    "evidence_refs": [
+        "logs/agent_workflow/o04_rescue/final-opening_rescue-engine.log"
+    ],
+    "formula_ids": [],
+    "calculation_dependencies": [],
+    "history": [
+        {
+            "date": "2026-11-22",
+            "before": "N/A",
+            "after": "2.2",
+            "reason": "仅白木救援，蜥从岸上朝浅水推进。",
+            "approval": "PROPOSED"
+        }
+    ]
+},
+{
+    "parameter_id":  "PAR-ENCOUNTERS-OPENING-RESCUE-TEGU-RETREAT-SPEED-MPS",
+    "chinese_name":  "开场蜥撤离速度",
+    "system":  "encounters",
+    "category":  "H",
+    "purpose":  "开场蜥离开水面后的岸段撤离速度。水面撤退用独立速度。",
+    "file_path":  "scripts/opening/opening_tegu.gd",
+    "node_path":  "OpeningSequence/Bay/Blocking/TeguEntrance",
+    "source_line":  8,
+    "script_or_resource_property":  "retreat_speed_mps",
+    "unit":  "m/s",
+    "data_type":  "float",
+    "default_value":  "3.0",
+    "current_implementation_value":  "3.0",
+    "minimum":  "UNKNOWN",
+    "maximum":  "UNKNOWN",
+    "step":  "UNKNOWN",
+    "range_scope":  "UNKNOWN",
+    "scene_overrides":  [
+
+                        ],
+    "official_design_value":  "UNKNOWN",
+    "design_status":  "PROPOSED",
+    "implementation_status":  "IMPLEMENTED",
+    "runtime_effective_value":  "独立开场键盘场景回归覆盖行为；节奏和观感由设计者验收（UNVERIFIED）。",
+    "increase_effect":  "更快到达出口",
+    "decrease_effect":  "撤离画面持续更久",
+    "git_commit":  "56ed4b6 + O04 workspace",
+    "last_verified":  "2026-11-24",
+    "data_source":  "scripts/opening/opening_tegu.gd",
+    "evidence_refs":  [
+                          "logs/agent_workflow/o04_rescue/final-opening_rescue-engine.log",
+                          "logs/agent_workflow/o04_shoal_hold/opening_rescue-engine.log"
+                      ],
+    "formula_ids":  [
+
+                    ],
+    "calculation_dependencies":  [
+
+                                 ],
+    "history":  [
+                    {
+                        "date":  "2026-11-22",
+                        "before":  "N/A",
+                        "after":  "3.0",
+                        "reason":  "仅白木救援，蜥受击后沿岸撤离。",
+                        "approval":  "PROPOSED"
+                    },
+                    {
+                        "date":  "2026-11-24",
+                        "before":  "3.0 用于整条撤离路线",
+                        "after":  "3.0 仅岸段",
+                        "reason":  "水段缩时，保留岸段节奏",
+                        "approval":  "PROPOSED"
+                    }
+                ]
+},
+{
+    "parameter_id": "PAR-ENCOUNTERS-OPENING-RESCUE-TEGU-RECOIL-SECONDS",
+    "chinese_name": "开场蜥受击缩身时间",
+    "system": "encounters",
+    "category": "H",
+    "purpose": "生产命中受理后先播放缩身，再撤离。",
+    "file_path": "scripts/opening/opening_tegu.gd",
+    "node_path": "OpeningSequence/Bay/Blocking/TeguEntrance",
+    "source_line": 9,
+    "script_or_resource_property": "recoil_seconds",
+    "unit": "s",
+    "data_type": "float",
+    "default_value": "0.30",
+    "current_implementation_value": "0.30",
+    "minimum": "UNKNOWN",
+    "maximum": "UNKNOWN",
+    "step": "UNKNOWN",
+    "range_scope": "UNKNOWN",
+    "scene_overrides": [],
+    "official_design_value": "UNKNOWN",
+    "design_status": "PROPOSED",
+    "implementation_status": "IMPLEMENTED",
+    "runtime_effective_value": "独立开场键盘场景回归覆盖行为；节奏和观感由设计者验收（UNVERIFIED）。",
+    "increase_effect": "受击姿态停留更久",
+    "decrease_effect": "较快开始撤离",
+    "git_commit": "56ed4b6 + O04 workspace",
+    "last_verified": "2026-11-22",
+    "data_source": "scripts/opening/opening_tegu.gd",
+    "evidence_refs": [
+        "logs/agent_workflow/o04_rescue/final-opening_rescue-engine.log"
+    ],
+    "formula_ids": [],
+    "calculation_dependencies": [],
+    "history": [
+        {
+            "date": "2026-11-22",
+            "before": "N/A",
+            "after": "0.30",
+            "reason": "生产命中受理后先播放缩身，再撤离。",
+            "approval": "PROPOSED"
+        }
+    ]
+},
+{
+    "parameter_id": "PAR-PRESENTATION-OPENING-RESCUE-TEGU-VISUAL-SCALE",
+    "chinese_name": "白木蜥骨架展示倍率",
+    "system": "presentation",
+    "category": "I",
+    "purpose": "沿用 Main 的当前展示量级。只缩放开场展示骨架。",
+    "file_path": "scripts/opening/opening_tegu.gd",
+    "node_path": "OpeningSequence/Bay/Blocking/TeguEntrance",
+    "source_line": 10,
+    "script_or_resource_property": "visual_scale",
+    "unit": "ratio",
+    "data_type": "float",
+    "default_value": "1.3",
+    "current_implementation_value": "1.3",
+    "minimum": "UNKNOWN",
+    "maximum": "UNKNOWN",
+    "step": "UNKNOWN",
+    "range_scope": "UNKNOWN",
+    "scene_overrides": [],
+    "official_design_value": "UNKNOWN",
+    "design_status": "PROPOSED",
+    "implementation_status": "IMPLEMENTED",
+    "runtime_effective_value": "独立开场键盘场景回归覆盖行为；节奏和观感由设计者验收（UNVERIFIED）。",
+    "increase_effect": "画面中的蜥更大",
+    "decrease_effect": "画面中的蜥更小",
+    "git_commit": "56ed4b6 + O04 workspace",
+    "last_verified": "2026-11-22",
+    "data_source": "scripts/opening/opening_tegu.gd",
+    "evidence_refs": [
+        "logs/agent_workflow/o04_rescue/final-opening_rescue-engine.log"
+    ],
+    "formula_ids": [],
+    "calculation_dependencies": [],
+    "history": [
+        {
+            "date": "2026-11-22",
+            "before": "N/A",
+            "after": "1.3",
+            "reason": "沿用 Main 的当前展示量级。只缩放开场展示骨架。",
+            "approval": "PROPOSED"
+        }
+    ]
+},
+{
+    "parameter_id": "PAR-PRESENTATION-OPENING-RESCUE-BODY-SCREEN-BOTTOM",
+    "chinese_name": "白木救援母体取景下沿",
+    "system": "presentation",
+    "category": "I",
+    "purpose": "独立开场就绪时覆盖跟随镜头的母体构图。",
+    "file_path": "scripts/opening/opening_sequence.gd",
+    "node_path": "OpeningSequence",
+    "source_line": 14,
+    "script_or_resource_property": "rescue_body_screen_bottom",
+    "unit": "normalized screen y",
+    "data_type": "float",
+    "default_value": "0.76",
+    "current_implementation_value": "0.76",
+    "minimum": "UNKNOWN",
+    "maximum": "UNKNOWN",
+    "step": "UNKNOWN",
+    "range_scope": "UNKNOWN",
+    "scene_overrides": [],
+    "official_design_value": "UNKNOWN",
+    "design_status": "PROPOSED",
+    "implementation_status": "IMPLEMENTED",
+    "runtime_effective_value": "独立开场键盘场景回归覆盖行为；节奏和观感由设计者验收（UNVERIFIED）。",
+    "increase_effect": "母体排在更靠画面下边",
+    "decrease_effect": "角色与动作更靠画面中央",
+    "git_commit": "56ed4b6 + O04 workspace",
+    "last_verified": "2026-11-22",
+    "data_source": "scripts/opening/opening_sequence.gd",
+    "evidence_refs": [
+        "logs/agent_workflow/o04_rescue/final-opening_rescue-engine.log"
+    ],
+    "formula_ids": [],
+    "calculation_dependencies": [
+        "PAR-PRESENTATION-CAMERA_RIG-BODY_SCREEN_BOTTOM"
+    ],
+    "history": [
+        {
+            "date": "2026-11-22",
+            "before": "N/A",
+            "after": "0.76",
+            "reason": "独立开场就绪时覆盖跟随镜头的母体构图。",
+            "approval": "PROPOSED"
+        }
+    ]
+},
+{
+    "parameter_id":  "PAR-PRESENTATION-OPENING-RESCUE-ALARM-CAPTION-PIXEL-SIZE",
+    "chinese_name":  "白木警报字幕字像素尺寸",
+    "system":  "presentation",
+    "category":  "I",
+    "purpose":  "历史头顶字幕尺寸。当前用屏幕字母 A 和水纹。",
+    "file_path":  "scripts/opening/opening_alarm_cues.gd",
+    "node_path":  "OpeningSequence/OpeningAlarmCues",
+    "source_line":  68,
+    "script_or_resource_property":  "subtitle.pixel_size",
+    "unit":  "m/pixel",
+    "data_type":  "float",
+    "default_value":  "0.009",
+    "current_implementation_value":  "N/A，已停用",
+    "minimum":  "UNKNOWN",
+    "maximum":  "UNKNOWN",
+    "step":  "UNKNOWN",
+    "range_scope":  "UNKNOWN",
+    "scene_overrides":  [
+
+                        ],
+    "official_design_value":  "UNKNOWN",
+    "design_status":  "DEPRECATED",
+    "implementation_status":  "NOT_IMPLEMENTED",
+    "runtime_effective_value":  "历史头顶字幕尺寸。当前用屏幕字母 A 和水纹。",
+    "increase_effect":  "世界空间字幕加大",
+    "decrease_effect":  "世界空间字幕缩小",
+    "git_commit":  "56ed4b6 + O04 workspace",
+    "last_verified":  "2026-11-22",
+    "data_source":  "scripts/opening/opening_alarm_cues.gd",
+    "evidence_refs":  [
+                          "logs/agent_workflow/o04_rescue/final-opening_rescue-engine.log"
+                      ],
+    "formula_ids":  [
+
+                    ],
+    "calculation_dependencies":  [
+
+                                 ],
+    "history":  [
+                    {
+                        "date":  "2026-11-22",
+                        "before":  "0.018",
+                        "after":  "0.009",
+                        "reason":  "缩小定位字幕，给母体嘴部及蜥腾出画面。",
+                        "approval":  "PROPOSED"
+                    },
+                    {
+                        "date":  "2026-11-24",
+                        "before":  "0.009",
+                        "after":  "停用",
+                        "reason":  "移除幼体头顶文字",
+                        "approval":  "DEPRECATED"
+                    }
+                ]
+},
+{
+    "parameter_id":  "PAR-ENCOUNTERS-OPENING-RESCUE-TEGU-WAYPOINTS",
+    "chinese_name":  "白木蜥靠近与撤离点",
+    "system":  "encounters",
+    "category":  "H",
+    "purpose":  "陆上短走到岸边，确认入水后沿更长水路游向就位点并面向掉队幼体。沿入水路径撤离。",
+    "file_path":  "scenes/opening/opening_sequence.tscn",
+    "node_path":  "OpeningSequence/WhitewoodRescue",
+    "source_line":  81,
+    "script_or_resource_property":  "Spawn / Shore / WaterEntry / Threat / Exit positions",
+    "unit":  "m",
+    "data_type":  "Vector3[5]",
+    "default_value":  "Spawn (-7.55, 0.735, 20.2), Shore (-6.68, 0.735, 19.65), WaterEntry (-6.32, 0.19, 19.65), Threat (-3.65, 0.19, 13.05), Exit (-9.6, 0.735, 20.2)",
+    "current_implementation_value":  "Spawn (-7.55, 0.735, 20.2), Shore (-6.68, 0.735, 19.65), WaterEntry (-6.32, 0.19, 19.65), Threat (-3.65, 0.19, 13.05), Exit (-9.6, 0.735, 20.2)",
+    "minimum":  "UNKNOWN",
+    "maximum":  "UNKNOWN",
+    "step":  "UNKNOWN",
+    "range_scope":  "UNKNOWN",
+    "scene_overrides":  [
+
+                        ],
+    "official_design_value":  "UNKNOWN",
+    "design_status":  "PROPOSED",
+    "implementation_status":  "IMPLEMENTED",
+    "runtime_effective_value":  "独立开场键盘场景回归覆盖行为；节奏和观感由设计者验收（UNVERIFIED）。",
+    "increase_effect":  "按岸线与动作覆盖调整",
+    "decrease_effect":  "按岸线与动作覆盖调整",
+    "git_commit":  "56ed4b6 + O04 workspace",
+    "last_verified":  "2026-11-24",
+    "data_source":  "scenes/opening/opening_sequence.tscn",
+    "evidence_refs":  [
+                          "logs/agent_workflow/o04_rescue/final-opening_rescue-engine.log"
+                      ],
+    "formula_ids":  [
+                        "F-FLOW-OPENING-WHITEWOOD-RESCUE"
+                    ],
+    "calculation_dependencies":  [
+
+                                 ],
+    "history":  [
+                    {
+                        "date":  "2026-11-22",
+                        "before":  "N/A",
+                        "after":  "Shore (-6.6, 0.735, -12.4), Threat (-3.65, 0.19, -8.95), Exit (-9.6, 0.735, -18.3)",
+                        "reason":  "共享岸边过渡点，浅水等待，退回岸上终点。影响警戒半径与玩家咬击可达性。",
+                        "approval":  "PROPOSED"
+                    },
+                    {
+                        "date":  "2026-11-24",
+                        "before":  "Shore (-6.6, 0.735, -12.4), Threat (-3.65, 0.19, -8.95), Exit (-9.6, 0.735, -18.3)",
+                        "after":  "Shore (-7.6, 0.735, 9.6), Threat (-3.65, 0.19, 13.05), Exit (-9.6, 0.735, 3.7)",
+                        "reason":  "与白木段同步沿下游移动；过岸点对齐既有西岸",
+                        "approval":  "PROPOSED"
+                    },
+                    {
+                        "date":  "2026-11-24",
+                        "before":  "Shore (-7.6, 0.735, 9.6), Threat (-3.65, 0.19, 13.05), Exit (-9.6, 0.735, 3.7)",
+                        "after":  "Spawn (-7.55, 0.735, 20.2), Shore (-6.68, 0.735, 19.65), WaterEntry (-6.32, 0.19, 19.65), Threat (-3.65, 0.19, 13.05), Exit (-9.6, 0.735, 20.2)",
+                        "reason":  "陆上标记路段约 1.03 m，入水点到就位点约 7.12 m",
+                        "approval":  "PROPOSED"
+                    }
+                ]
+},
+{
+    "parameter_id":  "PAR-FLOW-OPENING-RESCUE-JUVENILE-WAYPOINTS",
+    "chinese_name":  "白木救援会合点",
+    "system":  "flow",
+    "category":  "H",
+    "purpose":  "掉队幼体在浅滩的会合点；其他四只保持开场站位。",
+    "file_path":  "scenes/opening/opening_sequence.tscn",
+    "node_path":  "OpeningSequence/WhitewoodRescue",
+    "source_line":  93,
+    "script_or_resource_property":  "Regroup.position",
+    "unit":  "m",
+    "data_type":  "Vector3",
+    "default_value":  "Regroup (0.6, 0.2, 25.8)",
+    "current_implementation_value":  "Regroup (0.6, 0.2, 25.8)",
+    "minimum":  "UNKNOWN",
+    "maximum":  "UNKNOWN",
+    "step":  "UNKNOWN",
+    "range_scope":  "UNKNOWN",
+    "scene_overrides":  [
+
+                        ],
+    "official_design_value":  "UNKNOWN",
+    "design_status":  "PROPOSED",
+    "implementation_status":  "IMPLEMENTED",
+    "runtime_effective_value":  "掉队者在命中后起游并实际到点，四只仍在开场阵型。蜥撤离且幼体归队后显示幼体群警报字幕。",
+    "increase_effect":  "按构图与间距调整",
+    "decrease_effect":  "按构图与间距调整",
+    "git_commit":  "56ed4b6 + O04 workspace",
+    "last_verified":  "2026-11-24",
+    "data_source":  "scenes/opening/opening_sequence.tscn",
+    "evidence_refs":  [
+                          "logs/agent_workflow/o04_rescue/final-opening_rescue-engine.log",
+                          "logs/agent_workflow/o04_shoal_hold/opening_rescue-engine.log",
+                          "logs/agent_workflow/o04_quick_regroup/rescue-engine.log",
+                          "logs/agent_workflow/o04_slower_juvenile/rescue-engine.log"
+                      ],
+    "formula_ids":  [
+                        "F-FLOW-OPENING-WHITEWOOD-RESCUE"
+                    ],
+    "calculation_dependencies":  [
+
+                                 ],
+    "history":  [
+                    {
+                        "date":  "2026-11-22",
+                        "before":  "N/A",
+                        "after":  "ShoalStart (-1.65, 0.2, -8.65), Regroup (-2.75, 0.2, -5.3)",
+                        "reason":  "同行者从白木旁游向原灰盒同伴落点，掉队者在其附近归队。两个目的地均到达才交接。",
+                        "approval":  "PROPOSED"
+                    },
+                    {
+                        "date":  "2026-11-23",
+                        "before":  "ShoalStart (-1.65, 0.2, -8.65), Regroup (-2.75, 0.2, -5.3)",
+                        "after":  "RegroupGroup (0, 0.2, 1.2), Regroup (-0.25, 0.2, -0.7)",
+                        "reason":  "将四只幼体的会合点放在白木下游，掉队者独自在白木等救",
+                        "approval":  "PROPOSED"
+                    },
+                    {
+                        "date":  "2026-11-24",
+                        "before":  "RegroupGroup (0, 0.2, 1.2), Regroup (-0.25, 0.2, -0.7)",
+                        "after":  "RegroupGroup (0, 0.2, 23.2), Regroup (-0.25, 0.2, 21.3)",
+                        "reason":  "会合点与白木段同步平移，保持掉队幼体实际归队",
+                        "approval":  "PROPOSED"
+                    },
+                    {
+                        "date":  "2026-11-24",
+                        "before":  "RegroupGroup (0, 0.2, 23.2), Regroup (-0.25, 0.2, 21.3)",
+                        "after":  "Regroup (0.6, 0.2, 25.8)",
+                        "reason":  "掉队者游回原浅滩阵型；原组会合字段退出运行",
+                        "approval":  "PROPOSED"
+                    }
+                ]
+},
+{
+    "parameter_id": "PAR-ENCOUNTERS-OPENING-RESCUE-TEGU-HURTBOX-SIZE",
+    "chinese_name": "白木蜥咬结合格接触盒",
+    "system": "encounters",
+    "category": "H",
+    "purpose": "参考继承的新湾蜥尺寸，交给生产咬合扫掠，注册层沿用现有资源。",
+    "file_path": "scenes/opening/opening_sequence.tscn",
+    "node_path": "TeguHurtbox",
+    "source_line": 9,
+    "script_or_resource_property": "size",
+    "unit": "m",
+    "data_type": "Vector3",
+    "default_value": "Vector3(0.59, 0.37, 1.57)",
+    "current_implementation_value": "Vector3(0.59, 0.37, 1.57)",
+    "minimum": "UNKNOWN",
+    "maximum": "UNKNOWN",
+    "step": "UNKNOWN",
+    "range_scope": "UNKNOWN",
+    "scene_overrides": [],
+    "official_design_value": "UNKNOWN",
+    "design_status": "PROPOSED",
+    "implementation_status": "IMPLEMENTED",
+    "runtime_effective_value": "独立开场键盘场景回归覆盖行为；节奏和观感由设计者验收（UNVERIFIED）。",
+    "increase_effect": "扩大物理扫掠的目标体积",
+    "decrease_effect": "缩小物理扫掠的目标体积",
+    "git_commit": "56ed4b6 + O04 workspace",
+    "last_verified": "2026-11-22",
+    "data_source": "scenes/opening/opening_sequence.tscn",
+    "evidence_refs": [
+        "logs/agent_workflow/o04_rescue/final-opening_rescue-engine.log"
+    ],
+    "formula_ids": [],
+    "calculation_dependencies": [
+        "PAR-WORLD-OPENING-BAY-TEGU-SIZE",
+        "PAR-ENCOUNTERS-P08-BITE-HURTBOX_MASK"
+    ],
+    "history": [
+        {
+            "date": "2026-11-22",
+            "before": "N/A",
+            "after": "Vector3(0.59, 0.37, 1.57)",
+            "reason": "参考继承的新湾蜥尺寸，交给生产咬合扫掠，注册层沿用现有资源。",
+            "approval": "PROPOSED"
+        }
+    ]
+},
+{
+    "parameter_id":  "PAR-FLOW-OPENING-REVEAL-SECONDS",
+    "chinese_name":  "开场揭示的排演时长",
+    "system":  "flow",
+    "category":  "I",
+    "purpose":  "旧版另一岸豹镜头的配时。保留场景中的排演值与历史。",
+    "file_path":  "scenes/opening/opening_sequence.tscn",
+    "node_path":  "OpeningSequence/Reveal/ShotTimer",
+    "source_line":  135,
+    "script_or_resource_property":  "wait_time",
+    "unit":  "s",
+    "data_type":  "float",
+    "default_value":  "2.5",
+    "current_implementation_value":  "2.5",
+    "minimum":  "UNKNOWN",
+    "maximum":  "UNKNOWN",
+    "step":  "UNKNOWN",
+    "range_scope":  "UNKNOWN",
+    "scene_overrides":  [
+
+                        ],
+    "official_design_value":  "UNKNOWN",
+    "design_status":  "DEPRECATED",
+    "implementation_status":  "NOT_IMPLEMENTED",
+    "runtime_effective_value":  "旧计时器仍在场景中。开场自动回放验证归队后计时器保持停止，当前字幕等待实际撤离和归队。",
+    "increase_effect":  "当前开场无运行影响",
+    "decrease_effect":  "当前开场无运行影响",
+    "git_commit":  "56ed4b6 + O04 group alarm workspace",
+    "last_verified":  "2026-11-24",
+    "data_source":  "scenes/opening/opening_sequence.tscn",
+    "evidence_refs":  [
+                          "logs/agent_workflow/o03_opening_flow/flow-test-engine.log",
+                          "logs/agent_workflow/o04_calibration/opening_flow-engine.log",
+                          "logs/agent_workflow/o04_group_alarm/rescue-engine.log"
+                      ],
+    "formula_ids":  [
+
+                    ],
+    "calculation_dependencies":  [
+
+                                 ],
+    "history":  [
+                    {
+                        "date":  "2026-11-22",
+                        "before":  "N/A",
+                        "after":  "2.5",
+                        "reason":  "O03 开场揭示的排演计时",
+                        "approval":  "PROPOSED"
+                    },
+                    {
+                        "date":  "2026-11-23",
+                        "before":  "2.5 两个揭示共用",
+                        "after":  "2.5 仅豹揭示",
+                        "reason":  "首镜改为浅滩校准等待；白木由真实警报与阅读时段控制",
+                        "approval":  "PROPOSED"
+                    },
+                    {
+                        "date":  "2026-11-24",
+                        "before":  "2.5 s 豹镜头",
+                        "after":  "运行停用，保留原场景值 2.5 s",
+                        "reason":  "用户要求取消豹镜头，改为原视角幼体群警报字幕。",
+                        "approval":  "DEPRECATED"
+                    }
+                ]
+},
+{
     "parameter_id": "PAR-INPUT-POSE_RECEIVER-HEAD_SHAKE_SWEEP_DEGREES",
     "chinese_name": "摇头触发水花的单程偏航差",
     "system": "input",
@@ -1619,7 +2958,7 @@
     "purpose":  "Uniform presentation size derived from actual visible mother length and v3 Jaguar reference bounds. Logical shape is independent.",
     "official_design_value":  "UNKNOWN",
     "current_implementation_value":  "0.5 * 7.18930904015761 m / 1.4165270924568176 m = 2.53765320777893 on current map, giving 3.59465452007881 m",
-    "runtime_effective_value":  "Godot measured 3.59465452007881 m visible Jaguar length; body shape and sole anchor retained",
+    "runtime_effective_value":  "P09 real-map lab measured 3.59465452007881 m visible Jaguar length. The earlier O04 model reveal is historical evidence.",
     "unit":  "dimensionless scale",
     "data_type":  "derived float",
     "default_value":  "1.0 fallback if a visible mother mesh or positive length is unavailable",
@@ -1632,9 +2971,10 @@
                                      "PAR-PRESENTATION-MAIN-MODEL_SCALE-78EEA70E5A",
                                      "PAR-PRESENTATION-P09-JAGUAR-RIG-GEOMETRY"
                                  ],
-    "use_conditions":  "Independent P09 lab only",
+    "use_conditions":  "P09 encounter lab and Main.",
     "affected_modules":  [
                              "scripts/animal/jaguar_encounter_lab.gd",
+                             "scripts/animal/jaguar_encounter_display.gd",
                              "scripts/animal/jaguar_hurt_regions.gd"
                          ],
     "data_source":  "P09 authorized procedural proposals; source rig measured; no numeric approval",
@@ -1661,6 +3001,22 @@
                         "reason":  "User requested half the previous visible size",
                         "before":  "1.0 x mother length, 7.189309 m, model scale 5.075306",
                         "approval":  "Half-size request; dynamic calculation, no change to approved collision/attack geometry"
+                    },
+                    {
+                        "git_commit":  "56ed4b6 + O04 workspace",
+                        "date":  "2026-11-22",
+                        "before":  "Main and lab use the 0.5 length ratio",
+                        "after":  "Same 0.5 ratio, also consumed by the O04 dry reveal",
+                        "reason":  "Use the Main jaguar model and display scale in the independent opening",
+                        "approval":  "Already registered ratio reused; design status remains PROPOSED"
+                    },
+                    {
+                        "git_commit":  "56ed4b6 + O04 group alarm workspace",
+                        "date":  "2026-11-24",
+                        "before":  "Main, lab and the independent opening reveal use the 0.5 ratio",
+                        "after":  "Main and lab use the 0.5 ratio",
+                        "reason":  "The user replaced the opening reveal with a group alarm subtitle.",
+                        "approval":  "Usage updated; design status remains PROPOSED"
                     }
                 ],
     "design_status":  "PROPOSED",
@@ -1691,10 +3047,11 @@
                           "resources/animal/jaguar_p09_v1.tres":  "4cbfe3b0f2ff4478cb2a7fb5b0e0d2f2149e75f6103ab7d8f2d068c0f2456792",
                           "scripts/animal/jaguar_encounter_lab.gd":  "32ff219cff5f5639a742150271f6b7d9a451a235c409fb00ac0bf8719c43d61e"
                       },
-    "verification_scope":  "37 controlled real-map checks, including half length, ground anchor and underwater/waterline cases; visuals UNVERIFIED",
+    "verification_scope":  "37 historical real-map checks, including half length, ground anchor and waterline. Opening scale and material were checked for the earlier reveal only. Designer view UNVERIFIED.",
     "evidence":  [
                      "logs/agent_workflow/p09_size_bite/summary.json",
-                     "logs/agent_workflow/p09_half_head/summary.json"
+                     "logs/agent_workflow/p09_half_head/summary.json",
+                     "logs/agent_workflow/o04_main_models/opening_rescue-engine.log"
                  ]
 },
 {
@@ -37373,6 +38730,11 @@
                                         "context":  "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/MotherPlaceholder",
                                         "value":  0.3,
                                         "kind":  "export_after_ready"
+                                    },
+                                    {
+                                        "context":  "O04 独立开场白木救援",
+                                        "value":  0.3,
+                                            "kind":  "接近段减速范围，停距独立由动物包络和预留空隙推导"
                                     }
                                 ],
     "unit":  "m（按当前世界坐标约定）",
@@ -37418,6 +38780,14 @@
                         "reason":  "P05 now directly inherits production Mother; add consumer provenance only. Production source/default/approval unchanged",
                         "approval":  "No numeric approval inferred",
                         "after":  "0.3"
+                    },
+                    {
+                        "date":  "2026-11-24",
+                        "before":  "0.3",
+                        "after":  "0.3",
+                        "reason":  "O04 使用既有值作为减速范围与咬合停距的差值。定向检查验证松开停住和持续 W 到点自动停。",
+                        "approval":  "沿用实现值，未批准新数值",
+                        "log":  "logs/agent_workflow/o04_forward_only/rescue-engine.log"
                     }
                 ],
     "design_status":  "UNKNOWN",
@@ -37491,7 +38861,7 @@
                       }
                   ],
     "formula_ids":  [
-
+                        "F-FLOW-OPENING-WHITEWOOD-RESCUE"
                     ],
     "increase_effect":  "对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。",
     "decrease_effect":  "同上，改变前检查关联模块和边界；不猜测未确认的设计效果。",
@@ -52435,7 +53805,8 @@
                                             "node":  "/root/Main/Jaguar/JaguarAttack",
                                             "source":  "parameters/evidence/jaguar_main_runtime.json",
                                             "value":  2.5
-                                        }
+                                        },
+            {"context":"O04 独立开场","value":4.8463,"kind":"受击盒半对角、吻端偏移与扫掠半径求和的静态推导，实际命中行为已验","source":"logs/agent_workflow/o04_bite_clearance/rescue-engine.log"}
                                     ],
         "unit":  "m（按当前世界坐标约定）",
         "data_type":  "float",
@@ -52531,7 +53902,8 @@
                         },
             {"date":"2026-11-18","before":"2.8","after":"2.8","reason":"P08 opt-in candidate provider, unchanged defaults, old Combat25/25. Source hash/evidence apply only to this scope.","approval":"No design approval change"},
             {"date":"2026-11-18","before":"2.8","after":"2.8","reason":"P08.1 reuses P06 land/surface actions; one normal attack tier. No seed changes. Old production branch remains separate.","approval":"User confirms action/unified-tier intent only; existing numeric approval unchanged"},
-            {"date":"2026-11-18","before":"2.8","after":"2.8","reason":"P08.2 full-action continuous candidates; radius widened, front-sector assistance, actual Motor path; target geometry split/preserved","approval":"User approves expanded detection intent; exact new values PROPOSED, official UNKNOWN"}
+            {"date":"2026-11-18","before":"2.8","after":"2.8","reason":"P08.2 full-action continuous candidates; radius widened, front-sector assistance, actual Motor path; target geometry split/preserved","approval":"User approves expanded detection intent; exact new values PROPOSED, official UNKNOWN"},
+            {"date":"2026-11-24","before":"O04 2.8","after":"O04 4.8463（静态推导）","reason":"放大的吻端和蜥受击盒需要更宽的根节点粗筛，由局部扫掠和遮挡裁定接触。","approval":"PROPOSED","log":"logs/agent_workflow/o04_bite_clearance/rescue-engine.log"}
         ],
         "design_status":  "UNKNOWN",
         "implementation_status":  "VERIFIED",
@@ -52560,7 +53932,7 @@
                                 }
                             ],
         "runtime_assignments":  [
-
+            {"file":"scripts/opening/opening_rescue.gd","line":84,"text":"_opening.combat.attack_radius = maxf(_opening.combat.attack_radius, contact_range)","binding":"O04 的根节点粗筛半径覆盖吻端扫掠和蜥盒。实际接触仍由物理扫掠确认。"}
                                 ],
         "use_sites":  [
                           {
@@ -52616,7 +53988,8 @@
                             "F-J09-STEALTH",
                             "F-J10-BYPASS",
                             "F-J11-GUARD",
-            "F-P08-BITE"
+            "F-P08-BITE",
+            "F-FLOW-OPENING-WHITEWOOD-RESCUE"
         ],
         "increase_effect":  "扩大对应查询/到达/影响范围；不同用途对难度可能相反，按公式判断。",
         "decrease_effect":  "缩小对应范围；可能改变识别、退出证明或可达性。",
@@ -95019,7 +96392,7 @@
     "purpose":  "Independent P08 logic mouth sweep. Resource is sole runtime entry; no production migration.",
     "official_design_value":  "UNKNOWN",
     "current_implementation_value":  "Vector3(0, 0, -1.3)",
-    "runtime_effective_value": "UNVERIFIED numeric property dump; current defaults exercised by P08.2 82 behavior checks",
+    "runtime_effective_value": "UNVERIFIED numeric property dump; current defaults exercised by P08.2 82 behavior checks。O04 资源副本的 Z 根据吻端包络计算，本次为 -3.5875 m，开场实际命中通过。",
     "unit":  "m",
     "data_type":  "Vector3",
     "default_value":  "Vector3(0, 0, -1.3)",
@@ -95069,7 +96442,8 @@
                         "git_commit":  "f1ef417 + P08 workspace"
                     },
             {"date":"2026-11-18","before":"Vector3(0, 0, -1.3)","after":"Vector3(0, 0, -1.3)","reason":"P08.1 reuses P06 land/surface actions; one normal attack tier. No seed changes. Old production branch remains separate.","approval":"User confirms action/unified-tier intent only; existing numeric approval unchanged"},
-            {"date":"2026-11-18","before":"Vector3(0, 0, -1.3)","after":"Vector3(0, 0, -1.3)","reason":"P08.2 full-action continuous candidates; radius widened, front-sector assistance, actual Motor path; target geometry split/preserved","approval":"User approves expanded detection intent; exact new values PROPOSED, official UNKNOWN"}
+            {"date":"2026-11-18","before":"Vector3(0, 0, -1.3)","after":"Vector3(0, 0, -1.3)","reason":"P08.2 full-action continuous candidates; radius widened, front-sector assistance, actual Motor path; target geometry split/preserved","approval":"User approves expanded detection intent; exact new values PROPOSED, official UNKNOWN"},
+        {"date":"2026-11-24","before":"O04 (0, 0, -1.3)","after":"O04 (0, 0, -3.5875)","reason":"O04 扫掠对齐可见吻端，复制资源后局部覆盖。","approval":"PROPOSED","log":"logs/agent_workflow/o04_bite_clearance/rescue-engine.log"}
         ],
     "design_status":  "PROPOSED",
     "implementation_status":  "IMPLEMENTED",
@@ -95081,7 +96455,7 @@
 
                         ],
     "runtime_assignments":  [
-
+        {"file":"scripts/opening/opening_rescue.gd","line":80,"text":"bite.settings.mouth_offset_m.z = -snout_m","binding":"O04 独立开场资源副本按母鳄吻端包络与展示倍率计算，当前 Vector3(0, 0, -3.5875)"}
                             ],
     "source_hashes": {
     "scripts/animal/bite_settings.gd":  "ed82570f7f2b6d546a6f76316342c938d14eac5ce1b8482d0723c90f4e6e4e91",
@@ -95098,7 +96472,8 @@
 },
     "verification_scope": "P08.2 headless82/82; full-action early/recovery/expiry, 55deg assist, actual target-direction cover, bounded angle/height/range, low-fps executed water arc vs endpoint chord, reset/one-result verified; Combat25/25. Visual/hardware UNVERIFIED.",
     "formula_ids":  [
-                        "F-P08-BITE"
+                        "F-P08-BITE",
+        "F-FLOW-OPENING-WHITEWOOD-RESCUE"
                     ],
         "p08_1_evidence": {"date":"2026-11-18","scope":"P08.1 55/55 and legacy Combat25/25; P06 land/surface actions, full land motion, normal strength, phase/resource equality and cancel tested; visual/hardware UNVERIFIED","source_hashes":{"scripts/animal/bite_adapter.gd":"ce0e5b07269c856348e0b2ed4f4994d9d7352b9faaf7492967b387f97d4bcc6e","scripts/animal/bite_lab.gd":"214df9992ec266df1441f46aa401eb7a6fafd919f13813785b6784e0f08afbd2","scripts/level01/combat_resolver.gd":"42991b266beb9df333fb704f706fcd60b67022757577a9de9c10c18cd500cf3a","tests/animal_bite_test.gd":"880f0d413c8cf752e208348338645d45016a0be63a87a748a7d62d331cfac522","resources/animal/p06_attack_profile.tres":"07be435b2cb41dee91f5ab3b7341e7f638244a24bdbd5efdfd8545a36a2866a7"},"design_intent":"User confirmed P06 actions only and no strong/weak selection","numeric_approval":"Existing resource values unchanged; official numeric values remain UNKNOWN"},
         "p08_2_evidence": {"date":"2026-11-18","scope":"P08.2 headless82/82; full-action early/recovery/expiry, 55deg assist, actual target-direction cover, bounded angle/height/range, low-fps executed water arc vs endpoint chord, reset/one-result verified; Combat25/25. Visual/hardware UNVERIFIED.","source_hashes":{"scripts/animal/bite_settings.gd":"ed82570f7f2b6d546a6f76316342c938d14eac5ce1b8482d0723c90f4e6e4e91","resources/animal/p08_bite_settings.tres":"c07cd80dd1667c36c30c03f01a6f1275300d1fa61d44db7e38b1ffba3d058cca","scripts/animal/mouth_sweep.gd":"1ad5d5e24f7806ef0e07b21274ecf05af8d1ecbbfa984741605f1f974f72f46b","scripts/animal/bite_adapter.gd":"868ce59b26b58e7d6b26ead036670168aa5fbaec8e1dd8856ad60ccca659777c","scripts/animal/bite_event_bridge.gd":"840418943c61545f51dea451b8f57f0b75e50a55f5c81c36162efe2db30a8d11","scripts/animal/bite_lab.gd":"0d460f00503549a1cfa3deaac1976670d480f129d6b4c7f174761b01ffed14df","scripts/animal/bite_target.gd":"7190c61d409c1a61f844e57b1c0b0e816b48c7136c0988a3e1c0034b6cc42769","scripts/animal/animal_motor.gd":"cabb49e955e05504ee04c9a5586d3ec2f43ec231e27b388ccb6dd11b8d5a7433","scripts/level01/combat_resolver.gd":"58b5e902579021d726e76b6a88e0d81e8c6401a784b9936f5cc21a8f38b5f2ff","tests/animal_bite_test.gd":"559231dcf7e6be19ee3009a48fd07e21b86e683ffc93d810cd59034ad4725e4d","resources/animal/p06_attack_profile.tres":"07be435b2cb41dee91f5ab3b7341e7f638244a24bdbd5efdfd8545a36a2866a7"},"numeric_approval":"PROPOSED exact seeds; user confirms full-action/motion-domain/angle-tolerance intent, not exact numbers"}

@@ -1,5 +1,50 @@
 # 主循环、导演与守护整合
 
+## O04 白木救援
+
+第一步为 `calibration_ready`。浅滩待机时维持正常跟随，四只幼体按场景站位面向母体。InputGateway 确认摄像头就绪时启动独立五秒计时器，中断、重校准或重开会清掉计时。就绪后从实时跟随视角推镜。四只幼体全段留在浅滩开场站位，推镜和交回时母鳄也保持开场位置。
+
+`opening_sequence.gd` 从推镜时长减去蜥沿原路线的预计行进时间，再留一个物理帧，安排同一 Tween 的蜥出场回调。重开时原 Tween 和待执行回调一同取消。推镜期间顶部目标提示为空。跨入水点时，`opening_rescue.gd` 采样水底和水面以上的岸体，首次确认入水才提交 O03 危险事件。蜥抵达并面对幼体后，在同一物理帧切回跟随并暂停场景树。
+
+两次教学共用场景树暂停、InputGateway 轮询及暗层。独立开场的界面层采用始终处理模式，摄像头预览的同级画布和 HTTP 请求继承调试界面的过程模式。切回后显示「低头以前进」，正向输入恢复场景并收起字幕。母鳄实际到位后显示「按下 L2 + R2 以攻击」。新的一次空格或双扳机意向被交给下一次正常物理帧并请求生产咬合。直到 Resolver 和动作时钟结束，仅传递攻击反馈所需的扳机松开状态。重开或离场清理渐变、遮罩、信号和暂停。
+
+等待及推进 `tegu_approached` 时调用 InputGateway 的仅前进模式。正向意向制导朝向和速度，局部转向、避障和碰撞仍由生产 Motor 承担。停距叠加母鳄前缘、蜥展示包络与受击盒在接近方向的近边投影及预留空隙。减速范围内按剩余距离平方根限制前进意向。到停距并对准后送达 `tegu_approached`，暂停等待新的攻击意向。开场使用扫掠设置副本，吻端按展示倍率拟合。Resolver 的开场根节点粗筛覆盖该吻端及蜥盒。
+
+`opening_tegu.gd` 重开时以新出生代绑定当前蜥的咬合区域。到位后才开放受击。结算读取生产 Resolver 的攻击 ID，并与蜥受理的同一次 ID 核对，错过可重试。真实命中后，幼体以配置游速游向会合点，与蜥的撤离并行。命中动作恢复后，OpeningSequence 只向生产控制循环提交暂停移动的意向，画面、界面和撤离照常处理。蜥实际到岸上出口且脱离原警报点的警戒范围时解除白木警报。幼体实际抵达的结果在撤离步骤之后提交，两项都满足后，跟随视角显示幼体群警报占位字幕。R 重置动物与接触注册，T 保留遭遇状态。命中仍检查扫掠和遮挡。检查与未验项见[试玩单](../../../docs/opening/PLAYTEST.md)。
+
+## O03 独立开场
+
+`opening_sequence.tscn` 继承新湾控制入口。`opening_flow.gd` 持有节拍，遭遇生产者提交行动结果。母体通过 `MainMotherBite.bind_actor` 使用新湾水面，`SplashEscape.setup` 使用新湾水深回调，跟随镜头显式配置母体与相机路径。InputGateway 提供键盘开始、R、T 和动作意向。反馈仍从 OpeningControls 经 FeedbackManager 发给 DualSenseAdapter。
+
+结果生产者以对应的 `ticket()`（轮、幕、步骤）及唯一来源事件 ID 调用 `report(scope, kind, event_id, succeeded)`。流程校验票据、去重及期待结果，丢弃乱序。失败更新提示，切幕和镜头归还要求输入回中。救援幕内的步骤可衔接当前动作。R 清理镜头、动作、噪声与反馈，开始新轮。T 中断动作并校准。当前排演接到第 3 幕的幼体群警报占位。
+
+| 幕 | 进入与提示 | 发送者 → 流程的实际结果（按序） | 重试与清理 |
+|---|---|---|---|
+| 1 掉队 | 豹岸浅滩跟随视角等校准 | 输入就绪 `calibration_ready` → 推近白木 → 蜥入水 `juvenile_danger_started` | 蜥游到位并面向幼体时交回跟随 |
+| 2 救回 | 两次渐暗暂停分别等待前进和攻击 | 接近观察 `tegu_approached` → 本次蜥受理命中 `tegu_hit` 后开始并行归队和撤离 → 先提交 `tegu_withdrawn` 再提交 `juveniles_regrouped` | 收招后锁住母鳄位置和朝向。撤离与归队俱全才显示幼体群警报 |
+| 3 第二个危险 | 沿用跟随镜头，字幕「（身后的幼体群发出警报）」 | `juvenile_group_alarm_resolved` 由后续玩法接入 | 当前场景保持字幕与位置。按 R 重开 |
+| 4 快转迎敌 | 快转完成后提示前进 | 实际转完且面向豹 `turn_completed_facing_jaguar` → 实际接近 `jaguar_approached` | 转身撞停或没接近留在原步骤；丢弃提前指令 |
+| 5 正面受挫 | 看豹前兆，受击后等恢复 | 豹反扑实际命中 `jaguar_counter_hit` → 母体实际在浅水恢复 `mother_recovered_in_shallows` | 扑空重新接近；恢复后清掉旧动作 |
+| 6 甩水 | 浅水里对豹甩水 | 豹接收器确认视觉干扰 `jaguar_sight_disrupted` | 干地、打偏、冷却可重试；水花释放本身未过关 |
+| 7 护送 | 带队进湾，等队尾 | 护送观察据逐只抵达确认 `all_juveniles_in_refuge` | 仍缺一只则继续等待或回头；超窗由本幕玩法恢复干扰机会 |
+| 8 绕后 | 走遮挡路线并观察朝向 | 感知与战斗确认合法命中 `jaguar_ambush_hit` → 活豹抵达退场路终点 `jaguar_exited_alive` | 暴露后退回遮挡重试；实际离场才解除威胁 |
+| 9 团聚 | 松手等母鳄 | 返航观察确认幼体到齐、威胁解除且已团聚 `mother_reunited` | 已在照料范围可确认；完成只发一次 |
+
+### O03 开场事件表
+
+| 事件 | 发送者 | 发送时机 | 接收者 | 空缺替代 |
+|---|---|---|---|---|
+| 幼体危险开始 `danger_changed(active=true)` | O04 真实幼体危险观察，经 `OpeningSequence.report_juvenile_danger` | 蜥确认入水时捕获票据并生成稳定事件 ID | OpeningFlow、屏幕字母、位置水纹、可选短鸣和 FeedbackManager | 静音保留字母及水纹。观察者缺失时留在第一幕 |
+| 幼体危险解除 `danger_changed(active=false)` | 同一危险观察者 | 同一威胁实际离开/解除，角色释放前送达 | 字母、水纹、短鸣与 FeedbackManager 清理相应线索；其他威胁仍可保留提示 | 缺解除事件时等待真实结果。离幕或重开清理残留 |
+| 豹发现 `jaguar_discovered` | 后续豹的 `JaguarPerception.mother_confirmed` → `events.report_jaguar_sight` | 对该对象本轮首次持续视觉确认 | `jaguar_sight_changed` → 后续遭遇判定 | 等待实际确认。声音线索可以被调查 |
+| 豹失视 `jaguar_lost_sight` | `JaguarPerception.mother_lost` → 同一接口 | 上一次已确认，现因遮挡或干扰失去确认；携带最后所见位置 | 同一信号 → 后续失视 / 遮挡判定 | 继续等真实失视 |
+| 豹重新确认 `jaguar_reconfirmed` | `JaguarPerception.mother_confirmed` → 同一接口 | 对同一对象曾失视，再次持续确认 | 同一信号 → 后续追踪 / 暴露判定 | 等待实际重新确认 |
+| AI 声学线索 `OFFSPRING_WARNING` | 真实危险观察者显式提供玩法可听半径，由 OpeningSequence 转交 NoiseEmitter | 危险开始被受理且提供正的可听半径时单独发出 | `noise_emitted` → 未来豹听觉，按 `opening_ticket` 检查现轮现幕 | 当前可听半径缺省为 0。无 AI 线索时视觉感知仍可工作 |
+
+危险事件携带 `ticket`、`id`、`juvenile`、`threat`、世界坐标 `position`、`active` 和文本字段 `label`。首次警报结算再分发反馈，避免切幕打断首次反馈；掉队至救回只携带已受理的危险状态。其他幕边界清理定位和短鸣，R 也清理重复 ID、触觉、噪声快照和感知状态。旧轮和旧幕事件直接拒绝，生产者保留观察时票据。视觉确认的有效状态可跨幕延续，每条投递仍须属于当前轮幕。
+
+给 `OpeningSequence.juvenile_call` 指定正式 AudioStream 即可换音轨，留空则断开短鸣订阅。开场触觉只走 FeedbackManager → DualSenseAdapter。AI 声学线索有自己的 NoiseEmitter 事件，关联同一危险 ID，其通知所在的轮幕用于筛选。真实幼体危险来自 O04，豹感知由后续幕接入。带替身的事件单测与真实场景的救援回归分别运行。
+
 ## J11 当前接线（覆盖下方历史缺口）
 GameLoop动态添加JaguarIntegration，不改main.tscn。Actor.guard_context()只读返回active/direct/position/state/search_end；semantic_event按确认边沿及状态变化转发jaguar_confirmed/chase/lost_target/search/splash/recovering/patrol。Integration消费这些语义接口，不修改Encounter状态或导航。nest_danger仅活豹中心进入A；真实确认、直接战斗或豹攻击范围内接触阻止新回归请求。搜索不等于幼体危险，也不计已放弃后的追杀。
 

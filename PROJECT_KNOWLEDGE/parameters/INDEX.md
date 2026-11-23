@@ -132,6 +132,13 @@
 | PAR-HISTORICAL-JAGUAR_MOTION-PATROL_RETRY_SECONDS | 历史六点巡逻试作：PATROL_RETRY_SECONDS | encounters/E | UNKNOWN | [Design](../systems/encounters/DESIGN.md#par-historical-jaguar_motion-patrol_retry_seconds) |
 | PAR-HISTORICAL-JAGUAR_MOTION-PATROL_SPEED | 历史六点巡逻试作：PATROL_SPEED | encounters/E | UNKNOWN | [Design](../systems/encounters/DESIGN.md#par-historical-jaguar_motion-patrol_speed) |
 | PAR-ENCOUNTERS-MAIN-TEGU-P10-PACE-SCALE | Main 泰加蜥活动倍率 | encounters/H | PROPOSED | [Design](../systems/encounters/DESIGN.md#par-encounters-main-tegu-p10-pace-scale) |
+| PAR-ENCOUNTERS-OPENING-RESCUE-TEGU-APPROACH-SPEED-MPS | 开场蜥沿岸接近速度 | encounters/H | PROPOSED | [Design](../systems/encounters/DESIGN.md#par-encounters-opening-rescue-tegu-approach-speed-mps) |
+| PAR-ENCOUNTERS-OPENING-RESCUE-TEGU-HURTBOX-SIZE | 白木蜥咬结合格接触盒 | encounters/H | PROPOSED | [Design](../systems/encounters/DESIGN.md#par-encounters-opening-rescue-tegu-hurtbox-size) |
+| PAR-ENCOUNTERS-OPENING-RESCUE-TEGU-RECOIL-SECONDS | 开场蜥受击缩身时间 | encounters/H | PROPOSED | [Design](../systems/encounters/DESIGN.md#par-encounters-opening-rescue-tegu-recoil-seconds) |
+| PAR-ENCOUNTERS-OPENING-RESCUE-TEGU-RETREAT-SPEED-MPS | 开场蜥撤离速度 | encounters/H | PROPOSED | [Design](../systems/encounters/DESIGN.md#par-encounters-opening-rescue-tegu-retreat-speed-mps) |
+| PAR-ENCOUNTERS-OPENING-RESCUE-TEGU-WAYPOINTS | 白木蜥靠近与撤离点 | encounters/H | PROPOSED | [Design](../systems/encounters/DESIGN.md#par-encounters-opening-rescue-tegu-waypoints) |
+| PAR-ENCOUNTERS-OPENING-TEGU-SWIM-APPROACH-SPEED-MPS | 开场蜥水中接近速度 | encounters/H | PROPOSED | [Design](../systems/encounters/DESIGN.md#par-encounters-opening-tegu-swim-approach-speed-mps) |
+| PAR-ENCOUNTERS-OPENING-TEGU-SWIM-RETREAT-SPEED-MPS | 开场蜥水中撤离速度 | encounters/H | PROPOSED | [Design](../systems/encounters/DESIGN.md#par-encounters-opening-tegu-swim-retreat-speed-mps) |
 | PAR-ENCOUNTERS-P08-BITE-ASSIST_ARC_DEGREES | P08命中容差 assist_arc_degrees | encounters/H | PROPOSED | [Design](../systems/encounters/DESIGN.md#par-encounters-p08-bite-assist_arc_degrees) |
 | PAR-ENCOUNTERS-P08-BITE-ASSIST_RANGE_M | P08命中容差 assist_range_m | encounters/H | PROPOSED | [Design](../systems/encounters/DESIGN.md#par-encounters-p08-bite-assist_range_m) |
 | PAR-ENCOUNTERS-P08-BITE-HURTBOX_MASK | P08实验咬击 hurtbox_mask | encounters/H | PROPOSED | [Design](../systems/encounters/DESIGN.md#par-encounters-p08-bite-hurtbox_mask) |
@@ -479,6 +486,18 @@
 | PAR-FLOW-LEVEL_DIRECTOR-FIRST_RESOLVED_SECONDS | 弱敌解除后强敌请求等待 | flow/A | UNKNOWN | [Design](../systems/flow/DESIGN.md#par-flow-level_director-first_resolved_seconds) |
 | PAR-FLOW-LEVEL_DIRECTOR-LEARN_DISTANCE | 教学要求累计路程 | flow/A | UNKNOWN | [Design](../systems/flow/DESIGN.md#par-flow-level_director-learn_distance) |
 | PAR-FLOW-LEVEL_DIRECTOR-LEARN_NEST_RADIUS | 教学要求离巢距离 | flow/A | UNKNOWN | [Design](../systems/flow/DESIGN.md#par-flow-level_director-learn_nest_radius) |
+| PAR-FLOW-OPENING-CALIBRATION-GROUP-SLOTS | 豹岸浅滩幼体待机摆位 | flow/H | PROPOSED | [Design](../systems/flow/DESIGN.md#par-flow-opening-calibration-group-slots) |
+| PAR-FLOW-OPENING-CALIBRATION-JUVENILE-COUNT | 豹岸校准幼体数量 | flow/H | CONFIRMED | [Design](../systems/flow/DESIGN.md#par-flow-opening-calibration-juvenile-count) |
+| PAR-FLOW-OPENING-CALIBRATION-MOTHER-POSITION | 豹岸校准母体起点 | flow/H | PROPOSED | [Design](../systems/flow/DESIGN.md#par-flow-opening-calibration-mother-position) |
+| PAR-FLOW-OPENING-CALIBRATION-SWIM-CURVE | 豹岸浅滩幼体校准游线 | flow/H | DEPRECATED | [Design](../systems/flow/DESIGN.md#par-flow-opening-calibration-swim-curve) |
+| PAR-FLOW-OPENING-RESCUE-ALARM-DISTANCE-M | 白木蜥撤离警戒距离 | flow/H | PROPOSED | [Design](../systems/flow/DESIGN.md#par-flow-opening-rescue-alarm-distance-m) |
+| PAR-FLOW-OPENING-RESCUE-ALARM-READ-SECONDS | 白木警报阅读时间 | flow/H | DEPRECATED | [Design](../systems/flow/DESIGN.md#par-flow-opening-rescue-alarm-read-seconds) |
+| PAR-FLOW-OPENING-RESCUE-JUVENILE-SWIM-SPEED-MPS | 白木幼体归队游速 | flow/H | PROPOSED | [Design](../systems/flow/DESIGN.md#par-flow-opening-rescue-juvenile-swim-speed-mps) |
+| PAR-FLOW-OPENING-RESCUE-JUVENILE-WAYPOINTS | 白木救援会合点 | flow/H | PROPOSED | [Design](../systems/flow/DESIGN.md#par-flow-opening-rescue-juvenile-waypoints) |
+| PAR-FLOW-OPENING-WHITEWOOD-SHOAL-DISTANCE | 独立开场浅滩到白木距离 | flow/H | CONFIRMED | [Design](../systems/flow/DESIGN.md#par-flow-opening-whitewood-shoal-distance) |
+| PAR-FLOW-OPENING-CAMERA-READY-HOLD-SECONDS | 摄像头校准成功后停留 | flow/I | CONFIRMED | [Design](../systems/flow/DESIGN.md#par-flow-opening-camera-ready-hold-seconds) |
+| PAR-FLOW-OPENING-RESCUE-BITE-GAP-M | 白木救援咬合前外缘间距 | flow/I | PROPOSED | [Design](../systems/flow/DESIGN.md#par-flow-opening-rescue-bite-gap-m) |
+| PAR-FLOW-OPENING-REVEAL-SECONDS | 开场揭示的排演时长 | flow/I | DEPRECATED | [Design](../systems/flow/DESIGN.md#par-flow-opening-reveal-seconds) |
 | PAR-FLOW-LEVEL_DIRECTOR-ALL_ACTIONS | 教学五动作完成位标 | flow/J | UNKNOWN | [Design](../systems/flow/DESIGN.md#par-flow-level_director-all_actions) |
 | PAR-INPUT-POSE_RECEIVER-HEAD_SHAKE_SWEEP_DEGREES | 摇头触发水花的单程偏航差 | input/A | PROPOSED | [Design](../systems/input/DESIGN.md#par-input-pose_receiver-head_shake_sweep_degrees) |
 | PAR-INPUT-POSE_RECEIVER-HEAD_SHAKE_WINDOW_SECONDS | 双向摇头的最长识别窗口 | input/A | PROPOSED | [Design](../systems/input/DESIGN.md#par-input-pose_receiver-head_shake_window_seconds) |
@@ -761,6 +780,12 @@
 | PAR-PRESENTATION-MAIN-YAW_DEGREES-6C7FBF566F | 动物展示偏航角 | presentation/I | UNKNOWN | [Design](../systems/presentation/DESIGN.md#par-presentation-main-yaw_degrees-6c7fbf566f) |
 | PAR-PRESENTATION-OBJECTIVE_UI-PANEL_BOTTOM_MARGIN | 目标面板下边距 | presentation/I | UNKNOWN | [Design](../systems/presentation/DESIGN.md#par-presentation-objective_ui-panel_bottom_margin) |
 | PAR-PRESENTATION-OBJECTIVE_UI-PANEL_HEIGHT | 目标面板高度 | presentation/I | UNKNOWN | [Design](../systems/presentation/DESIGN.md#par-presentation-objective_ui-panel_height) |
+| PAR-PRESENTATION-OPENING-ALARM-PUSH-SECONDS | 白木警报推镜时长 | presentation/I | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-opening-alarm-push-seconds) |
+| PAR-PRESENTATION-OPENING-FORWARD-DIM-FADE-SECONDS | 开场教学暗层渐变时长 | presentation/I | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-opening-forward-dim-fade-seconds) |
+| PAR-PRESENTATION-OPENING-FORWARD-DIM-OPACITY | 开场教学暗层不透明度 | presentation/I | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-opening-forward-dim-opacity) |
+| PAR-PRESENTATION-OPENING-RESCUE-ALARM-CAPTION-PIXEL-SIZE | 白木警报字幕字像素尺寸 | presentation/I | DEPRECATED | [Design](../systems/presentation/DESIGN.md#par-presentation-opening-rescue-alarm-caption-pixel-size) |
+| PAR-PRESENTATION-OPENING-RESCUE-BODY-SCREEN-BOTTOM | 白木救援母体取景下沿 | presentation/I | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-opening-rescue-body-screen-bottom) |
+| PAR-PRESENTATION-OPENING-RESCUE-TEGU-VISUAL-SCALE | 白木蜥骨架展示倍率 | presentation/I | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-opening-rescue-tegu-visual-scale) |
 | PAR-ASSET-PARAMS_-03BAEFE4D8 | 资源导入： | presentation/J | UNKNOWN | [Design](../systems/presentation/DESIGN.md#par-asset-params_-03baefe4d8) |
 | PAR-ASSET-PARAMS_-182DA62CD0 | 资源导入： | presentation/J | UNKNOWN | [Design](../systems/presentation/DESIGN.md#par-asset-params_-182da62cd0) |
 | PAR-ASSET-PARAMS_-1866D0AF05 | 资源导入： | presentation/J | UNKNOWN | [Design](../systems/presentation/DESIGN.md#par-asset-params_-1866d0af05) |

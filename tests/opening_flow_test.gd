@@ -1,0 +1,238 @@
+extends SceneTree
+## Only this test supplies stand-in gameplay results. The scene is exercised through keys.
+
+const Flow = preload("res://scripts/opening/opening_flow.gd")
+const Opening = preload("res://scenes/opening/opening_sequence.tscn")
+const SEQUENCE := [
+	[&"calibration_ready", &"juvenile_danger_started"],
+	[&"tegu_approached", &"tegu_hit", &"tegu_withdrawn", &"juveniles_regrouped"],
+	[&"juvenile_group_alarm_resolved"],
+	[&"turn_completed_facing_jaguar", &"jaguar_approached"],
+	[&"jaguar_counter_hit", &"mother_recovered_in_shallows"],
+	[&"jaguar_sight_disrupted"],
+	[&"all_juveniles_in_refuge"],
+	[&"jaguar_ambush_hit", &"jaguar_exited_alive"],
+	[&"mother_reunited"],
+]
+
+class ResultStandIn:
+	var sink: Callable
+
+	func send(scope: Vector3i, kind: StringName, id: StringName, success := true) -> bool:
+		return sink.call(scope, kind, id, success)
+
+var _checks := 0
+var _failures := 0
+var _trace: Array[StringName] = []
+
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
+	_test_flow()
+	await _test_opening()
+	print("O03 %d/%d passed" % [_checks - _failures, _checks])
+	quit(0 if _failures == 0 else 1)
+
+
+func _test_flow() -> void:
+	var flow := Flow.new()
+	var stand_in := ResultStandIn.new()
+	stand_in.sink = flow.report
+	flow.lifecycle.connect(func(action, _scope, _detail): _trace.append(action))
+	flow.finished.connect(func(): _trace.append(&"completion_signal"))
+	flow.restart()
+	var old := flow.ticket()
+	_check(_trace == [&"enter", &"prompt"], "first enter precedes its prompt")
+	_check(not stand_in.send(old, &"mother_reunited", &"early"), "future result cannot advance")
+	_check(stand_in.send(old, &"calibration_ready", &"initial_input"), "input readiness opens the alarm gate")
+	var awaiting_alarm := flow.ticket()
+	_check(awaiting_alarm != old and awaiting_alarm.y == Flow.Beat.STRAGGLER, "readiness cannot satisfy the alarm")
+	_check(not stand_in.send(old, &"juvenile_danger_started", &"old_gate"), "previous step rejected even within the same beat")
+	_check(not stand_in.send(awaiting_alarm, &"juvenile_danger_started", &"early"), "early delivery cannot be restamped")
+	_check(not stand_in.send(awaiting_alarm, &"juvenile_danger_started", &"initial_input"), "accepted delivery cannot be restamped")
+	_trace.clear()
+	flow.restart()
+	_check(_trace == [&"leave", &"enter", &"prompt"], "restart cleans up before entering")
+	_check(flow.ticket().x != old.x and not stand_in.send(old, &"calibration_ready", &"initial_input"), "same gate in previous run rejected")
+	for beat in SEQUENCE.size():
+		for step in SEQUENCE[beat].size():
+			var kind: StringName = SEQUENCE[beat][step]
+			var scope := flow.ticket()
+			var event_id := StringName("stand-in/%d/%d" % [beat, step])
+			_check(scope.y == beat and scope.z == step and flow.expected() == kind, "expected gate %s" % kind)
+			_check(flow.protects_juveniles(), "juveniles protected while waiting for %s" % kind)
+			_trace.clear()
+			var miss_id := StringName("%s/miss" % event_id)
+			_check(stand_in.send(scope, kind, miss_id, false) and flow.ticket() == scope and _trace == [&"retry"], "miss stays in %s" % kind)
+			_check(not stand_in.send(scope, kind, miss_id), "duplicate miss cannot become success at %s" % kind)
+			_trace.clear()
+			_check(stand_in.send(scope, kind, event_id), "current verified result accepted for %s" % kind)
+			if beat == Flow.Beat.REUNION:
+				_check(_trace == [&"success", &"leave", &"finished", &"completion_signal"], "completion follows reunion cleanup")
+			elif step == SEQUENCE[beat].size() - 1:
+				_check(_trace == [&"success", &"leave", &"enter", &"prompt"], "next beat follows cleanup for %s" % kind)
+			else:
+				_check(_trace == [&"success", &"prompt"], "another real result still required after %s" % kind)
+			_check(not stand_in.send(scope, kind, event_id), "no repeat of %s" % kind)
+	_check(flow.beat == Flow.Beat.COMPLETE and not flow.protects_juveniles(), "completed once after accepting the reunion result")
+	_check(not stand_in.send(flow.ticket(), &"mother_reunited", &"late"), "completed sequence accepts no further results")
+
+
+func _test_opening() -> void:
+	var bay := Opening.instantiate()
+	root.add_child(bay)
+	bay.rescue.set_physics_process(false) # Keep the clock and input test independent of O04's live actors.
+	await _frames(6)
+	var start: Vector3 = bay.mother.global_position
+	var dropout: Node3D = bay.get_node("Bay/Blocking/Dropout")
+	var follow: Camera3D = bay.camera_rig.camera
+	var shot: Timer = bay.get_node("Reveal/ShotTimer")
+	var presses := [KEY_W, KEY_E, KEY_SPACE, KEY_Q, KEY_RIGHT]
+	var calibration_scope: Vector3i = bay.flow.ticket()
+	_check(root.get_camera_3d() == follow and bay._objective.text == "面对摄像头，请勿移动身体或 DualSense"
+		and "Enter 键盘开始" in bay.controls.text, "waiting uses the gameplay camera and the requested calibration subtitle")
+	for key in presses:
+		_key(key, true)
+	await _frames(180)
+	_check(bay.mother.global_position.distance_to(start) < 0.05 and bay.combat.attack_id == 0 and not bay.splash.pending, "early W/E/Space/Q have no effect while waiting")
+	_check(is_zero_approx(bay.camera_rig._look_offset) and bay.flow.ticket() == calibration_scope and shot.is_stopped(),
+		"waiting and camera-look inputs cannot start a shot")
+	await _tap(KEY_ENTER)
+	var alarm_scope: Vector3i = bay.flow.ticket()
+	var whitewood_start: Vector3 = bay.mother.global_position
+	var juvenile_start := dropout.global_transform
+	_check(root.get_camera_3d() == bay._rescue_shot and shot.is_stopped() and bay.flow.expected() == &"juvenile_danger_started",
+		"Enter confirms only keyboard readiness and opens the first alarm shot")
+	await _frames(30)
+	_check(bay.mother.global_position.distance_to(whitewood_start) < 0.05 and bay.combat.attack_id == 0
+		and absf(bay.mother.rotation.y) < 0.001 and is_zero_approx(bay.splash.cooldown), "held controls cannot cross the calibration boundary")
+	bay.flow.report(alarm_scope, &"juvenile_danger_started", &"fixture/alarm")
+	await _frames(4)
+	_check(root.get_camera_3d() == follow and bay.mother.global_position.distance_to(whitewood_start) < 0.05,
+		"returning to the gameplay camera still requires fresh controls")
+	var rescue_scope: Vector3i = bay.flow.ticket()
+	for key in presses:
+		_key(key, false)
+	await _frames(4)
+	_key(KEY_W, true)
+	await _frames(20)
+	_key(KEY_W, false)
+	_check(bay.mother.global_position.z < whitewood_start.z - 0.8, "fresh W re-enables the real motor")
+	await _tap(KEY_SPACE)
+	await _frames(70)
+	_check(bay.combat.attack_id == 0 and bay.flow.ticket() == rescue_scope,
+		"bite input is blocked during the approach")
+	await _tap(KEY_Q)
+	await _frames(21)
+	_check(not bay.splash.pending and is_zero_approx(bay.splash.cooldown) and bay.flow.ticket() == rescue_scope,
+		"splash input is blocked during the approach")
+	await _tap(KEY_T)
+	_check(bay.flow.ticket() == rescue_scope and root.get_camera_3d() == follow, "T keeps current progress and camera")
+	await _frames(170)
+	_check(bay.flow.ticket() == rescue_scope and dropout.global_transform == juvenile_start and bay.flow.protects_juveniles(),
+		"waiting preserves the juvenile and cannot complete by timeout")
+	await _tap(KEY_R)
+	var restarted: Vector3i = bay.flow.ticket()
+	_check(restarted == Vector3i(alarm_scope.x + 1, 0, 0) and root.get_camera_3d() == follow
+		and bay.mother.global_position.distance_to(start) < 0.05 and is_zero_approx(bay.splash.cooldown), "R restarts calibration at the shoal")
+	bay.rescue.set_physics_process(true)
+	await _test_camera_readiness(bay, restarted, follow)
+	bay.queue_free()
+	await process_frame
+
+
+func _test_camera_readiness(bay, scope: Vector3i, follow: Camera3D) -> void:
+	var gateway = bay.gateway
+	gateway.mode = "live_hardware"
+	gateway.pose_enabled = true
+	gateway.require_fresh_opening_intent()
+	await _tap(KEY_ENTER)
+	_check(bay.flow.ticket() == scope and root.get_camera_3d() == follow
+		and bay._objective.text == "面对摄像头，请勿移动身体或 DualSense",
+		"Enter cannot bypass an unready camera or replace the calibration subtitle")
+	gateway.pose._accept({"v": 1, "seq": 1, "valid": true, "quality": 1.0, "side": 0}, Time.get_ticks_msec())
+	await _frames(3)
+	_check(bay.flow.ticket() == scope, "legacy tracking alone cannot prove camera calibration")
+	for packet in [[2, false, 0.0], [3, true, 0.5]]:
+		_camera_packet(gateway, packet[0], packet[1], packet[2])
+		await _frames(3)
+		_check(bay.flow.ticket() == scope and root.get_camera_3d() == follow and bay._camera_ready_hold.is_stopped(),
+			"uncalibrated or non-neutral camera remains at the shoal without starting the hold")
+	_camera_packet(gateway, 4, true)
+	await _frames(3)
+	_check(bay.flow.ticket() == scope and root.get_camera_3d() == follow and not bay._camera_ready_hold.is_stopped(),
+		"a fresh calibrated neutral camera frame starts the hold at the shoal")
+	_camera_packet(gateway, 5, false)
+	await _frames(3)
+	_check(bay.flow.ticket() == scope and bay._camera_ready_hold.is_stopped(), "tracking loss cancels a running camera hold")
+	for sequence in range(6, 55):
+		_camera_packet(gateway, sequence, true)
+		await _frames(6)
+	_check(bay.flow.ticket() == scope and root.get_camera_3d() == follow,
+		"the follow camera stays at the shoal through the first 4.9 seconds of the hold")
+	_camera_packet(gateway, 55, true)
+	await _frames(12)
+	_check(bay.flow.expected() == &"juvenile_danger_started" and root.get_camera_3d() == bay._rescue_shot,
+		"the five-second camera hold finishes and starts the alarm shot automatically")
+	var sequence := 56
+	for step in 60:
+		_camera_packet(gateway, sequence, true)
+		sequence += 1
+		await _frames(6)
+		if paused:
+			break
+	_check(paused and gateway.pose.can_process(), "pose reception stays active while the rescue world is paused")
+	_camera_packet(gateway, sequence, false, 0.0, 0.8)
+	await _frames(3)
+	_check(paused and gateway.pose.tracking_lost, "an uncalibrated forward packet cannot resume the lesson")
+	_camera_packet(gateway, sequence + 1, true, 0.6, -0.5)
+	await _frames(3)
+	_check(paused, "a valid raised-head sample cannot resume the forward lesson")
+	var start: Vector3 = bay.mother.global_position
+	_camera_packet(gateway, sequence + 2, true, 0.6, 0.8)
+	await _frames(12)
+	_check(not paused and bay._forward_dim.visible and bay._forward_dim.self_modulate.a < 1.0
+		and not bay._objective.visible and not bay.action_label.visible
+		and bay.flow.expected() == &"tegu_approached"
+		and bay.mother.global_position.distance_to(start) > 0.02,
+		"a valid lowered-head sample resumes the rescue and clears the subtitle while the shade fades")
+	await _frames(20)
+	_check(not bay._forward_dim.visible, "the lowered-head resume completes its fade-out")
+
+
+func _camera_packet(gateway, sequence: int, calibrated: bool, turn := 0.0, forward := 0.0) -> void:
+	gateway.pose._accept({"v": 3, "seq": sequence, "valid": true, "quality": 1.0,
+		"side": int(signf(turn)), "x": turn, "forward": forward, "capture_id": sequence,
+		"capture_age_ms": 0, "sent_unix_ms": Time.get_unix_time_from_system() * 1000.0,
+		"session": "opening-calibration-test", "revision": 1, "calibrated": calibrated,
+		"paused": false}, Time.get_ticks_msec())
+
+
+func _tap(key: Key) -> void:
+	_key(key, true)
+	await _frames(3)
+	_key(key, false)
+	await _frames(3)
+
+
+func _key(key: Key, pressed: bool) -> void:
+	var event := InputEventKey.new()
+	event.keycode = key
+	event.physical_keycode = key
+	event.pressed = pressed
+	Input.parse_input_event(event)
+
+
+func _frames(count: int) -> void:
+	for index in count:
+		await physics_frame
+
+
+func _check(condition: bool, label: String) -> void:
+	_checks += 1
+	if not condition:
+		_failures += 1
+	print("%s %s" % ["PASS" if condition else "FAIL", label])

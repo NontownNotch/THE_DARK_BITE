@@ -23,10 +23,24 @@ func current_time() -> float:
 	return _clock
 
 func emit_splash(position: Vector3, radius: float, source_id: int) -> Dictionary:
+	return _emit_point("SPLASH_ESCAPE", position, radius, source_id)
+
+
+func emit_offspring_warning(position: Vector3, radius: float, source_id: int,
+		ticket: Vector3i, event_id: StringName) -> Dictionary:
+	return _emit_point("OFFSPRING_WARNING", position, radius, source_id,
+		{"opening_ticket": ticket, "danger_event_id": event_id},
+		"%s/opening/%d/%s" % [get_instance_id(), ticket.x, event_id])
+
+
+func _emit_point(kind: String, position: Vector3, radius: float, source_id: int,
+		context: Dictionary = {}, event_id := "") -> Dictionary:
 	emitted_count += 1
+	if event_id.is_empty():
+		event_id = "%s:%s:%s" % [get_instance_id(), _clock, emitted_count]
 	last_event = preload("res://scripts/level01/noise_event.gd").create(
-		"%s:%s:%s" % [get_instance_id(), _clock, emitted_count],
-		"SPLASH_ESCAPE", position, radius, _clock, 1.0, source_id)
+		event_id, kind, position, radius, _clock, 1.0, source_id)
+	last_event.merge(context)
 	noise_emitted.emit(last_event.duplicate(true))
 	return last_event.duplicate(true)
 

@@ -6,6 +6,12 @@
 
 O01 先开放新湾试走。可从白木转向豹岸，沿浅滩进芦苇湾，再游到下游；也可沿泥岸外侧绕行后原路返湾。正式遭遇按九幕逐步接入。
 
+九幕共用独立入口。键盘按 Enter 确认开场，随后松开提前按住的键再行动。幼体在等待教学操作时受保护，失手留在当前一步并可重试。R 回到第一幕，T 重校准并保留当前进度。
+
+第 1–2 幕先在豹岸浅滩等待校准。四只幼体原地面向母鳄，摄像头就绪后保留五秒跟随视角。镜头从母鳄背后缓慢推近白木，顶部字幕收起，蜥入水时右上显示 **A**，掉队幼体回望并激起水纹。蜥正对它到位后立即交回跟随并暂停，显示「低头以前进」。低头或按 W 后无字幕接近。母鳄在蜥前停住时再次暂停渐暗，显示「按下 L2 + R2 以攻击」。双扳机或空格直接开始咬合。掉队幼体在咬中时起游，以较缓的速度游回四只同伴身边。收招后母鳄停在原地，镜头继续跟随。等蜥退开且幼体归队后显示「（身后的幼体群发出警报）」，当前排演停在这里，按 R 可重来。[开场试玩单](../../../docs/opening/PLAYTEST.md)
+
+首只幼体真正遇险时，出现右上角 **A** 和幼体身边的水纹，静音或没接手柄也能开始救援。危险解除后收起警报，重开后只显示这一轮发生的警报。
+
 ## P 系列设计｜从幼体报警到回巢（P12、P14、P15）
 
 1. **守护与报警**。开场教学后回到巢边。两只幼体平时待机，有巢区警报时转为警觉。母鳄的照料位置是两只幼体出生位置的中点。
@@ -91,6 +97,28 @@ J11复用既有门槛接通Jaguar守护/自主回归；旧弱敌返航开关仍�
 | <a id="par-flow-level_director-learn_distance"></a>**PAR-FLOW-LEVEL_DIRECTOR-LEARN_DISTANCE**<br>教学要求累计路程<br>配置教学要求累计路程；适用对象与分支见来源、使用条件和关联公式。 | 1.5 → 1.5 | Main/LevelDirector=1.5 | m（按当前世界坐标约定）<br>UNKNOWN | ↑扩大对应查询/到达/影响范围；不同用途对难度可能相反，按公式判断。<br>↓缩小对应范围；可能改变识别、退出证明或可达性。 | UNKNOWN / VERIFIED |
 | <a id="par-flow-level_director-learn_nest_radius"></a>**PAR-FLOW-LEVEL_DIRECTOR-LEARN_NEST_RADIUS**<br>教学要求离巢距离<br>配置教学要求离巢距离；适用对象与分支见来源、使用条件和关联公式。 | 3.2 → 3.2 | Main/LevelDirector=3.2 | m（按当前世界坐标约定）<br>UNKNOWN | ↑扩大对应查询/到达/影响范围；不同用途对难度可能相反，按公式判断。<br>↓缩小对应范围；可能改变识别、退出证明或可达性。 | UNKNOWN / VERIFIED |
 
+### 类别 H
+
+| ID／名称／用途 | 默认 → 当前实现 | 运行时有效值 | 单位／范围 | 增大／减小 | 设计／实现状态 |
+|---|---|---|---|---|---|
+| <a id="par-flow-opening-calibration-group-slots"></a>**PAR-FLOW-OPENING-CALIBRATION-GROUP-SLOTS**<br>豹岸浅滩幼体待机摆位<br>四只幼体在浅滩原地面向母鳄，白木警报和归队阶段沿用原始站位。 | 中心 (0.65, 0.2, 27.1)；局部 (-1.55, 0, -0.56)、(1.58, 0, -1.02)、(-0.78, 0, 1.24)、(0.44, 0, 0.57) → 中心 (0.65, 0.2, 27.1)；局部 (-1.55, 0, -0.56)、(1.58, 0, -1.02)、(-0.78, 0, 1.24)、(0.44, 0, 0.57) | 静音窗口回放及定向检查确认四只在警报与归队前后留在初始位置。 | m<br>UNKNOWN | ↑按相对浅滩与跟随取景调整<br>↓按相对浅滩与跟随取景调整 | PROPOSED / IMPLEMENTED |
+| <a id="par-flow-opening-calibration-juvenile-count"></a>**PAR-FLOW-OPENING-CALIBRATION-JUVENILE-COUNT**<br>豹岸校准幼体数量<br>校准等待时浅滩幼体的总数，从场景站位得出。白木旁的掉队幼体单独计。 | 4 → 4 | 开场四只幼体在浅滩原地面向母体，白木旁另有一只掉队者。 | 只<br>N/A…N/A | ↑增加浅滩幼体及会合人数<br>↓减少浅滩幼体及会合人数 | CONFIRMED：4 / VERIFIED |
+| <a id="par-flow-opening-calibration-mother-position"></a>**PAR-FLOW-OPENING-CALIBRATION-MOTHER-POSITION**<br>豹岸校准母体起点<br>母鳄停在浅滩稍下游，运镜交回时保持原位。玩家给出意向后才移动。 | Vector3(0.65, 0.18, 32.05) → Vector3(0.65, 0.18, 32.05) | 舞台无位移；跟随镜头从相同位置交回输入，W 完成实际接近。 | m<br>UNKNOWN | ↑按相对浅滩与正常取景核对<br>↓按相对浅滩与正常取景核对 | PROPOSED / IMPLEMENTED |
+| <a id="par-flow-opening-calibration-swim-curve"></a>**PAR-FLOW-OPENING-CALIBRATION-SWIM-CURVE**<br>豹岸浅滩幼体校准游线<br>旧版浅滩闭合游线，已由 PAR-FLOW-OPENING-CALIBRATION-GROUP-SLOTS 静态站位替代。 | (-0.8, 0.2, 27.1) → (0.65, 0.2, 26.07) → (2.1, 0.2, 27.1) → (0.65, 0.2, 28.13) → 起点；切线场景内定义 → N/A，已停用 | 原曲线保留为历史证据，现使用固定站位。 | m<br>UNKNOWN | ↑按相对浅滩与正常取景核对<br>↓按相对浅滩与正常取景核对 | DEPRECATED / NOT_IMPLEMENTED |
+| <a id="par-flow-opening-rescue-alarm-distance-m"></a>**PAR-FLOW-OPENING-RESCUE-ALARM-DISTANCE-M**<br>白木蜥撤离警戒距离<br>蜥抵达岸上出口后，确认距白木原警报位置的水平距离超出警戒范围。 | 3.4 → 3.4 | 掉队幼体提前回到浅滩时警报仍保留，蜥确认离开白木后解除。 | m<br>UNKNOWN | ↑撤离后需离白木原警报点更远才解除<br>↓撤离后较近处可解除 | PROPOSED / IMPLEMENTED |
+| <a id="par-flow-opening-rescue-alarm-read-seconds"></a>**PAR-FLOW-OPENING-RESCUE-ALARM-READ-SECONDS**<br>白木警报阅读时间<br>历史固定停留时长。蜥正对幼体到位后立即交接。 | 2.8 → N/A，已停用 | 历史固定停留时长。蜥正对幼体到位后立即交接。 | s<br>UNKNOWN | ↑警报画面停留更久<br>↓较早交回镜头和操作 | DEPRECATED / NOT_IMPLEMENTED |
+| <a id="par-flow-opening-rescue-juvenile-swim-speed-mps"></a>**PAR-FLOW-OPENING-RESCUE-JUVENILE-SWIM-SPEED-MPS**<br>白木幼体归队游速<br>本次咬合真实命中后，掉队幼体以此速度往浅滩游，最后一帧落在会合点。 | 8.0 → 8.0 | 独立开场键盘及模拟双扳机均测得约 14.59 m 用 110 物理帧（1.8333 s，60 Hz）。视觉节奏仍待人工验收。 | m/s<br>UNKNOWN | ↑同一路径更早归队<br>↓同一路径更晚归队 | PROPOSED / VERIFIED |
+| <a id="par-flow-opening-rescue-juvenile-waypoints"></a>**PAR-FLOW-OPENING-RESCUE-JUVENILE-WAYPOINTS**<br>白木救援会合点<br>掉队幼体在浅滩的会合点；其他四只保持开场站位。 | Regroup (0.6, 0.2, 25.8) → Regroup (0.6, 0.2, 25.8) | 掉队者在命中后起游并实际到点，四只仍在开场阵型。蜥撤离且幼体归队后显示幼体群警报字幕。 | m<br>UNKNOWN | ↑按构图与间距调整<br>↓按构图与间距调整 | PROPOSED / IMPLEMENTED |
+| <a id="par-flow-opening-whitewood-shoal-distance"></a>**PAR-FLOW-OPENING-WHITEWOOD-SHOAL-DISTANCE**<br>独立开场浅滩到白木距离<br>按原浅滩标记与白木中心的水平直线距衡量，旧入口与浅滩地形保持原样。 | 21.8332 m → 21.8332 m | 原 43.6657 m → 21.8332 m，场景断言在双倍差 0.02 m 以内。 | m<br>UNKNOWN | ↑适用场景内增加数值<br>↓适用场景内减少数值 | CONFIRMED：原距离的 50% / VERIFIED |
+
+### 类别 I
+
+| ID／名称／用途 | 默认 → 当前实现 | 运行时有效值 | 单位／范围 | 增大／减小 | 设计／实现状态 |
+|---|---|---|---|---|---|
+| <a id="par-flow-opening-camera-ready-hold-seconds"></a>**PAR-FLOW-OPENING-CAMERA-READY-HOLD-SECONDS**<br>摄像头校准成功后停留<br>摄像头就绪后，开场保留普通跟随视角，再切白木特写。改模式、重校准、重开及追踪中断会清除未完成停留。 | 5.0 → 5.0 | 模拟摄像头包验证 4.9 s 仍在浅滩，届满后切镜。实机 UNVERIFIED。 | s<br>UNKNOWN | ↑适用场景内增加数值<br>↓适用场景内减少数值 | CONFIRMED：5.0 / VERIFIED |
+| <a id="par-flow-opening-rescue-bite-gap-m"></a>**PAR-FLOW-OPENING-RESCUE-BITE-GAP-M**<br>白木救援咬合前外缘间距<br>接近教学停住时，在母鳄吻端与泰加蜥朝母鳄的外缘之间预留空隙。 | 0.25 → 0.25 | 定向回放中心间距 4.4489 m，吻部碰撞包络至蜥受击盒的水平间隔 0.2378 m。实咬命中。 | m<br>UNKNOWN | ↑更早停住，过大时可能超出实际突咬行程<br>↓停点更近，过小时可能会发生外缘重叠 | PROPOSED / IMPLEMENTED |
+| <a id="par-flow-opening-reveal-seconds"></a>**PAR-FLOW-OPENING-REVEAL-SECONDS**<br>开场揭示的排演时长<br>旧版另一岸豹镜头的配时。保留场景中的排演值与历史。 | 2.5 → 2.5 | 旧计时器仍在场景中。开场自动回放验证归队后计时器保持停止，当前字幕等待实际撤离和归队。 | s<br>UNKNOWN | ↑当前开场无运行影响<br>↓当前开场无运行影响 | DEPRECATED / NOT_IMPLEMENTED |
+
 ### 类别 J
 
 | ID／名称／用途 | 默认 → 当前实现 | 运行时有效值 | 单位／范围 | 增大／减小 | 设计／实现状态 |
@@ -100,6 +128,48 @@ J11复用既有门槛接通Jaguar守护/自主回归；旧弱敌返航开关仍�
 ### 本系统公式与计算案例
 
 下列例子是说明运算步骤，不是新批准的设计值。每个公式的参数依赖由FORMULAS.json中的Parameter ID关联；同一参数修改后必须复核所有引用它的公式。
+
+#### F-FLOW-OPENING-WHITEWOOD-SHOAL-DISTANCE — 浅滩到白木按平面距离减半
+
+
+
+计算顺序：d = hypot(Shoal.x - Whitewood.x, Shoal.z - Whitewood.z); d_new ≈ d_old / 2
+
+取整：场景落点 Z 使用 9.5 m，距离展示至四位小数。。限制：仅独立开场。浅滩标记固定，使用水平距离。。条件：白木救援 O04 正式开场，其他入口保留原摆位。。
+
+例子：浅滩标记 (0.1, 31)，白木从 (-3.7, -12.5) 移到 (-3.7, 9.5)，距离从 43.6657 m 变为 21.8332 m。
+
+输入参数ID：PAR-FLOW-OPENING-WHITEWOOD-SHOAL-DISTANCE。输出是上述表达式的结果；不是另一个独立维护的配置值。
+
+代码来源：scenes/opening/opening_bay.tscn / scenes/opening/opening_sequence.tscn / tests/opening_rescue_test.gd。公式状态：CONFIRMED；关联场景距离断言通过。。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
+
+#### F-FLOW-OPENING-CALIBRATION-SWIM — 校准等待时幼体的绕游间距
+
+
+
+计算顺序：s=fposmod(s+v*dt,L); spacing=L/N; juvenile_s(i)=fposmod(s+i*spacing,L)
+
+取整：连续曲线采样，无整数和按帧取整。。限制：偏移位于 [0,L)，L 取实际烘焙曲线长度。。条件：历史：旧豹岸校准等待。2026-11-23 改为静态站位后停用。。
+
+例子：每一物理帧在 60 Hz 前进约 0.0275 m。四只幼体之间各隔四分之一圈。
+
+输入参数ID：PAR-FLOW-OPENING-CALIBRATION-SWIM-CURVE、PAR-FLOW-OPENING-CALIBRATION-JUVENILE-COUNT、PAR-FLOW-OPENING-RESCUE-JUVENILE-SWIM-SPEED-MPS。输出是上述表达式的结果；不是另一个独立维护的配置值。
+
+代码来源：scenes/opening/opening_sequence.tscn / scripts/opening/opening_rescue.gd / tests/opening_rescue_test.gd。公式状态：DEPRECATED；旧闭合游线历史证据。当前等待用静态站位。。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
+
+#### F-FLOW-OPENING-WHITEWOOD-RESCUE — 白木救援警戒、引导与撤离判定
+
+
+
+计算顺序：approach_delay = max(0, push_seconds - (land_distance / land_speed + swim_distance / swim_speed) + physics_step); alarm: reached_water_entry && depth > 0 && no_bank_over_water; shot ends: arrived_at_threat_facing_straggler; exit: at_exit && d_xz(tegu, original_alarm_point) > alarm_distance; snout = -caiman_head_box.min_z * visual_scale; stop = max(torso_front, snout) + projected_near_edge(tegu_display_box union hurtbox) + bite_gap; teach: d_xz(mother, tegu) <= stop && facing_dot >= cos(turn_intent_threshold); forward_out = min(forward_in, sqrt(clamp((d_xz - stop) / waypoint_tolerance, 0, 1))) * max(cos(yaw_error), 0); opening_mouth_z = -snout; opening_resolver_radius = max(default_radius, length(opening_mouth_offset) + sphere_radius + length(hurtbox_size)/2); regroup_position_next = move_toward(juvenile_position, regroup_point, juvenile_swim_speed_mps * physics_step); hold_mother: confirmed_hit && attack_recovered; group_alarm_subtitle: tegu_withdrawn && juvenile_at_regroup
+
+取整：位置按每个物理帧平移，无整米取整。归队在到点的物理帧判定。贴近门槛包含等号，撤离必须超过门槛。。限制：转向与前进意向限幅。接近期间屏蔽手动转向、后退、咬合、快转和甩水。松开前进则停止水平移动。正式咬合阶段依原规则受理手动操作。。条件：独立开场第 1–2 幕。开场蜥保持可救援，Main 不使用这套判定。。
+
+例子：母鳄吻端 1.435×2.5 = 3.5875 m。蜥受击盒 0.59×0.37×1.57 m，吻端扫掠半径 0.4 m，根节点粗筛约 4.8463 m。停点中心水平距 4.4489 m，吻端包络至受击盒之间余 0.2378 m。约 14.59 m ÷ 8.0 m/s ≈ 1.824 s，60 Hz 下实测 110 帧（1.8333 s）。
+
+输入参数ID：PAR-FLOW-OPENING-RESCUE-ALARM-DISTANCE-M、PAR-FLOW-OPENING-RESCUE-JUVENILE-SWIM-SPEED-MPS、PAR-FLOW-OPENING-RESCUE-JUVENILE-WAYPOINTS、PAR-PRESENTATION-OPENING-ALARM-PUSH-SECONDS、PAR-ENCOUNTERS-OPENING-RESCUE-TEGU-APPROACH-SPEED-MPS、PAR-ENCOUNTERS-OPENING-TEGU-SWIM-APPROACH-SPEED-MPS、PAR-ENCOUNTERS-OPENING-TEGU-SWIM-RETREAT-SPEED-MPS、PAR-ENCOUNTERS-OPENING-RESCUE-TEGU-WAYPOINTS、PAR-ENCOUNTERS-COMBAT_RESOLVER-ATTACK_RADIUS、PAR-ENCOUNTERS-COMBAT_RESOLVER-ARC_DEGREES、PAR-ENCOUNTERS-P08-BITE-ASSIST_RANGE_M、PAR-ENCOUNTERS-P08-BITE-ASSIST_ARC_DEGREES、PAR-ENCOUNTERS-P08-BITE-MOUTH_OFFSET_M、PAR-ENCOUNTERS-P08-BITE-MOUTH_RADIUS_M、PAR-ENCOUNTERS-OPENING-RESCUE-TEGU-HURTBOX-SIZE、PAR-WORLD-P06-ATTACK-MOTION、PAR-WORLD-P11-HULL-CAIMAN、PAR-WORLD-P11-HULL-TEGU、PAR-MOTHER-OPENING-P06-BODY-Z-BOUNDS-M、PAR-PRESENTATION-OPENING-P06-VISUAL-SCALE、PAR-PRESENTATION-OPENING-RESCUE-TEGU-VISUAL-SCALE、PAR-FLOW-OPENING-RESCUE-BITE-GAP-M、PAR-MOTHER-MOTHER-TURN_INTENT_THRESHOLD、PAR-MOTHER-MOTHER-WAYPOINT_TOLERANCE、PAR-INPUT-INPUT_GATEWAY-TRIGGER_PRESS、PAR-INPUT-INPUT_GATEWAY-TRIGGER_RELEASE、PAR-INPUT-INPUT_GATEWAY-ATTACK_COOLDOWN。输出是上述表达式的结果；不是另一个独立维护的配置值。
+
+代码来源：scripts/core/input_gateway.gd / scripts/opening/opening_sequence.gd / scripts/opening/opening_rescue.gd / scripts/opening/opening_tegu.gd / scenes/opening/opening_sequence.tscn / tests/opening_rescue_test.gd。公式状态：PROPOSED；独立开场自动回放验证幼体在命中时起游，收招后母鳄位置固定。跟随镜头保持，蜥实际撤离且幼体归队后显示幼体群警报字幕。硬件和设计者验收 UNVERIFIED。。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
 
 #### F-J11-GUARD — Jaguar direct danger, abandoned pursuit and mother return
 

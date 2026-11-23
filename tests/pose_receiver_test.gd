@@ -109,7 +109,9 @@ func _preview_test() -> void:
 	var host := PreviewHost.new()
 	root.add_child(host)
 	var overlay = load("res://scripts/ui/debug_overlay.gd").new()
+	overlay.process_mode = Node.PROCESS_MODE_ALWAYS
 	host.add_child(overlay)
+	paused = true
 	var image := Image.create(16, 12, false, Image.FORMAT_RGB8)
 	image.fill(Color.DARK_CYAN)
 	var jpeg := image.save_jpg_to_buffer()
@@ -128,7 +130,7 @@ func _preview_test() -> void:
 				peer.put_data(jpeg)
 				replied = true
 		await process_frame
-	_check(overlay._preview_image.texture != null, "loopback JPEG becomes game preview texture")
+	_check(paused and overlay._preview_image.texture != null, "loopback JPEG updates the preview while the tree is paused")
 	if peer != null:
 		peer.disconnect_from_host()
 	server.stop()
@@ -162,6 +164,7 @@ func _preview_test() -> void:
 	host.gateway.pose_enabled = true
 	overlay._refresh_preview(0.0)
 	_check(overlay._preview_panel.visible, "restoring the camera mode shows the panel again")
+	paused = false
 	host.queue_free()
 	await process_frame
 

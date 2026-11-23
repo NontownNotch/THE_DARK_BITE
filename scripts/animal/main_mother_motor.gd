@@ -128,7 +128,10 @@ func _update_head_debug() -> void:
 
 
 func reset_main() -> void:
-	body.spawn_pose = _facade.get_parent_node_3d().global_transform * _spawn_transform
+	reset_main_at(_facade.get_parent_node_3d().global_transform * _spawn_transform)
+
+func reset_main_at(pose: Transform3D) -> void:
+	body.spawn_pose = pose
 	body.reset_actor()
 	_publish_pose()
 

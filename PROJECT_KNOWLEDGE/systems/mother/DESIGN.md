@@ -99,7 +99,7 @@ J11复用已有门槛，公式保持PROPOSED，未批准新的平衡数值。视
 | <a id="par-mother-mother-turn_intent_threshold"></a>**PAR-MOTHER-MOTHER-TURN_INTENT_THRESHOLD**<br>新转向意向门槛<br>配置新转向意向门槛；适用对象与分支见来源、使用条件和关联公式。 | 0.1 → 0.1 | Main/MotherPlaceholder=0.1 | UNKNOWN<br>0.01…0.5 | ↑抬高对应比较门槛；进入/退出和大于/小于判定不能混同。<br>↓降低比较门槛，可能更易触发或更难退出；详见源码条件。 | UNKNOWN / VERIFIED |
 | <a id="par-mother-mother-turn_slowdown"></a>**PAR-MOTHER-MOTHER-TURN_SLOWDOWN**<br>转弯减速比例<br>配置转弯减速比例；适用对象与分支见来源、使用条件和关联公式。 | 0.2 → 0.2 | Main/MotherPlaceholder=0.2 | UNKNOWN<br>0.0…0.5 | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / VERIFIED |
 | <a id="par-mother-mother-turn_speed"></a>**PAR-MOTHER-MOTHER-TURN_SPEED**<br>最大转向角速度<br>配置最大转向角速度；适用对象与分支见来源、使用条件和关联公式。 | 1.0 → 1.0 | Main/MotherPlaceholder=1.0; O02 独立浅湾键盘定向=1 | rad/s<br>UNKNOWN | ↑相应速度/变化率/幅度更高；须区分控制输入、角色速度和反馈幅度。<br>↓相应变化更慢/更弱；实际结果还受限幅、状态、碰撞约束。 | UNKNOWN / VERIFIED |
-| <a id="par-mother-mother-waypoint_tolerance"></a>**PAR-MOTHER-MOTHER-WAYPOINT_TOLERANCE**<br>抵达路点容差<br>配置抵达路点容差；适用对象与分支见来源、使用条件和关联公式。 | 0.3 → 0.3 | Main/MotherPlaceholder=0.3 | m（按当前世界坐标约定）<br>UNKNOWN | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / VERIFIED |
+| <a id="par-mother-mother-waypoint_tolerance"></a>**PAR-MOTHER-MOTHER-WAYPOINT_TOLERANCE**<br>抵达路点容差<br>配置抵达路点容差；适用对象与分支见来源、使用条件和关联公式。 | 0.3 → 0.3 | Main/MotherPlaceholder=0.3; O04 独立开场白木救援=0.3 | m（按当前世界坐标约定）<br>UNKNOWN | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / VERIFIED |
 
 ### 类别 H
 

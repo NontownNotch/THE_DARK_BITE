@@ -5,7 +5,9 @@ var mother_length_m := 0.0
 var _dry_y := 0.0
 
 func configure(body: AnimalActor, animation, mother: Node3D, mother_visual: Node3D) -> void:
-	var model: Node3D = animation.loader.model
+	configure_model(animation.loader.model, body.profile.animation_set.gait_metadata, mother, mother_visual)
+
+func configure_model(model: Node3D, metadata: Dictionary, mother: Node3D, mother_visual: Node3D) -> void:
 	_dry_y = model.position.y
 	var visible := AABB()
 	var sampled := false
@@ -15,7 +17,6 @@ func configure(body: AnimalActor, animation, mother: Node3D, mother_visual: Node
 			var bounds: AABB = (to_mother * mesh.global_transform) * mesh.get_aabb()
 			visible = visible.merge(bounds) if sampled else bounds
 			sampled = true
-	var metadata: Dictionary = body.profile.animation_set.gait_metadata
 	var report = JSON.parse_string(FileAccess.get_file_as_string("res://" + str(metadata.rig_report)))
 	if not sampled or visible.size.z <= 0.0 or not report is Dictionary:
 		return

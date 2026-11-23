@@ -1,5 +1,11 @@
 # 输入的技术实现
 
+2026-11-23 O04。开场用 InputGateway 的 `opening_calibration_status()` 等所选输入就绪。摄像头依据 PoseReceiver 接受的当前已校准姿态及回中，USB 依据 Adapter 当前中立采样。键盘模式由 Enter 确认，live 等待期间 Enter 不推进。模拟姿态与键盘检查通过，实体设备 UNVERIFIED。
+
+2026-11-24 O04。白木接近阶段使用 `read_intent(allow_camera_look, forward_only)` 的仅前进模式，键盘只读 W，摄像头只读俯仰的正向部分。该模式跳过扳机、肩键与快转边沿，丢弃摇头和镜头观察，回中仅检查前进通道。离开接近教学时重置输入边沿，等待玩家松开后执行下一次操作。
+
+2026-11-24 O04。母鳄到咬合位时，`read_opening_attack_intent()` 只读一次新的空格边沿或双扳机组合，复用现有触发、松开门槛和冷却。推进中已经按住的攻击输入须先松开。攻击播放期间该接口仅采集反馈所需的松开状态。收招后刷新输入，防止持续按住的移动或动作立即进入下一步。
+
 2026-11-19 摇头水花。Python 在脸部通道有效时随 UDP v3 发送可选 `head_yaw_deg`。PoseReceiver 按 `capture_id` 的采集时序识别双向横摆并保存一次性边沿，InputGateway 只在聚焦并可用的 live 模式将它合入 `splash_escape`。缺少面部偏航、超时、会话或校准代际变化都会清空候选。F2、T、R 和失焦/回焦也丢弃候选。水域和动作许可仍由 Main 的 SplashEscape 路径判定。摄像头实测 UNVERIFIED。
 
 2026-11-16 改键修复：原F8会触发编辑器停止运行，现用H（定向检查项目现有绑定未占用）；按钮与文档同步。改键17项/Input126均0失败，import/Main12退出0；旧16项/47感知为前序结果。本次真实编辑器操作UNVERIFIED；命令logs/agent_workflow/noise-key-h-commands.log。

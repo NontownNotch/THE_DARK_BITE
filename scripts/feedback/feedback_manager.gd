@@ -43,14 +43,14 @@ func _ready() -> void:
 	add_child(_player)
 
 
-func emit_event(event: String, strength: float = 1.0) -> bool:
+func emit_event(event: String, strength: float = 1.0, play_audio := true) -> bool:
 	var profile_id: String = JAGUAR_PROFILES.get(event, event)
 	if not PROFILES.has(profile_id) or not is_finite(strength):
 		return false
 	strength = clampf(strength, 0.0, 1.0)
 	var profile: Array = PROFILES[profile_id]
 	var played: bool = _focused and (int(profile[4]) >= _priority or _remaining <= 0.0)
-	var output := "audio/UI (no rumble request)"
+	var output := "audio/UI (no rumble request)" if play_audio else "no audio or rumble request"
 	if played:
 		stop(true)
 		if event == "offspring_warning" and is_instance_valid(adapter):
@@ -68,7 +68,7 @@ func emit_event(event: String, strength: float = 1.0) -> bool:
 			strong = profile[1] * offspring_weight
 		if is_instance_valid(adapter) and adapter.request_rumble(weak * rumble_gain, strong * rumble_gain, _remaining):
 			output = "basic rumble REQUESTED"
-		if audio_gain > 0.0 and _player != null:
+		if play_audio and audio_gain > 0.0 and _player != null:
 			_player.stream = _tone(event, profile[3], _remaining, strength)
 			_player.play()
 	else:

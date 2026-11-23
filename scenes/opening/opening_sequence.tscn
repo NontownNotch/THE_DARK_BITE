@@ -1,0 +1,164 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/opening/opening_controls.tscn" id="1_controls"]
+[ext_resource type="Script" path="res://scripts/opening/opening_sequence.gd" id="2_sequence"]
+[ext_resource type="Script" path="res://scripts/opening/opening_rescue.gd" id="3_rescue"]
+[ext_resource type="Script" path="res://scripts/opening/opening_tegu.gd" id="4_tegu"]
+
+[sub_resource type="BoxShape3D" id="TeguHurtbox"]
+size = Vector3(0.59, 0.37, 1.57)
+
+[node name="OpeningSequence" instance=ExtResource("1_controls")]
+script = ExtResource("2_sequence")
+
+[node name="InputGateway" parent="Bay" index="9"]
+opening_reveals = true
+
+[node name="Mother" parent="Bay"]
+position = Vector3(0.65, 0.18, 32.05)
+
+[node name="Whitewood" parent="Bay/Props" index="0"]
+position = Vector3(-3.7, 0.16, 9.5)
+
+[node name="WhitewoodFork" parent="Bay/Props" index="1"]
+position = Vector3(-3.0525, 0.2, 8.8175)
+
+[node name="Dropout" parent="Bay/Blocking" index="0"]
+position = Vector3(-2.05, 0.2, 11.45)
+
+[node name="TeguEntrance" parent="Bay/Blocking" index="2"]
+position = Vector3(-7.55, 0.735, 20.2)
+script = ExtResource("4_tegu")
+
+[node name="Whitewood" parent="Bay/Marks" index="0"]
+position = Vector3(-3.7, 0, 9.5)
+
+[node name="Dropout" parent="Bay/Marks" index="1"]
+position = Vector3(-2.05, 0, 11.45)
+
+[node name="TeguEntrance" parent="Bay/Marks" index="2"]
+position = Vector3(-7.55, 0, 20.2)
+
+[node name="Tegu" parent="Bay/Signs" index="0"]
+position = Vector3(-9.0, 3.3, 20.2)
+
+[node name="Whitewood" parent="Bay/Signs" index="1"]
+position = Vector3(-4.4, 3.3, 7.1)
+
+[node name="Dropout" parent="Bay/Signs" index="2"]
+position = Vector3(-7, 3.3, 12.1)
+
+[node name="Hurtbox" type="Area3D" parent="Bay/Blocking/TeguEntrance"]
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+
+[node name="Shape" type="CollisionShape3D" parent="Bay/Blocking/TeguEntrance/Hurtbox"]
+shape = SubResource("TeguHurtbox")
+
+[node name="WhitewoodRescue" type="Node3D" parent="."]
+script = ExtResource("3_rescue")
+
+[node name="CalibrationMother" type="Marker3D" parent="WhitewoodRescue"]
+position = Vector3(0.65, 0.18, 32.05)
+
+[node name="CalibrationGroup" type="Node3D" parent="WhitewoodRescue"]
+position = Vector3(0.65, 0.2, 27.1)
+
+[node name="LeftFront" type="Marker3D" parent="WhitewoodRescue/CalibrationGroup"]
+position = Vector3(-1.55, 0, -0.56)
+
+[node name="RightFront" type="Marker3D" parent="WhitewoodRescue/CalibrationGroup"]
+position = Vector3(1.58, 0, -1.02)
+
+[node name="LeftRear" type="Marker3D" parent="WhitewoodRescue/CalibrationGroup"]
+position = Vector3(-0.78, 0, 1.24)
+
+[node name="RightRear" type="Marker3D" parent="WhitewoodRescue/CalibrationGroup"]
+position = Vector3(0.44, 0, 0.57)
+
+[node name="Shore" type="Marker3D" parent="WhitewoodRescue"]
+position = Vector3(-6.68, 0.735, 19.65)
+
+[node name="WaterEntry" type="Marker3D" parent="WhitewoodRescue"]
+position = Vector3(-6.32, 0.19, 19.65)
+
+[node name="Threat" type="Marker3D" parent="WhitewoodRescue"]
+position = Vector3(-3.65, 0.19, 13.05)
+
+[node name="Exit" type="Marker3D" parent="WhitewoodRescue"]
+position = Vector3(-9.6, 0.735, 20.2)
+
+[node name="Regroup" type="Marker3D" parent="WhitewoodRescue"]
+position = Vector3(0.6, 0.2, 25.8)
+
+[node name="Objective" type="Label" parent="Overlay"]
+z_index = 2
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -250.0
+offset_top = 22.0
+offset_right = 250.0
+offset_bottom = 54.0
+grow_horizontal = 2
+theme_override_colors/font_outline_color = Color(0.04, 0.08, 0.09, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 20
+horizontal_alignment = 1
+
+[node name="AlarmLetter" type="Label" parent="Overlay"]
+visible = false
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -88.0
+offset_top = 16.0
+offset_right = -22.0
+theme_override_colors/font_color = Color(1, 0.62, 0.38, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.08, 0.09, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 34
+text = "A"
+horizontal_alignment = 2
+
+[node name="Reveal" type="Node3D" parent="."]
+
+[node name="Rescue" type="Camera3D" parent="Reveal"]
+position = Vector3(2.8, 4.2, 20.8)
+fov = 58.0
+
+[node name="Jaguar" type="Camera3D" parent="Reveal"]
+position = Vector3(0, 5, 21)
+
+[node name="ShotTimer" type="Timer" parent="Reveal"]
+wait_time = 2.5
+one_shot = true
+
+[node name="CameraReadyHold" type="Timer" parent="Reveal"]
+process_callback = 0
+wait_time = 5.0
+one_shot = true
+
+[node name="ForwardDim" type="ColorRect" parent="Overlay"]
+visible = false
+z_index = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0.55)
+
+[node name="Overlay" parent="."]
+process_mode = 3
+
+[node name="DebugOverlay" parent="."]
+process_mode = 3
+
+[editable path="Bay"]
+[editable path="Bay/Props"]
+[editable path="Bay/Blocking"]
+[editable path="Bay/Marks"]
+[editable path="Bay/Signs"]

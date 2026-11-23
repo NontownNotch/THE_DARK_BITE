@@ -315,6 +315,18 @@ func _triggers() -> void:
 	keyboard.forward = -1.0
 	intent = gateway._live_intent(keyboard, frame, false, 1)
 	_check(intent.side == -1 and intent.forward == -1.0, "keyboard overrides conflicting hardware")
+	keyboard.side = 0
+	keyboard.forward = 0.0
+	frame.l1 = true
+	frame.r1 = true
+	gateway._armed = true
+	gateway._quick_turn_armed = true
+	var previous_cooldown: int = gateway._next_attack_ms
+	intent = gateway._live_intent(keyboard, frame, false, 1, 0.6, 0.8, true)
+	_check(intent.forward == 0.8 and intent.side == 0 and intent.turn == 0.0,
+		"forward-only mode keeps head pitch without head steering")
+	_check(not intent.attack_pressed and not intent.quick_turn_pressed and gateway._next_attack_ms == previous_cooldown,
+		"forward-only mode ignores trigger and bumper combos without consuming attack cooldown")
 
 
 func _shoulder_buttons() -> void:

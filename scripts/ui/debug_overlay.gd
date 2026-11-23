@@ -62,6 +62,7 @@ func _create_preview() -> void:
 	_preview_layer = CanvasLayer.new()
 	_preview_layer.name = "PosePreview"
 	_preview_layer.layer = 11
+	_preview_layer.process_mode = process_mode
 	get_parent().add_child.call_deferred(_preview_layer)
 	_preview_panel = PanelContainer.new()
 	_preview_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE

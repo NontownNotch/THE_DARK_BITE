@@ -27,6 +27,7 @@ var noise := NoiseEmitter.new()
 var feedback := Feedback.new()
 var _bite_available := false
 var _action_text := ""
+var _combat_targets: Array = []
 
 
 func _ready() -> void:
@@ -55,7 +56,10 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	var intent: Dictionary = gateway.read_intent()
+	_advance_controls(gateway.read_intent(), delta)
+
+
+func _advance_controls(intent: Dictionary, delta: float) -> void:
 	var enabled: bool = intent.source != "unfocused" and not intent.get("motion_paused", false)
 	feedback.update_attack_controls(enabled and gateway.mode == "live_hardware", intent.get("attack_released", false))
 	intent = cave_guide.steer(mother, intent, mother.turn_intent_threshold)
@@ -64,7 +68,7 @@ func _physics_process(delta: float) -> void:
 	if _bite_available:
 		bite.advance_main(delta)
 	else:
-		combat.advance(delta, mother, [], enabled)
+		combat.advance(delta, mother, _combat_targets, enabled)
 
 	if enabled and intent.get("attack_pressed", false) and not splash.pending:
 		var accepted: bool = bite.request_main() if _bite_available else combat.request_attack("normal")

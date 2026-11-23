@@ -1,0 +1,517 @@
+extends SceneTree
+## Drive the real scene through InputGateway. All encounter evidence comes from actors.
+
+const Opening = preload("res://scenes/opening/opening_sequence.tscn")
+const SharedBiteSettings = preload("res://resources/animal/p08_bite_settings.tres")
+
+class TriggerOutput extends "res://scripts/input/dualsense_triggers.gd":
+	var modes: Array[String] = []
+	func _start() -> void:
+		_attempted = true
+	func _send(command: Dictionary) -> bool:
+		modes.append(command.mode)
+		return true
+
+class TestTriggers extends "res://scripts/input/dualsense_adapter.gd":
+	var attached := false
+	var left := 0.0
+	var right := 0.0
+	func _init() -> void:
+		adaptive_triggers = TriggerOutput.new()
+	func sample(_delta: float) -> Dictionary:
+		return {"connected": attached, "left": left, "right": right}
+	func update_attack_feedback(ready: bool, controls_released: bool = true) -> void:
+		adaptive_triggers.set_ready(ready and attached, controls_released)
+	func request_attack_trigger(strong: bool, gain: float) -> bool:
+		return adaptive_triggers.attack(strong, gain)
+
+var _checks := 0
+var _failures := 0
+var _bay
+
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
+	AudioServer.set_bus_mute(0, true)
+	var shared_mouth: Vector3 = SharedBiteSettings.mouth_offset_m
+	_bay = Opening.instantiate()
+	var triggers: TestTriggers
+	if "--synthetic-triggers" in OS.get_cmdline_user_args():
+		var gateway = _bay.get_node("Bay/InputGateway")
+		gateway.controller.free()
+		triggers = TestTriggers.new()
+		gateway.controller = triggers
+	root.add_child(_bay)
+	var rescue = _bay.rescue
+	var juveniles: Array[MeshInstance3D] = rescue._shoal_juveniles
+	var shoal_starts: Array[Vector3] = []
+	for juvenile in juveniles:
+		shoal_starts.append(juvenile.global_position)
+	var dropout: Vector3 = rescue.dropout.global_position
+	var original_yaw: float = rescue.dropout.rotation.y
+	var dropout_id: int = rescue.dropout.get_instance_id()
+	var shoal: Vector3 = _bay.get_node("Bay/Marks/Shoal").global_position
+	var whitewood: Vector3 = _bay.get_node("Bay/Props/Whitewood").global_position
+	var old_distance := (Vector3(-3.7, 0, -12.5) - shoal).slide(Vector3.UP).length()
+	var new_distance := (whitewood - shoal).slide(Vector3.UP).length()
+	var mother_at_shoal: Vector3 = _bay.mother.global_position
+	var tegu_start: Vector3 = rescue.tegu.global_position
+	var jaguar: MeshInstance3D = _bay.get_node("Bay/Blocking/JaguarBank")
+	_check(_bay._bite_available, "uses the production P06 bite")
+	_check(_bay.bite.settings != SharedBiteSettings and SharedBiteSettings.mouth_offset_m == shared_mouth
+		and _bay.bite.sweep.settings == _bay.bite.settings, "the opening fits its own sweep without changing the shared bite settings")
+	_check(absf(new_distance * 2.0 - old_distance) <= 0.02, "whitewood is half its previous planar distance from the shoal")
+	_check(_uses_model_textures(_bay.bite._driver.loader.model)
+		and _uses_model_textures(rescue._dropout_visual._loader.model)
+		and _uses_model_textures(rescue._companion_visual._loader.model)
+		and _uses_model_textures(rescue.tegu._loader.model),
+		"mother, juveniles and tegu display their original model materials")
+	await _frames(12)
+	var follow: Camera3D = _bay.camera_rig.camera
+	var visible_juveniles := juveniles.size() == 4
+	for juvenile in juveniles:
+		var ray := PhysicsRayQueryParameters3D.create(follow.global_position, juvenile.global_position, _bay.mother.obstacle_mask)
+		visible_juveniles = (visible_juveniles and juvenile.is_visible_in_tree()
+			and follow.is_position_in_frustum(juvenile.global_position)
+			and follow.get_world_3d().direct_space_state.intersect_ray(ray).is_empty())
+	_check(visible_juveniles, "four juveniles are visible from the ordinary follow camera at startup")
+	_check(rescue.dropout.is_visible_in_tree() and dropout.distance_to(_bay.get_node("Bay/Props/Whitewood").global_position) < 3.0
+		and not juveniles.has(rescue.dropout), "the fifth juvenile already exists beside whitewood during calibration")
+	await _frames(198)
+	var group_center := Vector3.ZERO
+	var waiting_in_shallows := true
+	for index in juveniles.size():
+		var juvenile := juveniles[index]
+		var position := juvenile.global_position
+		group_center += position / juveniles.size()
+		var toward_mother := (mother_at_shoal - position).slide(Vector3.UP).normalized()
+		waiting_in_shallows = (waiting_in_shallows and _in_shoal(position) and position == shoal_starts[index]
+			and (-juvenile.global_basis.z).dot(toward_mother) > 0.99)
+	_check(root.get_camera_3d() == _bay.camera_rig.camera and _bay.mother.global_position == mother_at_shoal
+		and (-_bay.mother.global_basis.z).dot((group_center - mother_at_shoal).normalized()) > 0.9,
+		"normal follow view watches upstream juveniles from a stationary mother")
+	_check(waiting_in_shallows and _mother_fits_in_shoal(),
+		"mother fits the shoal and all four stay in place facing her")
+	_check(_bay.flow.expected() == &"calibration_ready" and not jaguar.visible and not rescue.tegu.visible
+		and _bay.alarm_cues._markers.is_empty() and not _bay._alarm_letter.visible, "waiting cannot start a shot or an alarm")
+	var follow_position: Vector3 = follow.global_position
+	var dim: ColorRect = _bay._forward_dim
+	await _tap(KEY_ENTER)
+	var closeup: Camera3D = _bay._rescue_shot
+	_check(root.get_camera_3d() == closeup and not rescue.tegu.visible and closeup.global_position.distance_to(follow_position) < 1.0,
+		"the push-in begins from the live follow viewpoint")
+	_check(closeup.environment == follow.environment and _bay.mother.global_position == mother_at_shoal,
+		"the follow lighting and on-screen mother position carry through the push")
+	_check(rescue.dropout.get_instance_id() == dropout_id and rescue.dropout.global_position == dropout
+		and rescue.dropout.rotation.y == original_yaw and rescue.dropout.is_visible_in_tree(),
+		"the moving shot observes the same lone juvenile already beside whitewood")
+	await _frames(20)
+	_check(_bay._objective.text.is_empty() and not rescue.tegu.visible and not dim.visible,
+		"the push starts without a top subtitle or an early tegu entrance")
+	_check(rescue.dropout.global_position == dropout and _group_stays_at_shoal(juveniles, shoal_starts)
+		and rescue.tegu.global_position == tegu_start, "the animals stay in place at the start of the push")
+	await _frames(143)
+	_check(root.get_camera_3d() == closeup and not closeup.global_transform.is_equal_approx(_bay._alarm_closeup)
+		and rescue.tegu.visible and rescue.tegu.global_position != tegu_start,
+		"at the original 2.8 seconds the push is still moving and the tegu is approaching")
+	_check(not rescue._tegu_in_water() and _bay.alarm_cues._markers.is_empty() and rescue.dropout.rotation.y == original_yaw,
+		"land approach creates neither an alarm nor a look-back")
+	await _wait_for(&"tegu_approached", 330)
+	var water_position: Vector3 = rescue.tegu.global_position
+	_check(rescue._tegu_in_water() and water_position.distance_to(rescue.water_entry.global_position) < 0.2
+		and water_position.distance_to(dropout) > rescue.alarm_distance_m
+		and _bay.alarm_cues._markers.has(rescue.dropout.get_instance_id())
+		and _bay._alarm_letter.visible and rescue.dropout.rotation.y != original_yaw,
+		"the straggler looks back and alerts on actual water entry while the tegu is still far away")
+	_check(_bay._objective.text.is_empty() and not dim.visible,
+		"the alarm letter and ripple stay visible without a subtitle or darkening during the push")
+	var start: Vector3 = _bay.mother.global_position
+	_key(KEY_W, true)
+	await _frames(100)
+	_check(_bay.mother.global_position.distance_to(start) < 0.05 and root.get_camera_3d() == closeup
+		and closeup.global_position.distance_to(dropout) < follow_position.distance_to(dropout)
+		and closeup.is_position_in_frustum(rescue.tegu.global_position) and closeup.is_position_in_frustum(dropout),
+		"the closer shot holds both subjects in frame during the swim")
+	_check(rescue.tegu.global_position.distance_to(water_position) > 2.0 and rescue.playing_water_approach(),
+		"the tegu continues a sustained water approach after the entry alarm")
+	var approach_ticks := 100
+	for frame in 360:
+		if not rescue.playing_water_approach():
+			break
+		await physics_frame
+		approach_ticks += 1
+	var tegu_facing: Vector3 = -rescue.tegu.global_basis.z
+	var toward_dropout: Vector3 = (dropout - rescue.tegu.global_position).slide(Vector3.UP).normalized()
+	_check(root.get_camera_3d() == follow and tegu_facing.dot(toward_dropout) > 0.999
+		and rescue.tegu.global_position.is_equal_approx(rescue.get_node("Threat").global_position),
+		"the next shot begins on the same frame the tegu reaches its mark facing the juvenile")
+	_check(paused and dim.visible and dim.size == root.get_visible_rect().size
+		and _bay._objective.visible and _bay._objective.text == "低头以前进" and _bay._objective.z_index > dim.z_index
+		and is_zero_approx(dim.self_modulate.a),
+		"the camera cuts and pauses with the subtitle before the full-screen layer starts dimming")
+	_check(is_equal_approx(_bay.alarm_push_seconds, 5.6) and closeup.global_transform.is_equal_approx(_bay._alarm_closeup)
+		and is_equal_approx(closeup.fov, _bay._alarm_closeup_fov),
+		"the full 5.6 second push completes before the immediate handoff")
+	var water_distance: float = rescue.water_entry.global_position.distance_to(rescue.tegu.global_position)
+	var old_approach_seconds := water_distance / 1.45
+	_check(absf(float(approach_ticks) / Engine.physics_ticks_per_second - old_approach_seconds * 0.5) < 0.06,
+		"the tegu covers the original approach water leg in half the time")
+	await _frames(10)
+	_check(paused and _bay.mother.global_position == mother_at_shoal and _group_stays_at_shoal(juveniles, shoal_starts)
+		and _bay._alarm_letter.visible, "a W held during the prior shot leaves the handoff paused on the opening marks")
+	_check(paused and dim.self_modulate.a > 0.0 and dim.self_modulate.a < 1.0,
+		"the new shot gradually darkens while the world is paused")
+	_key(KEY_W, false)
+	await _frames(900)
+	_check(paused and _bay.flow.expected() == &"tegu_approached" and not jaguar.visible
+		and rescue.dropout.global_position == dropout and _bay.alarm_cues._markers.size() == 1
+		and is_equal_approx(dim.self_modulate.a, 1.0),
+		"long silent waiting leaves the rescue paused and available")
+	await _check_pause_ui("forward tutorial", mother_at_shoal)
+	await _tap(KEY_S)
+	await _tap(KEY_SPACE)
+	await _tap(KEY_ENTER)
+	_check(paused and _bay.combat.attack_id == 0 and _bay.mother.global_position == mother_at_shoal,
+		"backward, bite and Enter do not resume or advance the lesson")
+	await _tap(KEY_W)
+	_check(not paused and dim.visible and dim.self_modulate.a > 0.0 and dim.self_modulate.a < 1.0
+		and _bay._objective.text.is_empty() and not _bay._objective.visible and not _bay.action_label.visible
+		and _bay.gateway.process_mode == Node.PROCESS_MODE_INHERIT,
+		"a fresh W tap resumes with no subtitles and starts a gradual fade-out")
+	await _frames(26)
+	_check(not dim.visible and is_zero_approx(dim.self_modulate.a),
+		"the dim layer finishes fading to clear")
+	var waiting_position: Vector3 = _bay.mother.global_position
+	var waiting_yaw: float = _bay.mother.global_rotation.y
+	_key(KEY_S, true)
+	_key(KEY_D, true)
+	_key(KEY_RIGHT, true)
+	await _tap(KEY_SPACE)
+	await _tap(KEY_E)
+	await _tap(KEY_Q)
+	await _tap(KEY_F4)
+	await _frames(36)
+	_check(_bay.mother.global_position.is_equal_approx(waiting_position)
+		and is_equal_approx(_bay.mother.global_rotation.y, waiting_yaw)
+		and _bay.flow.expected() == &"tegu_approached" and _bay.combat.attack_id == 0
+		and not _bay.splash.pending and is_zero_approx(_bay.splash.cooldown),
+		"reverse, steering, far bite, quick turn and splash cannot move or act while stopped")
+	_check(root.get_camera_3d() == follow and is_zero_approx(_bay.camera_rig._look_offset),
+		"manual camera controls are unavailable during the forward lesson")
+	var initial_alignment: float = (-_bay.mother.global_basis.z).dot(rescue._target_offset().normalized())
+	_key(KEY_W, true)
+	await _frames(60)
+	_check(_bay.mother.global_position.distance_to(waiting_position) > 2.0
+		and (-_bay.mother.global_basis.z).dot(rescue._target_offset().normalized()) > initial_alignment,
+		"W still drives automatic alignment with opposite movement keys held")
+	_key(KEY_W, false)
+	Input.flush_buffered_events()
+	var release_position: Vector3 = _bay.mother.global_position
+	await _frames(24)
+	var release_travel: Vector3 = (_bay.mother.global_position - release_position).slide(Vector3.UP)
+	_check(release_travel.is_zero_approx() and _bay.flow.expected() == &"tegu_approached",
+		"releasing W stops forward travel without ending the approach lesson")
+	_key(KEY_S, false)
+	_key(KEY_D, false)
+	_key(KEY_RIGHT, false)
+	await _tap(KEY_T)
+	_check(_bay.flow.expected() == &"tegu_approached", "recalibration preserves rescue")
+	_key(KEY_W, true)
+	await _frames(4)
+	_key(KEY_SPACE, true)
+	await _wait_for(&"tegu_hit", 500)
+	var arrived_position: Vector3 = _bay.mother.global_position
+	await _frames(65)
+	_check(_bay.flow.expected() == &"tegu_hit" and _bay.mother.global_position == arrived_position
+		and rescue._within_bite_prompt() and absf(rescue._target_offset().length() - rescue._bite_stop_distance()) < 0.02,
+		"reaching the bite mark stops the mother even while W is held")
+	_check(paused and _bay._objective.visible and _bay._objective.text == "按下 L2 + R2 以攻击"
+		and "Space 攻击" in _bay.controls.text and is_equal_approx(dim.self_modulate.a, 1.0)
+		and _bay._alarm_letter.visible and _bay.combat.attack_id == 0 and rescue.dropout.global_position == dropout,
+		"the bite mark pauses and dims with the attack tutorial despite a previously held Space")
+	await _check_pause_ui("attack tutorial", arrived_position)
+	var clearance := _gap_to_hurtbox(rescue, true)
+	_check(clearance >= rescue.bite_gap_m - 0.02, "the ready pose leaves a gap between the fitted snout and tegu hurtbox")
+	print("Opening stop: %.4f m center distance, %.4f m snout to hurtbox" % [rescue._target_offset().length(), clearance])
+	_key(KEY_SPACE, false)
+	await _tap(KEY_Q)
+	await _tap(KEY_E)
+	await _tap(KEY_F4)
+	_check(paused and _bay.combat.attack_id == 0 and _bay.mother.global_position == arrived_position
+		and root.get_camera_3d() == follow, "unrelated inputs cannot leave the attack tutorial")
+
+	var bite_position: Vector3 = rescue.tegu.global_position
+	var attack_heading: float = _bay.mother.global_rotation.y
+	if triggers != null:
+		var output: TriggerOutput = triggers.adaptive_triggers
+		_check(not output.modes.has("feedback"), "without a USB device the trigger wall stays off")
+		triggers.attached = true
+		triggers.left = 0.9
+		await _tap(KEY_F3)
+		_check(_bay.gateway.mode == "live_hardware" and not output.modes.has("feedback"),
+			"held trigger cannot arm the wall when entering USB mode in the tutorial")
+		triggers.left = 0.0
+		await _frames(48)
+		_check(paused and output.modes.count("feedback") == 1 and output.modes.back() == "feedback",
+			"release arms the trigger wall while the attack tutorial is still paused")
+		triggers.left = 0.9
+		await _frames(4)
+		_check(paused and _bay.combat.attack_id == 0 and output.modes.back() == "feedback",
+			"a single trigger preserves the wall and cannot leave the attack tutorial")
+		triggers.right = 0.9
+		await _frames(8)
+		_check(not paused and _bay.combat.attack_id > 0, "both triggers start the production bite directly from pause")
+		_check(output.modes.slice(-3) == ["feedback", "off", "vibration"] and output.modes.count("vibration") == 1,
+			"accepted bite drops the wall before sending one recoil pulse")
+		triggers.left = 0.0
+		triggers.right = 0.0
+		_bay.gateway.mode = "keyboard_demo"
+	else:
+		await _tap(KEY_SPACE)
+		_check(not paused and _bay.combat.attack_id > 0, "one Space press starts the production bite directly from pause")
+	_key(KEY_D, true)
+	_key(KEY_Q, true)
+	_key(KEY_E, true)
+	_key(KEY_R, true)
+	_key(KEY_F4, true)
+	await _frames(3)
+	_check(_bay._attack_locked and not _bay._objective.visible and not _bay.action_label.visible
+		and not _bay.splash.pending and _bay.splash.cooldown == 0.0 and root.get_camera_3d() == follow
+		and is_equal_approx(_bay.mother.global_rotation.y, attack_heading),
+		"held movement, quick turn, splash, reset and camera keys are ignored while biting")
+	for key in [KEY_W, KEY_D, KEY_Q, KEY_E, KEY_R, KEY_F4]:
+		_key(key, false)
+	await _wait_for(&"tegu_withdrawn", 170)
+	_check(_bay.flow.expected() == &"tegu_withdrawn" and _bay.combat.last_result.get("hits", 0) == 1
+		and rescue.tegu.accepted_attack_id == _bay.combat.last_result.get("attack_id")
+		and not jaguar.visible, "actual resolver hit is attributed to this tegu and starts its retreat")
+	_check(_gap_to_hurtbox(rescue, false) > 0.0, "the bite makes contact without advancing the mother's torso into the tegu")
+	_check(not _bay._objective.visible and not _bay.action_label.visible,
+		"the hit and retreat do not display action captions")
+	var regroup_position: Vector3 = rescue.get_node("Regroup").global_position
+	var started_during_bite := false
+	var arrived := false
+	var waited_for_group_alarm := true
+	var kept_follow := true
+	var held_after_bite := false
+	var held_in_place := true
+	var hold_pose := Transform3D.IDENTITY
+	var retreat_ticks := 0
+	var swim_ticks := 0
+	for frame in 360:
+		var juvenile_position: Vector3 = rescue.dropout.global_position
+		if not arrived and juvenile_position != dropout:
+			if swim_ticks == 0:
+				started_during_bite = _bay._attack_locked
+			swim_ticks += 1
+			arrived = juvenile_position.is_equal_approx(regroup_position)
+		if not _bay._attack_locked:
+			if not held_after_bite:
+				held_after_bite = true
+				hold_pose = _bay.mother.global_transform
+				_key(KEY_W, true)
+			held_in_place = held_in_place and _bay.mother.global_transform.is_equal_approx(hold_pose)
+		kept_follow = kept_follow and root.get_camera_3d() == follow and not jaguar.visible
+		if _bay.flow.expected() == &"juvenile_group_alarm_resolved":
+			break
+		waited_for_group_alarm = waited_for_group_alarm and not _bay._objective.visible
+		if rescue._retreat_leg == 0 and rescue.tegu.global_position.distance_to(bite_position) > 0.01:
+			retreat_ticks += 1
+		await physics_frame
+	var old_retreat_seconds: float = bite_position.distance_to(rescue.water_entry.global_position) / 3.0
+	_check(rescue._retreat_leg > 0 and absf(float(retreat_ticks) / Engine.physics_ticks_per_second
+		- old_retreat_seconds * 0.5) < 0.06, "the tegu covers the wet retreat leg in half the time")
+	var swim_seconds := float(swim_ticks) / Engine.physics_ticks_per_second
+	var expected_swim_seconds: float = dropout.distance_to(regroup_position) / rescue.juvenile_swim_speed_mps
+	_check(started_during_bite and arrived and absf(swim_seconds - expected_swim_seconds) < 0.04,
+		"the straggler starts on the hit and swims home at the configured speed across multiple frames")
+	print("Opening regroup: %.4f s measured across %d frames at %.4f m/s configured" % [
+		swim_seconds, swim_ticks, rescue.juvenile_swim_speed_mps])
+	_check(held_after_bite and held_in_place, "W cannot move the mother between bite recovery and the group alarm")
+	_check(kept_follow and _bay.get_node_or_null("Reveal/Regroup") == null,
+		"attack, retreat and the group alarm keep the gameplay camera with the jaguar hidden")
+	_check(rescue._retreat_leg == 3 and _bay.alarm_cues._markers.is_empty() and not _bay._alarm_letter.visible,
+		"the tegu actually leaves and the first alarm clears")
+	_check(waited_for_group_alarm and _bay.flow.expected() == &"juvenile_group_alarm_resolved"
+		and _group_stays_at_shoal(juveniles, shoal_starts)
+		and rescue.dropout.global_position.is_equal_approx(regroup_position),
+		"the replacement alarm waits for the straggler to reach the shoal")
+	_check(not paused and not dim.visible and _bay._objective.visible and not _bay.action_label.visible
+		and _bay._objective.text == "（身后的幼体群发出警报）", "the group alarm is a subtitle in the live scene")
+	var alarm_scope: Vector3i = _bay.flow.ticket()
+	var attack_id: int = _bay.combat.attack_id
+	await _tap(KEY_ENTER)
+	await _tap(KEY_F4)
+	await _tap(KEY_E)
+	await _tap(KEY_SPACE)
+	await _tap(KEY_Q)
+	await _frames(180)
+	_key(KEY_W, false)
+	_check(_bay.flow.ticket() == alarm_scope and _bay._objective.visible and root.get_camera_3d() == follow
+		and _bay.get_node("Reveal/ShotTimer").is_stopped() and not jaguar.visible
+		and _bay.mother.global_transform.is_equal_approx(hold_pose) and _bay.combat.attack_id == attack_id
+		and not _bay.splash.pending, "time and gameplay inputs leave the mother and alarm at the hold")
+	await _tap(KEY_R)
+	_check(not jaguar.visible and rescue.dropout.global_position == dropout and rescue.dropout.get_instance_id() == dropout_id
+		and rescue.companion.global_position == shoal_starts[0]
+		and root.get_camera_3d() == _bay.camera_rig.camera and _bay.flow.expected() == &"calibration_ready"
+		and rescue.tegu.global_position.distance_to(tegu_start) < 0.4
+		and rescue.tegu.accepted_attack_id == 0 and _bay.alarm_cues._markers.is_empty(),
+		"restart restores actors and clears the previous contact and alarm")
+	_check(_bay._objective.visible and _bay._objective.text == "面对摄像头，请勿移动身体或 DualSense",
+		"restart restores the calibration subtitle at the beginning")
+	await _tap(KEY_ENTER)
+	await _tap(KEY_R)
+	await _frames(350)
+	_check(_bay.flow.expected() == &"calibration_ready" and root.get_camera_3d() == follow
+		and not rescue.tegu.visible and rescue.tegu.global_position == tegu_start,
+		"restart during the push cancels the pending tegu entrance")
+	await _tap(KEY_ENTER)
+	await _frames(355)
+	_check(paused and dim.self_modulate.a > 0.0 and dim.self_modulate.a < 1.0,
+		"the forward lesson begins fading again on the restarted rescue")
+	await _tap(KEY_R)
+	_check(not paused and not _bay._forward_dim.visible and _bay.flow.expected() == &"calibration_ready",
+		"restart during the lesson releases its pause and dim")
+	await _tap(KEY_ENTER)
+	await _frames(355)
+	var partial_opacity := dim.self_modulate.a
+	await _tap(KEY_W)
+	_check(not paused and dim.self_modulate.a > 0.0 and dim.self_modulate.a < partial_opacity,
+		"W during fade-in reverses from the current opacity")
+	await _tap(KEY_R)
+	_check(not dim.visible and not paused, "restart during fade-out clears the remaining dim")
+	await _tap(KEY_ENTER)
+	await _frames(355)
+	_check(paused, "the reloaded run still pauses at the handoff")
+	_bay.queue_free()
+	await process_frame
+	await process_frame
+	_check(not paused, "leaving the opening while paused releases its tree pause")
+	print("Opening O04: %d/%d passed" % [_checks - _failures, _checks])
+	quit(1 if _failures else 0)
+
+
+func _check_pause_ui(lesson: String, frozen_position: Vector3) -> void:
+	var gateway = _bay.gateway
+	var overlay = _bay.debug_overlay
+	var previous_mode: String = gateway.mode
+	var previous_pose: bool = gateway.pose_enabled
+	var previous_preview: bool = gateway.pose.preview_enabled
+	var previous_note: String = gateway.note
+	gateway.mode = "live_hardware"
+	gateway.pose_enabled = true
+	gateway.pose.preview_enabled = true
+	await _frames(3)
+	_check(paused and _bay.controls.can_process() and overlay.can_process()
+		and overlay._preview_panel.visible and overlay._preview_http.can_process()
+		and not _bay.rescue.can_process() and not _bay.camera_rig.can_process(),
+		"%s only freezes gameplay nodes" % lesson)
+	gateway.note = "pause UI refresh"
+	await _tap(KEY_F1)
+	_check(overlay.visible and not _bay.controls.visible and overlay._preview_panel.visible
+		and "pause UI refresh" in overlay._label.text, "%s F1 changes the live panel independently" % lesson)
+	await _tap(KEY_V)
+	_check(not overlay._preview_panel.visible, "%s V hides the preview while paused" % lesson)
+	await _tap(KEY_V)
+	await _tap(KEY_F1)
+	_check(overlay._preview_panel.visible and _bay.controls.visible and not overlay.visible
+		and paused and _bay.mother.global_position == frozen_position, "%s restores UI while gameplay stays still" % lesson)
+	gateway.note = previous_note
+	gateway.pose.preview_enabled = previous_preview
+	gateway.pose_enabled = previous_pose
+	gateway.mode = previous_mode
+
+
+func _gap_to_hurtbox(rescue, use_head: bool) -> float:
+	var direction: Vector3 = rescue._target_offset().normalized()
+	var target: CollisionShape3D = rescue.tegu.get_node("Hurtbox/Shape")
+	var motor = _bay.mother._motor
+	var shape: CollisionShape3D = motor.body.get_node("BodyCollision")
+	var pose := shape.global_transform
+	if use_head:
+		shape = motor.avoidance._head_body.get_child(0)
+		pose = motor.avoidance._head_pose(motor.body.global_transform) * shape.transform
+	return -_box_front(target.global_transform, target.shape.size, -direction) - _box_front(pose, shape.shape.size, direction)
+
+
+func _box_front(pose: Transform3D, size: Vector3, direction: Vector3) -> float:
+	var local_axis := pose.basis.transposed() * direction
+	return pose.origin.dot(direction) + (size * 0.5).dot(local_axis.abs())
+
+
+func _uses_model_textures(model: Node3D) -> bool:
+	if model == null:
+		return false
+	var textured := false
+	for view: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		if view.material_override != null or view.mesh == null:
+			return false
+		for surface in view.mesh.get_surface_count():
+			var material := view.mesh.surface_get_material(surface) as BaseMaterial3D
+			if view.get_surface_override_material(surface) != null:
+				return false
+			textured = textured or (material != null and material.albedo_texture != null)
+	return textured
+
+
+func _group_stays_at_shoal(juveniles: Array[MeshInstance3D], starts: Array[Vector3]) -> bool:
+	for index in juveniles.size():
+		if juveniles[index].global_position != starts[index]:
+			return false
+	return true
+
+
+func _mother_fits_in_shoal() -> bool:
+	var model: Node3D = _bay.bite._driver.loader.model
+	for view: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		var bounds := view.global_transform * view.get_aabb()
+		for x in [bounds.position.x, bounds.end.x]:
+			for z in [bounds.position.z, bounds.end.z]:
+				if not _in_shoal(Vector3(x, 0.0, z)):
+					return false
+	return _in_shoal(_bay.mother.global_position)
+
+
+func _in_shoal(position: Vector3) -> bool:
+	return is_equal_approx(snappedf(_bay.water.sample_at(position).get("depth_m", -1.0), 0.01), 0.25)
+
+
+func _wait_for(gate: StringName, max_frames: int) -> void:
+	for frame in max_frames:
+		if _bay.flow.expected() == gate:
+			return
+		await physics_frame
+	if _bay.flow.expected() != gate:
+		print("Timed out waiting for %s at %s. Mother=%s, tegu=%s, combat=%s" % [
+			gate, _bay.flow.expected(), _bay.mother.global_position, _bay.rescue.tegu.global_position, _bay.combat.last_result])
+
+
+func _frames(count: int) -> void:
+	for frame in count:
+		await physics_frame
+
+
+func _tap(key: Key) -> void:
+	_key(key, true)
+	await _frames(3)
+	_key(key, false)
+	await _frames(3)
+
+
+func _key(key: Key, pressed: bool) -> void:
+	var event := InputEventKey.new()
+	event.keycode = key
+	event.physical_keycode = key
+	event.pressed = pressed
+	Input.parse_input_event(event)
+
+
+func _check(condition: bool, label: String) -> void:
+	_checks += 1
+	if not condition:
+		_failures += 1
+	print("%s %s" % ["PASS" if condition else "FAIL", label])

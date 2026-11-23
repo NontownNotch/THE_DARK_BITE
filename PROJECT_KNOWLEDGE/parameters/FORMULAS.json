@@ -1,5 +1,98 @@
 [
 {
+    "formula_id": "F-FLOW-OPENING-WHITEWOOD-SHOAL-DISTANCE",
+    "system": "flow",
+    "title": "浅滩到白木按平面距离减半",
+    "expression": "d = hypot(Shoal.x - Whitewood.x, Shoal.z - Whitewood.z); d_new ≈ d_old / 2",
+    "operations": [
+        "用已有浅滩标记的 XZ 坐标，计算其到白木中心的直线距离。",
+        "白木维持横向位置，沿水道移到约一半距离处。配套掉队者、蜥、会合和救援镜头沿纵向调整。"
+    ],
+    "rounding": "场景落点 Z 使用 9.5 m，距离展示至四位小数。",
+    "limits": "仅独立开场。浅滩标记固定，使用水平距离。",
+    "use_conditions": "白木救援 O04 正式开场，其他入口保留原摆位。",
+    "example": "浅滩标记 (0.1, 31)，白木从 (-3.7, -12.5) 移到 (-3.7, 9.5)，距离从 43.6657 m 变为 21.8332 m。",
+    "sources": "scenes/opening/opening_bay.tscn / scenes/opening/opening_sequence.tscn / tests/opening_rescue_test.gd",
+    "parameter_ids": [
+        "PAR-FLOW-OPENING-WHITEWOOD-SHOAL-DISTANCE"
+    ],
+    "design_status": "CONFIRMED",
+    "runtime_status": "关联场景距离断言通过。"
+},
+{
+    "formula_id": "F-FLOW-OPENING-CALIBRATION-SWIM",
+    "system": "flow",
+    "title": "校准等待时幼体的绕游间距",
+    "expression": "s=fposmod(s+v*dt,L); spacing=L/N; juvenile_s(i)=fposmod(s+i*spacing,L)",
+    "operations": [
+        "物理帧按速度推进以米计的曲线偏移，再折回曲线长度。",
+        "按群体数量等分整圈并逐只取样。朝向取前方曲线切向。"
+    ],
+    "rounding": "连续曲线采样，无整数和按帧取整。",
+    "limits": "偏移位于 [0,L)，L 取实际烘焙曲线长度。",
+    "use_conditions": "历史：旧豹岸校准等待。2026-11-23 改为静态站位后停用。",
+    "example": "每一物理帧在 60 Hz 前进约 0.0275 m。四只幼体之间各隔四分之一圈。",
+    "sources": "scenes/opening/opening_sequence.tscn / scripts/opening/opening_rescue.gd / tests/opening_rescue_test.gd",
+    "parameter_ids": [
+        "PAR-FLOW-OPENING-CALIBRATION-SWIM-CURVE",
+        "PAR-FLOW-OPENING-CALIBRATION-JUVENILE-COUNT",
+        "PAR-FLOW-OPENING-RESCUE-JUVENILE-SWIM-SPEED-MPS"
+    ],
+    "design_status": "DEPRECATED",
+    "runtime_status": "旧闭合游线历史证据。当前等待用静态站位。"
+},
+{
+    "formula_id": "F-FLOW-OPENING-WHITEWOOD-RESCUE",
+    "system": "flow",
+    "title": "白木救援警戒、引导与撤离判定",
+    "expression": "approach_delay = max(0, push_seconds - (land_distance / land_speed + swim_distance / swim_speed) + physics_step); alarm: reached_water_entry && depth > 0 && no_bank_over_water; shot ends: arrived_at_threat_facing_straggler; exit: at_exit && d_xz(tegu, original_alarm_point) > alarm_distance; snout = -caiman_head_box.min_z * visual_scale; stop = max(torso_front, snout) + projected_near_edge(tegu_display_box union hurtbox) + bite_gap; teach: d_xz(mother, tegu) <= stop && facing_dot >= cos(turn_intent_threshold); forward_out = min(forward_in, sqrt(clamp((d_xz - stop) / waypoint_tolerance, 0, 1))) * max(cos(yaw_error), 0); opening_mouth_z = -snout; opening_resolver_radius = max(default_radius, length(opening_mouth_offset) + sphere_radius + length(hurtbox_size)/2); regroup_position_next = move_toward(juvenile_position, regroup_point, juvenile_swim_speed_mps * physics_step); hold_mother: confirmed_hit && attack_recovered; group_alarm_subtitle: tegu_withdrawn && juvenile_at_regroup",
+    "operations": [
+        "推镜与蜥的出场回调共用物理帧 Tween。按两段岸路总长和水路长度分别除以各自速度，得到预计行进秒数，再按其余镜头用时加一个物理帧安排出场。",
+        "检查蜥到达入水点、采到水深且水面上无岸体，再发危险边沿。蜥就位并面对幼体时交回镜头并暂停。收到 InputGateway 的有效正向意向后解除暂停。",
+        "接近时只消费正向意向。把两只动物的外缘换算到水平接近方向，用包络计算带空隙的停点。在停点前一个路点容差内减速，距离归一化、限幅再开平方。局部通行由生产 Motor 求解。",
+        "面向泰加蜥并到达停距后暂停等待空格或双扳机。复用双扳机触发门槛、松开门槛和冷却，同一次输入启动生产咬合。Resolver 和动作时钟结束前锁定其余操作。",
+        "P06 可用时为开场复制扫掠设置并拟合吻端，用扫掠半径和蜥盒半对角确定 Resolver 粗筛范围。接触仍要求实际扫掠、正面方向和无遮挡。",
+        "只有同一蜥的已受理命中才让幼体起游并启动蜥撤离。每个物理帧以配置游速（m/s）乘帧间隔（s）向会合点移动，末帧最多走完剩余距离（m）。",
+        "本次咬合命中并收招后暂停母鳄的游玩意向，幼体和蜥继续完成动作。蜥到出口并超出原警报范围，且幼体确实游到原浅滩，才显示幼体群警报字幕。"
+    ],
+    "rounding": "位置按每个物理帧平移，无整米取整。归队在到点的物理帧判定。贴近门槛包含等号，撤离必须超过门槛。",
+    "limits": "转向与前进意向限幅。接近期间屏蔽手动转向、后退、咬合、快转和甩水。松开前进则停止水平移动。正式咬合阶段依原规则受理手动操作。",
+    "use_conditions": "独立开场第 1–2 幕。开场蜥保持可救援，Main 不使用这套判定。",
+    "example": "母鳄吻端 1.435×2.5 = 3.5875 m。蜥受击盒 0.59×0.37×1.57 m，吻端扫掠半径 0.4 m，根节点粗筛约 4.8463 m。停点中心水平距 4.4489 m，吻端包络至受击盒之间余 0.2378 m。约 14.59 m ÷ 8.0 m/s ≈ 1.824 s，60 Hz 下实测 110 帧（1.8333 s）。",
+    "sources": "scripts/core/input_gateway.gd / scripts/opening/opening_sequence.gd / scripts/opening/opening_rescue.gd / scripts/opening/opening_tegu.gd / scenes/opening/opening_sequence.tscn / tests/opening_rescue_test.gd",
+    "parameter_ids": [
+        "PAR-FLOW-OPENING-RESCUE-ALARM-DISTANCE-M",
+        "PAR-FLOW-OPENING-RESCUE-JUVENILE-SWIM-SPEED-MPS",
+        "PAR-FLOW-OPENING-RESCUE-JUVENILE-WAYPOINTS",
+        "PAR-PRESENTATION-OPENING-ALARM-PUSH-SECONDS",
+        "PAR-ENCOUNTERS-OPENING-RESCUE-TEGU-APPROACH-SPEED-MPS",
+        "PAR-ENCOUNTERS-OPENING-TEGU-SWIM-APPROACH-SPEED-MPS",
+        "PAR-ENCOUNTERS-OPENING-TEGU-SWIM-RETREAT-SPEED-MPS",
+        "PAR-ENCOUNTERS-OPENING-RESCUE-TEGU-WAYPOINTS",
+        "PAR-ENCOUNTERS-COMBAT_RESOLVER-ATTACK_RADIUS",
+        "PAR-ENCOUNTERS-COMBAT_RESOLVER-ARC_DEGREES",
+        "PAR-ENCOUNTERS-P08-BITE-ASSIST_RANGE_M",
+        "PAR-ENCOUNTERS-P08-BITE-ASSIST_ARC_DEGREES",
+        "PAR-ENCOUNTERS-P08-BITE-MOUTH_OFFSET_M",
+        "PAR-ENCOUNTERS-P08-BITE-MOUTH_RADIUS_M",
+        "PAR-ENCOUNTERS-OPENING-RESCUE-TEGU-HURTBOX-SIZE",
+        "PAR-WORLD-P06-ATTACK-MOTION",
+        "PAR-WORLD-P11-HULL-CAIMAN",
+        "PAR-WORLD-P11-HULL-TEGU",
+        "PAR-MOTHER-OPENING-P06-BODY-Z-BOUNDS-M",
+        "PAR-PRESENTATION-OPENING-P06-VISUAL-SCALE",
+        "PAR-PRESENTATION-OPENING-RESCUE-TEGU-VISUAL-SCALE",
+        "PAR-FLOW-OPENING-RESCUE-BITE-GAP-M",
+        "PAR-MOTHER-MOTHER-TURN_INTENT_THRESHOLD",
+        "PAR-MOTHER-MOTHER-WAYPOINT_TOLERANCE",
+        "PAR-INPUT-INPUT_GATEWAY-TRIGGER_PRESS",
+        "PAR-INPUT-INPUT_GATEWAY-TRIGGER_RELEASE",
+        "PAR-INPUT-INPUT_GATEWAY-ATTACK_COOLDOWN"
+    ],
+    "design_status": "PROPOSED",
+    "runtime_status": "独立开场自动回放验证幼体在命中时起游，收招后母鳄位置固定。跟随镜头保持，蜥实际撤离且幼体归队后显示幼体群警报字幕。硬件和设计者验收 UNVERIFIED。"
+},
+{
     "formula_id": "F-INPUT-HEAD-SHAKE-SPLASH",
     "system": "input",
     "title": "快速反向摇头产生水花意向",
