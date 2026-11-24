@@ -486,6 +486,7 @@
 | PAR-FLOW-LEVEL_DIRECTOR-FIRST_RESOLVED_SECONDS | 弱敌解除后强敌请求等待 | flow/A | UNKNOWN | [Design](../systems/flow/DESIGN.md#par-flow-level_director-first_resolved_seconds) |
 | PAR-FLOW-LEVEL_DIRECTOR-LEARN_DISTANCE | 教学要求累计路程 | flow/A | UNKNOWN | [Design](../systems/flow/DESIGN.md#par-flow-level_director-learn_distance) |
 | PAR-FLOW-LEVEL_DIRECTOR-LEARN_NEST_RADIUS | 教学要求离巢距离 | flow/A | UNKNOWN | [Design](../systems/flow/DESIGN.md#par-flow-level_director-learn_nest_radius) |
+| PAR-FLOW-OPENING-AMBUSH-REFUGE-APPROACH-SPEED-RATIO | 第 8 幕豹接近避难湾速度比例 | flow/H | PROPOSED | [Design](../systems/flow/DESIGN.md#par-flow-opening-ambush-refuge-approach-speed-ratio) |
 | PAR-FLOW-OPENING-CALIBRATION-GROUP-SLOTS | 豹岸浅滩幼体待机摆位 | flow/H | PROPOSED | [Design](../systems/flow/DESIGN.md#par-flow-opening-calibration-group-slots) |
 | PAR-FLOW-OPENING-CALIBRATION-JUVENILE-COUNT | 豹岸校准幼体数量 | flow/H | CONFIRMED | [Design](../systems/flow/DESIGN.md#par-flow-opening-calibration-juvenile-count) |
 | PAR-FLOW-OPENING-CALIBRATION-MOTHER-POSITION | 豹岸校准母体起点 | flow/H | PROPOSED | [Design](../systems/flow/DESIGN.md#par-flow-opening-calibration-mother-position) |
@@ -498,7 +499,11 @@
 | PAR-FLOW-OPENING-RESCUE-ALARM-READ-SECONDS | 白木警报阅读时间 | flow/H | DEPRECATED | [Design](../systems/flow/DESIGN.md#par-flow-opening-rescue-alarm-read-seconds) |
 | PAR-FLOW-OPENING-RESCUE-JUVENILE-SWIM-SPEED-MPS | 白木幼体归队游速 | flow/H | PROPOSED | [Design](../systems/flow/DESIGN.md#par-flow-opening-rescue-juvenile-swim-speed-mps) |
 | PAR-FLOW-OPENING-RESCUE-JUVENILE-WAYPOINTS | 白木救援会合点 | flow/H | PROPOSED | [Design](../systems/flow/DESIGN.md#par-flow-opening-rescue-juvenile-waypoints) |
+| PAR-FLOW-OPENING-REUNION-RADIUS-M | 开场团聚照料半径 | flow/H | PROPOSED | [Design](../systems/flow/DESIGN.md#par-flow-opening-reunion-radius-m) |
 | PAR-FLOW-OPENING-WHITEWOOD-SHOAL-DISTANCE | 独立开场浅滩到白木距离 | flow/H | CONFIRMED | [Design](../systems/flow/DESIGN.md#par-flow-opening-whitewood-shoal-distance) |
+| PAR-FLOW-OPENING-WITHDRAWAL-PURSUIT-ALIGNMENT | 开场退场期追逐朝向对齐度 | flow/H | PROPOSED | [Design](../systems/flow/DESIGN.md#par-flow-opening-withdrawal-pursuit-alignment) |
+| PAR-FLOW-OPENING-WITHDRAWAL-PURSUIT-DISTANCE-M | 开场退场期追逐离幼体距离 | flow/H | PROPOSED | [Design](../systems/flow/DESIGN.md#par-flow-opening-withdrawal-pursuit-distance-m) |
+| PAR-FLOW-OPENING-WITHDRAWAL-PURSUIT-SECONDS | 开场退场期追逐连续时间 | flow/H | PROPOSED | [Design](../systems/flow/DESIGN.md#par-flow-opening-withdrawal-pursuit-seconds) |
 | PAR-FLOW-OPENING-CAMERA-READY-HOLD-SECONDS | 摄像头校准成功后停留 | flow/I | CONFIRMED | [Design](../systems/flow/DESIGN.md#par-flow-opening-camera-ready-hold-seconds) |
 | PAR-FLOW-OPENING-JAGUAR-LAUNCH-POSITION | 开场豹反扑起点 | flow/I | PROPOSED | [Design](../systems/flow/DESIGN.md#par-flow-opening-jaguar-launch-position) |
 | PAR-FLOW-OPENING-JAGUAR-RESPONSE-WINDOW-SECONDS | 开场面对豹的先手窗口 | flow/I | PROPOSED | [Design](../systems/flow/DESIGN.md#par-flow-opening-jaguar-response-window-seconds) |

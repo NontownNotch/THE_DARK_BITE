@@ -262,9 +262,8 @@ func _test_beat_previews() -> void:
 		"beat 5 plays a real leopard hit")
 	for number in range(6, 10):
 		await _jump(number)
-		var staged_only := number == 9
 		var splash_lesson := number == 6
-		_check(bay.flow.expected() == SEQUENCE[number - 1][0] and ("玩法待接入" in bay.controls.text) == staged_only
+		_check(bay.flow.expected() == SEQUENCE[number - 1][0] and ("母鳄回到幼体身边" in bay.controls.text) == (number == 9)
 			and bay._objective.visible == splash_lesson and paused == splash_lesson
 			and bay.counter.jaguar.receiver.accepted_hits == 0,
 			"beat %d stages the correct tutorial or preview" % number)

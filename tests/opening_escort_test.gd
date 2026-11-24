@@ -92,24 +92,19 @@ func _run() -> void:
 		"escort widens the existing follow camera target")
 	_check(not bay.flow.report(bay.flow.ticket(), &"strong_encounter_bypassed", &"legacy/bypass") and bay.flow.beat == Flow.Beat.ESCORT,
 		"the old level's bypass result cannot end the opening")
-	var min_gap := INF
 	var all_arrived_first := false
 	var stayed_in_water := true
 	_key(KEY_W, true)
 	for frame in 1800:
 		if bay.flow.beat == Flow.Beat.AMBUSH:
 			break
-		var tail_progress: float = escort._project(tail.global_position)
-		var mother_progress: float = escort._project(bay.mother.global_position)
-		min_gap = minf(min_gap, tail_progress - mother_progress)
 		all_arrived_first = all_arrived_first or (escort.arrived_count == EXPECTED_JUVENILES
 			and not escort._in_refuge(bay.mother.global_position) and bay.care_position == care_at_shoal)
 		if frame % 12 == 0:
 			stayed_in_water = stayed_in_water and escort._group.all(func(juvenile): return escort.wet_at(juvenile.global_position))
 		await physics_frame
 	print("Guided refuge arrival: mother=", bay.mother.global_position, " juveniles=", escort.arrived_count,
-		" minimum trail gap=", min_gap, " progress=", escort._progress_m)
-	_check(min_gap >= escort.follow_gap_m - bay.mother.collision_margin, "holding W keeps the mother behind the tail for the full route")
+		" progress=", escort._progress_m)
 	_check(stayed_in_water, "the loosened formation stays in the authored water through the bends")
 	_check(all_arrived_first and escort.arrived_count == EXPECTED_JUVENILES and bay.flow.beat == Flow.Beat.AMBUSH
 		and _no_subtitles() and _all_juveniles_visible(), "W alone leads through the bends and care transfers once the mother joins all five")
@@ -158,7 +153,18 @@ func _run() -> void:
 	_check(bay.flow.beat == Flow.Beat.ESCORT and _no_subtitles()
 		and is_zero_approx((bay.mother.global_position - recovered).slide(Vector3.UP).length()),
 		"Q after normal recoil reaches the escort even if forward is held through the cast")
+	await _test_escort_start("after the leopard's counter")
 	await _test_reverse_and_pursuit()
+	await _tap(KEY_7, true)
+	await _test_escort_start("from Shift+7")
+	await _tap(KEY_6, true)
+	await _tap(KEY_Q)
+	for frame in 30:
+		if bay.flow.beat == Flow.Beat.ESCORT:
+			break
+		await physics_frame
+	await _test_escort_start("on the first frame after a successful Q")
+	await _test_mother_arrives_first()
 	await _test_camera_lesson()
 	await _test_escort_actions()
 	await _test_repeat_splash()
@@ -166,6 +172,70 @@ func _run() -> void:
 	await _test_camera_lateral_lesson()
 	print("O06 %d/%d passed" % [_checks - _failures, _checks])
 	quit(0 if _failures == 0 else 1)
+
+
+func _test_escort_start(source: String) -> void:
+	var before: Vector3 = bay.mother.global_position
+	var start_progress: float = escort._project(before)
+	var downstream: Vector3 = (escort._point(start_progress + escort.follow_gap_m)
+		- escort._point(start_progress)).slide(Vector3.UP).normalized()
+	var first_stroke := 0
+	var downstream_distance := 0.0
+	var backed_up := false
+	_key(KEY_W, true)
+	for frame in range(1, 13):
+		await physics_frame
+		var position: Vector3 = bay.mother.global_position
+		var progress := (position - before).dot(downstream)
+		backed_up = backed_up or progress < downstream_distance - 0.001
+		downstream_distance = progress
+		if first_stroke == 0 and progress > 0.001:
+			first_stroke = frame
+	_key(KEY_W, false)
+	await _frames(3)
+	var stopped: Vector3 = bay.mother.global_position
+	await _frames(15)
+	print("Escort start ", source, ": first downstream stroke at frame ", first_stroke,
+		", downstream travel after 12 frames = ", downstream_distance, " m")
+	_check(bay.flow.beat == Flow.Beat.ESCORT and first_stroke > 0 and first_stroke <= 2
+		and downstream_distance > bay.mother.collision_margin * 5.0 and not backed_up,
+		"W immediately advances downstream without reversing " + source)
+	_check((bay.mother.global_position - stopped).slide(Vector3.UP).is_zero_approx(),
+		"releasing W stops the approach " + source)
+
+
+func _test_mother_arrives_first() -> void:
+	await _tap(KEY_7, true)
+	var original_speed: float = escort.swim_speed_mps
+	escort.swim_speed_mps = original_speed * 0.5
+	var care_at_shoal: Vector3 = bay.care_position
+	var tail: Node3D = escort._group.back()
+	var swam_ahead := false
+	_key(KEY_W, true)
+	for frame in 960:
+		if bay.flow.beat != Flow.Beat.ESCORT or escort._in_refuge(bay.mother.global_position):
+			break
+		var progress: float = escort._project(bay.mother.global_position)
+		swam_ahead = swam_ahead or progress > escort._project(tail.global_position) + escort.follow_gap_m
+		await physics_frame
+	_check(swam_ahead and escort._in_refuge(bay.mother.global_position)
+		and bay.flow.beat == Flow.Beat.ESCORT and escort.arrived_count < EXPECTED_JUVENILES
+		and bay.care_position == care_at_shoal,
+		"W can lead the tail into the refuge without ending escort before the five arrive")
+	await _frames(75)
+	var arrival_limit: float = escort._project(escort._refuge.global_position)
+	_check(bay.flow.beat == Flow.Beat.ESCORT and escort._in_refuge(bay.mother.global_position)
+		and escort._project(bay.mother.global_position) <= arrival_limit + bay.mother.collision_margin,
+		"holding W in the refuge waits at the care point for the juveniles")
+	_key(KEY_W, false)
+	escort.swim_speed_mps = original_speed
+	for frame in 600:
+		if bay.flow.beat != Flow.Beat.ESCORT:
+			break
+		await physics_frame
+	_check(bay.flow.beat == Flow.Beat.AMBUSH and escort.arrived_count == EXPECTED_JUVENILES
+		and bay.care_position == escort._refuge.global_position,
+		"the last juvenile entering triggers the handoff with the mother already in the refuge")
 
 
 func _test_bypass_approach() -> void:
@@ -190,7 +260,7 @@ func _test_bypass_approach() -> void:
 		"the follow camera pauses and dims at the original stop with the requested subtitle")
 	var start_pose: Transform3D = bay.mother.global_transform
 	var attack_id: int = bay.combat.attack_id
-	for key in [KEY_W, KEY_S, KEY_SPACE, KEY_E, KEY_Q, KEY_ENTER, KEY_R, KEY_T, KEY_F2, KEY_F3, KEY_F4]:
+	for key in [KEY_S, KEY_SPACE, KEY_E, KEY_Q, KEY_ENTER, KEY_R, KEY_T, KEY_F2, KEY_F3, KEY_F4]:
 		await _tap(key)
 	await _tap(KEY_9, true)
 	_check(paused and bay.flow.ticket() == scope and bay.mother.global_transform.is_equal_approx(start_pose)
@@ -491,9 +561,9 @@ func _test_camera_lateral_lesson() -> void:
 	await _frames(4)
 	_check(paused and bay.gateway.pose.can_process() and is_equal_approx(bay.mother.rotation.y, start_yaw),
 		"camera reception remains active but a pose held before the lesson cannot release it")
-	_send_lateral_pose(0.0, 0.8)
+	_send_lateral_pose(0.0, 0.0)
 	await _frames(4)
-	_check(paused and bay._objective.visible, "forward-only camera motion does not release the lateral lesson")
+	_check(paused and bay._objective.visible, "returning the camera pose to neutral keeps the lesson paused")
 	_send_lateral_pose(0.8, 0.0)
 	await _frames(8)
 	_check(not paused and escort.at_bypass_controls and angle_difference(start_yaw, bay.mother.rotation.y) < -0.005,

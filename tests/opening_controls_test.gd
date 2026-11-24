@@ -188,7 +188,7 @@ func _test_direct_cave() -> void:
 	_check(body.position.x > 10.5, "production mother advances through the narrower crosswise channel")
 
 	var bypass: Path3D = bay.get_node("Bay/Routes/MudBypass")
-	var rear_bend := bypass.to_global(bypass.curve.get_point_position(4))
+	var rear_bend := bypass.to_global(bypass.curve.get_point_position(3))
 	body.global_transform = Transform3D(Basis.IDENTITY, Vector3(rear_bend.x + 0.15, 0.18, rear_bend.z))
 	await _frames(3)
 	_key(KEY_W, true)

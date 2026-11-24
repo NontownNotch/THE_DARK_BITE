@@ -1,5 +1,246 @@
 [
 {
+    "parameter_id": "PAR-FLOW-OPENING-AMBUSH-REFUGE-APPROACH-SPEED-RATIO",
+    "chinese_name": "第 8 幕豹接近避难湾速度比例",
+    "system": "flow",
+    "category": "H",
+    "purpose": "减慢母鳄绕后期间豹沿主水道接近幼体的速度，并保留它在母鳄出西口时的下游领先。",
+    "file_path": "scripts/opening/opening_ambush.gd",
+    "node_path": "script",
+    "source_line": 10,
+    "script_or_resource_property": "refuge_approach_speed_ratio",
+    "unit": "无量纲",
+    "data_type": "float",
+    "default_value": "0.7",
+    "current_implementation_value": "0.7",
+    "scene_overrides": [],
+    "official_design_value": "UNKNOWN",
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "formula_ids": ["F-FLOW-OPENING-AMBUSH"],
+    "calculation_dependencies": [
+        "PAR-TERRITORY-JAGUAR_ROUTINE-STALK_SPEED",
+        "PAR-WORLD-OPENING-BAY-COAST-ROUTE-POINTS",
+        "PAR-WORLD-OPENING-BAY-BYPASS-ROUTE-POINTS",
+        "PAR-WORLD-OPENING-BAY-CAVE-ROUTE-POINTS"
+    ],
+    "minimum": "0",
+    "maximum": "1",
+    "range_scope": "Inspector 提示范围；不是运行时限幅。",
+    "increase_effect": "向湾游得更快，母鳄出洞时通常离得更远。",
+    "decrease_effect": "向湾游得更慢，出洞领先距离缩短。",
+    "data_source": "独立开场第 8 幕脚本默认。复用现有潜行速度和实际步进。",
+    "runtime_effective_value": "基础 1.2 m/s × 0.7 = 0.84 m/s；60 Hz 正常键盘回放实测约 0.84 m/s，母鳄出西口时豹在通向避难湾方向领先约 10.7 m。",
+    "verification_scope": "Godot 4.7.2 无窗口键盘绕后及从第一幕连续回放。窗口画面和实机 UNVERIFIED。",
+    "git_commit": "0149c6bcc7287907c1affe50e8ba9e438f349699 + O07 approach pace workspace",
+    "last_verified": "2026-11-25",
+    "history": [
+        {
+            "date": "2026-11-25",
+            "before": "1.0（直接潜行速度）",
+            "after": "0.7",
+            "reason": "按要求减慢接近，保留母鳄出洞时豹在前方。",
+            "approval": "0.7 PROPOSED"
+        }
+    ],
+    "evidence_refs": [
+        "logs/agent_workflow/o07_approach_pace/keyboard-final-engine.log",
+        "logs/agent_workflow/o07_approach_pace/ambush-final-engine.log"
+    ]
+},
+{
+    "parameter_id": "PAR-FLOW-OPENING-WITHDRAWAL-PURSUIT-DISTANCE-M",
+    "chinese_name": "开场退场期追逐离幼体距离",
+    "system": "flow",
+    "category": "H",
+    "file_path": "scripts/opening/opening_sequence.gd",
+    "node_path": "script",
+    "scene_overrides": [],
+    "official_design_value": "UNKNOWN",
+    "design_status": "PROPOSED",
+    "implementation_status": "IMPLEMENTED",
+    "formula_ids": [
+        "F-FLOW-OPENING-REUNION"
+    ],
+    "last_verified": "2026-11-25",
+    "git_commit": "0149c6bcc7287907c1affe50e8ba9e438f349699 + O08 withdrawal workspace",
+    "purpose": "严格超过此平面距离时才累计追逐。",
+    "source_line": 23,
+    "script_or_resource_property": "withdrawal_pursuit_distance_m",
+    "unit": "m",
+    "data_type": "float",
+    "default_value": "8.0",
+    "current_implementation_value": "8.0",
+    "calculation_dependencies": [
+        "PAR-FLOW-GAME_LOOP-RETURN_DISTANCE",
+        "PAR-FLOW-OPENING-REUNION-RADIUS-M"
+    ],
+    "minimum": "UNKNOWN",
+    "maximum": "UNKNOWN",
+    "range_scope": "脚本导出；无 Inspector 或运行时限幅。",
+    "increase_effect": "母鳄离湾更远才开始累计。",
+    "decrease_effect": "母鳄在更靠近湾时可开始累计。",
+    "data_source": "独立开场脚本默认，初值参考正式关同用途门槛。",
+    "runtime_effective_value": "8.0，未配置场景覆盖。",
+    "verification_scope": "定向键盘回放核对组合逻辑，单一数值边界与实体设备 UNVERIFIED。",
+    "history": [
+        {
+            "date": "2026-11-25",
+            "before": "N/A",
+            "after": "8.0",
+            "reason": "豹退场期间区分持续追逐和主动回湾。",
+            "approval": "PROPOSED"
+        }
+    ],
+    "evidence_refs": [
+        "logs/agent_workflow/o08_withdrawal_pursuit/pursuit-final-engine.log",
+        "logs/agent_workflow/o08_post_reunion_pursuit/pursuit-engine.log"
+    ]
+},
+{
+    "parameter_id": "PAR-FLOW-OPENING-WITHDRAWAL-PURSUIT-SECONDS",
+    "chinese_name": "开场退场期追逐连续时间",
+    "system": "flow",
+    "category": "H",
+    "file_path": "scripts/opening/opening_sequence.gd",
+    "node_path": "script",
+    "scene_overrides": [],
+    "official_design_value": "UNKNOWN",
+    "design_status": "PROPOSED",
+    "implementation_status": "IMPLEMENTED",
+    "formula_ids": [
+        "F-FLOW-OPENING-REUNION"
+    ],
+    "last_verified": "2026-11-25",
+    "git_commit": "0149c6bcc7287907c1affe50e8ba9e438f349699 + O08 withdrawal workspace",
+    "purpose": "实际朝退场美洲豹前进且远离幼体的连续合格时长。",
+    "source_line": 24,
+    "script_or_resource_property": "withdrawal_pursuit_seconds",
+    "unit": "s",
+    "data_type": "float",
+    "default_value": "1.2",
+    "current_implementation_value": "1.2",
+    "calculation_dependencies": [
+        "PAR-FLOW-GAME_LOOP-PURSUIT_SECONDS",
+        "PAR-FLOW-OPENING-REUNION-RADIUS-M"
+    ],
+    "minimum": "UNKNOWN",
+    "maximum": "UNKNOWN",
+    "range_scope": "脚本导出；无 Inspector 或运行时限幅。",
+    "increase_effect": "需要持续更久才提前返航。",
+    "decrease_effect": "较短追逐可能触发提前返航。",
+    "data_source": "独立开场脚本默认，初值参考正式关同用途门槛。",
+    "runtime_effective_value": "1.2，未配置场景覆盖。",
+    "verification_scope": "定向键盘回放核对组合逻辑，单一数值边界与实体设备 UNVERIFIED。",
+    "history": [
+        {
+            "date": "2026-11-25",
+            "before": "N/A",
+            "after": "1.2",
+            "reason": "豹退场期间区分持续追逐和主动回湾。",
+            "approval": "PROPOSED"
+        }
+    ],
+    "evidence_refs": [
+        "logs/agent_workflow/o08_withdrawal_pursuit/pursuit-final-engine.log",
+        "logs/agent_workflow/o08_post_reunion_pursuit/pursuit-engine.log"
+    ]
+},
+{
+    "parameter_id": "PAR-FLOW-OPENING-WITHDRAWAL-PURSUIT-ALIGNMENT",
+    "chinese_name": "开场退场期追逐朝向对齐度",
+    "system": "flow",
+    "category": "H",
+    "file_path": "scripts/opening/opening_sequence.gd",
+    "node_path": "script",
+    "scene_overrides": [],
+    "official_design_value": "UNKNOWN",
+    "design_status": "PROPOSED",
+    "implementation_status": "IMPLEMENTED",
+    "formula_ids": [
+        "F-FLOW-OPENING-REUNION"
+    ],
+    "last_verified": "2026-11-25",
+    "git_commit": "0149c6bcc7287907c1affe50e8ba9e438f349699 + O08 withdrawal workspace",
+    "purpose": "实际水平位移与母鳄指向撤离美洲豹的单位向量点积下限。",
+    "source_line": 25,
+    "script_or_resource_property": "withdrawal_pursuit_alignment",
+    "unit": "无量纲余弦",
+    "data_type": "float",
+    "default_value": "0.75",
+    "current_implementation_value": "0.75",
+    "calculation_dependencies": [
+        "PAR-FLOW-GAME_LOOP-PURSUIT_ALIGNMENT",
+        "PAR-FLOW-OPENING-REUNION-RADIUS-M"
+    ],
+    "minimum": "0",
+    "maximum": "1",
+    "range_scope": "Inspector 提示范围；无运行时限幅。",
+    "increase_effect": "须更正面朝向撤离中的豹。",
+    "decrease_effect": "侧向位移更可能被计为追逐。",
+    "data_source": "独立开场脚本默认，初值参考正式关同用途门槛。",
+    "runtime_effective_value": "0.75，未配置场景覆盖。",
+    "verification_scope": "定向键盘回放核对组合逻辑，单一数值边界与实体设备 UNVERIFIED。",
+    "history": [
+        {
+            "date": "2026-11-25",
+            "before": "N/A",
+            "after": "0.75",
+            "reason": "豹退场期间区分持续追逐和主动回湾。",
+            "approval": "PROPOSED"
+        }
+    ],
+    "evidence_refs": [
+        "logs/agent_workflow/o08_withdrawal_pursuit/pursuit-final-engine.log",
+        "logs/agent_workflow/o08_post_reunion_pursuit/pursuit-engine.log"
+    ]
+},
+{
+    "parameter_id": "PAR-FLOW-OPENING-REUNION-RADIUS-M",
+    "chinese_name": "开场团聚照料半径",
+    "system": "flow",
+    "category": "H",
+    "purpose": "母鳄离湾内两只幼体的中点超过此距离时才可请求返航，实际进入芦苇湾照料范围时核对会合。",
+    "file_path": "scripts/opening/opening_sequence.gd",
+    "node_path": "script",
+    "source_line": 22,
+    "script_or_resource_property": "reunion_radius_m",
+    "unit": "m",
+    "data_type": "float",
+    "default_value": "3.2",
+    "current_implementation_value": "3.2",
+    "scene_overrides": [],
+    "official_design_value": "UNKNOWN",
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "formula_ids": ["F-FLOW-OPENING-REUNION"],
+    "calculation_dependencies": [
+        "PAR-MOTHER-MOTHER-RETURN_SPEED",
+        "PAR-FLOW-OPENING-ESCORT-JUVENILE-FORMATION",
+        "PAR-WORLD-OPENING-BAY-REFUGE-BED-Y"
+    ],
+    "minimum": "UNKNOWN",
+    "maximum": "UNKNOWN",
+    "range_scope": "脚本导出；无 Inspector 或运行时限幅。",
+    "increase_effect": "扩大照料范围，在湾内较早就近团聚。",
+    "decrease_effect": "母鳄需要游得更靠近幼体才团聚。",
+    "data_source": "独立开场脚本默认，初值参考旧关同用途的 3.2 m。",
+    "runtime_effective_value": "3.2 m；在 60 Hz 真实水道回放于湾内进入范围并结束；在范围内的母鳄也可不经远程返航直接团聚。",
+    "verification_scope": "Godot 4.7.2 无窗口键盘回放。编辑器画面和硬件 UNVERIFIED。",
+    "git_commit": "0149c6bcc7287907c1affe50e8ba9e438f349699 + O08 workspace",
+    "last_verified": "2026-11-25",
+    "history": [
+        {
+            "date": "2026-11-25",
+            "before": "N/A",
+            "after": "3.2",
+            "reason": "独立开场接入团聚，区别于旧关追逐触发门槛。",
+            "approval": "PROPOSED"
+        }
+    ],
+    "evidence_refs": ["logs/agent_workflow/o08_reunion/reunion-final-engine.log", "logs/agent_workflow/o08_withdrawal_pursuit/pursuit-final-engine.log", "logs/agent_workflow/o08_post_reunion_pursuit/pursuit-engine.log"]
+},
+{
     "parameter_id": "PAR-WORLD-OPENING-BAY-COAST-ROUTE-POINTS",
     "chinese_name": "开场主水道曲线路点",
     "purpose": "豹绕行推进时沿主水道接近避难湾，命中后逆向游到主水道上游首点。",
@@ -200,7 +441,8 @@
     "step": "N/A",
     "range_scope": "独立开场的原场景标记和水路线。",
     "formula_ids": [
-        "F-FLOW-OPENING-AMBUSH"
+        "F-FLOW-OPENING-AMBUSH",
+        "F-FLOW-OPENING-REUNION"
     ],
     "calculation_dependencies": [
         "PAR-WORLD-OPENING-BAY-REFUGE-POSITION"
@@ -329,7 +571,8 @@
     "step": "N/A",
     "range_scope": "独立开场的原场景标记和水路线。",
     "formula_ids": [
-        "F-FLOW-OPENING-AMBUSH"
+        "F-FLOW-OPENING-AMBUSH",
+        "F-FLOW-OPENING-REUNION"
     ],
     "calculation_dependencies": [
         "PAR-WORLD-OPENING-BAY-DOWNSTREAM-GATE-POSITION",
@@ -1232,7 +1475,8 @@
     "design_status": "PROPOSED",
     "implementation_status": "IMPLEMENTED",
     "formula_ids": [
-        "F-FLOW-OPENING-SPLASH-ESCORT"
+        "F-FLOW-OPENING-SPLASH-ESCORT",
+        "F-FLOW-OPENING-REUNION"
     ],
     "calculation_dependencies": [
         "PAR-FLOW-OPENING-ESCORT-FOLLOW-GAP-M",
@@ -1337,7 +1581,8 @@
     "default_value": "5.0",
     "current_implementation_value": "5.0",
     "formula_ids": [
-        "F-FLOW-OPENING-SPLASH-ESCORT"
+        "F-FLOW-OPENING-SPLASH-ESCORT",
+        "F-FLOW-OPENING-REUNION"
     ],
     "calculation_dependencies": [
         "PAR-MOTHER-MOTHER-MOVE_SPEED",
@@ -1392,7 +1637,7 @@
     "chinese_name": "开场护送幼体间距目标",
     "system": "flow",
     "category": "H",
-    "purpose": "母鳄与队尾的限速间隔、前进辅助的看前距离及幼体队形的换算基准。",
+    "purpose": "母鳄沿线转向的基础看前距离及幼体队形的换算基准。",
     "file_path": "scripts/opening/opening_escort.gd",
     "node_path": "script",
     "source_line": 10,
@@ -1414,12 +1659,12 @@
     "official_design_value": "UNKNOWN",
     "design_status": "PROPOSED",
     "implementation_status": "IMPLEMENTED",
-    "runtime_effective_value": "缩短水道后，回放确认五只分别停在沿线 73.07–77.43 m。队尾限速目标 2.00 m，回放最小沿线间隔约 3.70 m。构图待验。",
+    "runtime_effective_value": "2.00 m 仍为基础看前距离与队形基准。护送正向引导叠加水平离线距离。三种起步回放两帧内朝下游移动。",
     "minimum": "UNKNOWN",
     "maximum": "UNKNOWN",
     "range_scope": "无 Inspector 强制范围",
-    "git_commit": "00f5f9c6d5c17af5afc228ef874e2a2597d0aa6f + O06 workspace",
-    "last_verified": "2026-11-24",
+    "git_commit": "0149c6bc + O06 direct forward workspace",
+    "last_verified": "2026-11-25",
     "data_source": "scripts/opening/opening_escort.gd",
     "use_sites": [
         {
@@ -1434,7 +1679,10 @@
         "logs/agent_workflow/o06_splash_escort/final-escort-engine.log",
         "logs/agent_workflow/o06_five_juveniles/escort-engine.log",
         "logs/agent_workflow/o06_juveniles_lead/escort-engine.log",
-        "logs/agent_workflow/o06_natural_formation/escort-final-engine.log"
+        "logs/agent_workflow/o06_natural_formation/escort-final-engine.log",
+        "logs/agent_workflow/o06_forward_start/escort-engine.log",
+        "logs/agent_workflow/o06_mixed_escort/escort-engine.log",
+        "logs/agent_workflow/o06_direct_forward/escort-engine.log"
     ],
     "history": [
         {
@@ -1467,6 +1715,30 @@
             "after": "2.00 m 基准保持，使用个体偏移和相位生成松散队形",
             "reason": "调整护送过程中的聚散节奏。",
             "approval": "相对队形 PROPOSED"
+        },
+        {
+            "date": "2026-11-25",
+            "git_commit": "0149c6bc + O06 forward start workspace",
+            "before": "第 7 幕初次前进立即应用 2.00 m 的队尾限速。",
+            "after": "先从浅水靠回路线，随后应用相同的 2.00 m 队尾限速。",
+            "reason": "修复初次按前进时等待队形形成所造成的停顿。",
+            "approval": "修复起步停顿，间距提案保持。"
+        },
+        {
+            "date": "2026-11-25",
+            "git_commit": "0149c6bc + O06 mixed escort workspace",
+            "before": "2.00 m 同时用于前进限速、看前距离和队形换算。",
+            "after": "2.00 m 用于看前距离和队形换算。沿线前进到湾内照料标记。",
+            "reason": "母鳄与幼体可交错游行，母鳄可以先抵达。",
+            "approval": "解除强制前后顺序由用户确认，2.00 m 仍为提案。"
+        },
+        {
+            "date": "2026-11-25",
+            "git_commit": "0149c6bc + O06 direct forward workspace",
+            "before": "先向最近点靠线，再沿线使用 2.00 m 看前距离。",
+            "after": "直接沿下游前进，护送正向看前距离为 2.00 m 加水平离线距离。",
+            "reason": "去掉前进起步的独立靠线和倒游动作。",
+            "approval": "直接向前由用户确认，2.00 m 仍为提案。"
         }
     ]
 },
@@ -1992,7 +2264,7 @@
         "logs/agent_workflow/o04_shoal_blocking/accept-rescue-engine.log",
         "logs/agent_workflow/o06_five_juveniles/escort-engine.log"
     ],
-    "formula_ids": ["F-FLOW-OPENING-SPLASH-ESCORT"],
+    "formula_ids": ["F-FLOW-OPENING-SPLASH-ESCORT", "F-FLOW-OPENING-REUNION"],
     "calculation_dependencies": ["PAR-FLOW-OPENING-CALIBRATION-GROUP-SLOTS"],
     "history": [
         {
@@ -3005,7 +3277,8 @@
         "logs/agent_workflow/o06_splash_lesson/final-escort-engine.log"
     ],
     "formula_ids": [
-        "F-FLOW-OPENING-JAGUAR-COUNTER"
+        "F-FLOW-OPENING-JAGUAR-COUNTER",
+        "F-FLOW-OPENING-REUNION"
     ],
     "calculation_dependencies": [
         "PAR-ENCOUNTERS-JAGUAR_PERCEPTION-SPLASH_RANGE",
@@ -38660,7 +38933,8 @@
                       }
                   ],
     "formula_ids":  [
-                        "F-MOVE-RETURN"
+                        "F-MOVE-RETURN",
+                        "F-FLOW-OPENING-REUNION"
                     ],
     "increase_effect":  "相应速度/变化率/幅度更高；须区分控制输入、角色速度和反馈幅度。",
     "decrease_effect":  "相应变化更慢/更弱；实际结果还受限幅、状态、碰撞约束。",
@@ -40541,9 +40815,7 @@
                           "binding":  "symbol-match candidate; object identity not assumed"
                       }
                   ],
-    "formula_ids":  [
-
-                    ],
+    "formula_ids":  ["F-FLOW-OPENING-REUNION"],
     "increase_effect":  "N/A（编码/选择值，不能按大或小调平衡）",
     "decrease_effect":  "N/A（编码/选择值，不能按大或小调平衡）",
     "p05_main_strategy_evidence":  {
@@ -40704,7 +40976,8 @@
                       }
                   ],
     "formula_ids":  [
-                        "F-FLOW-OPENING-WHITEWOOD-RESCUE"
+                        "F-FLOW-OPENING-WHITEWOOD-RESCUE",
+                        "F-FLOW-OPENING-REUNION"
                     ],
     "increase_effect":  "对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。",
     "decrease_effect":  "同上，改变前检查关联模块和边界；不猜测未确认的设计效果。",
@@ -40801,9 +41074,7 @@
                           "binding":  "symbol-match candidate; object identity not assumed"
                       }
                   ],
-    "formula_ids":  [
-
-                    ],
+    "formula_ids":  ["F-FLOW-OPENING-REUNION"],
     "increase_effect":  "对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。",
     "decrease_effect":  "同上，改变前检查关联模块和边界；不猜测未确认的设计效果。",
     "p05_main_strategy_evidence":  {
@@ -64795,7 +65066,8 @@
                           }
                       ],
         "formula_ids":  [
-                            "F-WORLD-NAV"
+                            "F-WORLD-NAV",
+                            "F-FLOW-OPENING-REUNION"
                         ],
         "increase_effect":  "扩大对应查询/到达/影响范围；不同用途对难度可能相反，按公式判断。",
         "decrease_effect":  "缩小对应范围；可能改变识别、退出证明或可达性。"
@@ -84458,6 +84730,7 @@
         "official_design_value":  "UNKNOWN",
         "proposed_design_value":  0.2,
         "current_implementation_value":  0.2,
+        "evidence_refs":  ["logs/agent_workflow/o07_splash/ambush-result-engine.log"],
         "runtime_effective_value":  [
                                         {
                                             "scope":  "Exported property read; state coverage only as listed in evidence",
@@ -84573,6 +84846,7 @@
         "official_design_value":  "UNKNOWN",
         "proposed_design_value":  2.5,
         "current_implementation_value":  2.5,
+        "evidence_refs":  ["logs/agent_workflow/o07_splash/ambush-result-engine.log"],
         "runtime_effective_value":  [
                                         {
                                             "scope":  "Exported property read; state coverage only as listed in evidence",
@@ -84684,6 +84958,7 @@
         "official_design_value":  "UNKNOWN",
         "proposed_design_value":  9.0,
         "current_implementation_value":  9.0,
+        "evidence_refs":  ["logs/agent_workflow/o07_splash/ambush-result-engine.log"],
         "runtime_effective_value":  [
                                         {
                                             "scope":  "Exported property read; state coverage only as listed in evidence",
@@ -99861,7 +100136,7 @@
     "range_scope": "灰盒配置，未批准正式范围。",
     "step": "N/A",
     "formula": "N/A（灰盒布局或直接配置）",
-    "formula_ids": [],
+    "formula_ids": ["F-FLOW-OPENING-REUNION"],
     "calculation_dependencies": [],
     "increase_effect": "取决于场景内相邻岸线和实际通行包络。",
     "decrease_effect": "取决于场景内相邻岸线和实际通行包络。",
@@ -100023,7 +100298,7 @@
     "range_scope": "灰盒实例，尚未批准为正式数值。",
     "step": "N/A",
     "formula": "N/A（直接配置）",
-    "formula_ids": [],
+    "formula_ids": ["F-FLOW-OPENING-REUNION"],
     "calculation_dependencies": [
         "PAR-PRESENTATION-P04-JUVENILE-ANIMATION-METADATA"
     ],
@@ -100168,100 +100443,121 @@
     "verification_scope": "Main 的起始展示姿态采样与新湾实例比对。人工观感与硬件 UNVERIFIED。"
 },
 {
-    "parameter_id": "PAR-WORLD-OPENING-BAY-CAVE-SIZE",
-    "chinese_name": "隐蔽洞口开挖尺寸",
-    "english_name": "size",
-    "system": "world",
-    "category": "H",
-    "purpose": "洞宽、纵穿长度及开挖高度。",
-    "official_design_value": "UNKNOWN",
-    "current_implementation_value": "CSGPolygon3D 长 18 m、深 2.65 m、洞身宽 3.2 m，东端 3 m 线性扩至开挖外缘 4.9 m",
-    "runtime_effective_value": "原洞身 3.20 m，东口取样 x=14.3 m 宽 4.22 m。O06 护送以同体积封闭，回放确认两端命中封闭体，第 8 幕恢复水线通行。",
-    "unit": "m",
-    "data_type": "CSGPolygon3D polygon + depth",
-    "default_value": "CSGPolygon3D 长 18 m、深 2.65 m、洞身宽 3.2 m，东端 3 m 线性扩至开挖外缘 4.9 m",
-    "minimum": "UNKNOWN",
-    "maximum": "UNKNOWN",
-    "range_scope": "灰盒碰撞配置；具体数值提案。",
-    "step": "N/A",
-    "formula": "N/A（CSG 场景属性）",
-    "formula_ids": [
-        "F-O02-CAVE-MOUTH",
-        "F-FLOW-OPENING-SPLASH-ESCORT"
-    ],
-    "calculation_dependencies": [],
-    "increase_effect": "取决于相邻岸线与局部轴。",
-    "decrease_effect": "取决于相邻岸线与局部轴。",
-    "use_conditions": "O01 独立灰盒。独立开场 O06 第 7 幕复用该体积封闭。",
-    "affected_modules": [
-        "scenes/opening/opening_bay.tscn",
-        "scripts/opening/opening_bay.gd",
-        "tests/opening_bay_test.gd"
-    ],
-    "data_source": "独立场景 CSG 差集及 headless 物理查询。",
-    "file_path": "scenes/opening/opening_bay.tscn",
-    "scene_name": "opening_bay.tscn",
-    "node_path": "Bay/Terrain/MudBank/CaveCut",
-    "script_or_resource_property": "polygon",
-    "source_line": 228,
-    "git_commit": "e7c5dd9 + O01 隐蔽洞",
-    "last_verified": "2026-11-24",
-    "scene_overrides": [],
-    "runtime_assignments": [],
-    "use_sites": [
-        {
-            "file": "scenes/opening/opening_bay.tscn",
-            "node": "Bay/Routes/CaveReturn",
-            "binding": "绕后曲线终点与原洞路线起点重合"
-        },
-        {
-            "file": "scripts/opening/opening_escort.gd",
-            "node": "OpeningSequence/RefugeEscort/EscortCaveBlock",
-            "binding": "沿原 polygon 和 depth 凸分片生成封闭体，护送期间使用泥岸碰撞层。",
-            "evidence": "logs/agent_workflow/o06_escort_actions/escort-final-engine.log"
-        }
-    ],
-    "history": [
-        {
-            "date": "2026-11-21",
-            "before": "N/A",
-            "after": "Vector3(18, 3.2, 2.65)",
-            "reason": "绕后水道可穿过实心泥岸接回主线。",
-            "approval": "方向来自用户，尺寸与轴位 PROPOSED",
-            "git_commit": "e7c5dd9 + O01 隐蔽洞"
-        },
-        {
-            "date": "2026-11-22",
-            "git_commit": "a196e157 + O01 直连回程洞",
-            "before": "Vector3(18, 3.2, 2.65)",
-            "after": "Vector3(18, 3.2, 2.65)",
-            "reason": "回程洞几何复用，入口成为绕后的唯一延续。",
-            "approval": "已按负责人说明更正路线拓扑"
-        },
-        {
-            "date": "2026-11-22",
-            "git_commit": "a196e157 + O02 回程洞局部引导",
-            "before": "Vector3(18, 3.2, 2.65)",
-            "after": "CSGPolygon3D 长 18 m、深 2.65 m、洞身宽 3.2 m，东端 3 m 线性扩至开挖外缘 4.9 m",
-            "reason": "直角接缝迁移为单体渐宽减法开挖，洞身和西口尺寸保留。",
-            "approval": "具体数值仍为提案"
-        },
-        {
-            "date": "2026-11-24",
-            "git_commit": "O06 workspace",
-            "before": "开场护送期洞道仍通行",
-            "after": "护送期复用原尺寸封闭，换幕恢复",
-            "reason": "逃离期间沿主水道，待第 8 幕使用回程洞。",
-            "approval": "护送禁入 CONFIRMED，尺寸 PROPOSED"
-        }
-    ],
-    "design_status": "PROPOSED",
-    "implementation_status": "VERIFIED",
-    "verification_scope": "洞身 3.20 m，东口取样 x=14.3 m 宽 4.22 m。键盘实际双向通过。 人工游行 UNVERIFIED。",
-    "proposed_design_value": "CSGPolygon3D 长 18 m、深 2.65 m、洞身宽 3.2 m，东端 3 m 线性扩至开挖外缘 4.9 m",
-    "migration_aliases": [
-        "CaveCut.size"
-    ]
+  "parameter_id":  "PAR-WORLD-OPENING-BAY-CAVE-SIZE",
+  "chinese_name":  "隐蔽洞口开挖尺寸",
+  "english_name":  "size",
+  "system":  "world",
+  "category":  "H",
+  "purpose":  "洞宽、纵穿长度及开挖高度。",
+  "official_design_value":  "UNKNOWN",
+  "current_implementation_value":  "CSGPolygon3D 深 2.65 m、原直段宽 3.2 m，东端改为径向净宽 3.2 m 的约 90° 弧，平面 X 投影 20.05 m。",
+  "runtime_effective_value":  "入洞弯沿原开挖保持 3.20 m，入弯水面露出。直段净宽 3.20 m，顶高 1.15 m。护送期间仍封闭。",
+  "unit":  "m",
+  "data_type":  "CSGPolygon3D polygon + depth",
+  "default_value":  "CSGPolygon3D 深 2.65 m、原直段宽 3.2 m，东端改为径向净宽 3.2 m 的约 90° 弧，平面 X 投影 20.05 m。",
+  "minimum":  "UNKNOWN",
+  "maximum":  "UNKNOWN",
+  "range_scope":  "灰盒碰撞配置；具体数值提案。",
+  "step":  "N/A",
+  "formula":  "N/A（CSG 场景属性）",
+  "formula_ids":  [
+                      "F-O02-CAVE-MOUTH",
+                      "F-FLOW-OPENING-SPLASH-ESCORT",
+                      "F-WORLD-OPENING-DETOUR-BENDS"
+                  ],
+  "calculation_dependencies":  [
+
+                               ],
+  "increase_effect":  "取决于相邻岸线与局部轴。",
+  "decrease_effect":  "取决于相邻岸线与局部轴。",
+  "use_conditions":  "O01 独立灰盒。独立开场 O06 第 7 幕复用该体积封闭。",
+  "affected_modules":  [
+                           "scenes/opening/opening_bay.tscn",
+                           "scripts/opening/opening_bay.gd",
+                           "tests/opening_bay_test.gd"
+                       ],
+  "data_source":  "独立场景 CSG 差集及 headless 物理查询。",
+  "file_path":  "scenes/opening/opening_bay.tscn",
+  "scene_name":  "opening_bay.tscn",
+  "node_path":  "Bay/Terrain/MudBank/CaveCut",
+  "script_or_resource_property":  "polygon",
+  "source_line":  228,
+  "git_commit":  "0149c6bc + O07 visible bends workspace",
+  "last_verified":  "2026-11-25",
+  "scene_overrides":  [
+
+                      ],
+  "runtime_assignments":  [
+
+                          ],
+  "use_sites":  [
+                    {
+                        "file":  "scenes/opening/opening_bay.tscn",
+                        "node":  "Bay/Routes/CaveReturn",
+                        "binding":  "绕后曲线终点与原洞路线起点重合"
+                    },
+                    {
+                        "file":  "scripts/opening/opening_escort.gd",
+                        "node":  "OpeningSequence/RefugeEscort/EscortCaveBlock",
+                        "binding":  "沿原 polygon 和 depth 凸分片生成封闭体，护送期间使用泥岸碰撞层。",
+                        "evidence":  "logs/agent_workflow/o06_escort_actions/escort-final-engine.log"
+                    }
+                ],
+  "history":  [
+                  {
+                      "date":  "2026-11-21",
+                      "before":  "N/A",
+                      "after":  "Vector3(18, 3.2, 2.65)",
+                      "reason":  "绕后水道可穿过实心泥岸接回主线。",
+                      "approval":  "方向来自用户，尺寸与轴位 PROPOSED",
+                      "git_commit":  "e7c5dd9 + O01 隐蔽洞"
+                  },
+                  {
+                      "date":  "2026-11-22",
+                      "git_commit":  "a196e157 + O01 直连回程洞",
+                      "before":  "Vector3(18, 3.2, 2.65)",
+                      "after":  "Vector3(18, 3.2, 2.65)",
+                      "reason":  "回程洞几何复用，入口成为绕后的唯一延续。",
+                      "approval":  "已按负责人说明更正路线拓扑"
+                  },
+                  {
+                      "date":  "2026-11-22",
+                      "git_commit":  "a196e157 + O02 回程洞局部引导",
+                      "before":  "Vector3(18, 3.2, 2.65)",
+                      "after":  "CSGPolygon3D 长 18 m、深 2.65 m、洞身宽 3.2 m，东端 3 m 线性扩至开挖外缘 4.9 m",
+                      "reason":  "直角接缝迁移为单体渐宽减法开挖，洞身和西口尺寸保留。",
+                      "approval":  "具体数值仍为提案"
+                  },
+                  {
+                      "date":  "2026-11-24",
+                      "git_commit":  "O06 workspace",
+                      "before":  "开场护送期洞道仍通行",
+                      "after":  "护送期复用原尺寸封闭，换幕恢复",
+                      "reason":  "逃离期间沿主水道，待第 8 幕使用回程洞。",
+                      "approval":  "护送禁入 CONFIRMED，尺寸 PROPOSED"
+                  },
+                  {
+                      "date":  "2026-11-25",
+                      "git_commit":  "0149c6bc + O07 equal-width bends workspace",
+                      "before":  "洞身 3.2 m、东端 3 m 渐宽至开挖外缘 4.9 m",
+                      "after":  "入洞弯和洞身净宽 3.2 m，入洞中线半径 6.0 m。",
+                      "reason":  "去掉两处局部大水兜，沿相邻水道以等宽弧线引导母鳄。",
+                      "approval":  "等宽转弯目标由用户确认，具体半径和位置 PROPOSED。"
+                  }
+              ],
+  "design_status":  "PROPOSED",
+  "implementation_status":  "VERIFIED",
+  "verification_scope":  "洞身 3.20 m，东口取样 x=14.3 m 宽 4.22 m。键盘实际双向通过。 人工游行 UNVERIFIED。",
+  "proposed_design_value":  "入洞弯和洞身净宽 3.2 m，入洞中线半径 6.0 m。",
+  "migration_aliases":  [
+                            "CaveCut.size"
+                        ],
+  "evidence_refs":  [
+                        "logs/agent_workflow/o07_equal_width_bends/bay-final-engine.log",
+                        "logs/agent_workflow/o07_equal_width_bends/guided-final-engine.log",
+                        "logs/agent_workflow/o07_visible_bends/bay-engine.log",
+                        "logs/agent_workflow/o07_visible_bends/guided-engine.log"
+                    ]
 },
 {
     "parameter_id": "PAR-WORLD-OPENING-BAY-CAVE-POSITION",
@@ -100618,92 +100914,131 @@
     "verification_scope": "O02 独立浅湾键盘定向。实际画面和设备 UNVERIFIED。"
 },
 {
-    "parameter_id": "PAR-WORLD-OPENING-BAY-BYPASS-BANK-OUTLINE",
-    "chinese_name": "开场绕后窄段岸线",
-    "english_name": "polygon",
-    "system": "world",
-    "category": "H",
-    "purpose": "开场绕后窄段岸线",
-    "official_design_value": "UNKNOWN",
-    "proposed_design_value": "内缘 x=17.4（z 53–55.161），回折内缘约 x=17.25–17.6（z 57.275–68.7），南岸 z=76.8（x 4–11.5），岸帽止于 z=41.35",
-    "current_implementation_value": "内缘 x=17.4（z 53–55.161），回折内缘约 x=17.25–17.6（z 57.275–68.7），南岸 z=76.8（x 4–11.5），岸帽止于 z=41.35",
-    "default_value": "内缘 x=17.4（z 53–55.161），回折内缘约 x=17.25–17.6（z 57.275–68.7），南岸 z=76.8（x 4–11.5），岸帽止于 z=41.35",
-    "runtime_effective_value": "回折直段 z=58.7、66.7 实测 4.10、4.43 m。横段与洞前直段实测 4.10、2.90 m。",
-    "unit": "m",
-    "data_type": "PackedVector2Array",
-    "minimum": "UNKNOWN",
-    "maximum": "UNKNOWN",
-    "range_scope": "独立开场灰盒配置",
-    "step": "N/A",
-    "formula": "N/A（复合轮廓）",
-    "formula_ids": [],
-    "calculation_dependencies": [],
-    "use_conditions": "独立浅湾与继承该地图的操作入口。",
-    "affected_modules": [
-        "scenes/opening/opening_bay.tscn",
-        "tests/opening_bay_test.gd",
-        "tests/opening_controls_test.gd"
-    ],
-    "data_source": "场景节点及 Godot 定向碰撞检查",
-    "file_path": "scenes/opening/opening_bay.tscn",
-    "scene_name": "opening_bay.tscn",
-    "node_path": "Bay/Terrain/EastBank",
-    "script_or_resource_property": "polygon",
-    "source_line": 198,
-    "git_commit": "00f5f9c6 + O06 workspace",
-    "last_verified": "2026-11-24",
-    "history": [
-        {
-            "date": "2026-11-22",
-            "git_commit": "a196e157 + O01 绕后隧道",
-            "before": "东段内缘 x=19.1，南横段内缘 z=75.8",
-            "after": "东段内缘 x=17.9（世界 z 58.5–66），南横段内缘 z=74.6（x 4–11.5）",
-            "reason": "缩窄绕后通路，在尽头增加低顶隧道。",
-            "approval": "具体场景尺寸为提案"
-        },
-        {
-            "date": "2026-11-22",
-            "git_commit": "a196e157 + O01 直连回程洞",
-            "before": "东段内缘 x=17.9（世界 z 58.5–66），南横段内缘 z=74.6（x 4–11.5）",
-            "after": "东段内缘 x=17.9（世界 z 58.5–66），南横段内缘 z=74.6（x 4–11.5），岸帽内缘 x=14.2（世界 z 43.7–48.5）",
-            "reason": "岸线与泥岸合拢，封住回程洞以北的旧延长段。",
-            "approval": "岸线尺寸为提案"
-        },
-        {
-            "date": "2026-11-22",
-            "git_commit": "a196e157 + O01 再收窄绕后",
-            "before": "东段内缘 x=17.9（世界 z 58.5–66），南横段内缘 z=74.6（x 4–11.5），岸帽内缘 x=14.2（世界 z 43.7–48.5）",
-            "after": "东段内缘 x=17.4（世界 z 60–64，两端渐宽），南横段内缘 z=74.0（x 4–11.5），岸帽内缘 x=14.2（世界 z 43.7–48.5）",
-            "previous_runtime": "东侧仍为 3.40 m，横段 4.70 m。碰撞射线验证原北延段在游泳高度封闭。",
-            "reason": "进一步收窄绕后直段和下方横段，供窄渠游行复验。",
-            "approval": "具体几何数值继续作为提案"
-        },
-        {
-            "date": "2026-11-22",
-            "git_commit": "a196e157 + O01 湾后入口",
-            "before": "东段内缘 x=17.4（世界 z 60–64，两端渐宽），南横段内缘 z=74.0（x 4–11.5），岸帽内缘 x=14.2（世界 z 43.7–48.5）",
-            "previous_runtime": "东侧窄直段实测 3.40→2.90 m，下方横段 4.70→4.10 m。原回程洞和北侧封口实测保持可用。",
-            "after": "东段内缘 x=17.4（世界 z 60–64，两端渐宽），湾后南岸内缘 z=94.1（x 4–11.5），岸帽内缘 x=14.2（世界 z 43.7–48.5）",
-            "reason": "绕后入口移到芦苇湾下游侧。",
-            "approval": "入口方向已确认，具体几何为提案"
-        },
-        {
-            "date": "2026-11-22",
-            "git_commit": "a196e157 + O01 湾后回折段收窄",
-            "before": "东段内缘 x=17.4（世界 z 60–64，两端渐宽），湾后南岸内缘 z=94.1（x 4–11.5），岸帽内缘 x=14.2（世界 z 43.7–48.5）",
-            "previous_runtime": "东段 2.90 m，湾后横段 4.10 m。旧入口由泥岸封住，下游主线通行。",
-            "after": "原东段内缘 x=17.4（z 60–64），回折直段内缘约 x=17.25–17.6（z 72–86），湾后南岸 z=94.1（x 4–11.5），岸帽 x=14.2（z 43.7–48.5）",
-            "reason": "收窄入口后移时增宽的东侧回折段，保留湾后转角。",
-            "approval": "具体尺寸为提案"
-        },
-        {"date":"2026-11-24","git_commit":"00f5f9c6 + O06 workspace","before":"原东段内缘 x=17.4（z 60–64），回折直段内缘约 x=17.25–17.6（z 72–86），湾后南岸 z=94.1（x 4–11.5），岸帽 x=14.2（z 43.7–48.5）","after":"内缘 x=17.4（z 53–55.161），回折内缘约 x=17.25–17.6（z 57.275–68.7），南岸 z=76.8（x 4–11.5），岸帽止于 z=41.35","reason":"独立开场浅滩到避难湾缩短约三分之一，同步相关场景几何。","approval":"距离缩短比例由用户确认，具体场景坐标和尺寸为提案"}
-    ],
-    "scene_overrides": [],
-    "runtime_assignments": [],
-    "use_sites": [],
-    "design_status": "PROPOSED",
-    "implementation_status": "VERIFIED",
-    "verification_scope": "Godot 4.7.2 开场灰盒物理断面、键盘路线与双向穿洞通过。人工游行观感 UNVERIFIED。"
+  "parameter_id":  "PAR-WORLD-OPENING-BAY-BYPASS-BANK-OUTLINE",
+  "chinese_name":  "开场绕后窄段岸线",
+  "english_name":  "polygon",
+  "system":  "world",
+  "category":  "H",
+  "purpose":  "开场绕后窄段岸线",
+  "official_design_value":  "UNKNOWN",
+  "proposed_design_value":  "外岸沿回折弧半径 6.55 m、入洞弧半径 7.60 m 收口。",
+  "current_implementation_value":  "回折弧以 (11.05,70.25) 为圆心，入洞弧以 (9.95,51.70) 为圆心；外岸径向半径分别为 6.55、7.60 m。",
+  "default_value":  "回折弧以 (11.05,70.25) 为圆心，入洞弧以 (9.95,51.70) 为圆心；外岸径向半径分别为 6.55、7.60 m。",
+  "runtime_effective_value":  "水线碰撞三个断面分别为 4.10 m 和 3.20 m，两处都向上开敞。",
+  "unit":  "m",
+  "data_type":  "PackedVector2Array",
+  "minimum":  "UNKNOWN",
+  "maximum":  "UNKNOWN",
+  "range_scope":  "独立开场灰盒配置",
+  "step":  "N/A",
+  "formula":  "N/A（复合轮廓）",
+  "formula_ids":  [
+                      "F-WORLD-OPENING-DETOUR-BENDS"
+                  ],
+  "calculation_dependencies":  [
+
+                               ],
+  "use_conditions":  "独立浅湾与继承该地图的操作入口。",
+  "affected_modules":  [
+                           "scenes/opening/opening_bay.tscn",
+                           "tests/opening_bay_test.gd",
+                           "tests/opening_controls_test.gd"
+                       ],
+  "data_source":  "场景节点及 Godot 定向碰撞检查",
+  "file_path":  "scenes/opening/opening_bay.tscn",
+  "scene_name":  "opening_bay.tscn",
+  "node_path":  "Bay/Terrain/EastBank",
+  "script_or_resource_property":  "polygon",
+  "source_line":  198,
+  "git_commit":  "0149c6bc + O07 visible bends workspace",
+  "last_verified":  "2026-11-25",
+  "history":  [
+                  {
+                      "date":  "2026-11-25",
+                      "git_commit":  "0149c6bc + O07 return terrain workspace",
+                      "before":  "洞前弯 z=49.75 处外岸 x=20.1",
+                      "after":  "洞前弯 z=49.75 处外岸 x=20.4",
+                      "reason":  "同步平移两侧岸线，洞前水道顺入洞弯向东偏移。",
+                      "approval":  "保持原宽由用户确认，偏移 0.3 m PROPOSED"
+                  },
+                  {
+                      "date":  "2026-11-22",
+                      "git_commit":  "a196e157 + O01 绕后隧道",
+                      "before":  "东段内缘 x=19.1，南横段内缘 z=75.8",
+                      "after":  "东段内缘 x=17.9（世界 z 58.5–66），南横段内缘 z=74.6（x 4–11.5）",
+                      "reason":  "缩窄绕后通路，在尽头增加低顶隧道。",
+                      "approval":  "具体场景尺寸为提案"
+                  },
+                  {
+                      "date":  "2026-11-22",
+                      "git_commit":  "a196e157 + O01 直连回程洞",
+                      "before":  "东段内缘 x=17.9（世界 z 58.5–66），南横段内缘 z=74.6（x 4–11.5）",
+                      "after":  "东段内缘 x=17.9（世界 z 58.5–66），南横段内缘 z=74.6（x 4–11.5），岸帽内缘 x=14.2（世界 z 43.7–48.5）",
+                      "reason":  "岸线与泥岸合拢，封住回程洞以北的旧延长段。",
+                      "approval":  "岸线尺寸为提案"
+                  },
+                  {
+                      "date":  "2026-11-22",
+                      "git_commit":  "a196e157 + O01 再收窄绕后",
+                      "before":  "东段内缘 x=17.9（世界 z 58.5–66），南横段内缘 z=74.6（x 4–11.5），岸帽内缘 x=14.2（世界 z 43.7–48.5）",
+                      "after":  "东段内缘 x=17.4（世界 z 60–64，两端渐宽），南横段内缘 z=74.0（x 4–11.5），岸帽内缘 x=14.2（世界 z 43.7–48.5）",
+                      "previous_runtime":  "东侧仍为 3.40 m，横段 4.70 m。碰撞射线验证原北延段在游泳高度封闭。",
+                      "reason":  "进一步收窄绕后直段和下方横段，供窄渠游行复验。",
+                      "approval":  "具体几何数值继续作为提案"
+                  },
+                  {
+                      "date":  "2026-11-22",
+                      "git_commit":  "a196e157 + O01 湾后入口",
+                      "before":  "东段内缘 x=17.4（世界 z 60–64，两端渐宽），南横段内缘 z=74.0（x 4–11.5），岸帽内缘 x=14.2（世界 z 43.7–48.5）",
+                      "previous_runtime":  "东侧窄直段实测 3.40→2.90 m，下方横段 4.70→4.10 m。原回程洞和北侧封口实测保持可用。",
+                      "after":  "东段内缘 x=17.4（世界 z 60–64，两端渐宽），湾后南岸内缘 z=94.1（x 4–11.5），岸帽内缘 x=14.2（世界 z 43.7–48.5）",
+                      "reason":  "绕后入口移到芦苇湾下游侧。",
+                      "approval":  "入口方向已确认，具体几何为提案"
+                  },
+                  {
+                      "date":  "2026-11-22",
+                      "git_commit":  "a196e157 + O01 湾后回折段收窄",
+                      "before":  "东段内缘 x=17.4（世界 z 60–64，两端渐宽），湾后南岸内缘 z=94.1（x 4–11.5），岸帽内缘 x=14.2（世界 z 43.7–48.5）",
+                      "previous_runtime":  "东段 2.90 m，湾后横段 4.10 m。旧入口由泥岸封住，下游主线通行。",
+                      "after":  "原东段内缘 x=17.4（z 60–64），回折直段内缘约 x=17.25–17.6（z 72–86），湾后南岸 z=94.1（x 4–11.5），岸帽 x=14.2（z 43.7–48.5）",
+                      "reason":  "收窄入口后移时增宽的东侧回折段，保留湾后转角。",
+                      "approval":  "具体尺寸为提案"
+                  },
+                  {
+                      "date":  "2026-11-24",
+                      "git_commit":  "00f5f9c6 + O06 workspace",
+                      "before":  "原东段内缘 x=17.4（z 60–64），回折直段内缘约 x=17.25–17.6（z 72–86），湾后南岸 z=94.1（x 4–11.5），岸帽 x=14.2（z 43.7–48.5）",
+                      "after":  "内缘 x=17.4（z 53–55.161），回折内缘约 x=17.25–17.6（z 57.275–68.7），南岸 z=76.8（x 4–11.5），岸帽止于 z=41.35",
+                      "reason":  "独立开场浅滩到避难湾缩短约三分之一，同步相关场景几何。",
+                      "approval":  "距离缩短比例由用户确认，具体场景坐标和尺寸为提案"
+                  },
+                  {
+                      "date":  "2026-11-25",
+                      "git_commit":  "0149c6bc + O07 equal-width bends workspace",
+                      "before":  "湾后和洞前外岸的放大转角",
+                      "after":  "外岸沿回折弧半径 6.55 m、入洞弧半径 7.60 m 收口。",
+                      "reason":  "去掉两处局部大水兜，沿相邻水道以等宽弧线引导母鳄。",
+                      "approval":  "等宽转弯目标由用户确认，具体半径和位置 PROPOSED。"
+                  }
+              ],
+  "scene_overrides":  [
+
+                      ],
+  "runtime_assignments":  [
+
+                          ],
+  "use_sites":  [
+
+                ],
+  "design_status":  "PROPOSED",
+  "implementation_status":  "VERIFIED",
+  "verification_scope":  "Godot 4.7.2 开场灰盒物理断面、键盘路线与双向穿洞通过。人工游行观感 UNVERIFIED。",
+  "evidence_refs":  [
+                        "logs/agent_workflow/o07_equal_width_bends/bay-final-engine.log",
+                        "logs/agent_workflow/o07_equal_width_bends/guided-final-engine.log",
+                        "logs/agent_workflow/o07_visible_bends/bay-engine.log",
+                        "logs/agent_workflow/o07_visible_bends/guided-engine.log"
+                    ]
 },
 {
     "parameter_id": "PAR-WORLD-OPENING-BAY-BYPASS-TUNNEL-POSITION",
@@ -100974,157 +101309,233 @@
     "verification_scope": "历史值留档。当前路线使用已有回程洞。"
 },
 {
-    "parameter_id": "PAR-WORLD-OPENING-BAY-BYPASS-ROUTE-POINTS",
-    "chinese_name": "开场绕后路线端点",
-    "english_name": "_data.points",
-    "system": "world",
-    "category": "H",
-    "purpose": "给开场走向与调试路线提供场景锚点。",
-    "official_design_value": "UNKNOWN",
-    "proposed_design_value": "起点 (-4.5, 0.075, 74.75)，终点 (15.95, 0.075, 54.5)，8 点，回折中线 x=15.25（z=66.7）、x=15.55（z=57.698）",
-    "current_implementation_value": "起点 (-4.5, 0.075, 74.75)，终点 (15.95, 0.075, 54.5)，8 点，回折中线 x=15.25（z=66.7）、x=15.55（z=57.698）",
-    "default_value": "起点 (-4.5, 0.075, 74.75)，终点 (15.95, 0.075, 54.5)，8 点，回折中线 x=15.25（z=66.7）、x=15.55（z=57.698）",
-    "runtime_effective_value": "route 点从实际场景核对，键盘可通过绕后直段及横段，并接到洞口引导。",
-    "unit": "m",
-    "data_type": "Curve3D anchors",
-    "minimum": "UNKNOWN",
-    "maximum": "UNKNOWN",
-    "range_scope": "场景路线提案",
-    "step": "N/A",
-    "formula": "N/A（场景锚点）",
-    "formula_ids": [],
-    "calculation_dependencies": [
-        "PAR-WORLD-OPENING-BAY-CAVE-ROUTE-POINTS"
-    ],
-    "use_conditions": "独立开场湾，灰盒及继承的操作场景。",
-    "affected_modules": [
-        "scenes/opening/opening_bay.tscn",
-        "tests/opening_bay_test.gd",
-        "tests/opening_controls_test.gd"
-    ],
-    "data_source": "场景曲线锚点与 Godot 键盘验收",
-    "file_path": "scenes/opening/opening_bay.tscn",
-    "scene_name": "opening_bay.tscn",
-    "node_path": "SubResource(MudBypass)",
-    "script_or_resource_property": "_data.points",
-    "source_line": 142,
-    "git_commit": "00f5f9c6 + O06 workspace",
-    "last_verified": "2026-11-24",
-    "scene_overrides": [],
-    "runtime_assignments": [],
-    "use_sites": [],
-    "history": [
-        {
-            "date": "2026-11-22",
-            "git_commit": "a196e157 + O01 直连回程洞",
-            "before": "11 点，旧衔接点 Vector3(17.4, 0.075, 37.1)",
-            "after": "起点 Vector3(-4.7, 0.075, 82.5)，终点 Vector3(18.4, 0.075, 52.7)，8 点",
-            "reason": "缩短绕后并把原洞入口作为直接衔接。",
-            "approval": "路线拓扑已确认，具体坐标为提案"
-        },
-        {
-            "date": "2026-11-22",
-            "git_commit": "a196e157 + O01 再收窄绕后",
-            "before": "起点 Vector3(-4.7, 0.075, 82.5)，终点 Vector3(18.4, 0.075, 52.7)，8 点",
-            "after": "起点 Vector3(-4.7, 0.075, 82.5)，终点 Vector3(18.4, 0.075, 52.7)，8 点，东段对齐 x=15.95，南段对齐 z=72",
-            "previous_runtime": "两条曲线在洞口共用平面位置 (18.4, 52.7)。静态折线长 53.85 m，键盘可按该走向接进原洞。",
-            "reason": "进一步收窄绕后直段和下方横段，供窄渠游行复验。",
-            "approval": "具体几何数值继续作为提案"
-        },
-        {
-            "date": "2026-11-22",
-            "git_commit": "a196e157 + O02 回程洞局部引导",
-            "before": "起点 Vector3(-4.7, 0.075, 82.5)，终点 Vector3(18.4, 0.075, 52.7)，8 点，东段对齐 x=15.95，南段对齐 z=72",
-            "after": "起点 (-4.7, 0.075, 82.5)，终点 (15.95, 0.075, 61.5)，7 点",
-            "reason": "两条曲线在直段衔接，前瞻曲线带母鳄提前减速转入。",
-            "approval": "具体数值仍为提案"
-        },
-        {
-            "date": "2026-11-22",
-            "git_commit": "a196e157 + O01 湾后入口",
-            "before": "起点 (-4.7, 0.075, 82.5)，终点 (15.95, 0.075, 61.5)，7 点",
-            "previous_runtime": "末端切线与回程洞曲线在东侧窄段对齐。",
-            "after": "起点 (-4.5, 0.075, 92.05)，终点 (15.95, 0.075, 61.5)，8 点，湾后横段对齐 z=92.05",
-            "reason": "绕后入口移到芦苇湾下游侧。",
-            "approval": "入口方向已确认，具体几何为提案"
-        },
-        {
-            "date": "2026-11-22",
-            "git_commit": "a196e157 + O01 湾后回折段收窄",
-            "before": "起点 (-4.5, 0.075, 92.05)，终点 (15.95, 0.075, 61.5)，8 点，湾后横段对齐 z=92.05",
-            "previous_runtime": "起点在避难湾南缘之后。沿湾后折线长 54.50 m，与原入洞曲线接续。键盘双向通过。",
-            "after": "起点 (-4.5, 0.075, 92.05)，终点 (15.95, 0.075, 61.5)，8 点，回折中线 x=15.25（z=84）、x=15.55（z=73.6）",
-            "reason": "收窄入口后移时增宽的东侧回折段，保留湾后转角。",
-            "approval": "具体尺寸为提案"
-        },
-        {"date":"2026-11-24","git_commit":"00f5f9c6 + O06 workspace","before":"起点 (-4.5, 0.075, 92.05)，终点 (15.95, 0.075, 61.5)，8 点，回折中线 x=15.25（z=84）、x=15.55（z=73.6）","after":"起点 (-4.5, 0.075, 74.75)，终点 (15.95, 0.075, 54.5)，8 点，回折中线 x=15.25（z=66.7）、x=15.55（z=57.698）","reason":"独立开场浅滩到避难湾缩短约三分之一，同步相关场景几何。","approval":"距离缩短比例由用户确认，具体场景坐标和尺寸为提案"}
-    ],
-    "design_status": "PROPOSED",
-    "implementation_status": "VERIFIED",
-    "verification_scope": "Godot 4.7.2 开场灰盒物理断面、键盘路线与双向穿洞通过。人工游行观感 UNVERIFIED。"
+  "parameter_id":  "PAR-WORLD-OPENING-BAY-BYPASS-ROUTE-POINTS",
+  "chinese_name":  "开场绕后路线端点",
+  "english_name":  "_data.points",
+  "system":  "world",
+  "category":  "H",
+  "purpose":  "给开场走向与调试路线提供场景锚点。",
+  "official_design_value":  "UNKNOWN",
+  "proposed_design_value":  "7 点，回折切入 (11.05,74.75)，切出 (15.55,70.25)。",
+  "current_implementation_value":  "起点 (-4.5,0.075,74.75)，终点 (15.95,0.075,54.5)，7 点。回折弧中线半径 4.5 m。",
+  "default_value":  "起点 (-4.5,0.075,74.75)，终点 (15.95,0.075,54.5)，7 点。回折弧中线半径 4.5 m。",
+  "runtime_effective_value":  "键盘持续 W 沿圆弧转弯，无窗口全程通过。",
+  "unit":  "m",
+  "data_type":  "Curve3D anchors",
+  "minimum":  "UNKNOWN",
+  "maximum":  "UNKNOWN",
+  "range_scope":  "场景路线提案",
+  "step":  "N/A",
+  "formula":  "N/A（场景锚点）",
+  "formula_ids":  [
+                      "F-FLOW-OPENING-REUNION",
+                      "F-O02-CAVE-GUIDE",
+                      "F-WORLD-OPENING-DETOUR-BENDS"
+                  ],
+  "calculation_dependencies":  [
+                                   "PAR-WORLD-OPENING-BAY-CAVE-ROUTE-POINTS",
+                                   "PAR-WORLD-OPENING-BAY-CAVE-GUIDE-LOOKAHEAD-M"
+                               ],
+  "use_conditions":  "独立开场湾，灰盒及继承的操作场景。",
+  "affected_modules":  [
+                           "scenes/opening/opening_bay.tscn",
+                           "tests/opening_bay_test.gd",
+                           "tests/opening_controls_test.gd"
+                       ],
+  "data_source":  "场景曲线锚点与 Godot 键盘验收",
+  "file_path":  "scenes/opening/opening_bay.tscn",
+  "scene_name":  "opening_bay.tscn",
+  "node_path":  "SubResource(MudBypass)",
+  "script_or_resource_property":  "_data.points",
+  "source_line":  142,
+  "git_commit":  "0149c6bc + O07 equal-width bends workspace",
+  "last_verified":  "2026-11-25",
+  "scene_overrides":  [
+
+                      ],
+  "runtime_assignments":  [
+
+                          ],
+  "use_sites":  [
+
+                ],
+  "history":  [
+                  {
+                      "date":  "2026-11-22",
+                      "git_commit":  "a196e157 + O01 直连回程洞",
+                      "before":  "11 点，旧衔接点 Vector3(17.4, 0.075, 37.1)",
+                      "after":  "起点 Vector3(-4.7, 0.075, 82.5)，终点 Vector3(18.4, 0.075, 52.7)，8 点",
+                      "reason":  "缩短绕后并把原洞入口作为直接衔接。",
+                      "approval":  "路线拓扑已确认，具体坐标为提案"
+                  },
+                  {
+                      "date":  "2026-11-22",
+                      "git_commit":  "a196e157 + O01 再收窄绕后",
+                      "before":  "起点 Vector3(-4.7, 0.075, 82.5)，终点 Vector3(18.4, 0.075, 52.7)，8 点",
+                      "after":  "起点 Vector3(-4.7, 0.075, 82.5)，终点 Vector3(18.4, 0.075, 52.7)，8 点，东段对齐 x=15.95，南段对齐 z=72",
+                      "previous_runtime":  "两条曲线在洞口共用平面位置 (18.4, 52.7)。静态折线长 53.85 m，键盘可按该走向接进原洞。",
+                      "reason":  "进一步收窄绕后直段和下方横段，供窄渠游行复验。",
+                      "approval":  "具体几何数值继续作为提案"
+                  },
+                  {
+                      "date":  "2026-11-22",
+                      "git_commit":  "a196e157 + O02 回程洞局部引导",
+                      "before":  "起点 Vector3(-4.7, 0.075, 82.5)，终点 Vector3(18.4, 0.075, 52.7)，8 点，东段对齐 x=15.95，南段对齐 z=72",
+                      "after":  "起点 (-4.7, 0.075, 82.5)，终点 (15.95, 0.075, 61.5)，7 点",
+                      "reason":  "两条曲线在直段衔接，前瞻曲线带母鳄提前减速转入。",
+                      "approval":  "具体数值仍为提案"
+                  },
+                  {
+                      "date":  "2026-11-22",
+                      "git_commit":  "a196e157 + O01 湾后入口",
+                      "before":  "起点 (-4.7, 0.075, 82.5)，终点 (15.95, 0.075, 61.5)，7 点",
+                      "previous_runtime":  "末端切线与回程洞曲线在东侧窄段对齐。",
+                      "after":  "起点 (-4.5, 0.075, 92.05)，终点 (15.95, 0.075, 61.5)，8 点，湾后横段对齐 z=92.05",
+                      "reason":  "绕后入口移到芦苇湾下游侧。",
+                      "approval":  "入口方向已确认，具体几何为提案"
+                  },
+                  {
+                      "date":  "2026-11-22",
+                      "git_commit":  "a196e157 + O01 湾后回折段收窄",
+                      "before":  "起点 (-4.5, 0.075, 92.05)，终点 (15.95, 0.075, 61.5)，8 点，湾后横段对齐 z=92.05",
+                      "previous_runtime":  "起点在避难湾南缘之后。沿湾后折线长 54.50 m，与原入洞曲线接续。键盘双向通过。",
+                      "after":  "起点 (-4.5, 0.075, 92.05)，终点 (15.95, 0.075, 61.5)，8 点，回折中线 x=15.25（z=84）、x=15.55（z=73.6）",
+                      "reason":  "收窄入口后移时增宽的东侧回折段，保留湾后转角。",
+                      "approval":  "具体尺寸为提案"
+                  },
+                  {
+                      "date":  "2026-11-24",
+                      "git_commit":  "00f5f9c6 + O06 workspace",
+                      "before":  "起点 (-4.5, 0.075, 92.05)，终点 (15.95, 0.075, 61.5)，8 点，回折中线 x=15.25（z=84）、x=15.55（z=73.6）",
+                      "after":  "起点 (-4.5, 0.075, 74.75)，终点 (15.95, 0.075, 54.5)，8 点，回折中线 x=15.25（z=66.7）、x=15.55（z=57.698）",
+                      "reason":  "独立开场浅滩到避难湾缩短约三分之一，同步相关场景几何。",
+                      "approval":  "距离缩短比例由用户确认，具体场景坐标和尺寸为提案"
+                  },
+                  {
+                      "date":  "2026-11-25",
+                      "git_commit":  "0149c6bc + O07 guided detour workspace",
+                      "before":  "键盘手动绕后",
+                      "after":  "场景坐标不变。连续引导从实停点直连首个内侧锚点并平滑后续拐弯。",
+                      "reason":  "只保持前进即可走完全段。",
+                      "approval":  "操作需求由用户确认；具体坐标继续为提案。"
+                  },
+                  {
+                      "date":  "2026-11-25",
+                      "git_commit":  "0149c6bc + O07 equal-width bends workspace",
+                      "before":  "8 点，回折走向经原外凸水兜",
+                      "after":  "7 点，回折切入 (11.05,74.75)，切出 (15.55,70.25)。",
+                      "reason":  "去掉两处局部大水兜，沿相邻水道以等宽弧线引导母鳄。",
+                      "approval":  "等宽转弯目标由用户确认，具体半径和位置 PROPOSED。"
+                  }
+              ],
+  "design_status":  "PROPOSED",
+  "implementation_status":  "VERIFIED",
+  "verification_scope":  "Godot 4.7.2 开场灰盒物理断面、键盘路线与双向穿洞通过。人工游行观感 UNVERIFIED。",
+  "evidence_refs":  [
+                        "logs/agent_workflow/o07_equal_width_bends/bay-final-engine.log",
+                        "logs/agent_workflow/o07_equal_width_bends/guided-final-engine.log"
+                    ]
 },
 {
-    "parameter_id": "PAR-WORLD-OPENING-BAY-CAVE-ROUTE-POINTS",
-    "chinese_name": "开场回程洞路线端点",
-    "english_name": "_data.points",
-    "system": "world",
-    "category": "H",
-    "purpose": "给开场走向与调试路线提供场景锚点。",
-    "official_design_value": "UNKNOWN",
-    "proposed_design_value": "起点 (15.95, 0.075, 54.5)，终点 (-5.2, 0.075, 45.7)，7 点",
-    "current_implementation_value": "起点 (15.95, 0.075, 54.5)，终点 (-5.2, 0.075, 45.7)，7 点",
-    "default_value": "起点 (15.95, 0.075, 54.5)，终点 (-5.2, 0.075, 45.7)，7 点",
-    "runtime_effective_value": "整条曲线向上游平移 7 m，含曲柄。正式母鳄从偏离中心的位置持续前进，能走完整条洞道。",
-    "unit": "m",
-    "data_type": "Curve3D anchors",
-    "minimum": "UNKNOWN",
-    "maximum": "UNKNOWN",
-    "range_scope": "场景路线提案",
-    "step": "N/A",
-    "formula": "N/A（场景锚点）",
-    "formula_ids": [],
-    "calculation_dependencies": [
-        "PAR-WORLD-OPENING-BAY-BYPASS-ROUTE-POINTS"
-    ],
-    "use_conditions": "独立开场湾，灰盒及继承的操作场景。",
-    "affected_modules": [
-        "scenes/opening/opening_bay.tscn",
-        "tests/opening_bay_test.gd",
-        "tests/opening_controls_test.gd"
-    ],
-    "data_source": "场景曲线锚点与 Godot 键盘验收",
-    "file_path": "scenes/opening/opening_bay.tscn",
-    "scene_name": "opening_bay.tscn",
-    "node_path": "SubResource(CaveReturn)",
-    "script_or_resource_property": "_data.points",
-    "source_line": 163,
-    "git_commit": "00f5f9c6 + O06 workspace",
-    "last_verified": "2026-11-24",
-    "scene_overrides": [],
-    "runtime_assignments": [],
-    "use_sites": [],
-    "history": [
-        {
-            "date": "2026-11-22",
-            "git_commit": "a196e157 + O01 直连回程洞",
-            "before": "7 点，旧衔接点 Vector3(17.4, 0.075, 37.1)",
-            "after": "起点 Vector3(18.4, 0.075, 52.7)，终点 Vector3(-5.2, 0.075, 52.7)，5 点",
-            "reason": "缩短绕后并把原洞入口作为直接衔接。",
-            "approval": "路线拓扑已确认，具体坐标为提案"
-        },
-        {
-            "date": "2026-11-22",
-            "git_commit": "a196e157 + O02 回程洞局部引导",
-            "before": "起点 Vector3(18.4, 0.075, 52.7)，终点 Vector3(-5.2, 0.075, 52.7)，5 点",
-            "after": "起点 (15.95, 0.075, 61.5)，终点 (-5.2, 0.075, 52.7)，7 点",
-            "reason": "两条曲线在直段衔接，前瞻曲线带母鳄提前减速转入。",
-            "approval": "具体数值仍为提案"
-        },
-        {"date":"2026-11-24","git_commit":"00f5f9c6 + O06 workspace","before":"起点 (15.95, 0.075, 61.5)，终点 (-5.2, 0.075, 52.7)，7 点","after":"起点 (15.95, 0.075, 54.5)，终点 (-5.2, 0.075, 45.7)，7 点","reason":"独立开场浅滩到避难湾缩短约三分之一，同步相关场景几何。","approval":"距离缩短比例由用户确认，具体场景坐标和尺寸为提案"}
-    ],
-    "design_status": "PROPOSED",
-    "implementation_status": "VERIFIED",
-    "verification_scope": "Godot 4.7.2 开场灰盒物理断面、键盘路线与双向穿洞通过。人工游行观感 UNVERIFIED。"
+  "parameter_id":  "PAR-WORLD-OPENING-BAY-CAVE-ROUTE-POINTS",
+  "chinese_name":  "开场回程洞路线端点",
+  "english_name":  "_data.points",
+  "system":  "world",
+  "category":  "H",
+  "purpose":  "给开场走向与调试路线提供场景锚点。",
+  "official_design_value":  "UNKNOWN",
+  "proposed_design_value":  "6 点，入洞切入 (15.95,51.7)，切出 (9.95,45.7)。",
+  "current_implementation_value":  "起点 (15.95,0.075,54.5)，终点 (-5.2,0.075,45.7)，6 点，圆弧中线半径 6.0 m。",
+  "default_value":  "起点 (15.95,0.075,54.5)，终点 (-5.2,0.075,45.7)，6 点，圆弧中线半径 6.0 m。",
+  "runtime_effective_value":  "回程洞局部引导和第 8 幕持续前进均从西口实到。",
+  "unit":  "m",
+  "data_type":  "Curve3D anchors",
+  "minimum":  "UNKNOWN",
+  "maximum":  "UNKNOWN",
+  "range_scope":  "场景路线提案",
+  "step":  "N/A",
+  "formula":  "N/A（场景锚点）",
+  "formula_ids":  [
+                      "F-FLOW-OPENING-REUNION",
+                      "F-O02-CAVE-GUIDE",
+                      "F-WORLD-OPENING-DETOUR-BENDS"
+                  ],
+  "calculation_dependencies":  [
+                                   "PAR-WORLD-OPENING-BAY-BYPASS-ROUTE-POINTS",
+                                   "PAR-MOTHER-MOTHER-COLLISION_MARGIN"
+                               ],
+  "use_conditions":  "独立开场湾，灰盒及继承的操作场景。",
+  "affected_modules":  [
+                           "scenes/opening/opening_bay.tscn",
+                           "tests/opening_bay_test.gd",
+                           "tests/opening_controls_test.gd"
+                       ],
+  "data_source":  "场景曲线锚点与 Godot 键盘验收",
+  "file_path":  "scenes/opening/opening_bay.tscn",
+  "scene_name":  "opening_bay.tscn",
+  "node_path":  "SubResource(CaveReturn)",
+  "script_or_resource_property":  "_data.points",
+  "source_line":  163,
+  "git_commit":  "0149c6bc + O07 equal-width bends workspace",
+  "last_verified":  "2026-11-25",
+  "scene_overrides":  [
+
+                      ],
+  "runtime_assignments":  [
+
+                          ],
+  "use_sites":  [
+
+                ],
+  "history":  [
+                  {
+                      "date":  "2026-11-22",
+                      "git_commit":  "a196e157 + O01 直连回程洞",
+                      "before":  "7 点，旧衔接点 Vector3(17.4, 0.075, 37.1)",
+                      "after":  "起点 Vector3(18.4, 0.075, 52.7)，终点 Vector3(-5.2, 0.075, 52.7)，5 点",
+                      "reason":  "缩短绕后并把原洞入口作为直接衔接。",
+                      "approval":  "路线拓扑已确认，具体坐标为提案"
+                  },
+                  {
+                      "date":  "2026-11-22",
+                      "git_commit":  "a196e157 + O02 回程洞局部引导",
+                      "before":  "起点 Vector3(18.4, 0.075, 52.7)，终点 Vector3(-5.2, 0.075, 52.7)，5 点",
+                      "after":  "起点 (15.95, 0.075, 61.5)，终点 (-5.2, 0.075, 52.7)，7 点",
+                      "reason":  "两条曲线在直段衔接，前瞻曲线带母鳄提前减速转入。",
+                      "approval":  "具体数值仍为提案"
+                  },
+                  {
+                      "date":  "2026-11-24",
+                      "git_commit":  "00f5f9c6 + O06 workspace",
+                      "before":  "起点 (15.95, 0.075, 61.5)，终点 (-5.2, 0.075, 52.7)，7 点",
+                      "after":  "起点 (15.95, 0.075, 54.5)，终点 (-5.2, 0.075, 45.7)，7 点",
+                      "reason":  "独立开场浅滩到避难湾缩短约三分之一，同步相关场景几何。",
+                      "approval":  "距离缩短比例由用户确认，具体场景坐标和尺寸为提案"
+                  },
+                  {
+                      "date":  "2026-11-25",
+                      "git_commit":  "0149c6bc + O07 guided detour workspace",
+                      "before":  "东侧入口触发局部引导",
+                      "after":  "场景坐标和洞段切线不变。第 8 幕连续引导通过共享锚点接入，到西口实际出洞再释放。",
+                      "reason":  "消除两条引导曲线的换段操作。",
+                      "approval":  "操作需求由用户确认；具体坐标继续为提案。"
+                  },
+                  {
+                      "date":  "2026-11-25",
+                      "git_commit":  "0149c6bc + O07 equal-width bends workspace",
+                      "before":  "7 点，入洞先绕宽水兜再向西转",
+                      "after":  "6 点，入洞切入 (15.95,51.7)，切出 (9.95,45.7)。",
+                      "reason":  "去掉两处局部大水兜，沿相邻水道以等宽弧线引导母鳄。",
+                      "approval":  "等宽转弯目标由用户确认，具体半径和位置 PROPOSED。"
+                  }
+              ],
+  "design_status":  "PROPOSED",
+  "implementation_status":  "VERIFIED",
+  "verification_scope":  "Godot 4.7.2 开场灰盒物理断面、键盘路线与双向穿洞通过。人工游行观感 UNVERIFIED。",
+  "evidence_refs":  [
+                        "logs/agent_workflow/o07_equal_width_bends/bay-final-engine.log",
+                        "logs/agent_workflow/o07_equal_width_bends/guided-final-engine.log"
+                    ]
 },
 {
     "parameter_id": "PAR-WORLD-OPENING-BAY-CAVE-GUIDE-CAPTURE-DISTANCE-M",
@@ -101359,59 +101770,104 @@
     "verification_scope": "开场正式母鳄键盘自动转入、穿洞、松开及重新进入通过。实体操控 UNVERIFIED。"
 },
 {
-    "parameter_id": "PAR-WORLD-OPENING-BAY-BYPASS-MUD-OUTLINE",
-    "chinese_name": "湾后绕行泥岸轮廓",
-    "english_name": "polygon",
-    "system": "world",
-    "category": "H",
-    "purpose": "湾后绕行泥岸轮廓",
-    "official_design_value": "UNKNOWN",
-    "proposed_design_value": "南端世界 z=72.7（x 4–11.5），北端 z=39 延伸至 x=15.5，西缘接避难湾岸线",
-    "current_implementation_value": "南端世界 z=72.7（x 4–11.5），北端 z=39 延伸至 x=15.5，西缘接避难湾岸线",
-    "default_value": "南端世界 z=72.7（x 4–11.5），北端 z=39 延伸至 x=15.5，西缘接避难湾岸线",
-    "runtime_effective_value": "横段实测 4.10 m。O07 用正式视觉确认泥岸遮住体点射线，实际隔岸咬合也未结算。",
-    "unit": "m",
-    "data_type": "PackedVector2Array",
-    "minimum": "UNKNOWN",
-    "maximum": "UNKNOWN",
-    "range_scope": "独立开场地形提案",
-    "step": "N/A",
-    "formula": "N/A（场景锚点及碰撞轮廓）",
-    "formula_ids": [],
-    "calculation_dependencies": [
-        "PAR-WORLD-OPENING-BAY-BYPASS-BANK-OUTLINE"
-    ],
-    "use_conditions": "O01/O02 独立开场湾。O07 第 8 幕将同一实体用于脱离视线及阻挡咬合。",
-    "affected_modules": [
-        "scenes/opening/opening_bay.tscn",
-        "tests/opening_bay_test.gd",
-        "tests/opening_controls_test.gd"
-    ],
-    "data_source": "Godot 场景锚点和定向碰撞查询",
-    "file_path": "scenes/opening/opening_bay.tscn",
-    "scene_name": "opening_bay.tscn",
-    "node_path": "Bay/Terrain/MudBank",
-    "script_or_resource_property": "polygon",
-    "source_line": 218,
-    "git_commit": "00f5f9c6 + O06 workspace",
-    "last_verified": "2026-11-24",
-    "scene_overrides": [],
-    "runtime_assignments": [],
-    "use_sites": [],
-    "history": [
-        {
-            "date": "2026-11-22",
-            "git_commit": "a196e157 + O01 湾后入口",
-            "before": "入口在湾前 z=72",
-            "after": "南端世界 z=90（x 4–11.5），东缘沿绕行水路延伸，西缘接原湾岸线",
-            "reason": "入口移到湾的下游侧。",
-            "approval": "具体位置与断面为提案"
-        },
-        {"date":"2026-11-24","git_commit":"00f5f9c6 + O06 workspace","before":"南端世界 z=90（x 4–11.5），东缘沿绕行水路延伸，西缘接原湾岸线","after":"南端世界 z=72.7（x 4–11.5），北端 z=39 延伸至 x=15.5，西缘接避难湾岸线","reason":"独立开场浅滩到避难湾缩短约三分之一，同步相关场景几何。","approval":"距离缩短比例由用户确认，具体场景坐标和尺寸为提案"}
-    ],
-    "design_status": "PROPOSED",
-    "implementation_status": "VERIFIED",
-    "verification_scope": "Godot 4.7.2 开场灰盒物理断面、键盘路线与双向穿洞通过。人工游行观感 UNVERIFIED。"
+  "parameter_id":  "PAR-WORLD-OPENING-BAY-BYPASS-MUD-OUTLINE",
+  "chinese_name":  "湾后绕行泥岸轮廓",
+  "english_name":  "polygon",
+  "system":  "world",
+  "category":  "H",
+  "purpose":  "湾后绕行泥岸轮廓",
+  "official_design_value":  "UNKNOWN",
+  "proposed_design_value":  "泥岸回折弧半径 2.45 m，入洞内壁用半径 4.40 m 的开挖边。",
+  "current_implementation_value":  "泥岸两端沿内岸圆弧，东洞口从弯尾开始覆盖。泥脊沿同一轮廓内退。",
+  "default_value":  "泥岸两端沿内岸圆弧，东洞口从弯尾开始覆盖。泥脊沿同一轮廓内退。",
+  "runtime_effective_value":  "Godot 俯视可见两处圆弧。向下查询确认弧中水面开敞、两岸有实体，洞身仍有低顶。",
+  "unit":  "m",
+  "data_type":  "PackedVector2Array",
+  "minimum":  "UNKNOWN",
+  "maximum":  "UNKNOWN",
+  "range_scope":  "独立开场地形提案",
+  "step":  "N/A",
+  "formula":  "N/A（场景锚点及碰撞轮廓）",
+  "formula_ids":  [
+                      "F-WORLD-OPENING-DETOUR-BENDS"
+                  ],
+  "calculation_dependencies":  [
+                                   "PAR-WORLD-OPENING-BAY-BYPASS-BANK-OUTLINE"
+                               ],
+  "use_conditions":  "O01/O02 独立开场湾。O07 第 8 幕将同一实体用于脱离视线及阻挡咬合。",
+  "affected_modules":  [
+                           "scenes/opening/opening_bay.tscn",
+                           "tests/opening_bay_test.gd",
+                           "tests/opening_controls_test.gd"
+                       ],
+  "data_source":  "Godot 场景锚点和定向碰撞查询",
+  "file_path":  "scenes/opening/opening_bay.tscn",
+  "scene_name":  "opening_bay.tscn",
+  "node_path":  "Bay/Terrain/MudBank",
+  "script_or_resource_property":  "polygon",
+  "source_line":  218,
+  "git_commit":  "0149c6bc + O07 visible bends workspace",
+  "last_verified":  "2026-11-25",
+  "scene_overrides":  [
+
+                      ],
+  "runtime_assignments":  [
+
+                          ],
+  "use_sites":  [
+
+                ],
+  "history":  [
+                  {
+                      "date":  "2026-11-25",
+                      "git_commit":  "0149c6bc + O07 return terrain workspace",
+                      "before":  "z=49.75 处泥岸东缘 x=14.5",
+                      "after":  "z=49.75 处泥岸东缘 x=14.8",
+                      "reason":  "同步平移两侧岸线，保留原开挖、泥岸遮挡及横断面。",
+                      "approval":  "保持原宽由用户确认，偏移 0.3 m PROPOSED"
+                  },
+                  {
+                      "date":  "2026-11-22",
+                      "git_commit":  "a196e157 + O01 湾后入口",
+                      "before":  "入口在湾前 z=72",
+                      "after":  "南端世界 z=90（x 4–11.5），东缘沿绕行水路延伸，西缘接原湾岸线",
+                      "reason":  "入口移到湾的下游侧。",
+                      "approval":  "具体位置与断面为提案"
+                  },
+                  {
+                      "date":  "2026-11-24",
+                      "git_commit":  "00f5f9c6 + O06 workspace",
+                      "before":  "南端世界 z=90（x 4–11.5），东缘沿绕行水路延伸，西缘接原湾岸线",
+                      "after":  "南端世界 z=72.7（x 4–11.5），北端 z=39 延伸至 x=15.5，西缘接避难湾岸线",
+                      "reason":  "独立开场浅滩到避难湾缩短约三分之一，同步相关场景几何。",
+                      "approval":  "距离缩短比例由用户确认，具体场景坐标和尺寸为提案"
+                  },
+                  {
+                      "date":  "2026-11-25",
+                      "git_commit":  "0149c6bc + O07 equal-width bends workspace",
+                      "before":  "泥岸沿原折线及局部等量偏移",
+                      "after":  "泥岸回折弧半径 2.45 m，入洞内壁用半径 4.40 m 的开挖边。",
+                      "reason":  "去掉两处局部大水兜，沿相邻水道以等宽弧线引导母鳄。",
+                      "approval":  "等宽转弯目标由用户确认，具体半径和位置 PROPOSED。"
+                  },
+                  {
+                      "date":  "2026-11-25",
+                      "git_commit":  "0149c6bc + O07 visible bends workspace",
+                      "before":  "湾后实体泥岸沿回折内弧，洞前泥岸接入圆弧开挖；原主水道侧遮挡范围保持。",
+                      "after":  "泥岸两端沿内岸圆弧，东洞口从弯尾开始覆盖。泥脊沿同一轮廓内退。",
+                      "reason":  "按红圈露出此前被直洞顶遮住的入洞弯，并让泥脊贴合两处内岸。",
+                      "approval":  "用户确认等宽和柔弧要求。局部轮廓仍 PROPOSED。"
+                  }
+              ],
+  "design_status":  "PROPOSED",
+  "implementation_status":  "VERIFIED",
+  "verification_scope":  "Godot 4.7.2 开场灰盒物理断面、键盘路线与双向穿洞通过。人工游行观感 UNVERIFIED。",
+  "evidence_refs":  [
+                        "logs/agent_workflow/o07_equal_width_bends/bay-final-engine.log",
+                        "logs/agent_workflow/o07_equal_width_bends/guided-final-engine.log",
+                        "logs/agent_workflow/o07_visible_bends/bay-engine.log",
+                        "logs/agent_workflow/o07_visible_bends/guided-engine.log"
+                    ]
 },
 {
     "parameter_id": "PAR-WORLD-OPENING-BAY-BYPASS-ENTRY-POSITION",

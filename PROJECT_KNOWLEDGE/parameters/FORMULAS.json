@@ -1,5 +1,94 @@
 [
 {
+    "formula_id": "F-WORLD-OPENING-DETOUR-BENDS",
+    "system": "world",
+    "title": "绕后回折与入洞的等宽弧线",
+    "expression": "内外岸半径 = 中线半径 ∓ 相邻水道净宽 / 2。90° Bézier 切线手柄长度 = 4/3 × tan(π/8) × 中线半径。",
+    "operations": [
+        "回折中线半径 4.50 m，采用横段的 4.10 m 净宽。入洞中线半径 6.00 m，采用洞身的 3.20 m 净宽。",
+        "两岸按 15° 圆弧分段，东岸与开挖外缘在交汇处使用同一弧点。引导两端与直段相切。",
+        "洞顶仍由泥岸高程与开挖局部深度决定。护送封闭体由当前开挖多边形生成。"
+    ],
+    "rounding": "场景坐标保留四位小数，径向宽度用水线物理射线核对。",
+    "limits": "各弯采用相邻通道的宽度。两弯之间的东侧直段沿用原断面。",
+    "use_conditions": "独立开场回折和东侧入洞路径。",
+    "example": "回折 6.55 − 2.45 = 4.10 m，入洞 7.60 − 4.40 = 3.20 m。15°、45°、75° 的射线实测相应净宽。持续 W 的完整回程约 22 秒。",
+    "sources": "scenes/opening/opening_bay.tscn / scripts/opening/return_cave_guide.gd / tests/opening_bay_test.gd / tests/opening_ambush_test.gd",
+    "parameter_ids": [
+        "PAR-WORLD-OPENING-BAY-BYPASS-BANK-OUTLINE",
+        "PAR-WORLD-OPENING-BAY-BYPASS-MUD-OUTLINE",
+        "PAR-WORLD-OPENING-BAY-CAVE-SIZE",
+        "PAR-WORLD-OPENING-BAY-CAVE-POSITION",
+        "PAR-WORLD-OPENING-BAY-BYPASS-ROUTE-POINTS",
+        "PAR-WORLD-OPENING-BAY-CAVE-ROUTE-POINTS"
+    ],
+    "design_status": "PROPOSED",
+    "runtime_status": "Godot 4.7.2 实体径向断面、洞顶和持续按 W 回放通过。窗口观感和硬件 UNVERIFIED。"
+},
+{
+    "formula_id": "F-WORLD-OPENING-CAVE-APPROACH-SHIFT",
+    "system": "world",
+    "title": "洞前等宽岸线平移",
+    "expression": "两岸 X 各加上 ΔX(Z)。ΔX 在 z=48、49.75、51.5 m 依次取 0、0.3、0 m，段内线性插值。断面净宽 = 外岸 X − 泥岸 X。",
+    "operations": [
+        "对洞前小段两侧岸线采用同一组纵向断点，并给两岸加同样的横移量。",
+        "泥岸新增的接缝断点使用原轮廓的线性插值位置，使同一 Z 的两岸差值保持原样。",
+        "用游泳高度的实体碰撞核对横移和净宽，再以持续前进通过整段回程。"
+    ],
+    "rounding": "米制浮点。场景锚点保存至 6 位小数。",
+    "limits": "只编辑开场洞前水道。洞身、洞口和湾后横段按原场景尺寸。",
+    "use_conditions": "独立开场绕后水道接近回程洞。",
+    "example": "z=49.75 m 时，外岸 20.1→20.4 m，泥岸 14.5→14.8 m。两边各移 0.3 m，净宽仍为 5.60 m。窄段 z=53 m 净宽仍为 2.90 m。",
+    "sources": "scenes/opening/opening_bay.tscn / tests/opening_bay_test.gd / tests/opening_ambush_test.gd",
+    "parameter_ids": [
+        "PAR-WORLD-OPENING-BAY-BYPASS-BANK-OUTLINE",
+        "PAR-WORLD-OPENING-BAY-BYPASS-MUD-OUTLINE"
+    ],
+    "design_status": "PROPOSED",
+    "runtime_status": "旧版水线断面和持续前进回放记录。现行弧线见 F-WORLD-OPENING-DETOUR-BENDS。"
+},
+{
+    "formula_id": "F-FLOW-OPENING-REUNION",
+    "system": "flow",
+    "title": "开场返航和团聚",
+    "expression": "照料点 = (掉队幼体现址 + 同伴现址) / 2。平面距离 > 照料半径且无进行中的返航时，持续追逐撤游的豹，或豹已退场且尚未会合，均可请求返航。距离 ≤ 照料半径且母体在湾内时会合。",
+    "operations": [
+        "豹开始实际撤游或已经退场时，核对蜥停用、当前一轮五只幼体均可见且在避难湾水中。",
+        "豹仍在水中撤游时，累计连续的有效追逐时长。要求实际水平位移非零、有前进意向、母体已收招、距照料点严格大于追逐门槛、位移沿远离照料点方向且与朝豹方向的单位向量点积达到对齐度。条件不成立、暂停或失焦时清零。",
+        "用现有主水道、绕路、洞道和湾后岔口路点接入生产寻路。用真实水域检测和母体躯干扫掠检查连线，优先通行的直连，受阻时按现有路网寻路。",
+        "远距调用生产返航，目标从世界坐标转换到母体父节点局部坐标。原返航速度、碰撞、转向、路点容差和停滞重算继续由生产模块执行。",
+        "母体在湾内且进入照料半径时记录本轮会合。会合后仍可由新追逐请求返航。每趟返航实际进入照料范围后清除请求并等待操作回中。幼体以护送游速靠拢，最多移动半个灰盒身长。豹实际退场且母幼此刻仍聚在湾内才结算一次。"
+    ],
+    "rounding": "m、m/s、s；距离取平面长度，按物理帧更新，无整米取整。",
+    "limits": "只在独立开场第 9 幕。原关的照料点、追逐门槛及结果保持原用法。",
+    "use_conditions": "豹实际开始上游撤游后，或 Shift+9 按已撤离状态排演。幼体未到齐、母鳄未实际会合或豹仍未游出上游时关闭下游。",
+    "example": "豹开始撤游后，母鳄离幼体超过 8 m，持续 1.2 s 按前进且实际位移朝豹、远离幼体，才在退场结束前请求返回。豹岸排演目标约 (-5.51, 64.02) m，照料半径 3.2 m。原长返航回放剩余游程约 31.74 m，单帧最大平面步长约 0.06 m。",
+    "sources": "scripts/opening/opening_reunion.gd / scripts/opening/opening_sequence.gd / scripts/opening/opening_escort.gd / scripts/behavior/mother.gd / scripts/level01/waypoint_routes.gd / tests/opening_reunion_test.gd",
+    "parameter_ids": [
+        "PAR-FLOW-OPENING-REUNION-RADIUS-M",
+        "PAR-FLOW-OPENING-WITHDRAWAL-PURSUIT-DISTANCE-M",
+        "PAR-FLOW-OPENING-WITHDRAWAL-PURSUIT-SECONDS",
+        "PAR-FLOW-OPENING-WITHDRAWAL-PURSUIT-ALIGNMENT",
+        "PAR-FLOW-OPENING-CALIBRATION-JUVENILE-COUNT",
+        "PAR-FLOW-OPENING-ESCORT-JUVENILE-FORMATION",
+        "PAR-FLOW-OPENING-ESCORT-SWIM-SPEED-MPS",
+        "PAR-WORLD-OPENING-BAY-JUVENILE-SIZE",
+        "PAR-WORLD-OPENING-BAY-REFUGE-BED-Y",
+        "PAR-WORLD-OPENING-BAY-COAST-ROUTE-POINTS",
+        "PAR-WORLD-OPENING-BAY-DOWNSTREAM-ROUTE-POINTS",
+        "PAR-WORLD-OPENING-BAY-BYPASS-ROUTE-POINTS",
+        "PAR-WORLD-OPENING-BAY-CAVE-ROUTE-POINTS",
+        "PAR-FLOW-OPENING-JAGUAR-SHALLOWS-POSITION",
+        "PAR-WORLD-WAYPOINT_ROUTES-ATTACHMENT_DISTANCE",
+        "PAR-MOTHER-MOTHER-OBSTACLE_MASK",
+        "PAR-MOTHER-MOTHER-RETURN_SPEED",
+        "PAR-MOTHER-MOTHER-WAYPOINT_TOLERANCE",
+        "PAR-MOTHER-MOTHER-PATH_STALL_SECONDS"
+    ],
+    "design_status": "PROPOSED",
+    "runtime_status": "Godot 4.7.2 无窗口键盘验证长途返航、持续追逐提前返航、松开取消累积、手动提前会合后再追逐返航和单次结束。单独数值边界、人工画面和硬件 UNVERIFIED。"
+},
+{
     "formula_id": "F-WORLD-OPENING-DOWNSTREAM-GATE",
     "system": "world",
     "title": "独立开场下游封闭和岔路通行",
@@ -34,7 +123,7 @@
         "取豹眼与洞口平面对应点的中点为看向位置，位置保持在初始取景参考加偏移处。沿 smoothstep 权重插值跟随和回望姿态。",
         "豹用原潜行速度朝洞口前半个躯干高度处做实体步进。母鳄在回望期间前进，复用原接近段制导和生产 Motor 碰撞。原停点由接近曲线总长减去母体前角到根的平面距离和碰撞余量后采样。",
         "曲线剩余距离不大于原碰撞余量且母体根在停点的半体宽内时停游。进入回镜时段前若母鳄仍在前进，停住演出计时，保留回望取景。实际到位后续计并回镜。Enter 等到同一到位条件后直接切回。重置清理演出和游行状态。",
-        "恢复跟随时复用暂停渐暗。键盘和已校准的姿态分别等回中。首个绝对值严格大于 Mother 转向门槛的左右意向解除暂停，并交给原移动模块。"
+        "恢复跟随时复用暂停渐暗。键盘和已校准的姿态分别等回中。新的前进意向开启连续绕后引导。首个绝对值严格大于 Mother 转向门槛的左右意向仍可解除暂停，并交给原移动模块。"
     ],
     "rounding": "距离 m，时间 s，逐物理帧检测，不取整。",
     "limits": "每轮一次。单侧过渡最多占基础时长一半。回镜等待母体停稳，随后等新的左右意向。退离窗口时暂停自动游行意向。",
@@ -69,9 +158,10 @@
     "expression": "合格 = CombatResolver 真实提交 ∧ 非连续确认 ∧ 非视觉干扰 ∧ dot(单位化XZ背向, 单位化XZ入射) ≥ cos(radians(clamp(总角, 0, 180) / 2)) − 原容差。撤离移动步长 ≤ 行进速度 × dt；出口取 Coast 首点的 X/Z，Y 取原水中浮姿高度。",
     "operations": [
         "开场感知先逐帧处理视觉干扰和连续确认。命中时重新以当前母体姿态查视线，增量时间为 0，沿用现有失视边沿。",
+        "路口教学解除后放行原甩水意向。请求和释放时检查真实水域，复用原前摇、冷却、豹眼距离、扇区及遮挡；命中后按原时长失视并中断未结算的扑咬。已结算伏击的豹继续原撤离。",
         "当地形、咬合路径、距离和母体朝向通过 CombatResolver 后，才检查豹的未确认、无干扰和原侧后扇形。首个合格 ID 只消费一次。",
         "搜索点沿用水中浮姿高度，以潜行速度移动；用原观察区间下限停留，到点时朝向场景标记的 -Z。",
-        "母体已接管且 X 达到绕后内点、Z 达到避难湾标记后，豹选择第一个 Z 至少领先其碰撞半径的主水道路点，以潜行速度逐点推进。",
+        "母体已接管且 X 达到绕后内点、Z 达到避难湾标记后，豹选择第一个 Z 至少领先其碰撞半径的主水道路点，以潜行速度 × 避难湾接近比例逐点推进至湾。继续游往下游停点时使用原潜行速度。",
         "实体顶盖遮挡并处于洞中心以东记为东半段进洞。随后西半段顶盖解除才开放原下游曲线的第二点。豹在下游停下时面向下游。",
         "实际到湾后选择最近幼体。等待 = max(0, 原观察区间下限)，未确认母体时逐帧扣减，归零后用原范围、角度、遮挡和动作时钟扑咬。路过湾内时完整结算一次扑咬再继续。",
         "先更新真实母体视觉。确认后取消未结算的幼体扑咬并保留恢复、冷却与受击保护。正式遭遇按原距离、角度及重规划周期推进，用碰撞球校验水路，以原躯干接触提交扑咬，恢复后可再次攻击。",
@@ -81,12 +171,13 @@
     "rounding": "距离 m，时间 s，角度从度换弧度，位置按浮点物理帧推进。",
     "limits": "横向重合无侧后方向；侧后总角限在 [0,180]。考察实际受阻位移，未离场保持威胁。只在第 8 幕消费首次合格命中。",
     "use_conditions": "独立开场的第 8 幕。旧关独立测试保留两次伏击及绕过。",
-    "example": "原观察区间 3–6 s，开场等待取 3 s。默认失视门槛 0.6 s，攻击流程结束后才能搜索。搜索时长 clamp(14 s, 10 s, 18 s) = 14 s。180° 的一半是 90°，正后方点积 1，正前方点积 -1。下游目标 Z=75.7 m，空气墙迎水面 Z=77.2 m，间距 1.5 m。3.0 m/s × 1/60 s = 0.05 m 的单帧撤离步长上限，沿既有水路抵达 X=0、Z=-8 m，实测浮姿体心 Y=-0.105 m。",
-    "sources": "scripts/opening/opening_ambush.gd / scripts/opening/opening_jaguar_encounter.gd / scripts/opening/opening_refuge_threat.gd / scripts/opening/opening_escort.gd / scripts/opening/opening_jaguar.gd / scripts/level01/jaguar_encounter.gd / scripts/level01/jaguar_motion.gd / scripts/level01/jaguar_search.gd / scripts/level01/jaguar_stealth_health.gd / scripts/level01/jaguar_perception.gd / scripts/level01/combat_resolver.gd / scenes/opening/opening_sequence.tscn / scenes/opening/opening_bay.tscn / tests/opening_ambush_test.gd",
+    "example": "接近 1.2 × 0.7 = 0.84 m/s，60 Hz 步长上限约 0.014 m。键盘连续回放在母鳄出西口时，豹比洞口沿下游领先约 10.7 m。原观察区间 3–6 s，开场等待取 3 s。默认失视门槛 0.6 s，搜索时长 clamp(14 s, 10 s, 18 s) = 14 s。180° 的一半是 90°，正后方点积 1。下游目标 Z=75.7 m，空气墙迎水面 Z=77.2 m。3.0 m/s × 1/60 s = 0.05 m 的单帧撤离步长上限，沿既有水路抵达 X=0、Z=-8 m。",
+    "sources": "scripts/opening/opening_ambush.gd / scripts/opening/opening_jaguar_encounter.gd / scripts/opening/opening_refuge_threat.gd / scripts/opening/opening_escort.gd / scripts/opening/opening_jaguar.gd / scripts/level01/jaguar_encounter.gd / scripts/level01/jaguar_motion.gd / scripts/level01/jaguar_search.gd / scripts/level01/jaguar_stealth_health.gd / scripts/level01/jaguar_perception.gd / scripts/level01/combat_resolver.gd / scripts/level01/splash_escape.gd / scenes/opening/opening_sequence.tscn / scenes/opening/opening_bay.tscn / tests/opening_ambush_test.gd",
     "parameter_ids": [
         "PAR-WORLD-OPENING-BAY-AMBUSH-WATCH-POSITION",
         "PAR-WORLD-OPENING-BAY-AMBUSH-WATCH-YAW",
         "PAR-WORLD-OPENING-BAY-AMBUSH-SHOAL-POSITION",
+        "PAR-FLOW-OPENING-AMBUSH-REFUGE-APPROACH-SPEED-RATIO",
         "PAR-WORLD-OPENING-BAY-COAST-ROUTE-POINTS",
         "PAR-WORLD-OPENING-BAY-DOWNSTREAM-ROUTE-POINTS",
         "PAR-WORLD-OPENING-BAY-CAVE-CENTER-POSITION",
@@ -112,7 +203,11 @@
         "PAR-ENCOUNTERS-COMBAT_RESOLVER-ATTACK_RADIUS",
         "PAR-ENCOUNTERS-COMBAT_RESOLVER-ARC_DEGREES",
         "PAR-ENCOUNTERS-JAGUAR_MOTHER_RECEIVER-PROTECTION_SECONDS",
+        "PAR-ENCOUNTERS-SPLASH_ESCAPE-WINDUP_SECONDS",
         "PAR-ENCOUNTERS-SPLASH_ESCAPE-INTERFERENCE_SECONDS",
+        "PAR-ENCOUNTERS-SPLASH_ESCAPE-COOLDOWN_SECONDS",
+        "PAR-ENCOUNTERS-JAGUAR_PERCEPTION-SPLASH_RANGE",
+        "PAR-ENCOUNTERS-JAGUAR_PERCEPTION-SPLASH_ANGLE",
         "PAR-MOTHER-MOTHER-TURN_INTENT_THRESHOLD",
         "PAR-TERRITORY-JAGUAR_ROUTINE-STALK_SPEED",
         "PAR-TERRITORY-JAGUAR_ROUTINE-TRAVEL_SPEED",
@@ -128,22 +223,23 @@
 {
     "formula_id": "F-FLOW-OPENING-SPLASH-ESCORT",
     "system": "flow",
-    "title": "开场甩水、幼体领路与入湾",
-    "expression": "湿地 = 正水深且水线与当前身体上方之间没有岸体。失视成立 = 生产甩水释放且 JaguarPerception 接受且 interference > 0，随后启动护送。幼体停点 = 终点 − gap × 个体后距比例，出发延时 = gap × 个体后距比例 / 游速。母体朝向进度 = min(母体进度 + gap, 终点)，alignment = max(0, cos(朝向误差))。剩余间隔 = 队尾实际进度 − 母体进度 − gap。母体前进输出 = min(正向意向, clamp(剩余间隔 / max(持续速度上限 × dt, 碰撞余量), 0, 1)) × alignment，后退输出 = 负向意向 × alignment。豹重新确认后追赶步长上限 = 潜行速度 × dt × max(0, 朝向对齐度)。",
+    "title": "开场甩水、母幼护送与入湾",
+    "expression": "湿地 = 正水深且水线与当前身体上方之间没有岸体。失视成立 = 生产甩水释放且 JaguarPerception 接受且 interference > 0，随后启动护送。幼体停点 = 终点 − gap × 个体后距比例，出发延时 = gap × 个体后距比例 / 游速。护送正向看前距离 = gap + 到路线最近点的水平距离。母体朝向进度 = min(母体进度 + 看前距离, 终点)，alignment = max(0, cos(朝向误差))。剩余距离 = 避难湾标记的沿线投影 − 母体进度。母体前进输出 = min(正向意向, clamp(剩余距离 / max(持续速度上限 × dt, 碰撞余量), 0, 1)) × alignment，后退输出 = 负向意向 × alignment。豹重新确认后追赶步长上限 = 潜行速度 × dt × max(0, 朝向对齐度)。",
     "operations": [
         "生产 Q 或摇头意向接受后开始计冷却，等待原前摇并再次核对真实水域。使用全三维释放至豹眼距离、半角余弦及遮挡射线。确认豹失视才启动护送。",
         "偏头上限 = 豹视觉总角度 ÷ 4，以例行转速渐入/退出。视觉屏蔽随原感知时钟递减，回看甩水点并通过原连续确认时间恢复追踪。",
         "浅滩四只加救回的一只组成原队伍，按初始投影从下游到上游排序。到点前权重 = smoothstep(0, max(gap, 碰撞余量), 剩余路线距离)。步长 = 游速 × lerp(0.5, 1, 权重) × dt。横向偏移 = gap × (个体侧偏比例 + 摆幅比例 × sin(2π × (进度 / 波长 + 索引 / 人数)) × 权重)。波长 = max(gap × (人数 + 1), 碰撞余量)。停止时摆动归零。",
-        "母体和各幼体位置投影到现有曲线，以最小的幼体实际进度限制母体前进。前进与后退均对准前方一点，锁定手动左右转向。原咬合和快转动作经生产 Motor 扫掠。母体与五只幼体都在湾内才转移照料点。镜头目标臂长 = 开场默认臂长 + 护送加长量。",
+        "护送前进时，将原看前距离加上水平方向的离线距离，使用沿线下游采样点从当前位置引导朝向。后退与回望期间接近绕后路口仍用原看前距离。",
+        "沿线前进与后退均对准前方一点，锁定手动左右转向。前进限位取避难湾照料标记在路线上的投影，母幼可交错前进。移动、咬合和快转经生产 Motor 扫掠。母体和五只幼体到齐才转移照料点。镜头目标臂长 = 开场默认臂长 + 护送加长量。",
         "豹只在第 7 幕且恢复持续视觉确认后靠近母鳄。把豹的位置变换到母体局部并限幅到躯干盒，以躯干中高处的近侧作为接触点。进攻击半径且在攻击扇形内时请求原扑咬。实际命中继续核对当前视线、碰撞遮挡和原受击保护。原冷却结束后的再命中可再次致盲，取消尚未结算的扑咬。",
         "回程洞封闭体取原开挖多边形各凸分片，从局部 z = 0 到 −depth 拉伸，应用原洞道全局变换。护送阶段接入原泥岸碰撞层，后续阶段清空封闭体的碰撞层。",
         "照料交接后，母体曲线在幼体停靠路末尾连接现有绕后入口标记。母体限位 = 延伸曲线长度 − hypot(躯干前边界, 躯干半宽) − 碰撞余量。该段剩余间隔 = 母体限位 − 母体进度。避难湾回望期间用完整前进意向沿同一曲线制导，进入原停点容差后停稳并回镜。",
         "灰盒平面排演距离用浅滩、避难湾中心的 XZ 欧氏距离；实际泳程和停点用各场景曲线的烘焙弧长。"
     ],
     "rounding": "距离 m、角度换弧度、时间 s。逐物理帧检测过界与位置到达，无整米取整。",
-    "limits": "冷却和失视计时不低于零。母体前进由队尾间隔限幅，后退沿用负向意向与对齐度。豹在失视时停在原地，靠近后改走原扑咬时序。幼体到点后等候。",
+    "limits": "冷却和失视计时不低于零。护送期间前进终点是避难湾照料点，后退沿用负向意向与对齐度。豹在失视时停在原地，靠近后改走原扑咬时序。先到者在湾内等候。",
     "use_conditions": "独立开场第 6–7 幕及交接后的绕后入口接近段。",
-    "example": "浅滩到湾的中心距 = hypot(4.8, 34.2) ≈ 34.54 m，原为 51.72 m。gap 2 m、游速 5 m/s 时五只停点沿线为 73.07–77.43 m。躯干前边界 1.75 m、半宽 0.52 m、余量 0.01 m 给出约 1.84 m 的根节点提前量。新水道回放持续 W 与后退重来，躯干到路口沿引导方向分别剩 0.047 m 与 0.066 m。",
+    "example": "浅滩到湾的中心距 = hypot(4.8, 34.2) ≈ 34.54 m。gap 2 m、游速 5 m/s 时五只停点沿线为 73.07–77.43 m。三条定向键盘回放按 W 后 12 帧向下游实际移动约 0.18–0.76 m。两种先后顺序均可完成入湾交接。躯干尺寸与余量给出约 1.84 m 的路口提前量。",
     "sources": "scripts/opening/opening_escort.gd / scripts/opening/opening_rescue.gd / scripts/opening/opening_jaguar.gd / scripts/behavior/mother.gd / scripts/level01/combat_resolver.gd / scripts/level01/jaguar_mother_receiver.gd / scenes/opening/opening_bay.tscn / scripts/level01/splash_escape.gd / scripts/level01/jaguar_perception.gd / tests/opening_escort_test.gd",
     "parameter_ids": [
         "PAR-FLOW-OPENING-CALIBRATION-JUVENILE-COUNT",
@@ -3236,17 +3332,17 @@
 {
     "formula_id": "F-O02-CAVE-MOUTH",
     "system": "world",
-    "title": "回程洞东口渐宽与顶高",
-    "explanation": "原箱形洞身尺寸迁移到多边形，靠东端的洞口逐渐外扩。",
-    "expression": "roof_world_y = mud_y + cut_local_z; mouth_width = lerp(3.2, 4.9, clamp((x - 12.5) / 3, 0, 1))",
+    "title": "回程洞径向净宽与顶高",
+    "explanation": "原直段与东侧入洞弧共享水线净宽，洞顶和原直段同高。",
+    "expression": "roof_world_y = mud_y + cut_local_z; bend_width = 7.6 - 4.4",
     "operations": [
         "保持顶面，再向下挤出 2.65 m。",
-        "从局部转为世界 x，在线性扩展区插值窄边与外缘。"
+        "按入洞中线的法向量，从内壁到外壁测量净宽。"
     ],
     "rounding": "浮点米制。",
-    "limits": "开挖外缘 4.9 m，实岸边界可能提前截断。",
+    "limits": "径向宽度适用于圆弧和相切直段，固定世界 X 的洞口断面随转向变化。",
     "use_conditions": "O01/O02 回程洞。",
-    "example": "x=14.3 m 处净宽 3.2+1.7×0.6=4.22 m，实际射线同值。顶高 2.5−1.35=1.15 m。",
+    "example": "入洞弧径向净宽为 3.20 m，顶高 2.5−1.35=1.15 m。",
     "sources": [
         "scenes/opening/opening_bay.tscn",
         "tests/opening_bay_test.gd"
@@ -3261,30 +3357,37 @@
 {
     "formula_id": "F-O02-CAVE-GUIDE",
     "system": "world",
-    "title": "回程洞前瞻转向和随弯降速",
+    "title": "绕后与回程洞前瞻转向和随弯降速",
     "explanation": "按曲线的最近弧长取前方目标，用相邻两个弦方向估计弯角，并按朝向误差修正前进。",
     "expression": "target=sample(s+lookahead); turn=clamp(-yaw_error*gain,-1,1); slow=clamp(max(abs(yaw_error),bend)*gain,0,1); forward=min(user_forward,lerp(1,limit,slow))*max(0,cos(yaw_error))",
     "operations": [
+        "第 8 幕用新前进意向从实际停点直连绕后首个内侧点。沿用已编辑的两处圆弧切线。其余中间点用入、出单位方向的平分向量，手柄长度取前瞻距离和较短邻段三分之一的较小值。绕后末点和回程洞起点合并。",
         "先判前进、人工转向和曲线横距。",
         "估计朝向误差与未来弯角，取较大值限制前进。",
-        "将意向交生产 Motor 和碰撞扫掠。"
+        "将意向交生产 Motor 和碰撞扫掠。第 8 幕引导到西口终点的碰撞余量范围才恢复普通前进；局部洞口引导仍按前瞻距离退出。"
     ],
     "rounding": "浮点弧度与米制。",
-    "limits": "仅该段正向引导，松开与主动转向会退出。",
-    "use_conditions": "O02 东侧绕后到了回程洞曲线附近。",
-    "example": "误差 0.3 rad 且未来弯角较小时，cap=0.475。满输入乘 cos(0.3) 得前进意向约 0.454。",
+    "limits": "保持前进才运行；松开暂停；主动转向优先。末点由实际物理位置判断。",
+    "use_conditions": "O02 东侧绕后到了回程洞曲线附近；O07 路口选择前进引导时沿整段绕后与回程洞。",
+    "example": "误差 0.3 rad 且未来弯角较小时，cap=0.475。满输入乘 cos(0.3) 得前进意向约 0.454。键盘由约 (-4.77, 72.92) m 从路口开始，经东侧绕行后从约 (-5.29, 45.73) m 回到主水道。",
     "sources": [
         "scripts/opening/return_cave_guide.gd",
+        "scripts/opening/opening_sequence.gd",
         "scenes/opening/opening_bay.tscn",
-        "tests/opening_controls_test.gd"
+        "tests/opening_controls_test.gd",
+        "tests/opening_ambush_test.gd"
     ],
     "parameter_ids": [
         "PAR-WORLD-OPENING-BAY-CAVE-GUIDE-CAPTURE-DISTANCE-M",
         "PAR-WORLD-OPENING-BAY-CAVE-GUIDE-LOOKAHEAD-M",
         "PAR-WORLD-OPENING-BAY-CAVE-GUIDE-STEERING-GAIN",
-        "PAR-WORLD-OPENING-BAY-CAVE-GUIDE-FORWARD-LIMIT"
+        "PAR-WORLD-OPENING-BAY-CAVE-GUIDE-FORWARD-LIMIT",
+        "PAR-WORLD-OPENING-BAY-BYPASS-ROUTE-POINTS",
+        "PAR-WORLD-OPENING-BAY-CAVE-ROUTE-POINTS",
+        "PAR-MOTHER-MOTHER-COLLISION_MARGIN",
+        "PAR-MOTHER-MOTHER-TURN_INTENT_THRESHOLD"
     ],
     "design_status": "PROPOSED",
-    "runtime_status": "偏离中心 0.25 m、松开再按、穿洞与手动优先通过。人体输入实机 UNVERIFIED。"
+    "runtime_status": "Godot 4.7.2 开场连续回放仅按住 W 即从路口经整个绕后段和回程洞返回主水道。局部洞口引导有单独回归。人体输入实机 UNVERIFIED。"
 }
 ]

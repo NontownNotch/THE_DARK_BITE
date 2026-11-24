@@ -7,6 +7,8 @@ const RefugeThreat = preload("res://scripts/opening/opening_refuge_threat.gd")
 const MotherEncounter = preload("res://scripts/opening/opening_jaguar_encounter.gd")
 const MOTHER_STRUCK := "mother_struck"
 
+@export_range(0.0, 1.0) var refuge_approach_speed_ratio := 0.7
+
 @onready var _mouth: Marker3D = $"../Bay/Marks/CaveMainMouth"
 @onready var _cave_center: Marker3D = $"../Bay/Marks/CaveCenter"
 @onready var _search: Node3D = $Search
@@ -148,10 +150,11 @@ func _advance_toward_refuge(delta: float) -> void:
 	if _bay_index >= _bay_route.size() - 1 and refuge_threat.advance(delta):
 		return
 	var goal := _bay_route.size() - (1 if _returned_through_cave else 2)
+	var speed_ratio := refuge_approach_speed_ratio if _bay_index < _bay_route.size() - 1 else 1.0
 	if _bay_index > goal:
 		var downstream := _bay_route[-1] - _bay_route[-2]
 		_jaguar.inspect_bay(_jaguar.global_position + downstream, delta)
-	elif _move_to(_bay_route[_bay_index], delta):
+	elif _move_to(_bay_route[_bay_index], delta, speed_ratio):
 		_bay_index += 1
 
 
@@ -173,8 +176,8 @@ func _search_bay(delta: float) -> void:
 		_search_index = (_search_index + 1) % _search.get_child_count()
 
 
-func _move_to(destination: Vector3, delta: float) -> bool:
-	return _jaguar.travel_on_bay_route(destination, _jaguar.routine.stalk_speed, &"stalk", delta)
+func _move_to(destination: Vector3, delta: float, speed_ratio := 1.0) -> bool:
+	return _jaguar.travel_on_bay_route(destination, _jaguar.routine.stalk_speed * speed_ratio, &"stalk", delta)
 
 
 func _waterline(point: Vector3) -> Vector3:
@@ -203,6 +206,10 @@ func publish_hit() -> void:
 	var flow = _opening.flow
 	if _hit_id != 0 and flow.expected() == &"jaguar_ambush_hit":
 		flow.report(flow.ticket(), &"jaguar_ambush_hit", StringName("ambush/bite/%d" % _hit_id))
+
+
+func is_withdrawing() -> bool:
+	return _withdrawing and _jaguar.active_in_level
 
 
 func _withdraw(delta: float) -> void:
@@ -263,5 +270,5 @@ func keyboard_hint() -> String:
 	if not _opening.escort.at_bypass_controls:
 		return "松开 W · 按 A/D 接管，在开口向东转"
 	if _jaguar.senses.target_confirmed:
-		return "已被发现 · 退到泥岸后再试"
-	return "W/S 前后 · A/D 转向 · Space 咬合 · 出洞先看豹的朝向"
+		return "已被发现 · Q 甩水 · 退到泥岸后再试"
+	return "W/S 前后 · A/D 转向 · Space 咬合 · Q 甩水 · 出洞先看豹的朝向"

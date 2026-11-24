@@ -2,8 +2,6 @@ extends RefCounted
 ## Debug staging only. A selected beat still owns its usual gameplay checks.
 
 const Flow = preload("res://scripts/opening/opening_flow.gd")
-const TITLES := ["掉队", "救回", "第二个危险", "迎敌", "正面受挫",
-	"甩水", "护送", "绕后", "团聚"]
 
 
 static func arrange(opening, beat: int) -> void:
@@ -32,13 +30,14 @@ static func arrange(opening, beat: int) -> void:
 		Flow.Beat.SPLASH, Flow.Beat.ESCORT:
 			var origin: Vector3 = counter.get_node("Shallows").global_position
 			pose = _face_from(pose, origin, launch if beat == Flow.Beat.SPLASH else refuge)
-		Flow.Beat.AMBUSH, Flow.Beat.REUNION:
+		Flow.Beat.AMBUSH:
 			_move_group_to_refuge(opening.rescue.regrouped_juveniles(), refuge)
-			if beat == Flow.Beat.AMBUSH:
-				pose = _face_from(pose, refuge, marks.get_node("BypassEntrance").global_position)
-			else:
-				pose = _face_from(pose, marks.get_node("MudCover").global_position, refuge)
-				jaguar.hide()
+			pose = _face_from(pose, refuge, marks.get_node("BypassEntrance").global_position)
+		Flow.Beat.REUNION:
+			opening.escort.stage_at_refuge()
+			pose = _face_from(pose, counter.get_node("Shallows").global_position, refuge)
+			jaguar.active_in_level = false
+			jaguar.hide()
 	opening.mother._motor.reset_main_at(pose)
 	opening.camera_rig._snap()
 	opening.camera_rig.camera.make_current()

@@ -86,17 +86,29 @@ func stage_preview() -> void:
 	_begin_swimming()
 
 
+func stage_at_refuge() -> void:
+	var group: Array[MeshInstance3D] = _opening.rescue.regrouped_juveniles()
+	for index in group.size():
+		var slot: float = _finish_m - follow_gap_m * JUVENILE_FORMATION[index].x
+		var juvenile := group[index]
+		juvenile.global_position = _juvenile_point(slot, slot, index, group.size())
+		juvenile.position.y -= juvenile.get_aabb().size.y * 0.5
+		juvenile.get_node("JuvenileVisual").show_alarm(false)
+
+
 func steer(intent: Dictionary, delta: float, auto_to_bypass := false) -> Dictionary:
 	var beat: int = _opening.flow.beat
-	_jaguar.splash_enabled = beat in [Flow.Beat.SPLASH, Flow.Beat.ESCORT]
+	var active_ambush := beat == Flow.Beat.AMBUSH and at_bypass_controls
+	var splash_available := beat in [Flow.Beat.SPLASH, Flow.Beat.ESCORT] or active_ambush
+	_jaguar.splash_enabled = splash_available and (not active_ambush or _opening.flow.expected() == &"jaguar_ambush_hit")
 	if beat < Flow.Beat.SPLASH:
 		return intent
 	var result := intent.duplicate()
-	result.splash_escape = _jaguar.splash_enabled and intent.get("splash_escape", false)
+	result.splash_escape = splash_available and intent.get("splash_escape", false)
 	if beat == Flow.Beat.SPLASH:
 		result.attack_pressed = false
 	elif beat == Flow.Beat.ESCORT:
-		_steer_downstream(result, delta, _route.curve, _tail_limit())
+		_steer_downstream(result, delta, _route.curve, _project(_refuge.global_position))
 	elif beat == Flow.Beat.AMBUSH:
 		if at_bypass_controls:
 			return result
@@ -123,13 +135,6 @@ func at_bypass_junction() -> bool:
 	return limit - progress <= mother.collision_margin and offset.slide(Vector3.UP).length() <= mother._body_shape.size.x * 0.5
 
 
-func _tail_limit() -> float:
-	var tail_progress := _finish_m
-	for juvenile in _group:
-		tail_progress = minf(tail_progress, _project(juvenile.global_position))
-	return tail_progress - follow_gap_m if not _group.is_empty() else 0.0
-
-
 func _steer_downstream(intent: Dictionary, delta: float, curve: Curve3D, limit: float) -> void:
 	var forward := float(intent.forward)
 	intent.forward = 0.0
@@ -141,7 +146,12 @@ func _steer_downstream(intent: Dictionary, delta: float, curve: Curve3D, limit: 
 	var mother = _opening.mother
 	var position: Vector3 = mother.global_position
 	var progress := curve.get_closest_offset(_route.to_local(position))
-	var next := _route.to_global(curve.sample_baked(progress + follow_gap_m))
+	var look_ahead := follow_gap_m
+	if curve == _route.curve and forward > 0.0:
+		# Aim farther downstream from the shallows so forward never requests a sideways entry.
+		var center := _route.to_global(curve.sample_baked(progress))
+		look_ahead += (center - position).slide(Vector3.UP).length()
+	var next := _route.to_global(curve.sample_baked(progress + look_ahead))
 	var offset := (next - position).slide(Vector3.UP)
 	if offset.is_zero_approx():
 		return
@@ -217,10 +227,10 @@ func _advance_group(delta: float) -> void:
 		var underway := _docking_weight(_progress_m[index], slot)
 		var step := swim_speed_mps * lerpf(0.5, 1.0, underway) * delta
 		var juvenile := _group[index]
-		var join := _juvenile_point(_progress_m[index], slot, index)
+		var join := _juvenile_point(_progress_m[index], slot, index, _group.size())
 		if juvenile.global_position.distance_to(join) <= step:
 			_progress_m[index] = move_toward(_progress_m[index], slot, step)
-		var target := _juvenile_point(_progress_m[index], slot, index)
+		var target := _juvenile_point(_progress_m[index], slot, index, _group.size())
 		var offset := target - juvenile.global_position
 		if not offset.slide(Vector3.UP).is_zero_approx():
 			juvenile.rotation.y = atan2(-offset.x, -offset.z)
@@ -251,12 +261,12 @@ func _docking_weight(progress: float, slot: float) -> float:
 	return smoothstep(0.0, maxf(follow_gap_m, _opening.mother.collision_margin), slot - progress)
 
 
-func _juvenile_point(progress: float, slot: float, index: int) -> Vector3:
+func _juvenile_point(progress: float, slot: float, index: int, group_size: int) -> Vector3:
 	var before := _point(maxf(0.0, progress - follow_gap_m))
 	var after := _point(minf(_finish_m, progress + follow_gap_m))
 	var across := (after - before).cross(Vector3.UP).normalized()
-	var wavelength := maxf(follow_gap_m * (_group.size() + 1), _opening.mother.collision_margin)
-	var phase := TAU * (progress / wavelength + float(index) / _group.size())
+	var wavelength := maxf(follow_gap_m * (group_size + 1), _opening.mother.collision_margin)
+	var phase := TAU * (progress / wavelength + float(index) / group_size)
 	var weave := sin(phase) * formation_weave_ratio * _docking_weight(progress, slot)
 	return _point(progress) + across * follow_gap_m * (JUVENILE_FORMATION[index].y + weave)
 
