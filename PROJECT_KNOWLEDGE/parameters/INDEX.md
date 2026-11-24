@@ -490,6 +490,10 @@
 | PAR-FLOW-OPENING-CALIBRATION-JUVENILE-COUNT | 豹岸校准幼体数量 | flow/H | CONFIRMED | [Design](../systems/flow/DESIGN.md#par-flow-opening-calibration-juvenile-count) |
 | PAR-FLOW-OPENING-CALIBRATION-MOTHER-POSITION | 豹岸校准母体起点 | flow/H | PROPOSED | [Design](../systems/flow/DESIGN.md#par-flow-opening-calibration-mother-position) |
 | PAR-FLOW-OPENING-CALIBRATION-SWIM-CURVE | 豹岸浅滩幼体校准游线 | flow/H | DEPRECATED | [Design](../systems/flow/DESIGN.md#par-flow-opening-calibration-swim-curve) |
+| PAR-FLOW-OPENING-ESCORT-FOLLOW-GAP-M | 开场护送幼体间距目标 | flow/H | PROPOSED | [Design](../systems/flow/DESIGN.md#par-flow-opening-escort-follow-gap-m) |
+| PAR-FLOW-OPENING-ESCORT-FORMATION-WEAVE-RATIO | 开场护送幼体横向摆幅 | flow/H | PROPOSED | [Design](../systems/flow/DESIGN.md#par-flow-opening-escort-formation-weave-ratio) |
+| PAR-FLOW-OPENING-ESCORT-JUVENILE-FORMATION | 开场护送幼体相对队形 | flow/H | PROPOSED | [Design](../systems/flow/DESIGN.md#par-flow-opening-escort-juvenile-formation) |
+| PAR-FLOW-OPENING-ESCORT-SWIM-SPEED-MPS | 开场护送幼体游速 | flow/H | PROPOSED | [Design](../systems/flow/DESIGN.md#par-flow-opening-escort-swim-speed-mps) |
 | PAR-FLOW-OPENING-RESCUE-ALARM-DISTANCE-M | 白木蜥撤离警戒距离 | flow/H | PROPOSED | [Design](../systems/flow/DESIGN.md#par-flow-opening-rescue-alarm-distance-m) |
 | PAR-FLOW-OPENING-RESCUE-ALARM-READ-SECONDS | 白木警报阅读时间 | flow/H | DEPRECATED | [Design](../systems/flow/DESIGN.md#par-flow-opening-rescue-alarm-read-seconds) |
 | PAR-FLOW-OPENING-RESCUE-JUVENILE-SWIM-SPEED-MPS | 白木幼体归队游速 | flow/H | PROPOSED | [Design](../systems/flow/DESIGN.md#par-flow-opening-rescue-juvenile-swim-speed-mps) |
@@ -785,6 +789,7 @@
 | PAR-PRESENTATION-OBJECTIVE_UI-PANEL_BOTTOM_MARGIN | 目标面板下边距 | presentation/I | UNKNOWN | [Design](../systems/presentation/DESIGN.md#par-presentation-objective_ui-panel_bottom_margin) |
 | PAR-PRESENTATION-OBJECTIVE_UI-PANEL_HEIGHT | 目标面板高度 | presentation/I | UNKNOWN | [Design](../systems/presentation/DESIGN.md#par-presentation-objective_ui-panel_height) |
 | PAR-PRESENTATION-OPENING-ALARM-PUSH-SECONDS | 白木警报推镜时长 | presentation/I | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-opening-alarm-push-seconds) |
+| PAR-PRESENTATION-OPENING-ESCORT-CAMERA-EXTRA-ARM-M | 开场护送镜头加宽的目标臂长 | presentation/I | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-opening-escort-camera-extra-arm-m) |
 | PAR-PRESENTATION-OPENING-FORWARD-DIM-FADE-SECONDS | 开场教学暗层渐变时长 | presentation/I | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-opening-forward-dim-fade-seconds) |
 | PAR-PRESENTATION-OPENING-FORWARD-DIM-OPACITY | 开场教学暗层不透明度 | presentation/I | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-opening-forward-dim-opacity) |
 | PAR-PRESENTATION-OPENING-RESCUE-ALARM-CAPTION-PIXEL-SIZE | 白木警报字幕字像素尺寸 | presentation/I | DEPRECATED | [Design](../systems/presentation/DESIGN.md#par-presentation-opening-rescue-alarm-caption-pixel-size) |
@@ -1088,6 +1093,7 @@
 | PAR-WORLD-OPENING-BAY-PROBE-SPEED | 灰盒试走速度 | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-opening-bay-probe-speed) |
 | PAR-WORLD-OPENING-BAY-PROBE-TURN | 灰盒试走转速 | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-opening-bay-probe-turn) |
 | PAR-WORLD-OPENING-BAY-REFUGE-BED-Y | 避难湾水底高度 | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-opening-bay-refuge-bed-y) |
+| PAR-WORLD-OPENING-BAY-REFUGE-POSITION | 开场避难湾中心标记 | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-opening-bay-refuge-position) |
 | PAR-WORLD-OPENING-BAY-SHALLOW-BED-Y | 浅滩水底高度 | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-opening-bay-shallow-bed-y) |
 | PAR-WORLD-OPENING-BAY-TEGU-SIZE | 泰加蜥灰盒展示尺寸 | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-opening-bay-tegu-size) |
 | PAR-WORLD-OPENING-BAY-WATER-BOTTOM-MASK | 灰盒水底采样掩码 | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-opening-bay-water-bottom-mask) |

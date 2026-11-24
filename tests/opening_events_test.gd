@@ -103,7 +103,7 @@ func _run() -> void:
 		var advanced: bool = bay.flow.report(bay.flow.ticket(), result, StringName("caption_fixture/%s" % result))
 		stage_captions_match = (stage_captions_match and advanced and not bay._objective.visible
 			and bay._objective.text.is_empty() and not bay.action_label.visible)
-	_check(stage_captions_match and bay.flow.expected().is_empty(), "after the quick-turn prompt, every later gate and completion stay caption-free")
+	_check(stage_captions_match and bay.flow.expected().is_empty(), "later gates and completion keep subtitles clear")
 	bay.queue_free()
 	await process_frame
 	print("O03 events %d/%d passed" % [_checks - _failures, _checks])

@@ -24,6 +24,7 @@ var bite_area := Area3D.new()
 var active_in_level := false
 var spawn_generation := 0
 var _mother_front: float
+var _mother_hull: AABB
 var _mother: Node3D
 var _mother_combat
 var _mother_discovered := false
@@ -35,6 +36,13 @@ var _pounce_pose: Transform3D
 var _pounce_blocked := false
 var _pounce_path: Array[Vector3] = []
 var _clip: StringName
+var _display
+var splash_enabled := false
+var splash_origin := Vector3.ZERO
+var _splash_focus := false
+var _head_turn := 0.0
+var _head_bone := -1
+var _head_base := Quaternion.IDENTITY
 
 
 func bind(opening, home: Vector3, shore: Vector3, water_point: Vector3) -> void:
@@ -47,6 +55,8 @@ func bind(opening, home: Vector3, shore: Vector3, water_point: Vector3) -> void:
 	launch.y = _water.global_position.y + native.body_size_m.y * (0.5 - _water.settings.float_fraction)
 	_ingress = PackedVector3Array([shore_center, Vector3(launch.x, shore_center.y, launch.z), launch])
 	_mother_front = opening.mother._body_shape.size.z * 0.5 - opening.mother._body_shape_offset.z
+	var mother_size: Vector3 = opening.mother._body_shape.size
+	_mother_hull = AABB(opening.mother._body_shape_offset - mother_size * 0.5, mother_size)
 	_mother = opening.mother
 	_mother_combat = opening.combat
 	# Terrain still stops the leopard. Its bite target is the separate hurtbox,
@@ -79,8 +89,11 @@ func bind(opening, home: Vector3, shore: Vector3, water_point: Vector3) -> void:
 	visual.position.y = -body_radius
 	add_child(visual)
 	if loader.build(visual, loader.compatible_set(Animations), Rig) and opening._bite_available:
-		Display.new().configure_model(loader.model, Animations.gait_metadata, opening.mother,
+		_display = Display.new()
+		_display.configure_model(loader.model, Animations.gait_metadata, opening.mother,
 			opening.bite._driver.loader.model)
+	if loader.skeleton != null:
+		_head_bone = loader.skeleton.find_bone(Rig.bones[&"head"])
 	reset_encounter()
 
 
@@ -88,6 +101,10 @@ func reset_encounter() -> void:
 	hide()
 	spawn_generation += 1
 	active_in_level = false
+	splash_enabled = false
+	_splash_focus = false
+	_clear_head_turn()
+	_head_turn = 0.0
 	_mother_discovered = false
 	_ingress_index = 0
 	global_position = _home
@@ -148,6 +165,86 @@ func float_in_place(delta: float) -> void:
 	_sample(delta)
 
 
+func receive_splash(origin: Vector3, forward: Vector3, duration: float) -> bool:
+	if not active_in_level or not splash_enabled or duration <= 0.0:
+		return false
+	var was_confirmed := senses.target_confirmed
+	if not senses.apply_visual_interference(self, origin, forward, duration):
+		return false
+	splash_origin = origin
+	_splash_focus = true
+	if was_confirmed:
+		senses.mother_lost.emit(senses.last_seen_position)
+	return true
+
+
+func watch_escort(idle_focus: Vector3, delta: float, now: float, pursue: bool) -> void:
+	var blurred := senses.visual_interference > 0.0
+	if attack.stage == attack.Stage.READY and not blurred:
+		var focus := senses.last_seen_position if senses.has_last_known else idle_focus
+		if pursue and senses.target_confirmed:
+			focus = _escort_contact_point()
+		_face(splash_origin if _splash_focus else focus, delta)
+	receiver.advance(delta)
+	senses.observe(self, _mother, delta, {"now": now})
+	_mother_discovered = _mother_discovered or senses.target_confirmed
+	if senses.target_confirmed:
+		_splash_focus = false
+	_clear_head_turn()
+	if attack.stage != attack.Stage.READY:
+		if pursue and not blurred:
+			advance_pounce(_mother, delta, true)
+			return
+		# Confirmed splash cancels impact while the existing cooldown keeps ticking.
+		attack.advance(delta, self, [], false)
+	if pursue and senses.target_confirmed and not blurred:
+		_head_turn = 0.0
+		_pursue_mother(delta)
+		return
+	float_in_place(delta)
+	if _head_bone < 0 or (not blurred and is_zero_approx(_head_turn)):
+		return
+	var away := -signf(global_basis.x.dot(splash_origin - global_position))
+	if is_zero_approx(away):
+		away = 1.0
+	var limit := deg_to_rad(senses.fov_degrees) * 0.25
+	_head_turn = move_toward(_head_turn, away * limit if blurred else 0.0, routine.turn_speed * delta)
+	_head_base = loader.skeleton.get_bone_pose_rotation(_head_bone)
+	var head_basis: Basis = loader.skeleton.global_basis * loader.skeleton.get_bone_global_pose(_head_bone).basis
+	var axis := (head_basis.inverse() * Vector3.UP).normalized()
+	loader.skeleton.set_bone_pose_rotation(_head_bone, _head_base * Quaternion(axis, _head_turn))
+
+
+func _pursue_mother(delta: float) -> void:
+	var offset := _escort_contact_point() - global_position
+	var direction := offset.slide(Vector3.UP).normalized()
+	var alignment := 1.0 if direction.is_zero_approx() else -global_basis.z.dot(direction)
+	if offset.length() <= attack.attack_radius and alignment >= cos(deg_to_rad(attack.arc_degrees * 0.5)):
+		if begin_pounce(true):
+			advance_pounce(_mother, delta, true)
+		else:
+			float_in_place(delta)
+		return
+	var step := minf(offset.slide(Vector3.UP).length(), routine.stalk_speed * delta * maxf(0.0, alignment))
+	if step > 0.0:
+		move_and_collide(direction * step)
+		_play(&"swim" if _touching_water() else &"stalk")
+		_sample(delta)
+	else:
+		float_in_place(delta)
+
+
+func _escort_contact_point() -> Vector3:
+	var local := _mother.to_local(global_position).clamp(_mother_hull.position, _mother_hull.end)
+	local.y = _mother_hull.get_center().y
+	return _mother.to_global(local)
+
+
+func _clear_head_turn() -> void:
+	if _head_bone >= 0 and not is_zero_approx(_head_turn):
+		loader.skeleton.set_bone_pose_rotation(_head_bone, _head_base)
+
+
 func _touching_water() -> bool:
 	var surface := _water.surface_at(global_position)
 	return not surface.is_empty() and global_position.y - body_radius <= float(surface.height_m)
@@ -166,8 +263,8 @@ func ready_to_pounce(target: Node3D) -> bool:
 	return at_launch() and senses.target_confirmed and -global_basis.z.dot(direction) >= cos(deg_to_rad(attack.arc_degrees * 0.5))
 
 
-func begin_pounce() -> bool:
-	if not at_launch() or not senses.target_confirmed or not attack.request_attack("strong"):
+func begin_pounce(pursuing := false) -> bool:
+	if (not pursuing and not at_launch()) or not senses.target_confirmed or not attack.request_attack("strong"):
 		return false
 	_pounce_pose = global_transform
 	_pounce_path.clear()
@@ -191,7 +288,7 @@ func receive_attack(data: Dictionary) -> bool:
 			or _mother_combat.is_committing_contact(self, _mother, data)))
 
 
-func advance_pounce(target: Node3D, delta: float) -> void:
+func advance_pounce(target: Node3D, delta: float, pursuing := false) -> void:
 	if attack.stage == attack.Stage.WINDUP and not _pounce_blocked:
 		var time := attack._elapsed + delta
 		var phase := clampf((time - profile.phases_seconds[0]) / profile.phases_seconds[1], 0.0, 1.0)
@@ -208,7 +305,7 @@ func advance_pounce(target: Node3D, delta: float) -> void:
 			_pounce_path.append(global_position)
 			_pounce_blocked = move_and_collide(motion) != null
 	receiver.global_transform = target.global_transform
-	receiver.global_position = mother_contact_point(target)
+	receiver.global_position = _escort_contact_point() if pursuing else mother_contact_point(target)
 	attack.advance(delta, self, [receiver] if senses.visible_now and not _pounce_blocked else [])
 	if attack.stage == attack.Stage.READY:
 		float_in_place(delta)
@@ -222,6 +319,7 @@ func _sample_water_bite() -> void:
 	var approach := clampf(attack._elapsed / attack.windup_seconds, 0.0, 1.0)
 	var recovery := clampf((attack._elapsed - attack.windup_seconds) / attack.recovery_seconds, 0.0, 1.0)
 	loader.player.seek(close * approach + (duration - close) * recovery, true)
+	_update_display_waterline()
 
 
 func _face(point: Vector3, delta: float) -> void:
@@ -231,11 +329,23 @@ func _face(point: Vector3, delta: float) -> void:
 
 
 func _play(clip: StringName) -> void:
+	_update_display_waterline()
 	if _clip == clip or not loader.has_clip(clip):
 		return
 	_clip = clip
 	loader.player.play(clip)
 	loader.player.advance(0.0)
+
+
+func _update_display_waterline() -> void:
+	if _display == null:
+		return
+	var surface := _water.surface_at(global_position)
+	var immersion := 0.0
+	if not surface.is_empty():
+		var body_bottom := global_position.y - body_radius
+		immersion = clampf(float(surface.height_m) - body_bottom, 0.0, body_radius * 2.0)
+	_display.apply_waterline(loader.model, immersion)
 
 
 func _sample(delta: float) -> void:

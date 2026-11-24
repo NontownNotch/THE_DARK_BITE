@@ -3,7 +3,7 @@ extends Node3D
 
 const Jaguar = preload("res://scripts/opening/opening_jaguar.gd")
 const NEUTRAL := {"source": "opening_recoil", "side": 0, "turn": 0.0, "forward": 0.0}
-const APPROACH_GATES := [&"jaguar_approached", &"jaguar_counter_hit", &"jaguar_sight_disrupted"]
+const APPROACH_GATES := [&"jaguar_approached", &"jaguar_counter_hit"]
 
 enum Response { CLOSED, AVAILABLE, MOTHER_ATTACKING }
 
@@ -139,8 +139,6 @@ func advance(intent: Dictionary, previous: Transform3D, delta: float, mother_att
 			_approach_or_counter(intent, previous.origin, delta, mother_attack_started)
 		&"mother_recovered_in_shallows":
 			_advance_recovery(delta)
-		&"jaguar_sight_disrupted":
-			jaguar.float_in_place(delta)
 
 
 func _track_turn(intent: Dictionary, previous: Transform3D) -> void:
@@ -228,7 +226,8 @@ func _counter_result(result: Dictionary) -> void:
 	if side.dot(into_water) < 0.0:
 		side = -side
 	_retreat_target = _hit_origin + side * _retreat_m
-	if not _in_shallows(_retreat_target):
+	var eyes: Vector3 = jaguar.to_global(jaguar.senses.eye_offset)
+	if not _in_shallows(_retreat_target) or _retreat_target.distance_to(eyes) > jaguar.senses.splash_range:
 		_retreat_target = Vector3(_shallows.global_position.x, _hit_origin.y, _shallows.global_position.z)
 	if _opening._bite_available:
 		_opening.bite.show_jaguar_contact(jaguar.global_position)

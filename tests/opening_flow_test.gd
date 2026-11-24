@@ -262,9 +262,14 @@ func _test_beat_previews() -> void:
 		"beat 5 plays a real leopard hit")
 	for number in range(6, 10):
 		await _jump(number)
-		_check(bay.flow.expected() == SEQUENCE[number - 1][0] and "玩法待接入" in bay.controls.text
-			and not bay._objective.visible and bay.counter.jaguar.receiver.accepted_hits == 0 and not paused,
-			"beat %d stages the preview status in the controls and leaves subtitles blank" % number)
+		var staged_only := number >= 8
+		var splash_lesson := number == 6
+		_check(bay.flow.expected() == SEQUENCE[number - 1][0] and ("玩法待接入" in bay.controls.text) == staged_only
+			and bay._objective.visible == splash_lesson and paused == splash_lesson
+			and bay.counter.jaguar.receiver.accepted_hits == 0,
+			"beat %d stages the correct tutorial or preview" % number)
+		if splash_lesson:
+			await _tap(KEY_Q)
 	_check(not bay.counter.jaguar.visible, "the reunion preview has the leopard offstage")
 	await _jump(1)
 	_check(bay.flow.expected() == &"calibration_ready" and root.get_camera_3d() == bay.camera_rig.camera

@@ -2,6 +2,7 @@ extends SceneTree
 ## Drive the real scene through InputGateway. All encounter evidence comes from actors.
 
 const Opening = preload("res://scenes/opening/opening_sequence.tscn")
+const Flow = preload("res://scripts/opening/opening_flow.gd")
 const SharedBiteSettings = preload("res://resources/animal/p08_bite_settings.tres")
 const JaguarClips = preload("res://resources/animal/jaguar_p09_v1.tres")
 
@@ -606,15 +607,18 @@ func _test_jaguar_counter(rescue_pose: Transform3D, follow: Camera3D, triggers: 
 	_check(_bay.flow.expected() == &"jaguar_sight_disrupted" and counter._in_shallows(recovered)
 		and absf(mother.global_basis.x.dot(push)) > mother.collision_margin
 		and jaguar.loader.player.current_animation == &"float_idle",
-		"the swept retreat restores control in shallow water while the jaguar floats")
+		"the swept retreat reaches shallow water while the jaguar floats")
 	await _frames(3)
-	_key(KEY_S, true)
-	await _frames(14)
-	_key(KEY_S, false)
-	await _frames(70)
-	_check(mother.global_position.distance_to(recovered) > 0.1 and jaguar.receiver.accepted_hits == 1
-		and jaguar.attack.attack_id == attempt_count and _bay.flow.expected() == &"jaguar_sight_disrupted",
-		"the mother moves again and the counter cannot settle a second hit")
+	_check(paused and _bay._objective.text == "快速摇头以甩起水花致盲敌人", "the recoil hands off to the splash pause")
+	await _tap(KEY_Q)
+	await _frames(24)
+	var continuation_key := KEY_W if _bay.flow.beat == Flow.Beat.ESCORT else KEY_S
+	_key(continuation_key, true)
+	await _frames(210)
+	_key(continuation_key, false)
+	await _frames(3)
+	_check(mother.global_position.distance_to(recovered) > 0.1 and _bay.flow.beat in [Flow.Beat.SPLASH, Flow.Beat.ESCORT],
+		"the mother can move again after the counter and splash lesson")
 
 
 func _gap_to_hurtbox(rescue, use_head: bool) -> float:

@@ -115,7 +115,7 @@ size = Vector3(0.42, 0.82, 0.42)
 
 [sub_resource type="PlaneMesh" id="Surface"]
 material = SubResource("Water")
-size = Vector2(52, 148)
+size = Vector2(52, 130.7)
 
 [sub_resource type="BoxShape3D" id="ProbeHull"]
 size = Vector3(1.88, 0.44, 7)
@@ -125,7 +125,7 @@ size = Vector3(10.6, 2, 0.6)
 
 [sub_resource type="Curve3D" id="Juveniles"]
 _data = {
-"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -2.05, 0.075, -10.55, 0, 0, 0, 0, 0, 0, -1.45, 0.075, -4.6, 0, 0, 0, 0, 0, 0, -1.2, 0.075, 1, 0, 0, 0, 0, 0, 0, -1.2, 0.075, 14, 0, 0, 0, 0, 0, 0, -1.2, 0.075, 24, 0, 0, 0, 0, 0, 0, -1.35, 0.075, 33, 0, 0, 0, 0, 0, 0, -2.2, 0.075, 40, 0, 0, 0, 0, 0, 0, -3.3, 0.075, 49, 0, 0, 0, 0, 0, 0, -5.15, 0.075, 55, 0, 0, 0, 0, 0, 0, -5.25, 0.075, 68, 0, 0, 0, 0, 0, 0, -5.9, 0.075, 77, 0, 0, 0, 0, 0, 0, -5.9, 0.075, 83.5),
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -2.05, 0.075, -10.55, 0, 0, 0, 0, 0, 0, -1.45, 0.075, -4.6, 0, 0, 0, 0, 0, 0, -1.2, 0.075, 1, 0, 0, 0, 0, 0, 0, -1.2, 0.075, 14, 0, 0, 0, 0, 0, 0, -1.2, 0.075, 24, 0, 0, 0, 0, 0, 0, -1.35, 0.075, 33, 0, 0, 0, 0, 0, 0, -2.2, 0.075, 40, 0, 0, 0, 0, 0, 0, -3.3, 0.075, 42.722, 0, 0, 0, 0, 0, 0, -5.15, 0.075, 48, 0, 0, 0, 0, 0, 0, -5.25, 0.075, 56.218, 0, 0, 0, 0, 0, 0, -5.9, 0.075, 59.7, 0, 0, 0, 0, 0, 0, -5.9, 0.075, 66.2),
 "tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
 }
 point_count = 12
@@ -139,28 +139,28 @@ point_count = 5
 
 [sub_resource type="Curve3D" id="MudBypass"]
 _data = {
-"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -4.5, 0.075, 92.05, 0, 0, 0, 0, 0, 0, 2.5, 0.075, 92.05, 0, 0, 0, 0, 0, 0, 10.5, 0.075, 92.05, 0, 0, 0, 0, 0, 0, 18.2, 0.075, 93, 0, 0, 0, 0, 0, 0, 15.25, 0.075, 84, 0, 0, 0, 0, 0, 0, 15.55, 0.075, 73.6, 0, 0, 0, 0, 0, 0, 15.95, 0.075, 65, 0, 0, 1.15, 0, 0, 0, 15.95, 0.075, 61.5),
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -4.5, 0.075, 74.75, 0, 0, 0, 0, 0, 0, 2.5, 0.075, 74.75, 0, 0, 0, 0, 0, 0, 10.5, 0.075, 74.75, 0, 0, 0, 0, 0, 0, 18.2, 0.075, 75.7, 0, 0, 0, 0, 0, 0, 15.25, 0.075, 66.7, 0, 0, 0, 0, 0, 0, 15.55, 0.075, 57.698, 0, 0, 0, 0, 0, 0, 15.95, 0.075, 55.425, 0, 0, 1.15, 0, 0, 0, 15.95, 0.075, 54.5),
 "tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0)
 }
 point_count = 8
 
 [sub_resource type="Curve3D" id="Downstream"]
 _data = {
-"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -4.7, 0.075, 82.5, 0, 0, 0, 0, 0, 0, -4.5, 0.075, 93, 0, 0, 0, 0, 0, 0, -4.5, 0.075, 107, 0, 0, 0, 0, 0, 0, -4.5, 0.075, 120),
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -4.7, 0.075, 65.2, 0, 0, 0, 0, 0, 0, -4.5, 0.075, 75.7, 0, 0, 0, 0, 0, 0, -4.5, 0.075, 89.7, 0, 0, 0, 0, 0, 0, -4.5, 0.075, 102.7),
 "tilts": PackedFloat32Array(0, 0, 0, 0)
 }
 point_count = 4
 
 [sub_resource type="Curve3D" id="Coast"]
 _data = {
-"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0.075, -8, 0, 0, 0, 0, 0, 0, 0, 0.075, 1, 0, 0, 0, 0, 0, 0, 0, 0.075, 14, 0, 0, 0, 0, 0, 0, 0, 0.075, 23, 0, 0, 0, 0, 0, 0, 0.1, 0.075, 31, 0, 0, 0, 0, 0, 0, -0.95, 0.075, 37.8, 0, 0, 0, 0, 0, 0, -1.7, 0.075, 43.4, 0, 0, 0, 0, 0, 0, -2.5, 0.075, 47, 0, 0, 0, 0, 0, 0, -4, 0.075, 52, 0, 0, 0, 0, 0, 0, -4, 0.075, 63, 0, 0, 0, 0, 0, 0, -4.2, 0.075, 72, 0, 0, 0, 0, 0, 0, -4.7, 0.075, 82.5),
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0.075, -8, 0, 0, 0, 0, 0, 0, 0, 0.075, 1, 0, 0, 0, 0, 0, 0, 0, 0.075, 14, 0, 0, 0, 0, 0, 0, 0, 0.075, 23, 0, 0, 0, 0, 0, 0, 0.1, 0.075, 31, 0, 0, 0, 0, 0, 0, -0.95, 0.075, 37.8, 0, 0, 0, 0, 0, 0, -1.7, 0.075, 41.163, 0, 0, 0, 0, 0, 0, -2.5, 0.075, 42.165, 0, 0, 0, 0, 0, 0, -4, 0.075, 45, 0, 0, 0, 0, 0, 0, -4, 0.075, 54.896, 0, 0, 0, 0, 0, 0, -4.2, 0.075, 57.275, 0, 0, 0, 0, 0, 0, -4.7, 0.075, 65.2),
 "tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
 }
 point_count = 12
 
 [sub_resource type="Curve3D" id="CaveReturn"]
 _data = {
-"points": PackedVector3Array(0, 0, 0, 0, 0, -2.5, 15.95, 0.075, 61.5, 0, 0, 2.4, 0, 0, -0.884, 18.4, 0.075, 54.3, 0.884, 0, 0, -0.884, 0, 0, 16.8, 0.075, 52.7, 0, 0, 0, 0, 0, 0, 13.8, 0.075, 52.7, 0, 0, 0, 0, 0, 0, 7, 0.075, 52.7, 0, 0, 0, 0, 0, 0, 1, 0.075, 52.7, 0, 0, 0, 0, 0, 0, -5.2, 0.075, 52.7),
+"points": PackedVector3Array(0, 0, 0, 0, 0, -2.5, 15.95, 0.075, 54.5, 0, 0, 2.4, 0, 0, -0.884, 18.4, 0.075, 47.3, 0.884, 0, 0, -0.884, 0, 0, 16.8, 0.075, 45.7, 0, 0, 0, 0, 0, 0, 13.8, 0.075, 45.7, 0, 0, 0, 0, 0, 0, 7, 0.075, 45.7, 0, 0, 0, 0, 0, 0, 1, 0.075, 45.7, 0, 0, 0, 0, 0, 0, -5.2, 0.075, 45.7),
 "tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0)
 }
 point_count = 7
@@ -185,7 +185,7 @@ collision_mask = 0
 [node name="WestBank" type="CSGPolygon3D" parent="Bay/Terrain"]
 position = Vector3(0, 0.55, 0)
 rotation = Vector3(-1.570796, 0, 0)
-polygon = PackedVector2Array(-19, 20, -7.5, 20, -7.5, 3, -6.5, -3, -6.5, -22, -7.5, -29, -7.5, -39, -8, -45, -11, -51, -11, -67, -12, -74, -12, -83, -11.5, -90, -11.5, -124, -19, -124)
+polygon = PackedVector2Array(-19, 20, -7.5, 20, -7.5, 3, -6.5, -3, -6.5, -22, -7.5, -29, -7.5, -39, -8, -41.608, -11, -44, -11, -55.954, -12, -57.804, -12, -65.7, -11.5, -72.7, -11.5, -106.7, -19, -106.7)
 depth = 2.5
 material = SubResource("Land")
 use_collision = true
@@ -195,7 +195,7 @@ collision_mask = 0
 [node name="EastBank" type="CSGPolygon3D" parent="Bay/Terrain"]
 position = Vector3(0, 0.55, 0)
 rotation = Vector3(-1.570796, 0, 0)
-polygon = PackedVector2Array(5, 20, 33, 20, 33, -124, -1.5, -124, -1.5, -98.5, 4, -94.1, 11.5, -94.1, 14, -96.4, 18, -98, 22.5, -97, 23, -94, 22.5, -90, 21.3, -88.5, 17.25, -86, 17.35, -80, 17.6, -76, 17.6, -72, 17.9, -66, 17.4, -64, 17.4, -60, 17.9, -58.5, 22.3, -55, 22.3, -48.5, 14.2, -48.5, 14.2, -43.7, 21.9, -41.5, 22, -37, 22, -30, 17, -30, 14, -28, 5.75, -28, 4.5, -26, 3.5, -20, 3.5, -3, 5, 4)
+polygon = PackedVector2Array(5, 20, 33, 20, 33, -106.7, -1.5, -106.7, -1.5, -81.2, 4, -76.8, 11.5, -76.8, 14, -79.1, 18, -80.7, 22.5, -79.7, 23, -76.7, 22.5, -72.7, 21.3, -71.2, 17.25, -68.7, 17.35, -62.7, 17.6, -58.7, 17.6, -57.275, 17.9, -55.689, 17.4, -55.161, 17.4, -53, 17.9, -51.5, 22.3, -48, 22.3, -41.35, 14.2, -41.35, 14.2, -40.7, 21.9, -40.55, 22, -37, 22, -30, 17, -30, 14, -28, 5.75, -28, 4.5, -26, 3.5, -20, 3.5, -3, 5, 4)
 depth = 2.5
 material = SubResource("Land")
 use_collision = true
@@ -215,7 +215,7 @@ collision_mask = 0
 [node name="MudBank" type="CSGPolygon3D" parent="Bay/Terrain"]
 position = Vector3(0, 2.5, 0)
 rotation = Vector3(-1.570796, 0, 0)
-polygon = PackedVector2Array(1.45, -39, 12, -39, 14.5, -43, 14.5, -60, 13.5, -65, 13.5, -76, 13, -80, 12.7, -88, 11.5, -90, 4, -90, -1.5, -89.5, -0.5, -83, 0.8, -80, 1, -75, 0, -70, -1, -66, -1, -52, 1.6, -47, 1.45, -43)
+polygon = PackedVector2Array(1.45, -39, 15.5, -39, 14.5, -41.052, 14.5, -53, 13.5, -55.425, 13.5, -58.7, 13, -62.7, 12.7, -70.7, 11.5, -72.7, 4, -72.7, -1.5, -72.2, -0.5, -65.7, 0.8, -62.7, 1, -58.068, 0, -56.746, -1, -55.689, -1, -45, 1.6, -42.165, 1.45, -41.052)
 depth = 3.8
 material = SubResource("Mud")
 use_collision = true
@@ -223,7 +223,7 @@ collision_layer = 1
 collision_mask = 0
 
 [node name="CaveCut" type="CSGPolygon3D" parent="Bay/Terrain/MudBank"]
-position = Vector3(6.5, -52.7, -1.35)
+position = Vector3(6.5, -45.7, -1.35)
 operation = 2
 polygon = PackedVector2Array(-9, -1.6, 6, -1.6, 9, -2.45, 9, 2.45, 6, 1.6, -9, 1.6)
 depth = 2.65
@@ -232,14 +232,14 @@ material = SubResource("MudRidge")
 [node name="MudRidge" type="CSGPolygon3D" parent="Bay/Terrain"]
 position = Vector3(0, 2.77, 0)
 rotation = Vector3(-1.570796, 0, 0)
-polygon = PackedVector2Array(2.3, -40, 11.5, -40, 13.6, -43.6, 13.6, -59.5, 12.5, -65, 12.45, -76.5, 11.7, -88.2, 10.8, -89, 4, -89, -0.6, -88.5, 0.3, -83, 1.65, -79.8, 1.8, -74.6, 0.8, -68.5, -0.15, -65.4, -0.1, -52.5, 2.45, -47, 2.3, -43)
+polygon = PackedVector2Array(2.3, -40, 14, -40, 13.6, -41.219, 13.6, -52.5, 12.5, -55.425, 12.45, -59.2, 11.7, -70.9, 10.8, -71.7, 4, -71.7, -0.6, -71.2, 0.3, -65.7, 1.65, -62.5, 1.8, -57.962, 0.8, -56.35, -0.15, -55.531, -0.1, -45.5, 2.45, -42.165, 2.3, -41.052)
 depth = 0.31
 material = SubResource("MudRidge")
 
 [node name="DeepBed" type="CSGPolygon3D" parent="Bay/Terrain"]
 position = Vector3(0, -1.15, 0)
 rotation = Vector3(-1.570796, 0, 0)
-polygon = PackedVector2Array(-19, 24, 33, 24, 33, -124, -19, -124)
+polygon = PackedVector2Array(-19, 24, 33, 24, 33, -106.7, -19, -106.7)
 depth = 0.35
 material = SubResource("Deep")
 use_collision = true
@@ -259,7 +259,7 @@ collision_mask = 0
 [node name="RefugeBed" type="CSGPolygon3D" parent="Bay/Terrain"]
 position = Vector3(0, -0.65, 0)
 rotation = Vector3(-1.570796, 0, 0)
-polygon = PackedVector2Array(-11.7, -75.5, -1, -75.5, 0.5, -79.5, -0.8, -86, -1.5, -89.5, -10.4, -89.5, -11.8, -84)
+polygon = PackedVector2Array(-11.7, -58.2, -1, -58.2, 0.5, -62.2, -0.8, -68.7, -1.5, -72.2, -10.4, -72.2, -11.8, -66.7)
 depth = 0.65
 material = SubResource("RefugeFloor")
 use_collision = true
@@ -267,14 +267,14 @@ collision_layer = 2
 collision_mask = 0
 
 [node name="OutletEnd" type="StaticBody3D" parent="Bay/Terrain"]
-position = Vector3(-6.5, 0, 124.05)
+position = Vector3(-6.5, 0, 106.75)
 collision_mask = 0
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Bay/Terrain/OutletEnd"]
 shape = SubResource("EdgeShape")
 
 [node name="Water" type="Node3D" parent="Bay"]
-position = Vector3(7, 0, 50)
+position = Vector3(7, 0, 41.35)
 script = ExtResource("3_water")
 
 [node name="Surface" type="MeshInstance3D" parent="Bay/Water"]
@@ -294,112 +294,112 @@ rotation = Vector3(0, 0.59, 0)
 mesh = SubResource("DriftwoodFork")
 
 [node name="Reed1" type="MeshInstance3D" parent="Bay/Props"]
-position = Vector3(-11.85, 0.26, 76.1)
+position = Vector3(-11.85, 0.26, 58.8)
 mesh = SubResource("ReedStem")
 
 [node name="Reed2" type="MeshInstance3D" parent="Bay/Props"]
-position = Vector3(-11.58, 0.4, 76.7)
+position = Vector3(-11.58, 0.4, 59.4)
 rotation = Vector3(0, 0.41, 0)
 mesh = SubResource("ReedStem")
 
 [node name="Reed3" type="MeshInstance3D" parent="Bay/Props"]
-position = Vector3(-11.3, 0.54, 78)
+position = Vector3(-11.3, 0.54, 60.7)
 rotation = Vector3(0, 0.82, 0)
 mesh = SubResource("ReedStem")
 
 [node name="Reed4" type="MeshInstance3D" parent="Bay/Props"]
-position = Vector3(-11.75, 0.26, 79.4)
+position = Vector3(-11.75, 0.26, 62.1)
 rotation = Vector3(0, 1.23, 0)
 mesh = SubResource("ReedStem")
 
 [node name="Reed5" type="MeshInstance3D" parent="Bay/Props"]
-position = Vector3(-11.4, 0.4, 80.2)
+position = Vector3(-11.4, 0.4, 62.9)
 rotation = Vector3(0, 1.64, 0)
 mesh = SubResource("ReedStem")
 
 [node name="Reed6" type="MeshInstance3D" parent="Bay/Props"]
-position = Vector3(-11.35, 0.54, 81.8)
+position = Vector3(-11.35, 0.54, 64.5)
 rotation = Vector3(0, 2.05, 0)
 mesh = SubResource("ReedStem")
 
 [node name="Reed7" type="MeshInstance3D" parent="Bay/Props"]
-position = Vector3(-11.65, 0.26, 82.6)
+position = Vector3(-11.65, 0.26, 65.3)
 rotation = Vector3(0, 2.46, 0)
 mesh = SubResource("ReedStem")
 
 [node name="Reed8" type="MeshInstance3D" parent="Bay/Props"]
-position = Vector3(0.62, 0.4, 80.8)
+position = Vector3(0.62, 0.4, 63.5)
 rotation = Vector3(0, 2.8699999999999997, 0)
 mesh = SubResource("ReedStem")
 
 [node name="Reed9" type="MeshInstance3D" parent="Bay/Props"]
-position = Vector3(0.22, 0.54, 81.7)
+position = Vector3(0.22, 0.54, 64.4)
 rotation = Vector3(0, 3.28, 0)
 mesh = SubResource("ReedStem")
 
 [node name="Reed10" type="MeshInstance3D" parent="Bay/Props"]
-position = Vector3(0.04, 0.26, 82.7)
+position = Vector3(0.04, 0.26, 65.4)
 rotation = Vector3(0, 3.69, 0)
 mesh = SubResource("ReedStem")
 
 [node name="Reed11" type="MeshInstance3D" parent="Bay/Props"]
-position = Vector3(-0.47, 0.4, 83.1)
+position = Vector3(-0.47, 0.4, 65.8)
 rotation = Vector3(0, 4.1, 0)
 mesh = SubResource("ReedStem")
 
 [node name="Reed12" type="MeshInstance3D" parent="Bay/Props"]
-position = Vector3(-0.72, 0.54, 84.5)
+position = Vector3(-0.72, 0.54, 67.2)
 rotation = Vector3(0, 4.51, 0)
 mesh = SubResource("ReedStem")
 
 [node name="Reed13" type="MeshInstance3D" parent="Bay/Props"]
-position = Vector3(-0.82, 0.26, 86)
+position = Vector3(-0.82, 0.26, 68.7)
 rotation = Vector3(0, 4.92, 0)
 mesh = SubResource("ReedStem")
 
 [node name="Reed14" type="MeshInstance3D" parent="Bay/Props"]
-position = Vector3(-1.1, 0.4, 87.4)
+position = Vector3(-1.1, 0.4, 70.1)
 rotation = Vector3(0, 5.33, 0)
 mesh = SubResource("ReedStem")
 
 [node name="MouthReed1" type="MeshInstance3D" parent="Bay/Props"]
-position = Vector3(-1.58, 0.36, 54.42)
+position = Vector3(-1.58, 0.36, 47.42)
 mesh = SubResource("ReedStem")
 
 [node name="MouthReed2" type="MeshInstance3D" parent="Bay/Props"]
-position = Vector3(-1.17, 0.4, 54.95)
+position = Vector3(-1.17, 0.4, 47.95)
 mesh = SubResource("ReedStem")
 
 [node name="MouthReed3" type="MeshInstance3D" parent="Bay/Props"]
-position = Vector3(-1.22, 0.42, 50.64)
+position = Vector3(-1.22, 0.42, 43.64)
 mesh = SubResource("ReedStem")
 
 [node name="MouthReed4" type="MeshInstance3D" parent="Bay/Props"]
-position = Vector3(14.9, 0.43, 50.76)
+position = Vector3(14.9, 0.43, 43.76)
 mesh = SubResource("ReedStem")
 
 [node name="MouthReed5" type="MeshInstance3D" parent="Bay/Props"]
-position = Vector3(15.1, 0.34, 54.65)
+position = Vector3(15.1, 0.34, 47.65)
 mesh = SubResource("ReedStem")
 
 [node name="MouthReed6" type="MeshInstance3D" parent="Bay/Props"]
-position = Vector3(14.72, 0.37, 55.05)
+position = Vector3(14.72, 0.37, 48.05)
 mesh = SubResource("ReedStem")
 
 [node name="BypassReedNorth" type="MeshInstance3D" parent="Bay/Props"]
-position = Vector3(1.1, 0.36, 90.15)
+position = Vector3(1.1, 0.36, 72.85)
 mesh = SubResource("ReedStem")
 
 [node name="BypassReedSouth" type="MeshInstance3D" parent="Bay/Props"]
-position = Vector3(2.7, 0.38, 95.2)
+position = Vector3(2.7, 0.38, 77.9)
 mesh = SubResource("ReedStem")
 
 [node name="OutletLeft" type="MeshInstance3D" parent="Bay/Props"]
-position = Vector3(-11.2, 0.4, 120)
+position = Vector3(-11.2, 0.4, 102.7)
 mesh = SubResource("ExitPost")
 
 [node name="OutletRight" type="MeshInstance3D" parent="Bay/Props"]
-position = Vector3(-1.8, 0.4, 120)
+position = Vector3(-1.8, 0.4, 102.7)
 mesh = SubResource("ExitPost")
 
 [node name="Blocking" type="Node3D" parent="Bay"]
@@ -448,31 +448,31 @@ position = Vector3(0.1, 0, 31)
 position = Vector3(3.15, 0, 30.65)
 
 [node name="Refuge" type="Marker3D" parent="Bay/Marks"]
-position = Vector3(-4.7, 0, 82.5)
+position = Vector3(-4.7, 0, 65.2)
 
 [node name="MudCover" type="Marker3D" parent="Bay/Marks"]
-position = Vector3(0, 0, 44.7)
+position = Vector3(-1.8, 0, 46.3)
 
 [node name="DownstreamExit" type="Marker3D" parent="Bay/Marks"]
-position = Vector3(-4.5, 0, 120)
+position = Vector3(-4.5, 0, 102.7)
 
 [node name="Start" type="Marker3D" parent="Bay/Marks"]
 position = Vector3(0, 0, 8)
 
 [node name="BypassBend" type="Marker3D" parent="Bay/Marks"]
-position = Vector3(18.2, 0, 93)
+position = Vector3(18.2, 0, 75.7)
 
 [node name="BypassEntrance" type="Marker3D" parent="Bay/Marks"]
-position = Vector3(-4.5, 0, 92.05)
+position = Vector3(-4.5, 0, 74.75)
 
 [node name="CaveBend" type="Marker3D" parent="Bay/Marks"]
-position = Vector3(18.4, 0, 52.7)
+position = Vector3(18.4, 0, 45.7)
 
 [node name="CaveCenter" type="Marker3D" parent="Bay/Marks"]
-position = Vector3(7, 0, 52.7)
+position = Vector3(7, 0, 45.7)
 
 [node name="CaveMainMouth" type="Marker3D" parent="Bay/Marks"]
-position = Vector3(-5.2, 0, 52.7)
+position = Vector3(-5.2, 0, 45.7)
 
 [node name="Routes" type="Node3D" parent="Bay"]
 
@@ -541,7 +541,7 @@ script = ExtResource("2_input")
 start_live = false
 
 [node name="Camera" type="Camera3D" parent="Bay"]
-position = Vector3(7, 54, 50)
+position = Vector3(7, 54, 41.35)
 rotation = Vector3(-1.570796, 0, 0)
 projection = 1
 current = true
@@ -605,7 +605,7 @@ outline_size = 10
 text = "浅滩"
 
 [node name="Mud" type="Label3D" parent="Bay/Signs"]
-position = Vector3(6.95, 3.3, 60)
+position = Vector3(6.95, 3.3, 53)
 billboard = 1
 no_depth_test = true
 pixel_size = 0.083
@@ -623,7 +623,7 @@ outline_size = 10
 text = "豹退路"
 
 [node name="Refuge" type="Label3D" parent="Bay/Signs"]
-position = Vector3(-9.9, 3.3, 82.7)
+position = Vector3(-9.9, 3.3, 65.4)
 billboard = 1
 no_depth_test = true
 pixel_size = 0.083
@@ -632,7 +632,7 @@ outline_size = 10
 text = "避难湾"
 
 [node name="BypassEntrance" type="Label3D" parent="Bay/Signs"]
-position = Vector3(4, 3.3, 97.5)
+position = Vector3(4, 3.3, 80.2)
 billboard = 1
 no_depth_test = true
 pixel_size = 0.083
@@ -641,7 +641,7 @@ outline_size = 10
 text = "绕后入口"
 
 [node name="ReturnCave" type="Label3D" parent="Bay/Signs"]
-position = Vector3(24, 3.3, 52.7)
+position = Vector3(24, 3.3, 45.7)
 billboard = 1
 no_depth_test = true
 pixel_size = 0.083
@@ -650,7 +650,7 @@ outline_size = 10
 text = "回程洞"
 
 [node name="Outlet" type="Label3D" parent="Bay/Signs"]
-position = Vector3(1, 3.3, 120)
+position = Vector3(1, 3.3, 102.7)
 billboard = 1
 no_depth_test = true
 pixel_size = 0.083

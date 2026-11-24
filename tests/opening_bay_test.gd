@@ -64,7 +64,7 @@ func run() -> void:
 	var aligned := lined_up and await travel(outbound.slice(5, straight_entry))
 	aligned = aligned and await drive_to(outbound[straight_entry], 0.5)
 	var cave_bend := global_xz(mark("CaveBend"))
-	var alignment := Vector2(outbound[-1].x, 59.5)
+	var alignment := outbound[-1] + Vector2(0.0, -2.0)
 	var at_cave := aligned and await travel(outbound.slice(straight_entry + 1))
 	at_cave = at_cave and await drive_to(alignment) and await drive_to(cave_bend)
 	check(at_cave and not cue.visible, "keyboard reaches the original cave at the end of the shortened bypass")
@@ -77,7 +77,7 @@ func run() -> void:
 	check(inside and cue.visible, "keyboard enters the cave and the overhead cue tracks the hidden hull")
 	var rejoined := inside and await travel(cave.slice(5), 0.32)
 	check(rejoined and not cue.visible, "keyboard leaves the cave onto the main reach and removes the cue")
-	check(rejoined and await drive_to(Vector2(-6, 61)), "keyboard can continue along the main reach after the cave exit")
+	check(rejoined and await drive_to(Vector2(-6, cave[0].y - 0.5)), "keyboard can continue along the main reach after the cave exit")
 	cave.reverse()
 	var back_through_cave := rejoined and await drive_to(cave[0])
 	back_through_cave = back_through_cave and await travel(cave.slice(1, 4), 0.32) and await drive_to(cave_bend)
@@ -93,12 +93,15 @@ func run() -> void:
 
 
 func check_layout_scale(camera: Camera3D) -> void:
-	check(water.size_m.is_equal_approx(Vector2(52, 148)), "water extent is narrower and longer")
+	check(water.size_m.is_equal_approx(Vector2(52, 130.7)), "water extent matches the shortened opening")
 	var staging := ["Whitewood", "Shoal", "Refuge", "DownstreamExit"]
 	for index in range(1, staging.size()):
 		var distance := mark(staging[index - 1]).distance_to(mark(staging[index]))
 		print("%s to %s: %.1f m" % [staging[index - 1], staging[index], distance])
-		check(distance >= 37.0, "%s to %s leaves a longer swim between stages" % [staging[index - 1], staging[index]])
+		if staging[index] == "Refuge":
+			check(absf(distance - 34.54) < 0.1, "shoal to refuge is approximately one third shorter than 51.72 m")
+		else:
+			check(distance >= 37.0, "%s to %s retains its swim distance" % [staging[index - 1], staging[index]])
 	var all_framed := true
 	for location: Marker3D in marks.get_children():
 		all_framed = all_framed and camera.is_position_in_frustum(location.global_position)
@@ -143,10 +146,10 @@ func check_footprint() -> void:
 		"starting reach": [mark("Start"), 10.0],
 		"quick-turn pocket": [mark("QuickTurn"), 12.5],
 		"shoal": [mark("Shoal"), 12.0],
-		"west reach": [Vector3(-4, 0, 58), 10.0],
-		"east bypass": [Vector3(15.95, 0, 60), 2.9],
-		"rear bypass south reach": [Vector3(15.25, 0, 84), 4.43],
-		"rear bypass north reach": [Vector3(15.55, 0, 76), 4.1],
+		"west reach": [Vector3(-4, 0, mark("CaveCenter").z + 5.3), 10.0],
+		"east bypass": [Vector3(15.95, 0, route_points("CaveReturn")[0].y - 1.5), 2.9],
+		"rear bypass south reach": [Vector3(15.25, 0, route_points("MudBypass")[4].y), 4.43],
+		"rear bypass north reach": [Vector3(15.55, 0, mark("Refuge").z - 6.5), 4.1],
 		"refuge": [mark("Refuge"), 11.7],
 		"downstream": [mark("DownstreamExit"), 10.0],
 	}
@@ -176,7 +179,7 @@ func check_bypass_entrance() -> void:
 	check(entrance.z > bay_end and global_xz(entrance).is_equal_approx(route_points("MudBypass")[0])
 		and hit(point, point + Vector3.RIGHT * 16.0, probe.collision_mask).is_empty(),
 		"the actual branch mouth is past the refuge and joins the main channel")
-	var former := Vector3(-4.2, probe.position.y, 72.0)
+	var former := Vector3(-4.2, probe.position.y, mark("Refuge").z - 8.0)
 	check(hit(former, former + Vector3.RIGHT * 16.0, probe.collision_mask).get("collider") == terrain.get_node("MudBank"),
 		"solid mud closes the previous upstream connection")
 
@@ -276,12 +279,13 @@ func check_species_routes() -> void:
 func check_bypass_end() -> void:
 	var bank := terrain.get_node("EastBank")
 	var mud := terrain.get_node("MudBank")
+	var cave_z := mark("CaveCenter").z
 	var sealed := true
 	for lane_x in [14.6, 18.4, 22.1]:
-		var point := Vector3(lane_x, probe.position.y, 51.0)
+		var point := Vector3(lane_x, probe.position.y, cave_z - 1.7)
 		sealed = sealed and hit(point, point + Vector3.FORWARD * 6.0, probe.collision_mask).get("collider") == bank
 	check(sealed, "the east bank closes the former northern continuation at swim height")
-	var across := Vector3(22.2, probe.position.y, 48.0)
+	var across := Vector3(22.2, probe.position.y, cave_z - 3.25)
 	check(hit(across, across + Vector3.LEFT * 10.0, probe.collision_mask).get("collider") in [bank, mud],
 		"the bank meets the mud island across the former route")
 

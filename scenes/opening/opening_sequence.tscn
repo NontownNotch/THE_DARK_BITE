@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://scripts/opening/opening_rescue.gd" id="3_rescue"]
 [ext_resource type="Script" path="res://scripts/opening/opening_tegu.gd" id="4_tegu"]
 [ext_resource type="Script" path="res://scripts/opening/opening_counter.gd" id="5_counter"]
+[ext_resource type="Script" path="res://scripts/opening/opening_escort.gd" id="6_escort"]
 
 [sub_resource type="BoxShape3D" id="TeguHurtbox"]
 size = Vector3(0.59, 0.37, 1.57)
@@ -102,6 +103,9 @@ position = Vector3(4.95, 0.57, 29.9)
 
 [node name="Shallows" type="Marker3D" parent="JaguarCounter"]
 position = Vector3(0.6, 0, 28.1)
+
+[node name="RefugeEscort" type="Node" parent="."]
+script = ExtResource("6_escort")
 
 [node name="Objective" type="Label" parent="Overlay"]
 z_index = 2

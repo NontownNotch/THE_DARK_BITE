@@ -59,10 +59,13 @@ func _physics_process(delta: float) -> void:
 	_advance_controls(gateway.read_intent(), delta)
 
 
-func _advance_controls(intent: Dictionary, delta: float) -> void:
+func _advance_controls(intent: Dictionary, delta: float, allow_cave_guide := true) -> void:
 	var enabled: bool = intent.source != "unfocused" and not intent.get("motion_paused", false)
 	feedback.update_attack_controls(enabled and gateway.mode == "live_hardware", intent.get("attack_released", false))
-	intent = cave_guide.steer(mother, intent, mother.turn_intent_threshold)
+	if allow_cave_guide:
+		intent = cave_guide.steer(mother, intent, mother.turn_intent_threshold)
+	else:
+		cave_guide.active = false
 	mother.advance(intent, delta)
 	splash.advance(intent, delta, enabled and combat.stage == combat.Stage.READY)
 	if _bite_available:

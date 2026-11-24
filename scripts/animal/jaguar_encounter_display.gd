@@ -33,4 +33,7 @@ func configure_model(model: Node3D, metadata: Dictionary, mother: Node3D, mother
 func sample(body: AnimalActor, animation) -> void:
 	var probe: AnimalWaterProbe = body.get_node("WaterProbe")
 	var pivot := body.profile.body_size_m.y * probe.settings.float_fraction
-	animation.loader.model.position.y = _dry_y + (1.0 - scale) * pivot * probe.water_weight
+	apply_waterline(animation.loader.model, pivot * probe.water_weight)
+
+func apply_waterline(model: Node3D, immersion_m: float) -> void:
+	model.position.y = _dry_y + (1.0 - scale) * immersion_m

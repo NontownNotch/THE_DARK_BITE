@@ -8,14 +8,16 @@ const BeatPreview = preload("res://scripts/opening/opening_beat_preview.gd")
 const PAUSED_INTENT := {"source": "opening_hold", "motion_paused": true,
 	"side": 0, "turn": 0.0, "forward": 0.0, "attack_pressed": false}
 const TURN_ACTION_IDLE := {"source": "opening_turn", "side": 0, "turn": 0.0, "forward": 0.0}
+const SPLASH_ACTION_IDLE := {"source": "opening_splash", "side": 0, "turn": 0.0, "forward": 0.0}
 const JAGUAR_DISCOVERY_SUBTITLE := "被美洲豹发现后，攻击无法对美洲豹造成伤害"
+const SPLASH_SUBTITLE := "快速摇头以甩起水花致盲敌人"
 
 @export var juvenile_call: AudioStream
 @export_range(0.6, 1.0, 0.01) var rescue_body_screen_bottom := 0.76
 @export var alarm_push_seconds := 5.6
 @export var forward_dim_fade_seconds := 0.4
 
-enum Tutorial { NONE, FORWARD, ATTACK, TURN }
+enum Tutorial { NONE, FORWARD, ATTACK, TURN, SPLASH }
 
 @onready var _rescue_shot: Camera3D = $Reveal/Rescue
 @onready var _camera_ready_hold: Timer = $Reveal/CameraReadyHold
@@ -24,6 +26,8 @@ enum Tutorial { NONE, FORWARD, ATTACK, TURN }
 @onready var _forward_dim: ColorRect = $Overlay/ForwardDim
 @onready var rescue = $WhitewoodRescue
 @onready var counter = $JaguarCounter
+@onready var escort = $RefugeEscort
+@onready var care_position: Vector3 = $WhitewoodRescue/Regroup.global_position
 
 var flow := Flow.new()
 var events := Events.new()
@@ -40,6 +44,12 @@ var _attack_locked := false
 var _pending_attack: Dictionary = {}
 var _pending_turn: Dictionary = {}
 var _turn_lesson_scope := Vector3i.ZERO
+var _splash_lesson_scope := Vector3i.ZERO
+var _pending_splash: Dictionary = {}
+var _splash_lesson_casting := false
+var _splash_gateway_input := false
+var _splash_gateway_unhandled := false
+var _splash_debug_input := false
 var _preview_active := false
 
 
@@ -53,6 +63,7 @@ func _ready() -> void:
 	rescue.bind(self)
 	rescue.reset_encounter()
 	counter.bind(self)
+	escort.bind(self)
 	_stage_calibration()
 	_rescue_shot.look_at(rescue.dropout.global_position.lerp(rescue.water_entry.global_position, 0.4))
 	_alarm_closeup = _rescue_shot.global_transform
@@ -82,6 +93,11 @@ func _physics_process(delta: float) -> void:
 		camera_rig.set_process_unhandled_key_input(false)
 		_pause_for_tutorial(Tutorial.TURN, "按下 L1 + R1 快速转身")
 		return
+	if flow.expected() == &"jaguar_sight_disrupted" and _splash_lesson_scope != flow.ticket():
+		_splash_lesson_scope = flow.ticket()
+		gateway.require_fresh_opening_splash()
+		_pause_for_tutorial(Tutorial.SPLASH, SPLASH_SUBTITLE)
+		return
 	var waiting := flow.expected() == &"calibration_ready"
 	var rescue_frame: Camera3D
 	if flow.expected() == &"juvenile_danger_started" or rescue.playing_water_approach():
@@ -96,8 +112,13 @@ func _physics_process(delta: float) -> void:
 			_camera_ready_hold.start()
 	var previous: Transform3D = mother.global_transform
 	var attack_before: int = combat.attack_id
-	_advance_controls(PAUSED_INTENT if paused else counter.steer(rescue.steer(intent), delta), delta)
+	var gameplay := PAUSED_INTENT if paused else escort.steer(counter.steer(rescue.steer(intent), delta), delta) as Dictionary
+	var splash_was_pending := splash.pending
+	_advance_controls(gameplay, delta, flow.beat not in [Flow.Beat.ESCORT, Flow.Beat.AMBUSH])
+	if _splash_lesson_casting and not splash.pending:
+		_splash_lesson_casting = false
 	counter.advance(intent if not paused else PAUSED_INTENT, previous, delta, combat.attack_id != attack_before)
+	escort.advance(gameplay, splash_was_pending, delta)
 	if _attack_locked and mother_attack_finished():
 		_unlock_attack()
 		if flow.expected() == &"tegu_hit" and rescue.tegu.accepted_attack_id == 0:
@@ -114,11 +135,23 @@ func mother_attack_finished() -> bool:
 
 
 func set_jaguar_discovery_subtitle(visible: bool) -> void:
-	_objective.text = JAGUAR_DISCOVERY_SUBTITLE if visible else ""
-	_objective.visible = visible
+	_set_objective(JAGUAR_DISCOVERY_SUBTITLE if visible else "")
+
+
+func _set_objective(text: String) -> void:
+	_objective.text = text if flow.beat < Flow.Beat.SPLASH or _tutorial == Tutorial.SPLASH else ""
+	_objective.visible = not _objective.text.is_empty()
+
+
+func _in_water() -> bool:
+	return escort.wet_at(mother.global_position) if flow.beat in [Flow.Beat.SPLASH, Flow.Beat.ESCORT] else super._in_water()
 
 
 func _read_gameplay_intent(allow_camera_look: bool) -> Dictionary:
+	if _splash_lesson_casting:
+		var intent := _pending_splash
+		_pending_splash = {}
+		return intent if not intent.is_empty() else SPLASH_ACTION_IDLE
 	if not _pending_turn.is_empty():
 		var turn_intent := _pending_turn
 		_pending_turn = {}
@@ -165,17 +198,23 @@ func _enter_preview(index: int) -> void:
 	_clear_opening()
 	flow.restart(index)
 	BeatPreview.arrange(self, index)
+	if index == Flow.Beat.ESCORT:
+		escort.stage_preview()
 	_update_controls_hint()
 
 
 func _clear_opening() -> void:
 	_clear_tutorial_pause()
 	_pending_turn = {}
+	_pending_splash = {}
+	_splash_lesson_casting = false
 	_unlock_attack()
 	_camera_ready_hold.stop()
 	super._reset_actions()
 	rescue.reset_encounter()
 	counter.reset()
+	escort.reset()
+	care_position = $WhitewoodRescue/Regroup.global_position
 	_stage_calibration()
 
 
@@ -224,10 +263,22 @@ func _pause_for_attack() -> void:
 	_pause_for_tutorial(Tutorial.ATTACK, "按下 L2 + R2 以攻击")
 
 
+func _interrupt_actions() -> void:
+	super._interrupt_actions()
+	_pending_splash = {}
+	_splash_lesson_casting = false
+
+
 func _pause_for_tutorial(tutorial: Tutorial, prompt: String) -> void:
 	_tutorial = tutorial
-	_objective.text = prompt
-	_objective.show()
+	if tutorial == Tutorial.SPLASH:
+		_splash_gateway_input = gateway.is_processing_input()
+		_splash_gateway_unhandled = gateway.is_processing_unhandled_key_input()
+		_splash_debug_input = debug_overlay.is_processing_input()
+		gateway.set_process_input(false)
+		gateway.set_process_unhandled_key_input(false)
+		debug_overlay.set_process_input(false)
+	_set_objective(prompt)
 	_update_controls_hint()
 	if not _forward_dim.visible:
 		_forward_dim.self_modulate.a = 0.0
@@ -261,10 +312,15 @@ func _read_tutorial_input() -> void:
 			if not intent.quick_turn_pressed:
 				return
 			_pending_turn = intent
+		Tutorial.SPLASH:
+			var intent: Dictionary = gateway.read_opening_splash_intent()
+			if not intent.splash_escape:
+				return
+			_pending_splash = intent
+			_splash_lesson_casting = true
 	_release_tutorial_pause()
 	_fade_forward_dim(0.0)
-	_objective.hide()
-	_objective.text = ""
+	_set_objective("")
 	_update_controls_hint()
 
 
@@ -290,6 +346,10 @@ func _fade_forward_dim(target_opacity: float) -> void:
 func _release_tutorial_pause() -> void:
 	if _tutorial == Tutorial.NONE:
 		return
+	if _tutorial == Tutorial.SPLASH:
+		gateway.set_process_input(_splash_gateway_input)
+		gateway.set_process_unhandled_key_input(_splash_gateway_unhandled)
+		debug_overlay.set_process_input(_splash_debug_input)
 	_tutorial = Tutorial.NONE
 	var tree := get_tree()
 	tree.physics_frame.disconnect(_read_tutorial_input)
@@ -329,9 +389,10 @@ func _advance_from_danger(event: Dictionary) -> void:
 
 func _update_gate(scope: Vector3i, prompt: String) -> void:
 	var carry_alarm := _scope.x == scope.x and _scope.y == Flow.Beat.STRAGGLER and scope.y == Flow.Beat.RESCUE
+	var carry_splash := _scope.x == scope.x and _scope.y == Flow.Beat.SPLASH and scope.y == Flow.Beat.ESCORT
+	var carry_swim := _scope.x == scope.x and _scope.y == Flow.Beat.ESCORT and scope.y == Flow.Beat.AMBUSH
 	var show_subtitles := flow.beat in [Flow.Beat.STRAGGLER, Flow.Beat.SECOND_THREAT]
-	_objective.text = prompt if show_subtitles else ""
-	_objective.visible = not _objective.text.is_empty()
+	_set_objective(prompt if show_subtitles else "")
 	action_label.visible = flow.beat == Flow.Beat.STRAGGLER
 	if _scope == scope: # A retry updates the prompt while the same gate stays active.
 		return
@@ -345,10 +406,10 @@ func _update_gate(scope: Vector3i, prompt: String) -> void:
 	if not carry_alarm:
 		_frame_rescue(null)
 	# A bite on the same tick as arrival belongs to the response window.
-	if flow.expected() != &"jaguar_counter_hit":
+	if flow.expected() != &"jaguar_counter_hit" and not carry_splash:
 		_interrupt_actions()
 	events.set_scope(Vector3i.ZERO if flow.beat == Flow.Beat.COMPLETE else scope, carry_alarm)
-	if flow.expected() != &"jaguar_counter_hit":
+	if flow.expected() != &"jaguar_counter_hit" and not carry_splash and not carry_swim:
 		gateway.require_fresh_opening_intent()
 	camera_rig.set_process_unhandled_key_input(flow.beat != Flow.Beat.STRAGGLER
 		and flow.expected() != &"tegu_approached" and _rescue_frame == null and not _holding_after_rescue())
@@ -370,13 +431,17 @@ func _frame_rescue(shot: Camera3D) -> void:
 
 
 func _update_controls_hint() -> void:
+	if _tutorial == Tutorial.SPLASH:
+		controls.show()
+		controls.text = "Q 甩水"
+		return
 	controls.visible = not debug_overlay.visible
 	controls.text = "F2 摄像头 · F3 USB · T 校准 · R 重来"
 	if OS.is_debug_build():
 		controls.text += "\nShift+1–9 跳幕"
 		if _preview_active and flow.beat < Flow.Beat.COMPLETE:
 			controls.text += " · 试玩第 %d 幕" % (flow.beat + 1)
-			if flow.beat >= Flow.Beat.SPLASH:
+			if flow.beat >= Flow.Beat.AMBUSH:
 				controls.text += " · %s（玩法待接入）" % BeatPreview.TITLES[flow.beat]
 	match _tutorial:
 		Tutorial.FORWARD:
@@ -393,8 +458,14 @@ func _update_controls_hint() -> void:
 		&"jaguar_counter_hit":
 			controls.text += "\nW 接近 · S 后退 · Space 攻击 · E 快转" if counter._retry else "\nS 后退 · Space 攻击 · E 快转"
 	if flow.beat == Flow.Beat.SPLASH:
-		controls.text += "\nW/S 前后 · Space 攻击 · E 快转"
-	elif flow.beat > Flow.Beat.SPLASH:
+		controls.text += "\nW/S 前后 · A/D 转向 · E 快转 · Q 甩水"
+	elif flow.beat == Flow.Beat.ESCORT:
+		controls.text += "\nW 跟随幼体 · S 后退 · Space 攻击 · E 快转 · Q 甩水"
+		if gateway.mode == "live_hardware" and gateway.pose_enabled:
+			controls.text += " · 低头跟随"
+	elif flow.beat == Flow.Beat.AMBUSH:
+		controls.text += "\nW 游向绕后路口 · S 后退"
+	elif flow.beat > Flow.Beat.ESCORT:
 		controls.text += "\nW/S 前后 · A/D 转向"
 	if flow.expected() != &"calibration_ready":
 		return

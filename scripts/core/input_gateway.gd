@@ -41,6 +41,7 @@ var _armed := false
 var _quick_turn_armed := false
 var _keyboard_turn_armed := false
 var _opening_attack_key_armed := false
+var _opening_splash_key_armed := false
 var _opening_turn_binding: InputEventKey
 var _next_attack_ms := 0
 var _focused := true
@@ -195,6 +196,27 @@ func require_fresh_opening_turn() -> void:
 	require_fresh_opening_intent()
 	_keyboard_turn_armed = not Input.is_action_pressed("intent_quick_turn")
 	camera_look_requested.emit(0.0, false, 0.0)
+
+
+func require_fresh_opening_splash() -> void:
+	require_fresh_opening_intent()
+	_opening_splash_key_armed = not Input.is_action_pressed("splash_escape")
+
+
+func read_opening_splash_intent() -> Dictionary:
+	var intent := {"source": mode if _focused else "unfocused",
+		"side": 0, "turn": 0.0, "forward": 0.0, "splash_escape": false}
+	if not _focused:
+		_opening_splash_key_armed = false
+		return intent
+	var keyboard := _opening_splash_key_armed and Input.is_action_just_pressed("splash_escape")
+	_opening_splash_key_armed = not Input.is_action_pressed("splash_escape")
+	var head_shake := false
+	if mode == "live_hardware" and pose_enabled:
+		pose._check_timeout(Time.get_ticks_msec())
+		head_shake = pose.has_calibrated_tracking() and pose.take_head_shake()
+	intent.splash_escape = keyboard or head_shake
+	return intent
 
 
 func read_opening_turn_intent() -> Dictionary:

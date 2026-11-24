@@ -164,19 +164,20 @@ func _tap(code: Key) -> void:
 
 func _test_direct_cave() -> void:
 	var body: CharacterBody3D = bay.mother._motor.body
-	body.global_transform = Transform3D(Basis.IDENTITY, Vector3(15.95, 0.18, 65))
+	var cave_start: Vector3 = bay.cave_guide.to_global(bay.cave_guide.curve.get_point_position(0))
+	body.global_transform = Transform3D(Basis.IDENTITY, Vector3(cave_start.x, 0.18, cave_start.z + 1.0))
 	await _frames(3)
 	_key(KEY_W, true)
 	await _frames(68)
 	_key(KEY_W, false)
-	_check(body.position.z < 61.2, "production mother advances through the narrower straight channel")
+	_check(body.position.z < cave_start.z - 0.3, "production mother advances through the narrower straight channel")
 	bay.mother.clear_motion()
-	body.global_transform = Transform3D(Basis.IDENTITY, Vector3(15.95, 0.18, 60.3))
+	body.global_transform = Transform3D(Basis.IDENTITY, Vector3(cave_start.x, 0.18, cave_start.z - 1.2))
 	await _frames(3)
 	_key(KEY_S, true)
 	await _frames(120)
 	_key(KEY_S, false)
-	_check(body.position.z > 64.6, "production mother reverses through the narrower straight channel")
+	_check(body.position.z > cave_start.z + 0.9, "production mother reverses through the narrower straight channel")
 
 	var entry_z: float = bay.get_node("Bay/Marks/BypassEntrance").global_position.z
 	body.global_transform = Transform3D(Basis(Vector3.UP, -PI / 2.0), Vector3(2.5, 0.18, entry_z))
@@ -186,14 +187,16 @@ func _test_direct_cave() -> void:
 	_key(KEY_W, false)
 	_check(body.position.x > 10.5, "production mother advances through the narrower crosswise channel")
 
-	body.global_transform = Transform3D(Basis.IDENTITY, Vector3(15.4, 0.18, 84))
+	var bypass: Path3D = bay.get_node("Bay/Routes/MudBypass")
+	var rear_bend := bypass.to_global(bypass.curve.get_point_position(4))
+	body.global_transform = Transform3D(Basis.IDENTITY, Vector3(rear_bend.x + 0.15, 0.18, rear_bend.z))
 	await _frames(3)
 	_key(KEY_W, true)
 	await _frames(120)
 	_key(KEY_W, false)
-	_check(body.position.z < 76.0, "production mother advances along the tightened rear bypass")
+	_check(body.position.z < rear_bend.z - 8.0, "production mother advances along the tightened rear bypass")
 
-	body.global_transform = Transform3D(Basis.IDENTITY, Vector3(16.2, 0.18, 61.7))
+	body.global_transform = Transform3D(Basis.IDENTITY, Vector3(cave_start.x + 0.25, 0.18, cave_start.z + 0.2))
 	await _frames(3)
 	_key(KEY_D, true)
 	_key(KEY_W, true)
