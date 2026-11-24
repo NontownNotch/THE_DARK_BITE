@@ -39,6 +39,7 @@ var _clip: StringName
 var _display
 var splash_enabled := false
 var splash_origin := Vector3.ZERO
+var ambush_contact: Callable
 var _splash_focus := false
 var _head_turn := 0.0
 var _head_bone := -1
@@ -216,15 +217,19 @@ func watch_escort(idle_focus: Vector3, delta: float, now: float, pursue: bool) -
 
 
 func _pursue_mother(delta: float) -> void:
-	var offset := _escort_contact_point() - global_position
+	if _approach_pounce_point(_escort_contact_point(), delta):
+		advance_pounce(_mother, delta, true)
+
+
+func _approach_pounce_point(point: Vector3, delta: float) -> bool:
+	var offset := point - global_position
 	var direction := offset.slide(Vector3.UP).normalized()
 	var alignment := 1.0 if direction.is_zero_approx() else -global_basis.z.dot(direction)
 	if offset.length() <= attack.attack_radius and alignment >= cos(deg_to_rad(attack.arc_degrees * 0.5)):
-		if begin_pounce(true):
-			advance_pounce(_mother, delta, true)
-		else:
-			float_in_place(delta)
-		return
+		if _start_swim_pounce():
+			return true
+		float_in_place(delta)
+		return false
 	var step := minf(offset.slide(Vector3.UP).length(), routine.stalk_speed * delta * maxf(0.0, alignment))
 	if step > 0.0:
 		move_and_collide(direction * step)
@@ -232,6 +237,7 @@ func _pursue_mother(delta: float) -> void:
 		_sample(delta)
 	else:
 		float_in_place(delta)
+	return false
 
 
 func _escort_contact_point() -> Vector3:
@@ -264,7 +270,13 @@ func ready_to_pounce(target: Node3D) -> bool:
 
 
 func begin_pounce(pursuing := false) -> bool:
-	if (not pursuing and not at_launch()) or not senses.target_confirmed or not attack.request_attack("strong"):
+	if (not pursuing and not at_launch()) or not senses.target_confirmed:
+		return false
+	return _start_swim_pounce()
+
+
+func _start_swim_pounce() -> bool:
+	if not attack.request_attack("strong"):
 		return false
 	_pounce_pose = global_transform
 	_pounce_path.clear()
@@ -282,13 +294,71 @@ func reach_to_mother_root() -> float:
 
 
 func receive_attack(data: Dictionary) -> bool:
-	return (active_in_level and not _mother_discovered
-		and data.attacker_id == _mother.get_instance_id() and data.attack_id == _mother_combat.attack_id
-		and (not _mother_combat.contact_candidates.is_valid()
-			or _mother_combat.is_committing_contact(self, _mother, data)))
+	if not active_in_level or data.attacker_id != _mother.get_instance_id() or data.attack_id != _mother_combat.attack_id:
+		return false
+	if _mother_combat.contact_candidates.is_valid() and not _mother_combat.is_committing_contact(self, _mother, data):
+		return false
+	if ambush_contact.is_valid():
+		if not _mother_combat.contact_candidates.is_valid() and (not _mother_combat._hit_targets.has(get_instance_id())
+				or int(_mother_combat.last_result.get("attack_id", -1)) == _mother_combat.attack_id):
+			return false
+		return ambush_contact.call(data)
+	return not _mother_discovered
+
+
+func travel_on_bay_route(destination: Vector3, speed: float, land_clip: StringName, delta: float) -> bool:
+	var offset := destination - global_position
+	if offset.length() > safe_margin:
+		_face(destination, delta)
+		move_and_collide(offset.limit_length(speed * delta))
+	_play(&"swim" if _touching_water() else land_clip)
+	_sample(delta)
+	return global_position.distance_to(destination) <= safe_margin
+
+
+func finish_splash_glance() -> void:
+	_clear_head_turn()
+	_head_turn = 0.0
+	_splash_focus = false
+
+
+func inspect_bay(point: Vector3, delta: float) -> void:
+	_face(point, delta)
+	_play(&"float_idle" if _touching_water() else &"alert")
+	_sample(delta)
+
+
+func observe_bay_mother(delta: float, now: float) -> void:
+	receiver.advance(delta)
+	senses.observe(self, _mother, delta, {"now": now})
+
+
+func sample_bay_encounter(previous: Vector3, delta: float) -> void:
+	var moving := not global_position.is_equal_approx(previous)
+	if moving:
+		_play(&"swim" if _touching_water() else &"stalk")
+		_sample(delta)
+	else:
+		float_in_place(delta)
+
+
+func advance_juvenile_attack(target: Node3D, delta: float) -> void:
+	if attack.stage == attack.Stage.READY:
+		_face(target.global_position, delta)
+		if not _approach_pounce_point(target.global_position, delta):
+			return
+	_advance_pounce_motion(delta)
+	_resolve_swim_pounce(target, true, delta)
 
 
 func advance_pounce(target: Node3D, delta: float, pursuing := false) -> void:
+	_advance_pounce_motion(delta)
+	receiver.global_transform = target.global_transform
+	receiver.global_position = _escort_contact_point() if pursuing else mother_contact_point(target)
+	_resolve_swim_pounce(receiver, senses.visible_now, delta)
+
+
+func _advance_pounce_motion(delta: float) -> void:
 	if attack.stage == attack.Stage.WINDUP and not _pounce_blocked:
 		var time := attack._elapsed + delta
 		var phase := clampf((time - profile.phases_seconds[0]) / profile.phases_seconds[1], 0.0, 1.0)
@@ -304,9 +374,10 @@ func advance_pounce(target: Node3D, delta: float, pursuing := false) -> void:
 		if not motion.is_zero_approx():
 			_pounce_path.append(global_position)
 			_pounce_blocked = move_and_collide(motion) != null
-	receiver.global_transform = target.global_transform
-	receiver.global_position = _escort_contact_point() if pursuing else mother_contact_point(target)
-	attack.advance(delta, self, [receiver] if senses.visible_now and not _pounce_blocked else [])
+
+
+func _resolve_swim_pounce(contact: Node3D, visible_target: bool, delta: float) -> void:
+	attack.advance(delta, self, [contact] if visible_target and not _pounce_blocked else [])
 	if attack.stage == attack.Stage.READY:
 		float_in_place(delta)
 	elif _clip == &"swim_bite":

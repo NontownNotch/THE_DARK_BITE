@@ -37,15 +37,17 @@ var encounter_bite_weight := 0.0
 var _built := false
 var simulated_water: StringName = &"Ground"
 var light_hurt_time_s: float = -1.0
+var hurt_over_action := false
 var context = preload("res://scripts/animal/animation_context.gd").new()
 var animation_set: AnimalAnimationSet
 var _seen_generation: int = -1
 var physical_water: AnimalWaterProbe
 var visual_scale := 1.0
 
-func local_hurt(direction: String) -> void:
+func local_hurt(direction: String, over_action := false) -> void:
 	context.hurt_direction = "R" if direction == "R" else "L"
 	light_hurt_time_s = 0
+	hurt_over_action = over_action
 
 func simulate_bank(to_water: bool) -> void:
 	context.bank_destination = "SurfaceSwim" if to_water else "Ground"
@@ -329,6 +331,7 @@ func sample(actor: AnimalActor, delta: float) -> Dictionary:
 		light_hurt_time_s += delta
 		if light_hurt_time_s >= float(spec.hurt_L.duration_s):
 			light_hurt_time_s = -1.0
+			hurt_over_action = false
 	context.local_layers(self, alive)
 	if clock.alias != &"":
 		visual_action_time_s = clock.time_s
@@ -399,6 +402,7 @@ func clear() -> void:
 	cancel_bank()
 	context.clear()
 	light_hurt_time_s = -1.0
+	hurt_over_action = false
 	if is_instance_valid(_actor) and _actor.state.life == &"Alive":
 		_death_time_s = 0.0
 		_ground_name = ""

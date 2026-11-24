@@ -125,6 +125,7 @@ func _run() -> void:
 			clear_slots = clear_slots and juvenile.global_position.distance_to(escort._group[other].global_position) > juvenile.get_aabb().size.x
 	_check(clear_slots, "the five refuge slots keep the juvenile displays apart")
 	await _test_bypass_approach()
+	await _test_lookback_skip()
 	for beat in [KEY_8, KEY_9]:
 		await _tap(beat, true)
 		_check(_all_juveniles_visible() and bay.rescue.regrouped_juveniles().all(func(juvenile): return escort._in_refuge(juvenile.global_position)),
@@ -162,6 +163,7 @@ func _run() -> void:
 	await _test_escort_actions()
 	await _test_repeat_splash()
 	await _test_formation()
+	await _test_camera_lateral_lesson()
 	print("O06 %d/%d passed" % [_checks - _failures, _checks])
 	quit(0 if _failures == 0 else 1)
 
@@ -170,33 +172,121 @@ func _test_bypass_approach() -> void:
 	var arrival: Vector3 = bay.mother.global_position
 	var entrance: Vector3 = bay.get_node("Bay/Marks/BypassEntrance").global_position
 	var scope: Vector3i = bay.flow.ticket()
-	await _frames(370) # W has stayed down since the escort.
+	_key(KEY_W, false)
+	await _test_refuge_lookback()
 	var stop: Vector3 = bay.mother.global_position
 	var clearance := _junction_clearance(entrance)
 	print("Bypass approach: bay arrival=", arrival, " stop=", stop, " clearance=", clearance, " junction=", entrance)
 	_check(stop.z > arrival.z + 10.0 and absf(stop.x - entrance.x) < 1.0
-		and clearance >= 0.0 and clearance < 0.5 and escort.wet_at(stop),
-		"uninterrupted W continues from the refuge and reaches the water immediately before the junction")
-	_key(KEY_D, true)
-	await _tap(KEY_SPACE)
+		and clearance >= 0.0 and clearance < 0.5 and escort.wet_at(stop)
+		and not bay._auto_to_bypass and escort.at_bypass_junction(),
+		"the mother is already at the original junction when follow resumes without input")
 	await _frames(75)
-	_key(KEY_W, false)
-	_key(KEY_D, false)
 	_check(bay.mother.global_position.distance_to(stop) < 0.05 and bay.flow.ticket() == scope
-		and bay.care_position == escort._refuge.global_position and _no_subtitles()
+		and bay.care_position == escort._refuge.global_position and paused
+		and bay._objective.text == "左右移动身体以向左右旋转" and bay._objective.visible and bay._forward_dim.visible
+		and bay._forward_dim.self_modulate.a > 0.99
 		and escort._group.all(func(juvenile): return escort._in_refuge(juvenile.global_position)),
-		"held movement and action inputs cannot carry the mother through the junction or move the waiting juveniles")
+		"the follow camera pauses and dims at the original stop with the requested subtitle")
+	var start_pose: Transform3D = bay.mother.global_transform
+	var attack_id: int = bay.combat.attack_id
+	for key in [KEY_W, KEY_S, KEY_SPACE, KEY_E, KEY_Q, KEY_ENTER, KEY_R, KEY_T, KEY_F2, KEY_F3, KEY_F4]:
+		await _tap(key)
+	await _tap(KEY_9, true)
+	_check(paused and bay.flow.ticket() == scope and bay.mother.global_transform.is_equal_approx(start_pose)
+		and bay.combat.attack_id == attack_id and root.get_camera_3d() == bay.camera_rig.camera,
+		"movement, action, reset, mode and camera shortcuts cannot bypass the lesson")
+	_key(KEY_A, true)
+	await _frames(12)
+	_key(KEY_A, false)
+	await _frames(3)
+	var left_yaw := angle_difference(start_pose.basis.get_euler().y, bay.mother.rotation.y)
+	print("Lateral keyboard A: yaw change=", left_yaw, " paused=", paused, " controls=", escort.at_bypass_controls)
+	_check(not paused and escort.at_bypass_controls and _no_subtitles()
+		and left_yaw > 0.005, "a fresh A resumes play and turns left while held")
 	_key(KEY_S, true)
 	await _frames(75)
 	_key(KEY_S, false)
 	_check(bay.mother.global_position.z < stop.z - 1.0, "S lets the mother swim back from the junction")
+	var backed_up_z: float = bay.mother.global_position.z
 	_key(KEY_W, true)
-	await _frames(120)
+	await _frames(75)
 	_key(KEY_W, false)
-	var return_clearance := _junction_clearance(entrance)
-	print("Bypass return: stop=", bay.mother.global_position, " clearance=", return_clearance)
-	_check(return_clearance >= 0.0 and return_clearance < 0.5 and bay.flow.ticket() == scope,
-		"the mother can approach the junction boundary again")
+	_check(bay.mother.global_position.z > backed_up_z + 1.0 and bay.flow.ticket() == scope
+		and root.get_camera_3d() == bay.camera_rig.camera and bay._lookback_clock.is_stopped()
+		and not paused and not bay._forward_dim.visible, "normal swimming resumes without replaying the shot or the lesson")
+
+
+func _test_refuge_lookback() -> void:
+	var mouth: Vector3 = bay.get_node("Bay/Marks/CaveMainMouth").global_position
+	var shot: Camera3D = bay._jaguar_shot
+	var started := false
+	var starts_in_refuge := false
+	var mother_before := Vector3.ZERO
+	var jaguar_before := Vector3.ZERO
+	var mother_swims := false
+	var held_before_return := false
+	var arrived_before_return := false
+	var cat_advance := 0.0
+	var framed := false
+	for frame in 660:
+		await physics_frame
+		if not shot.current:
+			if started:
+				break
+			continue
+		if not started:
+			started = true
+			starts_in_refuge = escort._in_refuge(bay.mother.global_position) and not escort.at_bypass_junction()
+			mother_before = bay.mother.global_position
+			jaguar_before = jaguar.global_position
+		mother_swims = mother_swims or mother_before.distance_to(bay.mother.global_position) > 1.0
+		held_before_return = held_before_return or (bay._lookback_clock.paused and bay._auto_to_bypass)
+		arrived_before_return = arrived_before_return or (escort.at_bypass_junction() and not bay._auto_to_bypass)
+		if jaguar.global_position.z < mouth.z:
+			cat_advance = maxf(cat_advance, jaguar.global_position.z - jaguar_before.z)
+		var eyes: Vector3 = jaguar.to_global(jaguar.senses.eye_offset)
+		var view_ray := PhysicsRayQueryParameters3D.create(shot.global_position, eyes, jaguar.senses.occluder_mask)
+		var looking_back := shot.global_basis.z.dot(bay.mother.global_basis.z) < 0.0
+		framed = framed or (looking_back and shot.is_position_in_frustum(eyes) and shot.is_position_in_frustum(mouth)
+			and bay.get_world_3d().direct_space_state.intersect_ray(view_ray).is_empty())
+	print("Refuge lookback: mother=", mother_before, " jaguar start=", jaguar_before,
+		" advance toward cave=", cat_advance, " final=", jaguar.global_position)
+	_check(started and starts_in_refuge and mother_swims and bay.junction_lookback_blend_seconds == 1.25
+		and bay._lookback_clock.wait_time == 4.0, "arrival in the refuge starts the slower shot and the automatic swim")
+	_check(framed and cat_advance > 0.5,
+		"the shot frames both the real advancing jaguar and the return cave before it")
+	_check(held_before_return and arrived_before_return and root.get_camera_3d() == bay.camera_rig.camera
+		and bay._lookback_clock.is_stopped(), "the rear view holds on approach and returns only after the actual stop")
+
+
+func _test_lookback_skip() -> void:
+	await _tap(KEY_8, true)
+	_check(bay._jaguar_shot.current and escort._in_refuge(bay.mother.global_position),
+		"the beat 8 preview starts the slower shot directly from the refuge")
+	await _tap(KEY_ENTER)
+	_check(bay._jaguar_shot.current and bay._auto_to_bypass and bay._skip_lookback_requested
+		and bay.flow.expected() == &"jaguar_ambush_hit", "Enter queues the cut while the mother is still swimming")
+	_key(KEY_D, true)
+	for frame in 500:
+		await physics_frame
+		if not bay._jaguar_shot.current:
+			break
+	var stopped_yaw: float = bay.mother.rotation.y
+	await _frames(20)
+	_check(paused and root.get_camera_3d() == bay.camera_rig.camera and escort.at_bypass_junction()
+		and not bay._auto_to_bypass and is_equal_approx(bay.mother.rotation.y, stopped_yaw),
+		"the skipped shot pauses at the junction and D held before arrival cannot dismiss the lesson")
+	_key(KEY_D, false)
+	await _frames(3)
+	_key(KEY_D, true)
+	await _frames(12)
+	_key(KEY_D, false)
+	await _frames(3)
+	var right_yaw := angle_difference(stopped_yaw, bay.mother.rotation.y)
+	print("Lateral keyboard D: yaw change=", right_yaw, " paused=", paused, " controls=", escort.at_bypass_controls)
+	_check(not paused and escort.at_bypass_controls and right_yaw < -0.005,
+		"a released then repressed D dismisses the lesson and turns right")
 
 
 func _junction_clearance(entrance: Vector3) -> float:
@@ -383,6 +473,40 @@ func _test_camera_lesson() -> void:
 	await _frames(28)
 	_check(not paused and bay.flow.beat == Flow.Beat.ESCORT and _no_subtitles() and jaguar.senses.visual_interference > 0,
 		"one new calibrated shake resumes play and lands one real splash")
+
+
+func _test_camera_lateral_lesson() -> void:
+	await _tap(KEY_8, true)
+	bay.gateway.mode = "live_hardware"
+	bay.gateway.pose_enabled = true
+	await _tap(KEY_ENTER)
+	for frame in 500:
+		if paused:
+			break
+		if frame % 8 == 0:
+			_send_lateral_pose(0.8, 0.0)
+		await physics_frame
+	var start_yaw: float = bay.mother.rotation.y
+	_send_lateral_pose(0.8, 0.0)
+	await _frames(4)
+	_check(paused and bay.gateway.pose.can_process() and is_equal_approx(bay.mother.rotation.y, start_yaw),
+		"camera reception remains active but a pose held before the lesson cannot release it")
+	_send_lateral_pose(0.0, 0.8)
+	await _frames(4)
+	_check(paused and bay._objective.visible, "forward-only camera motion does not release the lateral lesson")
+	_send_lateral_pose(0.8, 0.0)
+	await _frames(8)
+	_check(not paused and escort.at_bypass_controls and angle_difference(start_yaw, bay.mother.rotation.y) < -0.005,
+		"a new calibrated lateral pose resumes play and turns right")
+
+
+func _send_lateral_pose(turn: float, forward: float) -> void:
+	var sequence: int = bay.gateway.pose.seq + 1
+	var packet := {"v": 3, "seq": sequence, "quality": 1.0, "valid": true, "side": int(signf(turn)), "x": turn,
+		"forward": forward, "capture_id": sequence * 140000000, "capture_age_ms": 0.0,
+		"sent_unix_ms": Time.get_unix_time_from_system() * 1000.0, "session": "opening-splash-lesson",
+		"revision": 0, "calibrated": true, "paused": false}
+	bay.gateway.pose._accept(packet, Time.get_ticks_msec())
 
 
 func _send_yaw_frames(values: Array, start: int) -> void:

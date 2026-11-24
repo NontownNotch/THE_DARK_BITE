@@ -61,9 +61,9 @@ func clear_terrain() -> void:
 	if _terrain_pose != null:
 		_terrain_pose.clear()
 
-func show_jaguar_contact(source: Vector3) -> void:
+func show_jaguar_contact(source: Vector3, over_action := false) -> void:
 	var side := actor.global_basis.x.dot(source - actor.global_position)
-	_driver.local_hurt("R" if side > 0.0 else "L")
+	_driver.local_hurt("R" if side > 0.0 else "L", over_action)
 
 func clear_water_request() -> void:
 	_water_request = false

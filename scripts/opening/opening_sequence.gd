@@ -11,15 +11,22 @@ const TURN_ACTION_IDLE := {"source": "opening_turn", "side": 0, "turn": 0.0, "fo
 const SPLASH_ACTION_IDLE := {"source": "opening_splash", "side": 0, "turn": 0.0, "forward": 0.0}
 const JAGUAR_DISCOVERY_SUBTITLE := "被美洲豹发现后，攻击无法对美洲豹造成伤害"
 const SPLASH_SUBTITLE := "快速摇头以甩起水花致盲敌人"
+const LATERAL_SUBTITLE := "左右移动身体以向左右旋转"
 
 @export var juvenile_call: AudioStream
 @export_range(0.6, 1.0, 0.01) var rescue_body_screen_bottom := 0.76
 @export var alarm_push_seconds := 5.6
 @export var forward_dim_fade_seconds := 0.4
+@export var junction_lookback_blend_seconds := 1.25
 
-enum Tutorial { NONE, FORWARD, ATTACK, TURN, SPLASH }
+enum Tutorial { NONE, FORWARD, ATTACK, TURN, SPLASH, LATERAL }
 
 @onready var _rescue_shot: Camera3D = $Reveal/Rescue
+@onready var _jaguar_shot: Camera3D = $Reveal/Jaguar
+@onready var _lookback_offset := _jaguar_shot.position
+@onready var _lookback_clock: Timer = $Reveal/ShotTimer
+@onready var _downstream_gate: StaticBody3D = $DownstreamGate
+@onready var _downstream_closed_layer := _downstream_gate.collision_layer
 @onready var _camera_ready_hold: Timer = $Reveal/CameraReadyHold
 @onready var _objective: Label = $Overlay/Objective
 @onready var _alarm_letter: Label = $Overlay/AlarmLetter
@@ -27,6 +34,7 @@ enum Tutorial { NONE, FORWARD, ATTACK, TURN, SPLASH }
 @onready var rescue = $WhitewoodRescue
 @onready var counter = $JaguarCounter
 @onready var escort = $RefugeEscort
+@onready var ambush = $JaguarAmbush
 @onready var care_position: Vector3 = $WhitewoodRescue/Regroup.global_position
 
 var flow := Flow.new()
@@ -47,10 +55,15 @@ var _turn_lesson_scope := Vector3i.ZERO
 var _splash_lesson_scope := Vector3i.ZERO
 var _pending_splash: Dictionary = {}
 var _splash_lesson_casting := false
-var _splash_gateway_input := false
-var _splash_gateway_unhandled := false
-var _splash_debug_input := false
+var _paused_gateway_input := false
+var _paused_gateway_unhandled := false
+var _paused_debug_input := false
 var _preview_active := false
+var _lookback_played := false
+var _auto_to_bypass := false
+var _skip_lookback_requested := false
+var _lookback_start: Transform3D
+var _lookback_position: Vector3
 
 
 func _ready() -> void:
@@ -64,6 +77,7 @@ func _ready() -> void:
 	rescue.reset_encounter()
 	counter.bind(self)
 	escort.bind(self)
+	ambush.bind(self)
 	_stage_calibration()
 	_rescue_shot.look_at(rescue.dropout.global_position.lerp(rescue.water_entry.global_position, 0.4))
 	_alarm_closeup = _rescue_shot.global_transform
@@ -103,8 +117,13 @@ func _physics_process(delta: float) -> void:
 	if flow.expected() == &"juvenile_danger_started" or rescue.playing_water_approach():
 		rescue_frame = _rescue_shot
 	_frame_rescue(rescue_frame)
-	var paused := waiting or _rescue_frame != null or (not _attack_locked and _holding_after_rescue())
-	var intent: Dictionary = _read_gameplay_intent(not paused)
+	_try_refuge_lookback()
+	if _auto_to_bypass and escort.at_bypass_junction():
+		_auto_to_bypass = false
+		mother.clear_motion()
+	var lookback := _jaguar_shot.current
+	var paused := waiting or (lookback and not _auto_to_bypass) or _rescue_frame != null or (not _attack_locked and _holding_after_rescue())
+	var intent: Dictionary = _read_gameplay_intent(not paused and not lookback)
 	if waiting and gateway.opening_calibration_status() == &"ready":
 		if not gateway.pose_enabled:
 			_finish_calibration(&"live")
@@ -112,9 +131,13 @@ func _physics_process(delta: float) -> void:
 			_camera_ready_hold.start()
 	var previous: Transform3D = mother.global_transform
 	var attack_before: int = combat.attack_id
-	var gameplay := PAUSED_INTENT if paused else escort.steer(counter.steer(rescue.steer(intent), delta), delta) as Dictionary
+	var gameplay := PAUSED_INTENT if paused else escort.steer(counter.steer(rescue.steer(intent), delta), delta, _auto_to_bypass) as Dictionary
 	var splash_was_pending := splash.pending
-	_advance_controls(gameplay, delta, flow.beat not in [Flow.Beat.ESCORT, Flow.Beat.AMBUSH])
+	ambush.advance(delta, lookback)
+	if lookback:
+		_update_refuge_lookback(delta)
+	_advance_controls(gameplay, delta, flow.beat != Flow.Beat.ESCORT)
+	ambush.publish_hit()
 	if _splash_lesson_casting and not splash.pending:
 		_splash_lesson_casting = false
 	counter.advance(intent if not paused else PAUSED_INTENT, previous, delta, combat.attack_id != attack_before)
@@ -124,7 +147,11 @@ func _physics_process(delta: float) -> void:
 		if flow.expected() == &"tegu_hit" and rescue.tegu.accepted_attack_id == 0:
 			_pause_for_attack()
 	_update_controls_hint()
-	if paused:
+	if flow.beat == Flow.Beat.AMBUSH:
+		action_label.visible = not paused and not lookback and ambush.mother_hit_visible()
+		if action_label.visible:
+			action_label.text = "母鳄被咬中"
+	if paused or lookback:
 		map_signs.hide()
 		action_label.text = ""
 	$Bay/Routes.visible = map_signs.visible
@@ -139,7 +166,7 @@ func set_jaguar_discovery_subtitle(visible: bool) -> void:
 
 
 func _set_objective(text: String) -> void:
-	_objective.text = text if flow.beat < Flow.Beat.SPLASH or _tutorial == Tutorial.SPLASH else ""
+	_objective.text = text if flow.beat < Flow.Beat.SPLASH or _tutorial in [Tutorial.SPLASH, Tutorial.LATERAL] else ""
 	_objective.visible = not _objective.text.is_empty()
 
 
@@ -200,11 +227,15 @@ func _enter_preview(index: int) -> void:
 	BeatPreview.arrange(self, index)
 	if index == Flow.Beat.ESCORT:
 		escort.stage_preview()
+	elif index == Flow.Beat.AMBUSH:
+		care_position = $Bay/Marks/Refuge.global_position
 	_update_controls_hint()
 
 
 func _clear_opening() -> void:
 	_clear_tutorial_pause()
+	_finish_refuge_lookback()
+	_lookback_played = false
 	_pending_turn = {}
 	_pending_splash = {}
 	_splash_lesson_casting = false
@@ -214,6 +245,7 @@ func _clear_opening() -> void:
 	rescue.reset_encounter()
 	counter.reset()
 	escort.reset()
+	ambush.reset()
 	care_position = $WhitewoodRescue/Regroup.global_position
 	_stage_calibration()
 
@@ -225,8 +257,57 @@ func _stage_calibration() -> void:
 
 
 func _opening_confirmed() -> void:
-	if flow.expected() == &"calibration_ready" and gateway.opening_calibration_status() == &"keyboard":
+	if _jaguar_shot.current:
+		_skip_lookback_requested = true
+	elif flow.expected() == &"calibration_ready" and gateway.opening_calibration_status() == &"keyboard":
 		_finish_calibration(&"keyboard")
+
+
+func _try_refuge_lookback() -> void:
+	if _lookback_played or flow.expected() != &"jaguar_ambush_hit":
+		return
+	_lookback_played = true
+	_auto_to_bypass = true
+	_interrupt_actions()
+	var follow: Camera3D = camera_rig.camera
+	_lookback_start = follow.global_transform
+	_lookback_position = ambush.lookback_focus() + _lookback_offset
+	_jaguar_shot.global_transform = _lookback_start
+	_jaguar_shot.environment = follow.environment
+	_jaguar_shot.fov = follow.fov
+	_jaguar_shot.make_current()
+	camera_rig.set_process_unhandled_key_input(false)
+	_lookback_clock.start()
+
+
+func _update_refuge_lookback(delta: float) -> void:
+	if not _auto_to_bypass and (_skip_lookback_requested or _lookback_clock.is_stopped()):
+		_finish_refuge_lookback()
+		gateway.require_fresh_opening_lateral(mother.turn_intent_threshold)
+		_pause_for_tutorial(Tutorial.LATERAL, LATERAL_SUBTITLE)
+		return
+	var duration := _lookback_clock.wait_time
+	var blend := clampf(junction_lookback_blend_seconds, 0.0, duration * 0.5)
+	var left := _lookback_clock.time_left
+	# Hold the rear view on a slower approach, before the return blend starts.
+	_lookback_clock.paused = _auto_to_bypass and left <= blend + delta
+	var lookout := Transform3D(Basis.IDENTITY, _lookback_position).looking_at(ambush.lookback_focus())
+	if blend > 0.0 and duration - left < blend:
+		lookout = _lookback_start.interpolate_with(lookout, smoothstep(0.0, blend, duration - left))
+	elif blend > 0.0 and left < blend and not _auto_to_bypass:
+		lookout = (camera_rig.camera as Camera3D).global_transform.interpolate_with(lookout, smoothstep(0.0, blend, left))
+	_jaguar_shot.global_transform = lookout
+
+
+func _finish_refuge_lookback() -> void:
+	_lookback_clock.stop()
+	_lookback_clock.paused = false
+	_skip_lookback_requested = false
+	_auto_to_bypass = false
+	if not _jaguar_shot.current:
+		return
+	camera_rig.camera.make_current()
+	camera_rig.set_process_unhandled_key_input(true)
 
 
 func _finish_calibration(method: StringName) -> void:
@@ -271,10 +352,10 @@ func _interrupt_actions() -> void:
 
 func _pause_for_tutorial(tutorial: Tutorial, prompt: String) -> void:
 	_tutorial = tutorial
-	if tutorial == Tutorial.SPLASH:
-		_splash_gateway_input = gateway.is_processing_input()
-		_splash_gateway_unhandled = gateway.is_processing_unhandled_key_input()
-		_splash_debug_input = debug_overlay.is_processing_input()
+	if tutorial in [Tutorial.SPLASH, Tutorial.LATERAL]:
+		_paused_gateway_input = gateway.is_processing_input()
+		_paused_gateway_unhandled = gateway.is_processing_unhandled_key_input()
+		_paused_debug_input = debug_overlay.is_processing_input()
 		gateway.set_process_input(false)
 		gateway.set_process_unhandled_key_input(false)
 		debug_overlay.set_process_input(false)
@@ -318,6 +399,12 @@ func _read_tutorial_input() -> void:
 				return
 			_pending_splash = intent
 			_splash_lesson_casting = true
+		Tutorial.LATERAL:
+			var intent: Dictionary = gateway.read_opening_lateral_intent(mother.turn_intent_threshold)
+			if is_zero_approx(float(intent.turn)):
+				return
+			escort.at_bypass_controls = true
+			_pending_turn = intent
 	_release_tutorial_pause()
 	_fade_forward_dim(0.0)
 	_set_objective("")
@@ -346,10 +433,10 @@ func _fade_forward_dim(target_opacity: float) -> void:
 func _release_tutorial_pause() -> void:
 	if _tutorial == Tutorial.NONE:
 		return
-	if _tutorial == Tutorial.SPLASH:
-		gateway.set_process_input(_splash_gateway_input)
-		gateway.set_process_unhandled_key_input(_splash_gateway_unhandled)
-		debug_overlay.set_process_input(_splash_debug_input)
+	if _tutorial in [Tutorial.SPLASH, Tutorial.LATERAL]:
+		gateway.set_process_input(_paused_gateway_input)
+		gateway.set_process_unhandled_key_input(_paused_gateway_unhandled)
+		debug_overlay.set_process_input(_paused_debug_input)
 	_tutorial = Tutorial.NONE
 	var tree := get_tree()
 	tree.physics_frame.disconnect(_read_tutorial_input)
@@ -388,6 +475,8 @@ func _advance_from_danger(event: Dictionary) -> void:
 
 
 func _update_gate(scope: Vector3i, prompt: String) -> void:
+	var keep_downstream_closed := flow.beat != Flow.Beat.COMPLETE
+	_downstream_gate.collision_layer = _downstream_closed_layer if keep_downstream_closed else 0
 	var carry_alarm := _scope.x == scope.x and _scope.y == Flow.Beat.STRAGGLER and scope.y == Flow.Beat.RESCUE
 	var carry_splash := _scope.x == scope.x and _scope.y == Flow.Beat.SPLASH and scope.y == Flow.Beat.ESCORT
 	var carry_swim := _scope.x == scope.x and _scope.y == Flow.Beat.ESCORT and scope.y == Flow.Beat.AMBUSH
@@ -401,7 +490,7 @@ func _update_gate(scope: Vector3i, prompt: String) -> void:
 		noise.reset()
 	_scope = scope
 	# Let the ongoing bite carry from confirmed contact into the retreat beat.
-	if not next_beat and flow.beat == Flow.Beat.RESCUE:
+	if not next_beat and flow.beat in [Flow.Beat.RESCUE, Flow.Beat.AMBUSH]:
 		return
 	if not carry_alarm:
 		_frame_rescue(null)
@@ -435,13 +524,17 @@ func _update_controls_hint() -> void:
 		controls.show()
 		controls.text = "Q 甩水"
 		return
+	if _tutorial == Tutorial.LATERAL:
+		controls.show()
+		controls.text = "A/D 左右旋转"
+		return
 	controls.visible = not debug_overlay.visible
 	controls.text = "F2 摄像头 · F3 USB · T 校准 · R 重来"
 	if OS.is_debug_build():
 		controls.text += "\nShift+1–9 跳幕"
 		if _preview_active and flow.beat < Flow.Beat.COMPLETE:
 			controls.text += " · 试玩第 %d 幕" % (flow.beat + 1)
-			if flow.beat >= Flow.Beat.AMBUSH:
+			if flow.beat == Flow.Beat.REUNION:
 				controls.text += " · %s（玩法待接入）" % BeatPreview.TITLES[flow.beat]
 	match _tutorial:
 		Tutorial.FORWARD:
@@ -464,7 +557,7 @@ func _update_controls_hint() -> void:
 		if gateway.mode == "live_hardware" and gateway.pose_enabled:
 			controls.text += " · 低头跟随"
 	elif flow.beat == Flow.Beat.AMBUSH:
-		controls.text += "\nW 游向绕后路口 · S 后退"
+		controls.text += "\n" + ambush.keyboard_hint()
 	elif flow.beat > Flow.Beat.ESCORT:
 		controls.text += "\nW/S 前后 · A/D 转向"
 	if flow.expected() != &"calibration_ready":

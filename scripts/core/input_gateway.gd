@@ -42,6 +42,8 @@ var _quick_turn_armed := false
 var _keyboard_turn_armed := false
 var _opening_attack_key_armed := false
 var _opening_splash_key_armed := false
+var _opening_lateral_key_armed := false
+var _opening_lateral_pose_armed := false
 var _opening_turn_binding: InputEventKey
 var _next_attack_ms := 0
 var _focused := true
@@ -219,6 +221,51 @@ func read_opening_splash_intent() -> Dictionary:
 	return intent
 
 
+func require_fresh_opening_lateral(threshold: float) -> void:
+	require_fresh_opening_intent()
+	_opening_lateral_key_armed = not _opening_lateral_keys_held()
+	_opening_lateral_pose_armed = absf(_opening_lateral_pose_turn()) <= threshold
+	camera_look_requested.emit(0.0, false, 0.0)
+
+
+func read_opening_lateral_intent(threshold: float) -> Dictionary:
+	var intent := {"source": mode if _focused else "unfocused",
+		"side": 0, "turn": 0.0, "forward": 0.0, "attack_pressed": false}
+	if not _focused:
+		_opening_lateral_key_armed = false
+		_opening_lateral_pose_armed = false
+		return intent
+	var key_turn := Input.get_axis("intent_left", "intent_right")
+	var pose_turn := _opening_lateral_pose_turn()
+	if _opening_lateral_key_armed and absf(key_turn) > threshold:
+		intent.turn = key_turn
+	elif _opening_lateral_pose_armed and is_finite(pose_turn) and absf(pose_turn) > threshold:
+		intent.turn = pose_turn
+	_opening_lateral_key_armed = not _opening_lateral_keys_held()
+	_opening_lateral_pose_armed = absf(pose_turn) <= threshold
+	if is_zero_approx(float(intent.turn)):
+		return intent
+	intent.side = int(signf(float(intent.turn)))
+	if mode == "live_hardware":
+		_sample = controller.sample(get_physics_process_delta_time())
+	# Held actions excluded from the lesson still need their normal neutral gate.
+	_await_neutral = _recalibration_started_ms >= 0 or _controls_held(intent, true)
+	pose.clear_head_shake()
+	return intent
+
+
+func _opening_lateral_keys_held() -> bool:
+	return Input.is_action_pressed("intent_left") or Input.is_action_pressed("intent_right")
+
+
+func _opening_lateral_pose_turn() -> float:
+	if mode == "live_hardware" and pose_enabled:
+		pose._check_timeout(Time.get_ticks_msec())
+		if pose.has_calibrated_tracking():
+			return pose.turn
+	return NAN
+
+
 func read_opening_turn_intent() -> Dictionary:
 	var intent := {"source": mode if _focused else "unfocused",
 		"side": 0, "turn": 0.0, "forward": 0.0, "quick_turn_pressed": false}
@@ -302,11 +349,13 @@ func _calibration_blocks(keyboard: Dictionary, forward_only := false) -> bool:
 	return false
 
 
-func _controls_held(keyboard: Dictionary) -> bool:
-	if keyboard.side != 0 or not is_zero_approx(float(keyboard.forward)) or Input.is_action_pressed("splash_escape") or Input.is_action_pressed("intent_attack") or Input.is_action_pressed("intent_dash") or Input.is_action_pressed("intent_quick_turn"):
+func _controls_held(keyboard: Dictionary, ignore_lateral := false) -> bool:
+	if not ignore_lateral and (keyboard.side != 0 or (opening_controls and _opening_lateral_keys_held())):
+		return true
+	if not is_zero_approx(float(keyboard.forward)) or Input.is_action_pressed("splash_escape") or Input.is_action_pressed("intent_attack") or Input.is_action_pressed("intent_dash") or Input.is_action_pressed("intent_quick_turn"):
 		return true
 	if opening_controls:
-		for action in ["intent_forward", "intent_back", "intent_left", "intent_right",
+		for action in ["intent_forward", "intent_back",
 			"camera_look_left", "camera_look_right", "camera_look_down", "camera_look_up"]:
 			if Input.is_action_pressed(action):
 				return true
@@ -314,7 +363,7 @@ func _controls_held(keyboard: Dictionary) -> bool:
 		return true
 	if _sample.get("l1", false) or _sample.get("r1", false):
 		return true
-	return pose_enabled and not pose.tracking_lost and (not is_zero_approx(pose.turn) or not is_zero_approx(pose.forward))
+	return pose_enabled and not pose.tracking_lost and (not is_zero_approx(pose.forward) or (not ignore_lateral and not is_zero_approx(pose.turn)))
 
 
 func _live_intent(keyboard: Dictionary, sample: Dictionary, lost: bool, side: int, turn: float = NAN,

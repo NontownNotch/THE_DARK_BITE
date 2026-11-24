@@ -505,7 +505,7 @@
 | PAR-FLOW-OPENING-JAGUAR-SHALLOWS-POSITION | 开场母鳄侧退浅水参考点 | flow/I | PROPOSED | [Design](../systems/flow/DESIGN.md#par-flow-opening-jaguar-shallows-position) |
 | PAR-FLOW-OPENING-JAGUAR-SHORE-POSITION | 开场豹入水前的岸边路点 | flow/I | PROPOSED | [Design](../systems/flow/DESIGN.md#par-flow-opening-jaguar-shore-position) |
 | PAR-FLOW-OPENING-RESCUE-BITE-GAP-M | 白木救援咬合前外缘间距 | flow/I | PROPOSED | [Design](../systems/flow/DESIGN.md#par-flow-opening-rescue-bite-gap-m) |
-| PAR-FLOW-OPENING-REVEAL-SECONDS | 开场揭示的排演时长 | flow/I | DEPRECATED | [Design](../systems/flow/DESIGN.md#par-flow-opening-reveal-seconds) |
+| PAR-FLOW-OPENING-REVEAL-SECONDS | 开场揭示时长（避难湾回望） | flow/I | PROPOSED | [Design](../systems/flow/DESIGN.md#par-flow-opening-reveal-seconds) |
 | PAR-FLOW-LEVEL_DIRECTOR-ALL_ACTIONS | 教学五动作完成位标 | flow/J | UNKNOWN | [Design](../systems/flow/DESIGN.md#par-flow-level_director-all_actions) |
 | PAR-INPUT-POSE_RECEIVER-HEAD_SHAKE_SWEEP_DEGREES | 摇头触发水花的单程偏航差 | input/A | PROPOSED | [Design](../systems/input/DESIGN.md#par-input-pose_receiver-head_shake_sweep_degrees) |
 | PAR-INPUT-POSE_RECEIVER-HEAD_SHAKE_WINDOW_SECONDS | 双向摇头的最长识别窗口 | input/A | PROPOSED | [Design](../systems/input/DESIGN.md#par-input-pose_receiver-head_shake_window_seconds) |
@@ -792,6 +792,8 @@
 | PAR-PRESENTATION-OPENING-ESCORT-CAMERA-EXTRA-ARM-M | 开场护送镜头加宽的目标臂长 | presentation/I | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-opening-escort-camera-extra-arm-m) |
 | PAR-PRESENTATION-OPENING-FORWARD-DIM-FADE-SECONDS | 开场教学暗层渐变时长 | presentation/I | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-opening-forward-dim-fade-seconds) |
 | PAR-PRESENTATION-OPENING-FORWARD-DIM-OPACITY | 开场教学暗层不透明度 | presentation/I | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-opening-forward-dim-opacity) |
+| PAR-PRESENTATION-OPENING-JUNCTION-LOOKBACK-BLEND-SECONDS | 避难湾回望的单侧过渡时长 | presentation/I | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-opening-junction-lookback-blend-seconds) |
+| PAR-PRESENTATION-OPENING-JUNCTION-LOOKBACK-CAMERA-OFFSET | 避难湾回望取景偏移 | presentation/I | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-opening-junction-lookback-camera-offset) |
 | PAR-PRESENTATION-OPENING-RESCUE-ALARM-CAPTION-PIXEL-SIZE | 白木警报字幕字像素尺寸 | presentation/I | DEPRECATED | [Design](../systems/presentation/DESIGN.md#par-presentation-opening-rescue-alarm-caption-pixel-size) |
 | PAR-PRESENTATION-OPENING-RESCUE-BODY-SCREEN-BOTTOM | 白木救援母体取景下沿 | presentation/I | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-opening-rescue-body-screen-bottom) |
 | PAR-PRESENTATION-OPENING-RESCUE-TEGU-VISUAL-SCALE | 白木蜥骨架展示倍率 | presentation/I | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-opening-rescue-tegu-visual-scale) |
@@ -1073,6 +1075,10 @@
 | PAR-WORLD-GAMEPLAY_ZONES-ZONE_PRIORITY-7ECE8DC8D8 | 重叠区域优先级 | world/H | UNKNOWN | [Design](../systems/world/DESIGN.md#par-world-gameplay_zones-zone_priority-7ece8dc8d8) |
 | PAR-WORLD-GAMEPLAY_ZONES-ZONE_PRIORITY-BE5C81EE27 | 重叠区域优先级 | world/H | UNKNOWN | [Design](../systems/world/DESIGN.md#par-world-gameplay_zones-zone_priority-be5c81ee27) |
 | PAR-WORLD-GAMEPLAY_ZONES-ZONE_PRIORITY-DC0F5E3946 | 重叠区域优先级 | world/H | UNKNOWN | [Design](../systems/world/DESIGN.md#par-world-gameplay_zones-zone_priority-dc0f5e3946) |
+| PAR-WORLD-OPENING-BAY-AMBUSH-SHOAL-POSITION | 豹搜索的浅水观察点 | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-opening-bay-ambush-shoal-position) |
+| PAR-WORLD-OPENING-BAY-AMBUSH-SHORE-EXIT-POSITION | 开场豹原岸线出口 | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-opening-bay-ambush-shore-exit-position) |
+| PAR-WORLD-OPENING-BAY-AMBUSH-WATCH-POSITION | 豹搜索的洞口观察点 | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-opening-bay-ambush-watch-position) |
+| PAR-WORLD-OPENING-BAY-AMBUSH-WATCH-YAW | 豹洞口观察朝向 | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-opening-bay-ambush-watch-yaw) |
 | PAR-WORLD-OPENING-BAY-BYPASS-BANK-OUTLINE | 开场绕后窄段岸线 | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-opening-bay-bypass-bank-outline) |
 | PAR-WORLD-OPENING-BAY-BYPASS-ENTRY-POSITION | 湾后绕行入口路点 | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-opening-bay-bypass-entry-position) |
 | PAR-WORLD-OPENING-BAY-BYPASS-MUD-OUTLINE | 湾后绕行泥岸轮廓 | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-opening-bay-bypass-mud-outline) |
@@ -1081,11 +1087,17 @@
 | PAR-WORLD-OPENING-BAY-BYPASS-TUNNEL-BORE-SIZE | 绕后隧道开挖尺寸 | world/H | DEPRECATED | [Design](../systems/world/DESIGN.md#par-world-opening-bay-bypass-tunnel-bore-size) |
 | PAR-WORLD-OPENING-BAY-BYPASS-TUNNEL-POSITION | 绕后隧道中心 | world/H | DEPRECATED | [Design](../systems/world/DESIGN.md#par-world-opening-bay-bypass-tunnel-position) |
 | PAR-WORLD-OPENING-BAY-BYPASS-TUNNEL-SHELL | 绕后隧道外廓 | world/H | DEPRECATED | [Design](../systems/world/DESIGN.md#par-world-opening-bay-bypass-tunnel-shell) |
+| PAR-WORLD-OPENING-BAY-CAVE-CENTER-POSITION | 开场回程洞中心标记 | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-opening-bay-cave-center-position) |
 | PAR-WORLD-OPENING-BAY-CAVE-POSITION | 隐蔽洞口开挖位置 | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-opening-bay-cave-position) |
 | PAR-WORLD-OPENING-BAY-CAVE-ROUTE-POINTS | 开场回程洞路线端点 | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-opening-bay-cave-route-points) |
 | PAR-WORLD-OPENING-BAY-CAVE-SIZE | 隐蔽洞口开挖尺寸 | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-opening-bay-cave-size) |
+| PAR-WORLD-OPENING-BAY-COAST-ROUTE-POINTS | 开场主水道曲线路点 | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-opening-bay-coast-route-points) |
 | PAR-WORLD-OPENING-BAY-DEEP-BED-Y | 主池和下游水底高度 | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-opening-bay-deep-bed-y) |
+| PAR-WORLD-OPENING-BAY-DOWNSTREAM-GATE-POSITION | 开场下游空气墙位置 | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-opening-bay-downstream-gate-position) |
+| PAR-WORLD-OPENING-BAY-DOWNSTREAM-GATE-SIZE | 开场下游空气墙尺寸 | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-opening-bay-downstream-gate-size) |
+| PAR-WORLD-OPENING-BAY-DOWNSTREAM-ROUTE-POINTS | 开场下游曲线路点 | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-opening-bay-downstream-route-points) |
 | PAR-WORLD-OPENING-BAY-HULL-SIZE | 母鳄灰盒通行体积 | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-opening-bay-hull-size) |
+| PAR-WORLD-OPENING-BAY-JAGUAR-RETREAT-POINTS | 开场豹岸撤出曲线路点 | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-opening-bay-jaguar-retreat-points) |
 | PAR-WORLD-OPENING-BAY-JAGUAR-SIZE | 美洲豹灰盒展示尺寸 | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-opening-bay-jaguar-size) |
 | PAR-WORLD-OPENING-BAY-JUVENILE-SIZE | 幼体灰盒展示尺寸 | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-opening-bay-juvenile-size) |
 | PAR-WORLD-OPENING-BAY-MUD-BANK-Y | 绕后泥岸碰撞顶面高度 | world/H | PROPOSED | [Design](../systems/world/DESIGN.md#par-world-opening-bay-mud-bank-y) |

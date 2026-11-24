@@ -6,9 +6,13 @@
 [ext_resource type="Script" path="res://scripts/opening/opening_tegu.gd" id="4_tegu"]
 [ext_resource type="Script" path="res://scripts/opening/opening_counter.gd" id="5_counter"]
 [ext_resource type="Script" path="res://scripts/opening/opening_escort.gd" id="6_escort"]
+[ext_resource type="Script" path="res://scripts/opening/opening_ambush.gd" id="7_ambush"]
 
 [sub_resource type="BoxShape3D" id="TeguHurtbox"]
 size = Vector3(0.59, 0.37, 1.57)
+
+[sub_resource type="BoxShape3D" id="DownstreamBoundary"]
+size = Vector3(16.4, 2, 1.1)
 
 [node name="OpeningSequence" instance=ExtResource("1_controls")]
 script = ExtResource("2_sequence")
@@ -107,6 +111,21 @@ position = Vector3(0.6, 0, 28.1)
 [node name="RefugeEscort" type="Node" parent="."]
 script = ExtResource("6_escort")
 
+[node name="JaguarAmbush" type="Node3D" parent="."]
+script = ExtResource("7_ambush")
+
+[node name="Search" type="Node3D" parent="JaguarAmbush"]
+
+[node name="WatchMouth" type="Marker3D" parent="JaguarAmbush/Search"]
+position = Vector3(-3.6, 0, 41.15)
+rotation = Vector3(0, 3.141593, 0)
+
+[node name="CheckShoal" type="Marker3D" parent="JaguarAmbush/Search"]
+position = Vector3(-1, 0, 37.5)
+
+[node name="ShoreExit" type="Marker3D" parent="JaguarAmbush"]
+position = Vector3(31, 0.61, 26)
+
 [node name="Objective" type="Label" parent="Overlay"]
 z_index = 2
 anchors_preset = 5
@@ -143,11 +162,11 @@ position = Vector3(2.8, 4.2, 20.8)
 fov = 58.0
 
 [node name="Jaguar" type="Camera3D" parent="Reveal"]
-position = Vector3(0, 5, 21)
+position = Vector3(-3.5, 4.6, 8)
 
 [node name="ShotTimer" type="Timer" parent="Reveal"]
 process_callback = 0
-wait_time = 2.5
+wait_time = 4.0
 one_shot = true
 
 [node name="CameraReadyHold" type="Timer" parent="Reveal"]
@@ -171,6 +190,13 @@ process_mode = 3
 
 [node name="DebugOverlay" parent="."]
 process_mode = 3
+
+[node name="DownstreamGate" type="StaticBody3D" parent="."]
+position = Vector3(-4, -0.2, 77.75)
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="DownstreamGate"]
+shape = SubResource("DownstreamBoundary")
 
 [editable path="Bay"]
 [editable path="Bay/Props"]

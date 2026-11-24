@@ -15,6 +15,7 @@ const PROFILES := {
 # J11 reuses existing voice strengths/timing/priorities; no hardware calls here.
 const JAGUAR_PROFILES := {
 	"jaguar_confirmed": "attack_weak", "jaguar_chase": "attack_strong",
+	"mother_struck": "attack_weak",
 	"jaguar_search": "water_ripple", "jaguar_lost_target": "return_home",
 	"jaguar_splash": "attack_weak", "jaguar_recovering": "water_ripple",
 	"jaguar_patrol": "return_home",

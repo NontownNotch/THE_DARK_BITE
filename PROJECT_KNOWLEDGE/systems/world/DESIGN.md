@@ -12,6 +12,8 @@
 
 第 7 幕护送走西侧主水道。两端回程洞口在护送期间封闭，入湾交接后恢复通行。
 
+第 8 幕左右教学之后，可以从芦苇旁回到主水道，或向东进入绕后窄道。岔口之后以空气墙封住下游，团聚完成时撤去碰撞。
+
 ## P 系列设计｜通道、浮游与近身空间
 
 - **尺寸与通道（P00、P01、P05、P14）**。体型以地图空间为准。墙角和窄渠要考虑吻部转弯扫过的空间，也要让整个躯干通过。动物已贴住另一只时可以沿接触面转开或后退；墙和其他新遇到的障碍仍会挡住去路。
@@ -291,19 +293,29 @@ flowchart LR
 | <a id="par-world-gameplay_zones-zone_priority-7ece8dc8d8"></a>**PAR-WORLD-GAMEPLAY_ZONES-ZONE_PRIORITY-7ECE8DC8D8**<br>重叠区域优先级<br>配置重叠区域优先级；适用对象与分支见来源、使用条件和关联公式。 | 10 → 40 | UNVERIFIED | UNKNOWN<br>UNKNOWN | ↑按该属性分量改变摆放/形状/显示；方向取决于轴和对象，不能一概当作更强。<br>↓反向改变对应分量；会间接影响通行、视线或构图，需人工核对。 | UNKNOWN / OVERRIDDEN |
 | <a id="par-world-gameplay_zones-zone_priority-be5c81ee27"></a>**PAR-WORLD-GAMEPLAY_ZONES-ZONE_PRIORITY-BE5C81EE27**<br>重叠区域优先级<br>配置重叠区域优先级；适用对象与分支见来源、使用条件和关联公式。 | 10 → 10 | UNVERIFIED | UNKNOWN<br>UNKNOWN | ↑按该属性分量改变摆放/形状/显示；方向取决于轴和对象，不能一概当作更强。<br>↓反向改变对应分量；会间接影响通行、视线或构图，需人工核对。 | UNKNOWN / OVERRIDDEN |
 | <a id="par-world-gameplay_zones-zone_priority-dc0f5e3946"></a>**PAR-WORLD-GAMEPLAY_ZONES-ZONE_PRIORITY-DC0F5E3946**<br>重叠区域优先级<br>配置重叠区域优先级；适用对象与分支见来源、使用条件和关联公式。 | 10 → 20 | UNVERIFIED | UNKNOWN<br>UNKNOWN | ↑按该属性分量改变摆放/形状/显示；方向取决于轴和对象，不能一概当作更强。<br>↓反向改变对应分量；会间接影响通行、视线或构图，需人工核对。 | UNKNOWN / OVERRIDDEN |
+| <a id="par-world-opening-bay-ambush-shoal-position"></a>**PAR-WORLD-OPENING-BAY-AMBUSH-SHOAL-POSITION**<br>豹搜索的浅水观察点<br>在浅水朝上游观察，留出从回程洞方向接近其侧后的机会。 | [-1,0,37.5] → [-1,0,37.5] | 使用场景 XZ 与原退水浮姿高度；该点局部前向为 -Z。 | m<br>UNKNOWN | ↑UNKNOWN<br>↓UNKNOWN | PROPOSED / VERIFIED |
+| <a id="par-world-opening-bay-ambush-shore-exit-position"></a>**PAR-WORLD-OPENING-BAY-AMBUSH-SHORE-EXIT-POSITION**<br>开场豹原岸线出口<br>手工场景内保留的原退岸出口标记。 | [31,0.61,26] → [31,0.61,26] | 历史场景标记。第 8 幕退场结算已改用主水道首点。 | m<br>UNKNOWN | ↑UNKNOWN<br>↓UNKNOWN | PROPOSED / VERIFIED |
+| <a id="par-world-opening-bay-ambush-watch-position"></a>**PAR-WORLD-OPENING-BAY-AMBUSH-WATCH-POSITION**<br>豹搜索的洞口观察点<br>豹在湾外停下查看洞口，母鳄可从西口观察。 | [-3.6,0,41.15] → [-3.6,0,41.15] | 取场景 XZ，Y 由开场水线计算，实际回放可裁入镜头且无实体抵挡。 | m<br>UNKNOWN | ↑UNKNOWN<br>↓UNKNOWN | PROPOSED / VERIFIED |
+| <a id="par-world-opening-bay-ambush-watch-yaw"></a>**PAR-WORLD-OPENING-BAY-AMBUSH-WATCH-YAW**<br>豹洞口观察朝向<br>豹能从该点看到西口的母鳄，从而提供可重试的暴露机会。 | 3.141593 → 3.141593 | 观察时回转至 +Z 方向。 | rad<br>UNKNOWN | ↑UNKNOWN<br>↓UNKNOWN | PROPOSED / VERIFIED |
 | <a id="par-world-opening-bay-bypass-bank-outline"></a>**PAR-WORLD-OPENING-BAY-BYPASS-BANK-OUTLINE**<br>开场绕后窄段岸线<br>开场绕后窄段岸线 | 内缘 x=17.4（z 53–55.161），回折内缘约 x=17.25–17.6（z 57.275–68.7），南岸 z=76.8（x 4–11.5），岸帽止于 z=41.35 → 内缘 x=17.4（z 53–55.161），回折内缘约 x=17.25–17.6（z 57.275–68.7），南岸 z=76.8（x 4–11.5），岸帽止于 z=41.35 | 回折直段 z=58.7、66.7 实测 4.10、4.43 m。横段与洞前直段实测 4.10、2.90 m。 | m<br>UNKNOWN | ↑UNKNOWN<br>↓UNKNOWN | PROPOSED / VERIFIED |
 | <a id="par-world-opening-bay-bypass-entry-position"></a>**PAR-WORLD-OPENING-BAY-BYPASS-ENTRY-POSITION**<br>湾后绕行入口路点<br>湾后绕行入口路点，也是护送完成后母体引导曲线的终点参考。 | Vector3(-4.5, 0, 74.75) → Vector3(-4.5, 0, 74.75) | 距湾底南缘 2.55 m。母体躯干到路口沿引导方向首度约 0.047 m，后退再接近约 0.066 m。 | m<br>UNKNOWN | ↑UNKNOWN<br>↓UNKNOWN | PROPOSED / VERIFIED |
-| <a id="par-world-opening-bay-bypass-mud-outline"></a>**PAR-WORLD-OPENING-BAY-BYPASS-MUD-OUTLINE**<br>湾后绕行泥岸轮廓<br>湾后绕行泥岸轮廓 | 南端世界 z=72.7（x 4–11.5），北端 z=39 延伸至 x=15.5，西缘接避难湾岸线 → 南端世界 z=72.7（x 4–11.5），北端 z=39 延伸至 x=15.5，西缘接避难湾岸线 | 横段实测 4.10 m。遮挡测试确认原西侧视线被泥岸阻挡，东侧绕行和洞口保持掩蔽。 | m<br>UNKNOWN | ↑UNKNOWN<br>↓UNKNOWN | PROPOSED / VERIFIED |
+| <a id="par-world-opening-bay-bypass-mud-outline"></a>**PAR-WORLD-OPENING-BAY-BYPASS-MUD-OUTLINE**<br>湾后绕行泥岸轮廓<br>湾后绕行泥岸轮廓 | 南端世界 z=72.7（x 4–11.5），北端 z=39 延伸至 x=15.5，西缘接避难湾岸线 → 南端世界 z=72.7（x 4–11.5），北端 z=39 延伸至 x=15.5，西缘接避难湾岸线 | 横段实测 4.10 m。O07 用正式视觉确认泥岸遮住体点射线，实际隔岸咬合也未结算。 | m<br>UNKNOWN | ↑UNKNOWN<br>↓UNKNOWN | PROPOSED / VERIFIED |
 | <a id="par-world-opening-bay-bypass-route-points"></a>**PAR-WORLD-OPENING-BAY-BYPASS-ROUTE-POINTS**<br>开场绕后路线端点<br>给开场走向与调试路线提供场景锚点。 | 起点 (-4.5, 0.075, 74.75)，终点 (15.95, 0.075, 54.5)，8 点，回折中线 x=15.25（z=66.7）、x=15.55（z=57.698） → 起点 (-4.5, 0.075, 74.75)，终点 (15.95, 0.075, 54.5)，8 点，回折中线 x=15.25（z=66.7）、x=15.55（z=57.698） | route 点从实际场景核对，键盘可通过绕后直段及横段，并接到洞口引导。 | m<br>UNKNOWN | ↑UNKNOWN<br>↓UNKNOWN | PROPOSED / VERIFIED |
 | <a id="par-world-opening-bay-bypass-tunnel-bore-offset"></a>**PAR-WORLD-OPENING-BAY-BYPASS-TUNNEL-BORE-OFFSET**<br>绕后隧道开挖偏移<br>绕后隧道开挖偏移 | Vector3(0, -0.625, 0) → N/A（已退役） | 独立隧道已拆除，前版实测留在历史。 | m<br>UNKNOWN | ↑UNKNOWN<br>↓UNKNOWN | DEPRECATED / NOT_IMPLEMENTED |
 | <a id="par-world-opening-bay-bypass-tunnel-bore-size"></a>**PAR-WORLD-OPENING-BAY-BYPASS-TUNNEL-BORE-SIZE**<br>绕后隧道开挖尺寸<br>绕后隧道开挖尺寸 | Vector3(3.4, 2.65, 7) → N/A（已退役） | 独立隧道已拆除，前版实测留在历史。 | m<br>UNKNOWN | ↑UNKNOWN<br>↓UNKNOWN | DEPRECATED / NOT_IMPLEMENTED |
 | <a id="par-world-opening-bay-bypass-tunnel-position"></a>**PAR-WORLD-OPENING-BAY-BYPASS-TUNNEL-POSITION**<br>绕后隧道中心<br>绕后隧道中心 | Vector3(17.4, 0.45, 43.3) → N/A（已退役） | 独立隧道已拆除，前版实测留在历史。 | m<br>UNKNOWN | ↑UNKNOWN<br>↓UNKNOWN | DEPRECATED / NOT_IMPLEMENTED |
 | <a id="par-world-opening-bay-bypass-tunnel-shell"></a>**PAR-WORLD-OPENING-BAY-BYPASS-TUNNEL-SHELL**<br>绕后隧道外廓<br>绕后隧道外廓 | Vector3(4.9, 3.4, 5) → N/A（已退役） | 独立隧道已拆除，前版实测留在历史。 | m<br>UNKNOWN | ↑UNKNOWN<br>↓UNKNOWN | DEPRECATED / NOT_IMPLEMENTED |
+| <a id="par-world-opening-bay-cave-center-position"></a>**PAR-WORLD-OPENING-BAY-CAVE-CENTER-POSITION**<br>开场回程洞中心标记<br>结合实体顶盖射线区分东半段进洞和西侧出洞。 | [7,0,45.7] → [7,0,45.7] | 东半段收到顶盖遮挡后，西侧顶盖解除才开放豹的下游推进。键盘完整穿洞回放通过。 | m<br>UNKNOWN | ↑UNKNOWN<br>↓UNKNOWN | PROPOSED / VERIFIED |
 | <a id="par-world-opening-bay-cave-position"></a>**PAR-WORLD-OPENING-BAY-CAVE-POSITION**<br>隐蔽洞口开挖位置<br>洞口位于泥岸中段。局部 Y 指向世界 -Z，局部 Z 指向世界 +Y。 | Vector3(6.5, -45.7, -1.35) → Vector3(6.5, -45.7, -1.35) | 物理复测洞身 3.20 m，东口 4.22 m，洞顶仍在水面以上 1.15 m。 | m<br>UNKNOWN | ↑取决于相邻岸线与局部轴。<br>↓取决于相邻岸线与局部轴。 | PROPOSED / VERIFIED |
 | <a id="par-world-opening-bay-cave-route-points"></a>**PAR-WORLD-OPENING-BAY-CAVE-ROUTE-POINTS**<br>开场回程洞路线端点<br>给开场走向与调试路线提供场景锚点。 | 起点 (15.95, 0.075, 54.5)，终点 (-5.2, 0.075, 45.7)，7 点 → 起点 (15.95, 0.075, 54.5)，终点 (-5.2, 0.075, 45.7)，7 点 | 整条曲线向上游平移 7 m，含曲柄。正式母鳄从偏离中心的位置持续前进，能走完整条洞道。 | m<br>UNKNOWN | ↑UNKNOWN<br>↓UNKNOWN | PROPOSED / VERIFIED |
 | <a id="par-world-opening-bay-cave-size"></a>**PAR-WORLD-OPENING-BAY-CAVE-SIZE**<br>隐蔽洞口开挖尺寸<br>洞宽、纵穿长度及开挖高度。 | CSGPolygon3D 长 18 m、深 2.65 m、洞身宽 3.2 m，东端 3 m 线性扩至开挖外缘 4.9 m → CSGPolygon3D 长 18 m、深 2.65 m、洞身宽 3.2 m，东端 3 m 线性扩至开挖外缘 4.9 m | 原洞身 3.20 m，东口取样 x=14.3 m 宽 4.22 m。O06 护送以同体积封闭，回放确认两端命中封闭体，第 8 幕恢复水线通行。 | m<br>UNKNOWN | ↑取决于相邻岸线与局部轴。<br>↓取决于相邻岸线与局部轴。 | PROPOSED / VERIFIED |
+| <a id="par-world-opening-bay-coast-route-points"></a>**PAR-WORLD-OPENING-BAY-COAST-ROUTE-POINTS**<br>开场主水道曲线路点<br>豹绕行推进时沿主水道接近避难湾，命中后逆向游到主水道上游首点。 | [[0,0.075,-8],[0,0.075,1],[0,0.075,14],[0,0.075,23],[0.1,0.075,31],[-0.95,0.075,37.8],[-1.7,0.075,41.163],[-2.5,0.075,42.165],[-4,0.075,45],…（完整值见注册表） → [[0,0.075,-8],[0,0.075,1],[0,0.075,14],[0,0.075,23],[0.1,0.075,31],[-0.95,0.075,37.8],[-1.7,0.075,41.163],[-2.5,0.075,42.165],[-4,0.075,45],[-4,0.075,54.896],[-4.2,0.075,57.275],[-…（完整值见注册表） | 推进沿浅滩到湾的尾段。撤离从可达上游侧路点逆向续接至首点，采用豹浮姿高度；定向下游伏击实到 (0, -0.105, -7.999217) m。 | m<br>UNKNOWN | ↑UNKNOWN<br>↓UNKNOWN | PROPOSED / VERIFIED |
 | <a id="par-world-opening-bay-deep-bed-y"></a>**PAR-WORLD-OPENING-BAY-DEEP-BED-Y**<br>主池和下游水底高度<br>主池及下游复用同一水底。 | -1.15 → -1.15 | 快转水面与下游点水深抽样约 1.15 m。 | m<br>UNKNOWN | ↑取决于场景内相邻岸线和实际通行包络。<br>↓取决于场景内相邻岸线和实际通行包络。 | PROPOSED / IMPLEMENTED |
+| <a id="par-world-opening-bay-downstream-gate-position"></a>**PAR-WORLD-OPENING-BAY-DOWNSTREAM-GATE-POSITION**<br>开场下游空气墙位置<br>在绕后入口之后封住下游并给岔口留出转向空间。 | [-4,-0.2,77.75] → [-4,-0.2,77.75] | 定向回放前进和咬合未越过迎水面，主要水路和绕后可用。 | m<br>UNKNOWN | ↑UNKNOWN<br>↓UNKNOWN | PROPOSED / VERIFIED |
+| <a id="par-world-opening-bay-downstream-gate-size"></a>**PAR-WORLD-OPENING-BAY-DOWNSTREAM-GATE-SIZE**<br>开场下游空气墙尺寸<br>空气墙碰撞体与两岸和水底相接，正前方和靠岸方向均封闭。 | [16.4,2,1.1] → [16.4,2,1.1] | 实体接通两岸。团聚中仍挡路，测试提交完成后移除碰撞，R 恢复。 | m<br>UNKNOWN | ↑UNKNOWN<br>↓UNKNOWN | PROPOSED / VERIFIED |
+| <a id="par-world-opening-bay-downstream-route-points"></a>**PAR-WORLD-OPENING-BAY-DOWNSTREAM-ROUTE-POINTS**<br>开场下游曲线路点<br>确认西口出洞后，豹利用空气墙前的第一个湾外路点，留出合法侧后咬合空间。 | [[-4.7,0.075,65.2],[-4.5,0.075,75.7],[-4.5,0.075,89.7],[-4.5,0.075,102.7]] → [[-4.7,0.075,65.2],[-4.5,0.075,75.7],[-4.5,0.075,89.7],[-4.5,0.075,102.7]] | 豹在第二控制点实际停止并面向下游。其 Z=75.7 m 在空气墙前，真实侧后咬合成功。 | m<br>UNKNOWN | ↑UNKNOWN<br>↓UNKNOWN | PROPOSED / VERIFIED |
 | <a id="par-world-opening-bay-hull-size"></a>**PAR-WORLD-OPENING-BAY-HULL-SIZE**<br>母鳄灰盒通行体积<br>覆盖 Main 静态与抽样水面姿势的水平包络，垂直尺寸供灰盒水面碰撞。 | Vector3(1.88, 0.44, 7) → Vector3(1.88, 0.44, 7) | Main 水面姿态宽 1.87003 m、长 6.99777 m；灰盒快转水面和绕后露头逐角物理查询通过。 | m<br>UNKNOWN | ↑取决于场景内相邻岸线和实际通行包络。<br>↓取决于场景内相邻岸线和实际通行包络。 | PROPOSED / IMPLEMENTED |
+| <a id="par-world-opening-bay-jaguar-retreat-points"></a>**PAR-WORLD-OPENING-BAY-JAGUAR-RETREAT-POINTS**<br>开场豹岸撤出曲线路点<br>原灰盒豹岸退场路径，保留供场景标注。 | [[6.5,0.61,30.5],[11,0.61,30.5],[15.5,0.61,30.5],[19,0.61,27],[25,0.61,26]] → [[6.5,0.61,30.5],[11,0.61,30.5],[15.5,0.61,30.5],[19,0.61,27],[25,0.61,26]] | 灰盒路线可视标注。第 8 幕实际撤离已改用主水道首点。 | m<br>UNKNOWN | ↑UNKNOWN<br>↓UNKNOWN | PROPOSED / VERIFIED |
 | <a id="par-world-opening-bay-jaguar-size"></a>**PAR-WORLD-OPENING-BAY-JAGUAR-SIZE**<br>美洲豹灰盒展示尺寸<br>灰盒以 Main 当前启用的展示体型摆放。 | Vector3(0.86, 1.75, 3.54) → Vector3(0.86, 1.75, 3.54) | 灰盒实例与 Main 抽样尺寸误差小于 1 厘米。 | m<br>UNKNOWN | ↑扩大视觉占据范围。<br>↓缩小视觉占据范围。 | PROPOSED / VERIFIED |
 | <a id="par-world-opening-bay-juvenile-size"></a>**PAR-WORLD-OPENING-BAY-JUVENILE-SIZE**<br>幼体灰盒展示尺寸<br>灰盒以 Main 当前启用的展示体型摆放。 | Vector3(0.75, 0.39, 1.58) → Vector3(0.75, 0.39, 1.58) | 灰盒实例与 Main 抽样尺寸误差小于 1 厘米。 | m<br>UNKNOWN | ↑扩大视觉占据范围。<br>↓缩小视觉占据范围。 | PROPOSED / VERIFIED |
 | <a id="par-world-opening-bay-mud-bank-y"></a>**PAR-WORLD-OPENING-BAY-MUD-BANK-Y**<br>绕后泥岸碰撞顶面高度<br>相对湾根的实心泥岸高度，用以阻断豹视线。 | 2.5 → 2.5 | 生产豹感知的两条身体射线在遮蔽点均命中泥岸，开阔水域可见。 | m<br>UNKNOWN | ↑取决于场景内相邻岸线和实际通行包络。<br>↓取决于场景内相邻岸线和实际通行包络。 | PROPOSED / IMPLEMENTED |
@@ -429,6 +441,20 @@ flowchart LR
 ### 本系统公式与计算案例
 
 下列例子是说明运算步骤，不是新批准的设计值。每个公式的参数依赖由FORMULAS.json中的Parameter ID关联；同一参数修改后必须复核所有引用它的公式。
+
+#### F-WORLD-OPENING-DOWNSTREAM-GATE — 独立开场下游封闭和岔路通行
+
+
+
+计算顺序：空气墙碰撞范围 XZ = 位置 XZ ± 尺寸 XZ / 2。封闭 = 开场流程未完成。
+
+取整：坐标与尺寸为米，以场景浮点值运行，无取整。。限制：只作用于独立开场。团聚完成前保持封闭，玩家可在岔口转向。。条件：独立开场流程，尤其是第 8 幕解除左右教学后。。
+
+例子：X 范围为 −12.2 至 4.2 m，迎水面 Z = 77.75 − 1.1 / 2 = 77.2 m。原绕后入口 Z = 74.75 m，二者相距 2.45 m。
+
+输入参数ID：PAR-WORLD-OPENING-BAY-DOWNSTREAM-GATE-POSITION、PAR-WORLD-OPENING-BAY-DOWNSTREAM-GATE-SIZE、PAR-WORLD-OPENING-BAY-BYPASS-ENTRY-POSITION、PAR-WORLD-OPENING-BAY-BYPASS-BANK-OUTLINE、PAR-WORLD-OPENING-BAY-BYPASS-ROUTE-POINTS、PAR-MOTHER-OPENING-P06-BODY-Z-BOUNDS-M。输出是上述表达式的结果；不是另一个独立维护的配置值。
+
+代码来源：scenes/opening/opening_sequence.tscn / scenes/opening/opening_bay.tscn / scripts/opening/opening_sequence.gd / tests/opening_ambush_test.gd。公式状态：PROPOSED；Godot 4.7.2 回放检查前进、咬合、主水道回退、绕后通行、流程关闭与开启。实际窗口观感 UNVERIFIED。。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
 
 #### F-P11-PEER-COLLISION — 按模型拟合地形碰撞与动物核心
 

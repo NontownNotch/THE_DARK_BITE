@@ -23,15 +23,18 @@ var _impact := false
 
 func setup(executor: Node, senses: Node, investigator: Node, combat: Node, mother: Node3D) -> void:
 	routine = executor
-	perception = senses
 	investigation = investigator
+	_bind_engagement(senses, combat, mother)
+	investigation.detect_requested.connect(_confirmed)
+	perception.noise_event_received.connect(_heard_search)
+
+func _bind_engagement(senses: Node, combat: Node, mother: Node3D) -> void:
+	perception = senses
 	resolver = combat
 	receiver = mother
 	add_child(search)
 	add_child(disruption)
 	disruption.encounter = self
-	investigation.detect_requested.connect(_confirmed)
-	perception.noise_event_received.connect(_heard_search)
 	resolver.attack_resolved.connect(func(_result): _impact = true)
 
 func _stop() -> void:
@@ -58,7 +61,7 @@ func reset() -> void:
 	reason = "reset"
 	_stop()
 
-func _confirmed(position: Vector3) -> void:
+func _confirmed(position: Vector3, at_time := NAN) -> void:
 	if disruption.active or state in ["HURT", "DEAD"]:
 		return
 	search.finish("NEW_TARGET")
@@ -66,7 +69,7 @@ func _confirmed(position: Vector3) -> void:
 	_lost = false
 	_unseen = 0.0
 	last_seen = position
-	last_seen_time = investigation.now
+	last_seen_time = at_time if is_finite(at_time) else investigation.now
 	_repath = 0.0
 	_stop()
 	state = "STALK_MOTHER"
@@ -100,7 +103,8 @@ func _resume_routine() -> void:
 	_engaged = false
 	perception.memory.seen_confidence = 0.0
 	perception.memory.last_known_confidence = perception.memory.heard_confidence
-	investigation._resume("search_timeout")
+	if investigation != null:
+		investigation._resume("search_timeout")
 	state = "ROUTINE"
 
 func advance(delta: float) -> void:
@@ -122,11 +126,14 @@ func advance(delta: float) -> void:
 		return
 	investigation.now += delta
 	routine.director.memory.advance(delta)
+	_advance_engaged(delta, investigation.now)
+
+func _advance_engaged(delta: float, now: float) -> void:
 	# No target transform is read here. Only perception's current true-vision snapshot.
 	var visible: bool = perception.visible_now
 	if visible and not search.active:
 		last_seen = perception.last_seen_position
-		last_seen_time = investigation.now
+		last_seen_time = now
 		_unseen = 0.0
 	elif not visible:
 		_unseen += delta
@@ -136,7 +143,7 @@ func advance(delta: float) -> void:
 	if busy:
 		var path := _path_to(last_seen) if visible else {"ok": false}
 		# Loss/block cancels impact, but retains the full remaining cooldown.
-		resolver.advance(delta, routine.actor, [receiver] if visible and path.ok else [], visible and path.ok)
+		_advance_attack(delta, visible and path.ok)
 		_stop()
 		if _impact:
 			state = "ATTACK"
@@ -164,7 +171,7 @@ func advance(delta: float) -> void:
 			reason = search.phase
 		return
 	_lost = false
-	var offset: Vector3 = last_seen - routine.actor.global_position
+	var offset: Vector3 = _attack_point() - routine.actor.global_position
 	var distance := offset.length()
 	if distance <= maxf(0, resolver.attack_radius):
 		_stop()
@@ -179,7 +186,7 @@ func advance(delta: float) -> void:
 		var forward: Vector3 = -routine.actor.global_basis.z
 		var horizontal := Vector3(offset.x, 0, offset.z)
 		if horizontal.is_zero_approx() or forward.normalized().dot(horizontal.normalized()) >= cos(deg_to_rad(resolver.arc_degrees * 0.5)):
-			if resolver.request_attack("strong"):
+			if _request_attack():
 				state = "ATTACK_WINDUP"
 				reason = "committed_direction_no_lunge"
 		return
@@ -203,3 +210,12 @@ func advance(delta: float) -> void:
 
 func _path_to(target: Vector3) -> Dictionary:
 	return routine.territory.request_path(routine.actor.global_position, target)
+
+func _attack_point() -> Vector3:
+	return last_seen
+
+func _request_attack() -> bool:
+	return resolver.request_attack("strong")
+
+func _advance_attack(delta: float, clear: bool) -> void:
+	resolver.advance(delta, routine.actor, [receiver] if clear else [], clear)

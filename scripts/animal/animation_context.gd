@@ -79,7 +79,7 @@ func local_layers(driver, alive: bool) -> void:
 	var free: bool = alive and driver.clock.alias == &"" and driver._action_weight <= 0
 	var captured := is_instance_valid(driver._actor.state.interaction_peer)
 	var allow_look := not look_allowed.is_valid() or bool(look_allowed.call())
-	var hurt: bool = free and driver.light_hurt_time_s >= 0
+	var hurt: bool = alive and (free or driver.hurt_over_action) and driver.light_hurt_time_s >= 0
 	driver.tree.set("parameters/Hurt/blend_amount", 1.0 if hurt and hurt_direction == "L" else 0.0)
 	driver.tree.set("parameters/HurtRight/blend_amount", 1.0 if hurt and hurt_direction == "R" else 0.0)
 	driver.tree.set("parameters/LookPose/blend_position", look)

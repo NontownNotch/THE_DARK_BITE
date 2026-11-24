@@ -1,5 +1,7 @@
 # 反馈、HID与PCM技术实现
 
+第 8 幕仅在 `JaguarMotherReceiver.accepted_hit` 上发送 `mother_struck`，由 `FeedbackManager` 选原 `attack_weak` 配置，音频和震动请求维持原焦点、优先级及 `DualSenseAdapter` 路径。命中快照的 `world_position` 决定受击方向。独立开场允许原受击层叠在当前动作上，动作提示跟随受击层时钟。无窗口验证覆盖真实命中和去重，窗口与实体设备 UNVERIFIED。
+
 ## 用户人工验收更新（2026-11-17）
 
 当前版本的**硬件汇总项 USER_CONFIRMED**：来源为用户明确回复“我已确认这两项”，对应此前视觉/硬件操作清单。Agent未连接/操作设备、未重新播放或复测；用户未提供逐项设备、左右路由、扳机或HD/PCM测量记录，因此不将汇总确认展开为各项能力的独立实测结论。原UNVERIFIED和历史传输日志保留其原证据范围；当前用户汇总确认见动物系统STATUS/BASELINE，视觉确认见presentation/IMPLEMENTATION顶部。无游戏接口、参数或硬件协议变更。

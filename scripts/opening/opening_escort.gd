@@ -29,6 +29,7 @@ var _approach_end_m := 0.0
 var _departure_elapsed := 0.0
 var _camera_profile: Vector3
 var _cave_block: StaticBody3D
+var at_bypass_controls := false
 var arrived_count := 0
 
 
@@ -77,6 +78,7 @@ func reset() -> void:
 	_settled.clear()
 	_departure_elapsed = 0.0
 	arrived_count = 0
+	at_bypass_controls = false
 	_opening.camera_rig.default_profile = _camera_profile
 
 
@@ -84,7 +86,7 @@ func stage_preview() -> void:
 	_begin_swimming()
 
 
-func steer(intent: Dictionary, delta: float) -> Dictionary:
+func steer(intent: Dictionary, delta: float, auto_to_bypass := false) -> Dictionary:
 	var beat: int = _opening.flow.beat
 	_jaguar.splash_enabled = beat in [Flow.Beat.SPLASH, Flow.Beat.ESCORT]
 	if beat < Flow.Beat.SPLASH:
@@ -96,13 +98,29 @@ func steer(intent: Dictionary, delta: float) -> Dictionary:
 	elif beat == Flow.Beat.ESCORT:
 		_steer_downstream(result, delta, _route.curve, _tail_limit())
 	elif beat == Flow.Beat.AMBUSH:
-		# The staging reach stops the leading edge of the body short of the junction.
-		var mother = _opening.mother
-		var front_corner := Vector2(_opening.mother_body_z_bounds_m.x, mother._body_shape.size.x * 0.5)
-		var front_clearance: float = front_corner.length() + mother.collision_margin
+		if at_bypass_controls:
+			return result
+		result.forward = 1.0 if auto_to_bypass and intent.source != "unfocused" else 0.0
+		result.quick_turn_pressed = false
 		result.attack_pressed = false
-		_steer_downstream(result, delta, _approach_curve, _approach_end_m - front_clearance)
+		_steer_downstream(result, delta, _approach_curve, _approach_limit())
 	return result
+
+
+func _approach_limit() -> float:
+	# The staging reach stops the leading edge of the body short of the junction.
+	var mother = _opening.mother
+	var front_corner := Vector2(_opening.mother_body_z_bounds_m.x, mother._body_shape.size.x * 0.5)
+	return _approach_end_m - front_corner.length() - mother.collision_margin
+
+
+func at_bypass_junction() -> bool:
+	var mother = _opening.mother
+	var limit := _approach_limit()
+	var local := _route.to_local(mother.global_position)
+	var offset := _approach_curve.sample_baked(limit) - local
+	var progress := _approach_curve.get_closest_offset(local)
+	return limit - progress <= mother.collision_margin and offset.slide(Vector3.UP).length() <= mother._body_shape.size.x * 0.5
 
 
 func _tail_limit() -> float:
@@ -140,7 +158,7 @@ func _steer_downstream(intent: Dictionary, delta: float, curve: Curve3D, limit: 
 
 func advance(intent: Dictionary, was_pending: bool, delta: float) -> void:
 	var beat: int = _opening.flow.beat
-	if beat < Flow.Beat.SPLASH or beat > Flow.Beat.AMBUSH:
+	if beat not in [Flow.Beat.SPLASH, Flow.Beat.ESCORT]:
 		return
 	_jaguar.watch_escort(_opening.counter._group_center, delta, _opening.noise.current_time(), beat == Flow.Beat.ESCORT)
 	if beat == Flow.Beat.SPLASH:

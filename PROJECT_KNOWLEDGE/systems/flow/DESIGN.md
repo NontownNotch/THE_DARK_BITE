@@ -26,6 +26,12 @@ O01 先开放新湾试走。可从白木转向豹岸，沿浅滩进芦苇湾，�
 
 照料交接后，继续按 W，母鳄沿主水道穿过芦苇湾，停在绕后路口前。五只幼体留在湾里，母鳄可以后退再接近。入窄道后的绕后玩法留待第 8 幕接入。
 
+第 8 幕保留湾内五只幼体。母鳄和幼体到齐后，镜头缓慢回望正在洞外前进的豹。母鳄同时自行游到绕后路口，停稳后回镜并暂停。玩家以左右移身或 A/D 接管，随后可绕过泥岸并从洞口观察豹。首次有效的侧后咬合后，豹沿主水道活着游向上游。它抵达上游水路终点后，独立开场才进入团聚幕。[绕后试玩](../../../docs/opening/PLAYTEST.md#o07-绕后与活体退场)
+
+玩家接管后可以走主水道和绕后路线。下游的空气墙在教学完成时解除。
+
+母鳄进入绕后路线后，豹沿主水道向幼体群推进。到湾后先等，再扑咬一只幼体。确认看见母鳄时，豹持续追咬。失视则搜索最后目击处，搜不到就回湾继续攻击幼体。母鳄从西口出来后，可沿主水道接近往下游游动的豹，寻找侧后伏击机会。
+
 ## P 系列设计｜从幼体报警到回巢（P12、P14、P15）
 
 1. **守护与报警**。开场教学后回到巢边。两只幼体平时待机，有巢区警报时转为警觉。母鳄的照料位置是两只幼体出生位置的中点。
@@ -139,7 +145,7 @@ J11复用既有门槛接通Jaguar守护/自主回归；旧弱敌返航开关仍�
 | <a id="par-flow-opening-jaguar-shallows-position"></a>**PAR-FLOW-OPENING-JAGUAR-SHALLOWS-POSITION**<br>开场母鳄侧退浅水参考点<br>浅水备用落点。其实际水深加碰撞余量用于验证豹入水和母鳄恢复。原侧退目标超出甩水射程时也使用此点。 | Vector3(0.6, 0, 28.1) → Vector3(0.6, 0, 28.1) | Godot 4.7.2 回放确认约 0.25 m 浅水可起扑。O06 一条键盘反扑路线的恢复点离豹眼约 3.195 m，首次甩水真实命中。人工观感 UNVERIFIED。 | m<br>UNKNOWN | ↑沿相应世界坐标轴移动锚点。<br>↓沿相应世界坐标轴反向移动锚点。 | PROPOSED / IMPLEMENTED |
 | <a id="par-flow-opening-jaguar-shore-position"></a>**PAR-FLOW-OPENING-JAGUAR-SHORE-POSITION**<br>开场豹入水前的岸边路点<br>豹经过岸边，再沿同一岸高走到浅水路点上方后下沉入水。 | Vector3(4.95, 0.57, 29.9) → Vector3(4.95, 0.57, 29.9) | 岸边锚点另加豹碰撞球半径，生产场景跟随镜头回放验证由岸入水。人工观感 UNVERIFIED。 | m<br>UNKNOWN | ↑沿对应世界坐标正向移动岸边路点。<br>↓沿对应世界坐标负向移动岸边路点。 | PROPOSED / IMPLEMENTED |
 | <a id="par-flow-opening-rescue-bite-gap-m"></a>**PAR-FLOW-OPENING-RESCUE-BITE-GAP-M**<br>白木救援咬合前外缘间距<br>接近教学停住时，在母鳄吻端与泰加蜥朝母鳄的外缘之间预留空隙。 | 0.25 → 0.25 | 定向回放中心间距 4.4489 m，吻部碰撞包络至蜥受击盒的水平间隔 0.2378 m。实咬命中。 | m<br>UNKNOWN | ↑更早停住，过大时可能超出实际突咬行程<br>↓停点更近，过小时可能会发生外缘重叠 | PROPOSED / IMPLEMENTED |
-| <a id="par-flow-opening-reveal-seconds"></a>**PAR-FLOW-OPENING-REVEAL-SECONDS**<br>开场揭示的排演时长<br>历史同框揭示时长。开场现沿用跟随视角。 | 2.5 → 2.5 | 2.5 s 保留在历史场景节点上。开场快转后由跟随镜头连续展示入水，回放通过。 | s<br>UNKNOWN | ↑仅影响历史排演配置。<br>↓仅影响历史排演配置。 | DEPRECATED / NOT_IMPLEMENTED |
+| <a id="par-flow-opening-reveal-seconds"></a>**PAR-FLOW-OPENING-REVEAL-SECONDS**<br>开场揭示时长（避难湾回望）<br>避难湾回望的基础时长。母鳄到路口停稳后才执行回镜。 | 4.0 → 4.0 | 正常回望以 4.0 s 为基础。母鳄尚在游行时延长取景，到路口才回镜。Enter 略过等待到位后直接切回。窗口观感 UNVERIFIED。 | s<br>UNKNOWN | ↑延长避难湾回望。<br>↓缩短避难湾回望。 | PROPOSED / VERIFIED |
 
 ### 类别 J
 
@@ -150,6 +156,20 @@ J11复用既有门槛接通Jaguar守护/自主回归；旧弱敌返航开关仍�
 ### 本系统公式与计算案例
 
 下列例子是说明运算步骤，不是新批准的设计值。每个公式的参数依赖由FORMULAS.json中的Parameter ID关联；同一参数修改后必须复核所有引用它的公式。
+
+#### F-FLOW-OPENING-AMBUSH — 开场侧后咬合与活体撤出
+
+
+
+计算顺序：合格 = CombatResolver 真实提交 ∧ 非连续确认 ∧ 非视觉干扰 ∧ dot(单位化XZ背向, 单位化XZ入射) ≥ cos(radians(clamp(总角, 0, 180) / 2)) − 原容差。撤离移动步长 ≤ 行进速度 × dt；出口取 Coast 首点的 X/Z，Y 取原水中浮姿高度。
+
+取整：距离 m，时间 s，角度从度换弧度，位置按浮点物理帧推进。。限制：横向重合无侧后方向；侧后总角限在 [0,180]。考察实际受阻位移，未离场保持威胁。只在第 8 幕消费首次合格命中。。条件：独立开场的第 8 幕。旧关独立测试保留两次伏击及绕过。。
+
+例子：原观察区间 3–6 s，开场等待取 3 s。默认失视门槛 0.6 s，攻击流程结束后才能搜索。搜索时长 clamp(14 s, 10 s, 18 s) = 14 s。180° 的一半是 90°，正后方点积 1，正前方点积 -1。下游目标 Z=75.7 m，空气墙迎水面 Z=77.2 m，间距 1.5 m。3.0 m/s × 1/60 s = 0.05 m 的单帧撤离步长上限，沿既有水路抵达 X=0、Z=-8 m，实测浮姿体心 Y=-0.105 m。
+
+输入参数ID：PAR-WORLD-OPENING-BAY-AMBUSH-WATCH-POSITION、PAR-WORLD-OPENING-BAY-AMBUSH-WATCH-YAW、PAR-WORLD-OPENING-BAY-AMBUSH-SHOAL-POSITION、PAR-WORLD-OPENING-BAY-COAST-ROUTE-POINTS、PAR-WORLD-OPENING-BAY-DOWNSTREAM-ROUTE-POINTS、PAR-WORLD-OPENING-BAY-CAVE-CENTER-POSITION、PAR-WORLD-OPENING-BAY-BYPASS-ROUTE-POINTS、PAR-WORLD-OPENING-BAY-DOWNSTREAM-GATE-POSITION、PAR-WORLD-OPENING-BAY-DOWNSTREAM-GATE-SIZE、PAR-WORLD-OPENING-BAY-CAVE-ROUTE-POINTS、PAR-WORLD-OPENING-BAY-BYPASS-MUD-OUTLINE、PAR-WORLD-OPENING-BAY-CAVE-POSITION、PAR-ENCOUNTERS-JAGUAR_STEALTH_HEALTH-AMBUSH_ANGLE、PAR-ENCOUNTERS-JAGUAR_PERCEPTION-CONFIRMATION_SECONDS、PAR-ENCOUNTERS-JAGUAR_PERCEPTION-FOV_DEGREES、PAR-ENCOUNTERS-JAGUAR_PERCEPTION-SIGHT_DISTANCE、PAR-ENCOUNTERS-JAGUAR_PERCEPTION-OCCLUDER_MASK、PAR-ENCOUNTERS-JAGUAR_ENCOUNTER-CHASE_DISTANCE、PAR-ENCOUNTERS-JAGUAR_ENCOUNTER-REPATH_SECONDS、PAR-ENCOUNTERS-JAGUAR_ENCOUNTER-LOST_SIGHT_SECONDS、PAR-ENCOUNTERS-JAGUAR_SEARCH-SEARCH_SECONDS、PAR-ENCOUNTERS-JAGUAR_SEARCH-CHECK_SECONDS、PAR-ENCOUNTERS-JAGUAR_MOTION-SEARCH_OFFSET、PAR-ENCOUNTERS-JAGUAR_MOTION-WAYPOINT_TOLERANCE、PAR-ENCOUNTERS-COMBAT_RESOLVER-OBSTACLE_MASK、PAR-ENCOUNTERS-COMBAT_RESOLVER-ATTACK_RADIUS、PAR-ENCOUNTERS-COMBAT_RESOLVER-ARC_DEGREES、PAR-ENCOUNTERS-JAGUAR_MOTHER_RECEIVER-PROTECTION_SECONDS、PAR-ENCOUNTERS-SPLASH_ESCAPE-INTERFERENCE_SECONDS、PAR-MOTHER-MOTHER-TURN_INTENT_THRESHOLD、PAR-TERRITORY-JAGUAR_ROUTINE-STALK_SPEED、PAR-TERRITORY-JAGUAR_ROUTINE-TRAVEL_SPEED、PAR-TERRITORY-JAGUAR_ROUTINE-ACCELERATION、PAR-TERRITORY-JAGUAR_ROUTINE-TURN_SPEED、PAR-TERRITORY-JAGUAR_ROUTINE-OBSERVE_SECONDS、PAR-FLOW-OPENING-JAGUAR-LAUNCH-POSITION、PAR-WORLD-ANIMAL_LAB-PROFILE-BODY_SIZE_M。输出是上述表达式的结果；不是另一个独立维护的配置值。
+
+代码来源：scripts/opening/opening_ambush.gd / scripts/opening/opening_jaguar_encounter.gd / scripts/opening/opening_refuge_threat.gd / scripts/opening/opening_escort.gd / scripts/opening/opening_jaguar.gd / scripts/level01/jaguar_encounter.gd / scripts/level01/jaguar_motion.gd / scripts/level01/jaguar_search.gd / scripts/level01/jaguar_stealth_health.gd / scripts/level01/jaguar_perception.gd / scripts/level01/combat_resolver.gd / scenes/opening/opening_sequence.tscn / scenes/opening/opening_bay.tscn / tests/opening_ambush_test.gd。公式状态：PROPOSED；Godot 4.7.2 无窗口回放覆盖连续扑咬、最后目击点搜索、超时回湾扑咬及两处合法伏击后沿水路撤到上游首点。窗口观感与设备 UNVERIFIED。。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
 
 #### F-FLOW-OPENING-SPLASH-ESCORT — 开场甩水、幼体领路与入湾
 

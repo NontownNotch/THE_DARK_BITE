@@ -1,5 +1,13 @@
 # 镜头、动物展示与界面
 
+## O07 避难湾回望
+
+母鳄和幼体到达避难湾后，镜头缓慢拉开并回望。豹正在回程洞外向前游，洞口也在画面里。母鳄在回望期间自行游到绕后路口，她停稳后镜头才拉回。Enter 可以略过剩余演出，仍等到路口到位时才切回。每轮只播放一次。[避难湾试玩](../../../docs/opening/PLAYTEST.md#o07-绕后与活体退场)
+
+镜头回到母鳄身后时，画面暂停并渐暗，显示「左右移动身体以向左右旋转」。左右移身或 A/D 触发后，字幕收起，画面恢复亮度。
+
+豹真正咬到母鳄时，她按来袭方向缩身，提示「母鳄被咬中」。母鳄同时出招也会缩身，咬合仍按原节奏完成。
+
 ## P 系列设计｜让动物的姿势讲清状态
 
 - **模型和比例（P00、P02、P03、P04）**。体型优先适配关卡通道和同屏比例。母鳄与幼体各有模型、骨骼和口腔，幼体保留自己的吻部、四肢和头身比例。母鳄有慢走、转身、划水、攻击和受击等片段；幼体用独立的待机和警觉动作。P04 动画预览已获用户确认，主关卡同屏比例和遮挡仍待复核。
@@ -356,6 +364,8 @@ Godot显示Python处理后的JPEG预览，不读取摄像头原始帧；预览�
 | <a id="par-presentation-opening-escort-camera-extra-arm-m"></a>**PAR-PRESENTATION-OPENING-ESCORT-CAMERA-EXTRA-ARM-M**<br>开场护送镜头加宽的目标臂长<br>五只幼体领路时，增加已有跟随镜头的目标臂长。 | 3.0 → 3.0 | 目标臂长 8.0 + 3.0 = 11.0 m；实际防碰撞收缩与视觉构图 UNVERIFIED。 | m<br>UNKNOWN | ↑UNKNOWN<br>↓UNKNOWN | PROPOSED / IMPLEMENTED |
 | <a id="par-presentation-opening-forward-dim-fade-seconds"></a>**PAR-PRESENTATION-OPENING-FORWARD-DIM-FADE-SECONDS**<br>开场教学暗层渐变时长<br>前进和咬合教学暂停都使用同样的暗层渐入和渐出时长。 | 0.4 → 0.4 | 使用正弦缓动。切回或到位后先留一帧，再用 0.4 s 渐暗。对应操作立即恢复，暗层在 0.4 s 内退去。 | s<br>UNKNOWN | ↑渐变更慢<br>↓渐变更快 | PROPOSED / IMPLEMENTED |
 | <a id="par-presentation-opening-forward-dim-opacity"></a>**PAR-PRESENTATION-OPENING-FORWARD-DIM-OPACITY**<br>开场教学暗层不透明度<br>前进和咬合教学暂停时将整幅画面压暗，保留顶部教学字幕的原亮度。 | 0.55 → 0.55 | 切回母鳄暂停及母鳄到达咬合位暂停共用此峰值。恢复时从当前透明度淡出，重开或离场清理。 | normalized opacity<br>0.0…1.0 | ↑底图变暗<br>↓保留更多底图亮度 | PROPOSED / IMPLEMENTED |
+| <a id="par-presentation-opening-junction-lookback-blend-seconds"></a>**PAR-PRESENTATION-OPENING-JUNCTION-LOOKBACK-BLEND-SECONDS**<br>避难湾回望的单侧过渡时长<br>控制从跟随转向回望及回到跟随各自的过渡时长。 | 1.25 → 1.25 | 两侧各 1.25 s。回镜等实际到位，正常回放中的稳定取景会延长。窗口观感 UNVERIFIED。 | s<br>UNKNOWN | ↑UNKNOWN<br>↓UNKNOWN | PROPOSED / VERIFIED |
+| <a id="par-presentation-opening-junction-lookback-camera-offset"></a>**PAR-PRESENTATION-OPENING-JUNCTION-LOOKBACK-CAMERA-OFFSET**<br>避难湾回望取景偏移<br>从豹眼与回程洞口的中点向西抬高并退开布置取景位置。 | [-3.5,4.6,8] → [-3.5,4.6,8] | 提前到湾内回望后，回放仍确认豹和回程洞口进入取景，豹与镜头间无遮挡。 | m<br>UNKNOWN | ↑UNKNOWN<br>↓UNKNOWN | PROPOSED / VERIFIED |
 | <a id="par-presentation-opening-rescue-alarm-caption-pixel-size"></a>**PAR-PRESENTATION-OPENING-RESCUE-ALARM-CAPTION-PIXEL-SIZE**<br>白木警报字幕字像素尺寸<br>历史头顶字幕尺寸。当前用屏幕字母 A 和水纹。 | 0.009 → N/A，已停用 | 历史头顶字幕尺寸。当前用屏幕字母 A 和水纹。 | m/pixel<br>UNKNOWN | ↑世界空间字幕加大<br>↓世界空间字幕缩小 | DEPRECATED / NOT_IMPLEMENTED |
 | <a id="par-presentation-opening-rescue-body-screen-bottom"></a>**PAR-PRESENTATION-OPENING-RESCUE-BODY-SCREEN-BOTTOM**<br>白木救援母体取景下沿<br>独立开场就绪时覆盖跟随镜头的母体构图。 | 0.76 → 0.76 | 独立开场键盘场景回归覆盖行为；节奏和观感由设计者验收（UNVERIFIED）。 | normalized screen y<br>UNKNOWN | ↑母体排在更靠画面下边<br>↓角色与动作更靠画面中央 | PROPOSED / IMPLEMENTED |
 | <a id="par-presentation-opening-rescue-tegu-visual-scale"></a>**PAR-PRESENTATION-OPENING-RESCUE-TEGU-VISUAL-SCALE**<br>白木蜥骨架展示倍率<br>沿用 Main 的当前展示量级。只缩放开场展示骨架。 | 1.3 → 1.3 | 独立开场键盘场景回归覆盖行为；节奏和观感由设计者验收（UNVERIFIED）。 | ratio<br>UNKNOWN | ↑画面中的蜥更大<br>↓画面中的蜥更小 | PROPOSED / IMPLEMENTED |
@@ -439,6 +449,20 @@ Godot显示Python处理后的JPEG预览，不读取摄像头原始帧；预览�
 ### 本系统公式与计算案例
 
 下列例子是说明运算步骤，不是新批准的设计值。每个公式的参数依赖由FORMULAS.json中的Parameter ID关联；同一参数修改后必须复核所有引用它的公式。
+
+#### F-PRESENTATION-OPENING-JUNCTION-LOOKBACK — 避难湾回望与绕后引导
+
+
+
+计算顺序：触发 = 入湾交接进入第 8 幕且未播放。镜头位置 = 首帧取景中点 + 场景偏移。每侧过渡 = clamp(配置时长, 0, 总时长 / 2)。
+
+取整：距离 m，时间 s，逐物理帧检测，不取整。。限制：每轮一次。单侧过渡最多占基础时长一半。回镜等待母体停稳，随后等新的左右意向。退离窗口时暂停自动游行意向。。条件：独立开场第 8 幕，母体与五只幼体实际入湾，或从 Shift+8 排演入湾完成。。
+
+例子：基础时长 4.0 s，两侧各 1.25 s，正常稳定取景至少 1.5 s。60 Hz 回放中路口停稳触发回镜，躯干前缘离路口约 0.05 m，豹在回望期间朝洞口前进约 5.05 m。
+
+输入参数ID：PAR-FLOW-OPENING-REVEAL-SECONDS、PAR-PRESENTATION-OPENING-JUNCTION-LOOKBACK-BLEND-SECONDS、PAR-PRESENTATION-OPENING-JUNCTION-LOOKBACK-CAMERA-OFFSET、PAR-PRESENTATION-OPENING-FORWARD-DIM-OPACITY、PAR-PRESENTATION-OPENING-FORWARD-DIM-FADE-SECONDS、PAR-WORLD-OPENING-BAY-REFUGE-POSITION、PAR-WORLD-OPENING-BAY-BYPASS-ENTRY-POSITION、PAR-WORLD-OPENING-BAY-CAVE-ROUTE-POINTS、PAR-MOTHER-OPENING-P06-BODY-Z-BOUNDS-M、PAR-MOTHER-OPENING-P06-BODY-WIDTH-SCALE、PAR-MOTHER-MOTHER-COLLISION_MARGIN、PAR-MOTHER-MOTHER-TURN_INTENT_THRESHOLD、PAR-FLOW-OPENING-ESCORT-FOLLOW-GAP-M、PAR-WORLD-ANIMAL_LAB-PROFILE-BODY_SIZE_M、PAR-TERRITORY-JAGUAR_ROUTINE-STALK_SPEED、PAR-PRESENTATION-CAMERA_RIG-DEFAULT_PROFILE。输出是上述表达式的结果；不是另一个独立维护的配置值。
+
+代码来源：scenes/opening/opening_sequence.tscn / scripts/opening/opening_sequence.gd / scripts/opening/opening_escort.gd / scripts/opening/opening_ambush.gd / tests/opening_escort_test.gd。公式状态：PROPOSED；Godot 4.7.2 无窗口键盘回放。窗口镜头观感 UNVERIFIED。。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
 
 #### F-P13-SPLASH-POSE — 激水花的蓄力、落点与回姿
 

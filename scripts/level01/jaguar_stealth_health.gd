@@ -2,9 +2,10 @@ extends Node
 ## Only CombatResolver's single semantic impact may enter this receiver.
 signal stealth_hit_received(count: int)
 signal jaguar_killed
+const DEFAULT_AMBUSH_ANGLE := 180.0
 @export var required_hits := 2
 @export var stagger_seconds := 1.2
-@export_range(0, 180) var ambush_angle := 180.0
+@export_range(0, 180) var ambush_angle := DEFAULT_AMBUSH_ANGLE
 @export_range(0.1, 1) var alert_check_scale := 0.5
 var stealth_hit_count := 0
 var stagger_remaining := 0.0
@@ -46,14 +47,7 @@ func _apply_attack(id: int) -> bool:
 	_last_id = id
 	if stagger_remaining > 0 or not rearmed or actor.perception.target_confirmed or _interfered():
 		return false
-	# Range, mother's frontal arc, real obstacles and cooldown were checked by CombatResolver.
-	var offset: Vector3 = actor._mother.global_position - actor.global_position
-	offset.y = 0
-	if offset.is_zero_approx():
-		return false
-	var rear: Vector3 = actor.global_basis.z
-	rear.y = 0
-	if rear.normalized().dot(offset.normalized()) < cos(deg_to_rad(clampf(ambush_angle, 0, 180) * .5)) - 0.000001:
+	if not is_in_ambush_arc(actor, actor._mother.global_position, ambush_angle):
 		return false
 	stealth_hit_count += 1
 	rearmed = false
@@ -104,3 +98,11 @@ func advance(delta: float) -> bool:
 
 func _interfered() -> bool:
 	return actor.perception.visual_interference > 0 or actor.perception.reason == "visual_interference" or actor.encounter.disruption.active
+
+## Both encounters use the same side/rear arc after CombatResolver validates contact.
+static func is_in_ambush_arc(observer: Node3D, attacker_position: Vector3, angle := DEFAULT_AMBUSH_ANGLE) -> bool:
+	var offset := (attacker_position - observer.global_position).slide(Vector3.UP)
+	if offset.is_zero_approx():
+		return false
+	var rear := observer.global_basis.z.slide(Vector3.UP)
+	return rear.normalized().dot(offset.normalized()) >= cos(deg_to_rad(clampf(angle, 0, 180) * 0.5)) - 0.000001

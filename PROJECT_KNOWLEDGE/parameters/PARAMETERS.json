@@ -1,5 +1,1173 @@
 [
 {
+    "parameter_id": "PAR-WORLD-OPENING-BAY-COAST-ROUTE-POINTS",
+    "chinese_name": "开场主水道曲线路点",
+    "purpose": "豹绕行推进时沿主水道接近避难湾，命中后逆向游到主水道上游首点。",
+    "system": "world",
+    "category": "H",
+    "official_design_value": "UNKNOWN",
+    "proposed_design_value": [
+        [
+            0,
+            0.075,
+            -8
+        ],
+        [
+            0,
+            0.075,
+            1
+        ],
+        [
+            0,
+            0.075,
+            14
+        ],
+        [
+            0,
+            0.075,
+            23
+        ],
+        [
+            0.1,
+            0.075,
+            31
+        ],
+        [
+            -0.95,
+            0.075,
+            37.8
+        ],
+        [
+            -1.7,
+            0.075,
+            41.163
+        ],
+        [
+            -2.5,
+            0.075,
+            42.165
+        ],
+        [
+            -4,
+            0.075,
+            45
+        ],
+        [
+            -4,
+            0.075,
+            54.896
+        ],
+        [
+            -4.2,
+            0.075,
+            57.275
+        ],
+        [
+            -4.7,
+            0.075,
+            65.2
+        ]
+    ],
+    "default_value": [
+        [
+            0,
+            0.075,
+            -8
+        ],
+        [
+            0,
+            0.075,
+            1
+        ],
+        [
+            0,
+            0.075,
+            14
+        ],
+        [
+            0,
+            0.075,
+            23
+        ],
+        [
+            0.1,
+            0.075,
+            31
+        ],
+        [
+            -0.95,
+            0.075,
+            37.8
+        ],
+        [
+            -1.7,
+            0.075,
+            41.163
+        ],
+        [
+            -2.5,
+            0.075,
+            42.165
+        ],
+        [
+            -4,
+            0.075,
+            45
+        ],
+        [
+            -4,
+            0.075,
+            54.896
+        ],
+        [
+            -4.2,
+            0.075,
+            57.275
+        ],
+        [
+            -4.7,
+            0.075,
+            65.2
+        ]
+    ],
+    "current_implementation_value": [
+        [
+            0,
+            0.075,
+            -8
+        ],
+        [
+            0,
+            0.075,
+            1
+        ],
+        [
+            0,
+            0.075,
+            14
+        ],
+        [
+            0,
+            0.075,
+            23
+        ],
+        [
+            0.1,
+            0.075,
+            31
+        ],
+        [
+            -0.95,
+            0.075,
+            37.8
+        ],
+        [
+            -1.7,
+            0.075,
+            41.163
+        ],
+        [
+            -2.5,
+            0.075,
+            42.165
+        ],
+        [
+            -4,
+            0.075,
+            45
+        ],
+        [
+            -4,
+            0.075,
+            54.896
+        ],
+        [
+            -4.2,
+            0.075,
+            57.275
+        ],
+        [
+            -4.7,
+            0.075,
+            65.2
+        ]
+    ],
+    "runtime_effective_value": "推进沿浅滩到湾的尾段。撤离从可达上游侧路点逆向续接至首点，采用豹浮姿高度；定向下游伏击实到 (0, -0.105, -7.999217) m。",
+    "data_type": "Vector3[]",
+    "unit": "m",
+    "minimum": "UNKNOWN",
+    "maximum": "UNKNOWN",
+    "step": "N/A",
+    "range_scope": "独立开场的原场景标记和水路线。",
+    "formula_ids": [
+        "F-FLOW-OPENING-AMBUSH"
+    ],
+    "calculation_dependencies": [
+        "PAR-WORLD-OPENING-BAY-REFUGE-POSITION"
+    ],
+    "file_path": "scenes/opening/opening_bay.tscn",
+    "node_path": "Bay/Routes/Coast",
+    "script_or_resource_property": "curve",
+    "source_line": 492,
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [
+        "scripts/opening/opening_ambush.gd"
+    ],
+    "affected_modules": [
+        "scenes/opening/opening_bay.tscn",
+        "scripts/opening/opening_ambush.gd",
+        "tests/opening_ambush_test.gd"
+    ],
+    "data_source": "现有独立开场场景和定向键盘回放。",
+    "git_commit": "b7e0739 + O07 upstream retreat workspace",
+    "last_verified": "2026-11-25",
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "Godot 4.7.2 无窗口键盘回放走完绕后、下游伏击与上游水中退出。窗口观感与实体设备 UNVERIFIED。",
+    "evidence_refs": [
+        "logs/agent_workflow/o07_jaguar_bay_approach/ambush-engine.log",
+        "logs/agent_workflow/o07_upstream_retreat/ambush.txt"
+    ],
+    "history": [
+        {
+            "date": "2026-11-25",
+            "git_commit": "b7e0739 + O07 jaguar bay approach workspace",
+            "before": "现有排演路点",
+            "after": "原数值开始参与第 8 幕豹推进或出洞判定",
+            "reason": "豹绕行推进时沿原主水道接近避难湾，命中后沿同一通道回浅滩。",
+            "approval": "行为由用户指定，场景坐标维持提案。"
+        },
+        {
+            "date": "2026-11-25",
+            "git_commit": "b7e0739 + O07 upstream retreat workspace",
+            "before": "撤离水段在浅滩接旧岸线",
+            "after": "原坐标不动，撤离续游至 Coast 首点",
+            "reason": "用户指定沿水路向上游撤离。",
+            "approval": "行为已指定，坐标维持提案。"
+        }
+    ]
+},
+{
+    "parameter_id": "PAR-WORLD-OPENING-BAY-DOWNSTREAM-ROUTE-POINTS",
+    "chinese_name": "开场下游曲线路点",
+    "purpose": "确认西口出洞后，豹利用空气墙前的第一个湾外路点，留出合法侧后咬合空间。",
+    "system": "world",
+    "category": "H",
+    "official_design_value": "UNKNOWN",
+    "proposed_design_value": [
+        [
+            -4.7,
+            0.075,
+            65.2
+        ],
+        [
+            -4.5,
+            0.075,
+            75.7
+        ],
+        [
+            -4.5,
+            0.075,
+            89.7
+        ],
+        [
+            -4.5,
+            0.075,
+            102.7
+        ]
+    ],
+    "default_value": [
+        [
+            -4.7,
+            0.075,
+            65.2
+        ],
+        [
+            -4.5,
+            0.075,
+            75.7
+        ],
+        [
+            -4.5,
+            0.075,
+            89.7
+        ],
+        [
+            -4.5,
+            0.075,
+            102.7
+        ]
+    ],
+    "current_implementation_value": [
+        [
+            -4.7,
+            0.075,
+            65.2
+        ],
+        [
+            -4.5,
+            0.075,
+            75.7
+        ],
+        [
+            -4.5,
+            0.075,
+            89.7
+        ],
+        [
+            -4.5,
+            0.075,
+            102.7
+        ]
+    ],
+    "runtime_effective_value": "豹在第二控制点实际停止并面向下游。其 Z=75.7 m 在空气墙前，真实侧后咬合成功。",
+    "data_type": "Vector3[]",
+    "unit": "m",
+    "minimum": "UNKNOWN",
+    "maximum": "UNKNOWN",
+    "step": "N/A",
+    "range_scope": "独立开场的原场景标记和水路线。",
+    "formula_ids": [
+        "F-FLOW-OPENING-AMBUSH"
+    ],
+    "calculation_dependencies": [
+        "PAR-WORLD-OPENING-BAY-DOWNSTREAM-GATE-POSITION",
+        "PAR-WORLD-OPENING-BAY-DOWNSTREAM-GATE-SIZE",
+        "PAR-WORLD-OPENING-BAY-REFUGE-POSITION"
+    ],
+    "file_path": "scenes/opening/opening_bay.tscn",
+    "node_path": "Bay/Routes/Downstream",
+    "script_or_resource_property": "curve",
+    "source_line": 489,
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [
+        "scripts/opening/opening_ambush.gd"
+    ],
+    "affected_modules": [
+        "scenes/opening/opening_bay.tscn",
+        "scripts/opening/opening_ambush.gd",
+        "tests/opening_ambush_test.gd"
+    ],
+    "data_source": "现有独立开场场景和定向键盘回放。",
+    "git_commit": "b7e0739 + O07 jaguar bay approach workspace",
+    "last_verified": "2026-11-25",
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "Godot 4.7.2 无窗口键盘回放走完绕后、下游伏击与沿岸退出。窗口观感与实体设备 UNVERIFIED。",
+    "evidence_refs": [
+        "logs/agent_workflow/o07_jaguar_bay_approach/ambush-engine.log"
+    ],
+    "history": [
+        {
+            "date": "2026-11-25",
+            "git_commit": "b7e0739 + O07 jaguar bay approach workspace",
+            "before": "现有排演路点",
+            "after": "原数值开始参与第 8 幕豹推进或出洞判定",
+            "reason": "确认西口出洞后，豹利用空气墙前的第一个湾外路点，留出合法侧后咬合空间。",
+            "approval": "行为由用户指定，场景坐标维持提案。"
+        }
+    ]
+},
+{
+    "parameter_id": "PAR-WORLD-OPENING-BAY-CAVE-CENTER-POSITION",
+    "chinese_name": "开场回程洞中心标记",
+    "purpose": "结合实体顶盖射线区分东半段进洞和西侧出洞。",
+    "system": "world",
+    "category": "H",
+    "official_design_value": "UNKNOWN",
+    "proposed_design_value": [
+        7,
+        0,
+        45.7
+    ],
+    "default_value": [
+        7,
+        0,
+        45.7
+    ],
+    "current_implementation_value": [
+        7,
+        0,
+        45.7
+    ],
+    "runtime_effective_value": "东半段收到顶盖遮挡后，西侧顶盖解除才开放豹的下游推进。键盘完整穿洞回放通过。",
+    "data_type": "Vector3",
+    "unit": "m",
+    "minimum": "UNKNOWN",
+    "maximum": "UNKNOWN",
+    "step": "N/A",
+    "range_scope": "独立开场的原场景标记和水路线。",
+    "formula_ids": [
+        "F-FLOW-OPENING-AMBUSH"
+    ],
+    "calculation_dependencies": [
+        "PAR-WORLD-OPENING-BAY-CAVE-ROUTE-POINTS"
+    ],
+    "file_path": "scenes/opening/opening_bay.tscn",
+    "node_path": "Bay/Marks/CaveCenter",
+    "script_or_resource_property": "position",
+    "source_line": 472,
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [
+        "scripts/opening/opening_ambush.gd"
+    ],
+    "affected_modules": [
+        "scenes/opening/opening_bay.tscn",
+        "scripts/opening/opening_ambush.gd",
+        "tests/opening_ambush_test.gd"
+    ],
+    "data_source": "现有独立开场场景和定向键盘回放。",
+    "git_commit": "b7e0739 + O07 jaguar bay approach workspace",
+    "last_verified": "2026-11-25",
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "Godot 4.7.2 无窗口键盘回放走完绕后、下游伏击与沿岸退出。窗口观感与实体设备 UNVERIFIED。",
+    "evidence_refs": [
+        "logs/agent_workflow/o07_jaguar_bay_approach/ambush-engine.log"
+    ],
+    "history": [
+        {
+            "date": "2026-11-25",
+            "git_commit": "b7e0739 + O07 jaguar bay approach workspace",
+            "before": "现有排演路点",
+            "after": "原数值开始参与第 8 幕豹推进或出洞判定",
+            "reason": "结合实体顶盖射线区分东半段进洞和西侧出洞。",
+            "approval": "行为由用户指定，场景坐标维持提案。"
+        }
+    ]
+},
+{
+    "parameter_id": "PAR-WORLD-OPENING-BAY-DOWNSTREAM-GATE-POSITION",
+    "chinese_name": "开场下游空气墙位置",
+    "purpose": "在绕后入口之后封住下游并给岔口留出转向空间。",
+    "system": "world",
+    "category": "H",
+    "official_design_value": "UNKNOWN",
+    "proposed_design_value": [
+        -4,
+        -0.2,
+        77.75
+    ],
+    "default_value": [
+        -4,
+        -0.2,
+        77.75
+    ],
+    "current_implementation_value": [
+        -4,
+        -0.2,
+        77.75
+    ],
+    "runtime_effective_value": "定向回放前进和咬合未越过迎水面，主要水路和绕后可用。",
+    "data_type": "Vector3",
+    "unit": "m",
+    "minimum": "UNKNOWN",
+    "maximum": "UNKNOWN",
+    "step": "N/A",
+    "range_scope": "独立开场灰盒场景。",
+    "formula_ids": [
+        "F-WORLD-OPENING-DOWNSTREAM-GATE"
+    ],
+    "calculation_dependencies": [
+        "PAR-WORLD-OPENING-BAY-BYPASS-ENTRY-POSITION",
+        "PAR-WORLD-OPENING-BAY-BYPASS-ROUTE-POINTS"
+    ],
+    "file_path": "scenes/opening/opening_sequence.tscn",
+    "node_path": "OpeningSequence/DownstreamGate",
+    "script_or_resource_property": "position",
+    "source_line": 195,
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [
+        "scripts/opening/opening_sequence.gd"
+    ],
+    "affected_modules": [
+        "scenes/opening/opening_sequence.tscn",
+        "scripts/opening/opening_sequence.gd",
+        "tests/opening_ambush_test.gd"
+    ],
+    "data_source": "独立开场场景和 Godot 4.7.2 定向回放。",
+    "git_commit": "b7e0739 + O07 downstream gate workspace",
+    "last_verified": "2026-11-25",
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "Godot 4.7.2 回放检查前进、咬合、主水道回退、绕后通行、流程关闭与开启。实际窗口观感 UNVERIFIED。",
+    "evidence_refs": [
+        "logs/agent_workflow/o07_downstream_gate/ambush-invisible-engine.log"
+    ],
+    "history": [
+        {
+            "date": "2026-11-25",
+            "git_commit": "b7e0739 + O07 downstream gate workspace",
+            "before": "未封闭下游",
+            "after": [
+                -4,
+                -0.2,
+                77.75
+            ],
+            "reason": "在绕后入口之后封住下游并给岔口留出转向空间。",
+            "approval": "空气墙由用户指定，具体碰撞布置为提案。"
+        }
+    ]
+},
+{
+    "parameter_id": "PAR-WORLD-OPENING-BAY-DOWNSTREAM-GATE-SIZE",
+    "chinese_name": "开场下游空气墙尺寸",
+    "purpose": "空气墙碰撞体与两岸和水底相接，正前方和靠岸方向均封闭。",
+    "system": "world",
+    "category": "H",
+    "official_design_value": "UNKNOWN",
+    "proposed_design_value": [
+        16.4,
+        2,
+        1.1
+    ],
+    "default_value": [
+        16.4,
+        2,
+        1.1
+    ],
+    "current_implementation_value": [
+        16.4,
+        2,
+        1.1
+    ],
+    "runtime_effective_value": "实体接通两岸。团聚中仍挡路，测试提交完成后移除碰撞，R 恢复。",
+    "data_type": "Vector3",
+    "unit": "m",
+    "minimum": "UNKNOWN",
+    "maximum": "UNKNOWN",
+    "step": "N/A",
+    "range_scope": "独立开场灰盒场景。",
+    "formula_ids": [
+        "F-WORLD-OPENING-DOWNSTREAM-GATE"
+    ],
+    "calculation_dependencies": [
+        "PAR-WORLD-OPENING-BAY-BYPASS-BANK-OUTLINE",
+        "PAR-WORLD-OPENING-BAY-DOWNSTREAM-GATE-POSITION"
+    ],
+    "file_path": "scenes/opening/opening_sequence.tscn",
+    "node_path": "OpeningSequence/DownstreamGate/Shape",
+    "script_or_resource_property": "size",
+    "source_line": 15,
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [
+        "scripts/opening/opening_sequence.gd"
+    ],
+    "affected_modules": [
+        "scenes/opening/opening_sequence.tscn",
+        "scripts/opening/opening_sequence.gd",
+        "tests/opening_ambush_test.gd"
+    ],
+    "data_source": "独立开场场景和 Godot 4.7.2 定向回放。",
+    "git_commit": "b7e0739 + O07 downstream gate workspace",
+    "last_verified": "2026-11-25",
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "Godot 4.7.2 回放检查前进、咬合、主水道回退、绕后通行、流程关闭与开启。实际窗口观感 UNVERIFIED。",
+    "evidence_refs": [
+        "logs/agent_workflow/o07_downstream_gate/ambush-invisible-engine.log"
+    ],
+    "history": [
+        {
+            "date": "2026-11-25",
+            "git_commit": "b7e0739 + O07 downstream gate workspace",
+            "before": "未封闭下游",
+            "after": [
+                16.4,
+                2,
+                1.1
+            ],
+            "reason": "空气墙碰撞体与两岸和水底相接，正前方和靠岸方向均封闭。",
+            "approval": "空气墙由用户指定，具体碰撞布置为提案。"
+        }
+    ]
+},
+{
+    "parameter_id": "PAR-PRESENTATION-OPENING-JUNCTION-LOOKBACK-BLEND-SECONDS",
+    "chinese_name": "避难湾回望的单侧过渡时长",
+    "system": "presentation",
+    "category": "I",
+    "purpose": "控制从跟随转向回望及回到跟随各自的过渡时长。",
+    "official_design_value": "UNKNOWN",
+    "proposed_design_value": 1.25,
+    "default_value": 1.25,
+    "current_implementation_value": 1.25,
+    "runtime_effective_value": "两侧各 1.25 s。回镜等实际到位，正常回放中的稳定取景会延长。窗口观感 UNVERIFIED。",
+    "data_type": "float",
+    "unit": "s",
+    "minimum": "UNKNOWN",
+    "maximum": "UNKNOWN",
+    "step": "N/A",
+    "range_scope": "运行时限幅至 [0,镜头总时长的一半]。",
+    "formula_ids": [
+        "F-PRESENTATION-OPENING-JUNCTION-LOOKBACK"
+    ],
+    "calculation_dependencies": [
+        "PAR-FLOW-OPENING-REVEAL-SECONDS"
+    ],
+    "file_path": "scripts/opening/opening_sequence.gd",
+    "node_path": "script",
+    "script_or_resource_property": "junction_lookback_blend_seconds",
+    "source_line": 19,
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [
+        "scripts/opening/opening_sequence.gd"
+    ],
+    "affected_modules": [
+        "scripts/opening/opening_sequence.gd",
+        "scripts/opening/opening_ambush.gd",
+        "tests/opening_escort_test.gd"
+    ],
+    "data_source": "开场场景、脚本和定向回放。",
+    "git_commit": "b7e0739 + O07 refuge lookback workspace",
+    "last_verified": "2026-11-25",
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "Godot 4.7.2 无窗口键盘回放。窗口镜头观感 UNVERIFIED。",
+    "evidence_refs": [
+        "logs/agent_workflow/o07_junction_lookback/escort-final-engine.log",
+        "logs/agent_workflow/o07_refuge_lookback/escort-final-engine.log",
+        "logs/agent_workflow/o07_arrival_camera_handoff/escort-engine.log"
+    ],
+    "history": [
+        {
+            "date": "2026-11-24",
+            "git_commit": "b7e0739 + O07 junction lookback workspace",
+            "before": "未配置",
+            "after": 0.5,
+            "reason": "到达绕后路口时展示正在洞外前进的豹。",
+            "approval": "触发位置由用户指定，时长和取景偏移为提案。"
+        },
+        {
+            "date": "2026-11-25",
+            "git_commit": "b7e0739 + O07 refuge lookback workspace",
+            "before": 0.5,
+            "after": 1.25,
+            "reason": "回望提前至避难湾并放慢拉镜。",
+            "approval": "减慢由用户指定，具体时长为提案。"
+        },
+        {
+            "date": "2026-11-25",
+            "git_commit": "b7e0739 + O07 arrival camera handoff workspace",
+            "before": "单侧 1.25 s，按固定计时回镜",
+            "after": "单侧仍为 1.25 s，到路口停稳才回镜",
+            "reason": "镜头交还时母鳄须已停在绕后路口。",
+            "approval": "交接顺序由用户指定，过渡时长仍为提案。"
+        }
+    ]
+},
+{
+    "parameter_id": "PAR-PRESENTATION-OPENING-JUNCTION-LOOKBACK-CAMERA-OFFSET",
+    "chinese_name": "避难湾回望取景偏移",
+    "system": "presentation",
+    "category": "I",
+    "purpose": "从豹眼与回程洞口的中点向西抬高并退开布置取景位置。",
+    "official_design_value": "UNKNOWN",
+    "proposed_design_value": [
+        -3.5,
+        4.6,
+        8
+    ],
+    "default_value": [
+        -3.5,
+        4.6,
+        8
+    ],
+    "current_implementation_value": [
+        -3.5,
+        4.6,
+        8
+    ],
+    "runtime_effective_value": "提前到湾内回望后，回放仍确认豹和回程洞口进入取景，豹与镜头间无遮挡。",
+    "data_type": "Vector3",
+    "unit": "m",
+    "minimum": "UNKNOWN",
+    "maximum": "UNKNOWN",
+    "step": "N/A",
+    "range_scope": "仅独立开场第 8 幕。",
+    "formula_ids": [
+        "F-PRESENTATION-OPENING-JUNCTION-LOOKBACK"
+    ],
+    "calculation_dependencies": [],
+    "file_path": "scenes/opening/opening_sequence.tscn",
+    "node_path": "Reveal/Jaguar",
+    "script_or_resource_property": "position",
+    "source_line": 162,
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [
+        "scripts/opening/opening_sequence.gd"
+    ],
+    "affected_modules": [
+        "scripts/opening/opening_sequence.gd",
+        "scripts/opening/opening_ambush.gd",
+        "tests/opening_escort_test.gd"
+    ],
+    "data_source": "开场场景、脚本和定向回放。",
+    "git_commit": "b7e0739 + O07 refuge lookback workspace",
+    "last_verified": "2026-11-25",
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "Godot 4.7.2 无窗口键盘回放。窗口镜头观感 UNVERIFIED。",
+    "evidence_refs": [
+        "logs/agent_workflow/o07_junction_lookback/escort-final-engine.log",
+        "logs/agent_workflow/o07_refuge_lookback/escort-final-engine.log"
+    ],
+    "history": [
+        {
+            "date": "2026-11-24",
+            "git_commit": "b7e0739 + O07 junction lookback workspace",
+            "before": "已有未使用的镜头放置 Vector3(0, 5, 21)",
+            "after": [
+                -3.5,
+                4.6,
+                8
+            ],
+            "reason": "到达绕后路口时展示正在洞外前进的豹。",
+            "approval": "触发位置由用户指定，时长和取景偏移为提案。"
+        }
+    ]
+},
+{
+    "parameter_id": "PAR-WORLD-OPENING-BAY-AMBUSH-WATCH-POSITION",
+    "chinese_name": "豹搜索的洞口观察点",
+    "system": "world",
+    "category": "H",
+    "purpose": "豹在湾外停下查看洞口，母鳄可从西口观察。",
+    "official_design_value": "UNKNOWN",
+    "proposed_design_value": [
+        -3.6,
+        0,
+        41.15
+    ],
+    "default_value": [
+        -3.6,
+        0,
+        41.15
+    ],
+    "current_implementation_value": [
+        -3.6,
+        0,
+        41.15
+    ],
+    "runtime_effective_value": "取场景 XZ，Y 由开场水线计算，实际回放可裁入镜头且无实体抵挡。",
+    "unit": "m",
+    "data_type": "Vector3",
+    "minimum": "UNKNOWN",
+    "maximum": "UNKNOWN",
+    "step": "N/A",
+    "range_scope": "独立开场第 8 幕的场景布置。",
+    "formula_ids": [
+        "F-FLOW-OPENING-AMBUSH"
+    ],
+    "calculation_dependencies": [
+        "PAR-WORLD-OPENING-BAY-CAVE-ROUTE-POINTS"
+    ],
+    "file_path": "scenes/opening/opening_sequence.tscn",
+    "node_path": "JaguarAmbush/Search/WatchMouth",
+    "script_or_resource_property": "position",
+    "source_line": 117,
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [
+        "scripts/opening/opening_ambush.gd"
+    ],
+    "affected_modules": [
+        "scripts/opening/opening_ambush.gd",
+        "scripts/opening/opening_jaguar.gd",
+        "tests/opening_ambush_test.gd"
+    ],
+    "data_source": "独立开场场景和实际使用生产模块的 Godot 键盘回放。",
+    "git_commit": "b7e0739 + O07 workspace",
+    "last_verified": "2026-11-24",
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "Godot 4.7.2 无窗口定向回放。窗口观感与设备 UNVERIFIED。",
+    "evidence_refs": [
+        "logs/agent_workflow/o07_ambush/ambush-release-engine.log"
+    ],
+    "history": [
+        {
+            "date": "2026-11-24",
+            "git_commit": "b7e0739 + O07 workspace",
+            "before": "未配置",
+            "after": [
+                -3.6,
+                0,
+                41.15
+            ],
+            "reason": "豹在湾外停下查看洞口，母鳄可从西口观察。",
+            "approval": "具体布置为提案"
+        }
+    ]
+},
+{
+    "parameter_id": "PAR-WORLD-OPENING-BAY-AMBUSH-WATCH-YAW",
+    "chinese_name": "豹洞口观察朝向",
+    "system": "world",
+    "category": "H",
+    "purpose": "豹能从该点看到西口的母鳄，从而提供可重试的暴露机会。",
+    "official_design_value": "UNKNOWN",
+    "proposed_design_value": 3.141593,
+    "default_value": 3.141593,
+    "current_implementation_value": 3.141593,
+    "runtime_effective_value": "观察时回转至 +Z 方向。",
+    "unit": "rad",
+    "data_type": "float",
+    "minimum": "UNKNOWN",
+    "maximum": "UNKNOWN",
+    "step": "N/A",
+    "range_scope": "独立开场第 8 幕的场景布置。",
+    "formula_ids": [
+        "F-FLOW-OPENING-AMBUSH"
+    ],
+    "calculation_dependencies": [
+        "PAR-WORLD-OPENING-BAY-AMBUSH-WATCH-POSITION"
+    ],
+    "file_path": "scenes/opening/opening_sequence.tscn",
+    "node_path": "JaguarAmbush/Search/WatchMouth",
+    "script_or_resource_property": "rotation:y",
+    "source_line": 118,
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [
+        "scripts/opening/opening_ambush.gd"
+    ],
+    "affected_modules": [
+        "scripts/opening/opening_ambush.gd",
+        "scripts/opening/opening_jaguar.gd",
+        "tests/opening_ambush_test.gd"
+    ],
+    "data_source": "独立开场场景和实际使用生产模块的 Godot 键盘回放。",
+    "git_commit": "b7e0739 + O07 workspace",
+    "last_verified": "2026-11-24",
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "Godot 4.7.2 无窗口定向回放。窗口观感与设备 UNVERIFIED。",
+    "evidence_refs": [
+        "logs/agent_workflow/o07_ambush/ambush-release-engine.log"
+    ],
+    "history": [
+        {
+            "date": "2026-11-24",
+            "git_commit": "b7e0739 + O07 workspace",
+            "before": "未配置",
+            "after": 3.141593,
+            "reason": "豹能从该点看到西口的母鳄，从而提供可重试的暴露机会。",
+            "approval": "具体布置为提案"
+        }
+    ]
+},
+{
+    "parameter_id": "PAR-WORLD-OPENING-BAY-AMBUSH-SHOAL-POSITION",
+    "chinese_name": "豹搜索的浅水观察点",
+    "system": "world",
+    "category": "H",
+    "purpose": "在浅水朝上游观察，留出从回程洞方向接近其侧后的机会。",
+    "official_design_value": "UNKNOWN",
+    "proposed_design_value": [
+        -1,
+        0,
+        37.5
+    ],
+    "default_value": [
+        -1,
+        0,
+        37.5
+    ],
+    "current_implementation_value": [
+        -1,
+        0,
+        37.5
+    ],
+    "runtime_effective_value": "使用场景 XZ 与原退水浮姿高度；该点局部前向为 -Z。",
+    "unit": "m",
+    "data_type": "Vector3",
+    "minimum": "UNKNOWN",
+    "maximum": "UNKNOWN",
+    "step": "N/A",
+    "range_scope": "独立开场第 8 幕的场景布置。",
+    "formula_ids": [
+        "F-FLOW-OPENING-AMBUSH"
+    ],
+    "calculation_dependencies": [
+        "PAR-WORLD-OPENING-BAY-AMBUSH-WATCH-POSITION"
+    ],
+    "file_path": "scenes/opening/opening_sequence.tscn",
+    "node_path": "JaguarAmbush/Search/CheckShoal",
+    "script_or_resource_property": "position",
+    "source_line": 121,
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [
+        "scripts/opening/opening_ambush.gd"
+    ],
+    "affected_modules": [
+        "scripts/opening/opening_ambush.gd",
+        "scripts/opening/opening_jaguar.gd",
+        "tests/opening_ambush_test.gd"
+    ],
+    "data_source": "独立开场场景和实际使用生产模块的 Godot 键盘回放。",
+    "git_commit": "b7e0739 + O07 workspace",
+    "last_verified": "2026-11-24",
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "Godot 4.7.2 无窗口定向回放。窗口观感与设备 UNVERIFIED。",
+    "evidence_refs": [
+        "logs/agent_workflow/o07_ambush/ambush-release-engine.log"
+    ],
+    "history": [
+        {
+            "date": "2026-11-24",
+            "git_commit": "b7e0739 + O07 workspace",
+            "before": "未配置",
+            "after": [
+                -1,
+                0,
+                37.5
+            ],
+            "reason": "在浅水朝上游观察，留出从回程洞方向接近其侧后的机会。",
+            "approval": "具体布置为提案"
+        }
+    ]
+},
+{
+    "parameter_id": "PAR-WORLD-OPENING-BAY-JAGUAR-RETREAT-POINTS",
+    "chinese_name": "开场豹岸撤出曲线路点",
+    "system": "world",
+    "category": "H",
+    "purpose": "原灰盒豹岸退场路径，保留供场景标注。",
+    "official_design_value": "UNKNOWN",
+    "proposed_design_value": [
+        [
+            6.5,
+            0.61,
+            30.5
+        ],
+        [
+            11,
+            0.61,
+            30.5
+        ],
+        [
+            15.5,
+            0.61,
+            30.5
+        ],
+        [
+            19,
+            0.61,
+            27
+        ],
+        [
+            25,
+            0.61,
+            26
+        ]
+    ],
+    "default_value": [
+        [
+            6.5,
+            0.61,
+            30.5
+        ],
+        [
+            11,
+            0.61,
+            30.5
+        ],
+        [
+            15.5,
+            0.61,
+            30.5
+        ],
+        [
+            19,
+            0.61,
+            27
+        ],
+        [
+            25,
+            0.61,
+            26
+        ]
+    ],
+    "current_implementation_value": [
+        [
+            6.5,
+            0.61,
+            30.5
+        ],
+        [
+            11,
+            0.61,
+            30.5
+        ],
+        [
+            15.5,
+            0.61,
+            30.5
+        ],
+        [
+            19,
+            0.61,
+            27
+        ],
+        [
+            25,
+            0.61,
+            26
+        ]
+    ],
+    "runtime_effective_value": "灰盒路线可视标注。第 8 幕实际撤离已改用主水道首点。",
+    "unit": "m",
+    "data_type": "Vector3[]",
+    "minimum": "UNKNOWN",
+    "maximum": "UNKNOWN",
+    "step": "N/A",
+    "range_scope": "独立开场第 8 幕的场景布置。",
+    "formula_ids": [],
+    "calculation_dependencies": [],
+    "file_path": "scenes/opening/opening_bay.tscn",
+    "node_path": "Bay/Routes/JaguarRetreat",
+    "script_or_resource_property": "curve",
+    "source_line": 483,
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": ["scripts/opening/opening_bay.gd"],
+    "affected_modules": ["scripts/opening/opening_bay.gd", "tests/opening_bay_test.gd"],
+    "data_source": "独立开场场景和实际使用生产模块的 Godot 键盘回放。",
+    "git_commit": "b7e0739 + O07 workspace",
+    "last_verified": "2026-11-24",
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "Godot 4.7.2 无窗口定向回放。窗口观感与设备 UNVERIFIED。",
+    "evidence_refs": [
+        "logs/agent_workflow/o07_ambush/ambush-release-engine.log"
+    ],
+    "history": [
+        {
+            "date": "2026-11-24",
+            "git_commit": "b7e0739 + O07 workspace",
+            "before": "原有排演曲线，未驱动第 8 幕",
+            "after": [
+                [
+                    6.5,
+                    0.61,
+                    30.5
+                ],
+                [
+                    11,
+                    0.61,
+                    30.5
+                ],
+                [
+                    15.5,
+                    0.61,
+                    30.5
+                ],
+                [
+                    19,
+                    0.61,
+                    27
+                ],
+                [
+                    25,
+                    0.61,
+                    26
+                ]
+            ],
+            "reason": "保留原灰盒退岸轨迹，连成首次侧后咬中后的活体撤离路线。",
+            "approval": "具体布置为提案"
+        },
+        {
+            "date": "2026-11-25",
+            "git_commit": "b7e0739 + O07 upstream retreat workspace",
+            "before": "第 8 幕活体撤离使用",
+            "after": "场景值原样保留，退回灰盒路线标注用途",
+            "reason": "第 8 幕依用户要求改沿水路退到上游。",
+            "approval": "无坐标值变更。"
+        }
+    ]
+},
+{
+    "parameter_id": "PAR-WORLD-OPENING-BAY-AMBUSH-SHORE-EXIT-POSITION",
+    "chinese_name": "开场豹原岸线出口",
+    "system": "world",
+    "category": "H",
+    "purpose": "手工场景内保留的原退岸出口标记。",
+    "official_design_value": "UNKNOWN",
+    "proposed_design_value": [
+        31,
+        0.61,
+        26
+    ],
+    "default_value": [
+        31,
+        0.61,
+        26
+    ],
+    "current_implementation_value": [
+        31,
+        0.61,
+        26
+    ],
+    "runtime_effective_value": "历史场景标记。第 8 幕退场结算已改用主水道首点。",
+    "unit": "m",
+    "data_type": "Vector3",
+    "minimum": "UNKNOWN",
+    "maximum": "UNKNOWN",
+    "step": "N/A",
+    "range_scope": "独立开场第 8 幕的场景布置。",
+    "formula_ids": [],
+    "calculation_dependencies": [],
+    "file_path": "scenes/opening/opening_sequence.tscn",
+    "node_path": "JaguarAmbush/ShoreExit",
+    "script_or_resource_property": "position",
+    "source_line": 127,
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [],
+    "affected_modules": ["scenes/opening/opening_sequence.tscn"],
+    "data_source": "独立开场场景和实际使用生产模块的 Godot 键盘回放。",
+    "git_commit": "b7e0739 + O07 workspace",
+    "last_verified": "2026-11-24",
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "Godot 4.7.2 无窗口定向回放。窗口观感与设备 UNVERIFIED。",
+    "evidence_refs": [
+        "logs/agent_workflow/o07_ambush/ambush-release-engine.log"
+    ],
+    "history": [
+        {
+            "date": "2026-11-24",
+            "git_commit": "b7e0739 + O07 workspace",
+            "before": "未配置",
+            "after": [
+                31,
+                0.61,
+                26
+            ],
+            "reason": "豹实际跑到远岸出口才解除威胁。",
+            "approval": "具体布置为提案"
+        },
+        {
+            "date": "2026-11-25",
+            "git_commit": "b7e0739 + O07 upstream retreat workspace",
+            "before": "抵达此点触发活体离场",
+            "after": "仅保留手工布置",
+            "reason": "用户指定水路的上游方向。",
+            "approval": "无坐标值变更。"
+        }
+    ]
+},
+{
     "parameter_id": "PAR-FLOW-OPENING-ESCORT-JUVENILE-FORMATION",
     "chinese_name": "开场护送幼体相对队形",
     "purpose": "从领头到队尾给五只幼体配置各自的沿线后距和左右偏移，均以原跟随间距为基准。",
@@ -1875,33 +3043,33 @@
 },
 {
     "parameter_id":  "PAR-FLOW-OPENING-REVEAL-SECONDS",
-    "chinese_name":  "开场揭示的排演时长",
+    "chinese_name":  "开场揭示时长（避难湾回望）",
     "system":  "flow",
     "category":  "I",
-    "purpose":  "历史同框揭示时长。开场现沿用跟随视角。",
+    "purpose":  "避难湾回望的基础时长。母鳄到路口停稳后才执行回镜。",
     "file_path":  "scenes/opening/opening_sequence.tscn",
     "node_path":  "OpeningSequence/Reveal/ShotTimer",
-    "source_line":  146,
+    "source_line":  166,
     "script_or_resource_property":  "wait_time",
     "unit":  "s",
     "data_type":  "float",
-    "default_value":  "2.5",
-    "current_implementation_value":  "2.5",
+    "default_value":  "4.0",
+    "current_implementation_value":  "4.0",
     "minimum":  "UNKNOWN",
     "maximum":  "UNKNOWN",
     "step":  "UNKNOWN",
-    "range_scope":  "UNKNOWN",
+    "range_scope":  "仅开场第 8 幕避难湾回望。",
     "scene_overrides":  [
 
                         ],
     "official_design_value":  "UNKNOWN",
-    "design_status":  "DEPRECATED",
-    "implementation_status":  "NOT_IMPLEMENTED",
-    "runtime_effective_value":  "2.5 s 保留在历史场景节点上。开场快转后由跟随镜头连续展示入水，回放通过。",
-    "increase_effect":  "仅影响历史排演配置。",
-    "decrease_effect":  "仅影响历史排演配置。",
-    "git_commit":  "3721836 + O05 workspace",
-    "last_verified":  "2026-11-24",
+    "design_status":  "PROPOSED",
+    "implementation_status":  "VERIFIED",
+    "runtime_effective_value":  "正常回望以 4.0 s 为基础。母鳄尚在游行时延长取景，到路口才回镜。Enter 略过等待到位后直接切回。窗口观感 UNVERIFIED。",
+    "increase_effect":  "延长避难湾回望。",
+    "decrease_effect":  "缩短避难湾回望。",
+    "git_commit":  "b7e0739 + O07 arrival camera handoff workspace",
+    "last_verified":  "2026-11-25",
     "data_source":  "scenes/opening/opening_sequence.tscn",
     "evidence_refs":  [
                           "logs/agent_workflow/o03_opening_flow/flow-test-engine.log",
@@ -1909,9 +3077,12 @@
                           "logs/agent_workflow/o04_group_alarm/rescue-engine.log",
                           "logs/agent_workflow/o05_jaguar_counter/rescue-r3-engine.log",
                           "logs/agent_workflow/o05_turn_before_reveal/natural-engine.log",
-                          "logs/agent_workflow/o05_turn_before_reveal/skip-engine.log"
+                          "logs/agent_workflow/o05_turn_before_reveal/skip-engine.log",
+                          "logs/agent_workflow/o07_junction_lookback/escort-final-engine.log",
+                          "logs/agent_workflow/o07_refuge_lookback/escort-final-engine.log",
+                          "logs/agent_workflow/o07_arrival_camera_handoff/escort-engine.log"
                       ],
-    "formula_ids":  [],
+    "formula_ids":  ["F-PRESENTATION-OPENING-JUNCTION-LOOKBACK"],
     "calculation_dependencies":  [
 
                                  ],
@@ -1957,6 +3128,29 @@
                         "after":  "停用并保留场景原值",
                         "reason":  "用户要求转身后沿用跟随镜头，允许边看豹入水边移动。",
                         "approval":  "DEPRECATED"
+                    },
+                    {
+                        "date":  "2026-11-24",
+                        "before":  "停用并保留 2.5 s",
+                        "after":  "沿用 2.5 s 作为第 8 幕路口回望总时长",
+                        "reason":  "用户要求到达避难湾绕后路口再回望豹。",
+                        "approval":  "触发位置由用户指定，时长仍为提案。"
+                    },
+                    {
+                        "date":  "2026-11-25",
+                        "git_commit": "b7e0739 + O07 refuge lookback workspace",
+                        "before":  "2.5 s",
+                        "after":  "4.0 s",
+                        "reason":  "回望提前至避难湾，放慢两侧镜头过渡并保留稳定取景时段。",
+                        "approval":  "减慢由用户指定，具体时长为提案。"
+                    },
+                    {
+                        "date":  "2026-11-25",
+                        "git_commit": "b7e0739 + O07 arrival camera handoff workspace",
+                        "before":  "4.0 s 回到跟随后母鳄开始前进",
+                        "after":  "4.0 s 基础时长，回镜等待母鳄实际到位",
+                        "reason":  "镜头恢复跟随时母鳄须在路口。",
+                        "approval":  "交接顺序由用户指定，时长仍为提案。"
                     }
                 ]
 },
@@ -38769,11 +39963,13 @@
     "calculation_dependencies":  [
 
                                  ],
-    "use_conditions":  "对应源码分支被调用时；原型启动Main及目标实例上下文见采样/引用",
+    "use_conditions":  "适用于母体转向，并用于第 8 幕路口教学的左右意向边沿。原型 Main 和开场定向验证分别见历史。",
     "affected_modules":  [
                              "scripts/behavior/mother.gd",
                              "scripts/animal/local_avoidance.gd",
-                             "scripts/animal/animal_motor.gd"
+                             "scripts/animal/animal_motor.gd",
+                             "scripts/core/input_gateway.gd",
+                             "scripts/opening/opening_sequence.gd"
                          ],
     "data_source":  "var",
     "file_path":  "scripts/behavior/mother.gd",
@@ -38799,6 +39995,14 @@
                         "reason":  "P05 now directly inherits production Mother; add consumer provenance only. Production source/default/approval unchanged",
                         "approval":  "No numeric approval inferred",
                         "after":  "0.1"
+                    },
+                    {
+                        "date":  "2026-11-25",
+                        "commit":  "b7e0739 + O07 lateral lesson workspace",
+                        "before":  "0.1",
+                        "after":  "0.1",
+                        "reason":  "路口教学直接复用 Mother 实例门槛，模拟摄像头和键盘通过。",
+                        "approval":  "数值无变化，实体摄像头 UNVERIFIED。"
                     }
                 ],
     "design_status":  "UNKNOWN",
@@ -38820,10 +40024,17 @@
                           "line":  187,
                           "text":  "var turn_side := -signf(turn) if absf(turn) \u003e turn_intent_threshold else 0.0",
                           "binding":  "symbol-match candidate; object identity not assumed"
+                      },
+                      {
+                          "file":  "scripts/opening/opening_sequence.gd",
+                          "line":  397,
+                          "text":  "gateway.read_opening_lateral_intent(mother.turn_intent_threshold)",
+                          "binding":  "开场 Mother 实例的同一导出项；键盘及模拟姿态定向回放。",
+                          "evidence":  "logs/agent_workflow/o07_lateral_lesson/escort-recheck-engine.log"
                       }
                   ],
     "formula_ids":  [
-
+                        "F-PRESENTATION-OPENING-JUNCTION-LOOKBACK"
                     ],
     "increase_effect":  "抬高对应比较门槛；进入/退出和大于/小于判定不能混同。",
     "decrease_effect":  "降低比较门槛，可能更易触发或更难退出；详见源码条件。",
@@ -71124,11 +72335,13 @@
                                          "PAR-FEEDBACK-PROFILE-WATER_RIPPLE-TONE_HZ",
                                          "PAR-FEEDBACK-PROFILE-WATER_RIPPLE-WEAK_MOTOR"
                                      ],
-        "use_conditions":  "以来源对象/调用分支为限",
+        "use_conditions":  "以来源对象和调用分支为限。第 8 幕确认母鳄受击复用此配置，仍受焦点和优先级门控。",
         "affected_modules":  [
                                  "scripts/feedback/feedback_manager.gd",
                                  "scripts/level01/jaguar_integration.gd",
-                                 "tests/jaguar_integration_test.gd"
+                                 "tests/jaguar_integration_test.gd",
+                                 "scripts/opening/opening_ambush.gd",
+                                 "tests/opening_ambush_test.gd"
                              ],
         "data_source":  "constant_dictionary_leaf",
         "file_path":  "scripts/feedback/feedback_manager.gd",
@@ -71151,6 +72364,15 @@
                             "after":  "0.32",
                             "reason":  "Reuse existing values for semantic guardianship, return and attention; no balance or official design approval",
                             "status":  "Existing official/design status unchanged; runtime scope in j11_integration_runtime.json"
+                        },
+                        {
+                            "date":  "2026-11-25",
+                            "commit":  "WORKTREE",
+                            "task":  "O07",
+                            "before":  "0.32",
+                            "after":  "0.32",
+                            "reason":  "Independently named mother_struck event uses the existing profile; the O07 headless test checks dispatch, not physical output",
+                            "status":  "Numeric design unchanged; device output UNVERIFIED"
                         }
                     ],
         "design_status":  "UNKNOWN",
@@ -71176,6 +72398,11 @@
                               "line":  15,
                               "text":  "JAGUAR_PROFILES aliases reuse existing voice; threat_fade mix unchanged",
                               "binding":  "explicit dictionary key alias, no new numeric profile"
+                          },
+                          {
+                              "file":  "scripts/opening/opening_ambush.gd",
+                              "binding":  "O07 accepted_hit emits mother_struck once per accepted hit; FeedbackManager selects this existing voice",
+                              "verification":  "tests/opening_ambush_test.gd event dispatch; hardware UNVERIFIED"
                           }
                       ],
         "formula_ids":  [
@@ -71237,11 +72464,13 @@
                                          "PAR-FEEDBACK-PROFILE-WATER_RIPPLE-TONE_HZ",
                                          "PAR-FEEDBACK-PROFILE-WATER_RIPPLE-WEAK_MOTOR"
                                      ],
-        "use_conditions":  "以来源对象/调用分支为限",
+        "use_conditions":  "以来源对象和调用分支为限。第 8 幕确认母鳄受击复用此配置，仍受焦点和优先级门控。",
         "affected_modules":  [
                                  "scripts/feedback/feedback_manager.gd",
                                  "scripts/level01/jaguar_integration.gd",
-                                 "tests/jaguar_integration_test.gd"
+                                 "tests/jaguar_integration_test.gd",
+                                 "scripts/opening/opening_ambush.gd",
+                                 "tests/opening_ambush_test.gd"
                              ],
         "data_source":  "constant_dictionary_leaf",
         "file_path":  "scripts/feedback/feedback_manager.gd",
@@ -71264,6 +72493,15 @@
                             "after":  "0.24",
                             "reason":  "Reuse existing values for semantic guardianship, return and attention; no balance or official design approval",
                             "status":  "Existing official/design status unchanged; runtime scope in j11_integration_runtime.json"
+                        },
+                        {
+                            "date":  "2026-11-25",
+                            "commit":  "WORKTREE",
+                            "task":  "O07",
+                            "before":  "0.24",
+                            "after":  "0.24",
+                            "reason":  "Independently named mother_struck event uses the existing profile; the O07 headless test checks dispatch, not physical output",
+                            "status":  "Numeric design unchanged; device output UNVERIFIED"
                         }
                     ],
         "design_status":  "UNKNOWN",
@@ -71289,6 +72527,11 @@
                               "line":  15,
                               "text":  "JAGUAR_PROFILES aliases reuse existing voice; threat_fade mix unchanged",
                               "binding":  "explicit dictionary key alias, no new numeric profile"
+                          },
+                          {
+                              "file":  "scripts/opening/opening_ambush.gd",
+                              "binding":  "O07 accepted_hit emits mother_struck once per accepted hit; FeedbackManager selects this existing voice",
+                              "verification":  "tests/opening_ambush_test.gd event dispatch; hardware UNVERIFIED"
                           }
                       ],
         "formula_ids":  [
@@ -71350,11 +72593,13 @@
                                          "PAR-FEEDBACK-PROFILE-WATER_RIPPLE-TONE_HZ",
                                          "PAR-FEEDBACK-PROFILE-WATER_RIPPLE-WEAK_MOTOR"
                                      ],
-        "use_conditions":  "以来源对象/调用分支为限",
+        "use_conditions":  "以来源对象和调用分支为限。第 8 幕确认母鳄受击复用此配置，仍受焦点和优先级门控。",
         "affected_modules":  [
                                  "scripts/feedback/feedback_manager.gd",
                                  "scripts/level01/jaguar_integration.gd",
-                                 "tests/jaguar_integration_test.gd"
+                                 "tests/jaguar_integration_test.gd",
+                                 "scripts/opening/opening_ambush.gd",
+                                 "tests/opening_ambush_test.gd"
                              ],
         "data_source":  "constant_dictionary_leaf",
         "file_path":  "scripts/feedback/feedback_manager.gd",
@@ -71377,6 +72622,15 @@
                             "after":  "0.14",
                             "reason":  "Reuse existing values for semantic guardianship, return and attention; no balance or official design approval",
                             "status":  "Existing official/design status unchanged; runtime scope in j11_integration_runtime.json"
+                        },
+                        {
+                            "date":  "2026-11-25",
+                            "commit":  "WORKTREE",
+                            "task":  "O07",
+                            "before":  "0.14",
+                            "after":  "0.14",
+                            "reason":  "Independently named mother_struck event uses the existing profile; the O07 headless test checks dispatch, not physical output",
+                            "status":  "Numeric design unchanged; device output UNVERIFIED"
                         }
                     ],
         "design_status":  "UNKNOWN",
@@ -71402,6 +72656,11 @@
                               "line":  15,
                               "text":  "JAGUAR_PROFILES aliases reuse existing voice; threat_fade mix unchanged",
                               "binding":  "explicit dictionary key alias, no new numeric profile"
+                          },
+                          {
+                              "file":  "scripts/opening/opening_ambush.gd",
+                              "binding":  "O07 accepted_hit emits mother_struck once per accepted hit; FeedbackManager selects this existing voice",
+                              "verification":  "tests/opening_ambush_test.gd event dispatch; hardware UNVERIFIED"
                           }
                       ],
         "formula_ids":  [
@@ -71463,11 +72722,13 @@
                                          "PAR-FEEDBACK-PROFILE-WATER_RIPPLE-TONE_HZ",
                                          "PAR-FEEDBACK-PROFILE-WATER_RIPPLE-WEAK_MOTOR"
                                      ],
-        "use_conditions":  "以来源对象/调用分支为限",
+        "use_conditions":  "以来源对象和调用分支为限。第 8 幕确认母鳄受击复用此配置，仍受焦点和优先级门控。",
         "affected_modules":  [
                                  "scripts/feedback/feedback_manager.gd",
                                  "scripts/level01/jaguar_integration.gd",
-                                 "tests/jaguar_integration_test.gd"
+                                 "tests/jaguar_integration_test.gd",
+                                 "scripts/opening/opening_ambush.gd",
+                                 "tests/opening_ambush_test.gd"
                              ],
         "data_source":  "constant_dictionary_leaf",
         "file_path":  "scripts/feedback/feedback_manager.gd",
@@ -71490,6 +72751,15 @@
                             "after":  "120.0",
                             "reason":  "Reuse existing values for semantic guardianship, return and attention; no balance or official design approval",
                             "status":  "Existing official/design status unchanged; runtime scope in j11_integration_runtime.json"
+                        },
+                        {
+                            "date":  "2026-11-25",
+                            "commit":  "WORKTREE",
+                            "task":  "O07",
+                            "before":  "120.0",
+                            "after":  "120.0",
+                            "reason":  "Independently named mother_struck event uses the existing profile; the O07 headless test checks dispatch, not physical output",
+                            "status":  "Numeric design unchanged; device output UNVERIFIED"
                         }
                     ],
         "design_status":  "UNKNOWN",
@@ -71515,6 +72785,11 @@
                               "line":  15,
                               "text":  "JAGUAR_PROFILES aliases reuse existing voice; threat_fade mix unchanged",
                               "binding":  "explicit dictionary key alias, no new numeric profile"
+                          },
+                          {
+                              "file":  "scripts/opening/opening_ambush.gd",
+                              "binding":  "O07 accepted_hit emits mother_struck once per accepted hit; FeedbackManager selects this existing voice",
+                              "verification":  "tests/opening_ambush_test.gd event dispatch; hardware UNVERIFIED"
                           }
                       ],
         "formula_ids":  [
@@ -71576,11 +72851,13 @@
                                          "PAR-FEEDBACK-PROFILE-WATER_RIPPLE-TONE_HZ",
                                          "PAR-FEEDBACK-PROFILE-WATER_RIPPLE-WEAK_MOTOR"
                                      ],
-        "use_conditions":  "以来源对象/调用分支为限",
+        "use_conditions":  "以来源对象和调用分支为限。第 8 幕确认母鳄受击复用此配置，仍受焦点和优先级门控。",
         "affected_modules":  [
                                  "scripts/feedback/feedback_manager.gd",
                                  "scripts/level01/jaguar_integration.gd",
-                                 "tests/jaguar_integration_test.gd"
+                                 "tests/jaguar_integration_test.gd",
+                                 "scripts/opening/opening_ambush.gd",
+                                 "tests/opening_ambush_test.gd"
                              ],
         "data_source":  "constant_dictionary_leaf",
         "file_path":  "scripts/feedback/feedback_manager.gd",
@@ -71603,6 +72880,15 @@
                             "after":  "3",
                             "reason":  "Reuse existing values for semantic guardianship, return and attention; no balance or official design approval",
                             "status":  "Existing official/design status unchanged; runtime scope in j11_integration_runtime.json"
+                        },
+                        {
+                            "date":  "2026-11-25",
+                            "commit":  "WORKTREE",
+                            "task":  "O07",
+                            "before":  "3",
+                            "after":  "3",
+                            "reason":  "Independently named mother_struck event uses the existing profile; the O07 headless test checks dispatch, not physical output",
+                            "status":  "Numeric design unchanged; device output UNVERIFIED"
                         }
                     ],
         "design_status":  "UNKNOWN",
@@ -71628,6 +72914,11 @@
                               "line":  15,
                               "text":  "JAGUAR_PROFILES aliases reuse existing voice; threat_fade mix unchanged",
                               "binding":  "explicit dictionary key alias, no new numeric profile"
+                          },
+                          {
+                              "file":  "scripts/opening/opening_ambush.gd",
+                              "binding":  "O07 accepted_hit emits mother_struck once per accepted hit; FeedbackManager selects this existing voice",
+                              "verification":  "tests/opening_ambush_test.gd event dispatch; hardware UNVERIFIED"
                           }
                       ],
         "formula_ids":  [
@@ -79502,6 +80793,12 @@
                                             "node":  "/root/Main/Jaguar/Routine",
                                             "source":  "parameters/evidence/jaguar_main_runtime.json",
                                             "value":  "(3.0, 6.0)"
+                                        },
+                                        {
+                                            "context":  "O07_REFUGE_WAIT",
+                                            "value":  "3.0 s（使用原区间下限）",
+                                            "scope":  "开场到湾后实际等待、未发现母体时扑咬、发现母体时改攻。窗口和硬件 UNVERIFIED。",
+                                            "source":  "logs/agent_workflow/o07_refuge_attacks/ambush-engine.log"
                                         }
                                     ],
         "unit":  "s",
@@ -79530,7 +80827,8 @@
                                  "tests/jaguar_search_test.gd",
                                  "scripts/level01/jaguar_actor.gd",
                                  "scenes/level01/jaguar_actor.tscn",
-                                 "tests/jaguar_main_test.gd"
+                                 "tests/jaguar_main_test.gd",
+                                 "scripts/opening/opening_refuge_threat.gd"
                              ],
         "data_source":  "J03_prompt_implementation_and_isolated_runtime_defaults",
         "file_path":  "scripts/level01/jaguar_routine.gd",
@@ -79579,6 +80877,14 @@
                                            6.0
                                        ],
                             "approval":  "Integration authorized; no new numeric design approval"
+                        },
+                        {
+                            "date":  "2026-11-25",
+                            "commit":  "b7e0739 + O07 refuge attacks workspace",
+                            "before":  [3.0, 6.0],
+                            "after":  [3.0, 6.0],
+                            "reason":  "避难湾等待直接读取原观察区间的下限。",
+                            "approval":  "沿用既有提案值。"
                         }
                     ],
         "design_status":  "PROPOSED",
@@ -79605,11 +80911,17 @@
                           {
                               "binding":  "Production J01-J07 composition; GameLoop updates exactly once; values reused without retuning",
                               "file":  "scripts/level01/jaguar_actor.gd"
+                          },
+                          {
+                              "binding":  "到湾等待 = max(0, observe_seconds.x)，真实命中与改攻回放通过。",
+                              "file":  "scripts/opening/opening_refuge_threat.gd",
+                              "line":  89
                           }
                       ],
         "formula_ids":  [
                             "F-TERRITORY-ROUTINE",
-                            "F-J07-SEARCH"
+                            "F-J07-SEARCH",
+                            "F-FLOW-OPENING-AMBUSH"
                         ],
         "increase_effect":  "时长增加停留；速度/加速度/转速增加对应变化率；减速距离增大则提前减速；摆头周期增大则变慢；种子无单调效果",
         "decrease_effect":  "与增加效果相反，仍受执行端floor/clamp与扫掠碰撞约束"
@@ -82695,7 +84007,7 @@
         "english_name":  "lost_sight_seconds",
         "system":  "encounters",
         "category":  "E",
-        "purpose":  "J07 frozen evidence search; isolated lab, Main not integrated",
+        "purpose":  "J07 frozen visual evidence search in the isolated lab, Main and O07",
         "official_design_value":  "UNKNOWN",
         "proposed_design_value":  0.6,
         "current_implementation_value":  0.6,
@@ -82710,6 +84022,12 @@
                                             "context":  "MAIN_COMPOSED_J01_J07_REAL_TERRAIN_KEYBOARD_NO_HARDWARE",
                                             "node":  "/root/Main/Jaguar/Encounter",
                                             "source":  "parameters/evidence/jaguar_main_runtime.json",
+                                            "value":  0.6
+                                        },
+                                        {
+                                            "scope":  "Godot 4.7.2 O07 60 Hz headless playback sampled configuration and two search-to-refuge cycles",
+                                            "context":  "O07_INDEPENDENT_OPENING",
+                                            "source":  "tests/opening_ambush_test.gd",
                                             "value":  0.6
                                         }
                                     ],
@@ -82751,7 +84069,7 @@
                                          "PAR-ENCOUNTERS-JAGUAR_PERCEPTION-CONFIRMATION_SECONDS",
                                          "PAR-ENCOUNTERS-JAGUAR_PERCEPTION-NOISE_LIFETIME"
                                      ],
-        "use_conditions":  "observe then Encounter.advance only; search holds frozen position/time, never a mother reference; attack recovery completes before search starts",
+        "use_conditions":  "Advance after true-vision observation; last point and time stay frozen during search. Attack recovery ends before search starts. O07 search timeout returns to the juveniles.",
         "affected_modules":  [
                                  "scripts/level01/jaguar_search.gd",
                                  "scripts/level01/jaguar_encounter.gd",
@@ -82760,7 +84078,9 @@
                                  "scenes/tests/jaguar_search_test.tscn",
                                  "scripts/level01/jaguar_actor.gd",
                                  "scenes/level01/jaguar_actor.tscn",
-                                 "tests/jaguar_main_test.gd"
+                                 "tests/jaguar_main_test.gd",
+                                 "scripts/opening/opening_jaguar_encounter.gd",
+                                 "tests/opening_ambush_test.gd"
                              ],
         "data_source":  "J07 prompt / GDD initial candidate; check1s implementation proposal; no official numeric approval",
         "file_path":  "scripts/level01/jaguar_encounter.gd",
@@ -82769,7 +84089,7 @@
         "script_or_resource_property":  "lost_sight_seconds",
         "source_line":  6,
         "git_commit":  "2c563d30d15916aed95ba79c4ebd8de76e4e6dc5 + uncommitted J07",
-        "last_verified":  "2026-11-16",
+        "last_verified":  "2026-11-25",
         "history":  [
                         {
                             "commit":  "2c563d30d15916aed95ba79c4ebd8de76e4e6dc5 + uncommitted J07",
@@ -82786,6 +84106,14 @@
                             "reason":  "User requested completed Jaguar modules in level; production binding, defaults unchanged; five existing J06 attack overrides also bound to new actor scene",
                             "before":  0.6,
                             "approval":  "Integration authorized; no new numeric design approval"
+                        },
+                        {
+                            "commit":  "b7e0739 + O07 encounter workspace",
+                            "after":  0.6,
+                            "date":  "2026-11-25",
+                            "reason":  "Existing default reused by O07; regression observes last confirmed position and two independent search timeouts before refuge strikes.",
+                            "before":  0.6,
+                            "approval":  "Behavior authorized; numeric design remains PROPOSED"
                         }
                     ],
         "design_status":  "PROPOSED",
@@ -82807,10 +84135,15 @@
                           {
                               "binding":  "Production J01-J07 composition; GameLoop updates exactly once; values reused without retuning",
                               "file":  "scripts/level01/jaguar_actor.gd"
+                          },
+                          {
+                              "binding":  "Independent opening O07 reuses J06/J07 with reachable bay water paths and returns to refuge on timeout",
+                              "file":  "scripts/opening/opening_jaguar_encounter.gd"
                           }
                       ],
         "formula_ids":  [
-                            "F-J07-SEARCH"
+                            "F-J07-SEARCH",
+                            "F-FLOW-OPENING-AMBUSH"
                         ],
         "increase_effect":  "Longer loss tolerance / search deadline / observation dwell respectively",
         "decrease_effect":  "Shorter respective duration, subject to runtime lower bound"
@@ -82821,7 +84154,7 @@
         "english_name":  "search_seconds",
         "system":  "encounters",
         "category":  "E",
-        "purpose":  "J07 frozen evidence search; isolated lab, Main not integrated",
+        "purpose":  "J07 frozen visual evidence search in the isolated lab, Main and O07",
         "official_design_value":  "UNKNOWN",
         "proposed_design_value":  14,
         "current_implementation_value":  14,
@@ -82837,6 +84170,12 @@
                                             "node":  "/root/Main/Jaguar/Encounter/@Node@95",
                                             "source":  "parameters/evidence/jaguar_main_runtime.json",
                                             "value":  14.0
+                                        },
+                                        {
+                                            "scope":  "Godot 4.7.2 O07 60 Hz headless playback sampled configuration and two search-to-refuge cycles",
+                                            "context":  "O07_INDEPENDENT_OPENING",
+                                            "source":  "tests/opening_ambush_test.gd",
+                                            "value":  14
                                         }
                                     ],
         "unit":  "s",
@@ -82877,7 +84216,7 @@
                                          "PAR-ENCOUNTERS-JAGUAR_PERCEPTION-CONFIRMATION_SECONDS",
                                          "PAR-ENCOUNTERS-JAGUAR_PERCEPTION-NOISE_LIFETIME"
                                      ],
-        "use_conditions":  "observe then Encounter.advance only; search holds frozen position/time, never a mother reference; attack recovery completes before search starts",
+        "use_conditions":  "Advance after true-vision observation; last point and time stay frozen during search. Attack recovery ends before search starts. O07 search timeout returns to the juveniles.",
         "affected_modules":  [
                                  "scripts/level01/jaguar_search.gd",
                                  "scripts/level01/jaguar_encounter.gd",
@@ -82886,7 +84225,9 @@
                                  "scenes/tests/jaguar_search_test.tscn",
                                  "scripts/level01/jaguar_actor.gd",
                                  "scenes/level01/jaguar_actor.tscn",
-                                 "tests/jaguar_main_test.gd"
+                                 "tests/jaguar_main_test.gd",
+                                 "scripts/opening/opening_jaguar_encounter.gd",
+                                 "tests/opening_ambush_test.gd"
                              ],
         "data_source":  "J07 prompt / GDD initial candidate; check1s implementation proposal; no official numeric approval",
         "file_path":  "scripts/level01/jaguar_search.gd",
@@ -82895,7 +84236,7 @@
         "script_or_resource_property":  "search_seconds",
         "source_line":  3,
         "git_commit":  "2c563d30d15916aed95ba79c4ebd8de76e4e6dc5 + uncommitted J07",
-        "last_verified":  "2026-11-16",
+        "last_verified":  "2026-11-25",
         "history":  [
                         {
                             "commit":  "2c563d30d15916aed95ba79c4ebd8de76e4e6dc5 + uncommitted J07",
@@ -82912,6 +84253,14 @@
                             "reason":  "User requested completed Jaguar modules in level; production binding, defaults unchanged; five existing J06 attack overrides also bound to new actor scene",
                             "before":  14,
                             "approval":  "Integration authorized; no new numeric design approval"
+                        },
+                        {
+                            "commit":  "b7e0739 + O07 encounter workspace",
+                            "after":  14,
+                            "date":  "2026-11-25",
+                            "reason":  "Existing default reused by O07; regression observes last confirmed position and two independent search timeouts before refuge strikes.",
+                            "before":  14,
+                            "approval":  "Behavior authorized; numeric design remains PROPOSED"
                         }
                     ],
         "design_status":  "PROPOSED",
@@ -82933,10 +84282,15 @@
                           {
                               "binding":  "Production J01-J07 composition; GameLoop updates exactly once; values reused without retuning",
                               "file":  "scripts/level01/jaguar_actor.gd"
+                          },
+                          {
+                              "binding":  "Independent opening O07 reuses J06/J07 with reachable bay water paths and returns to refuge on timeout",
+                              "file":  "scripts/opening/opening_jaguar_encounter.gd"
                           }
                       ],
         "formula_ids":  [
-                            "F-J07-SEARCH"
+                            "F-J07-SEARCH",
+                            "F-FLOW-OPENING-AMBUSH"
                         ],
         "increase_effect":  "Longer loss tolerance / search deadline / observation dwell respectively",
         "decrease_effect":  "Shorter respective duration, subject to runtime lower bound"
@@ -84270,11 +85624,17 @@
         "english_name":  "ambush_angle",
         "system":  "encounters",
         "category":  "E",
-        "purpose":  "Jaguar two valid stealth impacts, wounded search and fresh reapproach gate",
+        "purpose":  "Main 两次伏击的侧后弧。开场使用同一判定及默认角，首次合格命中启动撤出。",
         "official_design_value":  "UNKNOWN",
         "proposed_design_value":  180,
         "current_implementation_value":  180,
         "runtime_effective_value":  [
+                                        {
+                                            "context":  "O07_INDEPENDENT_OPENING",
+                                            "source":  "logs/agent_workflow/o07_ambush/ambush-release-engine.log",
+                                            "value":  180,
+                                            "scope":  "实际咬合提交验证正面拒绝和侧后受理。人工观感 UNVERIFIED。"
+                                        },
                                         {
                                             "context":  "J09_REAL_MAIN_KEYBOARD_NO_HARDWARE",
                                             "source":  "parameters/evidence/j09_stealth_runtime.json",
@@ -84322,10 +85682,11 @@
         "scene_name":  "scenes/main.tscn (no scene edits)",
         "node_path":  "Main/Jaguar/StealthHealth",
         "script_or_resource_property":  "ambush_angle",
-        "source_line":  7,
-        "git_commit":  "working tree J09",
-        "last_verified":  "2026-11-16",
+        "source_line":  8,
+        "git_commit":  "b7e0739 + O07 workspace",
+        "last_verified":  "2026-11-24",
         "history":  [
+                        {"date":"2026-11-24","commit":"b7e0739 + O07 workspace","before":180,"after":180,"reason":"共享侧后数学和默认值，旧关次数和状态规则保留。","approval":"数值仍为提案"},
                         {
                             "date":  "2026-11-16",
                             "commit":  "working tree J09",
@@ -100008,7 +101369,7 @@
     "proposed_design_value": "南端世界 z=72.7（x 4–11.5），北端 z=39 延伸至 x=15.5，西缘接避难湾岸线",
     "current_implementation_value": "南端世界 z=72.7（x 4–11.5），北端 z=39 延伸至 x=15.5，西缘接避难湾岸线",
     "default_value": "南端世界 z=72.7（x 4–11.5），北端 z=39 延伸至 x=15.5，西缘接避难湾岸线",
-    "runtime_effective_value": "横段实测 4.10 m。遮挡测试确认原西侧视线被泥岸阻挡，东侧绕行和洞口保持掩蔽。",
+    "runtime_effective_value": "横段实测 4.10 m。O07 用正式视觉确认泥岸遮住体点射线，实际隔岸咬合也未结算。",
     "unit": "m",
     "data_type": "PackedVector2Array",
     "minimum": "UNKNOWN",
@@ -100020,7 +101381,7 @@
     "calculation_dependencies": [
         "PAR-WORLD-OPENING-BAY-BYPASS-BANK-OUTLINE"
     ],
-    "use_conditions": "O01/O02 独立开场湾。",
+    "use_conditions": "O01/O02 独立开场湾。O07 第 8 幕将同一实体用于脱离视线及阻挡咬合。",
     "affected_modules": [
         "scenes/opening/opening_bay.tscn",
         "tests/opening_bay_test.gd",
