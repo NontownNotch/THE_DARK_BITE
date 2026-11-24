@@ -212,6 +212,10 @@ func is_withdrawing() -> bool:
 	return _withdrawing and _jaguar.active_in_level
 
 
+func has_started_withdrawal() -> bool:
+	return _withdrawing
+
+
 func _withdraw(delta: float) -> void:
 	if not _withdrawing:
 		if not _opening.mother_attack_finished():

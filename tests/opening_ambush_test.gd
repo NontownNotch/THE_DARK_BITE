@@ -193,10 +193,19 @@ func _test_downstream_ambush(full_run: bool) -> void:
 	_key(KEY_SPACE, true)
 	await _frames(4)
 	_key(KEY_SPACE, false)
-	await _frames(95)
+	await _wait_for(func() -> bool: return bay.flow.expected() == EXIT, 95)
 	print("Downstream rear bite: ", bay.combat.last_result, " mother=", bay.mother.global_position)
 	_check(_results.count(AMBUSH) == 1 and bay.flow.expected() == EXIT,
 		"a keyboard bite from behind the downstream jaguar triggers the real ambush")
+	_check(not bay.ambush.is_withdrawing() and _gate_blocks_at(0.0),
+		"a rear bite leaves the gate closed until the jaguar actually begins to withdraw")
+	await _wait_for(func() -> bool: return bay.ambush.is_withdrawing(), 95)
+	_check(jaguar.visible and bay.flow.expected() == EXIT and bay._downstream_gate.collision_layer == 0
+		and not _gate_blocks_at(0.0), "the gate is open on the first withdrawal frame while the jaguar is still present")
+	if not full_run:
+		await _swim_to(Vector3(downstream.x, 0, gate.global_position.z + bay.mother._body_shape.size.z))
+		_check(bay.mother.global_position.z > gate.global_position.z and bay.ambush.is_withdrawing()
+			and bay.flow.expected() == EXIT, "keyboard swimming passes the old gate before the jaguar exits")
 	var destination := _upstream_exit()
 	var stayed_in_water := true
 	var threat_until_arrival := true
@@ -220,7 +229,7 @@ func _test_downstream_ambush(full_run: bool) -> void:
 		"the actual live exit clears the refuge alarm")
 	await _wait_for(func() -> bool: return bay.flow.beat == Flow.Beat.COMPLETE, 900)
 	_check(bay.flow.beat == Flow.Beat.COMPLETE and bay.escort._in_refuge(bay.mother.global_position)
-		and not _gate_blocks_at(0.0), "the physical departure leads to a physical reunion and opens the gate")
+		and not _gate_blocks_at(0.0), "the physical departure leads to a physical reunion with the gate still open")
 
 
 func _test_keyboard_splash() -> void:
@@ -504,7 +513,7 @@ func _vision_and_hits() -> void:
 	await _wait_for(func() -> bool: return bay.mother.returning, 230)
 	_key(KEY_W, false)
 	_check(bay.mother.returning and bay.reunion._requested and ambush.is_withdrawing()
-		and bay.flow.expected() == EXIT and _gate_blocks_at(0.0),
+		and bay.flow.expected() == EXIT and not _gate_blocks_at(0.0),
 		"sustained keyboard pursuit requests the real return while the leopard is still in the water")
 	var return_start: Vector3 = bay.mother.global_position
 	var moved_home_before_exit := false
@@ -521,10 +530,10 @@ func _vision_and_hits() -> void:
 	_check(bay.flow.beat == Flow.Beat.REUNION and not jaguar.visible and not jaguar.active_in_level
 		and jaguar.global_position.distance_to(_upstream_exit()) <= jaguar.safe_margin
 		and _results.count(EXIT) == 1, "only physical arrival at the exit clears the threat once")
-	_check(_gate_blocks_at(0.0), "the downstream gate stays closed during reunion")
+	_check(not _gate_blocks_at(0.0), "the downstream gate stays open after physical exit and during reunion")
 	await _wait_for(func() -> bool: return bay.flow.beat == Flow.Beat.COMPLETE, 1300)
 	_check(bay.flow.beat == Flow.Beat.COMPLETE and not _gate_blocks_at(0.0),
-		"the completion event opens the downstream gate")
+		"the downstream gate remains open after completion")
 	_key(KEY_R, true)
 	await _frames(3)
 	_key(KEY_R, false)
@@ -552,8 +561,8 @@ func _test_manual_reunion_during_withdrawal(chase_again := false) -> void:
 	for point in [Vector3(-4.0, 0, 45.0), Vector3(-4.0, 0, 54.9), Vector3(-5.0, 0, 64.8)]:
 		await _swim_to(point)
 	_check(bay.reunion.met_juveniles and not bay.reunion._requested and bay.ambush.is_withdrawing()
-		and not bay._alarm_letter.visible and _gate_blocks_at(0.0),
-		"swimming back with the keyboard reunites before the leopard exits and leaves the gate closed")
+		and not bay._alarm_letter.visible and not _gate_blocks_at(0.0),
+		"swimming back with the keyboard reunites before the leopard exits while the gate stays open")
 	if chase_again:
 		await _test_pursuit_after_meeting()
 		return
@@ -561,7 +570,7 @@ func _test_manual_reunion_during_withdrawal(chase_again := false) -> void:
 	await _wait_for(func() -> bool: return bay.flow.beat == Flow.Beat.REUNION, 1600)
 	await _frames(15)
 	_check(bay.flow.beat == Flow.Beat.REUNION and bay.reunion.met_juveniles
-		and not bay.reunion._requested and not bay.mother.returning and _gate_blocks_at(0.0),
+		and not bay.reunion._requested and not bay.mother.returning and not _gate_blocks_at(0.0),
 		"leaving after an early meeting and waiting for exit does not trigger a second return")
 	_key(KEY_S, true)
 	await _wait_for(func() -> bool: return bay.flow.beat == Flow.Beat.COMPLETE, 260)
@@ -579,7 +588,7 @@ func _test_pursuit_after_meeting() -> void:
 	await _wait_for(func() -> bool: return bay.mother.returning, 430)
 	_key(KEY_W, false)
 	_check(bay.reunion.met_juveniles and bay.reunion._requested and bay.mother.returning
-		and bay.ambush.is_withdrawing() and _gate_blocks_at(0.0),
+		and bay.ambush.is_withdrawing() and not _gate_blocks_at(0.0),
 		"pursuing the still-withdrawing leopard after meeting the juveniles requests a fresh return")
 	await _wait_for(func() -> bool: return bay.flow.beat == Flow.Beat.COMPLETE, 1200)
 	_check(_results.count(EXIT) == 1 and _results.count(&"mother_reunited") == 1

@@ -212,8 +212,11 @@ func watch_escort(idle_focus: Vector3, delta: float, now: float, pursue: bool) -
 	_head_turn = move_toward(_head_turn, away * limit if blurred else 0.0, routine.turn_speed * delta)
 	_head_base = loader.skeleton.get_bone_pose_rotation(_head_bone)
 	var head_basis: Basis = loader.skeleton.global_basis * loader.skeleton.get_bone_global_pose(_head_bone).basis
-	var axis := (head_basis.inverse() * Vector3.UP).normalized()
-	loader.skeleton.set_bone_pose_rotation(_head_bone, _head_base * Quaternion(axis, _head_turn))
+	var world_to_head := head_basis.inverse()
+	var yaw_axis := (world_to_head * Vector3.UP).normalized()
+	var pitch_axis := (world_to_head * global_basis.x).normalized()
+	var flinch := Quaternion(yaw_axis, _head_turn) * Quaternion(pitch_axis, -absf(_head_turn))
+	loader.skeleton.set_bone_pose_rotation(_head_bone, _head_base * flinch)
 
 
 func _pursue_mother(delta: float) -> void:

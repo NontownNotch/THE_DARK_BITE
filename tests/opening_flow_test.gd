@@ -33,6 +33,7 @@ func _initialize() -> void:
 func _run() -> void:
 	_test_flow()
 	await _test_opening()
+	await _test_alarm_skip()
 	await _test_beat_previews()
 	print("O03 %d/%d passed" % [_checks - _failures, _checks])
 	quit(0 if _failures == 0 else 1)
@@ -140,6 +141,38 @@ func _test_opening() -> void:
 		and bay.mother.global_position.distance_to(start) < 0.05 and is_zero_approx(bay.splash.cooldown), "R restarts calibration at the shoal")
 	bay.rescue.set_physics_process(true)
 	await _test_camera_readiness(bay, restarted, follow)
+	bay.queue_free()
+	await process_frame
+
+
+func _test_alarm_skip() -> void:
+	var bay := Opening.instantiate()
+	root.add_child(bay)
+	await _frames(6)
+	await _tap(KEY_ENTER)
+	var start: Vector3 = bay.mother.global_position
+	var scope: Vector3i = bay.flow.ticket()
+	await _tap(KEY_ENTER)
+	_check(root.get_camera_3d() == bay.camera_rig.camera and bay.flow.ticket() == scope,
+		"skipping the moving reveal immediately returns the follow view without advancing the encounter")
+	_key(KEY_RIGHT, true)
+	await _frames(24)
+	_key(KEY_RIGHT, false)
+	_check(not is_zero_approx(bay.camera_rig._look_offset) and bay.mother.global_position == start,
+		"arrow look works after the skipped shot while the mother waits")
+	_key(KEY_W, true)
+	await _frames(360)
+	_check(paused and bay.mother.global_position == start and root.get_camera_3d() == bay.camera_rig.camera
+		and bay.flow.expected() == &"tegu_approached" and bay._alarm_letter.visible
+		and bay.alarm_cues._markers.size() == 1,
+		"the skipped shot still produces the warning and requires fresh W at handoff")
+	_key(KEY_W, false)
+	await _frames(4)
+	await _tap(KEY_W)
+	_check(not paused, "a fresh forward press hands movement back after the skipped shot")
+	await _tap(KEY_R)
+	_check(bay.alarm_cues._markers.is_empty() and not bay._alarm_letter.visible,
+		"restart clears the visual alarm")
 	bay.queue_free()
 	await process_frame
 

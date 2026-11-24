@@ -49,6 +49,7 @@ var reunion := Reunion.new()
 var _scope := Vector3i.ZERO
 var _rescue_frame: Camera3D
 var _alarm_push: Tween
+var _alarm_shot_skipped := false
 var _alarm_closeup: Transform3D
 var _alarm_closeup_fov: float
 var _gateway_process_mode: Node.ProcessMode
@@ -88,6 +89,7 @@ func _ready() -> void:
 	_stage_calibration()
 	_rescue_shot.look_at(rescue.dropout.global_position.lerp(rescue.water_entry.global_position, 0.4))
 	_alarm_closeup = _rescue_shot.global_transform
+	_alarm_closeup.origin -= _alarm_closeup.basis.z * rescue.dropout.get_aabb().size.z
 	_alarm_closeup_fov = _rescue_shot.fov
 	gateway.reveal_skip_requested.connect(_opening_confirmed)
 	gateway.opening_beat_requested.connect(_jump_to_beat)
@@ -130,7 +132,8 @@ func _physics_process(delta: float) -> void:
 		mother.clear_motion()
 	var lookback := _jaguar_shot.current
 	var paused := waiting or (lookback and not _auto_to_bypass) or _rescue_frame != null or (not _attack_locked and _holding_after_rescue())
-	var intent: Dictionary = _read_gameplay_intent(not paused and not lookback)
+	var intent: Dictionary = gateway.read_intent() if _alarm_shot_skipped \
+		else _read_gameplay_intent(not paused and not lookback)
 	if waiting and gateway.opening_calibration_status() == &"ready":
 		if not gateway.pose_enabled:
 			_finish_calibration(&"live")
@@ -142,9 +145,11 @@ func _physics_process(delta: float) -> void:
 	var beat_before_retreat := flow.beat
 	var splash_was_pending := splash.pending
 	ambush.advance(delta, lookback)
+	_sync_downstream_gate()
 	if lookback:
 		_update_refuge_lookback(delta)
 	_advance_controls(gameplay, delta, not mother.returning and not flow.beat in [Flow.Beat.ESCORT, Flow.Beat.REUNION])
+	_frame_contact(delta)
 	if beat_before_retreat == flow.beat:
 		reunion.advance(gameplay, previous.origin, delta)
 	ambush.publish_hit()
@@ -165,6 +170,22 @@ func _physics_process(delta: float) -> void:
 		map_signs.hide()
 		action_label.text = ""
 	$Bay/Routes.visible = map_signs.visible
+
+
+func _frame_contact(delta: float) -> void:
+	var follow: Camera3D = camera_rig.camera
+	var gate := flow.expected()
+	var side := 0.0
+	var rescue_contact := gate in [&"tegu_hit", &"tegu_withdrawn"]
+	var counter_contact := flow.beat in [Flow.Beat.COUNTER, Flow.Beat.SPLASH]
+	var flank_contact: bool = gate == &"jaguar_ambush_hit" and ambush._returned_through_cave \
+		and mother.global_position.distance_to(counter.jaguar.global_position) <= mother._body_shape.size.z
+	if follow.current and (rescue_contact or counter_contact or flank_contact):
+		side = mother._body_shape.size.x
+	var offset := lerpf(follow.h_offset, side, 1.0 - exp(-camera_rig.follow_response * delta))
+	var origin := follow.global_position
+	var destination := origin + follow.global_basis.x * offset
+	follow.h_offset = offset * camera_rig._safe_fraction(origin, destination)
 
 
 func mother_attack_finished() -> bool:
@@ -270,12 +291,18 @@ func _clear_opening() -> void:
 func _stage_calibration() -> void:
 	mother._motor.reset_main_at(rescue.calibration_mother.global_transform)
 	camera_rig._snap()
+	camera_rig.camera.h_offset = 0.0
 	camera_rig.camera.make_current()
 
 
 func _opening_confirmed() -> void:
 	if _jaguar_shot.current:
 		_skip_lookback_requested = true
+	elif _rescue_shot.current and _rescue_frame == _rescue_shot:
+		# Keep the approach on its existing clock while giving back the view.
+		_alarm_shot_skipped = true
+		camera_rig.camera.make_current()
+		gateway.require_fresh_opening_intent()
 	elif flow.expected() == &"calibration_ready" and gateway.opening_calibration_status() == &"keyboard":
 		_finish_calibration(&"keyboard")
 
@@ -495,9 +522,15 @@ func _advance_from_danger(event: Dictionary) -> void:
 		flow.report(event.ticket, &"juvenile_danger_started", StringName("danger/%s" % event.id))
 
 
+func _sync_downstream_gate() -> void:
+	var open: bool = ambush.has_started_withdrawal() or flow.beat == Flow.Beat.COMPLETE
+	var layer := 0 if open else _downstream_closed_layer
+	if _downstream_gate.collision_layer != layer:
+		_downstream_gate.collision_layer = layer
+
+
 func _update_gate(scope: Vector3i, prompt: String) -> void:
-	var keep_downstream_closed := flow.beat != Flow.Beat.COMPLETE
-	_downstream_gate.collision_layer = _downstream_closed_layer if keep_downstream_closed else 0
+	_sync_downstream_gate()
 	var carry_alarm := _scope.x == scope.x and _scope.y == Flow.Beat.STRAGGLER and scope.y == Flow.Beat.RESCUE
 	var carry_splash := _scope.x == scope.x and _scope.y == Flow.Beat.SPLASH and scope.y == Flow.Beat.ESCORT
 	var carry_swim := _scope.x == scope.x and _scope.y == Flow.Beat.ESCORT and scope.y == Flow.Beat.AMBUSH
@@ -532,6 +565,7 @@ func _frame_rescue(shot: Camera3D) -> void:
 	if _rescue_frame == _rescue_shot and _alarm_push != null:
 		_alarm_push.kill()
 		_alarm_push = null
+	_alarm_shot_skipped = false
 	_rescue_frame = shot
 	if shot != null:
 		shot.make_current()

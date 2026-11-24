@@ -70,7 +70,9 @@ func swim_to(destination: Vector3, focus: Vector3, delta: float) -> bool:
 func retreat(destination: Vector3, delta: float, swimming := false) -> bool:
 	if _recoil_remaining > 0.0:
 		_recoil_remaining -= delta
-		_sample(delta)
+		if layers == 0 and _loader.player.current_animation == &"hurt_L":
+			# Play the short existing recoil through the full hold before the swim.
+			_sample(delta * _loader.player.current_animation_length / recoil_seconds)
 		return false
 	var speed := swim_retreat_speed_mps if swimming else retreat_speed_mps
 	return _move(destination, speed, &"swim_fast" if swimming else &"burst", delta)

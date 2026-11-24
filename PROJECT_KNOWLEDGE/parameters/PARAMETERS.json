@@ -704,7 +704,7 @@
         -0.2,
         77.75
     ],
-    "runtime_effective_value": "定向回放前进和咬合未越过迎水面，主要水路和绕后可用。",
+    "runtime_effective_value": "撤游前前进和咬合未越过迎水面，主水道和绕后可用。撤游首帧解除，下游可通行，R 恢复。",
     "data_type": "Vector3",
     "unit": "m",
     "minimum": "UNKNOWN",
@@ -733,13 +733,14 @@
         "tests/opening_ambush_test.gd"
     ],
     "data_source": "独立开场场景和 Godot 4.7.2 定向回放。",
-    "git_commit": "b7e0739 + O07 downstream gate workspace",
+    "git_commit": "dc6cf55 + O09 withdrawal gate workspace",
     "last_verified": "2026-11-25",
     "design_status": "PROPOSED",
     "implementation_status": "VERIFIED",
-    "verification_scope": "Godot 4.7.2 回放检查前进、咬合、主水道回退、绕后通行、流程关闭与开启。实际窗口观感 UNVERIFIED。",
+    "verification_scope": "Godot 4.7.2 定向检查撤游前拦挡、开始撤游的首帧开放、键盘越过原位置、退场及团聚后保持开放、R 恢复。窗口人工试玩 UNVERIFIED。",
     "evidence_refs": [
-        "logs/agent_workflow/o07_downstream_gate/ambush-invisible-engine.log"
+        "logs/agent_workflow/o07_downstream_gate/ambush-invisible-engine.log",
+        "logs/agent_workflow/o09_downstream_withdrawal/ambush.log"
     ],
     "history": [
         {
@@ -753,6 +754,14 @@
             ],
             "reason": "在绕后入口之后封住下游并给岔口留出转向空间。",
             "approval": "空气墙由用户指定，具体碰撞布置为提案。"
+        },
+        {
+            "date": "2026-11-25",
+            "git_commit": "dc6cf55 + O09 withdrawal gate workspace",
+            "before": "教学完成时解除该位置的拦挡",
+            "after": "本轮开始实际撤游时立即解除，原位置不变",
+            "reason": "允许玩家在豹撤游时即刻通过下游。",
+            "approval": "解除时机由用户指定，位置仍为 PROPOSED。"
         }
     ]
 },
@@ -778,7 +787,7 @@
         2,
         1.1
     ],
-    "runtime_effective_value": "实体接通两岸。团聚中仍挡路，测试提交完成后移除碰撞，R 恢复。",
+    "runtime_effective_value": "闭合时接通两岸。撤游首帧清空碰撞层，退场与团聚期间保持开放，R 恢复。",
     "data_type": "Vector3",
     "unit": "m",
     "minimum": "UNKNOWN",
@@ -807,13 +816,14 @@
         "tests/opening_ambush_test.gd"
     ],
     "data_source": "独立开场场景和 Godot 4.7.2 定向回放。",
-    "git_commit": "b7e0739 + O07 downstream gate workspace",
+    "git_commit": "dc6cf55 + O09 withdrawal gate workspace",
     "last_verified": "2026-11-25",
     "design_status": "PROPOSED",
     "implementation_status": "VERIFIED",
-    "verification_scope": "Godot 4.7.2 回放检查前进、咬合、主水道回退、绕后通行、流程关闭与开启。实际窗口观感 UNVERIFIED。",
+    "verification_scope": "Godot 4.7.2 定向检查撤游前拦挡、开始撤游的首帧开放、键盘越过原位置、退场及团聚后保持开放、R 恢复。窗口人工试玩 UNVERIFIED。",
     "evidence_refs": [
-        "logs/agent_workflow/o07_downstream_gate/ambush-invisible-engine.log"
+        "logs/agent_workflow/o07_downstream_gate/ambush-invisible-engine.log",
+        "logs/agent_workflow/o09_downstream_withdrawal/ambush.log"
     ],
     "history": [
         {
@@ -827,6 +837,14 @@
             ],
             "reason": "空气墙碰撞体与两岸和水底相接，正前方和靠岸方向均封闭。",
             "approval": "空气墙由用户指定，具体碰撞布置为提案。"
+        },
+        {
+            "date": "2026-11-25",
+            "git_commit": "dc6cf55 + O09 withdrawal gate workspace",
+            "before": "教学完成时解除碰撞",
+            "after": "本轮开始实际撤游时立即解除，原尺寸不变",
+            "reason": "允许玩家在豹撤游时即刻通过下游。",
+            "approval": "解除时机由用户指定，尺寸仍为 PROPOSED。"
         }
     ]
 },

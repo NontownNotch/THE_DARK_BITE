@@ -61,7 +61,7 @@
     ],
     "rounding": "m、m/s、s；距离取平面长度，按物理帧更新，无整米取整。",
     "limits": "只在独立开场第 9 幕。原关的照料点、追逐门槛及结果保持原用法。",
-    "use_conditions": "豹实际开始上游撤游后，或 Shift+9 按已撤离状态排演。幼体未到齐、母鳄未实际会合或豹仍未游出上游时关闭下游。",
+    "use_conditions": "豹实际开始上游撤游后，或 Shift+9 按已撤离状态排演。教学完成仍要求豹抵达出口且母幼实际会合。下游碰撞按 F-WORLD-OPENING-DOWNSTREAM-GATE 更新。",
     "example": "豹开始撤游后，母鳄离幼体超过 8 m，持续 1.2 s 按前进且实际位移朝豹、远离幼体，才在退场结束前请求返回。豹岸排演目标约 (-5.51, 64.02) m，照料半径 3.2 m。原长返航回放剩余游程约 31.74 m，单帧最大平面步长约 0.06 m。",
     "sources": "scripts/opening/opening_reunion.gd / scripts/opening/opening_sequence.gd / scripts/opening/opening_escort.gd / scripts/behavior/mother.gd / scripts/level01/waypoint_routes.gd / tests/opening_reunion_test.gd",
     "parameter_ids": [
@@ -92,17 +92,17 @@
     "formula_id": "F-WORLD-OPENING-DOWNSTREAM-GATE",
     "system": "world",
     "title": "独立开场下游封闭和岔路通行",
-    "expression": "空气墙碰撞范围 XZ = 位置 XZ ± 尺寸 XZ / 2。封闭 = 开场流程未完成。",
+    "expression": "空气墙碰撞范围 XZ = 位置 XZ ± 尺寸 XZ / 2。开放 = 本轮已开始实际撤游 或 教学已完成。",
     "operations": [
         "在原绕后入口之后布置与两岸重叠的无模型静态碰撞体。横向覆盖水道，垂向底边进入水底。",
-        "空气墙复用原实体障碍层，沿用生产 Motor 的位置、攻击轨迹和扫掠。场景完成时将障碍层清空，重来时恢复。",
-        "用开放水面上的实际物理射线确认岔口下游封闭，用键盘验证主水道可退回及东侧窄道可进入。"
+        "空气墙复用原实体障碍层，沿用生产 Motor 的位置、攻击轨迹和扫掠。母鳄收招、豹取得上游路线并开始撤游时，同帧清空障碍层。直接跳到第 9 幕的排演在教学完成时清空。R 重来恢复原层。",
+        "用物理射线检查撤游前封闭、撤游首帧开放和退场后保持开放。用键盘验证绕后及仍撤游时能通过原拦挡位置。"
     ],
     "rounding": "坐标与尺寸为米，以场景浮点值运行，无取整。",
-    "limits": "只作用于独立开场。团聚完成前保持封闭，玩家可在岔口转向。",
+    "limits": "只作用于独立开场。撤游前玩家可在岔口转向。教学仍在豹实际离场且母幼团聚后完成。",
     "use_conditions": "独立开场流程，尤其是第 8 幕解除左右教学后。",
     "example": "X 范围为 −12.2 至 4.2 m，迎水面 Z = 77.75 − 1.1 / 2 = 77.2 m。原绕后入口 Z = 74.75 m，二者相距 2.45 m。",
-    "sources": "scenes/opening/opening_sequence.tscn / scenes/opening/opening_bay.tscn / scripts/opening/opening_sequence.gd / tests/opening_ambush_test.gd",
+    "sources": "scenes/opening/opening_sequence.tscn / scenes/opening/opening_bay.tscn / scripts/opening/opening_sequence.gd / scripts/opening/opening_ambush.gd / tests/opening_ambush_test.gd",
     "parameter_ids": [
         "PAR-WORLD-OPENING-BAY-DOWNSTREAM-GATE-POSITION",
         "PAR-WORLD-OPENING-BAY-DOWNSTREAM-GATE-SIZE",
@@ -112,7 +112,7 @@
         "PAR-MOTHER-OPENING-P06-BODY-Z-BOUNDS-M"
     ],
     "design_status": "PROPOSED",
-    "runtime_status": "Godot 4.7.2 回放检查前进、咬合、主水道回退、绕后通行、流程关闭与开启。实际窗口观感 UNVERIFIED。"
+    "runtime_status": "Godot 4.7.2 检查前进和咬合仍受撤游前拦挡、撤游首帧开放、实际键盘越过拦挡、退场后保持开放及 R 恢复。窗口人工试玩 UNVERIFIED。"
 },
 {
     "formula_id": "F-PRESENTATION-OPENING-JUNCTION-LOOKBACK",
