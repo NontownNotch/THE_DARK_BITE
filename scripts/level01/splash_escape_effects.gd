@@ -26,12 +26,13 @@ func _ready() -> void:
 	add_child(_audio)
 	_audio.stream = preload("res://assets/haptics/sources/splash_07.ogg")
 
-func play(point: Vector3, forward: Vector3) -> void:
+func play(point: Vector3, forward: Vector3, with_audio := true) -> void:
 	global_position = point
 	if not forward.is_zero_approx():
 		look_at(point + forward)
 	_particles.restart()
-	_audio.play()
+	if with_audio:
+		_audio.play()
 
 func reset() -> void:
 	_particles.emitting = false

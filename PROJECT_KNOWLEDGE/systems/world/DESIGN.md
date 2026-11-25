@@ -1,5 +1,13 @@
 # 洪泛地图、遮蔽与路线
 
+## 给设计者 · 守护副本 G01
+
+母鳄从两只幼体旁出发。引导母鳄游向岸边，沿途可看见原有的水面、树根和泥岸。
+
+## 给 Agent · 守护副本 G01
+
+`GuardMap` 提供幼体起点快照、世界坐标的陆面与水面点查询、遮挡射线、环境样本及巡逻和撤离候选。实际路径和通行仍由动物求解。候选来自场景指定的地标，物理水体复用 Main 水面。实图登岸、候选整段路径和窗口观感 UNVERIFIED。
+
 ## O01 独立开场新浅湾
 
 白木是掉队幼体旁的辨向标记。蜥从白木一侧贴岸来，豹岸在转身后的另一侧。主池留出整只母鳄掉头的空间，浅色水底提示豹岸旁可以借水。西侧水路通向芦苇湾和下游，幼体沿水撤入湾，豹沿东侧干岸退走。
@@ -716,13 +724,13 @@ No copied steer/navigate/bypass/corner/burst algorithm: subclass inherits exact 
 
 计算顺序：Validate bank via headroom, compound downcast, dry footing and swept path. direction=sign(forward); lead=headLength for forward, tailLength for reverse; reach=bodyLength/2-bodyCenterZ*direction+lead+bankReach. Heading=bodyForward*direction. Approach speed cap=max(bankSpeed,max(forward*direction,0)*swimSpeed); landing retains directional motion. Main independently sweeps its snout and requires stable dry support before Ground.
 
-取整：Float SI; strict enter > .55 / exit < .35; majority >=2 of 3 support; dt in seconds; no rounding。限制：Explicit horizontal static water only. Caiman uses P06 skeleton. Jaguar and tegu remain articulated proxies. Visual/hardware UNVERIFIED.。条件：P07 standalone lab; Main with use_mother_p07_water or use_mother_p13_pose。
+取整：Float SI; strict enter > .55 / exit < .35; majority >=2 of 3 support; dt in seconds; no rounding。限制：Explicit horizontal static water only. Caiman uses P06 skeleton. Jaguar and tegu remain articulated proxies. Visual/hardware UNVERIFIED.。条件：P07 standalone lab; Main with use_mother_p07_water or use_mother_p13_pose; G01 guard copy with the same physical-water Motor。
 
 例子：Full forward uses 2.6 m/s for approach and horizontal settling request. Actual default held-W route measured min 2.5158 m/s over the bank and landing, versus near zero previously.
 
 输入参数ID：PAR-WORLD-P07-WATER-BANK_REACH_M、PAR-WORLD-P07-WATER-BANK_RISE_M、PAR-WORLD-P07-WATER-BANK_SPEED_MPS、PAR-WORLD-P07-WATER-BANK_TIMEOUT_S、PAR-WORLD-P07-WATER-BANK_STABLE_S、PAR-WORLD-P07-WATER-BANK_RETRY_S、PAR-WORLD-P07-WATER-BANK_ARRIVAL_M、PAR-WORLD-P07-LAYOUT-SURFACE_POSITION_M、PAR-WORLD-P07-LAYOUT-SURFACE_SIZE_M、PAR-WORLD-P07-LAYOUT-SPAWN_POINTS_M、PAR-WORLD-P07-LAYOUT-FIXTURE_SIZES_M、PAR-WORLD-P07-LAYOUT-FIXTURE_POSITIONS_M、PAR-WORLD-P07-LAYOUT-RAMP_ANGLE_RAD、PAR-WORLD-ANIMAL_LAB-PROFILE-BODY_SIZE_M、PAR-WORLD-ANIMAL_LAB-PROFILE-FLOOR_SNAP_M、PAR-WORLD-P07-LAYOUT-CAIMAN_BODY_SIZE_M、PAR-WORLD-P07-LAYOUT-CAIMAN_HEAD_EXTENT_M、PAR-WORLD-P07-LAYOUT-CAIMAN_TAIL_LENGTH_M、PAR-WORLD-P07-WATER-SPEED_MPS、PAR-MOTHER-MAIN-P06-BODY-Z-BOUNDS-M。输出是上述表达式的结果；不是另一个独立维护的配置值。
 
-代码来源：scripts/animal/water_probe.gd;scripts/animal/water_motor.gd;scripts/animal/bank_transition.gd;scripts/animal/water_volume.gd;scripts/animal/water_animation_driver.gd;scripts/animal/water_lab.gd;tests/animal_water_test.gd;scripts/animal/water_settings.gd;scripts/animal/water_lab_config.gd;scripts/animal/animal_actor.gd;scripts/animal/skeletal_animation_driver.gd;scripts/animal/animation_context.gd;scripts/animal/adaptive_gait.gd。公式状态：PROPOSED；P07.5 historical 77/77. P14.2c Main bank fixture 21/22: reverse dry landing passed, forward bank_head_blocked. Main planar 54/54. Authored shoreline traversal and visual UNVERIFIED.。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
+代码来源：scripts/animal/water_probe.gd;scripts/animal/water_motor.gd;scripts/animal/bank_transition.gd;scripts/animal/water_volume.gd;scripts/animal/water_animation_driver.gd;scripts/animal/water_lab.gd;tests/animal_water_test.gd;scripts/animal/water_settings.gd;scripts/animal/water_lab_config.gd;scripts/animal/animal_actor.gd;scripts/animal/skeletal_animation_driver.gd;scripts/animal/animation_context.gd;scripts/animal/adaptive_gait.gd。公式状态：PROPOSED；P07.5 historical 77/77. P14.2c Main bank fixture 21/22: reverse dry landing passed, forward bank_head_blocked. Main planar 54/54. G01 verified SurfaceSwim and dry terrain queries. Authored shoreline traversal and visual UNVERIFIED.。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
 
 #### F-OPENING-BAY-TUNNEL-CLEARANCE — 绕后末端隧道净宽和顶高
 

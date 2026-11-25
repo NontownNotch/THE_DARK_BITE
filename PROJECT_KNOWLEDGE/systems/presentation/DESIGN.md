@@ -1,5 +1,13 @@
 # 镜头、动物展示与界面
 
+## 给设计者 · 守护副本 G01
+
+镜头跟随母鳄，方向键可以看四周。按 M 看场上有哪些动物和目前的情境。重开回到母鳄的起点视角。
+
+## 给 Agent · 守护副本 G01
+
+沿用 Main 的相机、灯光与骨架展示倍率。调试菜单在调试构建中挂载。已验证跟随相机接线、菜单键和副本骨架驱动的倍率。窗口观感 UNVERIFIED。
+
 ## O09 开场逐镜排演
 
 白木推镜稍近，现有水纹圈住求救的幼体。Enter 略过推镜会切回母鳄身后，方向键可以观察，蜥仍照原节奏接近。避难湾略过回望时仍到路口后交还跟随。浅水反扑与两次咬合保留跟随的转向，镜头侧移让双方轮廓错开，近岸缩回。蜥用原受击片段演满撤退前的停顿，豹被水花扫中后压低头再回望。逐镜替换时机与候选短动作见[灰盒排演](../../../docs/opening/DESIGN.md#o09-灰盒排演与素材替换)。
@@ -239,7 +247,7 @@ Godot显示Python处理后的JPEG预览，不读取摄像头原始帧；预览�
 | <a id="par-asset-animation_armature_idle_last_key-10226b1f2b"></a>**PAR-ASSET-ANIMATION_ARMATURE_IDLE_LAST_KEY-10226B1F2B**<br>Armature&#124;idle：最后时间关键帧<br>从GLB输入accessor实际读取的时间上界；AnimationPlayer当前禁用，不代表已接动作时长 | N/A（源资源记录；不是脚本默认） → 1.60000002384186 | N/A（源资源配置/关键帧元数据；非游戏运行测量） | s<br>UNKNOWN | ↑专用数值须结合使用分支/公式分析，不推断统一效果。<br>↓同上；修改前核对依赖。 | UNKNOWN / VERIFIED |
 | <a id="par-asset-animation_armature_walk_002_last_key-e47b6fea49"></a>**PAR-ASSET-ANIMATION_ARMATURE_WALK_002_LAST_KEY-E47B6FEA49**<br>Armature&#124;WALK.002：最后时间关键帧<br>从GLB输入accessor实际读取的时间上界；AnimationPlayer当前禁用，不代表已接动作时长 | N/A（源资源记录；不是脚本默认） → 1.63333332538605 | N/A（源资源配置/关键帧元数据；非游戏运行测量） | s<br>UNKNOWN | ↑专用数值须结合使用分支/公式分析，不推断统一效果。<br>↓同上；修改前核对依赖。 | UNKNOWN / VERIFIED |
 | <a id="par-presentation-enemy-collision_radius"></a>**PAR-PRESENTATION-ENEMY-COLLISION_RADIUS**<br>弱敌实际碰撞圆柱半径<br>由Placeholder网格AABB的水平对角线一半产生，不取蜥蜴视觉模型大小 | N/A（由网格形状运行时计算） → 0.781024992465973 | 0.781024992465973 | m<br>UNKNOWN | ↑扩大对应查询/到达/影响范围；不同用途对难度可能相反，按公式判断。<br>↓缩小对应范围；可能改变识别、退出证明或可达性。 | UNKNOWN / VERIFIED |
-| <a id="par-presentation-main-mother-p06-visual-scale"></a>**PAR-PRESENTATION-MAIN-MOTHER-P06-VISUAL-SCALE**<br>主关卡骨架母鳄展示倍率<br>均匀缩放 Main 的 P06 母鳄模型，并保持原水面姿态。展示倍率与逻辑碰撞盒独立。 | 2.5 → 2.5 | Main P06 模型三轴 2.5，吻端对齐实图 -0.135 m 可见水线。GPU 画面 UNVERIFIED。 | ratio<br>UNKNOWN | ↑可见母鳄放大<br>↓可见母鳄缩小 | PROPOSED / VERIFIED |
+| <a id="par-presentation-main-mother-p06-visual-scale"></a>**PAR-PRESENTATION-MAIN-MOTHER-P06-VISUAL-SCALE**<br>主关卡骨架母鳄展示倍率<br>均匀缩放 Main 的 P06 母鳄模型，并保持原水面姿态。展示倍率与逻辑碰撞盒独立。 | 2.5 → 2.5 | Main P06 模型三轴 2.5，吻端对齐实图 -0.135 m 可见水线。G01 守护副本的动画驱动读值同为 2.5。GPU 画面 UNVERIFIED。 | ratio<br>UNKNOWN | ↑可见母鳄放大<br>↓可见母鳄缩小 | PROPOSED / VERIFIED |
 | <a id="par-presentation-main-size-2d12a37312"></a>**PAR-PRESENTATION-MAIN-SIZE-2D12A37312**<br>场景属性：size<br>配置SubResource/Mesh_mother的size；位置/形状/光色等归场景，不自动等同玩法平衡。 | UNKNOWN（场景显式值不是引擎默认；若绑定脚本可追源ID） → Vector3(1.6, 0.55, 2.8) | Main P06 从本资源派生 (1.04, 0.55, 1.60) m，中心前移 0.95 m；旧 Motor 保留原盒。 | m（当前世界坐标约定）<br>UNKNOWN | ↑按该属性分量改变摆放/形状/显示；方向取决于轴和对象，不能一概当作更强。<br>↓反向改变对应分量；会间接影响通行、视线或构图，需人工核对。 | UNKNOWN / IMPLEMENTED |
 | <a id="par-presentation-main-size-527f81e549"></a>**PAR-PRESENTATION-MAIN-SIZE-527F81E549**<br>场景属性：size<br>配置SubResource/Mesh_ground的size；位置/形状/光色等归场景，不自动等同玩法平衡。 | UNKNOWN（场景显式值不是引擎默认；若绑定脚本可追源ID） → Vector3(28, 0.2, 28) | UNVERIFIED | m（当前世界坐标约定）<br>UNKNOWN | ↑按该属性分量改变摆放/形状/显示；方向取决于轴和对象，不能一概当作更强。<br>↓反向改变对应分量；会间接影响通行、视线或构图，需人工核对。 | UNKNOWN / IMPLEMENTED |
 | <a id="par-presentation-main-size-85172d6707"></a>**PAR-PRESENTATION-MAIN-SIZE-85172D6707**<br>场景属性：size<br>配置SubResource/Mesh_threat的size；位置/形状/光色等归场景，不自动等同玩法平衡。 | UNKNOWN（场景显式值不是引擎默认；若绑定脚本可追源ID） → Vector3(1, 0.65, 1.2) | UNVERIFIED | m（当前世界坐标约定）<br>UNKNOWN | ↑按该属性分量改变摆放/形状/显示；方向取决于轴和对象，不能一概当作更强。<br>↓反向改变对应分量；会间接影响通行、视线或构图，需人工核对。 | UNKNOWN / IMPLEMENTED |

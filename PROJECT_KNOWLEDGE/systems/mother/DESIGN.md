@@ -1,5 +1,13 @@
 # 母体运动与自主性
 
+## 给设计者 · 守护副本 G01
+
+用 W/S 表达进退，A/D 表达转向。看母鳄怎么绕开近处的障碍，留意游到岸边时的动作。Space 咬击，Q 在水中甩水。
+
+## 给 Agent · 守护副本 G01
+
+副本使用 Main 的实体运动、咬击和水体组件，沿用 P06 躯干宽度倍率与前后边界。已实测副本的运行尺寸、键盘游动、咬击请求与甩水；实际岸线登岸和人工手感 UNVERIFIED。
+
 ## P 系列设计｜玩家给方向，母鳄走自己的路
 
 - **进退与绕障（P05、P14）**。W/S 表达向前或向后，A/D 表达转向，进退时也能转。母鳄会用吻部提前探墙、用躯干判断能否通过。贴墙时可以沿边走或后退腾出空间，通道太窄就停。动画按实际转动幅度表现轻弯或重弯。
@@ -107,8 +115,8 @@ J11复用已有门槛，公式保持PROPOSED，未批准新的平衡数值。视
 
 | ID／名称／用途 | 默认 → 当前实现 | 运行时有效值 | 单位／范围 | 增大／减小 | 设计／实现状态 |
 |---|---|---|---|---|---|
-| <a id="par-mother-main-p06-body-width-scale"></a>**PAR-MOTHER-MAIN-P06-BODY-WIDTH-SCALE**<br>Main P06 母鳄躯干碰撞宽度倍率<br>只收窄 Main P06 身体盒的横向尺寸。Motor 与 Waypoints 共用同一个实例盒。 | 0.65 → 0.65 | Main P06 躯干宽 1.04 m，1.10 m 夹缝通过；旧 Motor 原尺寸。 | ratio<br>0.1…1.0 | ↑身体左右阻挡范围加宽<br>↓身体左右阻挡范围收窄 | PROPOSED / VERIFIED |
-| <a id="par-mother-main-p06-body-z-bounds-m"></a>**PAR-MOTHER-MAIN-P06-BODY-Z-BOUNDS-M**<br>Main P06 母鳄躯干盒前后边界<br>使用前后局部 Z 边界生成母鳄躯干核心长度及中心偏移。 | Vector2(-1.75, -0.15) → Vector2(-1.75, -0.15) | 躯干长 1.60 m，中心局部 Z=-0.95 m。返航、线框和岸线取样使用同一偏移。 | m<br>UNKNOWN | ↑所改边界朝尾侧移动<br>↓所改边界朝吻侧移动 | PROPOSED / VERIFIED |
+| <a id="par-mother-main-p06-body-width-scale"></a>**PAR-MOTHER-MAIN-P06-BODY-WIDTH-SCALE**<br>Main P06 母鳄躯干碰撞宽度倍率<br>只收窄 Main P06 身体盒的横向尺寸。Motor 与 Waypoints 共用同一个实例盒。 | 0.65 → 0.65 | Main P06 躯干宽 1.04 m，1.10 m 夹缝通过；旧 Motor 原尺寸。G01 守护副本实测躯干宽 1.04 m。 | ratio<br>0.1…1.0 | ↑身体左右阻挡范围加宽<br>↓身体左右阻挡范围收窄 | PROPOSED / VERIFIED |
+| <a id="par-mother-main-p06-body-z-bounds-m"></a>**PAR-MOTHER-MAIN-P06-BODY-Z-BOUNDS-M**<br>Main P06 母鳄躯干盒前后边界<br>使用前后局部 Z 边界生成母鳄躯干核心长度及中心偏移。 | Vector2(-1.75, -0.15) → Vector2(-1.75, -0.15) | Main 与 G01 守护副本躯干长均为 1.60 m，中心局部 Z=-0.95 m。返航、线框和岸线取样使用同一偏移。 | m<br>UNKNOWN | ↑所改边界朝尾侧移动<br>↓所改边界朝吻侧移动 | PROPOSED / VERIFIED |
 | <a id="par-mother-opening-p06-body-width-scale"></a>**PAR-MOTHER-OPENING-P06-BODY-WIDTH-SCALE**<br>开场 P06 躯干盒横向倍率<br>由基础盒横宽得到开场母鳄的躯干宽度。 | 0.65 → 0.65 | 实际读出躯干横宽 1.04 m＝1.60×0.65。 | ratio<br>UNKNOWN | ↑UNKNOWN<br>↓UNKNOWN | PROPOSED / VERIFIED |
 | <a id="par-mother-opening-p06-body-z-bounds-m"></a>**PAR-MOTHER-OPENING-P06-BODY-Z-BOUNDS-M**<br>开场 P06 躯干前后边界<br>限定开场母鳄躯干盒的纵向尺寸与偏移。 | Vector2(-1.75, -0.15) → Vector2(-1.75, -0.15) | 实际读出体长 1.60 m，盒中心局部 Z 为 -0.95 m。 | m<br>UNKNOWN | ↑UNKNOWN<br>↓UNKNOWN | PROPOSED / VERIFIED |
 | <a id="par-mother-opening-p06-mesh-bounds"></a>**PAR-MOTHER-OPENING-P06-MESH-BOUNDS**<br>开场母鳄基础躯干与构图盒<br>给 Motor 提供基础盒并给随行镜头提供取景参考。 | Vector3(1.6, 0.55, 2.8) → Vector3(1.6, 0.55, 2.8) | 基础盒静态核对，最终躯干 1.04×0.55×1.60 m 实际读出。 | m<br>UNKNOWN | ↑UNKNOWN<br>↓UNKNOWN | PROPOSED / VERIFIED |
@@ -199,13 +207,13 @@ P06 从场景母体盒尺寸派生身体盒。Main 的物理推进和路点查�
 
 计算顺序：body_box_width = authored_size.x * width_scale
 
-取整：浮点米制，不取整。。限制：应用于 Main 与 O02 的 P06 母鳄。。条件：P06 Motor 装配时。。
+取整：浮点米制，不取整。。限制：应用于 Main、守护副本与 O02 的 P06 母鳄。。条件：P06 Motor 装配时。。
 
-例子：Main 及 O02 的基础横宽 1.6 m × 0.65 得到 1.04 m。相对 Main 上一版 1.20 m，每侧收 0.08 m。
+例子：Main、守护副本和 O02 的基础横宽 1.6 m × 0.65 得到 1.04 m。相对 Main 上一版 1.20 m，每侧收 0.08 m。
 
 输入参数ID：PAR-PRESENTATION-MAIN-SIZE-2D12A37312、PAR-MOTHER-MAIN-P06-BODY-WIDTH-SCALE、PAR-MOTHER-OPENING-P06-MESH-BOUNDS、PAR-MOTHER-OPENING-P06-BODY-WIDTH-SCALE。输出是上述表达式的结果；不是另一个独立维护的配置值。
 
-代码来源：scripts/core/game_loop.gd scripts/animal/main_mother_motor.gd scripts/level01/waypoint_routes.gd tests/main_mother_p06_test.gd scenes/opening/opening_controls.tscn tests/opening_controls_test.gd。公式状态：PROPOSED；Main 1.10 m 夹缝和 B 返航通过，O02 读出 1.04 m 并验证碰撞掉头。人工画面与硬件 UNVERIFIED。。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
+代码来源：scripts/core/game_loop.gd scripts/guard_loop/guard_loop.gd scripts/animal/main_mother_motor.gd scripts/level01/waypoint_routes.gd tests/main_mother_p06_test.gd scenes/opening/opening_controls.tscn tests/opening_controls_test.gd。公式状态：PROPOSED；Main 1.10 m 夹缝和 B 返航通过，O02 读出 1.04 m 并验证碰撞掉头。G01 守护副本实际盒宽 1.04 m。人工画面与硬件 UNVERIFIED。。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
 
 #### F-P14-MOTHER-BODY-DEPTH — 母鳄躯干盒前后边界与扫掠位置
 
@@ -213,13 +221,13 @@ P06 从场景母体盒尺寸派生身体盒。Main 的物理推进和路点查�
 
 计算顺序：depth=abs(rear_z-front_z); center_z=(front_z+rear_z)/2; box_origin=root_world_position+yaw_basis*Vector3(0,0,center_z)
 
-取整：浮点米制，不取整。。限制：两边界相等时沿用原深度和零偏移。适用于 Main 与 O02 的 P06。。条件：P06 Motor 绑定和扫掠时。。
+取整：浮点米制，不取整。。限制：两边界相等时沿用原深度和零偏移。适用于 Main、守护副本与 O02 的 P06。。条件：P06 Motor 绑定和扫掠时。。
 
-例子：Main 与 O02 均取前 -1.75 m、后 -0.15 m，长度 1.60 m，中心 -0.95 m。
+例子：Main、守护副本与 O02 均取前 -1.75 m、后 -0.15 m，长度 1.60 m，中心 -0.95 m。
 
 输入参数ID：PAR-MOTHER-MAIN-P06-BODY-Z-BOUNDS-M、PAR-MOTHER-OPENING-P06-BODY-Z-BOUNDS-M、PAR-WORLD-ANIMAL_LAB-PROFILE-ROTATION_SWEEP_STEP_M。输出是上述表达式的结果；不是另一个独立维护的配置值。
 
-代码来源：scripts/animal/main_mother_motor.gd scripts/behavior/mother.gd scripts/animal/local_avoidance.gd scripts/level01/waypoint_routes.gd tests/opening_controls_test.gd。公式状态：PROPOSED；主关卡实图返航与后退夹具通过。O02 读出长度和中心，实体快转与咬合碰撞通过。人工画面及硬件 UNVERIFIED。。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
+代码来源：scripts/animal/main_mother_motor.gd scripts/guard_loop/guard_loop.gd scripts/behavior/mother.gd scripts/animal/local_avoidance.gd scripts/level01/waypoint_routes.gd tests/opening_controls_test.gd。公式状态：PROPOSED；主关卡实图返航与后退夹具通过。O02 读出长度和中心，实体快转与咬合碰撞通过。G01 实测副本盒长和中心。人工画面及硬件 UNVERIFIED。。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
 
 ### 改数值之前
 

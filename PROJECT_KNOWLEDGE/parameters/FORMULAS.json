@@ -3098,13 +3098,13 @@
     "expression": "body_box_width = authored_size.x * width_scale",
     "operations": ["读取场景母体盒尺度。", "将 X 轴乘对应场景的 P06 倍率。", "Main 将实例盒同时用于 Motor、Waypoints 和调试线框。O02 将实例盒用于 Motor。"],
     "rounding": "浮点米制，不取整。",
-    "limits": "应用于 Main 与 O02 的 P06 母鳄。",
+    "limits": "应用于 Main、守护副本与 O02 的 P06 母鳄。",
     "use_conditions": "P06 Motor 装配时。",
-    "example": "Main 及 O02 的基础横宽 1.6 m × 0.65 得到 1.04 m。相对 Main 上一版 1.20 m，每侧收 0.08 m。",
-    "sources": ["scripts/core/game_loop.gd", "scripts/animal/main_mother_motor.gd", "scripts/level01/waypoint_routes.gd", "tests/main_mother_p06_test.gd", "scenes/opening/opening_controls.tscn", "tests/opening_controls_test.gd"],
+    "example": "Main、守护副本和 O02 的基础横宽 1.6 m × 0.65 得到 1.04 m。相对 Main 上一版 1.20 m，每侧收 0.08 m。",
+    "sources": ["scripts/core/game_loop.gd", "scripts/guard_loop/guard_loop.gd", "scripts/animal/main_mother_motor.gd", "scripts/level01/waypoint_routes.gd", "tests/main_mother_p06_test.gd", "scenes/opening/opening_controls.tscn", "tests/opening_controls_test.gd"],
     "parameter_ids": ["PAR-PRESENTATION-MAIN-SIZE-2D12A37312", "PAR-MOTHER-MAIN-P06-BODY-WIDTH-SCALE", "PAR-MOTHER-OPENING-P06-MESH-BOUNDS", "PAR-MOTHER-OPENING-P06-BODY-WIDTH-SCALE"],
     "design_status": "PROPOSED",
-    "runtime_status": "Main 1.10 m 夹缝和 B 返航通过，O02 读出 1.04 m 并验证碰撞掉头。人工画面与硬件 UNVERIFIED。"
+    "runtime_status": "Main 1.10 m 夹缝和 B 返航通过，O02 读出 1.04 m 并验证碰撞掉头。G01 守护副本实际盒宽 1.04 m。人工画面与硬件 UNVERIFIED。"
 },
 {
     "formula_id": "F-P14-MOTHER-BODY-DEPTH",
@@ -3114,13 +3114,13 @@
     "expression": "depth=abs(rear_z-front_z); center_z=(front_z+rear_z)/2; box_origin=root_world_position+yaw_basis*Vector3(0,0,center_z)",
     "operations": ["由局部边界计算长度和中心。", "用当前朝向旋转中心偏移并扫描位姿。", "转向采样半径计入碰撞中心偏移。"],
     "rounding": "浮点米制，不取整。",
-    "limits": "两边界相等时沿用原深度和零偏移。适用于 Main 与 O02 的 P06。",
+    "limits": "两边界相等时沿用原深度和零偏移。适用于 Main、守护副本与 O02 的 P06。",
     "use_conditions": "P06 Motor 绑定和扫掠时。",
-    "example": "Main 与 O02 均取前 -1.75 m、后 -0.15 m，长度 1.60 m，中心 -0.95 m。",
-    "sources": ["scripts/animal/main_mother_motor.gd", "scripts/behavior/mother.gd", "scripts/animal/local_avoidance.gd", "scripts/level01/waypoint_routes.gd", "tests/opening_controls_test.gd"],
+    "example": "Main、守护副本与 O02 均取前 -1.75 m、后 -0.15 m，长度 1.60 m，中心 -0.95 m。",
+    "sources": ["scripts/animal/main_mother_motor.gd", "scripts/guard_loop/guard_loop.gd", "scripts/behavior/mother.gd", "scripts/animal/local_avoidance.gd", "scripts/level01/waypoint_routes.gd", "tests/opening_controls_test.gd"],
     "parameter_ids": ["PAR-MOTHER-MAIN-P06-BODY-Z-BOUNDS-M", "PAR-MOTHER-OPENING-P06-BODY-Z-BOUNDS-M", "PAR-WORLD-ANIMAL_LAB-PROFILE-ROTATION_SWEEP_STEP_M"],
     "design_status": "PROPOSED",
-    "runtime_status": "主关卡实图返航与后退夹具通过。O02 读出长度和中心，实体快转与咬合碰撞通过。人工画面及硬件 UNVERIFIED。"
+    "runtime_status": "主关卡实图返航与后退夹具通过。O02 读出长度和中心，实体快转与咬合碰撞通过。G01 实测副本盒长和中心。人工画面及硬件 UNVERIFIED。"
 },
 {
     "formula_id":  "F-P07-BANK",
@@ -3158,10 +3158,10 @@
                    ],
     "rounding":  "Float SI; strict enter \u003e .55 / exit \u003c .35; majority \u003e=2 of 3 support; dt in seconds; no rounding",
     "limits":  "Explicit horizontal static water only. Caiman uses P06 skeleton. Jaguar and tegu remain articulated proxies. Visual/hardware UNVERIFIED.",
-    "use_conditions":  "P07 standalone lab; Main with use_mother_p07_water or use_mother_p13_pose",
+    "use_conditions":  "P07 standalone lab; Main with use_mother_p07_water or use_mother_p13_pose; G01 guard copy with the same physical-water Motor",
     "example":  "Full forward uses 2.6 m/s for approach and horizontal settling request. Actual default held-W route measured min 2.5158 m/s over the bank and landing, versus near zero previously.",
     "design_status":  "PROPOSED",
-    "runtime_status":  "P07.5 historical 77/77. P14.2c Main bank fixture 21/22: reverse dry landing passed, forward bank_head_blocked. Main planar 54/54. Authored shoreline traversal and visual UNVERIFIED.",
+    "runtime_status":  "P07.5 historical 77/77. P14.2c Main bank fixture 21/22: reverse dry landing passed, forward bank_head_blocked. Main planar 54/54. G01 verified SurfaceSwim and dry terrain queries. Authored shoreline traversal and visual UNVERIFIED.",
     "version":  "P14_2c_2026-11-19"
 },
 {

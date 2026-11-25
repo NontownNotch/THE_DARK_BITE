@@ -6,6 +6,7 @@ signal splashed(position: Vector3)
 @export var cooldown_seconds := 9.0
 @export var noise_radius := 24.0
 @export var water_height := 0.0
+@export var play_audio := true
 var surface_plane: Node3D
 @export var allowed_zones := PackedStringArray(["A", "B", "C", "D", "E", "F", "G"])
 @export var pose_settings: Resource = preload("res://resources/animal/splash_escape_pose.tres")
@@ -125,7 +126,7 @@ func _release() -> void:
 			hit_target = str(target.name)
 	var context: Dictionary = zones.get_exposure_at(point) if zones != null else {"noise_multiplier": 1.0}
 	last_noise = emitter.emit_splash(point, noise_radius * context.noise_multiplier, mother.get_instance_id())
-	_effects.play(Vector3(point.x, surface_height_m(), point.z), forward)
+	_effects.play(Vector3(point.x, surface_height_m(), point.z), forward, play_audio)
 	splashed.emit(point)
 
 func debug_text() -> String:

@@ -51,7 +51,7 @@ func sample_terrain(delta: float, interrupted := false) -> void:
 	if _terrain_pose != null:
 		var camera := get_viewport().get_camera_3d()
 		var nearby: bool = camera != null and camera.global_position.distance_to(actor.global_position) <= _terrain_pose.settings.distant_tail_m
-		_terrain_pose.sample(actor, delta, interrupted or _game.splash.visual_phase >= 0.0
+		_terrain_pose.sample(actor, delta, interrupted or _splash.visual_phase >= 0.0
 			or actor.state.interaction_peer != null, nearby)
 	# Main resolves contacts outside AnimalActor, so it commits the edge here.
 	if _driver.physical_water != null:

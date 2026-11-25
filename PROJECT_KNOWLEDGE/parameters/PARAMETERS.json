@@ -99529,7 +99529,7 @@
     "purpose": "均匀缩放 Main 的 P06 母鳄模型，并保持原水面姿态。展示倍率与逻辑碰撞盒独立。",
     "official_design_value": "UNKNOWN",
     "current_implementation_value": "2.5",
-    "runtime_effective_value": "Main P06 模型三轴 2.5，吻端对齐实图 -0.135 m 可见水线。GPU 画面 UNVERIFIED。",
+    "runtime_effective_value": "Main P06 模型三轴 2.5，吻端对齐实图 -0.135 m 可见水线。G01 守护副本的动画驱动读值同为 2.5。GPU 画面 UNVERIFIED。",
     "unit": "ratio",
     "data_type": "float",
     "default_value": "2.5",
@@ -99554,11 +99554,13 @@
     "last_verified": "2026-11-19",
     "history": [
         {"date": "2026-11-19", "before": "1.0 (原资源比例，无 Main 展示倍率字段)", "after": "2.0", "reason": "用户要求放大母体并贴合实际水面", "approval": "用户要求增大，具体倍率 PROPOSED", "git_commit": "b835615 + P14 workspace"},
-        {"date": "2026-11-19", "before": "2.0", "after": "2.5", "reason": "用户要求继续放大并纠正母体露出深度", "approval": "用户要求增大，具体倍率 PROPOSED", "git_commit": "b835615 + P14 workspace"}
+        {"date": "2026-11-19", "before": "2.0", "after": "2.5", "reason": "用户要求继续放大并纠正母体露出深度", "approval": "用户要求增大，具体倍率 PROPOSED", "git_commit": "b835615 + P14 workspace"},
+        {"date": "2026-11-25", "before": "2.5", "after": "2.5", "reason": "G01 复用 Main 展示倍率，登记副本运行证据", "approval": "PROPOSED", "git_commit": "59f739e7 + G01 workspace"}
     ],
     "design_status": "PROPOSED",
     "implementation_status": "VERIFIED",
-    "verification_scope": "尺寸补修时 Main headless 骨架展示比例、实际水线、原碰撞盒和原 P06 攻击回归；当前躯干宽度另见 PAR-MOTHER-MAIN-P06-BODY-WIDTH-SCALE。实景比例及硬件 UNVERIFIED。"
+    "verification_scope": "尺寸补修时 Main headless 骨架展示比例、实际水线、原碰撞盒和原 P06 攻击回归；当前躯干宽度另见 PAR-MOTHER-MAIN-P06-BODY-WIDTH-SCALE。2026-11-25 G01（59f739e7 + 工作区）复用同值，读到副本实际驱动倍率。实景比例及硬件 UNVERIFIED。",
+    "use_sites": [{"file": "scripts/guard_loop/guard_loop.gd", "property": "mother_p06_visual_scale", "detail": "G01 默认 2.5，无场景覆盖。"}]
 },
 {
     "parameter_id": "PAR-MOTHER-MAIN-P06-BODY-WIDTH-SCALE",
@@ -99569,7 +99571,7 @@
     "purpose": "只收窄 Main P06 身体盒的横向尺寸。Motor 与 Waypoints 共用同一个实例盒。",
     "official_design_value": "UNKNOWN",
     "current_implementation_value": "0.65",
-    "runtime_effective_value": "Main P06 躯干宽 1.04 m，1.10 m 夹缝通过；旧 Motor 原尺寸。",
+    "runtime_effective_value": "Main P06 躯干宽 1.04 m，1.10 m 夹缝通过；旧 Motor 原尺寸。G01 守护副本实测躯干宽 1.04 m。",
     "unit": "ratio",
     "data_type": "float",
     "default_value": "0.65",
@@ -99594,11 +99596,13 @@
     "last_verified": "2026-11-19",
     "history": [
         {"date": "2026-11-19", "before": "1.0 (原宽)", "after": "0.75", "reason": "用户要求减小母鳄身体两侧的碰撞盒", "approval": "用户要求收窄，具体倍率 PROPOSED", "git_commit": "b835615 + P14 workspace"},
-        {"date": "2026-11-19", "before": "0.75", "after": "0.65", "reason": "静浮躯干抽样与四肢伸出要求，保留少量横向余量", "approval": "具体倍率 PROPOSED", "git_commit": "b835615 + P14 workspace"}
+        {"date": "2026-11-19", "before": "0.75", "after": "0.65", "reason": "静浮躯干抽样与四肢伸出要求，保留少量横向余量", "approval": "具体倍率 PROPOSED", "git_commit": "b835615 + P14 workspace"},
+        {"date": "2026-11-25", "before": "0.65", "after": "0.65", "reason": "G01 复用 Main 碰撞宽度倍率，登记副本运行证据", "approval": "PROPOSED", "git_commit": "59f739e7 + G01 workspace"}
     ],
     "design_status": "PROPOSED",
     "implementation_status": "VERIFIED",
-    "verification_scope": "Main 54/54，包含共享实例盒、1.10 m 夹缝、调试显示及返航；视觉和硬件 UNVERIFIED。"
+    "verification_scope": "Main 54/54，包含共享实例盒、1.10 m 夹缝、调试显示及返航。2026-11-25 G01（59f739e7 + 工作区）复用该倍率，实测副本盒宽。副本返航、视觉和硬件 UNVERIFIED。",
+    "use_sites": [{"file": "scripts/guard_loop/guard_loop.gd", "property": "mother_p06_body_width_scale", "detail": "G01 默认 0.65，无场景覆盖。"}]
 },
 {
     "parameter_id": "PAR-MOTHER-MAIN-P06-BODY-Z-BOUNDS-M",
@@ -99609,7 +99613,7 @@
     "purpose": "使用前后局部 Z 边界生成母鳄躯干核心长度及中心偏移。",
     "official_design_value": "UNKNOWN",
     "current_implementation_value": "Vector2(-1.75, -0.15)",
-    "runtime_effective_value": "躯干长 1.60 m，中心局部 Z=-0.95 m。返航、线框和岸线取样使用同一偏移。",
+    "runtime_effective_value": "Main 与 G01 守护副本躯干长均为 1.60 m，中心局部 Z=-0.95 m。返航、线框和岸线取样使用同一偏移。",
     "unit": "m",
     "data_type": "Vector2",
     "default_value": "Vector2(-1.75, -0.15)",
@@ -99632,10 +99636,14 @@
     "source_line": 21,
     "git_commit": "b835615 + P14 workspace",
     "last_verified": "2026-11-19",
-    "history": [{"date": "2026-11-19", "before": "[-1.40, 1.40]（原 2.80 m 长盒，无局部偏移）", "after": "[-1.75, -0.15]", "reason": "移到躯干核心、缩短尾侧；更前试配使 B 主渠返航转点停滞", "approval": "用户要求缩短，具体边界 PROPOSED", "git_commit": "b835615 + P14 workspace"}],
+    "history": [
+        {"date": "2026-11-19", "before": "[-1.40, 1.40]（原 2.80 m 长盒，无局部偏移）", "after": "[-1.75, -0.15]", "reason": "移到躯干核心、缩短尾侧；更前试配使 B 主渠返航转点停滞", "approval": "用户要求缩短，具体边界 PROPOSED", "git_commit": "b835615 + P14 workspace"},
+        {"date": "2026-11-25", "before": "[-1.75, -0.15]", "after": "[-1.75, -0.15]", "reason": "G01 复用 Main 碰撞前后边界，登记副本运行证据", "approval": "PROPOSED", "git_commit": "59f739e7 + G01 workspace"}
+    ],
     "design_status": "PROPOSED",
     "implementation_status": "VERIFIED",
-    "verification_scope": "平面 Main 54/54，含后退、路点偏移及 B 主渠实测。P07 夹具倒退落脚通过，前进受吻部检查中止。实图岸线、画面和硬件 UNVERIFIED。"
+    "verification_scope": "平面 Main 54/54，含后退、路点偏移及 B 主渠实测。P07 夹具倒退落脚通过，前进受吻部检查中止。2026-11-25 G01（59f739e7 + 工作区）复用同一边界，读到副本实际盒深和中心。实图岸线、画面和硬件 UNVERIFIED。",
+    "use_sites": [{"file": "scripts/guard_loop/guard_loop.gd", "property": "mother_p06_body_z_bounds_m", "detail": "G01 默认 Vector2(-1.75, -0.15)，无场景覆盖。"}]
 },
 {
     "parameter_id": "PAR-PRESENTATION-MAIN-TEGU-P10-VISUAL-SCALE",

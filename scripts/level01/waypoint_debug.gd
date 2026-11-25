@@ -12,12 +12,14 @@ var _panel := CanvasLayer.new()
 var _last: Dictionary = {}
 var _closure: int = 0
 var _preview: bool = false
+var _guard_preview := false
 
 func _ready() -> void:
 	_routes = get_parent()
 	_mother = _routes.get_parent()
 	_game = _mother.get_parent()
 	_zones = _game.get_node("GameplayZones")
+	_guard_preview = _game.has_method("juvenile_positions")
 	_routes.add_child(_line)
 	_routes.add_child(_target)
 	_line.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -47,10 +49,15 @@ func _process(_delta: float) -> void:
 	_target.text = "target %d/%d" % [next+1, points.size()]
 	if next >= 0:
 		_target.global_position = points[next] + Vector3.UP*1.5
-	_status.text = ("S04 | 4:D  5:E  6:F(water)  7:G -> A (test start) | 8:F->D jaguar  9:D->F\n"
+	var mother_routes := "4–7: preview routes to juveniles" if _guard_preview else "4:D  5:E  6:F(water)  7:G -> A (test start)"
+	_status.text = ("S04 | %s | 8:F->D jaguar  9:D->F\n"
 		+ "0: normal / close B+G exit / close C / isolate A | closures: %s\nreturn_path_ok=%s | %s\n%s | waypoint %d/%d") % [
-		str(_routes.disabled_routes), str(_last.get("ok",false)), _last.get("reason","idle"),
+		mother_routes, str(_routes.disabled_routes), str(_last.get("ok",false)), _last.get("reason","idle"),
 		_mother.return_path_reason, next+1, points.size()]
+	if _guard_preview:
+		var overlay := _game.get_node("DebugOverlay") as CanvasLayer
+		var main_panel := overlay.get_node("StatusPanel") as Control
+		_status.position.y = main_panel.position.y + main_panel.size.y if overlay.visible else 180.0
 
 func _draw() -> void:
 	var mesh := ImmediateMesh.new()
@@ -79,15 +86,18 @@ func _input(event: InputEvent) -> void:
 			_preview = false
 			_mother._request_return_path()
 	elif event.keycode in [KEY_4,KEY_5,KEY_6,KEY_7]:
-		_preview = false
-		_game.reset_loop()
-		_game.director.start_level()
-		_game.director.finish_learning(true)
 		var zone: String = {KEY_4:"D", KEY_5:"E", KEY_6:"F", KEY_7:"G"}[event.keycode]
-		_mother.global_position = _routes.anchor(zone)
-		_mother.rotation.y = 0.0
-		_game.state = _game.State.RETURN
-		_mother.begin_return(_game.offspring, _game.return_home_radius)
+		if _guard_preview:
+			_preview_to_juveniles(_routes.anchor(zone))
+		else:
+			_preview = false
+			_game.reset_loop()
+			_game.director.start_level()
+			_game.director.finish_learning(true)
+			_mother.global_position = _routes.anchor(zone)
+			_mother.rotation.y = 0.0
+			_game.state = _game.State.RETURN
+			_mother.begin_return(_game.offspring, _game.return_home_radius)
 	elif event.keycode in [KEY_8,KEY_9]:
 		_preview = true
 		var from := "F" if event.keycode == KEY_8 else "D"
@@ -96,3 +106,15 @@ func _input(event: InputEvent) -> void:
 	else:
 		return
 	get_viewport().set_input_as_handled()
+
+func _preview_to_juveniles(from: Vector3) -> void:
+	var juveniles: PackedVector3Array = _game.juvenile_positions()
+	if juveniles.is_empty():
+		return
+	var target := Vector3.ZERO
+	for point in juveniles:
+		target += point
+	target /= juveniles.size()
+	target.y = from.y
+	_preview = true
+	_routes.request_path(from, target, "mother")
