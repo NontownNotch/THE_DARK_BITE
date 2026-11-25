@@ -84,6 +84,14 @@ func heal(animal: Node3D, amount: int) -> bool:
 	return true
 
 
+func restore_for_reunion() -> bool:
+	if not active:
+		return false
+	_mother_health.hp = _mother_health.max_hp
+	_juvenile_group_health.hp = _juvenile_group_health.max_hp
+	return true
+
+
 func health_text() -> String:
 	return "%s · %s" % [_mother_health.health_text(), juvenile_group_health_text()]
 

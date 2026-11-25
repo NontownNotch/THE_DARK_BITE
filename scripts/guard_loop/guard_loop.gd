@@ -7,11 +7,14 @@ const MotherMotor = preload("res://scripts/animal/main_mother_motor.gd")
 const JuvenileDisplay = preload("res://scenes/guard_loop/juvenile_water_visual.tscn")
 const GuardLife = preload("res://scripts/guard_loop/guard_life.gd")
 const JuvenileGroup = preload("res://scripts/guard_loop/juvenile_group.gd")
+const GuardAlarm = preload("res://scripts/guard_loop/guard_alarm.gd")
+const AlarmOutline = preload("res://scripts/guard_loop/juvenile_alarm_outline.gd")
 
 @export var mother_p06_visual_scale := 2.5
 @export_range(0.1, 1.0, 0.01) var mother_p06_body_width_scale := 0.65
 @export var mother_p06_body_z_bounds_m := Vector2(-1.75, -0.15)
 @export var mother_p13_pose_settings: Resource = preload("res://resources/animal/p13_terrain_pose.tres")
+@export var reunion_radius_m := 3.2
 
 @onready var gateway = $InputGateway
 @onready var mother = $MotherPlaceholder
@@ -23,6 +26,7 @@ const JuvenileGroup = preload("res://scripts/guard_loop/juvenile_group.gd")
 @onready var bite = $MotherBite
 @onready var life: GuardLife = $GuardLife
 @onready var juvenile_group: JuvenileGroup = $JuvenileGroup
+@onready var alarm: GuardAlarm = $GuardAlarm
 
 var _juveniles: Array[Node3D] = []
 var _juvenile_displays: Array[Node3D] = []
@@ -30,6 +34,10 @@ var _bite_available := false
 var _restart_pending := false
 var _mother_death_driver: Node
 var _death_intent := AnimalIntent.new()
+var _outline := AlarmOutline.new()
+var _fear_preview := false
+var _reunion_pending := false
+var _reunion_gathering := false
 
 
 func _ready() -> void:
@@ -54,7 +62,13 @@ func _ready() -> void:
 	mother.reset_actor()
 	life.bind(mother, _juveniles)
 	life.failed.connect(_on_guard_failed)
-	juvenile_group.bind(map, mother, _juveniles)
+	juvenile_group.bind(map, mother, _juveniles, _mother_swim_clearance())
+	_outline.name = "JuvenileAlarmOutline"
+	add_child(_outline)
+	_outline.bind(_juvenile_displays)
+	alarm.alarm_started.connect(_on_alarm_started)
+	alarm.alarm_ended.connect(_on_alarm_ended)
+	alarm.frame_resolved.connect(_advance_reunion)
 	objective_changed.connect($ObjectiveUI._on_objective_changed)
 	if OS.is_debug_build():
 		gateway.movement_noise_toggle_requested.connect(_toggle_movement_noise)
@@ -71,6 +85,8 @@ func _physics_process(delta: float) -> void:
 		_advance_mother_death(delta)
 		_sample_juvenile_water(delta)
 		return
+	var respite := alarm.species == &"" and alarm.respite_remaining() > 0.0 and not _fear_preview
+	juvenile_group.set_respite_circle(respite and juvenile_group.is_mother_near(reunion_radius_m, true))
 	juvenile_group.advance(delta)
 	_sample_juvenile_water(delta)
 	var intent: Dictionary = gateway.read_intent()
@@ -121,15 +137,73 @@ func juvenile_positions() -> PackedVector3Array:
 
 func guard_status() -> Dictionary:
 	return {"state": &"GUARD" if life.active else &"FAILED",
-		"mother": 1, "juveniles": juvenile_positions().size(), "tegu": 0, "jaguar": 0}
+		"mother": 1, "juveniles": juvenile_positions().size(),
+		"tegu": alarm.source_count(GuardAlarm.TEGU), "jaguar": alarm.source_count(GuardAlarm.JAGUAR)}
 
 
-## Enemy producers check this before spawning. Receivers use the same round gate.
+## The round gate. Tegu producers also need alarm.can_spawn_tegu().
 func can_spawn() -> bool:
 	return life.active and not _restart_pending
 
 
+func toggle_fear_preview() -> void:
+	if can_spawn() and alarm.species == &"":
+		_fear_preview = not _fear_preview
+		juvenile_group.set_alarm_frozen(_fear_preview)
+
+
+func _on_alarm_started(species: StringName) -> void:
+	_fear_preview = false
+	_reunion_gathering = false
+	juvenile_group.set_respite_circle(false)
+	juvenile_group.set_safe_approach(false)
+	juvenile_group.set_alarm_frozen(true, true)
+	_outline.set_alarm(true)
+	feedback.report_guard_event(&"alarm_started", _alarm_quality(species))
+
+
+func _on_alarm_ended(species: StringName) -> void:
+	_reunion_pending = true
+	juvenile_group.set_alarm_frozen(false)
+	_outline.set_alarm(false)
+	feedback.report_guard_event(&"alarm_ended", _alarm_quality(species))
+
+
+func _advance_reunion() -> void:
+	if not can_spawn() or alarm.species != &"" or _fear_preview:
+		return
+	if _reunion_gathering and juvenile_group.is_gathered():
+		_reunion_gathering = false
+		juvenile_group.set_safe_approach(false)
+	if not _reunion_pending or not juvenile_group.is_mother_near(reunion_radius_m):
+		return
+	if life.restore_for_reunion():
+		_reunion_pending = false
+		if alarm.respite_remaining() <= 0.0:
+			_reunion_gathering = true
+			juvenile_group.set_safe_approach(true, minf(reunion_radius_m, juvenile_group.effective_member_radius()))
+		feedback.report_guard_event(&"reunion", &"gentle")
+
+
+func _mother_swim_clearance() -> AABB:
+	var size: Vector3 = mother._body_shape.size
+	var torso := AABB(mother._body_shape_offset - size * 0.5, size)
+	var avoidance = mother._motor.avoidance
+	if not is_instance_valid(avoidance._head_body):
+		return torso
+	var snout: BoxShape3D = avoidance._head_body.get_child(0).shape
+	return torso.merge(AABB(avoidance._head_offset - snout.size * 0.5, snout.size))
+
+
+func _alarm_quality(species: StringName) -> StringName:
+	return &"strong" if species == GuardAlarm.JAGUAR else &"weak"
+
+
 func _on_guard_failed(animal: Node3D, display_name: String) -> void:
+	alarm.stop_round()
+	juvenile_group.set_respite_circle(false)
+	_reunion_pending = false
+	_outline.set_alarm(false)
 	_interrupt_motion()
 	if animal == mother and _bite_available:
 		var actor: AnimalActor = mother._motor.body

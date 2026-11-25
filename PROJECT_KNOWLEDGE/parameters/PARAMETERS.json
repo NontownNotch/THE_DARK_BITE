@@ -102719,7 +102719,7 @@
     "proposed_design_value": "65.0",
     "current_implementation_value": "65.0",
     "default_value": "65.0",
-    "runtime_effective_value": "三个种子逐帧核对转向上限。",
+    "runtime_effective_value": "原群游转向和喘息环游面向共同使用每秒 65 度上限。",
     "data_type": "float",
     "unit": "°/s",
     "minimum": "0",
@@ -102727,12 +102727,13 @@
     "range_scope": "仅守护副本幼体群。具体范围、换算及回退见公式。",
     "step": "N/A",
     "formula_ids": [
-        "F-G02-JUVENILE-GROUP-STEP"
+        "F-G02-JUVENILE-GROUP-STEP",
+        "F-G03-GUARD-RESPITE-CIRCLE"
     ],
     "calculation_dependencies": [
         "PAR-FLOW-JUVENILE-GROUP-SWIM-SPEED-MPS"
     ],
-    "use_conditions": "守护副本平静闲逛，警报冻结优先。段长和停留仅用于闲逛。",
+    "use_conditions": "守护副本群游及喘息环游朝向。环游按帧限制转向，位移沿通过避让检查的弧线。",
     "affected_modules": [
         "scripts/guard_loop/juvenile_group.gd",
         "scripts/guard_loop/guard_map.gd",
@@ -102745,7 +102746,7 @@
     "script_or_resource_property": "turn_speed_degrees_per_sec",
     "source_line": 10,
     "git_commit": "eabf91f + G02 跨水域游荡",
-    "last_verified": "2026-11-25",
+    "last_verified": "2026-11-26",
     "scene_overrides": [],
     "runtime_assignments": [],
     "use_sites": [
@@ -102753,6 +102754,11 @@
             "file": "scripts/guard_loop/juvenile_group.gd",
             "node": "JuvenileGroup",
             "property": "_swim"
+        },
+        {
+            "file": "scripts/guard_loop/juvenile_shoal.gd",
+            "node": "JuvenileShoal",
+            "property": "advance_respite_circle"
         }
     ],
     "history": [
@@ -102763,11 +102769,20 @@
             "after": "65.0",
             "reason": "平静幼体缓起、缓停、短歇和有方向地游荡。",
             "approval": "PROPOSED，具体数值和窗口观感待确认"
+        },
+        {
+            "date": "2026-11-26",
+            "git_commit": "f4eccee + G03 workspace",
+            "before": "65.0",
+            "after": "65.0",
+            "reason": "将既有转速沿用于环游时对母朝向。",
+            "approval": "面向母体行为已确认，转速沿用试玩值。"
         }
     ],
     "design_status": "PROPOSED",
     "implementation_status": "VERIFIED",
-    "verification_scope": "三个种子逐帧核对转向上限。 窗口观感 UNVERIFIED。"
+    "verification_scope": "G02 三个种子逐帧核对转向上限。G03 正常入口逐帧验证环游中母体转身后的朝向上限。窗口观感 UNVERIFIED。",
+    "evidence_refs": ["logs/agent_workflow/g03_respite_facing/alarm-engine.log"]
 },
 {
     "parameter_id": "PAR-FLOW-JUVENILE-GROUP-WANDER-LEG-M",
@@ -103154,7 +103169,7 @@
     "english_name": "pace_period_s",
     "system": "flow",
     "category": "movement",
-    "purpose": "游动阶段更新相位，驱动游速和弧线摆幅。",
+    "purpose": "群游时更新快慢与弧线相位，喘息环游时为各侧站位提供往复节奏。",
     "official_design_value": "UNKNOWN",
     "proposed_design_value": "7.5",
     "current_implementation_value": "7.5",
@@ -103167,7 +103182,8 @@
     "range_scope": "守护副本，适用条件和实际限幅见公式。",
     "step": "N/A",
     "formula_ids": [
-        "F-G02-JUVENILE-GROUP-STEP"
+        "F-G02-JUVENILE-GROUP-STEP",
+        "F-G03-GUARD-RESPITE-CIRCLE"
     ],
     "calculation_dependencies": [],
     "use_conditions": "幼体群游动或连通查询。",
@@ -103190,6 +103206,11 @@
             "file": "scripts/guard_loop/juvenile_group.gd",
             "node": "JuvenileGroup",
             "property": "pace_period_s"
+        },
+        {
+            "file": "scripts/guard_loop/juvenile_shoal.gd",
+            "node": "JuvenileShoal",
+            "property": "advance_respite_circle"
         }
     ],
     "history": [
@@ -103200,11 +103221,20 @@
             "after": "7.5",
             "reason": "全图水域探索、弧线、变速与自然停歇。",
             "approval": "PROPOSED，节奏与观感待确认"
+        },
+        {
+            "date": "2026-11-26",
+            "git_commit": "f4eccee + G03 workspace",
+            "before": "7.5",
+            "after": "7.5",
+            "reason": "喘息环游的站位沿用现有节奏往复。",
+            "approval": "双侧分布行为已确认，沿用节奏试玩值。"
         }
     ],
     "design_status": "PROPOSED",
     "implementation_status": "IMPLEMENTED",
-    "verification_scope": "Godot 4.7.2 定向证据见 logs/agent_workflow/g02_open_water/。窗口观感 UNVERIFIED。"
+    "verification_scope": "G02 定向证据见 logs/agent_workflow/g02_open_water/。G03 同入口通过双侧分布和弧线检查，按周期实测个体游动及窗口观感 UNVERIFIED。",
+    "evidence_refs": ["logs/agent_workflow/g03_respite_sides/alarm-final-engine.log"]
 },
 {
     "parameter_id": "PAR-FLOW-JUVENILE-GROUP-CURVE-DEGREES",
@@ -105074,5 +105104,286 @@
     ],
     "implementation_status": "VERIFIED",
     "verification_scope": "P06 继承值无死亡片段覆盖。母体在水中和岸上的致命接触都完成片段。窗口观感 UNVERIFIED。证据见 logs/agent_workflow/g02_death/。"
+},
+{
+    "parameter_id": "PAR-FLOW-GUARD-WEAK-RESPITE-SECONDS",
+    "chinese_name": "守护副本弱警报后喘息",
+    "english_name": "weak_respite_seconds",
+    "system": "flow",
+    "category": "encounter",
+    "purpose": "最后一只有效蜥离开后，临时关掉蜥刷新、蜥进圈和豹感知进圈。",
+    "official_design_value": "8.0",
+    "proposed_design_value": "N/A",
+    "current_implementation_value": "8.0",
+    "default_value": "8.0",
+    "runtime_effective_value": "解除时开始 8.0 s，截止时刻允许重新申请。",
+    "data_type": "float",
+    "unit": "s",
+    "minimum": "0",
+    "maximum": "UNKNOWN",
+    "range_scope": "计算截止时对持续时间设零下限。",
+    "step": "UNKNOWN",
+    "formula_ids": [
+        "F-G03-GUARD-RESPITE"
+    ],
+    "calculation_dependencies": [
+        "PAR-FLOW-GUARD-STRONG-RESPITE-SECONDS"
+    ],
+    "use_conditions": "最后一个有效威胁离开时计算一次；本局失败时关闭所有门禁。",
+    "affected_modules": [
+        "scripts/guard_loop/guard_loop.gd",
+        "scripts/guard_loop/guard_alarm.gd",
+        "tests/guard_alarm_test.gd"
+    ],
+    "file_path": "scripts/guard_loop/guard_alarm.gd",
+    "scene_name": "main_guard.tscn",
+    "node_path": "script",
+    "script_or_resource_property": "weak_respite_seconds",
+    "source_line": 14,
+    "git_commit": "f4eccee + G03 workspace",
+    "last_verified": "2026-11-26",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [
+        {
+            "file": "scripts/guard_loop/guard_alarm.gd",
+            "node": "GuardAlarm",
+            "property": "_physics_process"
+        }
+    ],
+    "history": [
+        {
+            "date": "2026-11-26",
+            "git_commit": "f4eccee + G03 workspace",
+            "before": "N/A",
+            "after": "8.0",
+            "reason": "G03 增加解除后的共用门禁。",
+            "approval": "用户 G03 指定"
+        }
+    ],
+    "design_status": "CONFIRMED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "G03 同入口假时钟检查 7.99 s 和 8.00 s；真实敌人和设备 UNVERIFIED。",
+    "evidence_refs": ["logs/agent_workflow/g03/alarm-final-engine.log"]
+},
+{
+    "parameter_id": "PAR-FLOW-GUARD-STRONG-RESPITE-SECONDS",
+    "chinese_name": "守护副本强警报后喘息",
+    "english_name": "strong_respite_seconds",
+    "system": "flow",
+    "category": "encounter",
+    "purpose": "最后一只有效豹离开后，临时关掉蜥刷新、蜥进圈和豹感知进圈。",
+    "official_design_value": "15.0",
+    "proposed_design_value": "N/A",
+    "current_implementation_value": "15.0",
+    "default_value": "15.0",
+    "runtime_effective_value": "解除时开始 15.0 s，截止时刻允许重新申请。",
+    "data_type": "float",
+    "unit": "s",
+    "minimum": "0",
+    "maximum": "UNKNOWN",
+    "range_scope": "计算截止时对持续时间设零下限。",
+    "step": "UNKNOWN",
+    "formula_ids": [
+        "F-G03-GUARD-RESPITE"
+    ],
+    "calculation_dependencies": [
+        "PAR-FLOW-GUARD-WEAK-RESPITE-SECONDS"
+    ],
+    "use_conditions": "最后一个有效威胁离开时计算一次；本局失败时关闭所有门禁。",
+    "affected_modules": [
+        "scripts/guard_loop/guard_loop.gd",
+        "scripts/guard_loop/guard_alarm.gd",
+        "tests/guard_alarm_test.gd"
+    ],
+    "file_path": "scripts/guard_loop/guard_alarm.gd",
+    "scene_name": "main_guard.tscn",
+    "node_path": "script",
+    "script_or_resource_property": "strong_respite_seconds",
+    "source_line": 15,
+    "git_commit": "f4eccee + G03 workspace",
+    "last_verified": "2026-11-26",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [
+        {
+            "file": "scripts/guard_loop/guard_alarm.gd",
+            "node": "GuardAlarm",
+            "property": "_physics_process"
+        }
+    ],
+    "history": [
+        {
+            "date": "2026-11-26",
+            "git_commit": "f4eccee + G03 workspace",
+            "before": "N/A",
+            "after": "15.0",
+            "reason": "G03 增加解除后的共用门禁。",
+            "approval": "用户 G03 指定"
+        }
+    ],
+    "design_status": "CONFIRMED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "G03 同入口假时钟检查 14.99 s 和 15.00 s；真实敌人和设备 UNVERIFIED。",
+    "evidence_refs": ["logs/agent_workflow/g03/alarm-final-engine.log"]
+},
+{
+    "parameter_id": "PAR-FLOW-GUARD-REUNION-RADIUS-M",
+    "chinese_name": "守护副本团聚距离",
+    "english_name": "reunion_radius_m",
+    "system": "flow",
+    "category": "movement",
+    "purpose": "母鳄靠近实际群中心时允许一次团聚回血。喘息内同一距离开启环游。",
+    "official_design_value": "UNKNOWN",
+    "proposed_design_value": "3.2",
+    "current_implementation_value": "3.2",
+    "default_value": "3.2",
+    "runtime_effective_value": "水平距离 ≤ 3.2 m。喘息内进入环游，环游中可从实时母体净空中心核对接近。喘息后才归来时沿原小群步进靠拢。",
+    "data_type": "float",
+    "unit": "m",
+    "minimum": "UNKNOWN",
+    "maximum": "UNKNOWN",
+    "range_scope": "标量场景默认，无额外运行时限制。",
+    "step": "UNKNOWN",
+    "formula_ids": [
+        "F-G03-GUARD-REUNION",
+        "F-G03-GUARD-RESPITE-CIRCLE"
+    ],
+    "calculation_dependencies": [
+        "PAR-FLOW-GUARD-LIFE-MOTHER-MAX-HP",
+        "PAR-FLOW-GUARD-LIFE-JUVENILE-MAX-HP",
+        "PAR-FLOW-JUVENILE-GROUP-MEMBER-RADIUS-M",
+        "PAR-FLOW-JUVENILE-GROUP-PASSAGE-READY-M"
+    ],
+    "use_conditions": "回血需待结算解除，环游需有效喘息。两者均需本局有效且当前无警报。",
+    "affected_modules": [
+        "scripts/guard_loop/guard_loop.gd",
+        "scripts/guard_loop/guard_alarm.gd",
+        "tests/guard_alarm_test.gd"
+    ],
+    "file_path": "scripts/guard_loop/guard_loop.gd",
+    "scene_name": "main_guard.tscn",
+    "node_path": "script",
+    "script_or_resource_property": "reunion_radius_m",
+    "source_line": 17,
+    "git_commit": "f4eccee + G03 workspace",
+    "last_verified": "2026-11-26",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [
+        {
+            "file": "scripts/guard_loop/guard_loop.gd",
+            "node": "守护副本",
+            "property": "_advance_reunion"
+        },
+        {
+            "file": "scripts/guard_loop/guard_loop.gd",
+            "node": "守护副本",
+            "property": "_physics_process"
+        }
+    ],
+    "history": [
+        {
+            "date": "2026-11-26",
+            "git_commit": "f4eccee + G03 workspace",
+            "before": "N/A",
+            "after": "3.2",
+            "reason": "取独立开场现有半径作为守护副本的独立试玩值。",
+            "approval": "PROPOSED，待设计者试玩确认"
+        },
+        {
+            "date": "2026-11-26",
+            "git_commit": "f4eccee + G03 workspace",
+            "before": "3.2",
+            "after": "3.2",
+            "reason": "沿用团聚距离作为喘息环游的进入条件。",
+            "approval": "环游行为已确认，距离继续作为试玩值。"
+        }
+    ],
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "G03 同入口验证远处不疗愈、返回后一次回血、靠拢、失败优先以及喘息环游的进出。窗口观感和设备 UNVERIFIED。",
+    "evidence_refs": ["logs/agent_workflow/g03/alarm-final-engine.log", "logs/agent_workflow/g03_respite_orbit/alarm-final-engine.log"]
+},
+{
+    "parameter_id": "PAR-FLOW-JUVENILE-GROUP-ALARM-WANDER-M",
+    "chinese_name": "警报聚拢后的个体活动半径",
+    "english_name": "alarm_wander_radius_m",
+    "system": "flow",
+    "category": "movement",
+    "purpose": "让五只幼体就地聚拢后仍可在各自站位的一小片水面转身和短游。",
+    "official_design_value": "UNKNOWN",
+    "proposed_design_value": "0.15",
+    "current_implementation_value": "0.15",
+    "default_value": "0.15",
+    "runtime_effective_value": "以 0.15 m 限制本站位附近的水平短游，默认短游目标偏移 0.12 m。",
+    "data_type": "float",
+    "unit": "m",
+    "minimum": "0",
+    "maximum": "UNKNOWN",
+    "range_scope": "进入聚拢时将值限制在零或以上，见公式停止条件。",
+    "step": "N/A",
+    "formula_ids": [
+        "F-G03-GUARD-ALARM-HUDDLE"
+    ],
+    "calculation_dependencies": [
+        "PAR-FLOW-JUVENILE-GROUP-PEER-BUFFER-M",
+        "PAR-FLOW-JUVENILE-GROUP-PEER-LOOKAHEAD-DIAMETERS",
+        "PAR-FLOW-JUVENILE-GROUP-MEMBER-RADIUS-M",
+        "PAR-FLOW-JUVENILE-GROUP-OPENING-FORMATION",
+        "PAR-FLOW-JUVENILE-GROUP-PASSAGE-READY-M",
+        "PAR-FLOW-JUVENILE-GROUP-SOFT-LEASH-RATIO",
+        "PAR-FLOW-JUVENILE-GROUP-MEMBER-ACTIVITY-SECONDS",
+        "PAR-FLOW-JUVENILE-GROUP-PAUSE-SECONDS",
+        "PAR-FLOW-JUVENILE-GROUP-SWIM-SPEED-MPS",
+        "PAR-FLOW-JUVENILE-GROUP-SWIM-SPEED-LIMIT-MPS",
+        "PAR-FLOW-JUVENILE-GROUP-SWIM-ACCEL-MPS2",
+        "PAR-FLOW-JUVENILE-GROUP-TURN-SPEED-DEGREES"
+    ],
+    "use_conditions": "已触发弱或强警报，个体已聚拢且水域有净空。",
+    "affected_modules": [
+        "scenes/guard_loop/main_guard.tscn",
+        "scripts/guard_loop/juvenile_group.gd",
+        "scripts/guard_loop/juvenile_shoal.gd",
+        "tests/guard_alarm_test.gd"
+    ],
+    "data_source": "用户要求警报聚拢后只在群中央的小范围内自由活动，具体数值为本轮试玩默认。",
+    "file_path": "scripts/guard_loop/juvenile_group.gd",
+    "scene_name": "main_guard.tscn",
+    "node_path": "script",
+    "script_or_resource_property": "alarm_wander_radius_m",
+    "source_line": 20,
+    "git_commit": "f4eccee + G03 workspace",
+    "last_verified": "2026-11-26",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [
+        {
+            "file": "scripts/guard_loop/juvenile_group.gd",
+            "node": "JuvenileGroup",
+            "property": "set_alarm_frozen"
+        },
+        {
+            "file": "scripts/guard_loop/juvenile_shoal.gd",
+            "node": "JuvenileShoal",
+            "property": "_safe_step"
+        }
+    ],
+    "history": [
+        {
+            "date": "2026-11-26",
+            "git_commit": "f4eccee + G03 workspace",
+            "before": "N/A",
+            "after": "0.15",
+            "reason": "为就地聚拢后的短游限定范围。",
+            "approval": "行为已确认，距离为待试玩值。"
+        }
+    ],
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "正常入口弱强两轮逐只验转向和位移，短回放最大约 0.111 m，人工观感与真实敌人 UNVERIFIED。",
+    "evidence_refs": [
+        "logs/agent_workflow/g03_freeze/alarm-final-engine.log"
+    ]
 }
 ]

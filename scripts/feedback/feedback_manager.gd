@@ -2,6 +2,9 @@ extends Node
 ## Semantic, single-voice feedback. Tones are original procedural placeholders.
 
 signal event_reported(event: String, strength: float, played: bool)
+signal guard_event_reported(event: StringName, quality: StringName)
+signal guard_audio_requested(event: StringName, quality: StringName)
+signal guard_haptic_requested(event: StringName, quality: StringName)
 
 # weak motor, strong motor, duration, tone Hz, priority
 const PROFILES := {
@@ -42,6 +45,13 @@ var _player: AudioStreamPlayer
 func _ready() -> void:
 	_player = AudioStreamPlayer.new()
 	add_child(_player)
+
+
+## G03 provides subscription points before any guard sound or haptic assets exist.
+func report_guard_event(event: StringName, quality: StringName) -> void:
+	guard_event_reported.emit(event, quality)
+	guard_audio_requested.emit(event, quality)
+	guard_haptic_requested.emit(event, quality)
 
 
 func emit_event(event: String, strength: float = 1.0, play_audio := true) -> bool:

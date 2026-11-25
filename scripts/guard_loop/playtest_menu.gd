@@ -23,6 +23,7 @@ var _preview_buttons: Array[Button] = []
 var _preview_actors: Dictionary[StringName, Node3D] = {}
 var _preview_targets: Dictionary[Node3D, Receiver] = {}
 var _next_preview := -1
+var _alarm_preview := preload("res://scripts/guard_loop/guard_alarm_preview.gd").new()
 @onready var _guard = get_parent()
 
 
@@ -75,6 +76,8 @@ func _ready() -> void:
 	close_view.focus_mode = Control.FOCUS_NONE
 	close_view.pressed.connect(_toggle_juvenile_camera)
 	column.add_child(close_view)
+	add_child(_alarm_preview)
+	_alarm_preview.bind(_guard.alarm, _guard.feedback, column)
 	var mother: MeshInstance3D = _guard.mother
 	_mother_health_label = _make_health_label(mother, &"MotherHealth")
 	_mother_health_label.position.y = mother.get_aabb().end.y + mother.get_aabb().size.y
@@ -101,11 +104,14 @@ func _process(_delta: float) -> void:
 	if _panel.visible:
 		var status: Dictionary = _guard.guard_status()
 		var state: String = "平静守护" if status.state == &"GUARD" else "守护失败"
+		if status.tegu > 0 or status.jaguar > 0:
+			state = "警报中"
 		_status.text = "%s\n母鳄 %d · 幼体 %d · 泰加蜥 %d · 美洲豹 %d\n%s" % [
 			state, status.mother, status.juveniles, status.tegu, status.jaguar, _guard.life.health_text()]
 		_noise_button.text = "移动噪声%s [H]" % ("关" if _guard.noise.movement_muted else "开")
 		_fear_button.text = "解除幼体受惊 [F7]" if _guard.juvenile_group.is_alarm_frozen() else "预演幼体受惊 [F7]"
-		_fear_button.disabled = not _guard.can_spawn()
+		_fear_button.disabled = not _guard.can_spawn() or _guard.alarm.species != &""
+		_alarm_preview.update_text(_guard.can_spawn())
 		for index in _preview_buttons.size():
 			_preview_buttons[index].disabled = not _can_preview(index)
 
@@ -142,7 +148,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			if not _panel.visible:
 				return
 			_queue_preview(event.keycode - KEY_1)
-		_: return
+		_:
+			if not _panel.visible or not _guard.can_spawn() or not _alarm_preview.handle_key(event.keycode):
+				return
 	get_viewport().set_input_as_handled()
 
 
@@ -151,8 +159,7 @@ func _toggle() -> void:
 
 
 func _toggle_juvenile_fear() -> void:
-	if _guard.can_spawn():
-		_guard.juvenile_group.set_alarm_frozen(not _guard.juvenile_group.is_alarm_frozen())
+	_guard.toggle_fear_preview()
 
 
 func _toggle_juvenile_camera() -> void:

@@ -3590,5 +3590,146 @@
     ],
     "design_status": "PROPOSED",
     "runtime_status": "Godot 4.7.2 守护副本生命及死亡展示 79/79，含首只、第五只以及岸上和水中母体触发、末姿检查及重载。窗口观感和真实敌人 UNVERIFIED。"
+},
+{
+    "formula_id": "F-G03-GUARD-RESPITE",
+    "system": "flow",
+    "title": "守护副本脱险喘息",
+    "expression": "截止秒 = 末个有效来源结束的仲裁时刻 + max(0, 对应警报时长)。剩余 = max(0, 截止秒 - 当前秒)。三个门禁在当前秒 < 截止秒时共同关闭。",
+    "operations": [
+        "先消费撤至安全处、离图、死亡或已不在场的有效来源；盘旋保留资格。",
+        "最后一个有效来源消失时按原警报强度置截止点，仅一次。",
+        "截止点起恢复秒数门禁；仍需符合本局状态和当帧互斥。"
+    ],
+    "rounding": "单调秒计时，逻辑不按显示精度取整。",
+    "limits": "时长至少零。失败直接锁死门禁并清空待批请求。",
+    "use_conditions": "守护副本，最后一个有效来源结束。",
+    "example": "假时钟 t=100 s，弱警报 t=107.99 三门禁均关闭、t=108 开放；强警报 t=114.99 关闭、t=115 开放。",
+    "sources": [
+        "scripts/guard_loop/guard_alarm.gd",
+        "scenes/guard_loop/main_guard.tscn",
+        "tests/guard_alarm_test.gd"
+    ],
+    "parameter_ids": [
+        "PAR-FLOW-GUARD-WEAK-RESPITE-SECONDS",
+        "PAR-FLOW-GUARD-STRONG-RESPITE-SECONDS"
+    ],
+    "design_status": "CONFIRMED",
+    "runtime_status": "Godot 4.7.2 守护副本 59/59 回归包含假时钟前后、两种提交顺序、多个来源、重复结束和失败优先。真实敌人 UNVERIFIED。"
+},
+{
+    "formula_id": "F-G03-GUARD-REUNION",
+    "system": "flow",
+    "title": "守护副本安全团聚",
+    "expression": "群中心 = 全部幼体实际位置的算术平均。实际母鳄与群中心的水平距离 ≤ 团聚半径且安全时，待结算解除消费一次，母鳄和群体生命各取有效最大值。靠拢停止半径 = min(团聚半径, 有效个体活动半径)。",
+    "operations": [
+        "安全解除可留下待结算机会，母鳄晚些到达仍可触发。",
+        "先核对本局未失败且没有活动警报。",
+        "提交一次共享生命回满并发轻柔事件。喘息内启用独立环游，喘息后才归来时开启原安全靠拢。",
+        "群体收拢至原通行站位，距停止半径的差值进入原窄道容差或碰壁停下且个体收拢后恢复游动。"
+    ],
+    "rounding": "距离为水平米数，无取整；等于半径时有资格。生命为整数。",
+    "limits": "有效最大生命沿用 G02 至少 1 的规则。同一待结算机会不反复疗愈。",
+    "use_conditions": "守护副本，已解除的警报与后续安全靠近。",
+    "example": "相距超过 3.2 m 时维持母鳄 6 / 幼体群 2，回到 3.2 m 范围内恢复 9 / 3。",
+    "sources": [
+        "scripts/guard_loop/guard_loop.gd",
+        "scripts/guard_loop/guard_life.gd",
+        "scripts/guard_loop/juvenile_group.gd",
+        "tests/guard_alarm_test.gd"
+    ],
+    "parameter_ids": [
+        "PAR-FLOW-GUARD-REUNION-RADIUS-M",
+        "PAR-FLOW-GUARD-LIFE-MOTHER-MAX-HP",
+        "PAR-FLOW-GUARD-LIFE-JUVENILE-MAX-HP",
+        "PAR-FLOW-JUVENILE-GROUP-MEMBER-RADIUS-M",
+        "PAR-FLOW-JUVENILE-GROUP-PASSAGE-READY-M"
+    ],
+    "design_status": "PROPOSED",
+    "runtime_status": "Godot 4.7.2 同入口验证延后回来后恢复两池，收拢并实际向母鳄移动，重复结算和失败回血被拒绝。实际走位、正式声音和设备 UNVERIFIED。"
+},
+{
+    "formula_id": "F-G03-GUARD-ALARM-HUDDLE",
+    "system": "flow",
+    "title": "守护副本警报就地聚拢",
+    "expression": "警报中心为触发时幼体实际位置的算术平均。N ≥ 2 时，相邻站位间距 = 2 × 最大个体碰撞半径 + 同伴净空，环半径 = 间距 ÷ (2 × sin(π / N))。局部目标偏移 = 活动半径 × 软限制比例，局部实际位移受活动半径限制。",
+    "operations": [
+        "固定警报中心并暂停跨区及安全靠近。为各幼体配对最近且可通行的紧凑站位。",
+        "各幼体用既有转速和游速规避障碍及同伴，抵达后在所属站位附近轮流选短游和停歇。",
+        "选点与进入局部目标采用 min(窄道容差, 活动半径 × (1 − 软限制比例))；解除后按当下群中心接回寻路。"
+    ],
+    "rounding": "距离为水平米，依浮点计算，无逻辑取整。",
+    "limits": "站位不适合停留时，该只以当下位置作为本地基点。活动半径在运行时至少为零，若不大于窄道容差则聚拢后不触发短游。既有地形、同伴净空与个体活动半径限制继续参与步进。",
+    "use_conditions": "守护副本弱或强警报已获许可且本局仍有效。",
+    "example": "五只原体碰撞直径约 1.03 m，相邻站位约 1.07 m，开局站位环半径约 0.91 m。默认围绕各站位最多游动 0.15 m，目标偏移 0.12 m。",
+    "sources": [
+        "scenes/guard_loop/main_guard.tscn",
+        "scripts/guard_loop/juvenile_group.gd",
+        "scripts/guard_loop/juvenile_shoal.gd",
+        "tests/guard_alarm_test.gd"
+    ],
+    "parameter_ids": [
+        "PAR-FLOW-JUVENILE-GROUP-ALARM-WANDER-M",
+        "PAR-FLOW-JUVENILE-GROUP-PEER-BUFFER-M",
+        "PAR-FLOW-JUVENILE-GROUP-PEER-LOOKAHEAD-DIAMETERS",
+        "PAR-FLOW-JUVENILE-GROUP-MEMBER-RADIUS-M",
+        "PAR-FLOW-JUVENILE-GROUP-OPENING-FORMATION",
+        "PAR-FLOW-JUVENILE-GROUP-PASSAGE-READY-M",
+        "PAR-FLOW-JUVENILE-GROUP-SOFT-LEASH-RATIO",
+        "PAR-FLOW-JUVENILE-GROUP-MEMBER-ACTIVITY-SECONDS",
+        "PAR-FLOW-JUVENILE-GROUP-PAUSE-SECONDS",
+        "PAR-FLOW-JUVENILE-GROUP-SWIM-SPEED-MPS",
+        "PAR-FLOW-JUVENILE-GROUP-SWIM-SPEED-LIMIT-MPS",
+        "PAR-FLOW-JUVENILE-GROUP-SWIM-ACCEL-MPS2",
+        "PAR-FLOW-JUVENILE-GROUP-TURN-SPEED-DEGREES"
+    ],
+    "design_status": "PROPOSED",
+    "runtime_status": "Godot 4.7.2 正常入口 G03 70/70。两种警报中各五只都继续转向并移动，两个短回放的群中心偏移约不超 0.066 m、单只离本站位约不超 0.111 m。人工观感和真实敌人 UNVERIFIED。"
+},
+{
+    "formula_id": "F-G03-GUARD-RESPITE-CIRCLE",
+    "system": "flow",
+    "title": "守护副本喘息环游",
+    "expression": "喘息剩余 > 0 且实际群中心到母体根的水平距离 ≤ 团聚半径时进入环游。进入后母体净空中心也可用于维持接近。内半径 = 母体躯干与吻端合并盒的水平半对角线 + 个体碰撞半径，外半径 = 内半径 + 同伴净空。",
+    "operations": [
+        "进入环游时按幼体相对母体尾向的水平有号方位排序。第 i 个站位的相对角 = (i + 0.5) × π ÷ 幼体数 − π ÷ 2。每帧按母体实时尾向更新各站位。",
+        "目标摆角 = sin(相位) × min(半个站位角间距, 前视距离 ÷ 外半径)。周期为正时相位每帧增加 2π × 步长 ÷ 周期，并在 2π 处回绕。",
+        "在内半径内先沿径向离开净空。其余个体向站位预测角行进，单次目标偏角的绝对值不超过 min(前视距离 ÷ 外半径, acos(内半径 ÷ 外半径))。",
+        "既有步进筛地形、同伴和游速，同时检查步进线段不会侵入母体净空。已经在内侧时步进只能保持或增大对母体中心的净空。",
+        "步进后用幼体实际位置指向母体净空中心，按每秒转向上限更新朝向。环游位移沿通过检查的前进方向，与面向分别求解。",
+        "离开半径、计时到点、新警报或失败时停止环游。从幼体实际中心恢复路线。喘息内的环游和一次性回血独立结算。"
+    ],
+    "rounding": "距离以水平米、弧线角度以弧度计算，无逻辑取整。",
+    "limits": "沿可游水面和既有净空前进。被岸线挡住时沿用避让和减速。",
+    "use_conditions": "副本处于有效喘息且无活动警报。",
+    "example": "默认场景内外半径约为 2.31 和 2.36 m，五只的目标位在尾向两侧各两席与尾侧中央一席。幼体朝分到的一侧游动并沿此处短弧往复。",
+    "sources": [
+        "scenes/guard_loop/main_guard.tscn",
+        "scripts/guard_loop/guard_loop.gd",
+        "scripts/guard_loop/juvenile_group.gd",
+        "scripts/guard_loop/juvenile_shoal.gd",
+        "scripts/animal/main_mother_motor.gd",
+        "scripts/animal/main_mother_avoidance.gd",
+        "resources/animal/p11_collision_fit.tres",
+        "tests/guard_alarm_test.gd"
+    ],
+    "parameter_ids": [
+        "PAR-FLOW-GUARD-REUNION-RADIUS-M",
+        "PAR-FLOW-GUARD-WEAK-RESPITE-SECONDS",
+        "PAR-FLOW-GUARD-STRONG-RESPITE-SECONDS",
+        "PAR-FLOW-JUVENILE-GROUP-PACE-PERIOD-S",
+        "PAR-FLOW-JUVENILE-GROUP-CORNER-LOOKAHEAD-M",
+        "PAR-FLOW-JUVENILE-GROUP-PEER-BUFFER-M",
+        "PAR-FLOW-JUVENILE-GROUP-MEMBER-RADIUS-M",
+        "PAR-FLOW-JUVENILE-GROUP-SWIM-SPEED-LIMIT-MPS",
+        "PAR-FLOW-JUVENILE-GROUP-SWIM-SPEED-MPS",
+        "PAR-FLOW-JUVENILE-GROUP-SWIM-ACCEL-MPS2",
+        "PAR-FLOW-JUVENILE-GROUP-TURN-SPEED-DEGREES",
+        "PAR-MOTHER-MAIN-P06-BODY-Z-BOUNDS-M",
+        "PAR-MOTHER-MAIN-P06-BODY-WIDTH-SCALE",
+        "PAR-PRESENTATION-MAIN-MOTHER-P06-VISUAL-SCALE"
+    ],
+    "design_status": "PROPOSED",
+    "runtime_status": "Godot 4.7.2 同入口 G03 85/85。常规回放第 7 秒左三右二，第 10 至 13 秒采样两侧始终各至少两只。五只起于同侧时在强喘息内分成三、两只。母体转向后两侧仍有幼体，面对母体和净空回归通过。窗口观感、岸边与真实敌人 UNVERIFIED。"
 }
 ]

@@ -8,9 +8,23 @@
 
 ### 给 Agent
 
-`GuardLife.receiver_for(animal)` 返回随动物移动的接收器，五个幼体接收器共享同一个 `Health` 对象。攻击者以 `register_attacker(actor, resolver, species)` 绑定本轮身份和解析器。CombatResolver 在真实提交接触期间授权扣血，按攻击者实例的单调 ID 去重，每个动作最多扣一次。任一生命池归零先锁定 `active` 再发一次 `failed`，因此同帧 `heal` 和后续伤害都被拒绝。团聚对幼体群调用一次 `heal` 即可，任一在场幼体可作为入口。生成入口使用 `GuardLoop.can_spawn()`。
+`GuardLife.receiver_for(animal)` 返回随动物移动的接收器，五个幼体接收器共享同一个 `Health` 对象。攻击者以 `register_attacker(actor, resolver, species)` 绑定本轮身份和解析器。CombatResolver 在真实提交接触期间授权扣血，按攻击者实例的单调 ID 去重，每个动作最多扣一次。任一生命池归零先锁定 `active` 再发一次 `failed`，因此同帧回血和后续伤害都被拒绝。生成先核对 `GuardLoop.can_spawn()`；蜥还要核对警报门禁。
 
 `juvenile_positions()` 读取五只的实时位置。出生点沿用开场的四个 CalibrationGroup 槽和 Regroup 点。`juvenile_water_roam.gd` 按五只的通行包络建立可达图。JuvenileGroup 用母体实时位置更新水路选择，候选目标按到母体的距离扣分，既有游动与停歇节奏驱动跨区中心。JuvenileShoal 更新每只的跟游、探索、歇息或靠拢。探索点经各自静态扫掠筛选。前向走廊遇到同伴时检查两侧净空，记住选侧并沿切向绕行。开阔处有活动目标被休息个体占用时重新选点。每步复查扫掠、同伴距离和实际群中心。按临时通行位置与个体尺寸探测窄道，临时位置用有限匹配分配。警报冻结优先，安全靠近完成后恢复独立状态。真实敌人接线归 G04/G05。
+
+## G03 警报、喘息与团聚
+
+### 给设计者
+
+按 M 后用 J 试蜥、K 试豹、U 试同时逼近、L 试危险撤走。遇险时五只在群中央聚拢，各自在一小片水面内转身、短游和停歇。弱警报后喘息 8 秒，强警报后 15 秒。这段时间靠近时，幼体分散到母鳄左右两侧，面朝她绕游。回来靠近五只幼体才会回满血，并看到「轻柔团聚」。
+
+### 给 Agent
+
+`GuardLoop.alarm` 是唯一仲裁器。未来生产者在碰到圈边之前调用 `request_entry(source, species, raises_alarm)`，等 `entry_resolved` 的当帧许可后才跨线。豹感知圈传 `false`，随后进入强警报圈才传 `true`。每步以 `allows_entry` 停在各自圈外或退出失效的感知圈。蜥生成额外检查 `can_spawn_tegu`。同帧的首次许可暂由豹优先，同种每只可获准。按实例以 `report_disposition` 通知已撤至安全地带、活体离图或死亡；盘旋保留登记，节点实际离场也会在帧末注销。
+
+仲裁在常规物理行为及接触之后处理。最近一次解除保留一笔待结算团聚，母体到实际群中心范围内才一次性调用 `GuardLife.restore_for_reunion`。喘息结束后才归来时启用原安全靠拢。失败清掉待结算与门禁。G07 在此结算前接禁疗。弱/强的 `alarm_started`、`alarm_ended` 和轻柔 `reunion` 经 `FeedbackManager.report_guard_event` 分送试玩文字、音效订阅和触觉订阅。触觉制作接回 FeedbackManager → DualSenseAdapter。
+
+警报开始时 `JuvenileGroup` 锁定当刻的实际群中心、暂停跨区路线。 `JuvenileShoal` 用个体净空生成紧凑环形站位，沿用已有站位匹配及碰撞步进。个体到位后在分配的站位附近轮流观察、短游和停歇。喘息且母体在团聚半径内时，`GuardLoop` 选择环游。绕游中心取实时躯干和吻端净空。进入环游时按幼体的方位顺序分派母体后半圈站位，之后沿所属弧段往复游动，站位随母体转身而转。位移与朝向分别求解，即使步进受阻，个体也按现有转速面向母体净空中心。解除环游时以实际群中心接回路线。回血事件按解除次数结算，绕游按当刻条件更新。F7 保留单独的惊缩动作预演。
 
 ## O08 自主团聚
 

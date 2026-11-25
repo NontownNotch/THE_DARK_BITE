@@ -17,6 +17,7 @@ const SWIM_SPEED_LIMIT_MPS := 0.42
 @export var member_radius_m: float = 2.5
 @export var member_activity_seconds := Vector2(3.0, 8.0)
 @export var passage_probe_m: float = 2.0
+@export var alarm_wander_radius_m: float = 0.15
 
 var _map
 var _mother: Node3D
@@ -37,13 +38,19 @@ var _phase := 0.0
 var _swim_remaining := -1.0
 var _rest_remaining := 0.0
 var _alarm_frozen := false
+var _alarm_gathering := false
+var _alarm_center := Vector3.ZERO
 var _approach_radius := -1.0
+var _approach_settled := false
+var _respite_circle := false
+var _mother_clearance := AABB()
 
 
-func bind(map, mother: Node3D, juveniles: Array[Node3D]) -> void:
+func bind(map, mother: Node3D, juveniles: Array[Node3D], mother_clearance: AABB) -> void:
 	_map = map
 	_mother = mother
 	_juveniles = juveniles
+	_mother_clearance = mother_clearance
 	_rng.randomize()
 	_travel_center = _center()
 	if not juveniles.is_empty():
@@ -61,15 +68,46 @@ func bind(map, mother: Node3D, juveniles: Array[Node3D]) -> void:
 	_shoal.bind(map, juveniles, _shapes, _clearance_offsets, _rng)
 
 
-func set_alarm_frozen(frozen: bool) -> void:
+func set_alarm_frozen(frozen: bool, gather := false) -> void:
+	if _alarm_gathering and not frozen:
+		_travel_center = _center()
+		_route.clear()
+		_shoal.end_alarm_gather()
 	_alarm_frozen = frozen
+	_alarm_gathering = frozen and gather
 	if frozen:
 		_speed_mps = 0.0
 		_shoal.freeze()
+	if _alarm_gathering:
+		_alarm_center = _center()
+		_shoal.begin_alarm_gather(_alarm_center, effective_member_radius(), maxf(0.0, alarm_wander_radius_m))
 
 
 func is_alarm_frozen() -> bool:
 	return _alarm_frozen
+
+
+func is_mother_near(radius: float, include_circle := false) -> bool:
+	if _juveniles.is_empty():
+		return false
+	var center := _center()
+	return _horizontal_offset(center, _mother.global_position).length() <= radius \
+		or (include_circle and _respite_circle and _horizontal_offset(center, _circle_center()).length() <= radius)
+
+
+func set_respite_circle(enabled: bool) -> void:
+	if enabled == _respite_circle:
+		return
+	_respite_circle = enabled
+	set_safe_approach(false)
+	_travel_center = _center()
+	_route.clear()
+	_speed_mps = 0.0
+	_shoal.reset_respite_circle()
+
+
+func _circle_center() -> Vector3:
+	return _mother.global_transform * _mother_clearance.get_center()
 
 
 func set_safe_approach(enabled: bool, stop_radius_m: float = 0.0) -> void:
@@ -78,16 +116,35 @@ func set_safe_approach(enabled: bool, stop_radius_m: float = 0.0) -> void:
 		_rest_remaining = 0.0
 		_swim_remaining = -1.0
 		_speed_mps = 0.0
+		_approach_settled = false
 	_approach_radius = maxf(0.0, stop_radius_m) if enabled else -1.0
 
 
+func is_gathered() -> bool:
+	return _approach_settled and _shoal.compact \
+		and _shoal.allows_travel(_travel_center, _travel_center, effective_member_radius())
+
+
 func advance(delta: float) -> void:
-	if _alarm_frozen or _juveniles.is_empty() or delta <= 0.0:
+	if _juveniles.is_empty() or delta <= 0.0:
+		return
+	var radius := effective_member_radius()
+	var cap := clampf(swim_speed_mps, 0.0, SWIM_SPEED_LIMIT_MPS)
+	var acceleration := maxf(0.0, swim_accel_mps2)
+	var turn := deg_to_rad(maxf(0.0, turn_speed_degrees_per_sec))
+	if _alarm_frozen:
+		if _alarm_gathering:
+			_shoal.advance_alarm_gather(_alarm_center, radius, cap, acceleration, turn,
+				member_activity_seconds, pause_seconds, delta)
+		return
+	if _respite_circle:
+		var body_radius := Vector2(_mother_clearance.size.x, _mother_clearance.size.z).length() * 0.5
+		var pose := Transform3D(Basis(Vector3.UP, _mother.global_rotation.y), _circle_center())
+		_shoal.advance_respite_circle(pose, body_radius, maxf(0.0, corner_lookahead_m), pace_period_s,
+			_center(), radius, cap, acceleration, turn, delta)
 		return
 	_advance_route(delta)
-	_shoal.advance(_travel_center, effective_member_radius(), clampf(swim_speed_mps, 0.0, SWIM_SPEED_LIMIT_MPS),
-		maxf(0.0, swim_accel_mps2), deg_to_rad(maxf(0.0, turn_speed_degrees_per_sec)),
-		member_activity_seconds, pause_seconds, delta)
+	_shoal.advance(_travel_center, radius, cap, acceleration, turn, member_activity_seconds, pause_seconds, delta)
 
 
 func effective_member_radius() -> float:
@@ -99,11 +156,14 @@ func _advance_route(delta: float) -> void:
 	var acceleration := maxf(0.0, swim_accel_mps2)
 	var speed_limit := clampf(swim_speed_mps, 0.0, SWIM_SPEED_LIMIT_MPS)
 	if _approach_radius >= 0.0:
+		_shoal.prepare_passage(center, Vector3.ZERO, effective_member_radius(), true)
 		var approach := _horizontal_offset(center, _mother.global_position)
 		var distance := maxf(0.0, approach.length() - _approach_radius)
+		_approach_settled = distance <= Shoal.PASSAGE_READY_M
 		if distance > 0.0:
 			var speed := minf(speed_limit, sqrt(2.0 * acceleration * distance))
-			_steer(center, approach, distance, speed, 0.0, delta)
+			if not _steer(center, approach, distance, speed, 0.0, delta):
+				_approach_settled = true
 		else:
 			_speed_mps = 0.0
 		return
