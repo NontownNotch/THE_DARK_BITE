@@ -29,7 +29,7 @@ config/interaction.json          调试参数/阶段阈值（如确需）
 
 ## 定义边界
 - `InputGateway` 每物理帧生成 `intent`: `{side: -1|0|1, turn: -1.0..1.0, forward: -1.0..1.0, attack_pressed: bool, source: str}`。`side`保留分支选择/旧输入兼容，`turn`为连续转向强度；键盘为±1。`side=0/turn=0` 是**没有新意向**，不能强制母体朝向归零。母体在`turn_speed`导航上限内按进退强度缩放玩家转速，以`steering_response/steering_brake`分别起转/卸力，反向先刹至零；转弯按实际角速度适度收速，不按身体偏移直接改位置。参数见`CONTROL_SPEC.md`。
-- 当前`quick_turn_pressed`由DualSenseAdapter读取l1/r1数字肩键、InputGateway识别双按单次边沿，双释放才重武装；不依赖相机/IMU，但校准/回中/失焦/模式切换/断线清武装，断线motion_interrupted取消动作。历史pitch_flick仍保留但网关不转发；Shift/Q及dash_pressed保持关闭，母体不读取硬件键值。
+- **给 Agent**　`quick_turn_pressed` 的硬件入口由 DualSenseAdapter 读取 L1/R1，InputGateway 识别双按的单次边沿，双释放后重武装。独立开场沿用 `opening_controls`，守护副本用 `keyboard_quick_turn` 启用同一 E 键边沿。校准、失焦、模式切换及断线清武装，断线用 `motion_interrupted` 取消动作。历史 pitch_flick 不转发，`dash_pressed` 关闭。
 - `mother_burst.gd`只持有限距离突进/180°快速转身与攻击缓存；Mother提供现有形状扫掠，转身额外分段查中间姿态，不改普通导航。RETURN优先清除短动作。突进期间缓存攻击档位，完成后由`take_chained_attack()`一次性取走，GameLoop仍调用既有CombatResolver，不绕过阶段/前摇/距离/冷却；校准、失焦、失联、重置清掉缓存。
 - `GameLoop` 状态：`GUARD`, `ALERT`, `APPROACH`, `DISENGAGE`, `RETURN`, 可加 `ATTACK_RECOVERY` 短暂子状态。状态变更只在一个控制器里判断。
 - `Mother` 开阔地 A/D 为渐进转向，W/S 沿实际朝向进退；中立停止追加转向，松开进退不自主移动、不追踪敌人。移动子状态为 `MANUAL/BRANCH/AVOID/BLOCKED/RETURN`，碰撞安全优先于所有移动，RETURN 优先于玩家意向。

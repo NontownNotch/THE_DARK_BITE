@@ -8,6 +8,8 @@ const JuvenileDisplay = preload("res://scenes/guard_loop/juvenile_water_visual.t
 const GuardLife = preload("res://scripts/guard_loop/guard_life.gd")
 const JuvenileGroup = preload("res://scripts/guard_loop/juvenile_group.gd")
 const GuardAlarm = preload("res://scripts/guard_loop/guard_alarm.gd")
+const TeguPack = preload("res://scripts/guard_loop/guard_tegu_pack.gd")
+const BiteReactions = preload("res://scripts/animal/main_bite_reactions.gd")
 const AlarmOutline = preload("res://scripts/guard_loop/juvenile_alarm_outline.gd")
 
 @export var mother_p06_visual_scale := 2.5
@@ -27,10 +29,12 @@ const AlarmOutline = preload("res://scripts/guard_loop/juvenile_alarm_outline.gd
 @onready var life: GuardLife = $GuardLife
 @onready var juvenile_group: JuvenileGroup = $JuvenileGroup
 @onready var alarm: GuardAlarm = $GuardAlarm
+@onready var tegu_pack: TeguPack = $TeguPack
 
 var _juveniles: Array[Node3D] = []
 var _juvenile_displays: Array[Node3D] = []
 var _bite_available := false
+var bite_reactions: BiteReactions
 var _restart_pending := false
 var _mother_death_driver: Node
 var _death_intent := AnimalIntent.new()
@@ -46,7 +50,14 @@ func _ready() -> void:
 	splash.setup(mother, map, noise, [], _can_splash)
 	_bite_available = bite.bind_actor(mother, mother._motor, combat, splash, map.water_plane, mother_p06_visual_scale)
 	if _bite_available:
+		# Combat sight rays must exclude the actual MotorBody, which is internal to the facade.
+		bite.legacy_attacker = bite.actor
 		bite.bind_terrain_pose(mother_p13_pose_settings)
+		bite.fit_guard_mouth(mother_p06_visual_scale)
+		bite_reactions = BiteReactions.new()
+		bite_reactions.name = "BiteReactions"
+		add_child(bite_reactions)
+		bite_reactions.setup_guard(self)
 	feedback.adapter = gateway.controller
 	gateway.reset_requested.connect(request_restart)
 	gateway.recalibration_requested.connect(_interrupt_motion)
@@ -63,6 +74,7 @@ func _ready() -> void:
 	life.bind(mother, _juveniles)
 	life.failed.connect(_on_guard_failed)
 	juvenile_group.bind(map, mother, _juveniles, _mother_swim_clearance())
+	tegu_pack.bind(self)
 	_outline.name = "JuvenileAlarmOutline"
 	add_child(_outline)
 	_outline.bind(_juvenile_displays)
@@ -72,10 +84,14 @@ func _ready() -> void:
 	objective_changed.connect($ObjectiveUI._on_objective_changed)
 	if OS.is_debug_build():
 		gateway.movement_noise_toggle_requested.connect(_toggle_movement_noise)
+		var ranges = preload("res://scripts/guard_loop/guard_range_preview.gd").new()
+		ranges.name = "GuardRangePreview"
+		ranges.bind(tegu_pack, map.water_plane)
+		add_child(ranges)
 		var menu = preload("res://scripts/guard_loop/playtest_menu.gd").new()
 		menu.name = "PlaytestMenu"
 		menu.restart_requested.connect(request_restart)
-		menu.collision_debug_requested.connect(mother._motor.toggle_collision_debug)
+		menu.collision_debug_requested.connect(func(): ranges.set_enabled(mother._motor.toggle_collision_debug()))
 		menu.movement_noise_toggle_requested.connect(_toggle_movement_noise)
 		add_child(menu)
 
@@ -106,6 +122,11 @@ func _physics_process(delta: float) -> void:
 	if _bite_available:
 		bite.advance_main(delta)
 		bite.sample_terrain(delta, interrupted)
+	tegu_pack.advance(delta)
+	if bite_reactions != null:
+		bite_reactions.sample_guard(delta)
+	if not can_spawn():
+		return
 	if interrupted:
 		return
 	var chained: String = mother.take_chained_attack()
@@ -115,7 +136,7 @@ func _physics_process(delta: float) -> void:
 		if accepted and trigger_controls:
 			feedback.attack_triggered("normal")
 	if not _bite_available:
-		combat.advance(delta, mother, [])
+		combat.advance(delta, mother, tegu_pack.members)
 
 
 func _sample_juvenile_water(delta: float) -> void:
@@ -136,9 +157,15 @@ func juvenile_positions() -> PackedVector3Array:
 
 
 func guard_status() -> Dictionary:
+	var live_tegu := 0
+	for member in tegu_pack.members:
+		if member.active_in_level:
+			live_tegu += 1
 	return {"state": &"GUARD" if life.active else &"FAILED",
+		"alarm": alarm.species,
 		"mother": 1, "juveniles": juvenile_positions().size(),
-		"tegu": alarm.source_count(GuardAlarm.TEGU), "jaguar": alarm.source_count(GuardAlarm.JAGUAR)}
+		"tegu": maxi(live_tegu, alarm.source_count(GuardAlarm.TEGU)),
+		"jaguar": alarm.source_count(GuardAlarm.JAGUAR)}
 
 
 ## The round gate. Tegu producers also need alarm.can_spawn_tegu().
@@ -257,6 +284,8 @@ func _can_splash() -> bool:
 
 
 func _interrupt_motion() -> void:
+	if bite_reactions != null:
+		bite_reactions.clear_main()
 	mother.clear_motion()
 	splash.cancel_windup()
 	if _bite_available:

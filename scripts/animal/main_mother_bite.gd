@@ -149,7 +149,28 @@ func _sync_targets() -> void:
 	_register_legacy(jaguar, jaguar_geometry, jaguar.motion._body)
 
 
-func _register_legacy(target: Node3D, geometry_owner: Node3D, shape: Shape3D) -> void:
+func add_guard_target(target: Node3D, geometry_owner: Node3D, shape: CylinderShape3D, offset := Vector3.ZERO) -> void:
+	_register_legacy(target, geometry_owner, shape, offset)
+	var half_bounds := Vector3(shape.radius, shape.height * 0.5, shape.radius)
+	resolver.attack_radius = maxf(resolver.attack_radius,
+		settings.mouth_offset_m.length() + settings.mouth_radius_m + half_bounds.length() + offset.length())
+
+
+func fit_guard_mouth(display_scale: float) -> void:
+	var head: AABB = preload("res://resources/animal/p11_collision_fit.tres").hulls[&"caiman"][1]
+	settings = settings.duplicate()
+	settings.mouth_offset_m.z = head.position.z * display_scale
+	sweep.settings = settings
+
+
+func remove_guard_target(target: Node3D) -> void:
+	var id := target.get_instance_id()
+	for index in range(sweep.bindings.size() - 1, -1, -1):
+		if sweep.bindings[index].actor_id == id:
+			sweep.bindings.remove_at(index)
+
+
+func _register_legacy(target: Node3D, geometry_owner: Node3D, shape: Shape3D, offset := Vector3.ZERO) -> void:
 	var area := geometry_owner.get_node_or_null("MotherBiteTarget") as Area3D
 	if area == null:
 		area = Area3D.new()
@@ -158,6 +179,7 @@ func _register_legacy(target: Node3D, geometry_owner: Node3D, shape: Shape3D) ->
 		area.collision_mask = 0
 		area.monitoring = false
 		area.monitorable = false
+		area.position = offset
 		var collider := CollisionShape3D.new()
 		collider.shape = shape
 		area.add_child(collider)
@@ -166,7 +188,12 @@ func _register_legacy(target: Node3D, geometry_owner: Node3D, shape: Shape3D) ->
 	var generation: int = actor.spawn_generation
 	var valid := func():
 		var current = target_ref.get_ref()
-		return actor.spawn_generation == generation and current != null and (current == _game.enemy or current == _game.jaguar)
+		if not is_instance_valid(current) or current.is_queued_for_deletion():
+			return false
+		if _game == null:
+			# The Guard target belongs to the round. BiteAdapter separately validates the attacker generation.
+			return current.active_in_level
+		return actor.spawn_generation == generation and (current == _game.enemy or current == _game.jaguar)
 	var core := geometry_owner.get_node_or_null("PeerCore") as StaticBody3D
 	sweep.bindings.append({"target": target_ref, "areas": [weakref(area)], "actor_id": target.get_instance_id(),
 		"peer": core.get_rid() if core != null else RID(),

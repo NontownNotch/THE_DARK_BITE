@@ -1,6 +1,16 @@
 extends "res://scripts/animal/bite_adapter.gd"
 
 signal lunge_started(stamp: Dictionary)
+var _distance_targets: Callable
+
+func use_distance_contacts(attacker: Node3D, radius: float, targets: Callable) -> void:
+	legacy_attacker = attacker
+	resolver.attack_radius = radius
+	resolver.contact_candidates = Callable()
+	_distance_targets = targets
+
+func _legacy_targets() -> Array:
+	return _distance_targets.call() if _distance_targets.is_valid() else []
 
 func mouth_offset(swimming: bool) -> Vector3:
 	var offset: Vector3 = settings.mouth_offset_m

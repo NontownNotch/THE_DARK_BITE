@@ -14,7 +14,6 @@ var _main_tick := 0
 var _escape_stall_s := 0.0
 
 func install_main(visual_scale: float, pace_scale: float, mother_speed_mps: float) -> void:
-	_main_mode = true
 	var pace := maxf(1.0, pace_scale)
 	wander_speed = minf(wander_speed * pace, mother_speed_mps)
 	approach_speed = minf(approach_speed * pace, mother_speed_mps)
@@ -22,6 +21,12 @@ func install_main(visual_scale: float, pace_scale: float, mother_speed_mps: floa
 	pause_seconds /= pace
 	reposition_seconds /= pace
 	abandon_pressure_seconds /= pace
+	var heading := patrol_points[1] - spawn
+	install_body(visual_scale, pace, mother_speed_mps, atan2(-heading.x, -heading.z))
+
+func install_body(visual_scale: float, pace: float, speed_limit_mps: float, yaw: float,
+		prepared_clips: AnimationLibrary = null) -> void:
+	_main_mode = true
 	var profile: AnimalProfile = LabProfile.profiles[2]
 	var attack: AnimalAttackProfile = Setup.animation_set.attack_profile
 	if attack == null or not attack.valid() or (not profile.capabilities.is_empty() and "swim" not in profile.capabilities):
@@ -35,17 +40,17 @@ func install_main(visual_scale: float, pace_scale: float, mother_speed_mps: floa
 	water.turn_accel_radps2 *= pace
 	var motor_speed := maxf(0.001, maxf(wander_speed, maxf(approach_speed, flee_speed)))
 	Setup.configure(actor, profile, water, motor_speed, deg_to_rad(movement_turn_degrees_per_second))
-	actor.get_node("AnimalMotor").horizontal_speed_limit_mps = mother_speed_mps
+	actor.get_node("AnimalMotor").horizontal_speed_limit_mps = speed_limit_mps
 	actor.name = "TeguBody"
 	actor.top_level = true
 	actor.collision_layer = 0
 	actor.collision_mask = obstacle_mask
 	actor.position = spawn
-	var heading := patrol_points[1] - spawn
-	actor.rotation.y = atan2(-heading.x, -heading.z)
+	actor.rotation.y = yaw
 	add_child(actor)
 	var driver = actor.get_node("AnimationDriver")
 	driver.visual_scale = visual_scale
+	driver.prepared_clips = prepared_clips
 	driver.build(actor)
 	if not driver.available:
 		actor.queue_free()
@@ -142,7 +147,7 @@ func drive(offspring: Vector3, dt: float, tick: int) -> void:
 			body.get_node("CombatAdapter").clear()
 			driver.request(&"hurt_L", true)
 	elif behavior == Behavior.ATTACK_NEST and prior != behavior:
-		body.get_node("CombatAdapter").request_lunge()
+		_request_nest_lunge()
 	elif behavior == Behavior.ATTACK_PREPARE:
 		_face(offspring - global_position, dt)
 		driver.request(&"alert")
@@ -159,6 +164,9 @@ func drive(offspring: Vector3, dt: float, tick: int) -> void:
 		if behavior in [Behavior.EVADE, Behavior.APPROACH]:
 			_plan_failed = true
 	sync_pose()
+
+func _request_nest_lunge() -> bool:
+	return body.get_node("CombatAdapter").request_lunge()
 
 func _remove_actor(reason: String) -> void:
 	if _main_mode and body == null:
@@ -185,7 +193,8 @@ func _walk(speed: float, dt: float) -> bool:
 			var yaw := atan2(-steering.x, -steering.z)
 			_turn_to(yaw, dt)
 			var angle := absf(angle_difference(body.global_rotation.y, yaw))
-			if angle <= deg_to_rad(movement_alignment_degrees):
+			var forward_scale := _route_forward_scale(angle)
+			if forward_scale > 0.0:
 				var full_speed: float = body.motor.avoidance.move_speed
 				var braking := body.profile.braking_mps2
 				var remaining := offset.length()
@@ -195,11 +204,14 @@ func _walk(speed: float, dt: float) -> bool:
 					remaining = steering.length()
 				if full_speed > 0.0:
 					var permitted_speed := sqrt(2 * braking * remaining)
-					intent.forward = minf(minf(speed, full_speed), minf(permitted_speed, remaining / dt)) / full_speed
+					intent.forward = forward_scale * minf(minf(speed, full_speed), minf(permitted_speed, remaining / dt)) / full_speed
 			return false
 		_index += 1
 	_path.clear()
 	return true
+
+func _route_forward_scale(angle: float) -> float:
+	return 1.0 if angle <= deg_to_rad(movement_alignment_degrees) else 0.0
 
 func _swim_steering(offset: Vector3) -> Vector3:
 	var aim := offset

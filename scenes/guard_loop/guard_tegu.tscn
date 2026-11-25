@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/guard_loop/guard_tegu.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/behavior/animal_visual.gd" id="2"]
+[ext_resource type="PackedScene" path="res://assets/models/animals/tegu/tegu_placeholder.glb" id="3"]
+
+[node name="GuardTegu" type="MeshInstance3D"]
+layers = 0
+script = ExtResource("1")
+flee_speed = 4.25
+evade_distance = 14.0
+evasion_motion_response_multiplier = 4.0
+
+[node name="VisualRoot" type="Node3D" parent="."]
+script = ExtResource("2")
+model_scene = ExtResource("3")
+model_scale = 0.002
+height_offset = -0.325
+horizontal_offset = Vector2(0.0069, -0.1173)
+yaw_degrees = 180.0
+model_tint = Color(1, 0.42, 0.18, 1)

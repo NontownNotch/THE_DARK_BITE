@@ -95,7 +95,7 @@ func configure(actor: CharacterBody3D, profile: AnimalProfile) -> void:
 func bind_head_guard(display_scale: float) -> void:
 	avoidance.bind_head(display_scale)
 
-func toggle_collision_debug() -> void:
+func toggle_collision_debug() -> bool:
 	if _body_debug == null:
 		var torso: CollisionShape3D = body.get_node("BodyCollision")
 		_body_debug = _make_collision_preview(&"BodyCollisionPreview", torso.shape, Color.CYAN, torso)
@@ -106,6 +106,7 @@ func toggle_collision_debug() -> void:
 			_head_debug.position = avoidance._head_offset
 	_body_debug.visible = not _body_debug.visible
 	_update_head_debug()
+	return _body_debug.visible
 
 
 func _make_collision_preview(label: StringName, shape: Shape3D, color: Color, parent: Node3D) -> MeshInstance3D:

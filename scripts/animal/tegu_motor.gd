@@ -35,4 +35,12 @@ func stop(actor: CharacterBody3D) -> void:
 
 func advance_action(actor: CharacterBody3D, motion, profile: AnimalProfile, tick: int, dt: float) -> bool:
 	_land_speed = 0.0
+	if is_finite(horizontal_speed_limit_mps):
+		var remaining := horizontal_speed_limit_mps * dt
+		for index in motion.segments.size():
+			var segment: Vector3 = motion.segments[index]
+			var horizontal := segment.slide(Vector3.UP)
+			var bounded := horizontal.limit_length(maxf(0.0, remaining))
+			motion.segments[index] = Vector3.UP * segment.y + bounded
+			remaining -= bounded.length()
 	return super.advance_action(actor, motion, profile, tick, dt)

@@ -9,7 +9,7 @@ signal camera_look_requested(value: float, enabled: bool, pitch_value: float)
 signal reveal_skip_requested
 signal opening_beat_requested(index: int)
 
-const OPENING_QUICK_TURN_KEY := KEY_E
+const KEYBOARD_QUICK_TURN_KEY := KEY_E
 const KEY_BINDINGS := {
 	"intent_forward": KEY_W, "intent_back": KEY_S,
 	"intent_left": KEY_A, "intent_right": KEY_D, "intent_attack": KEY_SPACE,
@@ -27,6 +27,7 @@ const Controller = preload("res://scripts/input/dualsense_adapter.gd")
 @export var recalibration_timeout_seconds := 8.0
 @export var start_live := true
 @export var splash_key: Key = KEY_Q
+@export var keyboard_quick_turn := false
 @export var opening_controls := false
 @export var opening_reveals := false
 @export_node_path("Node3D") var pose_mother_path: NodePath
@@ -44,7 +45,7 @@ var _opening_attack_key_armed := false
 var _opening_splash_key_armed := false
 var _opening_lateral_key_armed := false
 var _opening_lateral_pose_armed := false
-var _opening_turn_binding: InputEventKey
+var _keyboard_turn_binding: InputEventKey
 var _next_attack_ms := 0
 var _focused := true
 var _sample: Dictionary = {}
@@ -69,12 +70,12 @@ func _ready() -> void:
 			InputMap.action_add_event(action, key)
 	if not InputMap.has_action("intent_quick_turn"):
 		InputMap.add_action("intent_quick_turn")
-	if opening_controls:
+	if opening_controls or keyboard_quick_turn:
 		var turn_key := InputEventKey.new()
-		turn_key.physical_keycode = OPENING_QUICK_TURN_KEY
+		turn_key.physical_keycode = KEYBOARD_QUICK_TURN_KEY
 		if not InputMap.action_has_event("intent_quick_turn", turn_key):
 			InputMap.action_add_event("intent_quick_turn", turn_key)
-			_opening_turn_binding = turn_key
+			_keyboard_turn_binding = turn_key
 	pose.name = "PoseReceiver"
 	if not pose_mother_path.is_empty():
 		pose.mother_context_path = NodePath("../" + String(pose_mother_path))
@@ -151,7 +152,7 @@ func read_intent(allow_camera_look := true, forward_only := false) -> Dictionary
 		controller.clear_drive_intent()
 		source = "recalibrating / motion stopped"
 		return {"side": 0, "turn": 0.0, "forward": 0.0, "attack_pressed": false, "source": source, "motion_paused": true}
-	if opening_controls:
+	if opening_controls or keyboard_quick_turn:
 		keyboard.quick_turn_pressed = _read_keyboard_quick_turn(not forward_only)
 	if mode == "live_hardware":
 		keyboard = _live_intent(keyboard, _sample, not pose_enabled or pose.tracking_lost, pose.side, pose.turn, pose.forward, forward_only)
@@ -483,10 +484,11 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 
 func debug_text() -> String:
-	return ("L1+R1: quick turn | Dash disabled | F2: mode | T: recalibrate | R: reset | mode: %s | source: %s\n"
+	var turn_keys := "E / L1+R1" if opening_controls or keyboard_quick_turn else "L1+R1"
+	return ("%s: quick turn | Dash disabled | F2: mode | T: recalibrate | R: reset | mode: %s | source: %s\n"
 		+ "Pose: %s side=%d turn=%.2f quality=%.2f | controller: %s\n%s\nbridge: %s\n"
 		+ controller.feedback_capabilities()) % [
-		mode, source, "LOST" if pose.tracking_lost else "OK", pose.side, pose.turn, pose.quality,
+		turn_keys, mode, source, "LOST" if pose.tracking_lost else "OK", pose.side, pose.turn, pose.quality,
 		controller.status, note, pose.bridge_status]
 
 
@@ -509,6 +511,6 @@ func _notification(what: int) -> void:
 
 
 func _exit_tree() -> void:
-	if _opening_turn_binding != null:
-		InputMap.action_erase_event("intent_quick_turn", _opening_turn_binding)
+	if _keyboard_turn_binding != null:
+		InputMap.action_erase_event("intent_quick_turn", _keyboard_turn_binding)
 	controller.select(-1)

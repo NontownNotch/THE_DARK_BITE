@@ -85,10 +85,13 @@ func sample(_actor: Node, delta: float) -> Dictionary:
 	if actor is AnimalActor and actor.motor.action_path_tick == actor.last_tick:
 		# These poses were actually collision-solved; animation already clamps its clock.
 		_poses = actor.motor.action_path.duplicate()
-	resolver.advance(delta, legacy_attacker if legacy_attacker != null else actor, [], not _cancelled)
+	resolver.advance(delta, legacy_attacker if legacy_attacker != null else actor, _legacy_targets(), not _cancelled)
 	previous = actor.global_transform
 	snapshot = resolver.last_result.duplicate()
 	return snapshot
+
+func _legacy_targets() -> Array:
+	return []
 
 func _contacts() -> Array:
 	if not actor.accepts_identity(identity):

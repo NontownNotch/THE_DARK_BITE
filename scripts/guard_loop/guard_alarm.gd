@@ -39,6 +39,10 @@ func source_count(kind: StringName) -> int:
 	return _sources.size() if species == kind else 0
 
 
+func has_source(source: Node3D) -> bool:
+	return _sources.has(source.get_instance_id())
+
+
 ## Advisory per-step gate. A new crossing still needs a frame grant.
 func allows_entry(kind: StringName) -> bool:
 	return _allows_entry_at(kind, clock.call())

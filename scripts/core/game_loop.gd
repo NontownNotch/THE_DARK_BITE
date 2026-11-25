@@ -18,7 +18,7 @@ enum State { GUARD, ALERT, APPROACH, DISENGAGE, RETURN }
 @export var use_mother_p07_water := false
 @export var use_mother_p13_pose := false
 @export var use_tegu_p10 := false
-@export var tegu_p10_visual_scale := 1.3
+@export var tegu_p10_visual_scale := preload("res://scripts/animal/tegu_actor_setup.gd").MAIN_VISUAL_SCALE
 @export var tegu_p10_pace_scale := 1.35
 @export var use_jaguar_p09 := false
 @export var mother_p13_pose_settings: Resource = preload("res://resources/animal/p13_terrain_pose.tres")

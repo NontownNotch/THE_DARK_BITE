@@ -131,11 +131,7 @@ func _ready() -> void:
 	_mother = get_node("../MotherPlaceholder")
 	_routes = _mother.routes
 	_zones = get_node("../GameplayZones")
-	perception.name = "PerceptionComponent"
-	add_child(perception)
-	var size := mesh.get_aabb().size
-	_body.radius = Vector2(size.x, size.z).length() * 0.5
-	_body.height = size.y
+	_initialize_body()
 	var terrain := get_node("../TerrainRoot")
 	var line: PackedVector2Array = terrain.get_meta("route_e")
 	# Four authored E shoreline points, below the inaccessible raised mud landmark.
@@ -144,6 +140,14 @@ func _ready() -> void:
 		patrol_points.append(terrain.to_global(Vector3(point.x, position.y, point.y)))
 	spawn = patrol_points[0]
 	reset_actor()
+
+
+func _initialize_body() -> void:
+	perception.name = "PerceptionComponent"
+	add_child(perception)
+	var size := mesh.get_aabb().size
+	_body.radius = Vector2(size.x, size.z).length() * 0.5
+	_body.height = size.y
 
 
 func reset_actor() -> void:
@@ -277,7 +281,7 @@ func advance(offspring: Vector3, delta: float) -> void:
 				_begin_evade()
 			elif behavior == Behavior.SUSPICIOUS:
 				behavior = Behavior.APPROACH
-		elif perception.suspicion >= perception.suspicious_enter and not _investigated:
+		elif _reacts_to_suspicion() and perception.suspicion >= perception.suspicious_enter and not _investigated:
 			_resume = behavior
 			behavior = Behavior.SUSPICIOUS
 			attack_prepare_remaining = 0.0
@@ -285,7 +289,8 @@ func advance(offspring: Vector3, delta: float) -> void:
 			_investigated = true
 		if perception.suspicion < perception.suspicious_exit:
 			_investigated = false
-	elif behavior == Behavior.EVADE and perception.visible_now and perception.target_confirmed and _evade_replan_remaining <= 0.0:
+	elif (behavior == Behavior.EVADE and perception.visible_now and perception.target_confirmed
+			and _evade_replan_remaining <= 0.0 and _should_retry_evasion()):
 		if _evade_arrived or _plan_failed or perception.last_seen_position.distance_to(_evade_threat_position) >= evade_threat_move_distance:
 			_begin_evade()
 	if behavior in [Behavior.EVADE, Behavior.REPOSITION] and (_pressure >= abandon_pressure_seconds or _blocked_attempts >= max_blocked_attempts):
@@ -464,11 +469,23 @@ func _needs_approach_plan(offspring: Vector3) -> bool:
 func _can_prepare_attack(offspring: Vector3) -> bool:
 	if _nest_distance(offspring) > offspring_stop_radius + waypoint_tolerance:
 		return false
-	if approach_planner.is_guarded(self, global_position):
+	if _is_attack_position_guarded():
 		return false
 	var ray := PhysicsRayQueryParameters3D.create(global_position + perception.eye_offset,
 		Vector3(offspring.x, global_position.y, offspring.z) + perception.eye_offset, obstacle_mask)
 	return get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
+
+
+func _reacts_to_suspicion() -> bool:
+	return true
+
+
+func _is_attack_position_guarded() -> bool:
+	return approach_planner.is_guarded(self, global_position)
+
+
+func _should_retry_evasion() -> bool:
+	return true
 
 
 func _watch_evidence(delta: float = 0.0) -> void:
@@ -515,7 +532,7 @@ func _begin_evade() -> void:
 	var best := PackedVector3Array()
 	var covered := false
 	for refuge in patrol_points:
-		var result: Dictionary = _routes.request_path(global_position, refuge)
+		var result := _route_to(global_position, refuge)
 		if not result.ok:
 			continue
 		var prefix := PackedVector3Array([global_position])
@@ -554,12 +571,20 @@ func _nest_distance(offspring: Vector3) -> float:
 
 func _plan(destination: Vector3) -> bool:
 	# Reuse S04's conservative horizontal envelope; actual actor sweeps below.
-	var result: Dictionary = _routes.request_path(global_position, destination)
+	var result := _route_to(global_position, destination)
 	route_reason = result.reason
 	_path = result.points
 	_index = 0
 	_plan_failed = not result.ok
 	return result.ok
+
+
+func _route_to(from: Vector3, to: Vector3, allowed := Callable()) -> Dictionary:
+	return _routes.request_path(from, to, "mother", allowed)
+
+
+func _permits_step(_next: Vector3) -> bool:
+	return true
 
 
 func _walk(speed: float, delta: float) -> bool:
@@ -583,7 +608,7 @@ func _walk(speed: float, delta: float) -> bool:
 	query.transform = Transform3D(Basis.IDENTITY, global_position)
 	query.motion = next - global_position
 	var space := get_world_3d().direct_space_state
-	if not space.intersect_shape(query, 1).is_empty() or space.cast_motion(query)[0] < 1.0:
+	if not _permits_step(next) or not space.intersect_shape(query, 1).is_empty() or space.cast_motion(query)[0] < 1.0:
 		route_reason = "path_unreachable: movement blocked; stopped safely"
 		if behavior in [Behavior.EVADE, Behavior.APPROACH]:
 			_plan_failed = true

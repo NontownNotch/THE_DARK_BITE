@@ -43,6 +43,7 @@ var animation_set: AnimalAnimationSet
 var _seen_generation: int = -1
 var physical_water: AnimalWaterProbe
 var visual_scale := 1.0
+var prepared_clips: AnimationLibrary
 
 func local_hurt(direction: String, over_action := false) -> void:
 	context.hurt_direction = "R" if direction == "R" else "L"
@@ -63,7 +64,7 @@ func build(actor: AnimalActor) -> void:
 	physical_water = actor.get_node("WaterProbe") as AnimalWaterProbe
 	var visual := actor.get_node("VisualRoot")
 	animation_set = loader.compatible_set(actor.profile.animation_set)
-	if not loader.errors.is_empty() or not loader.build(visual, animation_set, actor.profile.rig_map):
+	if not loader.errors.is_empty() or not loader.build(visual, animation_set, actor.profile.rig_map, prepared_clips):
 		errors.append_array(loader.errors)
 		return
 	for child in visual.get_children():

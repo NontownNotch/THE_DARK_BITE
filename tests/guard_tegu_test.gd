@@ -1,0 +1,844 @@
+extends SceneTree
+
+const SCENE := "res://scenes/guard_loop/main_guard.tscn"
+const Tegu = preload("res://scripts/guard_loop/guard_tegu.gd")
+const Alarm = preload("res://scripts/guard_loop/guard_alarm.gd")
+const TeguSetup = preload("res://scripts/animal/tegu_actor_setup.gd")
+
+var guard
+var checks := 0
+var failures := 0
+var evaded := 0
+var kills: Array = []
+var _last_positions: Dictionary[int, Vector3] = {}
+var _peak_speed := 0.0
+var _peak_evasion := 0.0
+var _peak_withdrawal := 0.0
+var _peak_escape_turn := 0.0
+var _peak_speed_context := ""
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	var args := OS.get_cmdline_user_args()
+	if "--g04-bank" in args:
+		await verify_bank(Vector3(0, 0, 5), 0, 0.0, 480)
+		await verify_bank(Vector3(18, 0, -17), 2, -0.6, 660)
+		finish()
+		return
+	check(change_scene_to_file(SCENE) == OK, "normal guard entry loads")
+	await scene_changed
+	guard = current_scene
+	guard.juvenile_group._rng.seed = 37
+	await frames(12)
+	if "--g04-quick-turn" in args:
+		await verify_quick_turn()
+		finish()
+		return
+	if "--g04-warning-entry" in args:
+		await verify_warning_entry()
+		finish()
+		return
+	if "--g04-ranges" in args:
+		await verify_range_preview()
+		finish()
+		return
+	var pack = guard.tegu_pack
+	var near_fixture := ("--g04-near-fixture" in args or "--g04-reacquire" in args
+		or Array(args).any(func(arg: String) -> bool: return arg.begins_with("--g04-refuge")))
+	if near_fixture:
+		_use_near_spawn_fixture(pack)
+	pack.member_killed.connect(func(id, actor, first): kills.append([id, actor, first]))
+	check(pack.members.is_empty(), "normal entry starts quiet")
+	tap(KEY_M)
+	tap(KEY_N)
+	await frames(3)
+	var count: int = pack.members.size()
+	check(count == 3 and pack.members.all(func(member: Tegu) -> bool: return member.admitted),
+		"keyboard spawns and admits exactly three real actors")
+	if count != 3:
+		finish()
+		return
+	var members: Array[Tegu] = pack.members.duplicate()
+	var front: Tegu = pack.members[0]
+	if "--g04-strike-interval" in OS.get_cmdline_user_args():
+		await verify_strike_interval(members[1])
+		finish()
+		return
+	if "--g04-refuge" in OS.get_cmdline_user_args():
+		await verify_refuge(front)
+		finish()
+		return
+	for side in [1, 2]:
+		if "--g04-refuge-flank=%d" % side in OS.get_cmdline_user_args():
+			await verify_refuge_flank(members[side], side == 1)
+			finish()
+			return
+	if "--g04-reacquire" in OS.get_cmdline_user_args():
+		await verify_reacquire(front)
+		finish()
+		return
+	var front_escape := {}
+	var motion_sample := _sample_motion.bind(members, front.get_instance_id(), front_escape)
+	physics_frame.connect(motion_sample)
+	var flanks: Array[Tegu] = [members[1], members[2]]
+	check(members.all(main_rig_present), "all three members use the Main P10 skeleton and scale")
+	var group: int = pack.group_id
+	var start_center: Vector3 = pack.center()
+	var starts := PackedVector3Array()
+	for member in members:
+		starts.append(member.global_position)
+	var apart := true
+	for index in starts.size():
+		for other in range(index + 1, starts.size()):
+			var a := (starts[index] - start_center).slide(Vector3.UP).normalized()
+			var b := (starts[other] - start_center).slide(Vector3.UP).normalized()
+			apart = apart and pack._separated(starts[index], starts[other]) and a.dot(b) < 0.75
+	check(apart and members.all(func(member): return member.group_id == group), "three distinct starting directions share one group ID")
+	check(not pack.request_spawn(), "reserved group rejects a second spawn")
+	check(not front.receive_attack({"attack_id": 1}), "unconfirmed attack cannot kill")
+	front.enemy_evaded.connect(func(): evaded += 1)
+	var start_front := starts[0]
+	print("START ", starts, " mother ", guard.mother.global_position, " young ", start_center)
+	aim_mother(front.global_position, 2.1, (start_center - start_front).slide(Vector3.UP).normalized())
+	var guard_position: Vector3 = guard.mother.global_position
+	var pursued := false
+	var swam := false
+	var rear: Tegu
+	var evade_frame := -1
+	var pull_away_frame := -1
+	var dodge_origin := Vector3.ZERO
+	var dodge_distance := 0.0
+	for frame in 900:
+		if evade_frame < 0 and front.behavior == Tegu.Behavior.EVADE:
+			evade_frame = frame
+			dodge_origin = front.perception.last_seen_position
+			dodge_distance = (front.global_position - dodge_origin).slide(Vector3.UP).length()
+			print("EVADE START frame=", frame, " position=", front.global_position, " mother=", dodge_origin,
+				" heading=", -front.global_basis.z, " path=", front._path)
+		if evade_frame >= 0 and pull_away_frame < 0 and front.behavior == Tegu.Behavior.EVADE:
+			var distance := (front.global_position - dodge_origin).slide(Vector3.UP).length()
+			if distance - dodge_distance >= 0.5:
+				pull_away_frame = frame - evade_frame
+		swam = swam or flanks.any(func(member): return member.body != null and member.body.get_node("AnimationDriver").swim_speed_weight > 0.05)
+		if evaded > 0 and not pursued:
+			pursued = true
+			key(KEY_W, true)
+		if pursued and frame % 24 == 23:
+			key(KEY_W, false)
+		for flank in flanks:
+			if flank.behavior == Tegu.Behavior.ATTACK_PREPARE:
+				rear = flank
+				break
+		if rear != null:
+			break
+		await physics_frame
+	key(KEY_W, false)
+	check(swam, "normal guard movement drives the P10 swim blend")
+	check(evaded > 0 and front.global_position.distance_to(start_front) > 0.3, "front actor independently evades")
+	check(pursued and guard.mother.global_position.distance_to(guard_position) > 0.15, "keyboard pursues the front actor")
+	check(rear != null and rear.global_position.distance_to(starts[members.find(rear)]) > 2.0,
+		"blind-side actor actually approaches and pauses")
+	check(guard.alarm.source_count(Alarm.TEGU) == 3 and kills.is_empty(), "evasion retains all three weak alarm sources")
+	if rear != null:
+		var before := rear.global_position
+		await frames(15)
+		check(before.distance_to(rear.global_position) < 0.01 and hp() == 3, "windup remains still without early damage")
+		var blocker := cover_between(rear.global_position, rear._target.global_position)
+		await frames(4)
+		check(rear.behavior != Tegu.Behavior.ATTACK_PREPARE and hp() == 3, "solid cover cancels unfinished windup")
+		blocker.queue_free()
+		var saw_lunge := false
+		for frame in 780:
+			saw_lunge = saw_lunge or flanks.any(func(member):
+				return member.body != null and member.body.get_node("AnimationDriver").clock.alias in [&"lunge_short", &"swim_lunge_short"])
+			if hp() < 3:
+				for flank in flanks:
+					if flank._attack.last_result.get("hits", 0) == 1:
+						rear = flank
+				break
+			await physics_frame
+		check(saw_lunge, "live guard strike plays a P10 short lunge")
+		if not saw_lunge or hp() != 2:
+			print("REAR after cover ", rear.debug_text(), " health ", hp())
+	check(hp() == 2, "blind-side actor lands exactly one real shared-group damage")
+	check(guard.life.receiver_for(guard.mother).health.hp == 9, "tegu attack leaves mother life intact")
+	if rear == null:
+		physics_frame.disconnect(motion_sample)
+		finish()
+		return
+	var victim_id := rear.enemy_id
+	var survivors: Array[Tegu] = members.duplicate()
+	survivors.erase(rear)
+	var remaining_on_exit: Array[int] = []
+	var exit_distances: Array[float] = []
+	for survivor in survivors:
+		survivor.enemy_removed.connect(func(reason):
+			if reason == "exited" and guard.alarm.species == Alarm.TEGU:
+				remaining_on_exit.append(guard.alarm.source_count(Alarm.TEGU))
+				exit_distances.append((survivor.global_position - pack.center()).slide(Vector3.UP).length()))
+	await keyboard_bite(rear)
+	print("BITE ", guard.combat.last_result, " KILLS ", kills, " FRONT ", front.debug_text())
+	check(guard.combat.last_result.get("hits") == 1 and kills == [[group, victim_id, true]],
+		"one valid keyboard bite kills exactly one member")
+	check(survivors.all(func(member): return is_instance_valid(member) and member.behavior == Tegu.Behavior.FLEE),
+		"first kill orders both survivors to withdraw")
+	check(guard.alarm.source_count(Alarm.TEGU) == 2 and not pack.request_spawn(),
+		"withdrawal retains both sources and the group slot")
+	var stayed_withdrawing := true
+	for frame in 2100:
+		if not pack.occupied():
+			break
+		for survivor in survivors:
+			if is_instance_valid(survivor):
+				stayed_withdrawing = stayed_withdrawing and survivor.behavior in [Tegu.Behavior.FLEE, Tegu.Behavior.EXITED]
+		await physics_frame
+	for survivor in survivors:
+		if is_instance_valid(survivor) and survivor.body != null:
+			print("EXIT pending ", survivor.enemy_id, " ", survivor.global_position, " goal ", survivor._escape_goal,
+				" waypoint ", survivor._index, "/", survivor._path.size(), " mode ", survivor.body.state.locomotion,
+				" rejection ", survivor.body.motor.last_rejection, " at exit ", survivor._at_exit, " outside ", survivor._outside)
+	check(remaining_on_exit == [1, 0], "weak alarm retains the last survivor after the first exits")
+	check(not pack.occupied() and guard.alarm.species == &"" and guard.alarm.respite_remaining() > 0.0,
+		"actual exit clears last threat and starts respite")
+	check(stayed_withdrawing, "neither animated survivor resumes attacking while departing")
+	check(not pack.request_spawn(), "respite rejects replacement")
+	physics_frame.disconnect(motion_sample)
+	var mother_limit: float = guard.mother.continuous_speed_limit_mps()
+	print("ESCAPE first_evade_frame=", evade_frame, " frames_to_half_meter=", pull_away_frame, " peak_evasion_mps=", _peak_evasion,
+		" peak_withdrawal_mps=", _peak_withdrawal, " peak_turn_radps=", _peak_escape_turn,
+		" actual_max_mps=", _peak_speed, " mother_limit_mps=", mother_limit, " peak_context=", _peak_speed_context)
+	print("ESCAPE DISTANCE ", front_escape, " actual_exit_distances=", exit_distances)
+	check(_peak_evasion > 0.0 and _peak_withdrawal > 0.0 and _peak_speed < mother_limit,
+		"real evasion and withdrawal movement stay strictly below the mother speed limit")
+	check(pull_away_frame >= 0 and pull_away_frame <= 90, "threatened tegu opens half a meter within 1.5 seconds of evasion")
+	var two_meter_frames: int = front_escape.get("frames_to_two_meters", -1)
+	check(two_meter_frames >= 0 and two_meter_frames <= 2 * Engine.physics_ticks_per_second,
+		"front tegu opens two meters within two seconds of the first evasion")
+	var expected_clearance := 10.0 if near_fixture else 6.0
+	check(front_escape.get("max_added_distance", 0.0) >= expected_clearance,
+		"first evasion opens the expected clearance on the fixture's terrain")
+	check(exit_distances.size() == 2 and exit_distances.all(func(distance): return distance >= 26.5),
+		"both live survivors step to farther reachable exits before settling")
+	finish()
+
+
+func verify_quick_turn() -> void:
+	var mother = guard.mother
+	var initial: Transform3D = mother.global_transform
+	var yaw: float = mother.rotation.y
+	var planner = mother._motor.avoidance
+	var turn_frames := 0
+	key(KEY_E, true, false)
+	for frame in 80:
+		await physics_frame
+		if mother.motion_state == mother.Motion.QUICK_TURN:
+			turn_frames += 1
+	check(turn_frames == ceili(planner.quick_turn_seconds * Engine.physics_ticks_per_second),
+		"E executes one quick turn using the installed planner's existing timing")
+	check(is_equal_approx(absf(angle_difference(yaw, mother.rotation.y)), PI)
+		and (mother.global_position - initial.origin).slide(Vector3.UP).length() < 0.02,
+		"holding E past cooldown turns half a circle exactly once and in place")
+	check(not guard.splash.pending and guard.combat.last_result.is_empty(), "E leaves splash and combat idle")
+	key(KEY_E, false, false)
+	await frames(2)
+	var reversed: float = mother.rotation.y
+	key(KEY_E, true, false)
+	await frames(32)
+	key(KEY_E, false, false)
+	check(is_equal_approx(absf(angle_difference(reversed, mother.rotation.y)), PI),
+		"releasing and pressing E can turn back")
+	print("G04 QUICK TURN frames=", turn_frames, " duration=", planner.quick_turn_seconds,
+		" cooldown=", planner.burst_cooldown, " sweep_step=", planner.burst_turn_step)
+
+	tap(KEY_R)
+	await scene_changed
+	guard = current_scene
+	await frames(12)
+	mother = guard.mother
+	yaw = mother.rotation.y
+	var side: Vector3 = -mother.global_basis.x * 1.6
+	var wall := cover_between(mother.global_position + side, mother.global_position + side)
+	wall.global_rotation.y = yaw
+	var shape := wall.get_child(0).shape as BoxShape3D
+	shape.size = Vector3(0.24, 2.0, 8.0)
+	await frames(2)
+	var blocked := false
+	key(KEY_E, true, false)
+	for frame in 35:
+		await physics_frame
+		blocked = blocked or mother.motion_state == mother.Motion.BLOCKED
+	key(KEY_E, false, false)
+	var actual_angle := absf(angle_difference(yaw, mother.rotation.y))
+	print("G04 QUICK TURN wall angle=", rad_to_deg(actual_angle), " blocked=", blocked)
+	check(blocked and actual_angle < PI - 0.2, "E after restart still stops at a wall before finishing the turn")
+	wall.queue_free()
+
+	var binding := InputEventKey.new()
+	binding.physical_keycode = KEY_E
+	unload_current_scene()
+	await process_frame
+	await process_frame
+	check(not InputMap.action_has_event("intent_quick_turn", binding), "guard E binding is removed on scene exit")
+
+
+func verify_warning_entry() -> void:
+	var pack = guard.tegu_pack
+	var first_alarm: Dictionary = {}
+	var starts: Array[StringName] = []
+	guard.alarm.alarm_started.connect(func(kind: StringName):
+		starts.append(kind)
+		if starts.size() == 1:
+			var origin: Vector3 = pack.center()
+			var inside := 0
+			var distances: Array[float] = []
+			for member: Tegu in pack.members:
+				var radius := (member.global_position - origin).slide(Vector3.UP).length()
+				distances.append(radius)
+				if radius <= member.nest_danger_radius:
+					inside += 1
+			first_alarm.merge({"inside": inside, "distances": distances,
+				"sources": guard.alarm.source_count(Alarm.TEGU), "frame": get_frame()}))
+	tap(KEY_M)
+	tap(KEY_N)
+	await frames(3)
+	check(pack.members.size() == 3 and pack.members.all(func(member): return member.admitted),
+		"all three outside actors are available before warning")
+	check(starts.is_empty() and guard.alarm.species == &"" and not guard.juvenile_group.is_alarm_frozen(),
+		"outer spawn leaves the juvenile group calm")
+	check(guard.guard_status().tegu == 3 and guard.guard_status().alarm == &"",
+		"status counts the visible animals without reporting a warning")
+	check(not pack.request_spawn(), "outer group occupies the group slot before warning")
+	for frame in 900:
+		if not starts.is_empty():
+			break
+		await physics_frame
+	check(starts == [Alarm.TEGU] and guard.juvenile_group.is_alarm_frozen(),
+		"normal tegu approach starts one real weak alarm")
+	print("G04 FIRST WARNING ", first_alarm)
+	var inside: int = first_alarm.get("inside", 0)
+	check(inside > 0 and inside < 3 and first_alarm.get("sources", 0) == inside,
+		"first warning comes from real circle entry and other outside actors stay unregistered")
+
+
+func verify_range_preview() -> void:
+	var pack = guard.tegu_pack
+	var preview: Node3D = guard.get_node("GuardRangePreview")
+	var collision = guard.mother._motor
+	var danger: MeshInstance3D = preview.get_node("DangerRange")
+	var spawn_ring: MeshInstance3D = preview.get_node("TeguSpawnRange")
+	var spawn_inner: MeshInstance3D = preview.get_node("TeguSpawnInnerRange")
+	check(not preview.visible and not preview.is_processing() and collision._body_debug == null,
+		"debug ranges and body overlay start off")
+	tap(KEY_B)
+	await process_frame
+	check(preview.visible and collision._body_debug != null and collision._body_debug.visible,
+		"B shows all debug overlays with the menu closed")
+	check(danger.is_visible_in_tree() and spawn_ring.is_visible_in_tree()
+		and spawn_inner.is_visible_in_tree() and pack.members.is_empty(), "all labeled boundaries are visible before spawning")
+	check(_ring_matches_radius(danger, pack.danger_radius()) and _ring_matches_radius(spawn_ring, pack.spawn_radius_m)
+		and _ring_matches_radius(spawn_inner, pack.spawn_min_radius_m), "the overlay uses the current gameplay radii")
+	check(is_equal_approx(pack.danger_radius(), 16.0) and is_equal_approx(pack.spawn_min_radius_m, 24.0)
+		and is_equal_approx(pack.spawn_radius_m, 30.0), "normal entry has the 16 m danger and 24 to 30 m spawn band")
+	var before := preview.global_position
+	guard.juvenile_group.set_alarm_frozen(true)
+	for juvenile: Node3D in guard.map.juvenile_anchors():
+		juvenile.global_position += Vector3.RIGHT
+	await process_frame
+	await process_frame
+	var center: Vector3 = pack.center()
+	check(is_equal_approx(preview.global_position.x, center.x)
+		and is_equal_approx(preview.global_position.z, center.z) and before.distance_to(preview.global_position) > 0.5,
+		"both rings follow the live juvenile group center")
+
+	tap(KEY_B)
+	await process_frame
+	check(not preview.visible and not preview.is_processing() and not collision._body_debug.visible,
+		"B hides both overlays together")
+	tap(KEY_M)
+	var button: Button = guard.get_node("PlaytestMenu").find_child("CollisionAndRanges", true, false)
+	button.pressed.emit()
+	check(preview.visible and collision._body_debug.visible, "menu button also shows both overlays")
+	pack.spawn_min_radius_m = pack.spawn_radius_m
+	tap(KEY_N)
+	await frames(3)
+	check(pack.members.is_empty() and not pack.occupied() and guard.alarm.species == &"",
+		"an empty band cannot spawn inside either boundary")
+	pack.spawn_min_radius_m = 24.0
+	var spawn_center: Vector3 = pack.center()
+	tap(KEY_N)
+	await frames(3)
+	check(pack.members.size() == 3 and guard.alarm.source_count(Alarm.TEGU) == 0,
+		"normal group spawning works with the overlays visible and without starting a warning")
+	if not pack.members.is_empty():
+		var distances: Array[float] = []
+		for member in pack.members:
+			distances.append((member.spawn - spawn_center).slide(Vector3.UP).length())
+		print("G04 SPAWN member_radii=", distances, " danger=", pack.danger_radius())
+		check(distances.all(func(distance: float) -> bool: return distance > 24.0 and distance < 30.0),
+			"each real spawn is strictly outside 24 m and inside 30 m")
+		var exits: PackedVector3Array = pack.exit_points(pack.members[0])
+		var exit_radii: Array[float] = []
+		for ring in 3:
+			exit_radii.append((exits[ring * pack.direction_samples] - pack.center()).slide(Vector3.UP).length())
+		check(is_equal_approx(exit_radii[0], 30.0) and is_equal_approx(exit_radii[1], 27.0)
+			and is_equal_approx(exit_radii[2], 24.0), "the existing withdrawal search radii are preserved")
+		pack.members[0].nest_danger_radius *= 0.5
+		pack.spawn_min_radius_m *= 0.75
+		pack.spawn_radius_m *= 1.25
+		await process_frame
+		await process_frame
+		check(_ring_matches_radius(danger, pack.members[0].nest_danger_radius)
+			and _ring_matches_radius(spawn_inner, pack.spawn_min_radius_m)
+			and _ring_matches_radius(spawn_ring, pack.spawn_radius_m), "preview follows live member and spawn settings")
+	button.pressed.emit()
+	check(not preview.visible and not collision._body_debug.visible, "menu button hides the overlays together")
+
+
+func _ring_matches_radius(ring: MeshInstance3D, radius: float) -> bool:
+	var mesh := ring.mesh as TorusMesh
+	var label: Label3D = ring.get_node("RangeLabel")
+	return (is_equal_approx((mesh.inner_radius + mesh.outer_radius) * 0.5, radius)
+		and absf(label.position.z) > radius and label.text.ends_with("%.1f m" % radius))
+
+
+func verify_strike_interval(member: Tegu) -> void:
+	var pack = guard.tegu_pack
+	guard.life.tegu_damage = 0
+	guard.juvenile_group.set_alarm_frozen(true)
+	aim_mother(pack.center(), 18.0)
+	var preparation_frames: Array[int] = []
+	var lunge_frames: Array[int] = []
+	var windups: Array[int] = []
+	var contacts: Array[int] = []
+	member.enemy_attack_preparing.connect(func(): preparation_frames.append(get_frame()))
+	member.body.get_node("CombatAdapter").lunge_started.connect(func(_stamp):
+		var frame := get_frame()
+		lunge_frames.append(frame)
+		windups.append(frame - preparation_frames[-1]))
+	member._attack.attack_resolved.connect(func(result):
+		if result.hits == 1:
+			contacts.append(get_frame()))
+	for frame in 1800:
+		if contacts.size() >= 2:
+			break
+		await physics_frame
+	check(lunge_frames.size() >= 2 and contacts.size() >= 2, "same tegu completes two real attacks")
+	if lunge_frames.size() < 2 or contacts.size() < 2:
+		print("STRIKE DIAGNOSTIC ", member.debug_text(), " contacts=", contacts, " windups=", windups)
+		return
+	var first_windup := roundi(member.attack_prepare_seconds * Engine.physics_ticks_per_second)
+	check(absi(windups[0] - first_windup) <= 1, "first windup keeps the normal length")
+	var expected_interval := 4 * Engine.physics_ticks_per_second
+	var lunge_interval := lunge_frames[1] - lunge_frames[0]
+	var contact_interval := contacts[1] - contacts[0]
+	check(lunge_interval >= expected_interval and lunge_interval <= expected_interval + 1
+		and contact_interval >= expected_interval and contact_interval <= expected_interval + 1,
+		"consecutive lunges and contacts are four seconds apart, within one physical tick")
+	print("STRIKE INTERVAL windups=", windups, " starts=", lunge_frames, " contacts=", contacts,
+		" interval_frames=", lunge_interval, " contact_interval_frames=", contact_interval)
+
+
+func _use_near_spawn_fixture(pack) -> void:
+	# This interval's outermost interior sample is exactly 6 m.
+	pack.spawn_min_radius_m = 5.0
+	pack.spawn_radius_m = 6.25
+
+
+func verify_bank(center: Vector3, member_index: int, angle: float, reveal_frame: int) -> void:
+	change_scene_to_file(SCENE)
+	await scene_changed
+	guard = current_scene
+	guard.life.tegu_damage = 0
+	guard.juvenile_group._rng.seed = 37
+	var pack = guard.tegu_pack
+	_use_near_spawn_fixture(pack)
+	var shift: Vector3 = (center - pack.center()).slide(Vector3.UP)
+	for juvenile: Node3D in guard.map.juvenile_anchors():
+		juvenile.global_position += shift
+	guard.juvenile_group._travel_center = pack.center()
+	_place_bank_mother(center + Vector3(0, 0, -2), center + Vector3(0, 0, -8))
+	await frames(12)
+	tap(KEY_M)
+	tap(KEY_N)
+	await frames(3)
+	check(pack.members.size() == 3, "normal keyboard entry admits the real group in the bank fixture")
+	if pack.members.size() != 3:
+		return
+	var member: Tegu = pack.members[member_index]
+	var nest: Vector3 = pack.center()
+	var to_nest := (nest - member.global_position).slide(Vector3.UP).normalized()
+	var away := nest + to_nest * 20.0
+	_place_bank_mother(member.global_position + to_nest.rotated(Vector3.UP, angle) * 2.1, member.global_position)
+	var first_evade := false
+	var released_bank := false
+	for frame in reveal_frame:
+		await physics_frame
+		released_bank = released_bank or member._bank_release_goal.is_finite()
+		if not first_evade and member.behavior == Tegu.Behavior.EVADE and not member._path.is_empty():
+			first_evade = true
+			_place_bank_mother(away, nest)
+	check(first_evade and released_bank, "same member takes an evasion route and uses bank release")
+	var bank_position := member.global_position
+	_place_bank_mother(bank_position - member.body.global_basis.z * 7.0, bank_position)
+	var saw_guard := false
+	var reacted := false
+	var moved := false
+	for frame in 330:
+		await physics_frame
+		saw_guard = saw_guard or (member.perception.visible_now and member.perception.target_confirmed)
+		reacted = reacted or (saw_guard and member.behavior == Tegu.Behavior.EVADE)
+		var displacement := (member.global_position - bank_position).slide(Vector3.UP).length()
+		if reacted and displacement > 1.0:
+			print("BANK REVEAL ", center, " after=", frame + 1, " displacement=", displacement, " at=", member.global_position)
+			moved = true
+			break
+	check(saw_guard and reacted and moved, "same member sees guarding mother and actually swims away")
+	_place_bank_mother(away, nest)
+	var initial_hit_count := member.offspring_attack_count
+	var contacted := false
+	for frame in 1300:
+		await physics_frame
+		if member.offspring_attack_count > initial_hit_count and member._attack.last_result.get("hits", 0) == 1:
+			print("BANK REAPPROACH ", center, " after=", frame + 1, " at=", member.global_position)
+			contacted = true
+			break
+	check(contacted, "same member resumes approach and completes valid contact when safe")
+	check(pack.members.size() == 3 and guard.alarm.source_count(Alarm.TEGU) == 3,
+		"individual bank recovery leaves the pack and alarm live")
+	if not moved or not contacted:
+		print("BANK DIAGNOSTIC ", bank_position, " -> ", member.global_position, " ", member.debug_text())
+
+
+func _place_bank_mother(point: Vector3, toward: Vector3) -> void:
+	var pose: Transform3D = guard.mother.global_transform
+	pose.origin = Vector3(point.x, guard.map.water_plane.global_position.y + 0.7, point.z)
+	var direction := toward - point
+	pose.basis = Basis(Vector3.UP, atan2(-direction.x, -direction.z))
+	guard.mother._motor.reset_main_at(pose)
+
+
+func verify_refuge(front: Tegu) -> void:
+	guard.life.tegu_damage = 0
+	var pack = guard.tegu_pack
+	var center: Vector3 = pack.center()
+	aim_mother(front.global_position, 2.1, (center - front.global_position).slide(Vector3.UP).normalized())
+	for frame in 480:
+		await physics_frame
+		if (front.behavior == Tegu.Behavior.EVADE and not front._path.is_empty()
+				and front.global_position.distance_to(front._path[-1]) < 4.0):
+			break
+	var nearing_refuge := front.behavior == Tegu.Behavior.EVADE and not front._path.is_empty()
+	check(nearing_refuge, "real tegu swims toward its first refuge")
+	if not nearing_refuge:
+		return
+	var planned_threat := front._evade_threat_position
+	var planned_refuge := front._path[-1]
+	var heading := (-front.global_basis.z).slide(Vector3.UP).normalized()
+	aim_mother(front.global_position, 8.0, heading)
+	var saw_mother := false
+	var replanned := false
+	var seen_range := -1.0
+	var replan_range := -1.0
+	for frame in 45:
+		await physics_frame
+		var distance: float = (front.global_position - guard.mother.global_position).slide(Vector3.UP).length()
+		if not saw_mother and front.perception.visible_now and front.perception.target_confirmed:
+			saw_mother = true
+			seen_range = distance
+		if front.behavior == Tegu.Behavior.EVADE and front._evade_threat_position != planned_threat:
+			replanned = not front._path.is_empty() and front._path[-1].distance_to(planned_refuge) > front.waypoint_tolerance
+			replan_range = distance
+			break
+	print("REFUGE REVEAL saw=", saw_mother, " range=", seen_range, " reroute range=", replan_range,
+		" old=", planned_refuge, " new=", front._path, " ", front.debug_text())
+	check(saw_mother and seen_range > front.effective_block_distance, "guarding mother is freshly confirmed beyond close range")
+	check(replanned and replan_range > front.effective_block_distance, "tegu changes refuge early during the same evasion")
+	if replanned:
+		var turn_at := front.global_position
+		await frames(75)
+		check(turn_at.distance_to(front.global_position) > 0.5, "changing refuge causes actual travel")
+	# Move the mother away so there is no fresh guarded route across the water.
+	aim_mother(center, 18.0, Vector3.BACK)
+	for frame in 600:
+		await physics_frame
+		if front.behavior == Tegu.Behavior.REPOSITION:
+			break
+	var settled := front.behavior == Tegu.Behavior.REPOSITION
+	check(settled, "tegu settles when danger has gone")
+	if not settled:
+		return
+	var refuge := front.global_position
+	var initial_distance := front._nest_distance(pack.center())
+	var resumed := false
+	for frame in 300:
+		await physics_frame
+		if front.behavior == Tegu.Behavior.APPROACH and front._nest_distance(pack.center()) < initial_distance - 1.0:
+			resumed = true
+			print("REFUGE RETURN after ", frame + 1, " frames, refuge=", refuge, " now=", front.global_position)
+			break
+	if not resumed:
+		print("REFUGE RETURN parked=", refuge, " now=", front.global_position, " ", front.debug_text())
+	check(resumed, "same animal moves back toward juveniles after its refuge clears")
+	check(pack.members.size() == 3 and guard.alarm.source_count(Alarm.TEGU) == 3,
+		"individual refuge changes keep the pack and alarm active")
+
+
+func verify_refuge_flank(member: Tegu, reveal_at_refuge: bool) -> void:
+	guard.life.tegu_damage = 0
+	var center: Vector3 = guard.tegu_pack.center()
+	aim_mother(member.global_position, 2.1, (center - member.global_position).slide(Vector3.UP).normalized())
+	for frame in 60:
+		await physics_frame
+		if member.behavior == Tegu.Behavior.EVADE:
+			break
+	check(member.behavior == Tegu.Behavior.EVADE and not member._path.is_empty(),
+		"flank member starts an actual evasion route")
+	if member.behavior != Tegu.Behavior.EVADE:
+		return
+	aim_mother(center, 18.0, Vector3.BACK)
+	for frame in 740:
+		await physics_frame
+		if member.behavior == Tegu.Behavior.REPOSITION:
+			break
+	var settled := member.behavior == Tegu.Behavior.REPOSITION
+	check(settled, "flank member reaches shelter or stops where blocked")
+	if not settled:
+		print(member.debug_text(), " position=", member.global_position, " path=", member._path)
+		return
+	if reveal_at_refuge:
+		var bearing: Vector3 = (member.perception.last_seen_position - member.global_position).slide(Vector3.UP).normalized()
+		aim_mother(member.global_position, 7.0, bearing)
+		var surface_pose: Transform3D = guard.mother.global_transform
+		surface_pose.origin.y = guard.map.water_plane.global_position.y
+		guard.mother._motor.reset_main_at(surface_pose)
+		for frame in 75:
+			await physics_frame
+			if member.behavior == Tegu.Behavior.EVADE:
+				break
+		var moved_refuge: bool = (member.behavior == Tegu.Behavior.EVADE
+			and member.perception.visible_now and member.perception.target_confirmed and not member._path.is_empty())
+		check(moved_refuge, "settled flank member selects a new refuge on confirmed sight")
+		if not moved_refuge:
+			print(member.debug_text(), " position=", member.global_position, " mother=", guard.mother.global_position)
+			return
+		aim_mother(center, 18.0, Vector3.BACK)
+		for frame in 740:
+			await physics_frame
+			if member.behavior == Tegu.Behavior.REPOSITION:
+				break
+		check(member.behavior == Tegu.Behavior.REPOSITION, "flank member makes it to its second refuge")
+		if member.behavior != Tegu.Behavior.REPOSITION:
+			return
+	var refuge := member.global_position
+	var initial_distance := member._nest_distance(center)
+	var resumed := false
+	for frame in 400:
+		await physics_frame
+		if member.behavior == Tegu.Behavior.APPROACH and member._nest_distance(center) < initial_distance - 1.0:
+			resumed = true
+			print("FLANK RETURN ", member.enemy_id, " after ", frame + 1, " frames, refuge=", refuge,
+				" now=", member.global_position)
+			break
+	check(resumed, "flank member physically closes on juveniles after shelter")
+	if not resumed:
+		print(member.debug_text(), " position=", member.global_position, " refuge=", refuge, " path=", member._path)
+
+
+func verify_reacquire(front: Tegu) -> void:
+	# Keep the fixture running while the other actors follow their actual routes.
+	guard.life.tegu_damage = 0
+	front.enemy_evaded.connect(func(): evaded += 1)
+	var center: Vector3 = guard.tegu_pack.center()
+	aim_mother(front.global_position, 2.1, (center - front.global_position).slide(Vector3.UP).normalized())
+	for frame in 720:
+		if evaded == 1 and front.behavior == Tegu.Behavior.APPROACH and not front._path.is_empty():
+			break
+		await physics_frame
+	check(evaded == 1 and front.behavior == Tegu.Behavior.APPROACH, "same tegu physically completes evasion and selects a new approach")
+	if evaded != 1 or front.behavior != Tegu.Behavior.APPROACH:
+		print("RETURN APPROACH ", front.debug_text())
+		return
+	var front_position := front.global_position
+	var heading := (-front.global_basis.z).slide(Vector3.UP).normalized()
+	aim_mother(front_position, 7.0, heading)
+	var defended: Transform3D = guard.mother.global_transform
+	var facing_away := defended
+	facing_away.basis = facing_away.basis.rotated(Vector3.UP, PI)
+	guard.mother._motor.reset_main_at(facing_away)
+	await frames(5)
+	check(evaded == 1, "view of the mother's blind side does not force a second evasion")
+	guard.mother._motor.reset_main_at(defended)
+	var cover := cover_between(front.global_position, guard.mother.global_position)
+	await frames(5)
+	check(evaded == 1 and not front.perception.visible_now, "solid cover blocks the returning tegu's fresh observation")
+	cover.queue_free()
+	var confirmed_range := -1.0
+	var visible_frames := 0
+	for frame in 30:
+		await physics_frame
+		if front.perception.visible_now:
+			visible_frames += 1
+		if evaded == 2:
+			confirmed_range = (front.global_position - guard.mother.global_position).slide(Vector3.UP).length()
+			break
+	print("REACQUIRE ", front.debug_text(), " visible_frames=", visible_frames,
+		" range=", confirmed_range, " evades=", evaded, " previously_at=", front_position)
+	check(visible_frames > 0 or evaded == 2, "reapproaching tegu has a fresh line of sight")
+	check(evaded == 2 and confirmed_range > front.effective_block_distance,
+		"reapproaching tegu evades again on a freshly seen guarded approach")
+	if evaded != 2:
+		return
+	var at_turn := front.global_position
+	await frames(120)
+	check(front.global_position.distance_to(at_turn) > 0.5 and guard.alarm.source_count(Alarm.TEGU) == 3,
+		"second evasion actually travels while the pack and alarm remain active")
+
+
+func _sample_motion(members: Array[Tegu], front_id: int, front_escape: Dictionary) -> void:
+	for member in members:
+		if not is_instance_valid(member):
+			continue
+		var id := member.get_instance_id()
+		var current := member.global_position
+		var previous: Vector3 = _last_positions.get(id, current)
+		_last_positions[id] = current
+		var speed := (current - previous).slide(Vector3.UP).length() * Engine.physics_ticks_per_second
+		if speed > _peak_speed:
+			_peak_speed = speed
+			_peak_speed_context = "%s %s %s %s" % [member.enemy_id, Tegu.Behavior.keys()[member.behavior],
+				member.body.state.locomotion if member.body != null else &"", current]
+		if member.behavior == Tegu.Behavior.EVADE:
+			_peak_evasion = maxf(_peak_evasion, speed)
+		elif member.behavior == Tegu.Behavior.FLEE:
+			_peak_withdrawal = maxf(_peak_withdrawal, speed)
+		if member.behavior in [Tegu.Behavior.EVADE, Tegu.Behavior.FLEE] and member.body != null:
+			_peak_escape_turn = maxf(_peak_escape_turn, absf(member.body.motor.angular_velocity_radps))
+		if id == front_id:
+			_sample_front_escape(member, front_escape)
+
+
+func _sample_front_escape(member: Tegu, sample: Dictionary) -> void:
+	if member.behavior != Tegu.Behavior.EVADE:
+		if not sample.is_empty():
+			sample.finished = true
+		return
+	if sample.get("finished", false):
+		return
+	if sample.is_empty():
+		var threat: Vector3 = member.perception.last_seen_position
+		sample.merge({"threat": threat, "start_distance": (member.global_position - threat).slide(Vector3.UP).length(),
+			"max_added_distance": 0.0, "frames": 0, "frames_to_two_meters": -1})
+	var offset: Vector3 = member.global_position - sample.threat
+	var extra: float = offset.slide(Vector3.UP).length() - sample.start_distance
+	sample.max_added_distance = maxf(sample.max_added_distance, extra)
+	if extra >= 2.0 and sample.frames_to_two_meters < 0:
+		sample.frames_to_two_meters = sample.frames
+	sample.frames += 1
+
+
+func keyboard_bite(target: Tegu) -> void:
+	if not is_instance_valid(target) or not guard.life.active:
+		return
+	var reactions: Array = []
+	var releases: Array = []
+	guard.bite_reactions.reaction_started.connect(func(event): reactions.append(event))
+	guard.bite_reactions.reaction_released.connect(func(event): releases.append(event))
+	aim_mother(target.global_position, 4.0, target.global_basis.z)
+	for frame in 60:
+		await physics_frame
+		if guard.bite.actor.state.locomotion in [&"Ground", &"Wade", &"SurfaceSwim"]:
+			if guard.bite.actor.state.locomotion != &"SurfaceSwim" or guard.bite._driver.physical_water.water_weight >= 1.0:
+				break
+	var distance: float = (guard.mother.global_position - target.global_position).slide(Vector3.UP).length()
+	print("ATTACK distance=", distance, " radius=", guard.combat.attack_radius,
+		" medium=", guard.bite.actor.state.locomotion, " target medium=", target.body.state.locomotion)
+	key(KEY_SPACE, true)
+	await frames(2)
+	key(KEY_SPACE, false)
+	var hurt_seen := false
+	var death_seen := false
+	for frame in 100:
+		if not is_instance_valid(target):
+			break
+		if target.body != null:
+			var driver = target.body.get_node("AnimationDriver")
+			hurt_seen = hurt_seen or driver.clock.alias in [&"hurt_L", &"hurt_R"]
+			death_seen = death_seen or driver._base_name == "Dead"
+		await physics_frame
+	check(hurt_seen and death_seen, "confirmed Space contact drives P10 hurt and death animation")
+	print("P11 reaction count=", reactions.size(), " releases=", releases.size())
+	check(distance >= 4.0 and guard.combat.last_result.get("hits", 0) == 1, "visible snout accepts the forward four meter fixture")
+	check(reactions.size() == 1 and releases.size() == 1, "guard confirmed contact drives one P11 reaction and release")
+
+
+func main_rig_present(member: Tegu) -> bool:
+	if member.body == null:
+		return false
+	var driver = member.body.get_node("AnimationDriver")
+	return (driver.available and driver.loader.skeleton != null and member.body.is_visible_in_tree()
+		and driver.loader.model.scale.is_equal_approx(Vector3.ONE * TeguSetup.MAIN_VISUAL_SCALE)
+		and not member.get_node("VisualRoot").visible and member.body.has_node("MotherBiteTarget"))
+
+
+func cover_between(from: Vector3, to: Vector3) -> StaticBody3D:
+	var wall := StaticBody3D.new()
+	wall.collision_layer = 5
+	var collider := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(0.24, 1.5, 0.24)
+	collider.shape = box
+	wall.add_child(collider)
+	guard.add_child(wall)
+	wall.global_position = from.lerp(to, 0.5)
+	return wall
+
+
+func aim_mother(point: Vector3, distance: float, offset := Vector3.BACK) -> void:
+	var pose: Transform3D = guard.mother.global_transform
+	if distance > 0.0:
+		pose.origin.x = point.x + offset.x * distance
+		pose.origin.z = point.z + offset.z * distance
+	var toward := point - pose.origin
+	pose.basis = Basis(Vector3.UP, atan2(-toward.x, -toward.z))
+	guard.mother._motor.reset_main_at(pose)
+
+
+func hp() -> int:
+	return guard.life.receiver_for(guard.map.juvenile_anchors()[0]).health.hp
+
+
+func frames(count: int) -> void:
+	for index in count:
+		await physics_frame
+
+
+func tap(code: Key) -> void:
+	key(code, true)
+	key(code, false)
+
+
+func key(code: Key, pressed: bool, flush := true) -> void:
+	var event := InputEventKey.new()
+	event.keycode = code
+	event.physical_keycode = code
+	event.pressed = pressed
+	Input.parse_input_event(event)
+	if flush:
+		Input.flush_buffered_events()
+
+
+func check(condition: bool, label: String) -> void:
+	checks += 1
+	if not condition:
+		failures += 1
+		printerr("FAIL ", label)
+
+
+func finish() -> void:
+	print("G04 guard tegu: %d/%d passed" % [checks - failures, checks])
+	unload_current_scene()
+	quit(0 if failures == 0 else 1)

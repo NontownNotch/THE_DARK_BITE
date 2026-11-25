@@ -1,5 +1,7 @@
 extends RefCounted
 
+const MAIN_VISUAL_SCALE := 1.3
+
 const animation_set = preload("res://resources/animal/tegu_p10_v1.tres")
 const rig_map = preload("res://assets/models/animals/tegu/tegu_p10.rig.tres")
 const driver_script = preload("res://scripts/animal/tegu_animation_driver.gd")

@@ -51,7 +51,8 @@ func find_type(node: Node, type: String) -> Node:
 			return found
 	return null
 
-func build(visual: Node3D, set_resource: AnimalAnimationSet, rig: AnimalRigMap = null) -> bool:
+func build(visual: Node3D, set_resource: AnimalAnimationSet, rig: AnimalRigMap = null,
+		prepared_clips: AnimationLibrary = null) -> bool:
 	var metadata := set_resource.gait_metadata
 	model = (load("res://" + str(metadata.model)) as PackedScene).instantiate()
 	visual.add_child(model)
@@ -62,6 +63,9 @@ func build(visual: Node3D, set_resource: AnimalAnimationSet, rig: AnimalRigMap =
 	player = AnimationPlayer.new()
 	model.add_child(player)
 	player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+	if prepared_clips != null:
+		player.add_animation_library(&"", prepared_clips)
+		return errors.is_empty()
 	var library := AnimationLibrary.new()
 	var builder = load(metadata.clip_builder).new() if metadata.has("clip_builder") else null
 	var native_player := find_type(model, "AnimationPlayer") as AnimationPlayer

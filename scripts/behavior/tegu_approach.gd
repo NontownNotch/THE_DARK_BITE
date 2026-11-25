@@ -116,10 +116,36 @@ func choose(actor: Node3D, offspring: Vector3) -> Dictionary:
 	return best if best.ok else probe
 
 
+func choose_local(actor: Node3D, offspring: Vector3, directions: PackedVector3Array,
+		guarded: Callable, previous: String) -> Dictionary:
+	var best := {"ok": false, "points": PackedVector3Array(), "route": "none",
+		"reason": "path_unreachable: local approaches blocked", "score": INF}
+	var center := Vector3(offspring.x, actor.global_position.y, offspring.z)
+	var allowed := Callable()
+	if guarded.is_valid():
+		allowed = func(point: Vector3) -> bool: return not guarded.call(point)
+	for index in directions.size():
+		var route := "local_%d" % index
+		var goal: Vector3 = center + directions[index] * actor.offspring_stop_radius
+		if actor.get_parent().map.sight_blocked(goal + actor.perception.eye_offset,
+				center + actor.perception.eye_offset) or (allowed.is_valid() and not allowed.call(goal)):
+			continue
+		var minimum: float = actor.global_position.distance_to(goal) + (actor.approach_switch_cost if route == previous else 0.0)
+		if minimum >= best.score:
+			continue
+		var points := _path(actor, [goal], allowed)
+		if points.is_empty():
+			continue
+		var score: float = _score(actor, points, Vector3.ZERO, false) + (actor.approach_switch_cost if route == previous else 0.0)
+		if score < best.score:
+			best = {"ok": true, "points": points, "route": route, "reason": route, "score": score}
+	return best
+
+
 func _path(actor: Node3D, destinations: Array, allowed: Callable) -> PackedVector3Array:
 	var points := PackedVector3Array([actor.global_position])
 	for destination: Vector3 in destinations:
-		var path: Dictionary = actor._routes.request_path(points[-1], destination, "mother", allowed)
+		var path: Dictionary = actor._route_to(points[-1], destination, allowed)
 		if not path.ok:
 			return PackedVector3Array()
 		for i in range(1, path.points.size()):

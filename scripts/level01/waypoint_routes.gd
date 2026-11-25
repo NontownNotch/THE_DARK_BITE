@@ -17,9 +17,12 @@ var _terrain: Node3D
 var _space: PhysicsDirectSpaceState3D
 var _shape: Shape3D
 var _shape_offset := Vector3.ZERO
+var _flat_cylinder := false
 var _edge_cache: Dictionary = {}
 var _jaguar_batch := false
 var _batch_points: Array[Vector3] = []
+var _cylinder_batch_shape: CylinderShape3D
+var _cylinder_clearance: Dictionary = {}
 
 func begin_jaguar_batch() -> void:
 	_jaguar_batch = true
@@ -30,6 +33,14 @@ func end_jaguar_batch() -> void:
 	_jaguar_batch = false
 	_batch_points.clear()
 	_edge_cache.clear()
+
+func begin_cylinder_batch(shape: CylinderShape3D) -> void:
+	_cylinder_batch_shape = shape
+	_cylinder_clearance.clear()
+
+func end_cylinder_batch() -> void:
+	_cylinder_batch_shape = null
+	_cylinder_clearance.clear()
 
 func _ready() -> void:
 	set_as_top_level(true)
@@ -78,11 +89,21 @@ func path_reachable(from: Vector3, to: Vector3, role: String = "mother") -> bool
 	return request_path(from, to, role).ok
 
 func request_path(from: Vector3, to: Vector3, role: String = "mother", allowed: Callable = Callable()) -> Dictionary:
+	return _request_path(from, to, role, allowed, null)
+
+func request_path_with_shape(from: Vector3, to: Vector3, shape: Shape3D, allowed: Callable = Callable()) -> Dictionary:
+	return _request_path(from, to, "mother", allowed, shape)
+
+func _request_path(from: Vector3, to: Vector3, role: String, allowed: Callable, local_shape: Shape3D) -> Dictionary:
 	if role not in ["mother", "jaguar"]:
 		return _result(false, "unsupported_role: " + role)
 	_space = get_world_3d().direct_space_state
 	_shape = get_parent()._body_shape if role == "mother" else SphereShape3D.new()
 	_shape_offset = get_parent()._body_shape_offset if role == "mother" else Vector3.ZERO
+	_flat_cylinder = local_shape is CylinderShape3D and role == "mother"
+	if role == "mother" and local_shape != null:
+		_shape = local_shape
+		_shape_offset = Vector3.ZERO
 	if role == "jaguar":
 		_shape.radius = jaguar_radius
 	if not _jaguar_batch or role != "jaguar":
@@ -112,13 +133,13 @@ func request_path(from: Vector3, to: Vector3, role: String = "mother", allowed: 
 	var open := [start]
 	var cost := {start: 0.0}
 	var came: Dictionary = {}
+	var use_estimate := role == "jaguar" or _in_cylinder_batch()
 	while not open.is_empty():
 		var current: int = open[0]
 		for id: int in open:
-			# Euclidean distance is an admissible lower bound on Jaguar graph cost.
-			# Mother keeps its existing Dijkstra ordering.
-			var estimate: float = points[id].distance_to(to) if role == "jaguar" else 0.0
-			var best: float = points[current].distance_to(to) if role == "jaguar" else 0.0
+			# Euclidean distance is a lower bound on the remaining graph cost.
+			var estimate: float = points[id].distance_to(to) if use_estimate else 0.0
+			var best: float = points[current].distance_to(to) if use_estimate else 0.0
 			if cost[id] + estimate < cost[current] + best:
 				current = id
 		open.erase(current)
@@ -159,8 +180,18 @@ func _surface(point: Vector3) -> Vector3:
 	var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(point.x,8,point.z), Vector3(point.x,-0.1,point.z), obstacle_mask))
 	return Vector3(point.x, maxf(0.0, hit.position.y if not hit.is_empty() else 0.0) + jaguar_height, point.z)
 
+func _in_cylinder_batch() -> bool:
+	return _flat_cylinder and _shape == _cylinder_batch_shape
+
 func _clear(from: Vector3, to: Vector3, role: String, allowed: Callable = Callable()) -> bool:
 	var count := maxi(1, ceili(from.distance_to(to)/0.25))
+	if _flat_cylinder and from.y == to.y:
+		if _in_cylinder_batch():
+			var key := [from, to, allowed]
+			if not _cylinder_clearance.has(key):
+				_cylinder_clearance[key] = _clear_flat_cylinder(from, to, count, allowed)
+			return _cylinder_clearance[key]
+		return _clear_flat_cylinder(from, to, count, allowed)
 	var previous := from
 	for i in range(1, count+1):
 		var point := from.lerp(to, float(i)/count)
@@ -189,6 +220,29 @@ func _clear(from: Vector3, to: Vector3, role: String, allowed: Callable = Callab
 			return false
 		previous = point
 	return true
+
+
+func _clear_flat_cylinder(from: Vector3, to: Vector3, count: int, allowed: Callable) -> bool:
+	# An upright cylinder has the same silhouette at every yaw on a horizontal leg.
+	# Gameplay closures still use the same samples as the other route shapes.
+	if allowed.is_valid():
+		for i in range(1, count + 1):
+			if not allowed.call(from.lerp(to, float(i) / count)):
+				return false
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = _shape
+	query.collision_mask = obstacle_mask
+	query.margin = 0.015
+	query.transform = Transform3D(Basis.IDENTITY, from)
+	if not _space.intersect_shape(query, 1).is_empty():
+		return false
+	query.motion = to - from
+	if _space.cast_motion(query)[0] < 1.0:
+		return false
+	query.transform.origin = to
+	query.motion = Vector3.ZERO
+	return _space.intersect_shape(query, 1).is_empty()
+
 
 func _sample_path(path: PackedVector3Array, role: String) -> PackedVector3Array:
 	if role == "mother":

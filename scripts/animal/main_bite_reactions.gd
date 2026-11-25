@@ -15,6 +15,7 @@ var terrain_settings: Resource
 var _jaguar_death: Node
 var _tegu_death: Node
 var _tegu_corpse: AnimalActor
+var _guard_parts: Dictionary[Node3D, Node] = {}
 
 func setup(game, pose_settings: Resource) -> void:
 	_game = game
@@ -30,6 +31,46 @@ func setup(game, pose_settings: Resource) -> void:
 		_bind_terrain(_jaguar_part)
 		_jaguar_death = _bind_death(_jaguar_part)
 	game.combat.contact_accepted.connect(_on_mother_hit)
+
+
+func setup_guard(guard) -> void:
+	settings = preload("res://resources/animal/p11_bite_reaction.tres")
+	_mother_part = _bind(guard.bite.actor)
+	_mother_part.cancel_attack = guard.bite.clear
+	guard.combat.contact_accepted.connect(_on_guard_hit.bind(guard.feedback))
+
+
+func bind_guard_target(receiver: Node3D, body: AnimalActor) -> void:
+	var part = _bind(body, false)
+	part.cancel_attack = body.get_node("CombatAdapter").clear
+	_guard_parts[receiver] = part
+
+
+func unbind_guard_target(receiver: Node3D) -> void:
+	var part = _guard_parts.get(receiver)
+	if is_instance_valid(part):
+		cancel_actor(part)
+		part.peer_core.collision_layer = 0
+		participants.erase(str(part.actor.actor_id))
+		_guard_parts.erase(receiver)
+
+
+func has_guard_reaction(receiver: Node3D) -> bool:
+	var part = _guard_parts.get(receiver)
+	return part != null and (pending.get("victim") == part or active.get("victim") == part)
+
+
+func sample_guard(delta: float) -> void:
+	_tick += 1
+	advance(_tick, delta)
+
+
+func _on_guard_hit(receiver: Node3D, data: Dictionary, feedback) -> void:
+	var victim = _guard_parts.get(receiver)
+	if is_instance_valid(victim):
+		confirm_contact(victim, {"attacker_id": _mother_part.actor.actor_id, "attack_id": data.attack_id})
+	feedback.report_guard_event(&"bite_contact", &"normal")
+
 
 func bind_tegu(body: AnimalActor) -> void:
 	_tegu_part = _bind(body)
@@ -51,12 +92,13 @@ func unbind_tegu(killed: bool) -> void:
 			_tegu_death = null
 		_tegu_part = null
 
-func _bind(body: AnimalActor):
+func _bind(body: AnimalActor, collides_with_peers := true):
 	var part := body.get_node("InteractionParticipant")
 	part.set_script(Participant)
 	part.configure_visual(body, self)
 	var world_mask := body.collision_mask
-	body.collision_mask |= LabLayers.actor_layer
+	if collides_with_peers:
+		body.collision_mask |= LabLayers.actor_layer
 	body.platform_floor_layers = world_mask
 	body.platform_on_leave = CharacterBody3D.PLATFORM_ON_LEAVE_DO_NOTHING
 	part.peer_core = Fit.install_peer_core(body, LabLayers.actor_layer)

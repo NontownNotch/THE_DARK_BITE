@@ -8,10 +8,12 @@ var _sources: Array[Node3D] = []
 var _status: Label
 var _alarm_text := ""
 var _reunion_text := ""
+var _live_tegu_occupied: Callable
 
 
-func bind(alarm: Alarm, feedback, column: VBoxContainer) -> void:
+func bind(alarm: Alarm, feedback, column: VBoxContainer, live_tegu_occupied: Callable) -> void:
 	_alarm = alarm
+	_live_tegu_occupied = live_tegu_occupied
 	_alarm.entry_resolved.connect(_entry_resolved)
 	feedback.guard_event_reported.connect(_on_feedback)
 	_status = Label.new()
@@ -60,6 +62,8 @@ func update_text(round_active := true) -> void:
 
 
 func _try_enter(species: StringName) -> void:
+	if _live_tegu_occupied.call():
+		return
 	if species == Alarm.TEGU and not _alarm.can_spawn_tegu():
 		return
 	var source := Node3D.new()
