@@ -127,7 +127,7 @@ func _resolve(attacker: Node3D, targets: Array) -> void:
 		var data := {"attack_id": attack_id, "attacker_id": attacker.get_instance_id(),
 			"world_position": attacker.global_position, "hit_position": target.global_position,
 			"strength": _strength, "grade": _grade}
-		if target.receive_attack(data):
+		if _commit_contact(target, attacker, data):
 			hits += 1
 	last_result = {"attack_id": attack_id, "hits": hits, "reason": "hit" if hits > 0 else reason,
 		"strength": _strength, "grade": _grade}
@@ -176,12 +176,7 @@ func _resolve_contacts(attacker: Node3D, final := true) -> void:
 		var data := {"attack_id": attack_id, "attacker_id": attacker.get_instance_id(),
 			"world_position": root_pose.origin, "hit_position": contact.hit_position,
 			"strength": _strength, "grade": _grade}
-		_contact_receiver = target
-		_contact_attacker = attacker
-		var accepted: bool = target.receive_attack(data)
-		_contact_receiver = null
-		_contact_attacker = null
-		if accepted:
+		if _commit_contact(target, attacker, data):
 			hits = 1
 			contact_accepted.emit(target, data)
 			break
@@ -192,6 +187,15 @@ func _resolve_contacts(attacker: Node3D, final := true) -> void:
 	last_result = {"attack_id": attack_id, "hits": hits, "reason": reason,
 		"strength": _strength, "grade": _grade}
 	attack_resolved.emit(last_result.duplicate())
+
+
+func _commit_contact(receiver: Node3D, attacker: Node3D, data: Dictionary) -> bool:
+	_contact_receiver = receiver
+	_contact_attacker = attacker
+	var accepted: bool = receiver.receive_attack(data)
+	_contact_receiver = null
+	_contact_attacker = null
+	return accepted
 
 
 func _exclude_tree(node: Node, excluded: Array[RID]) -> void:

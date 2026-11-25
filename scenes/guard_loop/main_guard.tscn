@@ -17,6 +17,8 @@
 [ext_resource type="Script" path="res://scripts/animal/main_mother_bite.gd" id="16_bite"]
 [ext_resource type="Script" path="res://scripts/feedback/feedback_manager.gd" id="17_feedback"]
 [ext_resource type="Script" path="res://scripts/ui/objective_ui.gd" id="18_objective"]
+[ext_resource type="Script" path="res://scripts/guard_loop/guard_life.gd" id="19_life"]
+[ext_resource type="Script" path="res://scripts/guard_loop/juvenile_group.gd" id="20_juveniles"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_ground"]
 albedo_color = Color(0.035, 0.12, 0.18, 1)
@@ -66,12 +68,27 @@ model_tint = Color(0.5, 0.85, 1, 1)
 [node name="AnimalModel" parent="MotherPlaceholder/VisualRoot" unique_id=218871249 instance=ExtResource("10_caiman")]
 
 [node name="Offspring1Placeholder" type="MeshInstance3D" parent="." unique_id=1967759681]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0.22, 4.8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.978, 0.22, 4.654)
 material_override = SubResource("Mat_mother")
 mesh = SubResource("Mesh_hatchling")
 
 [node name="Offspring2Placeholder" type="MeshInstance3D" parent="." unique_id=819342624]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22, 5.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.152, 0.22, 4.194)
+material_override = SubResource("Mat_mother")
+mesh = SubResource("Mesh_hatchling")
+
+[node name="Offspring3Placeholder" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.208, 0.22, 6.454)
+material_override = SubResource("Mat_mother")
+mesh = SubResource("Mesh_hatchling")
+
+[node name="Offspring4Placeholder" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.012, 0.22, 5.784)
+material_override = SubResource("Mat_mother")
+mesh = SubResource("Mesh_hatchling")
+
+[node name="Offspring5Placeholder" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.478, 0.22, 3.914)
 material_override = SubResource("Mat_mother")
 mesh = SubResource("Mesh_hatchling")
 
@@ -109,12 +126,18 @@ script = ExtResource("12_map")
 terrain = NodePath("../TerrainRoot")
 water_plane = NodePath("../TerrainRoot/Water/FloodWater_NoCollision")
 exposure = NodePath("../GameplayZones")
-juvenile_paths = Array[NodePath]([NodePath("../Offspring1Placeholder"), NodePath("../Offspring2Placeholder")])
+juvenile_paths = Array[NodePath]([NodePath("../Offspring1Placeholder"), NodePath("../Offspring2Placeholder"), NodePath("../Offspring3Placeholder"), NodePath("../Offspring4Placeholder"), NodePath("../Offspring5Placeholder")])
 patrol_paths = Array[NodePath]([NodePath("../TerrainRoot/Landmarks/B_ExitPocket"), NodePath("../TerrainRoot/Landmarks/C_ReturnLoop")])
 retreat_paths = Array[NodePath]([NodePath("../TerrainRoot/Landmarks/E_Mud"), NodePath("../TerrainRoot/Landmarks/G_Reentry")])
 
 [node name="CombatResolver" type="Node" parent="."]
 script = ExtResource("13_combat")
+
+[node name="GuardLife" type="Node" parent="."]
+script = ExtResource("19_life")
+
+[node name="JuvenileGroup" type="Node" parent="."]
+script = ExtResource("20_juveniles")
 
 [node name="NoiseEmitter" type="Node" parent="."]
 script = ExtResource("14_noise")

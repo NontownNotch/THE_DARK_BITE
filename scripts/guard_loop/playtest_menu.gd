@@ -4,9 +4,26 @@ signal restart_requested
 signal collision_debug_requested
 signal movement_noise_toggle_requested
 
+const Resolver = preload("res://scripts/level01/combat_resolver.gd")
+const Receiver = preload("res://scripts/guard_loop/guard_life.gd").Receiver
+const JUVENILE_VIEW_KEY := KEY_C
+const JUVENILE_VIEW_OFFSET := Vector3(2.2, 1.65, 2.5)
+const JUVENILE_VIEW_SIZE_M := 4.2
+
 var _panel: PanelContainer
 var _status: Label
 var _noise_button: Button
+var _fear_button: Button
+var _juvenile_camera: Camera3D
+var _previous_camera: Camera3D
+var _mother_health_label: Label3D
+var _juvenile_health_label: Label3D
+var _juvenile_health_lift := 0.0
+var _preview_buttons: Array[Button] = []
+var _preview_actors: Dictionary[StringName, Node3D] = {}
+var _preview_targets: Dictionary[Node3D, Receiver] = {}
+var _next_preview := -1
+@onready var _guard = get_parent()
 
 
 func _ready() -> void:
@@ -42,15 +59,72 @@ func _ready() -> void:
 	_noise_button.focus_mode = Control.FOCUS_NONE
 	_noise_button.pressed.connect(movement_noise_toggle_requested.emit)
 	column.add_child(_noise_button)
+	for title in ["预演 · 蜥咬幼体群 [1]", "预演 · 豹咬幼体群 [2]", "预演 · 豹咬母鳄 [3]"]:
+		var button := Button.new()
+		button.text = title
+		button.focus_mode = Control.FOCUS_NONE
+		button.pressed.connect(_queue_preview.bind(_preview_buttons.size()))
+		column.add_child(button)
+		_preview_buttons.append(button)
+	_fear_button = Button.new()
+	_fear_button.focus_mode = Control.FOCUS_NONE
+	_fear_button.pressed.connect(_toggle_juvenile_fear)
+	column.add_child(_fear_button)
+	var close_view := Button.new()
+	close_view.text = "近看第一只幼体 [%s]" % OS.get_keycode_string(JUVENILE_VIEW_KEY)
+	close_view.focus_mode = Control.FOCUS_NONE
+	close_view.pressed.connect(_toggle_juvenile_camera)
+	column.add_child(close_view)
+	var mother: MeshInstance3D = _guard.mother
+	_mother_health_label = _make_health_label(mother, &"MotherHealth")
+	_mother_health_label.position.y = mother.get_aabb().end.y + mother.get_aabb().size.y
+	_juvenile_health_label = _make_health_label(_guard, &"JuvenileGroupHealth")
+	var juveniles: Array[Node3D] = _guard.map.juvenile_anchors()
+	if not juveniles.is_empty():
+		var bounds := (juveniles.front() as MeshInstance3D).get_aabb()
+		_juvenile_health_lift = bounds.end.y + bounds.size.y
+
+
+func _make_health_label(parent: Node3D, label_name: StringName) -> Label3D:
+	var label := Label3D.new()
+	label.name = label_name
+	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	label.hide()
+	parent.add_child(label)
+	return label
 
 
 func _process(_delta: float) -> void:
+	if is_instance_valid(_juvenile_camera) and _juvenile_camera.current:
+		_position_juvenile_camera()
+	_update_health_labels()
 	if _panel.visible:
-		var status: Dictionary = get_parent().guard_status()
-		var state: String = "平静守护" if status.state == &"GUARD" else str(status.state)
-		_status.text = "%s\n母鳄 %d · 幼体 %d · 泰加蜥 %d · 美洲豹 %d" % [
-			state, status.mother, status.juveniles, status.tegu, status.jaguar]
-		_noise_button.text = "移动噪声%s [H]" % ("关" if get_parent().noise.movement_muted else "开")
+		var status: Dictionary = _guard.guard_status()
+		var state: String = "平静守护" if status.state == &"GUARD" else "守护失败"
+		_status.text = "%s\n母鳄 %d · 幼体 %d · 泰加蜥 %d · 美洲豹 %d\n%s" % [
+			state, status.mother, status.juveniles, status.tegu, status.jaguar, _guard.life.health_text()]
+		_noise_button.text = "移动噪声%s [H]" % ("关" if _guard.noise.movement_muted else "开")
+		_fear_button.text = "解除幼体受惊 [F7]" if _guard.juvenile_group.is_alarm_frozen() else "预演幼体受惊 [F7]"
+		_fear_button.disabled = not _guard.can_spawn()
+		for index in _preview_buttons.size():
+			_preview_buttons[index].disabled = not _can_preview(index)
+
+
+func _update_health_labels() -> void:
+	_mother_health_label.visible = _panel.visible
+	if not _panel.visible:
+		_juvenile_health_label.hide()
+		return
+	_mother_health_label.text = _guard.life.receiver_for(_guard.mother).health.health_text()
+	var positions: PackedVector3Array = _guard.juvenile_positions()
+	_juvenile_health_label.visible = not positions.is_empty()
+	if positions.is_empty():
+		return
+	var center := Vector3.ZERO
+	for point in positions:
+		center += point
+	_juvenile_health_label.global_position = center / positions.size() + Vector3.UP * _juvenile_health_lift
+	_juvenile_health_label.text = _guard.life.juvenile_group_health_text()
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -59,9 +133,101 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	match event.keycode:
 		KEY_M: _toggle()
 		KEY_B: collision_debug_requested.emit()
+		KEY_F7: _toggle_juvenile_fear()
+		JUVENILE_VIEW_KEY:
+			if event.ctrl_pressed or event.alt_pressed or event.meta_pressed or event.shift_pressed:
+				return
+			_toggle_juvenile_camera()
+		KEY_1, KEY_2, KEY_3:
+			if not _panel.visible:
+				return
+			_queue_preview(event.keycode - KEY_1)
 		_: return
 	get_viewport().set_input_as_handled()
 
 
 func _toggle() -> void:
 	_panel.visible = not _panel.visible
+
+
+func _toggle_juvenile_fear() -> void:
+	if _guard.can_spawn():
+		_guard.juvenile_group.set_alarm_frozen(not _guard.juvenile_group.is_alarm_frozen())
+
+
+func _toggle_juvenile_camera() -> void:
+	if not is_instance_valid(_juvenile_camera):
+		_juvenile_camera = Camera3D.new()
+		_juvenile_camera.name = "JuvenilePreviewCamera"
+		_juvenile_camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+		_juvenile_camera.size = JUVENILE_VIEW_SIZE_M
+		_guard.add_child(_juvenile_camera)
+	if _juvenile_camera.current:
+		if is_instance_valid(_previous_camera):
+			_previous_camera.make_current()
+		else:
+			_juvenile_camera.clear_current()
+		return
+	_previous_camera = get_viewport().get_camera_3d()
+	_position_juvenile_camera()
+	_juvenile_camera.make_current()
+
+
+func _position_juvenile_camera() -> void:
+	var display: Node3D = _guard._juvenile_displays[0]
+	var focus := display.global_position
+	focus.y = _guard.map.water_plane.global_position.y
+	_juvenile_camera.look_at_from_position(focus + JUVENILE_VIEW_OFFSET, focus)
+
+
+func _physics_process(delta: float) -> void:
+	if not _guard.can_spawn():
+		return
+	if _next_preview >= 0:
+		_start_preview(_next_preview)
+		_next_preview = -1
+	for actor in _preview_targets:
+		if not _guard.can_spawn():
+			break
+		var resolver: Resolver = actor.get_node("CombatResolver")
+		resolver.advance(delta, actor, [_preview_targets[actor]])
+
+
+func _start_preview(index: int) -> void:
+	var species := _preview_species(index)
+	var actor := _preview_actors.get(species) as Node3D
+	if actor == null:
+		actor = Node3D.new()
+		actor.name = "Preview_" + str(species)
+		add_child(actor)
+		var attack := Resolver.new()
+		attack.name = "CombatResolver"
+		actor.add_child(attack)
+		_guard.life.register_attacker(actor, attack, species)
+		_preview_actors[species] = actor
+	var resolver: Resolver = actor.get_node("CombatResolver")
+	var juveniles: Array[Node3D] = _guard.map.juvenile_anchors()
+	var target_animal: Node3D = _guard.mother
+	if index != 2:
+		target_animal = juveniles.front() if index == 0 else juveniles.back()
+	var target: Receiver = _guard.life.receiver_for(target_animal)
+	if resolver.request_attack():
+		# Place the preview source once. The resolver checks the moving target at impact.
+		actor.global_position = target.global_position + Vector3.BACK * resolver.attack_radius * 0.5
+		_preview_targets[actor] = target
+
+
+func _queue_preview(index: int) -> void:
+	if _next_preview < 0 and _can_preview(index):
+		_next_preview = index
+
+
+func _can_preview(index: int) -> bool:
+	if not _guard.can_spawn():
+		return false
+	var actor := _preview_actors.get(_preview_species(index)) as Node3D
+	return actor == null or actor.get_node("CombatResolver").stage == Resolver.Stage.READY
+
+
+func _preview_species(index: int) -> StringName:
+	return &"tegu" if index == 0 else &"jaguar"

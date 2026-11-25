@@ -3389,5 +3389,206 @@
     ],
     "design_status": "PROPOSED",
     "runtime_status": "Godot 4.7.2 开场连续回放仅按住 W 即从路口经整个绕后段和回程洞返回主水道。局部洞口引导有单独回归。人体输入实机 UNVERIFIED。"
+},
+{
+    "formula_id": "F-G02-GUARD-LIFE",
+    "system": "flow",
+    "title": "守护副本母体与幼体群生命、攻击去重和失败",
+    "expression": "母体和幼体群各有一条生命，满值 = max(1, 各自上限)。命中幼体时目标为群体生命。命中后 HP = clamp(原 HP − max(0, 物种伤害), 0, 满值)。活跃且可治疗时 HP += min(治疗量, 满值 − HP)。",
+    "operations": [
+        "解析器确认当前距离、角度及遮挡，提交接触。生命确认攻击者与解析器身份，要求动作编号大于该攻击者最后接纳编号。",
+        "按物种与受击对象许可决定伤害，接纳后占用本动作编号。同一次动作即使接触多只幼体也只扣群体一次。任一生命池归零先锁定失败再发事件。",
+        "失败态拒绝接触、治疗及生成；重开由场景重新建立生命与去重表。"
+    ],
+    "rounding": "整数 HP，无浮点取整。",
+    "limits": "HP 包含边界 0 与满生命。每名攻击者同次攻击只接纳一个有效接触。",
+    "use_conditions": "守护副本内已登记攻击者的有效接触。G02 使用受控攻击者。",
+    "example": "豹对母鳄 9→6→3→0。幼体群暂定 3 HP，豹咬中任一幼体时群体 3→0，蜥有效咬三次时群体 3→2→1→0。",
+    "sources": [
+        "scripts/level01/combat_resolver.gd",
+        "scripts/guard_loop/guard_life.gd",
+        "tests/guard_life_test.gd"
+    ],
+    "parameter_ids": [
+        "PAR-FLOW-GUARD-LIFE-MOTHER-MAX-HP",
+        "PAR-FLOW-GUARD-LIFE-JUVENILE-MAX-HP",
+        "PAR-FLOW-GUARD-LIFE-JAGUAR-DAMAGE",
+        "PAR-FLOW-GUARD-LIFE-TEGU-DAMAGE"
+    ],
+    "design_status": "CONFIRMED",
+    "runtime_status": "Godot 4.7.2 正常入口有控攻击、零血、落空、去重及重开通过。真实敌人接触 UNVERIFIED。"
+},
+{
+    "formula_id": "F-G02-JUVENILE-GROUP-STEP",
+    "system": "flow",
+    "title": "幼体曲线、限速与队形步进",
+    "expression": "限速 = clamp(配置游速, 0, 硬上限)。巡航比例 = lerp(慢速比例, 1, (1 + sin(相位)) / 2)。意向速度 = min(限速 × 巡航比例, 加速度 × 剩余游时) × max(0, cos(朝向误差))。实际速度每步最多变化 a × dt。",
+    "operations": [
+        "相位每步推进 2π × dt / 周期，偏转为曲线幅度 × cos(相位)，临近水路参考点按前视距离收住弧度。限角速度转向，朝身体前方移动。",
+        "跨区引导中心用出生包络复查水域净空，个体随后按独立公式移动。每只转向净空半径为 √(体宽² + 体长²) / 2。偏转受阻先尝试水路朝向，必要时原地转向或重选路径。",
+        "警报冻结立即停，安全靠近按实际母体位置和停距，速度限制为 min(限速, sqrt(2 × 加速度 × 剩余距离))。"
+    ],
+    "rounding": "浮点米制与弧度。",
+    "limits": "每步位移不超实际速度 × dt，也不超当前引导距离。因几何约束可减速到零。",
+    "use_conditions": "守护副本幼体群活跃。",
+    "example": "默认硬上限 0.42 m/s，巡航波谷约 0.202 m/s。0.32 m/s² 时 60 Hz 首个加速步约 0.00533 m/s。",
+    "sources": [
+        "scripts/guard_loop/juvenile_group.gd",
+        "scripts/guard_loop/guard_map.gd",
+        "tests/guard_life_test.gd"
+    ],
+    "parameter_ids": [
+        "PAR-FLOW-JUVENILE-GROUP-SWIM-SPEED-MPS",
+        "PAR-FLOW-JUVENILE-GROUP-SWIM-ACCEL-MPS2",
+        "PAR-FLOW-JUVENILE-GROUP-TURN-SPEED-DEGREES",
+        "PAR-FLOW-JUVENILE-GROUP-OPENING-FORMATION",
+        "PAR-FLOW-JUVENILE-GROUP-SWIM-SPEED-LIMIT-MPS",
+        "PAR-FLOW-JUVENILE-GROUP-SLOW-PACE-RATIO",
+        "PAR-FLOW-JUVENILE-GROUP-PACE-PERIOD-S",
+        "PAR-FLOW-JUVENILE-GROUP-CURVE-DEGREES",
+        "PAR-FLOW-JUVENILE-GROUP-CORNER-LOOKAHEAD-M"
+    ],
+    "design_status": "PROPOSED",
+    "runtime_status": "正常守护副本短回归及两个 900 秒的 30 Hz 回放通过。中心差分峰值约 0.4201 m/s，受位置浮点精度影响。窗口观感 UNVERIFIED。"
+},
+{
+    "formula_id": "F-G02-JUVENILE-GROUP-WANDER",
+    "system": "flow",
+    "title": "跨水域选择与游动停歇",
+    "expression": "候选分数 = 到候选距离 / (到候选距离 + 区域宽度) + Uniform(0,1) − 到访次数 / (1 + 到访次数) − 候选到母体距离 / 母体偏好尺度。距离取水平。选分数最高的连通点，沿 AStar 水路引导。",
+    "operations": [
+        "从出生位置按网格步长展开。五只的转向占位、水域和预扫通过时连接相邻格。",
+        "选择可接入的近格，再按候选分数选路。路线用尽或母体比上次选路横向移动至少一个偏好尺度时重选。接近弯道时仅在整队有净空时提早跟随下一引导。进入新区域增加访问数。",
+        "引导中心的游动计时独立于水路。中心休息时保留朝向和水路状态，个体按各自状态停歇或活动。"
+    ],
+    "rounding": "浮点秒数以物理步长更新，区域坐标以 floor 取整。",
+    "limits": "只接入五只具备净空的连通水域。安全靠近离开时从实时位置重新接入。",
+    "use_conditions": "平静游荡，冻结和安全靠近命令优先。",
+    "example": "以 2 m 网格连通水域，按 10 m 区块计访问。候选离母体每 6 m 扣 1 分，母体相对上次选路移动 6 m 时重选。每次游动计时 8 至 20 秒，休息 1.5 至 4.5 秒，可发生在同一水路段内。",
+    "sources": [
+        "scripts/guard_loop/juvenile_water_roam.gd",
+        "scripts/guard_loop/juvenile_group.gd",
+        "tests/guard_juvenile_roaming_test.gd",
+        "logs/agent_workflow/g02_mother_bias/"
+    ],
+    "parameter_ids": [
+        "PAR-FLOW-JUVENILE-GROUP-PAUSE-SECONDS",
+        "PAR-FLOW-JUVENILE-GROUP-SWIM-SECONDS",
+        "PAR-FLOW-JUVENILE-GROUP-WATER-CELL-SPACING-M",
+        "PAR-FLOW-JUVENILE-GROUP-WATER-AREA-WIDTH-M",
+        "PAR-FLOW-JUVENILE-GROUP-MOTHER-BIAS-RANGE-M"
+    ],
+    "design_status": "PROPOSED",
+    "runtime_status": "两个正常入口回放中，母体先后位于东侧水道和下游。四次初距 25.56–32.94 m，末一分钟均距 1.61–3.07 m，并观测到个体交错停歇和换位。窗口观感 UNVERIFIED。"
+},
+{
+    "formula_id": "F-G02-JUVENILE-SHOAL",
+    "system": "flow",
+    "title": "幼体个体状态、离群半径与窄道匹配",
+    "expression": "有效半径 = max(配置半径, 出生最远水平偏移)。自由活动时超过 0.8 × 有效半径的个体优先靠回。每步移动后个体到引导中心和实际位置均值的水平距离均须不超过有效半径。",
+    "operations": [
+        "跟游、探索和停歇独立计时。探索角度均匀采样，半径为有效半径 × 靠拢比例 × √Uniform(0,1)。以现有避让角度尝试旋转位移，逐个检查到目标的静态水域与地形净空，全部不通则跟游。停歇按原区间逐只取样并减速。",
+        "每只移动检查水域、地形和同伴间距。个体步长不超过当前速度 × dt，速度使用既有 0.42 m/s 硬限制。",
+        "预测净空为两只的身体半径之和加缓冲。前视距离取目标距离和预测净空乘前视系数的较小值。前方有同伴进入这段路线的净空时，按 asin(预测净空 / max(当前间距, 预测净空)) 求切线方向，距离过近时加外推分量，并记住绕行侧。实际位移仍按原间距复核。",
+        "通行探测半径 = max(各通行位置的水平偏移 + 对应身体半径)，高度取最大身体高度。从当前位置沿引导朝向检查通行包络，受阻或安全靠近时才收拢。匹配最小化平方移动距离与不可直达罚分之和，接近后再推进中心。"
+    ],
+    "rounding": "以物理帧更新，米和秒用浮点数。",
+    "limits": "成员间中心距至少为两只的水平转身半径之和。警报冻结所有主体。",
+    "use_conditions": "守护副本幼体群。",
+    "example": "默认有效活动半径 2.5 m，靠拢门槛 2.0 m，当前地图通行探测半径约 2.353 m。窄道各成员距各自目标不超过 0.08 m 才放行引导中心。",
+    "sources": [
+        "scripts/guard_loop/juvenile_group.gd",
+        "scripts/guard_loop/juvenile_shoal.gd",
+        "tests/guard_life_test.gd",
+        "tests/guard_juvenile_peer_test.gd",
+        "tests/guard_juvenile_roaming_test.gd",
+        "logs/agent_workflow/g02_post_spawn/"
+    ],
+    "parameter_ids": [
+        "PAR-FLOW-JUVENILE-GROUP-MEMBER-RADIUS-M",
+        "PAR-FLOW-JUVENILE-GROUP-MEMBER-ACTIVITY-SECONDS",
+        "PAR-FLOW-JUVENILE-GROUP-PASSAGE-PROBE-M",
+        "PAR-FLOW-JUVENILE-GROUP-SOFT-LEASH-RATIO",
+        "PAR-FLOW-JUVENILE-GROUP-PASSAGE-READY-M",
+        "PAR-FLOW-JUVENILE-GROUP-MEMBER-AVOID-TURNS",
+        "PAR-FLOW-JUVENILE-GROUP-PEER-BUFFER-M",
+        "PAR-FLOW-JUVENILE-GROUP-PEER-LOOKAHEAD-DIAMETERS",
+        "PAR-FLOW-JUVENILE-GROUP-OPENING-FORMATION",
+        "PAR-FLOW-JUVENILE-GROUP-PAUSE-SECONDS",
+        "PAR-FLOW-JUVENILE-GROUP-SWIM-SPEED-LIMIT-MPS"
+    ],
+    "design_status": "PROPOSED",
+    "runtime_status": "同入口两次 900 秒回放均在东侧水道和下游换位、交错停歇。两次 1200 秒回放通过窄道、净空、离群半径与游速检查。停歇同伴避让三项通过。窗口观感 UNVERIFIED。"
+},
+{
+    "formula_id": "F-G02-JUVENILE-WATER-POSE",
+    "system": "presentation",
+    "title": "幼体水线、游动骨姿与受惊混合",
+    "expression": "水线局部高度 = lerp(骨盆高度, 头骨高度, 水线比例)。展示世界高度 = max(水底 − 网格最低点 × 展示比例, 水面 − 水线局部高度 × 展示比例 + 起伏 − 恐惧权重 × 下沉量)。",
+    "operations": [
+        "每物理帧采样实际水平位移与偏航变化，用实际时间和已有游速/转向上限做归一化，限制观测比例。",
+        "按 1 − exp(−响应 × dt) 混合速度和角速度。由活动强度在基础频率区间插值，分节尾波、交替四肢划水和连续侧倾施加在 P04 基础姿势上。",
+        "头颈侧摆为划水相位与静浮低频侧看的叠加，按恐惧反向衰减并带入实际转向。颈骨旋转带动头骨位置。",
+        "警报开启以两倍响应混入持续防御姿势，另加 sin(π × clamp(过时 / 惊缩时长, 0, 1)) 的单次脉冲。保持警报时收肢、卷尾和沉低持续到解除。"
+    ],
+    "rounding": "米、秒和弧度以浮点计算。",
+    "limits": "变更仅作用于模型及骨骼。视觉变量不驱动物理位姿、命中判定或生命。",
+    "use_conditions": "守护副本五只幼体的水中展示，冻结命令驱动受惊。",
+    "example": "当前比例 2.25，受惊层附加下沉为 0.066 m，水底夹紧优先。定向样本持续态含起伏差约下降 0.071 m，头骨仍在水面上。直游时吻端展示局部横向峰峰值约 0.057 m。",
+    "sources": [
+        "scripts/guard_loop/juvenile_water_visual.gd",
+        "scripts/guard_loop/guard_map.gd",
+        "logs/agent_workflow/g02_juvenile_expression/final-expression-engine.log"
+    ],
+    "parameter_ids": [
+        "PAR-PRESENTATION-GUARD-JUVENILE-WATERLINE-BLEND",
+        "PAR-PRESENTATION-GUARD-JUVENILE-STROKE-RATE-HZ",
+        "PAR-PRESENTATION-GUARD-JUVENILE-TAIL-SWING-RAD",
+        "PAR-PRESENTATION-GUARD-JUVENILE-PADDLE-SWING-RAD",
+        "PAR-PRESENTATION-GUARD-JUVENILE-STEERING-BEND-RAD",
+        "PAR-PRESENTATION-GUARD-JUVENILE-SURFACE-BOB-M",
+        "PAR-PRESENTATION-GUARD-JUVENILE-FEAR-DIP-M",
+        "PAR-PRESENTATION-GUARD-JUVENILE-POSE-RESPONSE-PER-SEC",
+        "PAR-PRESENTATION-GUARD-JUVENILE-HEAD-SWIM-SWAY-RAD",
+        "PAR-PRESENTATION-GUARD-JUVENILE-HEAD-SCAN-RAD",
+        "PAR-PRESENTATION-GUARD-JUVENILE-FEAR-POSE-RAD",
+        "PAR-PRESENTATION-GUARD-JUVENILE-STARTLE-SECONDS",
+        "PAR-FLOW-JUVENILE-GROUP-SWIM-SPEED-LIMIT-MPS",
+        "PAR-FLOW-JUVENILE-GROUP-TURN-SPEED-DEGREES"
+    ],
+    "design_status": "PROPOSED",
+    "runtime_status": "Godot 4.7.2 正常入口 35 项通过，含直游头骨和吻端实际摆动、静浮侧看、即时惊缩与持续恐惧、收势和解冻。窗口观感 UNVERIFIED。"
+},
+{
+    "formula_id": "F-G02-GUARD-DEATH-POSE",
+    "system": "presentation",
+    "title": "守护副本死亡展示",
+    "expression": "幼体过渡权重 w = smoothstep(0,1,clamp(动画时间 / 时长,0,1))。展示高度 = max(水底高度 − 侧翻后模型包围盒最低点, 死亡起始高度 − w × 下沉量)。母体播放时刻 = min(死亡时钟, P04 死亡片段时长)。",
+    "operations": [
+        "致命接触对象唯一，失效本局后才接管该对象的展示层。",
+        "幼体暂停动画片段并保存当前骨旋转，以 w 向静止姿势球面插值。局部颈骨额外下弯 w × 垂头角，模型滚转到设定侧翻角。",
+        "母体设为 Dead，复用 P06 动画树的混合与 P04 非循环片段，继续采样并保持最后一帧。"
+    ],
+    "rounding": "秒数以展示帧或物理帧更新，末帧采样封顶。",
+    "limits": "只动展示层及骨姿，接触对象与物理根保持在致命一击后的位置。其余幼体无死亡展示。整场景重载清除末姿。",
+    "use_conditions": "G02 守护副本共享生命或母体生命归零。",
+    "example": "水中幼体约 1.35 s 过渡到 1.20 rad 侧倒，累计下沉约 0.10 m。母体既有片段长 2.2 s。",
+    "sources": [
+        "scripts/guard_loop/guard_loop.gd",
+        "scripts/guard_loop/juvenile_water_visual.gd",
+        "scripts/animal/skeletal_animation_driver.gd",
+        "resources/animal/mother_p04_v1.tres",
+        "tests/guard_life_test.gd"
+    ],
+    "parameter_ids": [
+        "PAR-PRESENTATION-P06-ANIMATION-DEATH_BLEND_S",
+        "PAR-PRESENTATION-P04-MOTHER-DEATH-CLIP-SECONDS",
+        "PAR-PRESENTATION-GUARD-JUVENILE-DEATH-SECONDS",
+        "PAR-PRESENTATION-GUARD-JUVENILE-DEATH-ROLL-RAD",
+        "PAR-PRESENTATION-GUARD-JUVENILE-DEATH-SINK-M",
+        "PAR-PRESENTATION-GUARD-JUVENILE-DEATH-HEAD-DROP-RAD"
+    ],
+    "design_status": "PROPOSED",
+    "runtime_status": "Godot 4.7.2 守护副本生命及死亡展示 79/79，含首只、第五只以及岸上和水中母体触发、末姿检查及重载。窗口观感和真实敌人 UNVERIFIED。"
 }
 ]

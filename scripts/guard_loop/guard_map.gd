@@ -51,13 +51,31 @@ func surface_at(point: Vector3) -> Dictionary:
 	if not ground.is_empty() and (water.is_empty() or ground.position.y >= water.height_m):
 		return {"medium": &"land", "position": ground.position, "normal": ground.normal}
 	if not water.is_empty():
-		return {"medium": &"water", "position": center, "normal": Vector3.UP}
+		return {"medium": &"water", "position": center, "normal": Vector3.UP,
+			"bottom_m": -INF if ground.is_empty() else ground.position.y}
 	return {}
 
 
 func sight_blocked(from: Vector3, to: Vector3, excluded: Array[RID] = []) -> bool:
 	var ray := PhysicsRayQueryParameters3D.create(from, to, exposure.occluder_mask, excluded)
 	return not get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
+
+
+func can_swim_step(from: Vector3, motion: Vector3, facing: Basis, shape: Shape3D) -> bool:
+	var to := from + motion
+	if surface_at(to).get("medium") != &"water":
+		return false
+	var space := get_world_3d().direct_space_state
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = shape
+	query.collision_mask = _water.bottom_mask
+	query.transform = Transform3D(facing, from)
+	query.motion = motion
+	if space.cast_motion(query)[0] < 1.0:
+		return false
+	query.transform.origin = to
+	query.motion = Vector3.ZERO
+	return space.intersect_shape(query, 1).is_empty()
 
 
 func get_exposure_at(point: Vector3) -> Dictionary:

@@ -1,5 +1,17 @@
 # 主循环、导演与守护整合
 
+## G02 守护副本
+
+### 给设计者
+
+五只幼体从开场归队时的站位出发。母鳄游远时，幼体群渐渐游向她附近的水面。开阔处各自跟游、探索、歇息或靠回群体，彼此可以换位置。遇到窄道收拢，过后再散开。任一生命耗尽后按 R 重开。
+
+### 给 Agent
+
+`GuardLife.receiver_for(animal)` 返回随动物移动的接收器，五个幼体接收器共享同一个 `Health` 对象。攻击者以 `register_attacker(actor, resolver, species)` 绑定本轮身份和解析器。CombatResolver 在真实提交接触期间授权扣血，按攻击者实例的单调 ID 去重，每个动作最多扣一次。任一生命池归零先锁定 `active` 再发一次 `failed`，因此同帧 `heal` 和后续伤害都被拒绝。团聚对幼体群调用一次 `heal` 即可，任一在场幼体可作为入口。生成入口使用 `GuardLoop.can_spawn()`。
+
+`juvenile_positions()` 读取五只的实时位置。出生点沿用开场的四个 CalibrationGroup 槽和 Regroup 点。`juvenile_water_roam.gd` 按五只的通行包络建立可达图。JuvenileGroup 用母体实时位置更新水路选择，候选目标按到母体的距离扣分，既有游动与停歇节奏驱动跨区中心。JuvenileShoal 更新每只的跟游、探索、歇息或靠拢。探索点经各自静态扫掠筛选。前向走廊遇到同伴时检查两侧净空，记住选侧并沿切向绕行。开阔处有活动目标被休息个体占用时重新选点。每步复查扫掠、同伴距离和实际群中心。按临时通行位置与个体尺寸探测窄道，临时位置用有限匹配分配。警报冻结优先，安全靠近完成后恢复独立状态。真实敌人接线归 G04/G05。
+
 ## O08 自主团聚
 
 `OpeningSequence` 用 `OpeningAmbush.is_withdrawing` 在豹开始撤游后更新 `OpeningReunion`，直到团聚结算。先核对蜥已停用、原五只幼体可见且在湾内。以原掉队者和同伴的世界位置中点更新照料点。在离湾较远、收招后持续前进且实际水平位移朝豹并远离照料点时，累计追逐时间并提前调用一次 `Mother.begin_return`。松键、暂停、转向或停住时清零。未达到追逐条件则等待 `jaguar_exited_alive` 再走原返航路径，返航提示经 `FeedbackManager`。

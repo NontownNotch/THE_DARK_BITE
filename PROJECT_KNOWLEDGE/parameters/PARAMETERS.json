@@ -102004,5 +102004,3075 @@
     "design_status": "PROPOSED",
     "implementation_status": "VERIFIED",
     "verification_scope": "Godot 4.7.2 场景距离、深度、照料交接和路口停步回放。人工观感 UNVERIFIED。"
+},
+{
+    "parameter_id": "PAR-FLOW-GUARD-LIFE-MOTHER-MAX-HP",
+    "chinese_name": "守护副本母鳄满生命",
+    "english_name": "mother_max_hp",
+    "system": "flow",
+    "category": "combat",
+    "purpose": "母鳄开局 9，三次豹咬依次为 6、3、0，重开为 9。",
+    "official_design_value": "9",
+    "proposed_design_value": "N/A",
+    "current_implementation_value": "9",
+    "default_value": "9",
+    "runtime_effective_value": "母鳄开局 9，三次豹咬依次为 6、3、0，重开为 9。",
+    "data_type": "int",
+    "unit": "HP",
+    "minimum": "1",
+    "maximum": "UNKNOWN",
+    "range_scope": "轮开始建母鳄接收器时有效上限至少为 1。",
+    "step": "1",
+    "formula_ids": [
+        "F-G02-GUARD-LIFE"
+    ],
+    "calculation_dependencies": [
+        "PAR-FLOW-GUARD-LIFE-JUVENILE-MAX-HP",
+        "PAR-FLOW-GUARD-LIFE-JAGUAR-DAMAGE",
+        "PAR-FLOW-GUARD-LIFE-TEGU-DAMAGE"
+    ],
+    "use_conditions": "仅守护副本本轮，伤害需解析器有效接触。",
+    "affected_modules": [
+        "scripts/guard_loop/guard_loop.gd",
+        "scripts/guard_loop/guard_life.gd",
+        "tests/guard_life_test.gd"
+    ],
+    "data_source": "G02 用户明确指定生命和伤害，副本正常入口定向验证。",
+    "file_path": "scripts/guard_loop/guard_life.gd",
+    "scene_name": "main_guard.tscn",
+    "node_path": "script",
+    "script_or_resource_property": "mother_max_hp",
+    "source_line": 8,
+    "git_commit": "eabf91f + G02 workspace",
+    "last_verified": "2026-11-25",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [
+        {
+            "file": "scripts/guard_loop/guard_life.gd",
+            "node": "GuardLife",
+            "property": "bind"
+        }
+    ],
+    "history": [
+        {
+            "date": "2026-11-25",
+            "git_commit": "eabf91f + G02 workspace",
+            "before": "N/A",
+            "after": "9",
+            "reason": "G02 个体生命与失败",
+            "approval": "用户 G02 指定"
+        }
+    ],
+    "design_status": "CONFIRMED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "Godot 4.7.2 同入口受控接触及重开。G04/G05 真实敌人、窗口和设备 UNVERIFIED。"
+},
+{
+    "parameter_id": "PAR-FLOW-GUARD-LIFE-JUVENILE-MAX-HP",
+    "chinese_name": "守护副本幼体群满生命",
+    "english_name": "juvenile_group_max_hp",
+    "migration_aliases": ["juvenile_max_hp"],
+    "system": "flow",
+    "category": "combat",
+    "purpose": "五只共享一条生命。任一幼体有效受击扣同一生命。",
+    "official_design_value": "UNKNOWN",
+    "proposed_design_value": "3",
+    "current_implementation_value": "3",
+    "default_value": "3",
+    "runtime_effective_value": "整群开局共计 3 HP，归零失败，重开为 3。",
+    "data_type": "int",
+    "unit": "HP",
+    "minimum": "1",
+    "maximum": "UNKNOWN",
+    "range_scope": "轮开始建立一个群体生命对象，其上限至少为 1。",
+    "step": "1",
+    "formula_ids": [
+        "F-G02-GUARD-LIFE"
+    ],
+    "calculation_dependencies": [
+        "PAR-FLOW-GUARD-LIFE-MOTHER-MAX-HP",
+        "PAR-FLOW-GUARD-LIFE-JAGUAR-DAMAGE",
+        "PAR-FLOW-GUARD-LIFE-TEGU-DAMAGE"
+    ],
+    "use_conditions": "仅守护副本本轮，伤害需解析器有效接触。",
+    "affected_modules": [
+        "scripts/guard_loop/guard_loop.gd",
+        "scripts/guard_loop/guard_life.gd",
+        "tests/guard_life_test.gd"
+    ],
+    "data_source": "G02 更正明确共享生命，群体数值暂沿用原 3，正常入口定向验证。",
+    "file_path": "scripts/guard_loop/guard_life.gd",
+    "scene_name": "main_guard.tscn",
+    "node_path": "script",
+    "script_or_resource_property": "juvenile_group_max_hp",
+    "source_line": 9,
+    "git_commit": "eabf91f + G02 五只共享生命",
+    "last_verified": "2026-11-25",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [
+        {
+            "file": "scripts/guard_loop/guard_life.gd",
+            "node": "GuardLife",
+            "property": "bind"
+        }
+    ],
+    "history": [
+        {
+            "date": "2026-11-25",
+            "git_commit": "eabf91f + G02 workspace",
+            "before": "N/A",
+            "after": "3",
+            "reason": "G02 个体生命与失败",
+            "approval": "用户 G02 指定"
+        },
+        {
+            "date": "2026-11-25",
+            "git_commit": "eabf91f + G02 五只共享生命",
+            "before": "每只 3",
+            "after": "五只共用 3",
+            "reason": "用户要求按整群结算，保留固定的三次蜥咬试玩轨迹。",
+            "approval": "群体计量已确认，满值 3 待确认"
+        }
+    ],
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "Godot 4.7.2 同入口受控接触及重开。G04/G05 真实敌人、窗口和设备 UNVERIFIED。"
+},
+{
+    "parameter_id": "PAR-FLOW-GUARD-LIFE-JAGUAR-DAMAGE",
+    "chinese_name": "守护副本单次豹咬伤害",
+    "english_name": "jaguar_damage",
+    "system": "flow",
+    "category": "combat",
+    "purpose": "三次命中母鳄归零，命中任一幼体扣幼体群 3。",
+    "official_design_value": "3",
+    "proposed_design_value": "N/A",
+    "current_implementation_value": "3",
+    "default_value": "3",
+    "runtime_effective_value": "母体 9→6→3→0，满血幼体群 3→0。",
+    "data_type": "int",
+    "unit": "HP",
+    "minimum": "0",
+    "maximum": "UNKNOWN",
+    "range_scope": "命中时伤害至少为 0，扣血后最低为 0。",
+    "step": "1",
+    "formula_ids": [
+        "F-G02-GUARD-LIFE"
+    ],
+    "calculation_dependencies": [
+        "PAR-FLOW-GUARD-LIFE-MOTHER-MAX-HP",
+        "PAR-FLOW-GUARD-LIFE-JUVENILE-MAX-HP",
+        "PAR-FLOW-GUARD-LIFE-TEGU-DAMAGE"
+    ],
+    "use_conditions": "仅守护副本本轮，伤害需解析器有效接触。",
+    "affected_modules": [
+        "scripts/guard_loop/guard_loop.gd",
+        "scripts/guard_loop/guard_life.gd",
+        "tests/guard_life_test.gd"
+    ],
+    "data_source": "G02 用户明确指定生命和伤害，副本正常入口定向验证。",
+    "file_path": "scripts/guard_loop/guard_life.gd",
+    "scene_name": "main_guard.tscn",
+    "node_path": "script",
+    "script_or_resource_property": "jaguar_damage",
+    "source_line": 10,
+    "git_commit": "eabf91f + G02 workspace",
+    "last_verified": "2026-11-25",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [
+        {
+            "file": "scripts/guard_loop/guard_life.gd",
+            "node": "GuardLife",
+            "property": "_receive"
+        }
+    ],
+    "history": [
+        {
+            "date": "2026-11-25",
+            "git_commit": "eabf91f + G02 workspace",
+            "before": "N/A",
+            "after": "3",
+            "reason": "G02 个体生命与失败",
+            "approval": "用户 G02 指定"
+        }
+    ],
+    "design_status": "CONFIRMED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "Godot 4.7.2 同入口受控接触及重开。G04/G05 真实敌人、窗口和设备 UNVERIFIED。"
+},
+{
+    "parameter_id": "PAR-FLOW-GUARD-LIFE-TEGU-DAMAGE",
+    "chinese_name": "守护副本单次蜥咬伤害",
+    "english_name": "tegu_damage",
+    "system": "flow",
+    "category": "combat",
+    "purpose": "命中任一幼体扣同一群体生命 1。",
+    "official_design_value": "1",
+    "proposed_design_value": "N/A",
+    "current_implementation_value": "1",
+    "default_value": "1",
+    "runtime_effective_value": "相同或不同幼体的有效受击都累扣群体 3→2→1→0。",
+    "data_type": "int",
+    "unit": "HP",
+    "minimum": "0",
+    "maximum": "UNKNOWN",
+    "range_scope": "命中幼体时扣群体；对母鳄不生效，同次攻击接触多只只扣一次。",
+    "step": "1",
+    "formula_ids": [
+        "F-G02-GUARD-LIFE"
+    ],
+    "calculation_dependencies": [
+        "PAR-FLOW-GUARD-LIFE-MOTHER-MAX-HP",
+        "PAR-FLOW-GUARD-LIFE-JUVENILE-MAX-HP",
+        "PAR-FLOW-GUARD-LIFE-JAGUAR-DAMAGE"
+    ],
+    "use_conditions": "仅守护副本本轮，伤害需解析器有效接触。",
+    "affected_modules": [
+        "scripts/guard_loop/guard_loop.gd",
+        "scripts/guard_loop/guard_life.gd",
+        "tests/guard_life_test.gd"
+    ],
+    "data_source": "G02 用户明确指定生命和伤害，副本正常入口定向验证。",
+    "file_path": "scripts/guard_loop/guard_life.gd",
+    "scene_name": "main_guard.tscn",
+    "node_path": "script",
+    "script_or_resource_property": "tegu_damage",
+    "source_line": 11,
+    "git_commit": "eabf91f + G02 workspace",
+    "last_verified": "2026-11-25",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [
+        {
+            "file": "scripts/guard_loop/guard_life.gd",
+            "node": "GuardLife",
+            "property": "_receive"
+        }
+    ],
+    "history": [
+        {
+            "date": "2026-11-25",
+            "git_commit": "eabf91f + G02 workspace",
+            "before": "N/A",
+            "after": "1",
+            "reason": "G02 个体生命与失败",
+            "approval": "用户 G02 指定"
+        }
+    ],
+    "design_status": "CONFIRMED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "Godot 4.7.2 同入口受控接触及重开。G04/G05 真实敌人、窗口和设备 UNVERIFIED。"
+},
+{
+    "parameter_id": "PAR-FLOW-JUVENILE-GROUP-SWIM-SPEED-MPS",
+    "chinese_name": "守护副本幼体群缓游速度",
+    "english_name": "swim_speed_mps",
+    "system": "flow",
+    "category": "movement",
+    "purpose": "控制幼体群每秒最多游动的水平距离。",
+    "official_design_value": "UNKNOWN",
+    "proposed_design_value": "0.42",
+    "current_implementation_value": "0.42",
+    "default_value": "0.42",
+    "runtime_effective_value": "当前速度不超过配置的 0.42 m/s，沿游动相位、转弯和停歇平滑变化。",
+    "data_type": "float",
+    "unit": "m/s",
+    "minimum": "0",
+    "maximum": "0.42",
+    "range_scope": "运行时夹在 0 和 SWIM_SPEED_LIMIT_MPS 之间。",
+    "step": "N/A",
+    "formula_ids": [
+        "F-G02-JUVENILE-GROUP-STEP"
+    ],
+    "calculation_dependencies": [
+        "PAR-FLOW-JUVENILE-GROUP-SWIM-ACCEL-MPS2",
+        "PAR-FLOW-JUVENILE-GROUP-SWIM-SPEED-LIMIT-MPS"
+    ],
+    "use_conditions": "仅守护副本本轮，警报冻结优先。",
+    "affected_modules": [
+        "scripts/guard_loop/guard_loop.gd",
+        "scripts/guard_loop/guard_map.gd",
+        "tests/guard_life_test.gd"
+    ],
+    "data_source": "G02 试玩参数提案，副本正常入口定向验证。",
+    "file_path": "scripts/guard_loop/juvenile_group.gd",
+    "scene_name": "main_guard.tscn",
+    "node_path": "script",
+    "script_or_resource_property": "swim_speed_mps",
+    "source_line": 8,
+    "git_commit": "eabf91f + G02 跨水域游荡",
+    "last_verified": "2026-11-25",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [
+        {
+            "file": "scripts/guard_loop/juvenile_group.gd",
+            "node": "JuvenileGroup",
+            "property": "advance"
+        }
+    ],
+    "history": [
+        {
+            "date": "2026-11-25",
+            "git_commit": "eabf91f + G02 workspace",
+            "before": "N/A",
+            "after": "0.65",
+            "reason": "G02 幼体结伴缓游",
+            "approval": "PROPOSED，人工确认游速与范围"
+        },
+        {
+            "date": "2026-11-25",
+            "git_commit": "eabf91f + G02 自然闲逛",
+            "before": "0.65",
+            "after": "0.42",
+            "reason": "应用户要求放慢幼体游速并加入缓起缓停。",
+            "approval": "方向已确认，具体游速待人工确认"
+        },
+        {
+            "date": "2026-11-25",
+            "git_commit": "eabf91f + G02 跨水域游荡",
+            "before": "0.42 作为默认速度",
+            "after": "0.42 同时是运行上限",
+            "reason": "用户要求游速有变化但不超过当前速度。",
+            "approval": "上限沿用原值并获确认"
+        }
+    ],
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "Godot 4.7.2 同入口移动、冻结、靠近。窗口观感和设备 UNVERIFIED。"
+},
+{
+    "parameter_id": "PAR-FLOW-JUVENILE-GROUP-PATROL-OFFSET-M",
+    "chinese_name": "守护副本幼体群往返偏移",
+    "english_name": "patrol_offset_m",
+    "system": "flow",
+    "category": "movement",
+    "purpose": "按副本出生中心至 +Z 2 m 的路线目标定向核对往返。",
+    "official_design_value": "UNKNOWN",
+    "proposed_design_value": "Vector2(0.0, 2.0)",
+    "current_implementation_value": "N/A",
+    "default_value": "N/A",
+    "runtime_effective_value": "N/A",
+    "replaced_by_parameter_id": "PAR-FLOW-JUVENILE-GROUP-ROAM-WAYPOINTS",
+    "data_type": "Vector2",
+    "unit": "m",
+    "minimum": "UNKNOWN",
+    "maximum": "UNKNOWN",
+    "range_scope": "X/Z 平面偏移，水域或实体障碍可提前结束去程。",
+    "step": "N/A",
+    "formula_ids": [],
+    "calculation_dependencies": [],
+    "use_conditions": "G02 旧版原地往返，已停用。",
+    "affected_modules": [
+        "scripts/guard_loop/guard_loop.gd",
+        "scripts/guard_loop/guard_map.gd",
+        "tests/guard_life_test.gd"
+    ],
+    "data_source": "G02 试玩参数提案，副本正常入口定向验证。",
+    "file_path": "scripts/guard_loop/juvenile_group.gd",
+    "scene_name": "main_guard.tscn",
+    "node_path": "script",
+    "script_or_resource_property": "patrol_offset_m",
+    "source_line": 5,
+    "git_commit": "eabf91f + G02 workspace",
+    "last_verified": "2026-11-25",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [
+        {
+            "file": "scripts/guard_loop/juvenile_group.gd",
+            "node": "JuvenileGroup",
+            "property": "advance"
+        }
+    ],
+    "history": [
+        {
+            "date": "2026-11-25",
+            "git_commit": "eabf91f + G02 workspace",
+            "before": "N/A",
+            "after": "Vector2(0.0, 2.0)",
+            "reason": "G02 幼体结伴缓游",
+            "approval": "PROPOSED，人工确认游速与范围"
+        },
+        {
+            "date": "2026-11-25",
+            "git_commit": "eabf91f + G02 多水域巡游",
+            "before": "Vector2(0.0, 2.0)",
+            "after": "N/A",
+            "reason": "以场景的多水域巡游点替代出生点偏移。",
+            "approval": "用户要求停用短程往返"
+        }
+    ],
+    "design_status": "DEPRECATED",
+    "implementation_status": "NOT_IMPLEMENTED",
+    "verification_scope": "历史 G02 同入口往返曾验证，当前版本不读取此项。"
+},
+{
+    "parameter_id": "PAR-FLOW-JUVENILE-GROUP-OPENING-FORMATION",
+    "chinese_name": "守护副本五只幼体归队队形",
+    "english_name": "juvenile_spawn_formation",
+    "system": "flow",
+    "category": "movement",
+    "purpose": "将开场四个幼体槽及归队点平移至守护副本原组中心，保留水平相对距离。",
+    "official_design_value": "开场归队后的五只幼体",
+    "proposed_design_value": "N/A",
+    "current_implementation_value": "[(-1.978,0.22,4.654),(1.152,0.22,4.194),(-1.208,0.22,6.454),(0.012,0.22,5.784),(-0.478,0.22,3.914)]",
+    "default_value": "场景内五个 Offspring transform",
+    "runtime_effective_value": "沿用开场五只出生相对站位，活动后成员可交换相对位置。",
+    "data_type": "Vector3[5]",
+    "unit": "m",
+    "minimum": "N/A",
+    "maximum": "N/A",
+    "range_scope": "场景数据，出生后保留逐只碰撞查询",
+    "step": "N/A",
+    "formula_ids": [
+        "F-G02-JUVENILE-GROUP-STEP",
+        "F-G02-JUVENILE-SHOAL"
+    ],
+    "calculation_dependencies": [
+        "PAR-FLOW-OPENING-CALIBRATION-GROUP-SLOTS",
+        "PAR-FLOW-OPENING-RESCUE-JUVENILE-WAYPOINTS"
+    ],
+    "use_conditions": "守护副本出生站位、跨区通行包络和窄道临时位置。开阔处各自选位置。",
+    "affected_modules": [
+        "scripts/guard_loop/juvenile_group.gd",
+        "scripts/guard_loop/guard_map.gd",
+        "tests/guard_life_test.gd"
+    ],
+    "data_source": "开场 WhitewoodRescue.CalibrationGroup 四槽及 Regroup 点，以原守护副本中心 (-0.5,0.22,5) 对齐。",
+    "file_path": "scenes/guard_loop/main_guard.tscn",
+    "scene_name": "main_guard.tscn",
+    "node_path": "Offspring1Placeholder … Offspring5Placeholder",
+    "script_or_resource_property": "transform",
+    "source_line": 70,
+    "git_commit": "eabf91f + G02 五只共享生命",
+    "last_verified": "2026-11-25",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [
+        {
+            "file": "scripts/guard_loop/guard_map.gd",
+            "node": "GuardMap",
+            "property": "juvenile_starts"
+        }
+    ],
+    "history": [
+        {
+            "date": "2026-11-25",
+            "git_commit": "eabf91f + G02 五只共享生命",
+            "before": "两只在 (-1,0.22,4.8)、(0,0.22,5.2)",
+            "after": "开场归队五槽，组中心 (-0.5,0.22,5)",
+            "reason": "复用开场的五只幼体",
+            "approval": "用户要求沿用开场五只，平移保留副本原组中心"
+        },
+        {
+            "date": "2026-11-25",
+            "git_commit": "eabf91f + G02 个体幼体",
+            "before": "跟随引导中心维持相对位置",
+            "after": "保留出生站位和净空模板，开阔处逐只游动",
+            "reason": "五只幼体可在群中心范围内独立探索、跟游或歇息。",
+            "approval": "PROPOSED，具体取值和窗口观感待人工确认"
+        }
+    ],
+    "design_status": "CONFIRMED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "开场槽相对位置对照，Godot 4.7.2 常规入口队形、移动及重开。窗口观感 UNVERIFIED。"
+},
+{
+    "parameter_id": "PAR-FLOW-JUVENILE-GROUP-ROAM-WAYPOINTS",
+    "chinese_name": "守护副本幼体群水域巡游点",
+    "english_name": "juvenile_roam_waypoints",
+    "system": "flow",
+    "category": "movement",
+    "purpose": "依序串联出生水湾、东侧水道和地图远端水湾，五只以固定队形逐步核验通行。",
+    "official_design_value": "UNKNOWN",
+    "proposed_design_value": "由多片水域组成闭合巡游路线，具体点位待确认。",
+    "current_implementation_value": "N/A",
+    "default_value": "N/A",
+    "runtime_effective_value": "N/A",
+    "data_type": "PackedVector2Array",
+    "unit": "m",
+    "minimum": "N/A",
+    "maximum": "N/A",
+    "range_scope": "GuardMap 局部 X/Z，组中心在当前高度移动。",
+    "step": "N/A",
+    "formula_ids": [],
+    "calculation_dependencies": [],
+    "use_conditions": "历史固定巡游，已停用。",
+    "affected_modules": [
+        "scripts/guard_loop/juvenile_group.gd",
+        "scenes/guard_loop/main_guard.tscn",
+        "tests/guard_life_test.gd"
+    ],
+    "data_source": "守护副本实际地形，按五只的净空定点并运行全程回放。",
+    "file_path": "scripts/guard_loop/guard_map.gd",
+    "scene_name": "main_guard.tscn",
+    "node_path": "script",
+    "script_or_resource_property": "juvenile_roam_waypoints",
+    "source_line": 8,
+    "git_commit": "eabf91f + G02 多水域巡游",
+    "last_verified": "2026-11-25",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [
+        {
+            "file": "scripts/guard_loop/juvenile_group.gd",
+            "node": "JuvenileGroup",
+            "property": "bind / advance"
+        }
+    ],
+    "history": [
+        {
+            "date": "2026-11-25",
+            "git_commit": "eabf91f + G02 多水域巡游",
+            "before": "出生中心至 +Z 2 m 往返",
+            "after": "22 个多水域巡游点",
+            "reason": "用户要求离开出生水湾并持续换位置",
+            "approval": "多水域巡游已确认，具体路线待看观感"
+        },
+        {
+            "date": "2026-11-25",
+            "git_commit": "eabf91f + G02 自然闲逛",
+            "before": "22 个多水域巡游点",
+            "after": "按实时通行与航向抽取下一段",
+            "reason": "用户要求自然闲逛，取消固定方向和地点。",
+            "approval": "动态选段已确认，具体节奏待人工确认"
+        }
+    ],
+    "design_status": "DEPRECATED",
+    "implementation_status": "NOT_IMPLEMENTED",
+    "verification_scope": "历史 22 点全程通过，当前版本不读取。",
+    "replaced_by_parameter_id": "PAR-FLOW-JUVENILE-GROUP-WANDER-LEG-M",
+    "historical_scene_overrides": [
+        {
+            "file": "scenes/guard_loop/main_guard.tscn",
+            "node": "GuardMap",
+            "property": "juvenile_roam_waypoints",
+            "value": [
+                [
+                    5.5,
+                    1
+                ],
+                [
+                    15.5,
+                    -1
+                ],
+                [
+                    21.5,
+                    -7
+                ],
+                [
+                    19.5,
+                    -13
+                ],
+                [
+                    23.5,
+                    -21
+                ],
+                [
+                    25.5,
+                    -27
+                ],
+                [
+                    15.5,
+                    -31
+                ],
+                [
+                    5.5,
+                    -31
+                ],
+                [
+                    -4.5,
+                    -35
+                ],
+                [
+                    -10.5,
+                    -45
+                ],
+                [
+                    -12.5,
+                    -43
+                ],
+                [
+                    -0.5,
+                    -31
+                ],
+                [
+                    17.5,
+                    -31
+                ],
+                [
+                    25.5,
+                    -27
+                ],
+                [
+                    19.5,
+                    -13
+                ],
+                [
+                    21.5,
+                    -5
+                ],
+                [
+                    13.5,
+                    -1
+                ],
+                [
+                    3.5,
+                    -5
+                ],
+                [
+                    1.5,
+                    -13
+                ],
+                [
+                    -4.5,
+                    -7
+                ],
+                [
+                    -6.5,
+                    5
+                ],
+                [
+                    -0.5,
+                    5
+                ]
+            ],
+            "line": 130,
+            "scope": "守护副本平静巡游",
+            "design_status": "PROPOSED"
+        }
+    ]
+},
+{
+    "parameter_id": "PAR-FLOW-JUVENILE-GROUP-SWIM-ACCEL-MPS2",
+    "chinese_name": "幼体群缓起缓停加速度",
+    "english_name": "swim_accel_mps2",
+    "system": "flow",
+    "category": "movement",
+    "purpose": "速度每步最多变化 a × dt，闲逛以剩余游时控速，安全靠近按剩余距离控速。",
+    "official_design_value": "UNKNOWN",
+    "proposed_design_value": "0.32",
+    "current_implementation_value": "0.32",
+    "default_value": "0.32",
+    "runtime_effective_value": "三个种子定向回放核对低速起游和到点前减速。",
+    "data_type": "float",
+    "unit": "m/s²",
+    "minimum": "0",
+    "maximum": "UNKNOWN",
+    "range_scope": "仅守护副本幼体群。具体范围、换算及回退见公式。",
+    "step": "N/A",
+    "formula_ids": [
+        "F-G02-JUVENILE-GROUP-STEP"
+    ],
+    "calculation_dependencies": [
+        "PAR-FLOW-JUVENILE-GROUP-SWIM-SPEED-MPS"
+    ],
+    "use_conditions": "守护副本平静闲逛，警报冻结优先。段长和停留仅用于闲逛。",
+    "affected_modules": [
+        "scripts/guard_loop/juvenile_group.gd",
+        "scripts/guard_loop/guard_map.gd",
+        "tests/guard_life_test.gd"
+    ],
+    "data_source": "G02 自然闲逛调整及三个种子的实际守护副本回放。",
+    "file_path": "scripts/guard_loop/juvenile_group.gd",
+    "scene_name": "main_guard.tscn",
+    "node_path": "script",
+    "script_or_resource_property": "swim_accel_mps2",
+    "source_line": 9,
+    "git_commit": "eabf91f + G02 跨水域游荡",
+    "last_verified": "2026-11-25",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [
+        {
+            "file": "scripts/guard_loop/juvenile_group.gd",
+            "node": "JuvenileGroup",
+            "property": "_swim"
+        }
+    ],
+    "history": [
+        {
+            "date": "2026-11-25",
+            "git_commit": "eabf91f + G02 自然闲逛",
+            "before": "N/A",
+            "after": "0.32",
+            "reason": "平静幼体缓起、缓停、短歇和有方向地游荡。",
+            "approval": "PROPOSED，具体数值和窗口观感待确认"
+        }
+    ],
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "三个种子定向回放核对低速起游和到点前减速。 窗口观感 UNVERIFIED。"
+},
+{
+    "parameter_id": "PAR-FLOW-JUVENILE-GROUP-TURN-SPEED-DEGREES",
+    "chinese_name": "幼体群转向速度",
+    "english_name": "turn_speed_degrees_per_sec",
+    "system": "flow",
+    "category": "movement",
+    "purpose": "每秒允许转向的最大角度，内部换算为弧度。",
+    "official_design_value": "UNKNOWN",
+    "proposed_design_value": "65.0",
+    "current_implementation_value": "65.0",
+    "default_value": "65.0",
+    "runtime_effective_value": "三个种子逐帧核对转向上限。",
+    "data_type": "float",
+    "unit": "°/s",
+    "minimum": "0",
+    "maximum": "UNKNOWN",
+    "range_scope": "仅守护副本幼体群。具体范围、换算及回退见公式。",
+    "step": "N/A",
+    "formula_ids": [
+        "F-G02-JUVENILE-GROUP-STEP"
+    ],
+    "calculation_dependencies": [
+        "PAR-FLOW-JUVENILE-GROUP-SWIM-SPEED-MPS"
+    ],
+    "use_conditions": "守护副本平静闲逛，警报冻结优先。段长和停留仅用于闲逛。",
+    "affected_modules": [
+        "scripts/guard_loop/juvenile_group.gd",
+        "scripts/guard_loop/guard_map.gd",
+        "tests/guard_life_test.gd"
+    ],
+    "data_source": "G02 自然闲逛调整及三个种子的实际守护副本回放。",
+    "file_path": "scripts/guard_loop/juvenile_group.gd",
+    "scene_name": "main_guard.tscn",
+    "node_path": "script",
+    "script_or_resource_property": "turn_speed_degrees_per_sec",
+    "source_line": 10,
+    "git_commit": "eabf91f + G02 跨水域游荡",
+    "last_verified": "2026-11-25",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [
+        {
+            "file": "scripts/guard_loop/juvenile_group.gd",
+            "node": "JuvenileGroup",
+            "property": "_swim"
+        }
+    ],
+    "history": [
+        {
+            "date": "2026-11-25",
+            "git_commit": "eabf91f + G02 自然闲逛",
+            "before": "N/A",
+            "after": "65.0",
+            "reason": "平静幼体缓起、缓停、短歇和有方向地游荡。",
+            "approval": "PROPOSED，具体数值和窗口观感待确认"
+        }
+    ],
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "三个种子逐帧核对转向上限。 窗口观感 UNVERIFIED。"
+},
+{
+    "parameter_id": "PAR-FLOW-JUVENILE-GROUP-WANDER-LEG-M",
+    "chinese_name": "幼体群闲逛段长",
+    "english_name": "wander_leg_m",
+    "system": "flow",
+    "category": "movement",
+    "purpose": "从区间抽取本段长度，无正常候选时尝试半个下界至下界。较大端点也决定访问网格边长。",
+    "official_design_value": "UNKNOWN",
+    "proposed_design_value": "Vector2(2.5, 6.0)",
+    "current_implementation_value": "N/A",
+    "default_value": "N/A",
+    "runtime_effective_value": "N/A",
+    "data_type": "Vector2",
+    "unit": "m",
+    "minimum": "N/A",
+    "maximum": "UNKNOWN",
+    "range_scope": "仅守护副本幼体群。具体范围、换算及回退见公式。",
+    "step": "N/A",
+    "formula_ids": [],
+    "calculation_dependencies": [],
+    "use_conditions": "守护副本平静闲逛，警报冻结优先。段长和停留仅用于闲逛。",
+    "affected_modules": [
+        "scripts/guard_loop/juvenile_group.gd",
+        "scripts/guard_loop/guard_map.gd",
+        "tests/guard_life_test.gd"
+    ],
+    "data_source": "G02 自然闲逛调整及三个种子的实际守护副本回放。",
+    "file_path": "scripts/guard_loop/juvenile_group.gd",
+    "scene_name": "main_guard.tscn",
+    "node_path": "script",
+    "script_or_resource_property": "wander_leg_m",
+    "source_line": 9,
+    "git_commit": "eabf91f + G02 自然闲逛",
+    "last_verified": "2026-11-25",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [
+        {
+            "file": "scripts/guard_loop/juvenile_group.gd",
+            "node": "JuvenileGroup",
+            "property": "_choose_leg / _area_of"
+        }
+    ],
+    "history": [
+        {
+            "date": "2026-11-25",
+            "git_commit": "eabf91f + G02 自然闲逛",
+            "before": "N/A",
+            "after": "Vector2(2.5, 6.0)",
+            "reason": "平静幼体缓起、缓停、短歇和有方向地游荡。",
+            "approval": "PROPOSED，具体数值和窗口观感待确认"
+        },
+        {
+            "date": "2026-11-25",
+            "git_commit": "eabf91f + G02 跨水域游荡",
+            "before": "Vector2(2.5, 6.0)",
+            "after": "N/A",
+            "reason": "局部选段替换为全图连通水域导航与独立节奏。",
+            "approval": "用户确认全图相连水域探索与途中停歇"
+        }
+    ],
+    "design_status": "DEPRECATED",
+    "implementation_status": "NOT_IMPLEMENTED",
+    "verification_scope": "保留旧版局部闲逛数值与试验历史，当前版本不读取。",
+    "replaced_by_parameter_id": "PAR-FLOW-JUVENILE-GROUP-SWIM-SECONDS"
+},
+{
+    "parameter_id": "PAR-FLOW-JUVENILE-GROUP-PAUSE-SECONDS",
+    "chinese_name": "幼体群休息时长",
+    "english_name": "pause_seconds",
+    "system": "flow",
+    "category": "movement",
+    "purpose": "引导中心的途中歇息和各个幼体独立停歇共用时间范围，各自抽取。",
+    "official_design_value": "UNKNOWN",
+    "proposed_design_value": "Vector2(1.5, 4.5)",
+    "current_implementation_value": "Vector2(1.5, 4.5)",
+    "default_value": "Vector2(1.5, 4.5)",
+    "runtime_effective_value": "全图回放在水路中途进入静止休息。",
+    "data_type": "Vector2",
+    "unit": "s",
+    "minimum": "N/A",
+    "maximum": "UNKNOWN",
+    "range_scope": "仅守护副本幼体群。具体范围、换算及回退见公式。",
+    "step": "N/A",
+    "formula_ids": [
+        "F-G02-JUVENILE-GROUP-WANDER",
+        "F-G02-JUVENILE-SHOAL"
+    ],
+    "calculation_dependencies": [],
+    "use_conditions": "守护副本平静闲逛，警报冻结优先。段长和停留仅用于闲逛。",
+    "affected_modules": [
+        "scripts/guard_loop/juvenile_group.gd",
+        "scripts/guard_loop/guard_map.gd",
+        "tests/guard_life_test.gd"
+    ],
+    "data_source": "G02 自然闲逛调整及三个种子的实际守护副本回放。",
+    "file_path": "scripts/guard_loop/juvenile_group.gd",
+    "scene_name": "main_guard.tscn",
+    "node_path": "script",
+    "script_or_resource_property": "pause_seconds",
+    "source_line": 12,
+    "git_commit": "eabf91f + G02 跨水域游荡",
+    "last_verified": "2026-11-25",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [
+        {
+            "file": "scripts/guard_loop/juvenile_group.gd",
+            "node": "JuvenileGroup",
+            "property": "_begin_rest"
+        },
+        {
+            "file": "scripts/guard_loop/juvenile_shoal.gd",
+            "node": "JuvenileShoal",
+            "property": "_choose_activity"
+        }
+    ],
+    "history": [
+        {
+            "date": "2026-11-25",
+            "git_commit": "eabf91f + G02 自然闲逛",
+            "before": "N/A",
+            "after": "Vector2(1.5, 4.5)",
+            "reason": "平静幼体缓起、缓停、短歇和有方向地游荡。",
+            "approval": "PROPOSED，具体数值和窗口观感待确认"
+        },
+        {
+            "date": "2026-11-25",
+            "git_commit": "eabf91f + G02 个体幼体",
+            "before": "引导中心歇息 1.5 至 4.5 秒",
+            "after": "引导中心和个体各自抽取 1.5 至 4.5 秒",
+            "reason": "独立状态共享原区间。",
+            "approval": "PROPOSED，具体取值和窗口观感待人工确认"
+        }
+    ],
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "多种子 60 Hz 回放实际休息约 1.52–4.47 秒，期间位置与朝向保持。 窗口观感 UNVERIFIED。"
+},
+{
+    "parameter_id": "PAR-FLOW-JUVENILE-GROUP-DIRECTION-SAMPLES",
+    "chinese_name": "幼体群闲逛候选航向数",
+    "english_name": "DIRECTION_SAMPLES",
+    "system": "flow",
+    "category": "movement",
+    "purpose": "每轮采样先选随机相位，再均匀发出候选角度。",
+    "official_design_value": "UNKNOWN",
+    "proposed_design_value": "12",
+    "current_implementation_value": "N/A",
+    "default_value": "N/A",
+    "runtime_effective_value": "N/A",
+    "data_type": "int",
+    "unit": "个",
+    "minimum": "N/A",
+    "maximum": "UNKNOWN",
+    "range_scope": "仅守护副本幼体群。具体范围、换算及回退见公式。",
+    "step": "N/A",
+    "formula_ids": [],
+    "calculation_dependencies": [],
+    "use_conditions": "守护副本平静闲逛，警报冻结优先。段长和停留仅用于闲逛。",
+    "affected_modules": [
+        "scripts/guard_loop/juvenile_group.gd",
+        "scripts/guard_loop/guard_map.gd",
+        "tests/guard_life_test.gd"
+    ],
+    "data_source": "G02 自然闲逛调整及三个种子的实际守护副本回放。",
+    "file_path": "scripts/guard_loop/juvenile_group.gd",
+    "scene_name": "main_guard.tscn",
+    "node_path": "script",
+    "script_or_resource_property": "DIRECTION_SAMPLES",
+    "source_line": 4,
+    "git_commit": "eabf91f + G02 自然闲逛",
+    "last_verified": "2026-11-25",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [
+        {
+            "file": "scripts/guard_loop/juvenile_group.gd",
+            "node": "JuvenileGroup",
+            "property": "_sample_legs"
+        }
+    ],
+    "history": [
+        {
+            "date": "2026-11-25",
+            "git_commit": "eabf91f + G02 自然闲逛",
+            "before": "N/A",
+            "after": "12",
+            "reason": "平静幼体缓起、缓停、短歇和有方向地游荡。",
+            "approval": "PROPOSED，具体数值和窗口观感待确认"
+        },
+        {
+            "date": "2026-11-25",
+            "git_commit": "eabf91f + G02 跨水域游荡",
+            "before": "12",
+            "after": "N/A",
+            "reason": "局部选段替换为全图连通水域导航与独立节奏。",
+            "approval": "用户确认全图相连水域探索与途中停歇"
+        }
+    ],
+    "design_status": "DEPRECATED",
+    "implementation_status": "NOT_IMPLEMENTED",
+    "verification_scope": "保留旧版局部闲逛数值与试验历史，当前版本不读取。",
+    "replaced_by_parameter_id": "PAR-FLOW-JUVENILE-GROUP-WATER-CELL-SPACING-M"
+},
+{
+    "parameter_id": "PAR-FLOW-JUVENILE-GROUP-SWIM-SPEED-LIMIT-MPS",
+    "chinese_name": "幼体游动硬上限",
+    "english_name": "SWIM_SPEED_LIMIT_MPS",
+    "system": "flow",
+    "category": "movement",
+    "purpose": "闲逛与安全靠近均限制游速，即使 Inspector 值更高也钳制。",
+    "official_design_value": "0.42",
+    "proposed_design_value": "N/A",
+    "current_implementation_value": "0.42",
+    "default_value": "0.42",
+    "runtime_effective_value": "守护副本采用源码默认值，长回放与短回归证据见本地日志。",
+    "data_type": "float",
+    "unit": "m/s",
+    "minimum": "0",
+    "maximum": "UNKNOWN",
+    "range_scope": "守护副本，适用条件和实际限幅见公式。",
+    "step": "N/A",
+    "formula_ids": [
+        "F-G02-JUVENILE-GROUP-STEP"
+    ],
+    "calculation_dependencies": [],
+    "use_conditions": "幼体群游动或连通查询。",
+    "affected_modules": [
+        "scripts/guard_loop/juvenile_group.gd",
+        "scripts/guard_loop/juvenile_water_roam.gd"
+    ],
+    "data_source": "G02 跨水域游荡实现与正常入口回放。",
+    "file_path": "scripts/guard_loop/juvenile_group.gd",
+    "scene_name": "main_guard.tscn",
+    "node_path": "script",
+    "script_or_resource_property": "SWIM_SPEED_LIMIT_MPS",
+    "source_line": 6,
+    "git_commit": "eabf91f + G02 跨水域游荡",
+    "last_verified": "2026-11-25",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [
+        {
+            "file": "scripts/guard_loop/juvenile_group.gd",
+            "node": "JuvenileGroup",
+            "property": "SWIM_SPEED_LIMIT_MPS"
+        }
+    ],
+    "history": [
+        {
+            "date": "2026-11-25",
+            "git_commit": "eabf91f + G02 跨水域游荡",
+            "before": "N/A",
+            "after": "0.42",
+            "reason": "全图水域探索、弧线、变速与自然停歇。",
+            "approval": "用户确认续用原速度的上限"
+        }
+    ],
+    "design_status": "CONFIRMED",
+    "implementation_status": "IMPLEMENTED",
+    "verification_scope": "Godot 4.7.2 定向证据见 logs/agent_workflow/g02_open_water/。窗口观感 UNVERIFIED。"
+},
+{
+    "parameter_id": "PAR-FLOW-JUVENILE-GROUP-SWIM-SECONDS",
+    "chinese_name": "幼体连续游动时间",
+    "english_name": "swim_seconds",
+    "system": "flow",
+    "category": "movement",
+    "purpose": "独立于选路。每次开游随机取经过时间，临近到期逐步减速。",
+    "official_design_value": "UNKNOWN",
+    "proposed_design_value": "Vector2(8.0, 20.0)",
+    "current_implementation_value": "Vector2(8.0, 20.0)",
+    "default_value": "Vector2(8.0, 20.0)",
+    "runtime_effective_value": "守护副本采用源码默认值，长回放与短回归证据见本地日志。",
+    "data_type": "Vector2",
+    "unit": "s",
+    "minimum": "N/A",
+    "maximum": "UNKNOWN",
+    "range_scope": "守护副本，适用条件和实际限幅见公式。",
+    "step": "N/A",
+    "formula_ids": [
+        "F-G02-JUVENILE-GROUP-WANDER"
+    ],
+    "calculation_dependencies": [],
+    "use_conditions": "幼体群游动或连通查询。",
+    "affected_modules": [
+        "scripts/guard_loop/juvenile_group.gd",
+        "scripts/guard_loop/juvenile_water_roam.gd"
+    ],
+    "data_source": "G02 跨水域游荡实现与正常入口回放。",
+    "file_path": "scripts/guard_loop/juvenile_group.gd",
+    "scene_name": "main_guard.tscn",
+    "node_path": "script",
+    "script_or_resource_property": "swim_seconds",
+    "source_line": 11,
+    "git_commit": "eabf91f + G02 跨水域游荡",
+    "last_verified": "2026-11-25",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [
+        {
+            "file": "scripts/guard_loop/juvenile_group.gd",
+            "node": "JuvenileGroup",
+            "property": "swim_seconds"
+        }
+    ],
+    "history": [
+        {
+            "date": "2026-11-25",
+            "git_commit": "eabf91f + G02 跨水域游荡",
+            "before": "N/A",
+            "after": "Vector2(8.0, 20.0)",
+            "reason": "全图水域探索、弧线、变速与自然停歇。",
+            "approval": "PROPOSED，节奏与观感待确认"
+        }
+    ],
+    "design_status": "PROPOSED",
+    "implementation_status": "IMPLEMENTED",
+    "verification_scope": "Godot 4.7.2 定向证据见 logs/agent_workflow/g02_open_water/。窗口观感 UNVERIFIED。"
+},
+{
+    "parameter_id": "PAR-FLOW-JUVENILE-GROUP-SLOW-PACE-RATIO",
+    "chinese_name": "幼体慢巡航速度比例",
+    "english_name": "slow_pace_ratio",
+    "system": "flow",
+    "category": "movement",
+    "purpose": "决定节奏波谷，转弯、刹停可更慢。",
+    "official_design_value": "UNKNOWN",
+    "proposed_design_value": "0.48",
+    "current_implementation_value": "0.48",
+    "default_value": "0.48",
+    "runtime_effective_value": "守护副本采用源码默认值，长回放与短回归证据见本地日志。",
+    "data_type": "float",
+    "unit": "比率",
+    "minimum": "0",
+    "maximum": "UNKNOWN",
+    "range_scope": "守护副本，适用条件和实际限幅见公式。",
+    "step": "N/A",
+    "formula_ids": [
+        "F-G02-JUVENILE-GROUP-STEP"
+    ],
+    "calculation_dependencies": [],
+    "use_conditions": "幼体群游动或连通查询。",
+    "affected_modules": [
+        "scripts/guard_loop/juvenile_group.gd",
+        "scripts/guard_loop/juvenile_water_roam.gd"
+    ],
+    "data_source": "G02 跨水域游荡实现与正常入口回放。",
+    "file_path": "scripts/guard_loop/juvenile_group.gd",
+    "scene_name": "main_guard.tscn",
+    "node_path": "script",
+    "script_or_resource_property": "slow_pace_ratio",
+    "source_line": 13,
+    "git_commit": "eabf91f + G02 跨水域游荡",
+    "last_verified": "2026-11-25",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [
+        {
+            "file": "scripts/guard_loop/juvenile_group.gd",
+            "node": "JuvenileGroup",
+            "property": "slow_pace_ratio"
+        }
+    ],
+    "history": [
+        {
+            "date": "2026-11-25",
+            "git_commit": "eabf91f + G02 跨水域游荡",
+            "before": "N/A",
+            "after": "0.48",
+            "reason": "全图水域探索、弧线、变速与自然停歇。",
+            "approval": "PROPOSED，节奏与观感待确认"
+        }
+    ],
+    "design_status": "PROPOSED",
+    "implementation_status": "IMPLEMENTED",
+    "verification_scope": "Godot 4.7.2 定向证据见 logs/agent_workflow/g02_open_water/。窗口观感 UNVERIFIED。"
+},
+{
+    "parameter_id": "PAR-FLOW-JUVENILE-GROUP-PACE-PERIOD-S",
+    "chinese_name": "幼体快慢与游弧周期",
+    "english_name": "pace_period_s",
+    "system": "flow",
+    "category": "movement",
+    "purpose": "游动阶段更新相位，驱动游速和弧线摆幅。",
+    "official_design_value": "UNKNOWN",
+    "proposed_design_value": "7.5",
+    "current_implementation_value": "7.5",
+    "default_value": "7.5",
+    "runtime_effective_value": "守护副本采用源码默认值，长回放与短回归证据见本地日志。",
+    "data_type": "float",
+    "unit": "s",
+    "minimum": "0",
+    "maximum": "UNKNOWN",
+    "range_scope": "守护副本，适用条件和实际限幅见公式。",
+    "step": "N/A",
+    "formula_ids": [
+        "F-G02-JUVENILE-GROUP-STEP"
+    ],
+    "calculation_dependencies": [],
+    "use_conditions": "幼体群游动或连通查询。",
+    "affected_modules": [
+        "scripts/guard_loop/juvenile_group.gd",
+        "scripts/guard_loop/juvenile_water_roam.gd"
+    ],
+    "data_source": "G02 跨水域游荡实现与正常入口回放。",
+    "file_path": "scripts/guard_loop/juvenile_group.gd",
+    "scene_name": "main_guard.tscn",
+    "node_path": "script",
+    "script_or_resource_property": "pace_period_s",
+    "source_line": 14,
+    "git_commit": "eabf91f + G02 跨水域游荡",
+    "last_verified": "2026-11-25",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [
+        {
+            "file": "scripts/guard_loop/juvenile_group.gd",
+            "node": "JuvenileGroup",
+            "property": "pace_period_s"
+        }
+    ],
+    "history": [
+        {
+            "date": "2026-11-25",
+            "git_commit": "eabf91f + G02 跨水域游荡",
+            "before": "N/A",
+            "after": "7.5",
+            "reason": "全图水域探索、弧线、变速与自然停歇。",
+            "approval": "PROPOSED，节奏与观感待确认"
+        }
+    ],
+    "design_status": "PROPOSED",
+    "implementation_status": "IMPLEMENTED",
+    "verification_scope": "Godot 4.7.2 定向证据见 logs/agent_workflow/g02_open_water/。窗口观感 UNVERIFIED。"
+},
+{
+    "parameter_id": "PAR-FLOW-JUVENILE-GROUP-CURVE-DEGREES",
+    "chinese_name": "幼体开阔水域偏航幅度",
+    "english_name": "curve_degrees",
+    "system": "flow",
+    "category": "movement",
+    "purpose": "以适量偏航形成自然弧线，近弯并入当前水路，实际扫掠受阻时回退到水路朝向。",
+    "official_design_value": "UNKNOWN",
+    "proposed_design_value": "9.0",
+    "current_implementation_value": "9.0",
+    "default_value": "9.0",
+    "runtime_effective_value": "守护副本采用源码默认值，长回放与短回归证据见本地日志。",
+    "data_type": "float",
+    "unit": "°",
+    "minimum": "0",
+    "maximum": "UNKNOWN",
+    "range_scope": "守护副本，适用条件和实际限幅见公式。",
+    "step": "N/A",
+    "formula_ids": [
+        "F-G02-JUVENILE-GROUP-STEP"
+    ],
+    "calculation_dependencies": [],
+    "use_conditions": "幼体群游动或连通查询。",
+    "affected_modules": [
+        "scripts/guard_loop/juvenile_group.gd",
+        "scripts/guard_loop/juvenile_water_roam.gd"
+    ],
+    "data_source": "G02 跨水域游荡实现与正常入口回放。",
+    "file_path": "scripts/guard_loop/juvenile_group.gd",
+    "scene_name": "main_guard.tscn",
+    "node_path": "script",
+    "script_or_resource_property": "curve_degrees",
+    "source_line": 15,
+    "git_commit": "eabf91f + G02 跨水域游荡",
+    "last_verified": "2026-11-25",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [
+        {
+            "file": "scripts/guard_loop/juvenile_group.gd",
+            "node": "JuvenileGroup",
+            "property": "curve_degrees"
+        }
+    ],
+    "history": [
+        {
+            "date": "2026-11-25",
+            "git_commit": "eabf91f + G02 跨水域游荡",
+            "before": "N/A",
+            "after": "9.0",
+            "reason": "全图水域探索、弧线、变速与自然停歇。",
+            "approval": "PROPOSED，节奏与观感待确认"
+        }
+    ],
+    "design_status": "PROPOSED",
+    "implementation_status": "IMPLEMENTED",
+    "verification_scope": "Godot 4.7.2 定向证据见 logs/agent_workflow/g02_open_water/。窗口观感 UNVERIFIED。"
+},
+{
+    "parameter_id": "PAR-FLOW-JUVENILE-GROUP-CORNER-LOOKAHEAD-M",
+    "chinese_name": "幼体弯道前视距离",
+    "english_name": "corner_lookahead_m",
+    "system": "flow",
+    "category": "movement",
+    "purpose": "前视窗口内仅在全群扫掠通过时提前转入下一段。",
+    "official_design_value": "UNKNOWN",
+    "proposed_design_value": "0.70",
+    "current_implementation_value": "0.70",
+    "default_value": "0.70",
+    "runtime_effective_value": "守护副本采用源码默认值，长回放与短回归证据见本地日志。",
+    "data_type": "float",
+    "unit": "m",
+    "minimum": "0",
+    "maximum": "UNKNOWN",
+    "range_scope": "守护副本，适用条件和实际限幅见公式。",
+    "step": "N/A",
+    "formula_ids": [
+        "F-G02-JUVENILE-GROUP-STEP"
+    ],
+    "calculation_dependencies": [],
+    "use_conditions": "幼体群游动或连通查询。",
+    "affected_modules": [
+        "scripts/guard_loop/juvenile_group.gd",
+        "scripts/guard_loop/juvenile_water_roam.gd"
+    ],
+    "data_source": "G02 跨水域游荡实现与正常入口回放。",
+    "file_path": "scripts/guard_loop/juvenile_group.gd",
+    "scene_name": "main_guard.tscn",
+    "node_path": "script",
+    "script_or_resource_property": "corner_lookahead_m",
+    "source_line": 16,
+    "git_commit": "eabf91f + G02 跨水域游荡",
+    "last_verified": "2026-11-25",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [
+        {
+            "file": "scripts/guard_loop/juvenile_group.gd",
+            "node": "JuvenileGroup",
+            "property": "corner_lookahead_m"
+        }
+    ],
+    "history": [
+        {
+            "date": "2026-11-25",
+            "git_commit": "eabf91f + G02 跨水域游荡",
+            "before": "N/A",
+            "after": "0.70",
+            "reason": "全图水域探索、弧线、变速与自然停歇。",
+            "approval": "PROPOSED，节奏与观感待确认"
+        }
+    ],
+    "design_status": "PROPOSED",
+    "implementation_status": "IMPLEMENTED",
+    "verification_scope": "Godot 4.7.2 定向证据见 logs/agent_workflow/g02_open_water/。窗口观感 UNVERIFIED。"
+},
+{
+    "parameter_id": "PAR-FLOW-JUVENILE-GROUP-WATER-CELL-SPACING-M",
+    "chinese_name": "幼体水域连通采样间距",
+    "english_name": "CELL_SPACING_M",
+    "system": "flow",
+    "category": "movement",
+    "purpose": "从出生中心查找相邻水域格，五只的实体预扫通过时连接。",
+    "official_design_value": "UNKNOWN",
+    "proposed_design_value": "2.0",
+    "current_implementation_value": "2.0",
+    "default_value": "2.0",
+    "runtime_effective_value": "守护副本采用源码默认值，长回放与短回归证据见本地日志。",
+    "data_type": "float",
+    "unit": "m",
+    "minimum": "0",
+    "maximum": "UNKNOWN",
+    "range_scope": "守护副本，适用条件和实际限幅见公式。",
+    "step": "N/A",
+    "formula_ids": [
+        "F-G02-JUVENILE-GROUP-WANDER"
+    ],
+    "calculation_dependencies": [],
+    "use_conditions": "幼体群游动或连通查询。",
+    "affected_modules": [
+        "scripts/guard_loop/juvenile_group.gd",
+        "scripts/guard_loop/juvenile_water_roam.gd"
+    ],
+    "data_source": "G02 跨水域游荡实现与正常入口回放。",
+    "file_path": "scripts/guard_loop/juvenile_water_roam.gd",
+    "scene_name": "main_guard.tscn",
+    "node_path": "script",
+    "script_or_resource_property": "CELL_SPACING_M",
+    "source_line": 4,
+    "git_commit": "eabf91f + G02 跨水域游荡",
+    "last_verified": "2026-11-25",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [
+        {
+            "file": "scripts/guard_loop/juvenile_water_roam.gd",
+            "node": "WaterRoam",
+            "property": "CELL_SPACING_M"
+        }
+    ],
+    "history": [
+        {
+            "date": "2026-11-25",
+            "git_commit": "eabf91f + G02 跨水域游荡",
+            "before": "N/A",
+            "after": "2.0",
+            "reason": "全图水域探索、弧线、变速与自然停歇。",
+            "approval": "PROPOSED，节奏与观感待确认"
+        }
+    ],
+    "design_status": "PROPOSED",
+    "implementation_status": "IMPLEMENTED",
+    "verification_scope": "Godot 4.7.2 定向证据见 logs/agent_workflow/g02_open_water/。窗口观感 UNVERIFIED。"
+},
+{
+    "parameter_id": "PAR-FLOW-JUVENILE-GROUP-WATER-AREA-WIDTH-M",
+    "chinese_name": "幼体探索水域计数分区宽度",
+    "english_name": "AREA_WIDTH_M",
+    "system": "flow",
+    "category": "movement",
+    "purpose": "按 X/Z 向下取整分区，进入新区记数。候选探索距离以 距离 / (距离 + 分区宽度) 计算有界偏好。",
+    "official_design_value": "UNKNOWN",
+    "proposed_design_value": "10.0",
+    "current_implementation_value": "10.0",
+    "default_value": "10.0",
+    "runtime_effective_value": "守护副本采用源码默认值，长回放与短回归证据见本地日志。",
+    "data_type": "float",
+    "unit": "m",
+    "minimum": "0",
+    "maximum": "UNKNOWN",
+    "range_scope": "守护副本，适用条件和实际限幅见公式。",
+    "step": "N/A",
+    "formula_ids": [
+        "F-G02-JUVENILE-GROUP-WANDER"
+    ],
+    "calculation_dependencies": [],
+    "use_conditions": "幼体群游动或连通查询。",
+    "affected_modules": [
+        "scripts/guard_loop/juvenile_group.gd",
+        "scripts/guard_loop/juvenile_water_roam.gd"
+    ],
+    "data_source": "G02 跨水域游荡实现与正常入口回放。",
+    "file_path": "scripts/guard_loop/juvenile_water_roam.gd",
+    "scene_name": "main_guard.tscn",
+    "node_path": "script",
+    "script_or_resource_property": "AREA_WIDTH_M",
+    "source_line": 5,
+    "git_commit": "eabf91f + G02 跨水域游荡",
+    "last_verified": "2026-11-25",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [
+        {
+            "file": "scripts/guard_loop/juvenile_water_roam.gd",
+            "node": "WaterRoam",
+            "property": "AREA_WIDTH_M"
+        }
+    ],
+    "history": [
+        {
+            "date": "2026-11-25",
+            "git_commit": "eabf91f + G02 跨水域游荡",
+            "before": "N/A",
+            "after": "10.0",
+            "reason": "全图水域探索、弧线、变速与自然停歇。",
+            "approval": "PROPOSED，节奏与观感待确认"
+        },
+        {
+            "date": "2026-11-26",
+            "git_commit": "eabf91f + G02 母体游动偏好",
+            "before": "10.0 m，候选距离 / 分区宽度",
+            "after": "10.0 m，候选距离 / (候选距离 + 分区宽度)",
+            "reason": "限制跨区探索得分，保留母体拉近群体的作用。",
+            "approval": "玩法已要求，尺度 PROPOSED"
+        }
+    ],
+    "design_status": "PROPOSED",
+    "implementation_status": "IMPLEMENTED",
+    "verification_scope": "Godot 4.7.2 定向证据见 logs/agent_workflow/g02_open_water/。窗口观感 UNVERIFIED。"
+},
+{
+    "parameter_id": "PAR-FLOW-JUVENILE-GROUP-MEMBER-RADIUS-M",
+    "chinese_name": "幼体个体活动半径",
+    "english_name": "member_radius_m",
+    "system": "flow",
+    "category": "movement",
+    "purpose": "活动范围以实时群体中心限制，同时约束游动引导中心附近的位置。有效半径至少包含开局最外侧个体。",
+    "official_design_value": "UNKNOWN",
+    "proposed_design_value": "2.5",
+    "current_implementation_value": "2.5",
+    "default_value": "2.5",
+    "runtime_effective_value": "两次长回放中，距实际群中心最大约 2.499 m。",
+    "data_type": "float",
+    "unit": "m",
+    "minimum": "0",
+    "maximum": "UNKNOWN",
+    "range_scope": "守护副本个体游动，配置与实际约束见公式。",
+    "step": "N/A",
+    "formula_ids": [
+        "F-G02-JUVENILE-SHOAL"
+    ],
+    "calculation_dependencies": [
+        "PAR-FLOW-JUVENILE-GROUP-OPENING-FORMATION"
+    ],
+    "use_conditions": "G02 守护副本。警报冻结优先。",
+    "affected_modules": [
+        "scripts/guard_loop/juvenile_group.gd",
+        "scripts/guard_loop/juvenile_shoal.gd",
+        "tests/guard_life_test.gd"
+    ],
+    "data_source": "用户 G02 个体幼体更新与实际地图回放。",
+    "file_path": "scripts/guard_loop/juvenile_group.gd",
+    "scene_name": "main_guard.tscn",
+    "node_path": "script",
+    "script_or_resource_property": "member_radius_m",
+    "source_line": 17,
+    "git_commit": "eabf91f + G02 个体幼体",
+    "last_verified": "2026-11-25",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [
+        {
+            "file": "scripts/guard_loop/juvenile_group.gd",
+            "node": "JuvenileGroup",
+            "property": "member_radius_m"
+        }
+    ],
+    "history": [
+        {
+            "date": "2026-11-25",
+            "git_commit": "eabf91f + G02 个体幼体",
+            "before": "N/A",
+            "after": "2.5",
+            "reason": "为幼体提供独立状态、活动半径及窄道通过。",
+            "approval": "PROPOSED，具体取值和窗口观感待人工确认"
+        }
+    ],
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "两次长回放中，距实际群中心最大约 2.499 m。 见 logs/agent_workflow/g02_free_shoal/。"
+},
+{
+    "parameter_id": "PAR-FLOW-JUVENILE-GROUP-MEMBER-ACTIVITY-SECONDS",
+    "chinese_name": "幼体个体活动时长",
+    "english_name": "member_activity_seconds",
+    "system": "flow",
+    "category": "movement",
+    "purpose": "跟游或探索按个体独立抽取时间，休息沿用现有休息区间。",
+    "official_design_value": "UNKNOWN",
+    "proposed_design_value": "Vector2(3.0, 8.0)",
+    "current_implementation_value": "Vector2(3.0, 8.0)",
+    "default_value": "Vector2(3.0, 8.0)",
+    "runtime_effective_value": "两次长回放均观测到个体彻底停歇时，同伴仍在游。",
+    "data_type": "Vector2",
+    "unit": "s",
+    "minimum": "N/A",
+    "maximum": "UNKNOWN",
+    "range_scope": "守护副本个体游动，配置与实际约束见公式。",
+    "step": "N/A",
+    "formula_ids": [
+        "F-G02-JUVENILE-SHOAL"
+    ],
+    "calculation_dependencies": [
+        "PAR-FLOW-JUVENILE-GROUP-OPENING-FORMATION"
+    ],
+    "use_conditions": "G02 守护副本。警报冻结优先。",
+    "affected_modules": [
+        "scripts/guard_loop/juvenile_group.gd",
+        "scripts/guard_loop/juvenile_shoal.gd",
+        "tests/guard_life_test.gd"
+    ],
+    "data_source": "用户 G02 个体幼体更新与实际地图回放。",
+    "file_path": "scripts/guard_loop/juvenile_group.gd",
+    "scene_name": "main_guard.tscn",
+    "node_path": "script",
+    "script_or_resource_property": "member_activity_seconds",
+    "source_line": 18,
+    "git_commit": "eabf91f + G02 个体幼体",
+    "last_verified": "2026-11-25",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [
+        {
+            "file": "scripts/guard_loop/juvenile_group.gd",
+            "node": "JuvenileGroup",
+            "property": "member_activity_seconds"
+        }
+    ],
+    "history": [
+        {
+            "date": "2026-11-25",
+            "git_commit": "eabf91f + G02 个体幼体",
+            "before": "N/A",
+            "after": "Vector2(3.0, 8.0)",
+            "reason": "为幼体提供独立状态、活动半径及窄道通过。",
+            "approval": "PROPOSED，具体取值和窗口观感待人工确认"
+        }
+    ],
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "两次长回放均观测到个体彻底停歇时，同伴仍在游。 见 logs/agent_workflow/g02_free_shoal/。"
+},
+{
+    "parameter_id": "PAR-FLOW-JUVENILE-GROUP-PASSAGE-PROBE-M",
+    "chinese_name": "幼体群窄道前探",
+    "english_name": "passage_probe_m",
+    "system": "flow",
+    "category": "movement",
+    "purpose": "沿当前引导朝向检查五个通行位置所需的净空，空间不足时提前收拢。",
+    "official_design_value": "UNKNOWN",
+    "proposed_design_value": "2.0",
+    "current_implementation_value": "2.0",
+    "default_value": "2.0",
+    "runtime_effective_value": "前探仍为 2.0 m，探测半径按通行位置和身体半径推导，当前地图约 2.353 m。",
+    "data_type": "float",
+    "unit": "m",
+    "minimum": "0",
+    "maximum": "UNKNOWN",
+    "range_scope": "守护副本个体游动，配置与实际约束见公式。",
+    "step": "N/A",
+    "formula_ids": [
+        "F-G02-JUVENILE-SHOAL"
+    ],
+    "calculation_dependencies": [
+        "PAR-FLOW-JUVENILE-GROUP-OPENING-FORMATION"
+    ],
+    "use_conditions": "G02 守护副本。警报冻结优先。",
+    "affected_modules": [
+        "scripts/guard_loop/juvenile_group.gd",
+        "scripts/guard_loop/juvenile_shoal.gd",
+        "tests/guard_life_test.gd"
+    ],
+    "data_source": "用户 G02 个体幼体更新与实际地图回放。",
+    "file_path": "scripts/guard_loop/juvenile_group.gd",
+    "scene_name": "main_guard.tscn",
+    "node_path": "script",
+    "script_or_resource_property": "passage_probe_m",
+    "source_line": 19,
+    "git_commit": "eabf91f + G02 个体幼体",
+    "last_verified": "2026-11-26",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [
+        {
+            "file": "scripts/guard_loop/juvenile_group.gd",
+            "node": "JuvenileGroup",
+            "property": "passage_probe_m"
+        }
+    ],
+    "history": [
+        {
+            "date": "2026-11-25",
+            "git_commit": "eabf91f + G02 个体幼体",
+            "before": "N/A",
+            "after": "2.0",
+            "reason": "为幼体提供独立状态、活动半径及窄道通过。",
+            "approval": "PROPOSED，具体取值和窗口观感待人工确认"
+        },
+        {
+            "date": "2026-11-26",
+            "git_commit": "eabf91f + G02 远端整队修复",
+            "before": "2.0 m 前探，探测半径 = 活动半径 + 身体半径",
+            "after": "2.0 m 前探，探测半径 = max(通行位置水平偏移 + 对应身体半径)",
+            "reason": "避免岸线压缩活动空间时五只长时间固定成队形。",
+            "approval": "既有设计，窗口观感 UNVERIFIED"
+        }
+    ],
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "真实地图远端回放覆盖东侧水道、下游及收拢后重新散开。窗口观感 UNVERIFIED。见 logs/agent_workflow/g02_post_spawn/。"
+},
+{
+    "parameter_id": "PAR-FLOW-JUVENILE-GROUP-SOFT-LEASH-RATIO",
+    "chinese_name": "幼体开始靠拢比例",
+    "english_name": "SOFT_LEASH_RATIO",
+    "system": "flow",
+    "category": "movement",
+    "purpose": "开放水域的个体远离引导中心超过有效半径乘该系数时，优先靠回，探索目标也采样在此区间。",
+    "official_design_value": "UNKNOWN",
+    "proposed_design_value": "0.80",
+    "current_implementation_value": "0.80",
+    "default_value": "0.80",
+    "runtime_effective_value": "窗口观感 UNVERIFIED，两次长回放中个体变化和硬边界已核对。",
+    "data_type": "float",
+    "unit": "比率",
+    "minimum": "0",
+    "maximum": "UNKNOWN",
+    "range_scope": "守护副本个体游动，配置与实际约束见公式。",
+    "step": "N/A",
+    "formula_ids": [
+        "F-G02-JUVENILE-SHOAL"
+    ],
+    "calculation_dependencies": [
+        "PAR-FLOW-JUVENILE-GROUP-OPENING-FORMATION"
+    ],
+    "use_conditions": "G02 守护副本。警报冻结优先。",
+    "affected_modules": [
+        "scripts/guard_loop/juvenile_group.gd",
+        "scripts/guard_loop/juvenile_shoal.gd",
+        "tests/guard_life_test.gd"
+    ],
+    "data_source": "用户 G02 个体幼体更新与实际地图回放。",
+    "file_path": "scripts/guard_loop/juvenile_shoal.gd",
+    "scene_name": "main_guard.tscn",
+    "node_path": "script",
+    "script_or_resource_property": "SOFT_LEASH_RATIO",
+    "source_line": 6,
+    "git_commit": "eabf91f + G02 个体幼体",
+    "last_verified": "2026-11-25",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [
+        {
+            "file": "scripts/guard_loop/juvenile_shoal.gd",
+            "node": "JuvenileShoal",
+            "property": "SOFT_LEASH_RATIO"
+        }
+    ],
+    "history": [
+        {
+            "date": "2026-11-25",
+            "git_commit": "eabf91f + G02 个体幼体",
+            "before": "N/A",
+            "after": "0.80",
+            "reason": "为幼体提供独立状态、活动半径及窄道通过。",
+            "approval": "PROPOSED，具体取值和窗口观感待人工确认"
+        }
+    ],
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "窗口观感 UNVERIFIED，两次长回放中个体变化和硬边界已核对。 见 logs/agent_workflow/g02_free_shoal/。"
+},
+{
+    "parameter_id": "PAR-FLOW-JUVENILE-GROUP-PASSAGE-READY-M",
+    "chinese_name": "幼体窄道接近容差",
+    "english_name": "PASSAGE_READY_M",
+    "system": "flow",
+    "category": "movement",
+    "purpose": "收拢后，所有幼体都接近临时通行位置才继续引导中心。",
+    "official_design_value": "UNKNOWN",
+    "proposed_design_value": "0.08",
+    "current_implementation_value": "0.08",
+    "default_value": "0.08",
+    "runtime_effective_value": "两次长回放的窄道最长群中心停留约 6.4 秒，随后继续。",
+    "data_type": "float",
+    "unit": "m",
+    "minimum": "0",
+    "maximum": "UNKNOWN",
+    "range_scope": "守护副本个体游动，配置与实际约束见公式。",
+    "step": "N/A",
+    "formula_ids": [
+        "F-G02-JUVENILE-SHOAL"
+    ],
+    "calculation_dependencies": [
+        "PAR-FLOW-JUVENILE-GROUP-OPENING-FORMATION"
+    ],
+    "use_conditions": "G02 守护副本。警报冻结优先。",
+    "affected_modules": [
+        "scripts/guard_loop/juvenile_group.gd",
+        "scripts/guard_loop/juvenile_shoal.gd",
+        "tests/guard_life_test.gd"
+    ],
+    "data_source": "用户 G02 个体幼体更新与实际地图回放。",
+    "file_path": "scripts/guard_loop/juvenile_shoal.gd",
+    "scene_name": "main_guard.tscn",
+    "node_path": "script",
+    "script_or_resource_property": "PASSAGE_READY_M",
+    "source_line": 7,
+    "git_commit": "eabf91f + G02 个体幼体",
+    "last_verified": "2026-11-25",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [
+        {
+            "file": "scripts/guard_loop/juvenile_shoal.gd",
+            "node": "JuvenileShoal",
+            "property": "PASSAGE_READY_M"
+        }
+    ],
+    "history": [
+        {
+            "date": "2026-11-25",
+            "git_commit": "eabf91f + G02 个体幼体",
+            "before": "N/A",
+            "after": "0.08",
+            "reason": "为幼体提供独立状态、活动半径及窄道通过。",
+            "approval": "PROPOSED，具体取值和窗口观感待人工确认"
+        }
+    ],
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "两次长回放的窄道最长群中心停留约 6.4 秒，随后继续。 见 logs/agent_workflow/g02_free_shoal/。"
+},
+{
+    "parameter_id": "PAR-FLOW-JUVENILE-GROUP-MEMBER-AVOID-TURNS",
+    "chinese_name": "幼体个体局部避让角",
+    "english_name": "AVOID_TURNS",
+    "system": "flow",
+    "category": "movement",
+    "purpose": "由直向到两侧尝试移动小步；自由探索也用这些角度选取静态可达的活动点。",
+    "official_design_value": "UNKNOWN",
+    "proposed_design_value": "[0, π/4, −π/4, π/2, −π/2]",
+    "current_implementation_value": "[0, π/4, −π/4, π/2, −π/2]",
+    "default_value": "[0, π/4, −π/4, π/2, −π/2]",
+    "runtime_effective_value": "两次长回放同伴最小中心距约 1.030 m。",
+    "data_type": "Array[float]",
+    "unit": "rad",
+    "minimum": "N/A",
+    "maximum": "UNKNOWN",
+    "range_scope": "守护副本个体游动，配置与实际约束见公式。",
+    "step": "N/A",
+    "formula_ids": [
+        "F-G02-JUVENILE-SHOAL"
+    ],
+    "calculation_dependencies": [
+        "PAR-FLOW-JUVENILE-GROUP-OPENING-FORMATION"
+    ],
+    "use_conditions": "G02 守护副本。警报冻结优先。",
+    "affected_modules": [
+        "scripts/guard_loop/juvenile_group.gd",
+        "scripts/guard_loop/juvenile_shoal.gd",
+        "tests/guard_life_test.gd"
+    ],
+    "data_source": "用户 G02 个体幼体更新与实际地图回放。",
+    "file_path": "scripts/guard_loop/juvenile_shoal.gd",
+    "scene_name": "main_guard.tscn",
+    "node_path": "script",
+    "script_or_resource_property": "AVOID_TURNS",
+    "source_line": 8,
+    "git_commit": "eabf91f + G02 个体幼体",
+    "last_verified": "2026-11-26",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [
+        {
+            "file": "scripts/guard_loop/juvenile_shoal.gd",
+            "node": "JuvenileShoal",
+            "property": "AVOID_TURNS"
+        },
+        {
+            "file": "scripts/guard_loop/juvenile_shoal.gd",
+            "node": "JuvenileShoal",
+            "property": "_choose_activity"
+        }
+    ],
+    "history": [
+        {
+            "date": "2026-11-25",
+            "git_commit": "eabf91f + G02 个体幼体",
+            "before": "N/A",
+            "after": "[0, π/4, −π/4, π/2, −π/2]",
+            "reason": "为幼体提供独立状态、活动半径及窄道通过。",
+            "approval": "PROPOSED，具体取值和窗口观感待人工确认"
+        },
+        {
+            "date": "2026-11-26",
+            "git_commit": "eabf91f + G02 远端整队修复",
+            "before": "现有角度用于逐步避让",
+            "after": "角度不变，另用于选取静态可达的探索点",
+            "reason": "岸边的探索点可能落在陆地或隔着障碍。",
+            "approval": "既有设计，窗口观感 UNVERIFIED"
+        }
+    ],
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "远端回放验证实际转向换位与水域约束。窗口观感 UNVERIFIED。见 logs/agent_workflow/g02_post_spawn/。"
+},
+{
+    "parameter_id": "PAR-PRESENTATION-GUARD-JUVENILE-WATERLINE-BLEND",
+    "chinese_name": "幼体骨盆至头部水线比例",
+    "english_name": "waterline_blend",
+    "system": "presentation",
+    "category": "animation",
+    "purpose": "在骨盆和头骨根的高度之间标定静浮水线。",
+    "official_design_value": "UNKNOWN",
+    "proposed_design_value": "0.62",
+    "current_implementation_value": "0.62",
+    "default_value": "0.62",
+    "runtime_effective_value": "同入口骨点样本中水面约 −0.135 m，骨盆约 −0.263 m，头骨约 −0.051 m。",
+    "data_type": "float",
+    "unit": "比率",
+    "minimum": "0",
+    "maximum": "1",
+    "range_scope": "Inspector 百分位控制，实际世界高度还受网格底面和骨骼状态影响。",
+    "step": "0.01",
+    "formula_ids": [
+        "F-G02-JUVENILE-WATER-POSE"
+    ],
+    "calculation_dependencies": [],
+    "use_conditions": "守护副本的五只幼体水面展示。",
+    "affected_modules": [
+        "scripts/guard_loop/guard_loop.gd",
+        "scripts/guard_loop/juvenile_water_visual.gd"
+    ],
+    "data_source": "G02 Godot 实时展示与实际守护副本定向检查。",
+    "file_path": "scripts/guard_loop/juvenile_water_visual.gd",
+    "scene_name": "main_guard.tscn",
+    "node_path": "script",
+    "script_or_resource_property": "waterline_blend",
+    "source_line": 4,
+    "git_commit": "eabf91f + G02 幼体水中动作",
+    "last_verified": "2026-11-25",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [
+        {
+            "file": "scripts/guard_loop/juvenile_water_visual.gd",
+            "node": "JuvenileVisual",
+            "property": "begin_water_motion"
+        }
+    ],
+    "history": [
+        {
+            "date": "2026-11-25",
+            "git_commit": "eabf91f + G02 幼体水中动作",
+            "before": "N/A",
+            "after": "0.62",
+            "reason": "生产副本的水中幼体动作与人工观察。",
+            "approval": "PROPOSED，水线与动作观感待人工确认"
+        }
+    ],
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "同入口骨点样本中水面约 −0.135 m，骨盆约 −0.263 m，头骨约 −0.051 m。 本地证据见 logs/agent_workflow/g02_swim_visual/。"
+},
+{
+    "parameter_id": "PAR-PRESENTATION-GUARD-JUVENILE-STROKE-RATE-HZ",
+    "chinese_name": "幼体摆尾划水频率区间",
+    "english_name": "stroke_rate_hz",
+    "system": "presentation",
+    "category": "animation",
+    "purpose": "随实际位移和原地转向平滑改变摆尾频率。",
+    "official_design_value": "UNKNOWN",
+    "proposed_design_value": "Vector2(0.68, 1.60)",
+    "current_implementation_value": "Vector2(0.68, 1.60)",
+    "default_value": "Vector2(0.68, 1.60)",
+    "runtime_effective_value": "同入口真实位移推动尾骨连续变化，停下时摆幅收小。",
+    "data_type": "Vector2",
+    "unit": "Hz",
+    "minimum": "N/A",
+    "maximum": "UNKNOWN",
+    "range_scope": "守护副本的可视化配置。",
+    "step": "N/A",
+    "formula_ids": [
+        "F-G02-JUVENILE-WATER-POSE"
+    ],
+    "calculation_dependencies": [],
+    "use_conditions": "守护副本的五只幼体水面展示。",
+    "affected_modules": [
+        "scripts/guard_loop/guard_loop.gd",
+        "scripts/guard_loop/juvenile_water_visual.gd"
+    ],
+    "data_source": "G02 Godot 实时展示与实际守护副本定向检查。",
+    "file_path": "scripts/guard_loop/juvenile_water_visual.gd",
+    "scene_name": "main_guard.tscn",
+    "node_path": "script",
+    "script_or_resource_property": "stroke_rate_hz",
+    "source_line": 5,
+    "git_commit": "eabf91f + G02 幼体水中动作",
+    "last_verified": "2026-11-25",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [
+        {
+            "file": "scripts/guard_loop/juvenile_water_visual.gd",
+            "node": "JuvenileVisual",
+            "property": "_process"
+        }
+    ],
+    "history": [
+        {
+            "date": "2026-11-25",
+            "git_commit": "eabf91f + G02 幼体水中动作",
+            "before": "N/A",
+            "after": "Vector2(0.68, 1.60)",
+            "reason": "生产副本的水中幼体动作与人工观察。",
+            "approval": "PROPOSED，水线与动作观感待人工确认"
+        }
+    ],
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "同入口真实位移推动尾骨连续变化，停下时摆幅收小。 本地证据见 logs/agent_workflow/g02_swim_visual/。"
+},
+{
+    "parameter_id": "PAR-PRESENTATION-GUARD-JUVENILE-TAIL-SWING-RAD",
+    "chinese_name": "幼体逐节尾摆参考幅度",
+    "english_name": "tail_swing_rad",
+    "system": "presentation",
+    "category": "animation",
+    "purpose": "沿 12 节尾骨逐段递相位，随实际游动把摆幅收放。",
+    "official_design_value": "UNKNOWN",
+    "proposed_design_value": "0.12",
+    "current_implementation_value": "0.12",
+    "default_value": "0.12",
+    "runtime_effective_value": "实际游动样本单帧尾骨间变化峰值约 0.02045 rad。",
+    "data_type": "float",
+    "unit": "rad",
+    "minimum": "N/A",
+    "maximum": "UNKNOWN",
+    "range_scope": "守护副本的可视化配置。",
+    "step": "N/A",
+    "formula_ids": [
+        "F-G02-JUVENILE-WATER-POSE"
+    ],
+    "calculation_dependencies": [],
+    "use_conditions": "守护副本的五只幼体水面展示。",
+    "affected_modules": [
+        "scripts/guard_loop/guard_loop.gd",
+        "scripts/guard_loop/juvenile_water_visual.gd"
+    ],
+    "data_source": "G02 Godot 实时展示与实际守护副本定向检查。",
+    "file_path": "scripts/guard_loop/juvenile_water_visual.gd",
+    "scene_name": "main_guard.tscn",
+    "node_path": "script",
+    "script_or_resource_property": "tail_swing_rad",
+    "source_line": 6,
+    "git_commit": "eabf91f + G02 幼体水中动作",
+    "last_verified": "2026-11-25",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [
+        {
+            "file": "scripts/guard_loop/juvenile_water_visual.gd",
+            "node": "JuvenileVisual",
+            "property": "_pose_body"
+        }
+    ],
+    "history": [
+        {
+            "date": "2026-11-25",
+            "git_commit": "eabf91f + G02 幼体水中动作",
+            "before": "N/A",
+            "after": "0.12",
+            "reason": "生产副本的水中幼体动作与人工观察。",
+            "approval": "PROPOSED，水线与动作观感待人工确认"
+        }
+    ],
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "实际游动样本单帧尾骨间变化峰值约 0.02045 rad。 本地证据见 logs/agent_workflow/g02_swim_visual/。"
+},
+{
+    "parameter_id": "PAR-PRESENTATION-GUARD-JUVENILE-PADDLE-SWING-RAD",
+    "chinese_name": "幼体四肢划水幅度",
+    "english_name": "paddle_swing_rad",
+    "system": "presentation",
+    "category": "animation",
+    "purpose": "左右交替划水，前后爪错相。",
+    "official_design_value": "UNKNOWN",
+    "proposed_design_value": "0.16",
+    "current_implementation_value": "0.16",
+    "default_value": "0.16",
+    "runtime_effective_value": "五只骨骼通道绑定通过，正式画面观感 UNVERIFIED。",
+    "data_type": "float",
+    "unit": "rad",
+    "minimum": "N/A",
+    "maximum": "UNKNOWN",
+    "range_scope": "守护副本的可视化配置。",
+    "step": "N/A",
+    "formula_ids": [
+        "F-G02-JUVENILE-WATER-POSE"
+    ],
+    "calculation_dependencies": [],
+    "use_conditions": "守护副本的五只幼体水面展示。",
+    "affected_modules": [
+        "scripts/guard_loop/guard_loop.gd",
+        "scripts/guard_loop/juvenile_water_visual.gd"
+    ],
+    "data_source": "G02 Godot 实时展示与实际守护副本定向检查。",
+    "file_path": "scripts/guard_loop/juvenile_water_visual.gd",
+    "scene_name": "main_guard.tscn",
+    "node_path": "script",
+    "script_or_resource_property": "paddle_swing_rad",
+    "source_line": 7,
+    "git_commit": "eabf91f + G02 幼体水中动作",
+    "last_verified": "2026-11-25",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [
+        {
+            "file": "scripts/guard_loop/juvenile_water_visual.gd",
+            "node": "JuvenileVisual",
+            "property": "_pose_body"
+        }
+    ],
+    "history": [
+        {
+            "date": "2026-11-25",
+            "git_commit": "eabf91f + G02 幼体水中动作",
+            "before": "N/A",
+            "after": "0.16",
+            "reason": "生产副本的水中幼体动作与人工观察。",
+            "approval": "PROPOSED，水线与动作观感待人工确认"
+        }
+    ],
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "五只骨骼通道绑定通过，正式画面观感 UNVERIFIED。 本地证据见 logs/agent_workflow/g02_swim_visual/。"
+},
+{
+    "parameter_id": "PAR-PRESENTATION-GUARD-JUVENILE-STEERING-BEND-RAD",
+    "chinese_name": "幼体转向附加弯身量",
+    "english_name": "steering_bend_rad",
+    "system": "presentation",
+    "category": "animation",
+    "purpose": "带符号偏航控制脊、颈、头、尾的附加弯身。",
+    "official_design_value": "UNKNOWN",
+    "proposed_design_value": "0.14",
+    "current_implementation_value": "0.14",
+    "default_value": "0.14",
+    "runtime_effective_value": "同入口控制样本向左、向右的头部弯身和侧倾反向。",
+    "data_type": "float",
+    "unit": "rad",
+    "minimum": "N/A",
+    "maximum": "UNKNOWN",
+    "range_scope": "守护副本的可视化配置。",
+    "step": "N/A",
+    "formula_ids": [
+        "F-G02-JUVENILE-WATER-POSE"
+    ],
+    "calculation_dependencies": [],
+    "use_conditions": "守护副本的五只幼体水面展示。",
+    "affected_modules": [
+        "scripts/guard_loop/guard_loop.gd",
+        "scripts/guard_loop/juvenile_water_visual.gd"
+    ],
+    "data_source": "G02 Godot 实时展示与实际守护副本定向检查。",
+    "file_path": "scripts/guard_loop/juvenile_water_visual.gd",
+    "scene_name": "main_guard.tscn",
+    "node_path": "script",
+    "script_or_resource_property": "steering_bend_rad",
+    "source_line": 8,
+    "git_commit": "eabf91f + G02 幼体水中动作",
+    "last_verified": "2026-11-25",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [
+        {
+            "file": "scripts/guard_loop/juvenile_water_visual.gd",
+            "node": "JuvenileVisual",
+            "property": "_pose_body"
+        }
+    ],
+    "history": [
+        {
+            "date": "2026-11-25",
+            "git_commit": "eabf91f + G02 幼体水中动作",
+            "before": "N/A",
+            "after": "0.14",
+            "reason": "生产副本的水中幼体动作与人工观察。",
+            "approval": "PROPOSED，水线与动作观感待人工确认"
+        }
+    ],
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "同入口控制样本向左、向右的头部弯身和侧倾反向。 本地证据见 logs/agent_workflow/g02_swim_visual/。"
+},
+{
+    "parameter_id": "PAR-PRESENTATION-GUARD-JUVENILE-SURFACE-BOB-M",
+    "chinese_name": "幼体呼吸和划水的沉浮尺度",
+    "english_name": "surface_bob_m",
+    "system": "presentation",
+    "category": "animation",
+    "purpose": "呼吸和尾波带少量高度变化，浅水受底高夹紧。",
+    "official_design_value": "UNKNOWN",
+    "proposed_design_value": "0.013",
+    "current_implementation_value": "0.013",
+    "default_value": "0.013",
+    "runtime_effective_value": "骨盆、前爪和尾骨在水面以下，窗口观感 UNVERIFIED。",
+    "data_type": "float",
+    "unit": "m",
+    "minimum": "N/A",
+    "maximum": "UNKNOWN",
+    "range_scope": "守护副本的可视化配置。",
+    "step": "N/A",
+    "formula_ids": [
+        "F-G02-JUVENILE-WATER-POSE"
+    ],
+    "calculation_dependencies": [],
+    "use_conditions": "守护副本的五只幼体水面展示。",
+    "affected_modules": [
+        "scripts/guard_loop/guard_loop.gd",
+        "scripts/guard_loop/juvenile_water_visual.gd"
+    ],
+    "data_source": "G02 Godot 实时展示与实际守护副本定向检查。",
+    "file_path": "scripts/guard_loop/juvenile_water_visual.gd",
+    "scene_name": "main_guard.tscn",
+    "node_path": "script",
+    "script_or_resource_property": "surface_bob_m",
+    "source_line": 9,
+    "git_commit": "eabf91f + G02 幼体水中动作",
+    "last_verified": "2026-11-25",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [
+        {
+            "file": "scripts/guard_loop/juvenile_water_visual.gd",
+            "node": "JuvenileVisual",
+            "property": "_apply_height"
+        }
+    ],
+    "history": [
+        {
+            "date": "2026-11-25",
+            "git_commit": "eabf91f + G02 幼体水中动作",
+            "before": "N/A",
+            "after": "0.013",
+            "reason": "生产副本的水中幼体动作与人工观察。",
+            "approval": "PROPOSED，水线与动作观感待人工确认"
+        }
+    ],
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "骨盆、前爪和尾骨在水面以下，窗口观感 UNVERIFIED。 本地证据见 logs/agent_workflow/g02_swim_visual/。"
+},
+{
+    "parameter_id": "PAR-PRESENTATION-GUARD-JUVENILE-FEAR-DIP-M",
+    "chinese_name": "幼体受惊降低浮姿高度",
+    "english_name": "fear_dip_m",
+    "system": "presentation",
+    "category": "animation",
+    "purpose": "经恐惧权重降低模型并收腿，渲染浮姿与物理锚点分离。",
+    "official_design_value": "UNKNOWN",
+    "proposed_design_value": "0.066",
+    "current_implementation_value": "0.066",
+    "default_value": "0.066",
+    "runtime_effective_value": "F7 持续恐惧样本展示高度降约 0.071 m，含起伏差，头骨仍在水线以上。",
+    "data_type": "float",
+    "unit": "m",
+    "minimum": "N/A",
+    "maximum": "UNKNOWN",
+    "range_scope": "守护副本的可视化配置。",
+    "step": "N/A",
+    "formula_ids": [
+        "F-G02-JUVENILE-WATER-POSE"
+    ],
+    "calculation_dependencies": [],
+    "use_conditions": "守护副本的五只幼体水面展示。",
+    "affected_modules": [
+        "scripts/guard_loop/guard_loop.gd",
+        "scripts/guard_loop/juvenile_water_visual.gd"
+    ],
+    "data_source": "G02 Godot 实时展示与实际守护副本定向检查。",
+    "file_path": "scripts/guard_loop/juvenile_water_visual.gd",
+    "scene_name": "main_guard.tscn",
+    "node_path": "script",
+    "script_or_resource_property": "fear_dip_m",
+    "source_line": 10,
+    "git_commit": "eabf91f + G02 幼体头颈与恐惧",
+    "last_verified": "2026-11-26",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [
+        {
+            "file": "scripts/guard_loop/juvenile_water_visual.gd",
+            "node": "JuvenileVisual",
+            "property": "_apply_height"
+        }
+    ],
+    "history": [
+        {
+            "date": "2026-11-25",
+            "git_commit": "eabf91f + G02 幼体水中动作",
+            "before": "N/A",
+            "after": "0.038",
+            "reason": "生产副本的水中幼体动作与人工观察。",
+            "approval": "PROPOSED，水线与动作观感待人工确认"
+        },
+        {
+            "date": "2026-11-26",
+            "git_commit": "eabf91f + G02 幼体头颈与恐惧",
+            "before": "0.038",
+            "after": "0.066",
+            "reason": "加大恐惧的持续沉低，使其与平静浮姿容易区分。",
+            "approval": "PROPOSED，窗口观感待人工确认"
+        }
+    ],
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "F7 实际冻结入口触发，持续姿势约下沉 0.071 m，头仍露在水线上，锚点和生命保持。证据见 logs/agent_workflow/g02_juvenile_expression/。"
+},
+{
+    "parameter_id": "PAR-PRESENTATION-GUARD-JUVENILE-POSE-RESPONSE-PER-SEC",
+    "chinese_name": "幼体水中姿态混合响应",
+    "english_name": "pose_response_per_sec",
+    "system": "presentation",
+    "category": "animation",
+    "purpose": "用于运动、转向和恐惧的指数混合与下沉/水面回归，受惊闪动用相同衰减系数。",
+    "official_design_value": "UNKNOWN",
+    "proposed_design_value": "5.5",
+    "current_implementation_value": "5.5",
+    "default_value": "5.5",
+    "runtime_effective_value": "启动、停歇、左右转向及受惊解除通过定向检查。",
+    "data_type": "float",
+    "unit": "s⁻¹",
+    "minimum": "N/A",
+    "maximum": "UNKNOWN",
+    "range_scope": "守护副本的可视化配置。",
+    "step": "N/A",
+    "formula_ids": [
+        "F-G02-JUVENILE-WATER-POSE"
+    ],
+    "calculation_dependencies": [],
+    "use_conditions": "守护副本的五只幼体水面展示。",
+    "affected_modules": [
+        "scripts/guard_loop/guard_loop.gd",
+        "scripts/guard_loop/juvenile_water_visual.gd"
+    ],
+    "data_source": "G02 Godot 实时展示与实际守护副本定向检查。",
+    "file_path": "scripts/guard_loop/juvenile_water_visual.gd",
+    "scene_name": "main_guard.tscn",
+    "node_path": "script",
+    "script_or_resource_property": "pose_response_per_sec",
+    "source_line": 11,
+    "git_commit": "eabf91f + G02 幼体水中动作",
+    "last_verified": "2026-11-25",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [
+        {
+            "file": "scripts/guard_loop/juvenile_water_visual.gd",
+            "node": "JuvenileVisual",
+            "property": "_process"
+        }
+    ],
+    "history": [
+        {
+            "date": "2026-11-25",
+            "git_commit": "eabf91f + G02 幼体水中动作",
+            "before": "N/A",
+            "after": "5.5",
+            "reason": "生产副本的水中幼体动作与人工观察。",
+            "approval": "PROPOSED，水线与动作观感待人工确认"
+        }
+    ],
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "启动、停歇、左右转向及受惊解除通过定向检查。 本地证据见 logs/agent_workflow/g02_swim_visual/。"
+},
+{
+    "parameter_id": "PAR-PRESENTATION-GUARD-JUVENILE-VIEW-OFFSET",
+    "chinese_name": "幼体调试近镜水面偏移",
+    "english_name": "JUVENILE_VIEW_OFFSET",
+    "system": "presentation",
+    "category": "animation",
+    "purpose": "以第一只幼体所在水面为焦点的固定世界偏移。",
+    "official_design_value": "UNKNOWN",
+    "proposed_design_value": "Vector3(2.2, 1.65, 2.5)",
+    "current_implementation_value": "Vector3(2.2, 1.65, 2.5)",
+    "default_value": "Vector3(2.2, 1.65, 2.5)",
+    "runtime_effective_value": "F8 在同一入口切入幼体近镜并可切回之前镜头。",
+    "data_type": "Vector3",
+    "unit": "m",
+    "minimum": "N/A",
+    "maximum": "UNKNOWN",
+    "range_scope": "守护副本的可视化配置。",
+    "step": "N/A",
+    "formula_ids": [],
+    "calculation_dependencies": [],
+    "use_conditions": "守护副本调试近镜。",
+    "affected_modules": [
+        "scripts/guard_loop/guard_loop.gd",
+        "scripts/guard_loop/playtest_menu.gd"
+    ],
+    "data_source": "G02 Godot 实时展示与实际守护副本定向检查。",
+    "file_path": "scripts/guard_loop/playtest_menu.gd",
+    "scene_name": "main_guard.tscn",
+    "node_path": "script",
+    "script_or_resource_property": "JUVENILE_VIEW_OFFSET",
+    "source_line": 9,
+    "git_commit": "eabf91f + G02 幼体水中动作",
+    "last_verified": "2026-11-25",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [
+        {
+            "file": "scripts/guard_loop/playtest_menu.gd",
+            "node": "PlaytestMenu",
+            "property": "_position_juvenile_camera"
+        }
+    ],
+    "history": [
+        {
+            "date": "2026-11-25",
+            "git_commit": "eabf91f + G02 幼体水中动作",
+            "before": "N/A",
+            "after": "Vector3(2.2, 1.65, 2.5)",
+            "reason": "生产副本的水中幼体动作与人工观察。",
+            "approval": "PROPOSED，水线与动作观感待人工确认"
+        }
+    ],
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "F8 在同一入口切入幼体近镜并可切回之前镜头。 本地证据见 logs/agent_workflow/g02_swim_visual/。"
+},
+{
+    "parameter_id": "PAR-PRESENTATION-GUARD-JUVENILE-VIEW-SIZE-M",
+    "chinese_name": "幼体调试近镜正交视野",
+    "english_name": "JUVENILE_VIEW_SIZE_M",
+    "system": "presentation",
+    "category": "animation",
+    "purpose": "近镜正交相机的 size。",
+    "official_design_value": "UNKNOWN",
+    "proposed_design_value": "4.2",
+    "current_implementation_value": "4.2",
+    "default_value": "4.2",
+    "runtime_effective_value": "F8 在同一入口切入幼体近镜并可切回之前镜头。",
+    "data_type": "float",
+    "unit": "m",
+    "minimum": "N/A",
+    "maximum": "UNKNOWN",
+    "range_scope": "守护副本的可视化配置。",
+    "step": "N/A",
+    "formula_ids": [],
+    "calculation_dependencies": [],
+    "use_conditions": "守护副本调试近镜。",
+    "affected_modules": [
+        "scripts/guard_loop/guard_loop.gd",
+        "scripts/guard_loop/playtest_menu.gd"
+    ],
+    "data_source": "G02 Godot 实时展示与实际守护副本定向检查。",
+    "file_path": "scripts/guard_loop/playtest_menu.gd",
+    "scene_name": "main_guard.tscn",
+    "node_path": "script",
+    "script_or_resource_property": "JUVENILE_VIEW_SIZE_M",
+    "source_line": 10,
+    "git_commit": "eabf91f + G02 幼体水中动作",
+    "last_verified": "2026-11-25",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [
+        {
+            "file": "scripts/guard_loop/playtest_menu.gd",
+            "node": "PlaytestMenu",
+            "property": "_toggle_juvenile_camera"
+        }
+    ],
+    "history": [
+        {
+            "date": "2026-11-25",
+            "git_commit": "eabf91f + G02 幼体水中动作",
+            "before": "N/A",
+            "after": "4.2",
+            "reason": "生产副本的水中幼体动作与人工观察。",
+            "approval": "PROPOSED，水线与动作观感待人工确认"
+        }
+    ],
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "F8 在同一入口切入幼体近镜并可切回之前镜头。 本地证据见 logs/agent_workflow/g02_swim_visual/。"
+},
+{
+    "parameter_id": "PAR-PRESENTATION-GUARD-JUVENILE-HEAD-SWIM-SWAY-RAD",
+    "chinese_name": "幼体直游时的头颈摆动",
+    "english_name": "head_swim_sway_rad",
+    "system": "presentation",
+    "category": "animation",
+    "purpose": "随划水相位与实测速度带动两节颈骨和头骨，直游时也保留相对位移。",
+    "official_design_value": "UNKNOWN",
+    "proposed_design_value": "0.24",
+    "current_implementation_value": "0.24",
+    "default_value": "0.24",
+    "runtime_effective_value": "同入口直游控制样本，头骨横向峰峰值约 0.032 m，吻端约 0.057 m，均为展示局部坐标。",
+    "data_type": "float",
+    "unit": "rad",
+    "minimum": "N/A",
+    "maximum": "UNKNOWN",
+    "range_scope": "守护副本幼体的水中展示参数。",
+    "step": "N/A",
+    "formula_ids": [
+        "F-G02-JUVENILE-WATER-POSE"
+    ],
+    "calculation_dependencies": [],
+    "use_conditions": "守护副本的五只幼体水面展示。",
+    "affected_modules": [
+        "scripts/guard_loop/juvenile_water_visual.gd"
+    ],
+    "data_source": "G02 正常入口头颈与恐惧定向检查。",
+    "file_path": "scripts/guard_loop/juvenile_water_visual.gd",
+    "scene_name": "main_guard.tscn",
+    "node_path": "script",
+    "script_or_resource_property": "head_swim_sway_rad",
+    "source_line": 12,
+    "git_commit": "eabf91f + G02 幼体头颈与恐惧",
+    "last_verified": "2026-11-26",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [
+        {
+            "file": "scripts/guard_loop/juvenile_water_visual.gd",
+            "node": "JuvenileVisual",
+            "property": "_pose_head"
+        }
+    ],
+    "history": [
+        {
+            "date": "2026-11-26",
+            "git_commit": "eabf91f + G02 幼体头颈与恐惧",
+            "before": "N/A",
+            "after": "0.24",
+            "reason": "直游时头颈需要独立运动，恐惧起始与持续状态需要肉眼可区分。",
+            "approval": "PROPOSED，窗口观感待人工确认"
+        }
+    ],
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "同入口直游控制样本，头骨横向峰峰值约 0.032 m，吻端约 0.057 m，均为展示局部坐标。 本地证据见 logs/agent_workflow/g02_juvenile_expression/。"
+},
+{
+    "parameter_id": "PAR-PRESENTATION-GUARD-JUVENILE-HEAD-SCAN-RAD",
+    "chinese_name": "幼体慢速侧看幅度",
+    "english_name": "head_scan_rad",
+    "system": "presentation",
+    "category": "animation",
+    "purpose": "静浮和闲游共享低频侧看，游得更快时侧看占比收小。",
+    "official_design_value": "UNKNOWN",
+    "proposed_design_value": "0.20",
+    "current_implementation_value": "0.20",
+    "default_value": "0.20",
+    "runtime_effective_value": "同入口静浮控制样本吻端横向峰峰值约 0.044 m（展示局部）。",
+    "data_type": "float",
+    "unit": "rad",
+    "minimum": "N/A",
+    "maximum": "UNKNOWN",
+    "range_scope": "守护副本幼体的水中展示参数。",
+    "step": "N/A",
+    "formula_ids": [
+        "F-G02-JUVENILE-WATER-POSE"
+    ],
+    "calculation_dependencies": [],
+    "use_conditions": "守护副本的五只幼体水面展示。",
+    "affected_modules": [
+        "scripts/guard_loop/juvenile_water_visual.gd"
+    ],
+    "data_source": "G02 正常入口头颈与恐惧定向检查。",
+    "file_path": "scripts/guard_loop/juvenile_water_visual.gd",
+    "scene_name": "main_guard.tscn",
+    "node_path": "script",
+    "script_or_resource_property": "head_scan_rad",
+    "source_line": 13,
+    "git_commit": "eabf91f + G02 幼体头颈与恐惧",
+    "last_verified": "2026-11-26",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [
+        {
+            "file": "scripts/guard_loop/juvenile_water_visual.gd",
+            "node": "JuvenileVisual",
+            "property": "_pose_head"
+        }
+    ],
+    "history": [
+        {
+            "date": "2026-11-26",
+            "git_commit": "eabf91f + G02 幼体头颈与恐惧",
+            "before": "N/A",
+            "after": "0.20",
+            "reason": "直游时头颈需要独立运动，恐惧起始与持续状态需要肉眼可区分。",
+            "approval": "PROPOSED，窗口观感待人工确认"
+        }
+    ],
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "同入口静浮控制样本吻端横向峰峰值约 0.044 m（展示局部）。 本地证据见 logs/agent_workflow/g02_juvenile_expression/。"
+},
+{
+    "parameter_id": "PAR-PRESENTATION-GUARD-JUVENILE-FEAR-POSE-RAD",
+    "chinese_name": "幼体惊缩与持续防御幅度",
+    "english_name": "fear_pose_rad",
+    "system": "presentation",
+    "category": "animation",
+    "purpose": "共同缩放头颈后缩、收肢、卷尾和模型俯仰的关节动作。",
+    "official_design_value": "UNKNOWN",
+    "proposed_design_value": "0.64",
+    "current_implementation_value": "0.64",
+    "default_value": "0.64",
+    "runtime_effective_value": "F7 持续期左肘相对平静约 0.472 rad，尾根附近一节相对绑定姿势约 0.108 rad。",
+    "data_type": "float",
+    "unit": "rad",
+    "minimum": "N/A",
+    "maximum": "UNKNOWN",
+    "range_scope": "守护副本幼体的水中展示参数。",
+    "step": "N/A",
+    "formula_ids": [
+        "F-G02-JUVENILE-WATER-POSE"
+    ],
+    "calculation_dependencies": [],
+    "use_conditions": "守护副本的五只幼体水面展示。",
+    "affected_modules": [
+        "scripts/guard_loop/juvenile_water_visual.gd"
+    ],
+    "data_source": "G02 正常入口头颈与恐惧定向检查。",
+    "file_path": "scripts/guard_loop/juvenile_water_visual.gd",
+    "scene_name": "main_guard.tscn",
+    "node_path": "script",
+    "script_or_resource_property": "fear_pose_rad",
+    "source_line": 14,
+    "git_commit": "eabf91f + G02 幼体头颈与恐惧",
+    "last_verified": "2026-11-26",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [
+        {
+            "file": "scripts/guard_loop/juvenile_water_visual.gd",
+            "node": "JuvenileVisual",
+            "property": "_pose_body / _pose_head"
+        }
+    ],
+    "history": [
+        {
+            "date": "2026-11-26",
+            "git_commit": "eabf91f + G02 幼体头颈与恐惧",
+            "before": "N/A",
+            "after": "0.64",
+            "reason": "直游时头颈需要独立运动，恐惧起始与持续状态需要肉眼可区分。",
+            "approval": "PROPOSED，窗口观感待人工确认"
+        }
+    ],
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "F7 持续期左肘相对平静约 0.472 rad，尾根附近一节相对绑定姿势约 0.108 rad。 本地证据见 logs/agent_workflow/g02_juvenile_expression/。"
+},
+{
+    "parameter_id": "PAR-PRESENTATION-GUARD-JUVENILE-STARTLE-SECONDS",
+    "chinese_name": "幼体受惊的起始脉冲时长",
+    "english_name": "startle_seconds",
+    "system": "presentation",
+    "category": "animation",
+    "purpose": "警报进入时用一次正弦包络迅速缩身，结束后仍维持防御姿势。",
+    "official_design_value": "UNKNOWN",
+    "proposed_design_value": "0.42",
+    "current_implementation_value": "0.42",
+    "default_value": "0.42",
+    "runtime_effective_value": "F7 短时展示俯仰约 0.132 rad，明显高于持续阶段。",
+    "data_type": "float",
+    "unit": "s",
+    "minimum": "N/A",
+    "maximum": "UNKNOWN",
+    "range_scope": "守护副本幼体的水中展示参数。",
+    "step": "N/A",
+    "formula_ids": [
+        "F-G02-JUVENILE-WATER-POSE"
+    ],
+    "calculation_dependencies": [],
+    "use_conditions": "守护副本的五只幼体水面展示。",
+    "affected_modules": [
+        "scripts/guard_loop/juvenile_water_visual.gd"
+    ],
+    "data_source": "G02 正常入口头颈与恐惧定向检查。",
+    "file_path": "scripts/guard_loop/juvenile_water_visual.gd",
+    "scene_name": "main_guard.tscn",
+    "node_path": "script",
+    "script_or_resource_property": "startle_seconds",
+    "source_line": 15,
+    "git_commit": "eabf91f + G02 幼体头颈与恐惧",
+    "last_verified": "2026-11-26",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [
+        {
+            "file": "scripts/guard_loop/juvenile_water_visual.gd",
+            "node": "JuvenileVisual",
+            "property": "_process"
+        }
+    ],
+    "history": [
+        {
+            "date": "2026-11-26",
+            "git_commit": "eabf91f + G02 幼体头颈与恐惧",
+            "before": "N/A",
+            "after": "0.42",
+            "reason": "直游时头颈需要独立运动，恐惧起始与持续状态需要肉眼可区分。",
+            "approval": "PROPOSED，窗口观感待人工确认"
+        }
+    ],
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "F7 短时展示俯仰约 0.132 rad，明显高于持续阶段。 本地证据见 logs/agent_workflow/g02_juvenile_expression/。"
+},
+{
+    "parameter_id": "PAR-FLOW-JUVENILE-GROUP-PEER-BUFFER-M",
+    "system": "flow",
+    "category": "movement",
+    "purpose": "将同伴预测净空扩展到两只的身体半径之外，以便提早侧绕。",
+    "official_design_value": "UNKNOWN",
+    "proposed_design_value": "0.045",
+    "current_implementation_value": "0.045",
+    "default_value": "0.045",
+    "runtime_effective_value": "0.045，由脚本常量决定。",
+    "data_type": "float",
+    "unit": "m",
+    "minimum": "N/A",
+    "maximum": "N/A",
+    "range_scope": "同伴预测净空的附加距离。",
+    "step": "N/A",
+    "formula_ids": ["F-G02-JUVENILE-SHOAL"],
+    "calculation_dependencies": [],
+    "use_conditions": "守护副本的游动幼体选择同伴绕行方向时。",
+    "affected_modules": ["scripts/guard_loop/juvenile_shoal.gd"],
+    "data_source": "G02 同伴卡住复现与守护副本定向回归。",
+    "file_path": "scripts/guard_loop/juvenile_shoal.gd",
+    "scene_name": "main_guard.tscn",
+    "node_path": "script",
+    "script_or_resource_property": "PEER_BUFFER_M",
+    "source_line": 9,
+    "git_commit": "eabf91f + G02 同伴避让修复",
+    "last_verified": "2026-11-26",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [
+        {"file": "scripts/guard_loop/juvenile_shoal.gd", "node": "script", "property": "_blocking_peer"},
+        {"file": "scripts/guard_loop/juvenile_shoal.gd", "node": "script", "property": "_choose_heading"}
+    ],
+    "history": [
+        {
+            "date": "2026-11-26",
+            "git_commit": "eabf91f + G02 同伴避让修复",
+            "before": "N/A",
+            "after": "0.045",
+            "reason": "预判路线被同伴占用时提前侧绕，实际位移沿用原间距。",
+            "approval": "PROPOSED，窗口观感待人工确认"
+        }
+    ],
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "同一守护副本三项同伴避让和两个 1200 秒回放通过。窗口观感 UNVERIFIED。证据见 logs/agent_workflow/g02_peer_clearance/。"
+},
+{
+    "parameter_id": "PAR-FLOW-JUVENILE-GROUP-PEER-LOOKAHEAD-DIAMETERS",
+    "system": "flow",
+    "category": "movement",
+    "purpose": "按预测净空限制检测前方同伴的路线长度，并由剩余目标距离封顶。",
+    "official_design_value": "UNKNOWN",
+    "proposed_design_value": "2.0",
+    "current_implementation_value": "2.0",
+    "default_value": "2.0",
+    "runtime_effective_value": "2.0，由脚本常量决定。",
+    "data_type": "float",
+    "unit": "ratio",
+    "minimum": "N/A",
+    "maximum": "N/A",
+    "range_scope": "同伴预测路线的长度系数。",
+    "step": "N/A",
+    "formula_ids": ["F-G02-JUVENILE-SHOAL"],
+    "calculation_dependencies": ["PAR-FLOW-JUVENILE-GROUP-PEER-BUFFER-M"],
+    "use_conditions": "守护副本的游动幼体检测目标方向上的同伴时。",
+    "affected_modules": ["scripts/guard_loop/juvenile_shoal.gd"],
+    "data_source": "G02 同伴卡住复现与守护副本定向回归。",
+    "file_path": "scripts/guard_loop/juvenile_shoal.gd",
+    "scene_name": "main_guard.tscn",
+    "node_path": "script",
+    "script_or_resource_property": "PEER_LOOKAHEAD_DIAMETERS",
+    "source_line": 10,
+    "git_commit": "eabf91f + G02 同伴避让修复",
+    "last_verified": "2026-11-26",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [
+        {"file": "scripts/guard_loop/juvenile_shoal.gd", "node": "script", "property": "_blocking_peer"}
+    ],
+    "history": [
+        {
+            "date": "2026-11-26",
+            "git_commit": "eabf91f + G02 同伴避让修复",
+            "before": "N/A",
+            "after": "2.0",
+            "reason": "限定预判范围，让相邻幼体来得及选侧。",
+            "approval": "PROPOSED，窗口观感待人工确认"
+        }
+    ],
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "同一守护副本三项同伴避让和两个 1200 秒回放通过。窗口观感 UNVERIFIED。证据见 logs/agent_workflow/g02_peer_clearance/。"
+},
+{
+    "parameter_id": "PAR-FLOW-JUVENILE-GROUP-MOTHER-BIAS-RANGE-M",
+    "chinese_name": "幼体群母体偏好尺度",
+    "system": "flow",
+    "category": "movement",
+    "purpose": "把候选水域到母体的距离换算为选路扣分。同一尺度用于母体移动触发重选。",
+    "official_design_value": "UNKNOWN",
+    "proposed_design_value": "6.0",
+    "current_implementation_value": "6.0",
+    "default_value": "6.0",
+    "runtime_effective_value": "守护副本平静游动选路时采用脚本常量 6.0 m。",
+    "data_type": "float",
+    "unit": "m",
+    "minimum": "N/A",
+    "maximum": "N/A",
+    "range_scope": "平静游动的路线偏好尺度与重选距离。",
+    "step": "N/A",
+    "formula_ids": ["F-G02-JUVENILE-GROUP-WANDER"],
+    "calculation_dependencies": [],
+    "use_conditions": "G02 平静选路。警报冻结和安全靠近命令优先。",
+    "affected_modules": ["scripts/guard_loop/juvenile_water_roam.gd", "scripts/guard_loop/juvenile_group.gd"],
+    "data_source": "G02 用户要求幼体群整体趋近母体。",
+    "file_path": "scripts/guard_loop/juvenile_water_roam.gd",
+    "scene_name": "main_guard.tscn",
+    "node_path": "script",
+    "script_or_resource_property": "MOTHER_BIAS_RANGE_M",
+    "source_line": 6,
+    "git_commit": "eabf91f + G02 母体游动偏好",
+    "last_verified": "2026-11-26",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [
+        {"file": "scripts/guard_loop/juvenile_water_roam.gd", "node": "WaterRoam", "property": "route_from"},
+        {"file": "scripts/guard_loop/juvenile_group.gd", "node": "JuvenileGroup", "property": "_guidance"}
+    ],
+    "history": [
+        {
+            "date": "2026-11-26",
+            "git_commit": "eabf91f + G02 母体游动偏好",
+            "before": "N/A",
+            "after": "6.0",
+            "reason": "按母体移动重新选水路，并在附近保留个体活动。",
+            "approval": "玩法已要求，尺度 PROPOSED"
+        }
+    ],
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "同一守护副本控制母体跨区，检查群体间距变化。窗口观感 UNVERIFIED。见 logs/agent_workflow/g02_mother_bias/。"
+},
+{
+    "parameter_id": "PAR-PRESENTATION-GUARD-JUVENILE-DEATH-SECONDS",
+    "chinese_name": "幼体倒下时长",
+    "system": "presentation",
+    "category": "animation",
+    "official_design_value": "UNKNOWN",
+    "data_type": "float",
+    "minimum": "N/A",
+    "maximum": "N/A",
+    "range_scope": "守护副本的死亡展示层。",
+    "step": "N/A",
+    "formula_ids": [
+        "F-G02-GUARD-DEATH-POSE"
+    ],
+    "calculation_dependencies": [],
+    "scene_name": "main_guard.tscn",
+    "node_path": "script",
+    "git_commit": "eabf91f + G02 死亡展示",
+    "last_verified": "2026-11-26",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "design_status": "PROPOSED",
+    "purpose": "从命中时的姿势过渡为末姿。",
+    "proposed_design_value": "1.35",
+    "current_implementation_value": "1.35",
+    "default_value": "1.35",
+    "runtime_effective_value": "首只幼体在 1.35 s 后保持末姿。",
+    "unit": "s",
+    "use_conditions": "致命接触选中水中的幼体。",
+    "affected_modules": [
+        "scripts/guard_loop/juvenile_water_visual.gd"
+    ],
+    "data_source": "G02 死亡展示与守护副本键盘预演。",
+    "file_path": "scripts/guard_loop/juvenile_water_visual.gd",
+    "script_or_resource_property": "death_seconds",
+    "source_line": 16,
+    "use_sites": [
+        {
+            "file": "scripts/guard_loop/juvenile_water_visual.gd",
+            "node": "JuvenileVisual",
+            "property": "_advance_death"
+        }
+    ],
+    "history": [
+        {
+            "date": "2026-11-26",
+            "git_commit": "eabf91f + G02 死亡展示",
+            "before": "N/A",
+            "after": "1.35",
+            "reason": "从命中时的姿势过渡为末姿。",
+            "approval": "PROPOSED，窗口观感待确认"
+        }
+    ],
+    "implementation_status": "VERIFIED",
+    "verification_scope": "守护副本首只幼体侧倒及末姿留帧。窗口观感 UNVERIFIED。证据见 logs/agent_workflow/g02_death/。"
+},
+{
+    "parameter_id": "PAR-PRESENTATION-GUARD-JUVENILE-DEATH-ROLL-RAD",
+    "chinese_name": "幼体倒下侧翻角",
+    "system": "presentation",
+    "category": "animation",
+    "official_design_value": "UNKNOWN",
+    "data_type": "float",
+    "minimum": "N/A",
+    "maximum": "N/A",
+    "range_scope": "守护副本的死亡展示层。",
+    "step": "N/A",
+    "formula_ids": [
+        "F-G02-GUARD-DEATH-POSE"
+    ],
+    "calculation_dependencies": [],
+    "scene_name": "main_guard.tscn",
+    "node_path": "script",
+    "git_commit": "eabf91f + G02 死亡展示",
+    "last_verified": "2026-11-26",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "design_status": "PROPOSED",
+    "purpose": "倒下时向一侧滚转展示模型。",
+    "proposed_design_value": "1.20",
+    "current_implementation_value": "1.20",
+    "default_value": "1.20",
+    "runtime_effective_value": "水中首只幼体末姿滚转约 1.20 rad。",
+    "unit": "rad",
+    "use_conditions": "致命接触选中水中的幼体。",
+    "affected_modules": [
+        "scripts/guard_loop/juvenile_water_visual.gd"
+    ],
+    "data_source": "G02 死亡展示与守护副本键盘预演。",
+    "file_path": "scripts/guard_loop/juvenile_water_visual.gd",
+    "script_or_resource_property": "death_roll_rad",
+    "source_line": 17,
+    "use_sites": [
+        {
+            "file": "scripts/guard_loop/juvenile_water_visual.gd",
+            "node": "JuvenileVisual",
+            "property": "_advance_death"
+        }
+    ],
+    "history": [
+        {
+            "date": "2026-11-26",
+            "git_commit": "eabf91f + G02 死亡展示",
+            "before": "N/A",
+            "after": "1.20",
+            "reason": "倒下时向一侧滚转展示模型。",
+            "approval": "PROPOSED，窗口观感待确认"
+        }
+    ],
+    "implementation_status": "VERIFIED",
+    "verification_scope": "守护副本首只幼体侧倒及末姿留帧。窗口观感 UNVERIFIED。证据见 logs/agent_workflow/g02_death/。"
+},
+{
+    "parameter_id": "PAR-PRESENTATION-GUARD-JUVENILE-DEATH-SINK-M",
+    "chinese_name": "幼体倒下下沉量",
+    "system": "presentation",
+    "category": "animation",
+    "official_design_value": "UNKNOWN",
+    "data_type": "float",
+    "minimum": "N/A",
+    "maximum": "N/A",
+    "range_scope": "守护副本的死亡展示层。",
+    "step": "N/A",
+    "formula_ids": [
+        "F-G02-GUARD-DEATH-POSE"
+    ],
+    "calculation_dependencies": [],
+    "scene_name": "main_guard.tscn",
+    "node_path": "script",
+    "git_commit": "eabf91f + G02 死亡展示",
+    "last_verified": "2026-11-26",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "design_status": "PROPOSED",
+    "purpose": "水底允许时的展示下沉距离。",
+    "proposed_design_value": "0.10",
+    "current_implementation_value": "0.10",
+    "default_value": "0.10",
+    "runtime_effective_value": "水中首只幼体展示实际下降约 0.10 m。",
+    "unit": "m",
+    "use_conditions": "致命接触选中水中的幼体。",
+    "affected_modules": [
+        "scripts/guard_loop/juvenile_water_visual.gd"
+    ],
+    "data_source": "G02 死亡展示与守护副本键盘预演。",
+    "file_path": "scripts/guard_loop/juvenile_water_visual.gd",
+    "script_or_resource_property": "death_sink_m",
+    "source_line": 18,
+    "use_sites": [
+        {
+            "file": "scripts/guard_loop/juvenile_water_visual.gd",
+            "node": "JuvenileVisual",
+            "property": "_advance_death"
+        }
+    ],
+    "history": [
+        {
+            "date": "2026-11-26",
+            "git_commit": "eabf91f + G02 死亡展示",
+            "before": "N/A",
+            "after": "0.10",
+            "reason": "水底允许时的展示下沉距离。",
+            "approval": "PROPOSED，窗口观感待确认"
+        }
+    ],
+    "implementation_status": "VERIFIED",
+    "verification_scope": "守护副本首只幼体侧倒及末姿留帧。窗口观感 UNVERIFIED。证据见 logs/agent_workflow/g02_death/。"
+},
+{
+    "parameter_id": "PAR-PRESENTATION-GUARD-JUVENILE-DEATH-HEAD-DROP-RAD",
+    "chinese_name": "幼体倒下垂头角",
+    "system": "presentation",
+    "category": "animation",
+    "official_design_value": "UNKNOWN",
+    "data_type": "float",
+    "minimum": "N/A",
+    "maximum": "N/A",
+    "range_scope": "守护副本的死亡展示层。",
+    "step": "N/A",
+    "formula_ids": [
+        "F-G02-GUARD-DEATH-POSE"
+    ],
+    "calculation_dependencies": [],
+    "scene_name": "main_guard.tscn",
+    "node_path": "script",
+    "git_commit": "eabf91f + G02 死亡展示",
+    "last_verified": "2026-11-26",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "design_status": "PROPOSED",
+    "purpose": "以颈骨局部屈曲形成垂头。",
+    "proposed_design_value": "0.28",
+    "current_implementation_value": "0.28",
+    "default_value": "0.28",
+    "runtime_effective_value": "源值 0.28 rad，整套头部末姿可重复。单一颈骨转角未单独实测。",
+    "unit": "rad",
+    "use_conditions": "致命接触选中水中的幼体。",
+    "affected_modules": [
+        "scripts/guard_loop/juvenile_water_visual.gd"
+    ],
+    "data_source": "G02 死亡展示与守护副本键盘预演。",
+    "file_path": "scripts/guard_loop/juvenile_water_visual.gd",
+    "script_or_resource_property": "death_head_drop_rad",
+    "source_line": 19,
+    "use_sites": [
+        {
+            "file": "scripts/guard_loop/juvenile_water_visual.gd",
+            "node": "JuvenileVisual",
+            "property": "_advance_death"
+        }
+    ],
+    "history": [
+        {
+            "date": "2026-11-26",
+            "git_commit": "eabf91f + G02 死亡展示",
+            "before": "N/A",
+            "after": "0.28",
+            "reason": "以颈骨局部屈曲形成垂头。",
+            "approval": "PROPOSED，窗口观感待确认"
+        }
+    ],
+    "implementation_status": "IMPLEMENTED",
+    "verification_scope": "守护副本首只幼体侧倒及末姿留帧。窗口观感 UNVERIFIED。证据见 logs/agent_workflow/g02_death/。"
+},
+{
+    "parameter_id": "PAR-PRESENTATION-P04-MOTHER-DEATH-CLIP-SECONDS",
+    "chinese_name": "母体 P04 死亡片段时长",
+    "system": "presentation",
+    "category": "animation",
+    "official_design_value": "UNKNOWN",
+    "data_type": "float",
+    "minimum": "N/A",
+    "maximum": "N/A",
+    "range_scope": "守护副本的死亡展示层。",
+    "step": "N/A",
+    "formula_ids": [
+        "F-G02-GUARD-DEATH-POSE"
+    ],
+    "calculation_dependencies": [],
+    "scene_name": "main_guard.tscn",
+    "node_path": "resource",
+    "git_commit": "eabf91f + G02 死亡展示",
+    "last_verified": "2026-11-26",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "design_status": "PROPOSED",
+    "purpose": "守护副本沿既有死亡片段播放并停留在最后一帧。",
+    "proposed_design_value": "2.2",
+    "current_implementation_value": "2.2",
+    "default_value": "2.2",
+    "runtime_effective_value": "守护副本由 P06 继承 P04，采样结束帧时长封顶于 2.2 s。",
+    "unit": "s",
+    "use_conditions": "守护副本母体死亡。",
+    "affected_modules": [
+        "scripts/guard_loop/guard_loop.gd",
+        "scripts/animal/skeletal_animation_driver.gd"
+    ],
+    "data_source": "既有 P04 P06 动画资源与守护副本回放。",
+    "file_path": "resources/animal/mother_p04_v1.tres",
+    "script_or_resource_property": "gait_metadata.clips.death.duration_s",
+    "source_line": 1267,
+    "use_sites": [
+        {
+            "file": "scripts/guard_loop/guard_loop.gd",
+            "node": "GuardLoop",
+            "property": "_advance_mother_death"
+        },
+        {
+            "file": "scripts/animal/skeletal_animation_driver.gd",
+            "node": "AnimationDriver",
+            "property": "sample"
+        }
+    ],
+    "history": [
+        {
+            "date": "2026-11-26",
+            "git_commit": "eabf91f + G02 死亡展示",
+            "before": "2.2 s（P04 既有片段）",
+            "after": "2.2 s（守护副本使用）",
+            "reason": "用既有死亡段而保留其末帧。",
+            "approval": "沿用既有资源，窗口观感待确认"
+        }
+    ],
+    "implementation_status": "VERIFIED",
+    "verification_scope": "P06 继承值无死亡片段覆盖。母体在水中和岸上的致命接触都完成片段。窗口观感 UNVERIFIED。证据见 logs/agent_workflow/g02_death/。"
 }
 ]

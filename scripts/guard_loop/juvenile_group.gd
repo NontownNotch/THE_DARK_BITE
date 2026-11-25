@@ -1,0 +1,228 @@
+extends Node
+## Cross-water steering. Local movement belongs to each member of the shoal.
+
+const WaterRoam = preload("res://scripts/guard_loop/juvenile_water_roam.gd")
+const Shoal = preload("res://scripts/guard_loop/juvenile_shoal.gd")
+const SWIM_SPEED_LIMIT_MPS := 0.42
+
+@export var swim_speed_mps: float = SWIM_SPEED_LIMIT_MPS
+@export var swim_accel_mps2: float = 0.32
+@export var turn_speed_degrees_per_sec: float = 65.0
+@export var swim_seconds := Vector2(8.0, 20.0)
+@export var pause_seconds := Vector2(1.5, 4.5)
+@export var slow_pace_ratio: float = 0.48
+@export var pace_period_s: float = 7.5
+@export var curve_degrees: float = 9.0
+@export var corner_lookahead_m: float = 0.70
+@export var member_radius_m: float = 2.5
+@export var member_activity_seconds := Vector2(3.0, 8.0)
+@export var passage_probe_m: float = 2.0
+
+var _map
+var _mother: Node3D
+var _juveniles: Array[Node3D]
+var _shapes: Array[CylinderShape3D] = []
+var _clearance_offsets := PackedVector3Array()
+var _minimum_member_radius := 0.0
+var _travel_center := Vector3.ZERO
+var _shoal := Shoal.new()
+var _rng := RandomNumberGenerator.new()
+var _roam := WaterRoam.new()
+var _route := PackedVector3Array()
+var _route_index := 0
+var _route_mother := Vector3.ZERO
+var _yaw := 0.0
+var _speed_mps := 0.0
+var _phase := 0.0
+var _swim_remaining := -1.0
+var _rest_remaining := 0.0
+var _alarm_frozen := false
+var _approach_radius := -1.0
+
+
+func bind(map, mother: Node3D, juveniles: Array[Node3D]) -> void:
+	_map = map
+	_mother = mother
+	_juveniles = juveniles
+	_rng.randomize()
+	_travel_center = _center()
+	if not juveniles.is_empty():
+		_yaw = juveniles[0].global_rotation.y
+	for juvenile in juveniles:
+		var offset := juvenile.global_position - _travel_center
+		_clearance_offsets.append(offset)
+		_minimum_member_radius = maxf(_minimum_member_radius, offset.length())
+		var bounds := (juvenile as MeshInstance3D).get_aabb().size * juvenile.global_basis.get_scale()
+		# Keep enough clearance for the body to turn after entering a bend.
+		var shape := CylinderShape3D.new()
+		shape.radius = Vector2(bounds.x, bounds.z).length() * 0.5
+		shape.height = bounds.y
+		_shapes.append(shape)
+	_shoal.bind(map, juveniles, _shapes, _clearance_offsets, _rng)
+
+
+func set_alarm_frozen(frozen: bool) -> void:
+	_alarm_frozen = frozen
+	if frozen:
+		_speed_mps = 0.0
+		_shoal.freeze()
+
+
+func is_alarm_frozen() -> bool:
+	return _alarm_frozen
+
+
+func set_safe_approach(enabled: bool, stop_radius_m: float = 0.0) -> void:
+	if enabled != (_approach_radius >= 0.0):
+		_route.clear()
+		_rest_remaining = 0.0
+		_swim_remaining = -1.0
+		_speed_mps = 0.0
+	_approach_radius = maxf(0.0, stop_radius_m) if enabled else -1.0
+
+
+func advance(delta: float) -> void:
+	if _alarm_frozen or _juveniles.is_empty() or delta <= 0.0:
+		return
+	_advance_route(delta)
+	_shoal.advance(_travel_center, effective_member_radius(), clampf(swim_speed_mps, 0.0, SWIM_SPEED_LIMIT_MPS),
+		maxf(0.0, swim_accel_mps2), deg_to_rad(maxf(0.0, turn_speed_degrees_per_sec)),
+		member_activity_seconds, pause_seconds, delta)
+
+
+func effective_member_radius() -> float:
+	return maxf(member_radius_m, _minimum_member_radius)
+
+
+func _advance_route(delta: float) -> void:
+	var center := _travel_center
+	var acceleration := maxf(0.0, swim_accel_mps2)
+	var speed_limit := clampf(swim_speed_mps, 0.0, SWIM_SPEED_LIMIT_MPS)
+	if _approach_radius >= 0.0:
+		var approach := _horizontal_offset(center, _mother.global_position)
+		var distance := maxf(0.0, approach.length() - _approach_radius)
+		if distance > 0.0:
+			var speed := minf(speed_limit, sqrt(2.0 * acceleration * distance))
+			_steer(center, approach, distance, speed, 0.0, delta)
+		else:
+			_speed_mps = 0.0
+		return
+	if _rest_remaining > 0.0:
+		_rest_remaining = maxf(0.0, _rest_remaining - delta)
+		return
+	if _swim_remaining < 0.0:
+		_swim_remaining = _sample_seconds(swim_seconds)
+	_roam.note_position(center)
+	var direction := _guidance(center)
+	if direction.is_zero_approx() and not _route.is_empty():
+		direction = _guidance(center)
+	if direction.is_zero_approx():
+		_begin_rest()
+		return
+	if pace_period_s > 0.0:
+		_phase = fposmod(_phase + TAU * delta / pace_period_s, TAU)
+	_swim_remaining = maxf(0.0, _swim_remaining - delta)
+	var pace := lerpf(clampf(slow_pace_ratio, 0.0, 1.0), 1.0, (1.0 + sin(_phase)) * 0.5)
+	var speed := minf(speed_limit * pace, acceleration * _swim_remaining)
+	var curve := deg_to_rad(curve_degrees) * cos(_phase)
+	if not _steer(center, direction, direction.length(), speed, curve, delta):
+		_route.clear()
+	if _swim_remaining <= 0.0 and is_zero_approx(_speed_mps):
+		_begin_rest()
+
+
+func _guidance(center: Vector3) -> Vector3:
+	var mother := _mother.global_position
+	var mother_moved := _horizontal_offset(_route_mother, mother).length() >= WaterRoam.MOTHER_BIAS_RANGE_M
+	if _route_index >= _route.size() or mother_moved:
+		_route = _roam.route_from(center, mother, _clear_between, _rng)
+		_route_index = 0
+		_route_mother = mother
+	while _route_index < _route.size():
+		var offset := _horizontal_offset(center, _route[_route_index])
+		if offset.is_zero_approx():
+			_route_index += 1
+			continue
+		if _route_index + 1 < _route.size() and offset.length() < corner_lookahead_m:
+			if _clear_between(center, _route[_route_index + 1]):
+				_route_index += 1
+				continue
+		return offset
+	return Vector3.ZERO
+
+
+func _steer(center: Vector3, direction: Vector3, distance: float, desired_speed: float,
+		curve: float, delta: float) -> bool:
+	var target_yaw := atan2(-direction.x, -direction.z)
+	var max_turn := deg_to_rad(maxf(0.0, turn_speed_degrees_per_sec)) * delta
+	var curve_weight := clampf(distance / maxf(corner_lookahead_m, 0.001) - 1.0, 0.0, 1.0)
+	var next_yaw := rotate_toward(_yaw, target_yaw + curve * curve_weight, max_turn)
+	if _try_step(center, next_yaw, target_yaw, distance, desired_speed, delta):
+		return true
+	next_yaw = rotate_toward(_yaw, target_yaw, max_turn)
+	if _try_step(center, next_yaw, target_yaw, distance, desired_speed, delta):
+		return true
+	if not is_equal_approx(next_yaw, _yaw) and _try_step(center, next_yaw, target_yaw, 0.0, 0.0, delta):
+		return true
+	_speed_mps = 0.0
+	return false
+
+
+func _try_step(center: Vector3, yaw: float, target_yaw: float, distance: float,
+		desired_speed: float, delta: float) -> bool:
+	var facing := Basis(Vector3.UP, yaw)
+	var alignment := maxf(0.0, cos(angle_difference(yaw, target_yaw)))
+	var speed := move_toward(_speed_mps, desired_speed * alignment, maxf(0.0, swim_accel_mps2) * delta)
+	var next_center := center - facing.z * minf(distance, speed * delta)
+	if next_center == center and is_equal_approx(yaw, _yaw):
+		_speed_mps = speed
+		return true
+	for index in _juveniles.size():
+		var at := center + _clearance_offsets[index]
+		var target := next_center + _clearance_offsets[index]
+		if not _map.can_swim_step(at, target - at, facing, _shapes[index]):
+			return false
+	_yaw = yaw
+	var radius := effective_member_radius()
+	_shoal.prepare_passage(center, -facing.z * maxf(0.0, passage_probe_m), radius, _approach_radius >= 0.0)
+	if not _shoal.allows_travel(center, next_center, radius):
+		_speed_mps = 0.0
+		return true
+	_speed_mps = speed
+	_travel_center = next_center
+	return true
+
+
+func _clear_between(from: Vector3, to: Vector3) -> bool:
+	var motion := _horizontal_offset(from, to)
+	if motion.is_zero_approx():
+		return true
+	var facing := Basis.looking_at(motion)
+	for index in _juveniles.size():
+		var at := from + _clearance_offsets[index]
+		if not _map.can_swim_step(at, Vector3.ZERO, facing, _shapes[index]):
+			return false
+		if not _map.can_swim_step(at, motion, facing, _shapes[index]):
+			return false
+	return true
+
+
+func _begin_rest() -> void:
+	_speed_mps = 0.0
+	_swim_remaining = -1.0
+	_rest_remaining = _sample_seconds(pause_seconds)
+
+
+func _sample_seconds(bounds: Vector2) -> float:
+	return maxf(0.0, _rng.randf_range(minf(bounds.x, bounds.y), maxf(bounds.x, bounds.y)))
+
+
+func _horizontal_offset(from: Vector3, to: Vector3) -> Vector3:
+	return (to - from).slide(Vector3.UP)
+
+
+func _center() -> Vector3:
+	var sum := Vector3.ZERO
+	for juvenile in _juveniles:
+		sum += juvenile.global_position
+	return sum / maxi(1, _juveniles.size())
