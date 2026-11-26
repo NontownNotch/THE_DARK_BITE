@@ -81,8 +81,8 @@ func accept_clue(event: Dictionary, heard_confidence: float) -> bool:
 	_start_path(point)
 	return true
 
-func _start_path(point: Vector3) -> bool:
-	if not routine.request_stalk(point):
+func _start_path(point: Vector3, request_route := Callable()) -> bool:
+	if not routine.request_stalk(point, request_route):
 		return false
 	phase = "APPROACH"
 	reason = "heard_snapshot"
@@ -106,9 +106,20 @@ func advance(delta: float) -> void:
 	if elapsed >= maxf(0.1, investigation_seconds):
 		_resume("investigation_timeout")
 		return
-	if phase == "APPROACH":
-		routine._travel(delta)
-		if routine.state == "STALK":
+	if phase in ["APPROACH", "LOCAL_CHECK"]:
+		var moving_checks: bool = routine.motion.guard_permission.is_valid()
+		var arrived := moving_checks and _at_guard_check()
+		if not arrived:
+			routine._travel(delta)
+			if routine.state == "STALK":
+				return
+			arrived = not routine.reason.begins_with("blocked:")
+		if moving_checks:
+			if arrived:
+				checked_positions.append(routine.actor.global_position)
+			if phase == "APPROACH":
+				_nearby = routine.motion.search_points(target, _request_local_path)
+			_start_next_check(_request_local_path)
 			return
 		if routine.reason.begins_with("blocked:"):
 			_resume("investigation_blocked")
@@ -127,10 +138,33 @@ func advance(delta: float) -> void:
 	_remaining = maxf(0, _remaining - delta)
 	if _remaining > 0:
 		return
+	_start_next_check()
+
+func _at_guard_check() -> bool:
+	var motion = routine.motion
+	if motion.points.is_empty() or motion._index < motion.points.size() - 1:
+		return false
+	# The final check uses actual horizontal progress and the existing patrol reach.
+	var offset: Vector3 = motion.points[-1] - routine.actor.global_position
+	return offset.slide(Vector3.UP).length() <= maxf(motion.waypoint_tolerance, motion._body.radius)
+
+func _request_local_path(from: Vector3, to: Vector3) -> Dictionary:
+	var path: Dictionary = routine.territory.request_path(from, to)
+	if path.ok:
+		var radius: float = routine.motion.search_offset * 3.0
+		for point: Vector3 in path.points:
+			if (point - target).slide(Vector3.UP).length() > radius:
+				return {"ok": false, "reason": "outside_clue_neighborhood", "points": PackedVector3Array()}
+	return path
+
+func _start_next_check(request_route := Callable()) -> void:
 	while not _nearby.is_empty():
 		var point := _nearby[0]
 		_nearby.remove_at(0)
-		if _start_path(point):
+		if _start_path(point, request_route):
+			if request_route.is_valid():
+				phase = "LOCAL_CHECK"
+				reason = "checking_neighborhood"
 			return
 	_resume("checks_complete")
 

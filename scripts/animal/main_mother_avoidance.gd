@@ -1,6 +1,7 @@
 extends "res://scripts/animal/local_avoidance.gd"
 ## Advisory snout sweep for the enlarged Main visual. The torso stays authoritative.
 const Fit = preload("res://resources/animal/p11_collision_fit.tres")
+var water_route: Callable
 var _head_body: CharacterBody3D
 var _head_offset := Vector3.ZERO
 var _head_reach := 0.0
@@ -27,16 +28,15 @@ func bind_head(display_scale: float) -> void:
 func _head_pose(pose: Transform3D) -> Transform3D:
 	return pose.translated_local(_head_offset)
 
+func bind_head_to_peers(own_core: StaticBody3D) -> void:
+	_head_body.collision_mask = own_core.collision_layer
+	_head_body.add_collision_exception_with(own_core)
+
+
 func _head_guard_enabled() -> bool:
 	# A mandatory route can contain bends laid out for the original torso.
 	# Use the existing stall/replan gate before falling back to that safe body.
 	return _head_body != null and not (returning and _path_retried)
-
-func bank_head_clear(from: Transform3D, motion: Vector3) -> bool:
-	if not _head_guard_enabled():
-		return true
-	return _head_step_clear(_head_pose(from), _head_pose(from.translated(motion)))
-
 
 func _head_contacts(pose: Transform3D, motion: Vector3, ignored: Array[RID] = []) -> Dictionary:
 	var query := PhysicsTestMotionParameters3D.new()
@@ -81,6 +81,10 @@ func _head_step_clear(from: Transform3D, to: Transform3D) -> bool:
 
 
 func _path_clear(yaw: float, motion: Vector3, offset: Vector3, touching: Dictionary) -> bool:
+	if water_route.is_valid():
+		var start := _pose(yaw, offset)
+		if not water_route.call(_pose(rotation.y, Vector3.ZERO), start) or not water_route.call(start, start.translated(motion)):
+			return false
 	if not super._path_clear(yaw, motion, offset, touching):
 		return false
 	if not _head_guard_enabled():

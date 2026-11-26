@@ -36,6 +36,7 @@ func setup(game, pose_settings: Resource) -> void:
 func setup_guard(guard) -> void:
 	settings = preload("res://resources/animal/p11_bite_reaction.tres")
 	_mother_part = _bind(guard.bite.actor)
+	_mother_part.actor.motor.avoidance.bind_head_to_peers(_mother_part.peer_core)
 	_mother_part.cancel_attack = guard.bite.clear
 	guard.combat.contact_accepted.connect(_on_guard_hit.bind(guard.feedback))
 

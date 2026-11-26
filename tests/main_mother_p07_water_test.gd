@@ -31,10 +31,12 @@ func support_box(game, center: Vector3, size: Vector3, pitch := 0.0) -> StaticBo
 	game.add_child(fixture)
 	return fixture
 
-func verify_bank(game, surface: float) -> void:
+func verify_shore(game, surface: float) -> void:
 	var motor = game.mother._motor
 	var actor: AnimalActor = motor.body
 	var driver = actor.get_node("AnimationDriver")
+	var gateway = game.get_node("InputGateway")
+	var volume: AnimalWaterVolume = game.get_node("TerrainRoot/Water/FloodWater_NoCollision/MotherWaterVolume")
 	var start := Vector3(0, 0.35, 2.3)
 	var pitch := 0.18
 	var along_ramp := Vector3(0, sin(pitch), -cos(pitch))
@@ -43,25 +45,24 @@ func verify_bank(game, surface: float) -> void:
 	await physics_frame
 	await physics_frame
 	for direction: float in [1.0, -1.0]:
-		game.reset_loop()
-		place(game, start)
-		if direction < 0.0:
-			actor.rotation.y = PI
-			game.mother.global_transform = actor.global_transform
+		var yaw := 0.0 if direction > 0.0 else PI
+		motor.reset_main_at(Transform3D(Basis(Vector3.UP, yaw), start))
 		for step in 240:
 			game.mother.advance(NEUTRAL, STEP)
-		var bank_seen := false
-		var bank_clip := false
+		var safe := true
+		var avoided := false
+		var action := "intent_forward" if direction > 0.0 else "intent_back"
+		Input.action_press(action)
 		for step in 300:
-			game.mother.advance({"side": 0, "forward": direction}, STEP)
-			bank_seen = bank_seen or motor.bank.active
-			bank_clip = bank_clip or driver._base_name == "BankTransition"
-			if motor.bank.reason == "bank_complete":
-				break
-		check(bank_seen and bank_clip and motor.bank.reason == "bank_complete" and actor.state.locomotion == &"Ground",
-			"Main reaches dry support through a checked bank (%s): %s at %s" % [direction, motor.bank.reason, actor.position])
-		print("P14_BANK_TRACE direction=%s active_seen=%s clip_seen=%s final=%s medium=%s reason=%s" %
-			[direction, bank_seen, bank_clip, actor.global_position, actor.state.locomotion, motor.bank.reason])
+			game.mother.advance(gateway.read_intent(false), STEP)
+			safe = safe and volume.column_surface_at(actor.global_position).get("medium") == &"water" \
+				and actor.state.locomotion == &"SurfaceSwim" and driver._base_name == "SurfaceSwim"
+			avoided = avoided or motor.avoidance.motion_state == game.mother.Motion.AVOID
+		Input.action_release(action)
+		check(safe and avoided and absf(actor.global_position.x - start.x) > 0.5,
+			"shore is bypassed while holding %s without steering or leaving swim" % action)
+		print("SHORE direction=%s safe=%s avoided=%s final=%s yaw=%s medium=%s" %
+			[direction, safe, avoided, actor.global_position, actor.global_rotation.y, actor.state.locomotion])
 	ramp.queue_free()
 	await process_frame
 	await physics_frame
@@ -150,18 +151,20 @@ func run() -> void:
 	await physics_frame
 	for step in 240:
 		game._physics_process(STEP)
-	check(probe.snapshot.supported and actor.state.locomotion == &"Wade" and motor.grounded(actor), "Submerged support produces Wade and leaves flotation weight behind")
-	check(actor.global_position.y > equilibrium + 0.1 and probe.ik_weight > 0.9, "A shallow bed blocks further descent and restores IK weight")
+	check(not probe.snapshot.supported and actor.state.locomotion == &"SurfaceSwim" and not motor.grounded(actor),
+		"Submerged support keeps the mother in SurfaceSwim")
+	check(actor.global_position.y > equilibrium + 0.1 and is_zero_approx(probe.ik_weight),
+		"A shallow bed blocks further descent while retaining flotation weight")
 	var planted := false
 	for leg in terrain.legs:
 		planted = planted or (leg.has_target and leg.planted)
-	check(terrain.weight > 0.9 and planted, "Main samples P13 footing on the submerged shelf")
+	check(is_zero_approx(terrain.weight) and not planted, "Main does not plant feet on the submerged shelf")
 	game.reset_loop()
 	check(is_zero_approx(terrain.weight) and is_zero_approx(terrain.tail_angle), "R clears the terrain pose anchors")
 	shelf.queue_free()
 	await process_frame
 	await physics_frame
-	await verify_bank(game, surface)
+	await verify_shore(game, surface)
 	game.queue_free()
 	await process_frame
 	print("P14_MAIN_P07 checks=%d failures=%d" % [checks, failures])

@@ -30,6 +30,7 @@ const AlarmOutline = preload("res://scripts/guard_loop/juvenile_alarm_outline.gd
 @onready var juvenile_group: JuvenileGroup = $JuvenileGroup
 @onready var alarm: GuardAlarm = $GuardAlarm
 @onready var tegu_pack: TeguPack = $TeguPack
+@onready var jaguar = $GuardJaguarEncounter
 
 var _juveniles: Array[Node3D] = []
 var _juvenile_displays: Array[Node3D] = []
@@ -47,6 +48,7 @@ var _reunion_gathering := false
 func _ready() -> void:
 	mother._motor = MotherMotor.install(mother, true, mother_p06_body_width_scale, mother_p06_body_z_bounds_m, true)
 	map.install_water(mother.obstacle_mask)
+	mother._motor.restrict_to_water(map.allows_water_move)
 	splash.setup(mother, map, noise, [], _can_splash)
 	_bite_available = bite.bind_actor(mother, mother._motor, combat, splash, map.water_plane, mother_p06_visual_scale)
 	if _bite_available:
@@ -75,6 +77,8 @@ func _ready() -> void:
 	life.failed.connect(_on_guard_failed)
 	juvenile_group.bind(map, mother, _juveniles, _mother_swim_clearance())
 	tegu_pack.bind(self)
+	jaguar.bind(self)
+	gateway.guard_hunt_requested.connect(jaguar.request_hunt)
 	_outline.name = "JuvenileAlarmOutline"
 	add_child(_outline)
 	_outline.bind(_juvenile_displays)
@@ -86,7 +90,7 @@ func _ready() -> void:
 		gateway.movement_noise_toggle_requested.connect(_toggle_movement_noise)
 		var ranges = preload("res://scripts/guard_loop/guard_range_preview.gd").new()
 		ranges.name = "GuardRangePreview"
-		ranges.bind(tegu_pack, map.water_plane)
+		ranges.bind(tegu_pack, jaguar, map.water_plane)
 		add_child(ranges)
 		var menu = preload("res://scripts/guard_loop/playtest_menu.gd").new()
 		menu.name = "PlaytestMenu"
@@ -113,16 +117,18 @@ func _physics_process(delta: float) -> void:
 		bite.clear_water_request()
 	var before: Vector3 = mother.global_position
 	mother.advance(intent, delta)
-	if OS.is_debug_build():
-		var position_now: Vector3 = mother.global_position
-		var context: Dictionary = map.get_exposure_at(position_now)
-		noise.sample(position_now, position_now.distance_to(before) / delta,
-			false, delta, context.noise_multiplier, mother.get_instance_id())
+	var position_now: Vector3 = mother.global_position
+	var context: Dictionary = map.get_exposure_at(position_now)
+	noise.sample(position_now, position_now.distance_to(before) / delta,
+		false, delta, context.noise_multiplier, mother.get_instance_id())
 	splash.advance(intent, delta, not interrupted and combat.stage == combat.Stage.READY)
 	if _bite_available:
 		bite.advance_main(delta)
 		bite.sample_terrain(delta, interrupted)
-	tegu_pack.advance(delta)
+	if can_spawn():
+		jaguar.advance(delta)
+	if can_spawn():
+		tegu_pack.advance(delta)
 	if bite_reactions != null:
 		bite_reactions.sample_guard(delta)
 	if not can_spawn():
@@ -136,7 +142,10 @@ func _physics_process(delta: float) -> void:
 		if accepted and trigger_controls:
 			feedback.attack_triggered("normal")
 	if not _bite_available:
-		combat.advance(delta, mother, tegu_pack.members)
+		var targets: Array = tegu_pack.members.duplicate()
+		if is_instance_valid(jaguar.actor) and jaguar.actor.active_in_level:
+			targets.append(jaguar.actor)
+		combat.advance(delta, mother, targets)
 
 
 func _sample_juvenile_water(delta: float) -> void:
@@ -165,7 +174,8 @@ func guard_status() -> Dictionary:
 		"alarm": alarm.species,
 		"mother": 1, "juveniles": juvenile_positions().size(),
 		"tegu": maxi(live_tegu, alarm.source_count(GuardAlarm.TEGU)),
-		"jaguar": alarm.source_count(GuardAlarm.JAGUAR)}
+		"jaguar": maxi(int(is_instance_valid(jaguar.actor) and jaguar.actor.visible and jaguar.actor.active_in_level),
+			alarm.source_count(GuardAlarm.JAGUAR))}
 
 
 ## The round gate. Tegu producers also need alarm.can_spawn_tegu().
@@ -256,10 +266,11 @@ func _advance_mother_death(delta: float) -> void:
 
 
 func debug_text() -> String:
-	return ("%s | %s\n母鳄 %s/%s | 咬击 %s #%d\n%s\n%s") % [
+	return ("%s | %s\n母鳄 %s/%s | 咬击 %s #%d\n%s\n%s\n%s") % [
 		"平静守护" if life.active else "守护失败", life.health_text(),
 		mother.Motion.keys()[mother.motion_state], mother._motor.body.state.locomotion,
-		combat.Stage.keys()[combat.stage], combat.attack_id, splash.debug_text(), feedback.debug_text()]
+		combat.Stage.keys()[combat.stage], combat.attack_id, jaguar.playtest_status(),
+		splash.debug_text(), feedback.debug_text()]
 
 
 func _toggle_movement_noise() -> void:

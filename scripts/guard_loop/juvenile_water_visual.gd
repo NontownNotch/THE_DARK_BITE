@@ -75,8 +75,7 @@ func begin_water_motion(water_y: float, speed_limit: float, turn_limit: float, p
 	if not has_bounds:
 		_mesh_bounds = AABB(pelvis, Vector3.ZERO)
 	_scale_y = global_basis.y.length()
-	_sampled_position = _anchor.global_position
-	_sampled_yaw = _anchor.global_rotation.y
+	reset_travel_sample()
 	_speed_limit = speed_limit
 	_turn_limit = turn_limit
 	_surface_y = water_y
@@ -85,6 +84,13 @@ func begin_water_motion(water_y: float, speed_limit: float, turn_limit: float, p
 	_fear_side = 1.0 if phase < PI else -1.0
 	_configured = true
 	_apply_height(1.0)
+
+
+func reset_travel_sample() -> void:
+	_sampled_position = _anchor.global_position
+	_sampled_yaw = _anchor.global_rotation.y
+	_motion = 0.0
+	_steering = 0.0
 
 
 func sample_water_motion(surface: Dictionary, frightened: bool, delta: float) -> void:

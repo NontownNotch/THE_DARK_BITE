@@ -31,6 +31,9 @@ func configure_model(model: Node3D, metadata: Dictionary, mother: Node3D, mother
 	model.position.y = _dry_y
 
 func sample(body: AnimalActor, animation) -> void:
+	# An unscaled encounter keeps the animation driver's native model offset.
+	if mother_length_m <= 0.0:
+		return
 	var probe: AnimalWaterProbe = body.get_node("WaterProbe")
 	var pivot := body.profile.body_size_m.y * probe.settings.float_fraction
 	apply_waterline(animation.loader.model, pivot * probe.water_weight)

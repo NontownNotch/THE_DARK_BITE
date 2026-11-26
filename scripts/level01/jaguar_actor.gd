@@ -22,6 +22,7 @@ var encounter_requested := false
 @onready var receiver = $MotherReceiver
 var motion = preload("res://scripts/level01/jaguar_motion.gd").new()
 var main_motor
+var guard_port: Node
 var _loop: Node3D
 var _mother: Node3D
 var _noises: Array[Dictionary] = []
@@ -34,8 +35,12 @@ func _ready() -> void:
 	_mother = _loop.get_node("MotherPlaceholder")
 	motion.name = "JaguarMotion"
 	add_child(motion)
-	motion.setup(self, _mother.routes, _loop.offspring)
-	territory.setup(_mother.routes, _loop.get_node("GameplayZones"), _loop.offspring)
+	var nest: Vector3 = _loop.offspring if guard_port == null else guard_port.center()
+	motion.setup(self, _mother.routes, nest)
+	territory.setup(_mother.routes, _loop.get_node("GameplayZones"), nest)
+	if guard_port != null:
+		territory.guard_permission = guard_port.on_map
+		motion.guard_permission = guard_port.on_map
 	# This data-only map moves with the actor; its anchors are terrain-local.
 	territory.get_node("TerritoryDebug").hide()
 	territory.get_node("TerritoryDebug").set_process_unhandled_key_input(false)
@@ -66,7 +71,11 @@ func _ready() -> void:
 	add_child(bypass)
 	bypass.setup(self, _mother, _loop.get_node("GameplayZones"))
 	bypass.strong_encounter_bypassed.connect(func(): strong_encounter_bypassed.emit())
-	reset_actor()
+	if guard_port == null:
+		reset_actor()
+	else:
+		global_position = guard_port.spawn_point
+		investigation.reset(_loop.noise.current_time())
 
 func install_main_motor(water: AnimalWaterSettings) -> void:
 	var motor = preload("res://scripts/animal/main_jaguar_motor.gd").new()
@@ -78,6 +87,9 @@ func install_main_motor(water: AnimalWaterSettings) -> void:
 	main_motor = motor
 	add_child(motor)
 	routine.motion = motor
+	if guard_port != null:
+		motor.guard_permission = guard_port.on_map
+		motor.guard_step_permission = guard_port.allows_step
 	territory.path_projection = motor.navigation_point
 	stealth_hit_received.connect(motor.on_stealth_hit)
 	mesh = null
@@ -124,13 +136,18 @@ func receive_noise(event: Dictionary) -> void:
 		_noises.append(event.duplicate(true))
 
 func receive_attack(data: Dictionary) -> bool:
+	if guard_port != null and not guard_port.accepts_ambush():
+		return false
 	var combat = _loop.combat
-	if combat.is_committing_contact(self, _mother, data):
-		return health.receive_contact(data, combat, self, _mother)
+	var attacker: Node3D = _loop.bite.actor if guard_port != null and _loop._bite_available else _mother
+	if combat.is_committing_contact(self, attacker, data):
+		return health.receive_contact(data, combat, self, attacker)
+	if guard_port != null:
+		return false
 	return health.receive_attack(data)
 
 func receive_splash(origin: Vector3, forward: Vector3, duration: float) -> bool:
-	if not active_in_level or encounter.state == "HURT" or not perception.apply_visual_interference(self, origin, forward, duration):
+	if not active_in_level or encounter.state in ["HURT", "GUARD_WITHDRAW"] or not perception.apply_visual_interference(self, origin, forward, duration):
 		return false
 	encounter.disruption.begin(origin, duration)
 	_report_semantics()
@@ -147,11 +164,11 @@ func advance(delta: float) -> void:
 		return
 	var clock: float = _loop.noise.current_time()
 	investigation.now = clock - delta
-	receiver.global_transform = _mother.global_transform
+	receiver.sync_pose(_mother.global_transform, global_position)
 	var context: Dictionary = _loop.get_node("GameplayZones").get_exposure_at(_mother.global_position)
 	context.now = clock
 	perception.observe(self, _mother, delta, context)
-	if not health.advance(delta):
+	if not health.advance(delta) and (guard_port == null or not guard_port.advance_behavior(delta)):
 		encounter.advance(delta)
 	for event in _noises:
 		# NoiseEmitter has already applied environment propagation to loudness.

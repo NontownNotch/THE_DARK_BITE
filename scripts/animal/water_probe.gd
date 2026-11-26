@@ -5,6 +5,7 @@ var available := true
 var settings: AnimalWaterSettings
 var sample_center_m := Vector3.ZERO
 var commit_during_actor_tick := true
+var swim_only := false
 var snapshot: Dictionary = {}
 var samples: Array[Dictionary] = []
 var mode: StringName = &"Ground"
@@ -29,23 +30,25 @@ func measure(actor: AnimalActor) -> Dictionary:
 		var point := actor.global_transform * (sample_center_m + Vector3(0, 0, p.body_size_m.z * fraction))
 		var water: Dictionary = {}
 		for volume in get_tree().get_nodes_in_group(&"animal_water_volumes"):
-			var found: Dictionary = volume.sample_at(point, [actor.get_rid()])
+			var found: Dictionary = volume.surface_at(point) if swim_only else volume.sample_at(point, [actor.get_rid()])
 			if not found.is_empty() and (water.is_empty() or found.height_m > water.height_m):
 				water = found
 		var foot := point - Vector3.UP * p.body_size_m.y / 2
-		# Ground support follows the fitted torso, including its offset from the root.
-		var support_point := torso.global_transform * Vector3(0, 0, torso_size.z * fraction)
-		var support_foot := support_point - Vector3.UP * torso_size.y / 2
-		var ray := PhysicsRayQueryParameters3D.create(support_point, support_foot - Vector3.UP * p.floor_snap_m, actor.motor.world_mask(actor), [actor.get_rid()])
-		var hit := actor.get_world_3d().direct_space_state.intersect_ray(ray)
-		# Contact below the usable floating waterline is deep bed, not Wade.
-		var support_height := support_foot.y
-		if not water.is_empty():
-			support_height = maxf(support_height, float(water.height_m) - p.body_size_m.y * settings.float_fraction)
-			if water.bottom_known and float(water.bottom_m) >= support_height - p.floor_snap_m:
-				shallow_points += 1
-		var support: bool = not hit.is_empty() and hit.normal.dot(Vector3.UP) >= cos(p.max_slope_rad) and hit.position.y >= support_height - p.floor_snap_m
-		supported += int(support)
+		var support := false
+		if not swim_only:
+			# Ground support follows the fitted torso, including its offset from the root.
+			var support_point := torso.global_transform * Vector3(0, 0, torso_size.z * fraction)
+			var support_foot := support_point - Vector3.UP * torso_size.y / 2
+			var ray := PhysicsRayQueryParameters3D.create(support_point, support_foot - Vector3.UP * p.floor_snap_m, actor.motor.world_mask(actor), [actor.get_rid()])
+			var hit := actor.get_world_3d().direct_space_state.intersect_ray(ray)
+			# Contact below the usable floating waterline is deep bed, not Wade.
+			var support_height := support_foot.y
+			if not water.is_empty():
+				support_height = maxf(support_height, float(water.height_m) - p.body_size_m.y * settings.float_fraction)
+				if water.bottom_known and float(water.bottom_m) >= support_height - p.floor_snap_m:
+					shallow_points += 1
+			support = not hit.is_empty() and hit.normal.dot(Vector3.UP) >= cos(p.max_slope_rad) and hit.position.y >= support_height - p.floor_snap_m
+			supported += int(support)
 		var immersion := 0.0
 		if not water.is_empty():
 			immersion = clampf((water.height_m - foot.y) / p.body_size_m.y, 0, 1)
@@ -57,7 +60,7 @@ func measure(actor: AnimalActor) -> Dictionary:
 	# A tail resting on a ledge is not chest/pelvis support. Compound torso
 	# contacts cover slopes whose front edge lifts the horizontal body.
 	var torso_floor := false
-	if actor.is_on_floor() and (wet == 0 or shallow_points >= 2):
+	if not swim_only and actor.is_on_floor() and (wet == 0 or shallow_points >= 2):
 		for index in range(actor.get_slide_collision_count()):
 			var contact := actor.get_slide_collision(index)
 			var owner: Object = contact.get_local_shape()
@@ -71,6 +74,9 @@ func measure(actor: AnimalActor) -> Dictionary:
 
 func prepare(actor: AnimalActor, dt: float) -> void:
 	snapshot = measure(actor)
+	if swim_only:
+		_update_swim_mode()
+		return
 	var desired: StringName = &"Ground" if snapshot.supported else &"Airborne"
 	if snapshot.wet:
 		desired = &"Wade" if snapshot.supported else &"Airborne"
@@ -94,7 +100,9 @@ func prepare(actor: AnimalActor, dt: float) -> void:
 func sample(actor: AnimalActor, dt: float) -> Dictionary:
 	# Refresh final pose diagnostics; never advance timers twice in a tick.
 	snapshot = measure(actor)
-	if mode != &"BankTransition":
+	if swim_only:
+		_update_swim_mode()
+	elif mode != &"BankTransition":
 		if not snapshot.wet and not snapshot.supported:
 			mode = &"Airborne"
 		elif mode != &"SurfaceSwim" and snapshot.supported:
@@ -114,6 +122,11 @@ func sample(actor: AnimalActor, dt: float) -> Dictionary:
 	snapshot.ik_weight = ik_weight
 	return snapshot
 
+func _update_swim_mode() -> void:
+	var next := &"SurfaceSwim" if snapshot.wet else &"Airborne"
+	if mode != next:
+		transition_to(next)
+
 func commit_edge(actor: AnimalActor, after_main_resolution := false) -> void:
 	if not commit_during_actor_tick and not after_main_resolution:
 		return
@@ -130,8 +143,8 @@ func transition_to(value: StringName) -> void:
 	timer_s = 0
 
 func clear() -> void:
-	mode = &"Ground"
-	candidate = &"Ground"
+	mode = &"Airborne" if swim_only else &"Ground"
+	candidate = mode
 	timer_s = 0
 	water_weight = 0
 	ik_weight = 1

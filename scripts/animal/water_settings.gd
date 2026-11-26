@@ -25,6 +25,9 @@ extends Resource
 @export var bank_arrival_m: float = 0.1
 
 func buoyant_speed(current_y: float, surface_y: float, height_m: float, current_speed_mps: float, delta: float) -> float:
-	var goal := surface_y + height_m * (0.5 - float_fraction)
+	var goal := float_center_y(surface_y, height_m)
 	var acceleration := spring_per_s2 * (goal - current_y) - vertical_damping_per_s * current_speed_mps
 	return clampf(current_speed_mps + acceleration * delta, -vertical_limit_mps, vertical_limit_mps)
+
+func float_center_y(surface_y: float, height_m: float) -> float:
+	return surface_y + height_m * (0.5 - float_fraction)

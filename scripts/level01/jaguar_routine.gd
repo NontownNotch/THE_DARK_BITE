@@ -77,10 +77,11 @@ func _shuffle(items: Array[Dictionary]) -> void:
 		items[j] = old
 
 
-func request_stalk(clue_position: Vector3) -> bool:
+func request_stalk(clue_position: Vector3, request_route := Callable()) -> bool:
 	if not clue_position.is_finite():
 		return false
-	var path: Dictionary = territory.request_path(actor.global_position, clue_position)
+	var path: Dictionary = request_route.call(actor.global_position, clue_position) if request_route.is_valid() \
+		else territory.request_path(actor.global_position, clue_position)
 	if not path.ok or path.points.is_empty():
 		return false
 	_clue = true

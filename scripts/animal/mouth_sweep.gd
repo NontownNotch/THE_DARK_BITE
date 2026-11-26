@@ -28,7 +28,11 @@ func collect(actor: Node3D, previous: Transform3D, current: Transform3D) -> Arra
 			var area = weak_area.get_ref()
 			if not is_instance_valid(area) or area.is_queued_for_deletion() or own.has(area.get_rid()) or not _area_enabled(area):
 				continue
+			var collider := area.get_child(0) as CollisionShape3D if area.get_child_count() > 0 else null
+			var box := collider.shape as BoxShape3D if collider != null else null
 			for index in range(steps + 1):
+				if box != null:
+					break # A solid torso must overlap the swept mouth.
 				var fraction := float(index) / steps
 				var pose := previous.interpolate_with(current, fraction)
 				var mouth: Vector3 = pose * settings.mouth_offset_m
@@ -75,12 +79,16 @@ func collect(actor: Node3D, previous: Transform3D, current: Transform3D) -> Arra
 				var fraction := 0.0 if overlapping else _cast_target(space, query, area)
 				if fraction < 1.0:
 					var pose := a.interpolate_with(b, fraction)
-					if not _within_rear_limit(area.global_position, pose):
-						continue
 					var point := start.lerp(end, fraction)
+					var hit_point: Vector3 = area.global_position
+					if box != null:
+						var half_size: Vector3 = box.size * 0.5
+						hit_point = collider.to_global(collider.to_local(point).clamp(-half_size, half_size))
+					if not _within_rear_limit(hit_point, pose):
+						continue
 					var contact := binding.duplicate()
 					contact.merge({"path_fraction": (index + fraction) / steps,
-						"hit_position": area.global_position, "mouth_position": point, "previous_position": start,
+						"hit_position": hit_point, "mouth_position": point, "previous_position": start,
 						"root_pose": pose})
 					contacts.append(contact)
 					break

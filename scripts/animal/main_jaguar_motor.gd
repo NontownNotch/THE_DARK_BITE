@@ -21,7 +21,10 @@ func install(ai, water: AnimalWaterSettings) -> bool:
 	native_body.collision_mask = ai.motion.routes.obstacle_mask
 	var opening_zone = ai.territory.get_zone("F")
 	var spawn: Vector3 = ai.motion.home
-	if opening_zone != null and not opening_zone.observation_anchors.is_empty() and not opening_zone.scent_anchors.is_empty():
+	if ai.guard_port != null:
+		spawn = ai.global_position
+		native_body.rotation.y = ai.rotation.y
+	elif opening_zone != null and not opening_zone.observation_anchors.is_empty() and not opening_zone.scent_anchors.is_empty():
 		spawn = ai.territory.ground(opening_zone.observation_anchors[0])
 		_opening_goal = ai.territory.ground(opening_zone.scent_anchors[0])
 		native_body.rotation.y = atan2(spawn.x - _opening_goal.x, spawn.z - _opening_goal.z)
@@ -73,13 +76,17 @@ func navigation_point(point: Vector3) -> Vector3:
 func finish_step(ai, delta: float) -> void:
 	finish_ai_tick(delta)
 	_driver.follow_encounter_bite(ai.attack)
+	body.motor.set("allow_blocked_turn_translation", ai.guard_port != null and _submitted)
 	_tick += 1
 	body.advance(delta, _tick, ai.encounter.state == "HURT")
 	display.sample(body, _driver)
 	record_feedback()
 
 func on_stealth_hit(_count: int) -> void:
-	if actor.active_in_level:
-		_driver.request(&"hurt_L", true)
-	else:
+	if not actor.active_in_level:
 		body.state.life = &"Dead"
+	elif actor.guard_port != null and body.state.locomotion in [&"SurfaceSwim", &"Wade", &"BankTransition"]:
+		# The native full-body hurt clip is authored for ground locomotion.
+		_driver.local_hurt("L")
+	else:
+		_driver.request(&"hurt_L", true)

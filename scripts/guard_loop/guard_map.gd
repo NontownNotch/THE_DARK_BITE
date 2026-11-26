@@ -40,20 +40,19 @@ func juvenile_starts() -> Array[Transform3D]:
 
 
 func surface_at(point: Vector3) -> Dictionary:
-	var local := terrain.to_local(point)
-	if not Geometry2D.is_point_in_polygon(Vector2(local.x, local.z), _outline):
+	if not contains_position(point):
 		return {}
-	var water := _water.surface_at(point)
-	var center := Vector3(point.x, water_plane.global_position.y, point.z)
-	var reach := Vector3.UP * _water.settings.bottom_range_m
-	var ray := PhysicsRayQueryParameters3D.create(center + reach, center - reach, _water.bottom_mask)
-	var ground := get_world_3d().direct_space_state.intersect_ray(ray)
-	if not ground.is_empty() and (water.is_empty() or ground.position.y >= water.height_m):
-		return {"medium": &"land", "position": ground.position, "normal": ground.normal}
-	if not water.is_empty():
-		return {"medium": &"water", "position": center, "normal": Vector3.UP,
-			"bottom_m": -INF if ground.is_empty() else ground.position.y}
-	return {}
+	return _water.column_surface_at(point)
+
+
+func contains_position(point: Vector3) -> bool:
+	var local := terrain.to_local(point)
+	return Geometry2D.is_point_in_polygon(Vector2(local.x, local.z), _outline)
+
+
+func allows_water_move(from: Transform3D, to: Transform3D) -> bool:
+	var horizontal := (to.origin - from.origin).slide(Vector3.UP)
+	return horizontal.is_zero_approx() or (contains_position(to.origin) and _water.has_swim_column(to.origin))
 
 
 func sight_blocked(from: Vector3, to: Vector3, excluded: Array[RID] = []) -> bool:

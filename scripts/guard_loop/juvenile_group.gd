@@ -125,6 +125,51 @@ func is_gathered() -> bool:
 		and _shoal.allows_travel(_travel_center, _travel_center, effective_member_radius())
 
 
+func teleport_near_mother() -> bool:
+	if _juveniles.is_empty():
+		return false
+	var body_radius := Vector2(_mother_clearance.size.x, _mother_clearance.size.z).length() * 0.5
+	var formation_radius := 0.0
+	for index in _juveniles.size():
+		formation_radius = maxf(formation_radius,
+			_clearance_offsets[index].slide(Vector3.UP).length() + _shapes[index].radius)
+	var near := body_radius + formation_radius + Shoal.PEER_BUFFER_M
+	var origin := _circle_center()
+	origin.y = _travel_center.y
+	var side := Vector3.RIGHT.rotated(Vector3.UP, _mother.global_rotation.y)
+	var headings := _juveniles.size() * 2
+	for distance: float in [near, near + effective_member_radius()]:
+		for index in headings:
+			var center := origin + side.rotated(Vector3.UP, TAU * index / headings) * distance
+			if _can_place_formation(center):
+				_place_formation(center)
+				return true
+	return false
+
+
+func _can_place_formation(center: Vector3) -> bool:
+	for index in _juveniles.size():
+		var point := center + _clearance_offsets[index]
+		if not _map.can_swim_step(point, Vector3.ZERO, Basis.IDENTITY, _shapes[index]):
+			return false
+	return true
+
+
+func _place_formation(center: Vector3) -> void:
+	for index in _juveniles.size():
+		_juveniles[index].global_position = center + _clearance_offsets[index]
+		_juveniles[index].reset_physics_interpolation()
+	_travel_center = center
+	_route.clear()
+	_speed_mps = 0.0
+	_swim_remaining = -1.0
+	_rest_remaining = 0.0
+	_approach_settled = false
+	_shoal.reset_respite_circle()
+	if _alarm_gathering:
+		set_alarm_frozen(true, true)
+
+
 func advance(delta: float) -> void:
 	if _juveniles.is_empty() or delta <= 0.0:
 		return

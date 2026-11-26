@@ -14,6 +14,8 @@ const SWIM := 4
 @export var nest_exclusion_radius := 18.0
 var routes: Node3D
 var path_projection: Callable
+var guard_permission: Callable
+var guard_swim_route: Callable
 var semantic_zones: Node3D
 var terrain: Node3D
 var home := Vector3.ZERO
@@ -83,6 +85,8 @@ func ground(local_position: Vector3) -> Vector3:
 
 
 func allowed(point: Vector3) -> bool:
+	if guard_permission.is_valid():
+		return guard_permission.call(point)
 	return _allowed(point, _areas())
 
 
@@ -130,9 +134,15 @@ func _allowed(point: Vector3, areas: Array[Dictionary]) -> bool:
 func request_path(from: Vector3, to: Vector3) -> Dictionary:
 	if not is_instance_valid(routes):
 		return _failure("navigation_not_bound")
+	if guard_swim_route.is_valid():
+		var swim: Dictionary = guard_swim_route.call(from, to)
+		if swim.get("ok", false):
+			return swim
 	if path_projection.is_valid():
 		from = path_projection.call(from)
 		to = path_projection.call(to)
+	if guard_permission.is_valid():
+		return routes.request_path(from, to, "jaguar", guard_permission)
 	var areas := _batch_areas if _batch else _areas()
 	if not _allowed(from, areas) or not _allowed(to, areas):
 		return _failure("outside_configured_movement_or_nest_exclusion")

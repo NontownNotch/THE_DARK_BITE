@@ -31,6 +31,8 @@ func allows_pose(from: Transform3D, to: Transform3D) -> bool:
 	# Motor step, without applying the old sphere's collision a second time.
 	if from.origin.is_equal_approx(to.origin):
 		return true
+	if guard_step_permission.is_valid() and not guard_step_permission.call(from.origin, to.origin):
+		return false
 	for point in [from.origin.lerp(to.origin, 0.5), to.origin]:
 		var projected: Vector3 = routes._surface(point)
 		if not in_bounds(projected) or not permission.call(projected):

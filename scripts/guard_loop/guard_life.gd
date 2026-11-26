@@ -109,7 +109,7 @@ func _add_receiver(animal: Node3D, health: Health) -> void:
 	_receivers[animal] = receiver
 
 
-func _receive(receiver: Receiver, data: Dictionary) -> bool:
+func _receive(receiver: Receiver, data: Dictionary, commit_target: Node3D = null) -> bool:
 	if not receiver.active_in_level:
 		return false
 	var attacker_id := int(data.get("attacker_id", -1))
@@ -119,7 +119,7 @@ func _receive(receiver: Receiver, data: Dictionary) -> bool:
 		return false
 	var actor := instance_from_id(attacker_id) as Node3D
 	var resolver := source.resolver.get_ref() as Resolver
-	if resolver == null or not resolver.is_committing_contact(receiver, actor, data):
+	if resolver == null or not resolver.is_committing_contact(commit_target if commit_target != null else receiver, actor, data):
 		return false
 	var animal := receiver.get_parent() as Node3D
 	if source.species == &"tegu" and animal == _mother:

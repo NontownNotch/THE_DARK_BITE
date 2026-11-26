@@ -17,7 +17,6 @@ var _body_debug: MeshInstance3D
 var _head_debug: MeshInstance3D
 var _water_probe: AnimalWaterProbe
 var _water_vertical_speed_mps := 0.0
-var bank = preload("res://scripts/animal/bank_transition.gd").new()
 
 
 static func install(facade: MeshInstance3D, p06: bool, width_scale: float, depth_bounds_m: Vector2, physical_water := false):
@@ -30,6 +29,7 @@ static func install(facade: MeshInstance3D, p06: bool, width_scale: float, depth
 		var probe := actor.get_node("WaterProbe")
 		probe.set_script(preload("res://scripts/animal/water_probe.gd"))
 		probe.settings = WaterSettings
+		probe.swim_only = true
 		probe.commit_during_actor_tick = false
 		motor._water_probe = probe
 	motor.bind_main(facade, actor, width_scale, depth_bounds_m)
@@ -137,24 +137,28 @@ func reset_main_at(pose: Transform3D) -> void:
 	_publish_pose()
 
 func reset_pose(actor: CharacterBody3D, pose: Transform3D) -> void:
-	bank.clear()
 	super.reset_pose(actor, pose)
 	if _water_probe != null:
 		_water_probe.clear()
+		body.state.locomotion = _water_probe.mode
 
 func stop(actor: CharacterBody3D) -> void:
 	super.stop(actor)
 	_water_vertical_speed_mps = 0.0
-	if bank.active:
-		_cancel_bank("bank_interrupted")
 
 func grounded(actor: CharacterBody3D) -> bool:
 	if _water_probe != null:
-		return _water_probe.mode in [&"Ground", &"Wade"] and _water_probe.snapshot.get("supported", false)
+		return false
 	return super.grounded(actor)
 
 func clear_main() -> void:
 	body.release_control()
+
+
+func restrict_to_water(allows_move: Callable) -> void:
+	avoidance.water_route = allows_move
+	avoidance.swim_only = _water_probe != null
+	motion_constraint = allows_move
 
 
 func advance_recoil(displacement: Vector3, delta: float) -> Vector3:
@@ -179,7 +183,8 @@ func advance_main(sample: Dictionary, delta: float) -> bool:
 	if use_p06:
 		var driver = body.get_node("AnimationDriver")
 		if _water_probe == null and driver.clock.alias.is_empty():
-			driver.simulated_water = &"SurfaceSwim" if sample_water.is_valid() and sample_water.call() else &"Ground"
+			var swimming: bool = avoidance.water_route.is_valid() or (sample_water.is_valid() and sample_water.call())
+			driver.simulated_water = &"SurfaceSwim" if swimming else &"Ground"
 		intent.attack_pressed = false
 		intent.attack_released = false
 	_attack_grade = sample.get("attack_strength", "weak")
@@ -202,11 +207,7 @@ func advance(_actor: CharacterBody3D, intent: AnimalIntent, _profile: AnimalProf
 	var before := body.global_position
 	var yaw := body.global_rotation.y
 	if _water_probe != null:
-		_prepare_bank(intent, delta)
-		if bank.active:
-			_advance_bank(intent.forward, delta)
-			_record_motion(before, yaw, delta)
-			return
+		_water_probe.prepare(body, delta)
 	var steering := {"side": intent.side, "turn": intent.turn, "forward": intent.forward,
 		"dash_pressed": intent.sprint, "quick_turn_pressed": intent.quick_turn_pressed,
 		"attack_pressed": intent.attack_pressed, "attack_strength": _attack_grade,
@@ -278,68 +279,6 @@ func _advance_physical_vertical(delta: float) -> bool:
 		_water_vertical_speed_mps = 0.0
 	body.velocity.y = _water_vertical_speed_mps
 	return collision != null
-
-func _prepare_bank(intent: AnimalIntent, delta: float) -> void:
-	_water_probe.prepare(body, delta)
-	bank.retry_s = maxf(0, bank.retry_s - delta)
-	if bank.active:
-		var volume := instance_from_id(bank.volume_id) as AnimalWaterVolume
-		if not is_instance_valid(volume) or not volume.enabled or not body.accepts_identity(bank.identity):
-			_cancel_bank("bank_water_lost")
-		elif intent.forward * bank.travel_sign <= 0.0:
-			_cancel_bank("bank_interrupted")
-	if bank.active or avoidance.returning or is_zero_approx(intent.forward):
-		return
-	if _water_probe.mode not in [&"Wade", &"SurfaceSwim"] or not _water_probe.snapshot.wet:
-		return
-	if bank.request(body, WaterSettings, intent.forward):
-		if avoidance.bank_head_clear(body.global_transform, bank.target - body.global_position):
-			_water_probe.transition_to(&"BankTransition")
-		else:
-			_cancel_bank("bank_head_blocked")
-
-func _advance_bank(forward: float, delta: float) -> void:
-	bank.elapsed_s += delta
-	last_rejection = &""
-	var landing: bool = bank.landing(body, WaterSettings)
-	var motion: Vector3 = bank.motion_velocity(body, body.profile, WaterSettings, forward, delta) * delta
-	if not avoidance.bank_head_clear(body.global_transform, motion):
-		_cancel_bank("bank_head_blocked")
-		return
-	var hit := body.move_and_collide(motion)
-	if hit != null and hit.get_normal().dot(Vector3.UP) < cos(body.profile.max_slope_rad):
-		_cancel_bank("bank_blocked")
-		return
-	if hit != null:
-		var remainder := hit.get_remainder().slide(hit.get_normal())
-		if not remainder.is_zero_approx():
-			if not avoidance.bank_head_clear(body.global_transform, remainder):
-				_cancel_bank("bank_head_blocked")
-				return
-			var next_hit := body.move_and_collide(remainder)
-			if next_hit != null and next_hit.get_normal().dot(Vector3.UP) < cos(body.profile.max_slope_rad):
-				_cancel_bank("bank_blocked")
-				return
-	var footing := _water_probe.measure(body)
-	bank.stable_s = bank.stable_s + delta if landing and footing.supported and not footing.wet else 0.0
-	if bank.stable_s >= WaterSettings.bank_stable_s:
-		bank.cancel("bank_complete")
-		_water_vertical_speed_mps = 0.0
-		_water_probe.transition_to(&"Ground")
-	elif bank.elapsed_s > WaterSettings.bank_timeout_s:
-		_cancel_bank("bank_timeout")
-
-func _cancel_bank(reason: String) -> void:
-	bank.cancel(reason)
-	bank.retry_s = WaterSettings.bank_retry_s
-	_water_vertical_speed_mps = 0.0
-	var fallback := &"Airborne"
-	if _water_probe.snapshot.get("wet", false):
-		fallback = &"SurfaceSwim"
-	elif _water_probe.snapshot.get("supported", false):
-		fallback = &"Ground"
-	_water_probe.transition_to(fallback)
-	last_rejection = StringName(reason)
 
 func _publish_pose() -> void:
 	_facade.global_transform = body.global_transform

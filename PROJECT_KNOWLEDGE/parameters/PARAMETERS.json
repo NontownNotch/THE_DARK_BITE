@@ -4050,9 +4050,7 @@
     "scene_name": "animal_bite_reaction_lab",
     "git_commit": "working tree P11 collision fit",
     "last_verified": "2026-11-18",
-    "formula_ids": [
-        "F-P11-PEER-COLLISION"
-    ],
+    "formula_ids": ["F-P11-PEER-COLLISION","F-P14-MOTHER-HEAD-AVOIDANCE"],
     "calculation_dependencies": [],
     "data_source": "Godot displayed standing pose; CPU skinning sampled per vertex in actor-local metres",
     "use_conditions": "P11 independent lab only. Body, head, tail are full World hulls.",
@@ -4081,7 +4079,16 @@
             "reason": "Fit the current rendered anatomy",
             "approval": "PROPOSED exact values; formal UNKNOWN"
         }
-    ]
+    ],
+    "guard_head_collision_2026_11_26": {
+        "before":  "守护拟合吻部扫掠检查地形",
+        "after":  "守护拟合吻部扫掠检查同行核心",
+        "source":  "scripts/animal/main_mother_avoidance.gd",
+        "date":  "2026-11-26",
+        "commit":  "G01 workspace",
+        "approval":  "守护碰撞分流已确认，复用原数值和批准状态",
+        "evidence":  "logs/agent_workflow/guard_mother_head_collision/guard-head-final.txt"
+    }
 },
 {
     "parameter_id": "PAR-WORLD-P11-HULL-JAGUAR",
@@ -4191,10 +4198,7 @@
     "scene_name": "animal_bite_reaction_lab",
     "git_commit": "working tree P11 collision fit",
     "last_verified": "2026-11-18",
-    "formula_ids": [
-        "F-P11-PEER-COLLISION",
-        "F-G04-MOTHER-BITE-FIT"
-    ],
+    "formula_ids": ["F-P11-PEER-COLLISION","F-G04-MOTHER-BITE-FIT","F-P14-MOTHER-HEAD-AVOIDANCE"],
     "calculation_dependencies": [],
     "data_source": "Godot displayed standing pose; CPU skinning sampled per vertex in actor-local metres",
     "use_conditions": "P11 independent lab and physical-water Main with native actors. Each uses its existing world torso as the core source.",
@@ -4252,7 +4256,16 @@
             "line": 43,
             "binding": "获准蜥安装 P14 咬击核心。蜥的移动不受同伴核心推动，母鳄仍依正在用的 Motor 判定接触。"
         }
-    ]
+    ],
+    "guard_head_collision_2026_11_26": {
+        "before":  "守护母鳄和蜥复用核心",
+        "after":  "守护豹也接入既有核心",
+        "source":  "scripts/guard_loop/guard_jaguar.gd",
+        "date":  "2026-11-26",
+        "commit":  "G01 workspace",
+        "approval":  "守护碰撞分流已确认，复用原数值和批准状态",
+        "evidence":  "logs/agent_workflow/guard_mother_head_collision/guard-head-final.txt"
+    }
 },
 {
     "parameter_id": "PAR-PRESENTATION-P11-BITE-REACTION-SECONDS",
@@ -34908,11 +34921,21 @@
                       ],
         "formula_ids":  [
                             "F-AI-RESOLVE",
-                            "F-G04-TEGU-CONTACT-AND-WITHDRAW"
+                            "F-G04-TEGU-CONTACT-AND-WITHDRAW",
+                             "F-G05-GUARD-JAGUAR"
                         ],
         "increase_effect":  "扩大对应查询/到达/影响范围；不同用途对难度可能相反，按公式判断。",
         "decrease_effect":  "缩小对应范围；可能改变识别、退出证明或可达性。",
-        "verification_scope": "G04 同入口进圈 7/7、范围 15/15。首响时距离约 15.995 m，来源 1。无窗口和设备证据，UNVERIFIED。"
+        "verification_scope": "G04 同入口进圈 7/7、范围 15/15。首响时距离约 15.995 m，来源 1。无窗口和设备证据，UNVERIFIED。",
+        "guard_retreat_2026_11_26": {
+            "value":  16,
+            "source":  "GuardTeguPack.danger_radius() shares the visible B nest warning circle",
+            "use":  "首击豹 r 小于或等于该半径选择退远。此值沿用橙圈，未另批准数值",
+            "before":  "首击去向按主动意向",
+            "after":  "按现有巢区警戒边界",
+            "line":  388,
+            "evidence":  "logs/agent_workflow/g05_jaguar_retreat_by_ring/retreat-r2.txt"
+        }
     },
     {
         "parameter_id":  "PAR-ENCOUNTERS-ENEMY-RESOLVED_SECONDS",
@@ -41098,9 +41121,7 @@
                           "binding":  "symbol-match candidate; object identity not assumed"
                       }
                   ],
-    "formula_ids":  [
-
-                    ],
+    "formula_ids":  ["F-P14-MAIN-P07-BUOYANCY"],
     "increase_effect":  "对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。",
     "decrease_effect":  "同上，改变前检查关联模块和边界；不猜测未确认的设计效果。",
     "p05_main_strategy_evidence":  {
@@ -41114,7 +41135,16 @@
                                                              "scripts/animal/animal_profile.gd":  "b9b83ab80dd056e5584e3d8c113c5bfa0da424b6b39f5fc3ea19fa5a3f555d46"
                                                          },
                                        "log":  "logs/agent_workflow/p05_main_strategy/summary.json"
-                                   }
+                                   },
+    "mother_swim_only_2026_11_26": {
+        "date":  "2026-11-26",
+        "commit":  "G01 workspace",
+        "before":  "生产母体原物理水域/避障消费",
+        "after":  "复用原容差检查斜面姿态穿透",
+        "source":  "scripts/animal/local_avoidance.gd",
+        "approval":  "用户确认取消母体登岸并沿岸避障。数值保持原样",
+        "evidence":  "logs/agent_workflow/mother_swim_only/slope-main.txt"
+    }
 },
     {
     "parameter_id":  "PAR-MOTHER-MOTHER-OBSTACLE_MASK",
@@ -41262,7 +41292,7 @@
                           "binding":  "symbol-match candidate; object identity not assumed"
                       }
                   ],
-    "formula_ids":  ["F-FLOW-OPENING-REUNION"],
+    "formula_ids":  ["F-FLOW-OPENING-REUNION","F-P14-MOTHER-HEAD-AVOIDANCE"],
     "increase_effect":  "N/A（编码/选择值，不能按大或小调平衡）",
     "decrease_effect":  "N/A（编码/选择值，不能按大或小调平衡）",
     "p05_main_strategy_evidence":  {
@@ -41276,7 +41306,25 @@
                                                              "scripts/animal/animal_profile.gd":  "b9b83ab80dd056e5584e3d8c113c5bfa0da424b6b39f5fc3ea19fa5a3f555d46"
                                                          },
                                        "log":  "logs/agent_workflow/p05_main_strategy/summary.json"
-                                   }
+                                   },
+    "guard_head_collision_2026_11_26": {
+        "before":  "守护头盒和躯干查询地形",
+        "after":  "守护躯干查询地形",
+        "source":  "scripts/animal/main_mother_avoidance.gd",
+        "date":  "2026-11-26",
+        "commit":  "G01 workspace",
+        "approval":  "守护碰撞分流已确认，复用原数值和批准状态",
+        "evidence":  "logs/agent_workflow/guard_mother_head_collision/guard-head-final.txt"
+    },
+    "west_shallows_2026_11_26": {
+        "date":  "2026-11-26",
+        "commit":  "G01 workspace",
+        "before":  "母体移动沿水面上方发射整列射线",
+        "after":  "只从水面向下查实际占据，沿用原深度及地形层",
+        "source":  "scripts/animal/water_volume.gd, scripts/guard_loop/guard_map.gd",
+        "approval":  "修复通行误判，数值保留",
+        "evidence":  "logs/agent_workflow/g01_west_shallows/reentry.txt"
+    }
 },
     {
     "parameter_id":  "PAR-MOTHER-MOTHER-WAYPOINT_TOLERANCE",
@@ -58940,7 +58988,7 @@
         "calculation_dependencies":  [
 
                                      ],
-        "use_conditions":  "对应源码分支被调用时；原型启动Main及目标实例上下文见采样/引用",
+        "use_conditions":  "对应源码分支被调用时；原型启动Main及目标实例上下文见采样/引用 守护副本调查最终路段使用路点容差和豹路线半径的较大值。普通路径继续使用原容差。",
         "affected_modules":  [
                                  "scripts/level01/jaguar_motion.gd",
                                  "scripts/behavior/enemy.gd",
@@ -59003,6 +59051,15 @@
                             "reason":  "User requested completed Jaguar modules in level; production binding, defaults unchanged; five existing J06 attack overrides also bound to new actor scene",
                             "before":  "0.015",
                             "approval":  "Integration authorized; no new numeric design approval"
+                        },
+                        {
+                            "date":  "2026-11-26",
+                            "commit":  "G05 workspace",
+                            "before":  "0.015",
+                            "after":  "0.015",
+                            "reason":  "守护副本调查最终路段使用路点容差和豹路线半径的较大值。普通路径继续使用原容差。",
+                            "approval":  "复用原数值和批准状态",
+                            "evidence":  "logs/agent_workflow/g05_mobile_investigation/mobile-ordered.txt"
                         }
                     ],
         "design_status":  "UNKNOWN",
@@ -59132,7 +59189,7 @@
         "calculation_dependencies":  [
 
                                      ],
-        "use_conditions":  "对应源码分支被调用时；原型启动Main及目标实例上下文见采样/引用",
+        "use_conditions":  "对应源码分支被调用时；原型启动Main及目标实例上下文见采样/引用 守护副本邻点沿用 2.0 米偏移，调查局部路径的水平边界为该偏移的三倍。",
         "affected_modules":  [
                                  "scripts/level01/jaguar_motion.gd",
                                  "scripts/level01/jaguar_investigate.gd",
@@ -59184,6 +59241,15 @@
                             "reason":  "User requested completed Jaguar modules in level; production binding, defaults unchanged; five existing J06 attack overrides also bound to new actor scene",
                             "before":  "2.0",
                             "approval":  "Integration authorized; no new numeric design approval"
+                        },
+                        {
+                            "date":  "2026-11-26",
+                            "commit":  "G05 workspace",
+                            "before":  "2.0",
+                            "after":  "2.0",
+                            "reason":  "守护副本邻点沿用 2.0 米偏移，调查局部路径的水平边界为该偏移的三倍。",
+                            "approval":  "复用原数值和批准状态",
+                            "evidence":  "logs/agent_workflow/g05_mobile_investigation/mobile-ordered.txt"
                         }
                     ],
         "design_status":  "UNKNOWN",
@@ -66073,7 +66139,7 @@
                                          "PAR-WORLD-WAYPOINT_ROUTES-JAGUAR_MAX_STEP",
                                          "PAR-WORLD-WAYPOINT_ROUTES-OBSTACLE_MASK"
                                      ],
-        "use_conditions":  "对应源码分支被调用时；原型启动Main及目标实例上下文见采样/引用",
+        "use_conditions":  "对应源码分支被调用时；原型启动Main及目标实例上下文见采样/引用 守护副本调查最终路段复用已有 0.4 米巡逻接近半径与路点容差取较大值。",
         "affected_modules":  [
                                  "scripts/level01/waypoint_routes.gd",
                                  "scripts/behavior/jaguar.gd",
@@ -66108,6 +66174,15 @@
                             "reason":  "Fix measured main-thread navigation hitch; same values, ranges and path-cost formula; add index/batch/A* validation evidence",
                             "before":  "0.4",
                             "approval":  "No new numerical design approval"
+                        },
+                        {
+                            "date":  "2026-11-26",
+                            "commit":  "G05 workspace",
+                            "before":  "0.4",
+                            "after":  "0.4",
+                            "reason":  "守护副本调查最终路段复用已有 0.4 米巡逻接近半径与路点容差取较大值。",
+                            "approval":  "复用原数值和批准状态",
+                            "evidence":  "logs/agent_workflow/g05_mobile_investigation/mobile-ordered.txt"
                         }
                     ],
         "design_status":  "UNKNOWN",
@@ -66166,7 +66241,8 @@
                       ],
         "formula_ids":  [
                             "F-WORLD-NAV",
-                            "F-TERRITORY-PERMIT"
+                            "F-TERRITORY-PERMIT",
+                             "F-J05-INVESTIGATE"
                         ],
         "increase_effect":  "扩大对应查询/到达/影响范围；不同用途对难度可能相反，按公式判断。",
         "decrease_effect":  "缩小对应范围；可能改变识别、退出证明或可达性。"
@@ -84322,7 +84398,7 @@
         "calculation_dependencies":  [
                                          "PAR-ENCOUNTERS-JAGUAR_PERCEPTION-NOISE_LIFETIME"
                                      ],
-        "use_conditions":  "setup共享单调秒；仅Perception已验证可听事件；advance负责调查/Routine独占执行",
+        "use_conditions":  "setup共享单调秒；仅Perception已验证可听事件；advance负责调查/Routine独占执行 守护副本调查的邻点连续移动，传统 J05 调查仍消费 2.0 秒驻点等待。",
         "affected_modules":  [
                                  "scripts/level01/jaguar_investigate.gd",
                                  "scripts/level01/jaguar_investigate_test.gd",
@@ -84355,6 +84431,15 @@
                             "reason":  "User requested completed Jaguar modules in level; production binding, defaults unchanged; five existing J06 attack overrides also bound to new actor scene",
                             "before":  2.0,
                             "approval":  "Integration authorized; no new numeric design approval"
+                        },
+                        {
+                            "date":  "2026-11-26",
+                            "commit":  "G05 workspace",
+                            "before":  2.0,
+                            "after":  2.0,
+                            "reason":  "守护副本调查的邻点连续移动，传统 J05 调查仍消费 2.0 秒驻点等待。",
+                            "approval":  "复用原数值和批准状态",
+                            "evidence":  "logs/agent_workflow/g05_mobile_investigation/mobile-ordered.txt"
                         }
                     ],
         "design_status":  "PROPOSED",
@@ -85053,7 +85138,7 @@
         "english_name":  "lost_sight_seconds",
         "system":  "encounters",
         "category":  "E",
-        "purpose":  "J07 frozen visual evidence search in the isolated lab, Main and O07",
+        "purpose":  "J07 frozen visual evidence search in the isolated lab, Main, O07 and G05",
         "official_design_value":  "UNKNOWN",
         "proposed_design_value":  0.6,
         "current_implementation_value":  0.6,
@@ -85075,6 +85160,13 @@
                                             "context":  "O07_INDEPENDENT_OPENING",
                                             "source":  "tests/opening_ambush_test.gd",
                                             "value":  0.6
+                                        },
+                                        {
+                                            "scope":  "G05 守护副本首个失视物理帧即推进最后目击位置的路线，保留已启动攻击的冷却",
+                                            "context":  "G05_GUARD",
+                                            "source":  "scripts/guard_loop/guard_jaguar.gd",
+                                            "value":  0.0,
+                                            "design_status":  "CONFIRMED"
                                         }
                                     ],
         "unit":  "s",
@@ -85115,7 +85207,7 @@
                                          "PAR-ENCOUNTERS-JAGUAR_PERCEPTION-CONFIRMATION_SECONDS",
                                          "PAR-ENCOUNTERS-JAGUAR_PERCEPTION-NOISE_LIFETIME"
                                      ],
-        "use_conditions":  "Advance after true-vision observation; last point and time stay frozen during search. Attack recovery ends before search starts. O07 search timeout returns to the juveniles.",
+        "use_conditions":  "Advance after true-vision observation. Positive grace waits for attack recovery before starting search. G05 assigns zero at spawn, advances the search immediately, and keeps attack cooldown ticking. Last true visual sample stays frozen as the search destination. O07 search timeout returns to the juveniles.",
         "affected_modules":  [
                                  "scripts/level01/jaguar_search.gd",
                                  "scripts/level01/jaguar_encounter.gd",
@@ -85126,7 +85218,9 @@
                                  "scenes/level01/jaguar_actor.tscn",
                                  "tests/jaguar_main_test.gd",
                                  "scripts/opening/opening_jaguar_encounter.gd",
-                                 "tests/opening_ambush_test.gd"
+                                 "tests/opening_ambush_test.gd",
+                                 "scripts/guard_loop/guard_jaguar.gd",
+                                 "tests/guard_jaguar_test.gd"
                              ],
         "data_source":  "J07 prompt / GDD initial candidate; check1s implementation proposal; no official numeric approval",
         "file_path":  "scripts/level01/jaguar_encounter.gd",
@@ -85135,7 +85229,7 @@
         "script_or_resource_property":  "lost_sight_seconds",
         "source_line":  6,
         "git_commit":  "2c563d30d15916aed95ba79c4ebd8de76e4e6dc5 + uncommitted J07",
-        "last_verified":  "2026-11-25",
+        "last_verified":  "2026-11-26",
         "history":  [
                         {
                             "commit":  "2c563d30d15916aed95ba79c4ebd8de76e4e6dc5 + uncommitted J07",
@@ -85160,18 +85254,27 @@
                             "reason":  "Existing default reused by O07; regression observes last confirmed position and two independent search timeouts before refuge strikes.",
                             "before":  0.6,
                             "approval":  "Behavior authorized; numeric design remains PROPOSED"
+                        },
+                        {
+                            "commit":  "1f29de2 + G05 immediate last seen workspace",
+                            "after":  0.0,
+                            "date":  "2026-11-26",
+                            "reason":  "守护副本生成豹时覆盖为零，失视当帧沿末次目击点继续移动。",
+                            "before":  0.6,
+                            "approval":  "G05 CONFIRMED；共享默认 0.6 s 保留原设计状态"
                         }
                     ],
         "design_status":  "PROPOSED",
         "implementation_status":  "VERIFIED",
         "notes":  [
-                      "27 isolated real-terrain checks / zero failures; defaults sampled. Main, visual quality, manual traversal and hardware UNVERIFIED. Search uses Routine travel_speed, not stalk_speed; no new speed tuning."
+                      "27 isolated real-terrain checks / zero failures; defaults sampled. Main, visual quality, manual traversal and hardware UNVERIFIED. Search uses Routine travel_speed, not stalk_speed; no new speed tuning.",
+                      "G05 16/16，覆盖真实遮挡、第一失视帧推进、实体前进、保持速度、攻击取消后保留冷却及抵达末次目击点。证据 logs/agent_workflow/g05_immediate_last_seen/guard-loss-final-engine.log。"
                   ],
         "scene_overrides":  [
 
                             ],
         "runtime_assignments":  [
-
+                                    {"file": "scripts/guard_loop/guard_jaguar.gd", "node": "GuardJaguarEncounter", "property": "_spawn assigns spawned actor.encounter.lost_sight_seconds = 0.0"}
                                 ],
         "use_sites":  [
                           {
@@ -86568,10 +86671,20 @@
                           }
                       ],
         "formula_ids":  [
-                            "F-J09-STEALTH"
+                            "F-J09-STEALTH",
+                             "F-G05-GUARD-JAGUAR"
                         ],
         "increase_effect":  "See F-J08-SPLASH branch, not uniformly monotonic",
-        "decrease_effect":  "See F-J08-SPLASH runtime bounds"
+        "decrease_effect":  "See F-J08-SPLASH runtime bounds",
+        "guard_retreat_2026_11_26": {
+            "value":  2,
+            "design_status":  "CONFIRMED",
+            "use":  "守护副本同一只豹圈内首击退远后第二次有效命中死亡",
+            "before":  "守护副本二击试玩规则",
+            "after":  "守护副本二击死亡已确认",
+            "source":  "J09 counts accepted contacts; Guard consumes its dispositions",
+            "evidence":  "logs/agent_workflow/g05_jaguar_retreat_by_ring/retreat-r2.txt"
+        }
     },
     {
         "parameter_id":  "PAR-ENCOUNTERS-JAGUAR_STEALTH_HEALTH-STAGGER_SECONDS",
@@ -86662,10 +86775,20 @@
                           }
                       ],
         "formula_ids":  [
-                            "F-J09-STEALTH"
+                            "F-J09-STEALTH",
+                             "F-G05-GUARD-JAGUAR"
                         ],
         "increase_effect":  "See F-J08-SPLASH branch, not uniformly monotonic",
-        "decrease_effect":  "See F-J08-SPLASH runtime bounds"
+        "decrease_effect":  "See F-J08-SPLASH runtime bounds",
+        "guard_retreat_2026_11_26": {
+            "value":  0,
+            "design_status":  "CONFIRMED",
+            "use":  "守护副本首次有效命中在撤离开始时将 stagger_remaining 置零；旧 J09 配置仍是 1.2 s",
+            "before":  "G05 首击等待既有 1.2 s",
+            "after":  "0 s 驻留",
+            "source":  "scripts/guard_loop/guard_jaguar.gd:394",
+            "evidence":  "logs/agent_workflow/g05_jaguar_retreat_by_ring/retreat-r2.txt"
+        }
     },
     {
         "parameter_id":  "PAR-ENCOUNTERS-JAGUAR_STEALTH_HEALTH-AMBUSH_ANGLE",
@@ -87602,9 +87725,19 @@
         "use_sites":  [
 
                       ],
-        "formula_ids":  "F-P01-COLLISION-MATRIX",
+        "formula_ids":  ["F-P01-COLLISION-MATRIX","F-P14-MOTHER-HEAD-AVOIDANCE"],
         "increase_effect":  "按单位改变请求/几何/布局；无通用单调平衡结论",
-        "decrease_effect":  "同上；不可据展示推导实际碰撞或正式设计"
+        "decrease_effect":  "同上；不可据展示推导实际碰撞或正式设计",
+        "guard_head_collision_2026_11_26": {
+            "before":  "P11 已有同行核心与躯干使用",
+            "after":  "守护吻部仅查询该同行层，排除自身",
+            "sampled_guard_value":  64,
+            "source":  "scripts/animal/main_bite_reactions.gd",
+            "date":  "2026-11-26",
+            "commit":  "G01 workspace",
+            "approval":  "守护碰撞分流已确认，复用原数值和批准状态",
+            "evidence":  "logs/agent_workflow/guard_mother_head_collision/guard-head-final.txt"
+        }
     },
     {
         "parameter_id":  "PAR-WORLD-ANIMAL_LAB-CONFIG-TARGET_LAYER",
@@ -90400,12 +90533,7 @@
     "use_sites":  [
 
                   ],
-    "formula_ids":  [
-                        "F-P01-INTENT-VELOCITY",
-                        "F-P05-ROTATION-BODY",
-                        "F-P05-LOCAL-AVOIDANCE",
-                        "F-P05-MOTION-FEEDBACK"
-                    ],
+    "formula_ids":  ["F-P01-INTENT-VELOCITY", "F-P05-ROTATION-BODY", "F-P05-LOCAL-AVOIDANCE", "F-P05-MOTION-FEEDBACK", "F-P14-MAIN-P07-BUOYANCY"],
     "increase_effect":  "按单位改变请求/几何/布局；无通用单调平衡结论",
     "decrease_effect":  "同上；不可据展示推导实际碰撞或正式设计",
     "source_hashes":  {
@@ -90418,7 +90546,16 @@
                           "scenes/tests/animal_actor.tscn":  "c2cc4856994c7146a312ea1369309a1b58ae1e562617060d04eb789880d8f729",
                           "scripts/animal/animal_profile.gd":  "f569c51fe188410139e9a5c5bf23d59a43fa99bcd9a099f567e61304640acd6e"
                       },
-    "verification_scope":  "P05.2 Motor48/integration22/P01contract63; visual/hardware UNVERIFIED"
+    "verification_scope":  "P05.2 Motor48/integration22/P01contract63; visual/hardware UNVERIFIED",
+    "mother_swim_only_2026_11_26": {
+        "date":  "2026-11-26",
+        "commit":  "G01 workspace",
+        "before":  "生产母体原物理水域/避障消费",
+        "after":  "原壁面检查后，水中迎坡扫掠也按阻挡处理",
+        "source":  "scripts/animal/local_avoidance.gd",
+        "approval":  "用户确认取消母体登岸并沿岸避障。数值保持原样",
+        "evidence":  "logs/agent_workflow/mother_swim_only/slope-main.txt"
+    }
 },
 {
     "parameter_id":  "PAR-WORLD-ANIMAL_LAB-PROFILE-FLOOR_SNAP_M",
@@ -96432,7 +96569,16 @@
                           "scripts/animal/animation_context.gd":  "1d2ccf57968c5a92476be746e4aedd4483052c76595fa01815a1d99171040b9d",
                           "scripts/animal/adaptive_gait.gd":  "fcebd30b9cd609d8aad09a8128da421c93e1d84cc143d831cfb62bacad92928d"
                       },
-    "verification_scope":  "Godot headless P07.3 73/73, held W from default spawn, calibrated collision and bidirectional seam. Visual UNVERIFIED."
+    "verification_scope":  "Godot headless P07.3 73/73, held W from default spawn, calibrated collision and bidirectional seam. Visual UNVERIFIED.",
+    "mother_swim_only_2026_11_26": {
+        "date":  "2026-11-26",
+        "commit":  "G01 workspace",
+        "before":  "物理母体使用涉水、陆地与浮游判定",
+        "after":  "物理母体按浸没在 SurfaceSwim 和 Airborne 间切换。通用状态阈值保留",
+        "source":  "scripts/animal/water_probe.gd",
+        "approval":  "用户确认取消母体登岸并沿岸避障。数值保持原样",
+        "evidence":  "logs/agent_workflow/mother_swim_only/slope-main.txt"
+    }
 },
 {
     "parameter_id":  "PAR-WORLD-P07-WATER-EXIT_FRACTION",
@@ -96532,7 +96678,16 @@
                           "scripts/animal/animation_context.gd":  "1d2ccf57968c5a92476be746e4aedd4483052c76595fa01815a1d99171040b9d",
                           "scripts/animal/adaptive_gait.gd":  "fcebd30b9cd609d8aad09a8128da421c93e1d84cc143d831cfb62bacad92928d"
                       },
-    "verification_scope":  "Godot headless P07.3 73/73, held W from default spawn, calibrated collision and bidirectional seam. Visual UNVERIFIED."
+    "verification_scope":  "Godot headless P07.3 73/73, held W from default spawn, calibrated collision and bidirectional seam. Visual UNVERIFIED.",
+    "mother_swim_only_2026_11_26": {
+        "date":  "2026-11-26",
+        "commit":  "G01 workspace",
+        "before":  "物理母体使用涉水、陆地与浮游判定",
+        "after":  "物理母体按浸没在 SurfaceSwim 和 Airborne 间切换。通用状态阈值保留",
+        "source":  "scripts/animal/water_probe.gd",
+        "approval":  "用户确认取消母体登岸并沿岸避障。数值保持原样",
+        "evidence":  "logs/agent_workflow/mother_swim_only/slope-main.txt"
+    }
 },
 {
     "parameter_id":  "PAR-WORLD-P07-WATER-ENTER_S",
@@ -96640,7 +96795,16 @@
                           "scripts/animal/water_probe.gd":  "0e7d062a63c7c3464b5a03e7083f29923f78da60ae3a1e64c24c915914fa2e85",
                           "tests/animal_water_test.gd":  "1230f93bcad4ebf6eb882990f17ee88b0a590d4eaa895ae40265d3a3e48d6acd"
                       },
-    "verification_scope":  "P07.5 Godot headless 77/77. Reverse shore: composite landing completes; Ground-\u003eWade lag 13-\u003e0 ticks. Visual UNVERIFIED."
+    "verification_scope":  "P07.5 Godot headless 77/77. Reverse shore: composite landing completes; Ground-\u003eWade lag 13-\u003e0 ticks. Visual UNVERIFIED.",
+    "mother_swim_only_2026_11_26": {
+        "date":  "2026-11-26",
+        "commit":  "G01 workspace",
+        "before":  "物理母体使用涉水、陆地与浮游判定",
+        "after":  "物理母体按浸没在 SurfaceSwim 和 Airborne 间切换。通用状态阈值保留",
+        "source":  "scripts/animal/water_probe.gd",
+        "approval":  "用户确认取消母体登岸并沿岸避障。数值保持原样",
+        "evidence":  "logs/agent_workflow/mother_swim_only/slope-main.txt"
+    }
 },
 {
     "parameter_id":  "PAR-WORLD-P07-WATER-EXIT_S",
@@ -96748,7 +96912,16 @@
                           "scripts/animal/water_probe.gd":  "0e7d062a63c7c3464b5a03e7083f29923f78da60ae3a1e64c24c915914fa2e85",
                           "tests/animal_water_test.gd":  "1230f93bcad4ebf6eb882990f17ee88b0a590d4eaa895ae40265d3a3e48d6acd"
                       },
-    "verification_scope":  "P07.5 Godot headless 77/77. Reverse shore: composite landing completes; Ground-\u003eWade lag 13-\u003e0 ticks. Visual UNVERIFIED."
+    "verification_scope":  "P07.5 Godot headless 77/77. Reverse shore: composite landing completes; Ground-\u003eWade lag 13-\u003e0 ticks. Visual UNVERIFIED.",
+    "mother_swim_only_2026_11_26": {
+        "date":  "2026-11-26",
+        "commit":  "G01 workspace",
+        "before":  "物理母体使用涉水、陆地与浮游判定",
+        "after":  "物理母体按浸没在 SurfaceSwim 和 Airborne 间切换。通用状态阈值保留",
+        "source":  "scripts/animal/water_probe.gd",
+        "approval":  "用户确认取消母体登岸并沿岸避障。数值保持原样",
+        "evidence":  "logs/agent_workflow/mother_swim_only/slope-main.txt"
+    }
 },
 {
     "parameter_id":  "PAR-WORLD-P07-WATER-SPRING_PER_S2",
@@ -97689,7 +97862,7 @@
     "calculation_dependencies":  [
 
                                  ],
-    "use_conditions":  "animal_water_lab.tscn only; explicit horizontal WaterVolume; three species proxies",
+    "use_conditions":  "显式水平 WaterVolume。G05 守护豹另以同一浮力平衡中心高度规划水路。",
     "affected_modules":  [
                              "scripts/animal/water_probe.gd",
                              "scripts/animal/water_motor.gd",
@@ -97743,12 +97916,10 @@
     "runtime_assignments":  [
 
                             ],
-    "use_sites":  [
-
-                  ],
+    "use_sites":  [{"file":"scripts/guard_loop/guard_jaguar.gd","node":"GuardJaguarEncounter","property":"_swim_route reuses float_center_y for route clearance"}],
     "formula_ids":  [
                         "F-P07-WATER",
-                        "F-P13-DEATH-BUOYANCY"
+                        "F-P13-DEATH-BUOYANCY", "F-G05-GUARD-JAGUAR"
                     ],
     "increase_effect":  "按单位改变请求/几何/布局；无通用单调平衡结论",
     "decrease_effect":  "同上；不可据展示推导实际碰撞或正式设计",
@@ -97767,7 +97938,16 @@
                           "scripts/animal/animation_context.gd":  "1d2ccf57968c5a92476be746e4aedd4483052c76595fa01815a1d99171040b9d",
                           "scripts/animal/adaptive_gait.gd":  "fcebd30b9cd609d8aad09a8128da421c93e1d84cc143d831cfb62bacad92928d"
                       },
-    "verification_scope":  "Godot headless P07.3 73/73, held W from default spawn, calibrated collision and bidirectional seam. P13 water ragdolls reuse the same Resource, with three species tested in logs/agent_workflow/p13_death_water/targeted-final.log. Visual UNVERIFIED."
+    "verification_scope":  "Godot headless P07.3 73/73, held W from default spawn, calibrated collision and bidirectional seam. P13 water ragdolls reuse the same Resource, with three species tested in logs/agent_workflow/p13_death_water/targeted-final.log. Visual UNVERIFIED.",
+    "mother_swim_only_2026_11_26": {
+        "date":  "2026-11-26",
+        "commit":  "G01 workspace",
+        "before":  "生产母体原物理水域/避障消费",
+        "after":  "生产母体维持同一浮力比例，浅水碰撞不触发涉水状态",
+        "source":  "scripts/animal/main_mother_motor.gd",
+        "approval":  "用户确认取消母体登岸并沿岸避障。数值保持原样",
+        "evidence":  "logs/agent_workflow/mother_swim_only/slope-main.txt"
+    }
 },
 {
     "parameter_id":  "PAR-WORLD-P07-WATER-BLEND_S",
@@ -97947,9 +98127,7 @@
     "use_sites":  [
 
                   ],
-    "formula_ids":  [
-                        "F-P07-WATER"
-                    ],
+    "formula_ids":  ["F-P07-WATER", "F-P14-MAIN-P07-BUOYANCY"],
     "increase_effect":  "按单位改变请求/几何/布局；无通用单调平衡结论",
     "decrease_effect":  "同上；不可据展示推导实际碰撞或正式设计",
     "source_hashes":  {
@@ -97967,7 +98145,25 @@
                           "scripts/animal/animation_context.gd":  "1d2ccf57968c5a92476be746e4aedd4483052c76595fa01815a1d99171040b9d",
                           "scripts/animal/adaptive_gait.gd":  "fcebd30b9cd609d8aad09a8128da421c93e1d84cc143d831cfb62bacad92928d"
                       },
-    "verification_scope":  "Godot headless P07.3 73/73, held W from default spawn, calibrated collision and bidirectional seam. Visual UNVERIFIED."
+    "verification_scope":  "Godot headless P07.3 73/73, held W from default spawn, calibrated collision and bidirectional seam. Visual UNVERIFIED.",
+    "mother_swim_only_2026_11_26": {
+        "date":  "2026-11-26",
+        "commit":  "G01 workspace",
+        "before":  "生产母体原物理水域/避障消费",
+        "after":  "Main 与守护共用水柱判断，干岸过滤后交原绕障路径",
+        "source":  "scripts/animal/water_volume.gd",
+        "approval":  "用户确认取消母体登岸并沿岸避障。数值保持原样",
+        "evidence":  "logs/agent_workflow/mother_swim_only/slope-main.txt"
+    },
+    "west_shallows_2026_11_26": {
+        "date":  "2026-11-26",
+        "commit":  "G01 workspace",
+        "before":  "母体移动沿水面上方发射整列射线",
+        "after":  "只从水面向下查实际占据，沿用原深度及地形层",
+        "source":  "scripts/animal/water_volume.gd, scripts/guard_loop/guard_map.gd",
+        "approval":  "修复通行误判，数值保留",
+        "evidence":  "logs/agent_workflow/g01_west_shallows/reentry.txt"
+    }
 },
 {
     "parameter_id":  "PAR-WORLD-P07-WATER-BANK_REACH_M",
@@ -98083,7 +98279,16 @@
                           "scripts/animal/water_probe.gd":  "0e7d062a63c7c3464b5a03e7083f29923f78da60ae3a1e64c24c915914fa2e85",
                           "tests/animal_water_test.gd":  "1230f93bcad4ebf6eb882990f17ee88b0a590d4eaa895ae40265d3a3e48d6acd"
                       },
-    "verification_scope":  "P07.5 Godot headless 77/77. Reverse shore: composite landing completes; Ground-\u003eWade lag 13-\u003e0 ticks. Visual UNVERIFIED."
+    "verification_scope":  "P07.5 Godot headless 77/77. Reverse shore: composite landing completes; Ground-\u003eWade lag 13-\u003e0 ticks. Visual UNVERIFIED.",
+    "mother_swim_only_2026_11_26": {
+        "date":  "2026-11-26",
+        "commit":  "G01 workspace",
+        "before":  "Main 母体允许采样和执行登岸",
+        "after":  "生产母体删除整个登岸消费。通用 WaterMotor 保留",
+        "source":  "scripts/animal/main_mother_motor.gd",
+        "approval":  "用户确认取消母体登岸并沿岸避障。数值保持原样",
+        "evidence":  "logs/agent_workflow/mother_swim_only/slope-main.txt"
+    }
 },
 {
     "parameter_id":  "PAR-WORLD-P07-WATER-BANK_RISE_M",
@@ -98191,7 +98396,16 @@
                           "scripts/animal/animation_context.gd":  "1d2ccf57968c5a92476be746e4aedd4483052c76595fa01815a1d99171040b9d",
                           "scripts/animal/adaptive_gait.gd":  "fcebd30b9cd609d8aad09a8128da421c93e1d84cc143d831cfb62bacad92928d"
                       },
-    "verification_scope":  "Godot headless P07.3 73/73, held W from default spawn, calibrated collision and bidirectional seam. Visual UNVERIFIED."
+    "verification_scope":  "Godot headless P07.3 73/73, held W from default spawn, calibrated collision and bidirectional seam. Visual UNVERIFIED.",
+    "mother_swim_only_2026_11_26": {
+        "date":  "2026-11-26",
+        "commit":  "G01 workspace",
+        "before":  "Main 母体允许采样和执行登岸",
+        "after":  "生产母体删除整个登岸消费。通用 WaterMotor 保留",
+        "source":  "scripts/animal/main_mother_motor.gd",
+        "approval":  "用户确认取消母体登岸并沿岸避障。数值保持原样",
+        "evidence":  "logs/agent_workflow/mother_swim_only/slope-main.txt"
+    }
 },
 {
     "parameter_id":  "PAR-WORLD-P07-WATER-BANK_SPEED_MPS",
@@ -98315,7 +98529,16 @@
                           "scripts/animal/water_probe.gd":  "0e7d062a63c7c3464b5a03e7083f29923f78da60ae3a1e64c24c915914fa2e85",
                           "tests/animal_water_test.gd":  "1230f93bcad4ebf6eb882990f17ee88b0a590d4eaa895ae40265d3a3e48d6acd"
                       },
-    "verification_scope":  "P07.5 Godot headless 77/77. Reverse shore: composite landing completes; Ground-\u003eWade lag 13-\u003e0 ticks. Visual UNVERIFIED."
+    "verification_scope":  "P07.5 Godot headless 77/77. Reverse shore: composite landing completes; Ground-\u003eWade lag 13-\u003e0 ticks. Visual UNVERIFIED.",
+    "mother_swim_only_2026_11_26": {
+        "date":  "2026-11-26",
+        "commit":  "G01 workspace",
+        "before":  "Main 母体允许采样和执行登岸",
+        "after":  "生产母体删除整个登岸消费。通用 WaterMotor 保留",
+        "source":  "scripts/animal/main_mother_motor.gd",
+        "approval":  "用户确认取消母体登岸并沿岸避障。数值保持原样",
+        "evidence":  "logs/agent_workflow/mother_swim_only/slope-main.txt"
+    }
 },
 {
     "parameter_id":  "PAR-WORLD-P07-WATER-BANK_TIMEOUT_S",
@@ -98423,7 +98646,16 @@
                           "scripts/animal/animation_context.gd":  "1d2ccf57968c5a92476be746e4aedd4483052c76595fa01815a1d99171040b9d",
                           "scripts/animal/adaptive_gait.gd":  "fcebd30b9cd609d8aad09a8128da421c93e1d84cc143d831cfb62bacad92928d"
                       },
-    "verification_scope":  "Godot headless P07.3 73/73, held W from default spawn, calibrated collision and bidirectional seam. Visual UNVERIFIED."
+    "verification_scope":  "Godot headless P07.3 73/73, held W from default spawn, calibrated collision and bidirectional seam. Visual UNVERIFIED.",
+    "mother_swim_only_2026_11_26": {
+        "date":  "2026-11-26",
+        "commit":  "G01 workspace",
+        "before":  "Main 母体允许采样和执行登岸",
+        "after":  "生产母体删除整个登岸消费。通用 WaterMotor 保留",
+        "source":  "scripts/animal/main_mother_motor.gd",
+        "approval":  "用户确认取消母体登岸并沿岸避障。数值保持原样",
+        "evidence":  "logs/agent_workflow/mother_swim_only/slope-main.txt"
+    }
 },
 {
     "parameter_id":  "PAR-WORLD-P07-WATER-BANK_STABLE_S",
@@ -98539,7 +98771,16 @@
                           "scripts/animal/water_motor.gd":  "01fae68dc26b1a8034b078f8de101d925e075e72860128531991e745789fe3ca",
                           "tests/animal_water_test.gd":  "91ad17a1b431ea8404802c2493896204cf427fabb7ec1c5b842ffbc5a0c0558b"
                       },
-    "verification_scope":  "P07.4 Godot headless 74/74. Lowest forward speed across the held-W default bank 2.5158 m/s (before ≈0); visual UNVERIFIED."
+    "verification_scope":  "P07.4 Godot headless 74/74. Lowest forward speed across the held-W default bank 2.5158 m/s (before ≈0); visual UNVERIFIED.",
+    "mother_swim_only_2026_11_26": {
+        "date":  "2026-11-26",
+        "commit":  "G01 workspace",
+        "before":  "Main 母体允许采样和执行登岸",
+        "after":  "生产母体删除整个登岸消费。通用 WaterMotor 保留",
+        "source":  "scripts/animal/main_mother_motor.gd",
+        "approval":  "用户确认取消母体登岸并沿岸避障。数值保持原样",
+        "evidence":  "logs/agent_workflow/mother_swim_only/slope-main.txt"
+    }
 },
 {
     "parameter_id":  "PAR-WORLD-P07-WATER-BANK_RETRY_S",
@@ -98647,7 +98888,16 @@
                           "scripts/animal/animation_context.gd":  "1d2ccf57968c5a92476be746e4aedd4483052c76595fa01815a1d99171040b9d",
                           "scripts/animal/adaptive_gait.gd":  "fcebd30b9cd609d8aad09a8128da421c93e1d84cc143d831cfb62bacad92928d"
                       },
-    "verification_scope":  "Godot headless P07.3 73/73, held W from default spawn, calibrated collision and bidirectional seam. Visual UNVERIFIED."
+    "verification_scope":  "Godot headless P07.3 73/73, held W from default spawn, calibrated collision and bidirectional seam. Visual UNVERIFIED.",
+    "mother_swim_only_2026_11_26": {
+        "date":  "2026-11-26",
+        "commit":  "G01 workspace",
+        "before":  "Main 母体允许采样和执行登岸",
+        "after":  "生产母体删除整个登岸消费。通用 WaterMotor 保留",
+        "source":  "scripts/animal/main_mother_motor.gd",
+        "approval":  "用户确认取消母体登岸并沿岸避障。数值保持原样",
+        "evidence":  "logs/agent_workflow/mother_swim_only/slope-main.txt"
+    }
 },
 {
     "parameter_id":  "PAR-WORLD-P07-WATER-BANK_ARRIVAL_M",
@@ -98763,7 +99013,16 @@
                           "scripts/animal/water_motor.gd":  "01fae68dc26b1a8034b078f8de101d925e075e72860128531991e745789fe3ca",
                           "tests/animal_water_test.gd":  "91ad17a1b431ea8404802c2493896204cf427fabb7ec1c5b842ffbc5a0c0558b"
                       },
-    "verification_scope":  "P07.4 Godot headless 74/74. Lowest forward speed across the held-W default bank 2.5158 m/s (before ≈0); visual UNVERIFIED."
+    "verification_scope":  "P07.4 Godot headless 74/74. Lowest forward speed across the held-W default bank 2.5158 m/s (before ≈0); visual UNVERIFIED.",
+    "mother_swim_only_2026_11_26": {
+        "date":  "2026-11-26",
+        "commit":  "G01 workspace",
+        "before":  "Main 母体允许采样和执行登岸",
+        "after":  "生产母体删除整个登岸消费。通用 WaterMotor 保留",
+        "source":  "scripts/animal/main_mother_motor.gd",
+        "approval":  "用户确认取消母体登岸并沿岸避障。数值保持原样",
+        "evidence":  "logs/agent_workflow/mother_swim_only/slope-main.txt"
+    }
 },
 {
     "parameter_id":  "PAR-WORLD-P07-LAYOUT-SURFACE_POSITION_M",
@@ -100631,7 +100890,7 @@
     "range_scope": "坐标可交换。两值相等时沿用无偏移的原长度。",
     "step": "N/A",
     "formula": "F-P14-MOTHER-BODY-DEPTH",
-    "formula_ids": ["F-P14-MOTHER-BODY-DEPTH", "F-P07-BANK"],
+    "formula_ids": ["F-P14-MOTHER-BODY-DEPTH", "F-P14-MAIN-P07-BUOYANCY"],
     "calculation_dependencies": ["PAR-PRESENTATION-MAIN-SIZE-2D12A37312"],
     "increase_effect": "所改边界朝尾侧移动",
     "decrease_effect": "所改边界朝吻侧移动",
@@ -100652,7 +100911,16 @@
     "design_status": "PROPOSED",
     "implementation_status": "VERIFIED",
     "verification_scope": "平面 Main 54/54，含后退、路点偏移及 B 主渠实测。P07 夹具倒退落脚通过，前进受吻部检查中止。2026-11-25 G01（59f739e7 + 工作区）复用同一边界，读到副本实际盒深和中心。实图岸线、画面和硬件 UNVERIFIED。",
-    "use_sites": [{"file": "scripts/guard_loop/guard_loop.gd", "property": "mother_p06_body_z_bounds_m", "detail": "G01 默认 Vector2(-1.75, -0.15)，无场景覆盖。"}]
+    "use_sites": [{"file": "scripts/guard_loop/guard_loop.gd", "property": "mother_p06_body_z_bounds_m", "detail": "G01 默认 Vector2(-1.75, -0.15)，无场景覆盖。"}],
+    "mother_swim_only_2026_11_26": {
+        "date":  "2026-11-26",
+        "commit":  "G01 workspace",
+        "before":  "躯干偏移也用于计算登岸前探",
+        "after":  "躯干偏移继续供实际扫掠、水面采样与返航",
+        "source":  "scripts/animal/main_mother_motor.gd",
+        "approval":  "用户确认取消母体登岸并沿岸避障。数值保持原样",
+        "evidence":  "logs/agent_workflow/mother_swim_only/slope-main.txt"
+    }
 },
 {
     "parameter_id": "PAR-PRESENTATION-MAIN-TEGU-P10-VISUAL-SCALE",
@@ -107652,5 +107920,162 @@
         "logs/agent_workflow/g04_tegu_refuge/flank-settled-surface-engine.log",
         "logs/agent_workflow/g04_tegu_refuge/flank-2-engine.log"
     ]
+},
+{
+    "parameter_id": "PAR-ENCOUNTERS-GUARD-JAGUAR-JUVENILE-DETECTION-RADIUS-M",
+    "chinese_name": "守护豹感知幼体半径",
+    "english_name": "juvenile_detection_radius_m",
+    "system": "encounters",
+    "category": "detection",
+    "purpose": "限定豹接近幼体的许可与恢复追踪边界。",
+    "official_design_value": "30.0",
+    "proposed_design_value": "N/A",
+    "current_implementation_value": "30.0",
+    "default_value": "30.0",
+    "runtime_effective_value": "30.0 m，守护副本默认，无场景覆盖。",
+    "data_type": "float",
+    "unit": "m",
+    "range_scope": "生成要求正的强警报半径 < 此值 < 刷新内界。",
+    "formula_ids": ["F-G05-GUARD-JAGUAR"],
+    "calculation_dependencies": ["PAR-ENCOUNTERS-GUARD-JAGUAR-STRONG-WARNING-RADIUS-M", "PAR-ENCOUNTERS-GUARD-JAGUAR-SPAWN-MIN-RADIUS-M"],
+    "affected_modules": ["scripts/guard_loop/guard_alarm.gd", "scripts/guard_loop/guard_jaguar.gd", "scripts/guard_loop/guard_range_preview.gd"],
+    "file_path": "scripts/guard_loop/guard_jaguar.gd",
+    "scene_name": "main_guard.tscn",
+    "node_path": "script",
+    "script_or_resource_property": "juvenile_detection_radius_m",
+    "source_line": 10,
+    "git_commit": "1f29de2c5bcb3c274ca739586fb0ae11d194c1dc + G05 workspace",
+    "last_verified": "2026-11-26",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [
+        {"file": "scripts/guard_loop/guard_jaguar.gd", "node": "GuardJaguarEncounter", "property": "motion, juvenile entry and radius validation"},
+        {"file": "scripts/guard_loop/guard_range_preview.gd", "node": "GuardRangePreview", "property": "JaguarDetectionRange"}
+    ],
+    "history": [
+        {"date": "2026-11-26", "before": "N/A", "after": "22.0", "reason": "G05 提供可观察的先感知后报警时段。", "approval": "试玩值待确认"},
+        {"date": "2026-11-26", "git_commit": "1f29de2c5bcb3c274ca739586fb0ae11d194c1dc + G05 workspace", "before": "22.0", "after": "24.0", "reason": "用户指定豹感知幼体半径。", "approval": "CONFIRMED"},
+        {"date": "2026-11-26", "git_commit": "1f29de2c5bcb3c274ca739586fb0ae11d194c1dc + G05 workspace", "before": "24.0", "after": "30.0", "reason": "用户要求扩大豹感知幼体边界。", "approval": "CONFIRMED"}
+    ],
+    "design_status": "CONFIRMED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "正常守护入口检查感知圈几何、实际进入顺序、守巢撤至圈外。实窗和设备 UNVERIFIED。",
+    "evidence_refs": ["logs/agent_workflow/g05/probe-alarm-engine.log", "logs/agent_workflow/g05_jaguar_far_spawn/ranges-replay-engine.log", "logs/agent_workflow/g05_jaguar_far_spawn/far-spawns-final-engine.log", "logs/agent_workflow/g05_jaguar_sense_30/jaguar-ranges-replay-engine.log", "logs/agent_workflow/g05_jaguar_sense_30/guard-water-route-engine.log"]
+},
+{
+    "parameter_id": "PAR-ENCOUNTERS-GUARD-JAGUAR-STRONG-WARNING-RADIUS-M",
+    "chinese_name": "守护幼体强警报半径",
+    "english_name": "strong_warning_radius_m",
+    "system": "encounters",
+    "category": "detection",
+    "purpose": "跟踪已靠近幼体的豹并提交强警报。",
+    "official_design_value": "UNKNOWN",
+    "proposed_design_value": "19.0",
+    "current_implementation_value": "19.0",
+    "default_value": "19.0",
+    "runtime_effective_value": "19.0 m，守护副本默认，无场景覆盖。",
+    "data_type": "float",
+    "unit": "m",
+    "range_scope": "启动要求此值大于零且严格小于豹感知幼体半径。",
+    "formula_ids": ["F-G05-GUARD-JAGUAR"],
+    "calculation_dependencies": ["PAR-ENCOUNTERS-GUARD-JAGUAR-JUVENILE-DETECTION-RADIUS-M"],
+    "affected_modules": ["scripts/guard_loop/guard_alarm.gd", "scripts/guard_loop/guard_jaguar.gd"],
+    "file_path": "scripts/guard_loop/guard_jaguar.gd",
+    "scene_name": "main_guard.tscn",
+    "node_path": "script",
+    "script_or_resource_property": "strong_warning_radius_m",
+    "source_line": 11,
+    "git_commit": "1f29de2c5bcb3c274ca739586fb0ae11d194c1dc + G05 workspace",
+    "last_verified": "2026-11-26",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [{"file": "scripts/guard_loop/guard_jaguar.gd", "node": "GuardJaguarEncounter", "property": "advance"}],
+    "history": [
+        {"date": "2026-11-26", "before": "N/A", "after": "19.0", "reason": "G05 让守巢可先观察豹转向，再看到幼体报警。", "approval": "试玩值待确认"}
+    ],
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "正常守护入口确认为步进后实际水平距离，警报时生命未扣。实窗和设备 UNVERIFIED。",
+    "evidence_refs": ["logs/agent_workflow/g05/probe-alarm-engine.log"]
+},
+{
+    "parameter_id": "PAR-ENCOUNTERS-GUARD-JAGUAR-SPAWN-MIN-RADIUS-M",
+    "chinese_name": "守护豹刷新内界",
+    "english_name": "spawn_min_radius_m",
+    "system": "encounters",
+    "category": "spawn",
+    "purpose": "整图水域刷点与圈内首击后退远完成到幼体实时群中心的严格距离下界。",
+    "official_design_value": "36.0",
+    "proposed_design_value": "N/A",
+    "current_implementation_value": "36.0",
+    "default_value": "36.0",
+    "runtime_effective_value": "36.0 m，守护副本默认，无场景覆盖。",
+    "data_type": "float",
+    "unit": "m",
+    "range_scope": "刷新及退远完成必须严格大于此值，配置必须大于幼体感知半径。",
+    "formula_ids": ["F-G05-GUARD-JAGUAR"],
+    "calculation_dependencies": ["PAR-ENCOUNTERS-GUARD-JAGUAR-JUVENILE-DETECTION-RADIUS-M"],
+    "affected_modules": ["scripts/guard_loop/guard_jaguar.gd", "scripts/guard_loop/guard_jaguar_spawn.gd", "scripts/guard_loop/guard_range_preview.gd"],
+    "file_path": "scripts/guard_loop/guard_jaguar.gd",
+    "scene_name": "main_guard.tscn",
+    "node_path": "script",
+    "script_or_resource_property": "spawn_min_radius_m",
+    "source_line": 21,
+    "git_commit": "1f29de2c5bcb3c274ca739586fb0ae11d194c1dc + G05 workspace",
+    "last_verified": "2026-11-26",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [
+        {"file": "scripts/guard_loop/guard_jaguar_spawn.gd", "node": "script", "property": "preview, choose, _outside"},
+        {"file": "scripts/guard_loop/guard_range_preview.gd", "node": "GuardRangePreview", "property": "JaguarSpawnMinimum"},
+        {"file": "scripts/guard_loop/guard_jaguar.gd", "node": "GuardJaguarEncounter", "property": "_advance_retreat 的实际 r 严格大于该值；同一只豹带伤恢复巡逻"}
+    ],
+    "history": [
+        {"date": "2026-11-26", "git_commit": "1f29de2c5bcb3c274ca739586fb0ae11d194c1dc + G05 workspace", "before": "N/A", "after": "36.0", "reason": "用户指定运行时抽选可达位置且距离严格超过 36 m。", "approval": "CONFIRMED"},
+        {"date": "2026-11-26", "git_commit": "1f29de2c5bcb3c274ca739586fb0ae11d194c1dc + G05 workspace", "before": "36.0", "after": "36.0", "reason": "用户明确全图水域均参与取样，首段路线用本地水路核对。", "approval": "CONFIRMED"},
+        {"date": "2026-11-26", "git_commit": "G05 workspace", "before": "退远完成用 30 m 感知边界", "after": "退远完成严格大于 36.0 m", "reason": "用户要求圈内首击撤到 36 m 外后恢复巡逻。", "approval": "CONFIRMED"}
+    ],
+    "design_status": "CONFIRMED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "正常守护入口检查预览边界、36 m 刷新等号排除、多个区域出场、幼体换区及首击后同一只豹实际游到 36.0029 m 再巡逻。未逐块验证所有水路。实窗和设备 UNVERIFIED。",
+    "evidence_refs": ["logs/agent_workflow/g05_jaguar_far_spawn/far-spawns-final-engine.log", "logs/agent_workflow/g05_jaguar_whole_water/water-final-engine.log", "logs/agent_workflow/g05_jaguar_retreat_by_ring/retreat-r2.txt"]
+},
+{
+    "parameter_id": "PAR-ENCOUNTERS-GUARD-JAGUAR-JUVENILE-ATTACK-PAUSE-SECONDS",
+    "chinese_name": "守护豹抵达幼体后停顿时间",
+    "english_name": "juvenile_attack_pause_seconds",
+    "system": "encounters",
+    "category": "behavior_contact",
+    "purpose": "给母鳄留出从豹抵达可咬距离到豹开始扑幼体之间的干预时间。",
+    "official_design_value": "6.0",
+    "current_implementation_value": "6.0",
+    "default_value": "6.0",
+    "runtime_effective_value": "守护副本默认 6.0 s，设置值下限 6.0 s。60 Hz 同入口实测 361 帧（约 6.02 s）后开始原扑咬前摇。",
+    "data_type": "float",
+    "unit": "s",
+    "minimum": "6.0",
+    "maximum": "N/A",
+    "range_scope": "导出设置器在运行时将较短设置裁剪至 6.0 s。",
+    "formula_ids": ["F-G05-GUARD-JAGUAR"],
+    "calculation_dependencies": ["PAR-ENCOUNTERS-JAGUAR-ATTACK_RANGE", "PAR-ENCOUNTERS-JAGUAR-ATTACK_WINDUP"],
+    "affected_modules": ["scripts/guard_loop/guard_jaguar.gd", "scripts/level01/combat_resolver.gd", "tests/guard_jaguar_test.gd"],
+    "data_source": "用户指定美洲豹抵达幼体身边后停顿至少六秒才攻击幼体。",
+    "file_path": "scripts/guard_loop/guard_jaguar.gd",
+    "scene_name": "main_guard.tscn",
+    "node_path": "script",
+    "script_or_resource_property": "juvenile_attack_pause_seconds",
+    "source_line": 13,
+    "git_commit": "1f29de2 + G05 juvenile pause workspace",
+    "last_verified": "2026-11-26",
+    "scene_overrides": [],
+    "runtime_assignments": [{"file": "scripts/guard_loop/guard_jaguar.gd", "node": "GuardJaguarEncounter", "property": "setter clamps the value to at least 6.0 s"}],
+    "use_sites": [{"file": "scripts/guard_loop/guard_jaguar.gd", "node": "GuardJaguarEncounter", "property": "_pause_before_juvenile_attack before request_attack"}],
+    "history": [
+        {"date": "2026-11-26", "git_commit": "1f29de2 + G05 juvenile pause workspace", "before": "0.0", "after": "6.0", "reason": "在原扑咬前摇之前加独立抵达停顿。", "approval": "6.0 s 最短停顿 CONFIRMED"}
+    ],
+    "design_status": "CONFIRMED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "同入口实测默认值、较短设置的运行时裁剪、六秒边界、遮挡后重计时及实际幼体命中。实窗、设备和未执行分支 UNVERIFIED。",
+    "evidence_refs": ["logs/agent_workflow/g05_juvenile_pause/pause-engine.log"]
 }
 ]

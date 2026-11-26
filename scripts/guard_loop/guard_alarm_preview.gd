@@ -9,11 +9,13 @@ var _status: Label
 var _alarm_text := ""
 var _reunion_text := ""
 var _live_tegu_occupied: Callable
+var _enter_preview: Callable
 
 
-func bind(alarm: Alarm, feedback, column: VBoxContainer, live_tegu_occupied: Callable) -> void:
+func bind(alarm: Alarm, feedback, column: VBoxContainer, live_tegu_occupied: Callable, enter_preview: Callable) -> void:
 	_alarm = alarm
 	_live_tegu_occupied = live_tegu_occupied
+	_enter_preview = enter_preview
 	_alarm.entry_resolved.connect(_entry_resolved)
 	feedback.guard_event_reported.connect(_on_feedback)
 	_status = Label.new()
@@ -62,7 +64,7 @@ func update_text(round_active := true) -> void:
 
 
 func _try_enter(species: StringName) -> void:
-	if _live_tegu_occupied.call():
+	if _live_tegu_occupied.call() or not _enter_preview.call():
 		return
 	if species == Alarm.TEGU and not _alarm.can_spawn_tegu():
 		return

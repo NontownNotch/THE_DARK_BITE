@@ -1878,17 +1878,17 @@
     },
     {
         "version":  "J05_UNCOMMITTED_2026-11-16",
-        "limits":  "future/nonfinite/expired/zero confidence rejected; per-check floor .1s; no dynamic player lookup; 0 reachable neighbors remains bounded",
+        "limits":  "future/nonfinite/expired/zero confidence rejected; legacy per-check floor .1s; Guard local path is bounded horizontally; 0 reachable neighbors returns to routine",
         "sources":  "jaguar_investigate.gd / jaguar_routine.gd / jaguar_motion.gd / jaguar_perception.gd",
         "rounding":  "float, no integer time rounding; 3 nearby samples is existing Motion sampler cap, not new search system",
         "title":  "J05声音调查优先级与有限检查",
-        "use_conditions":  "Independent lab; explicit monotonic clock; heard confidence already attenuated by Perception",
+        "use_conditions":  "Explicit monotonic clock; heard confidence already attenuated by Perception; moving checks require Guard route permission",
         "operations":  [
                            "Perception audibility/age/dedup before signal; score uses its effective confidence, then independently weights freshness",
                            "Only accepted event resets elapsed; same/weaker/invalid/unreachable event leaves target/path intact",
                            "Event position kept unchanged; ground projection only for Navigation",
-                           "First arrival plus up to three existing reachable neighbor samples; replan every leg; stationarity for every check",
-                           "Blocked or total timeout resumes fresh Utility path; continuous true vision clears movement and emits DETECT"
+                           "First arrival plus up to three existing reachable neighbor samples; replan every leg. Legacy waits at each check. Guard measures horizontal distance on the final segment, checks consecutive local destinations in heading order, and skips blocked legs",
+                           "Exhausted neighbors or total timeout resumes routine; continuous true vision clears movement and emits DETECT"
                        ],
         "formula_id":  "F-J05-INVESTIGATE",
         "parameter_ids":  [
@@ -1898,6 +1898,7 @@
                               "PAR-ENCOUNTERS-JAGUAR_INVESTIGATE-MINIMUM_INTEREST",
                               "PAR-ENCOUNTERS-JAGUAR_MOTION-WAYPOINT_TOLERANCE",
                               "PAR-ENCOUNTERS-JAGUAR_MOTION-SEARCH_OFFSET",
+                              "PAR-WORLD-WAYPOINT_ROUTES-JAGUAR_RADIUS",
                               "PAR-TERRITORY-JAGUAR_ROUTINE-ACCELERATION",
                               "PAR-TERRITORY-JAGUAR_ROUTINE-BLOCKED_SECONDS",
                               "PAR-TERRITORY-JAGUAR_ROUTINE-MINIMUM_SPEED_RATIO",
@@ -1906,12 +1907,23 @@
                               "PAR-TERRITORY-JAGUAR_ROUTINE-TURN_SPEED",
                               "PAR-ENCOUNTERS-JAGUAR_PERCEPTION-NOISE_LIFETIME"
                           ],
-        "runtime_status":  "32 checks / real terrain defaults; Main/manual/hardware UNVERIFIED",
+        "runtime_status":  "Historical J05 32 checks; G05 mobile investigation 13/13 via normal Guard entry and real noise/perception; visual/manual/hardware UNVERIFIED",
         "explanation":  "仅保存已听声源；真实视觉确认独占中断；不冒充SEARCH",
         "design_status":  "PROPOSED",
         "system":  "encounters",
-        "example":  "loudness60, effective confidence.5, scale12, lifetime6: fresh interest=.416667; age3 =\u003e .208333; age6 =\u003e0. Default total60s/check2s; slow speed1.2u/s needs about32s for38u before nearby checks.",
-        "expression":  "interest=clamp(heard_confidence,0,1)*loudness/(loudness+max(.01,loudness_scale))*clamp(1-age/max(.01,noise_lifetime),0,1); accept=candidate\u003emax(0,minimum_interest) \u0026\u0026 candidate\u003e=current_interest \u0026\u0026 reachable; timeout=elapsed\u003e=max(.1,investigation_seconds); check=max(.1,check_seconds); movement=J03 explicit clue slowdown/sweep"
+        "example":  "loudness60, effective confidence.5, scale12, lifetime6: fresh interest=.416667, age3=.208333, age6=0. Guard with radius 0.4 m and waypoint tolerance 0.015 m checks the final segment within 0.4 m; offset 2 m limits accepted nearby paths to 6 m from the clue.",
+        "expression":  "interest=clamp(heard_confidence,0,1)*loudness/(loudness+max(.01,loudness_scale))*clamp(1-age/max(.01,noise_lifetime),0,1); accept=candidate>max(0,minimum_interest) && candidate>=current_interest && reachable; timeout=elapsed>=max(.1,investigation_seconds); legacy_check=max(.1,check_seconds); guard_final_reach=max(waypoint_tolerance,jaguar_radius); guard_local_path=all(horizontal_distance(sample,clue)<=3*search_offset); movement=J03 explicit clue slowdown/sweep",
+        "history": [
+            {
+                "date": "2026-11-26",
+                "commit": "G05 workspace",
+                "before": "Guard used the same final waypoint tolerance and stationary checks as J05",
+                "after": "Guard uses patrol reach on the final segment and continuous bounded neighborhood legs",
+                "reason": "Real Guard leopard orbited the heard position without reaching the old waypoint tolerance",
+                "approval": "User requested movement during investigation; existing numeric defaults and approval states kept",
+                "evidence": "logs/agent_workflow/g05_mobile_investigation/mobile-ordered.txt"
+            }
+        ]
     },
     {
         "version":  "J01_J07_MAIN_UNCOMMITTED_2026-11-16",
@@ -1973,12 +1985,12 @@
     },
     {
         "version":  "J07_UNCOMMITTED_2026-11-16",
-        "limits":  "Search runtime clamp10..18, lost\u003e=0, dwell\u003e=.1; pauses/approach count toward total; fewer than2 points possible if unreachable or approach consumes deadline; attack recovery retains its cooldown before search begins",
+        "limits":  "Search runtime clamp10..18, lost\u003e=0, dwell\u003e=.1; pauses and approach count toward total; unreachable paths can reduce the number of points. Attack cooldown always runs until ready.",
         "rounding":  "float seconds/world units; no integer time rounding; at most one physics-frame deadline overshoot",
         "title":  "J07 loss grace and finite snapshot search",
-        "use_conditions":  "Single owner Encounter.advance; caller observes first; no direct mother transform; Main unchanged",
+        "use_conditions":  "Encounter.advance runs after visual observation. Main, O07 and J07 use the positive grace; G05 assigns zero at spawn.",
         "operations":  [
-                           "Freeze last real visible position/time; stop chase immediately on occlusion; grace does not follow hidden transform",
+                           "Freeze the last true visual position and time. With zero grace, start and advance the route in the first occluded tick, carrying travel speed when reachable. Cancel pending impact and advance cooldown alongside movement. With positive grace, wait until grace and attack recovery finish.",
                            "Prefer authored SEARCH/OBSERVE anchors within search_offset*3; append Motion bounded neighbors; reject points closer than search_offset*.5 and duplicates; Map validates each segment; max3 points",
                            "Visit last known first, then finite points with stationary directional checks; exhausted candidates wait until deadline; unreachable/blocked points do not loop",
                            "Reconfirmation via Perception confirmation_seconds ends NEW_TARGET; newly heard valid scored clue transfers to Investigate without updating visual evidence",
@@ -2018,12 +2030,12 @@
                               "PAR-ENCOUNTERS-JAGUAR_SEARCH-SEARCH_SECONDS",
                               "PAR-ENCOUNTERS-JAGUAR_SEARCH-CHECK_SECONDS"
                           ],
-        "runtime_status":  "27 isolated real-terrain checks / zero failures; manual/Main/hardware UNVERIFIED",
+        "runtime_status":  "J07 isolated terrain 27/27. G05 guard 16/16 including obstacle occlusion, first-tick physical movement, last-seen arrival and cooldown continuity. Manual/hardware UNVERIFIED.",
         "sources":  "jaguar_search.gd / jaguar_encounter.gd / jaguar_routine.gd / Motion / Map / Perception",
         "design_status":  "PROPOSED",
         "system":  "encounters",
-        "example":  "At 60Hz: .5s hidden -\u003e stopped LOST_SIGHT; \u003e=.6s hidden -\u003e MOVE_TO_LAST_KNOWN; 14s total search -\u003e TIMEOUT; exact visual snapshot/time preserved while hidden mother moves.",
-        "expression":  "unseen += dt only while not visible, reset on true visibility; begin after unseen \u003e= max(0,lost_sight_seconds) and combat ready; elapsed includes approach; timeout at clamp(search_seconds,10,18); dwell=max(.1,check_seconds); movement=Routine._travel(dt,travel_speed)"
+        "example":  "At 60 Hz, G05 feeds the first hidden tick (1/60 s) into MOVE_TO_LAST_KNOWN. A positive 0.6 s grace reaches MOVE_TO_LAST_KNOWN after 0.6 s with combat ready. A 14 s total search times out.",
+        "expression":  "unseen += dt while hidden and resets on visibility; zero grace begins and advances on first loss; positive grace begins after unseen >= grace and combat ready; elapsed includes approach; timeout at clamp(search_seconds,10,18); dwell=max(.1,check_seconds); movement=Routine._travel(dt,travel_speed)"
     },
     {
         "version":  "J08_UNCOMMITTED_2026-11-16",
@@ -3046,17 +3058,20 @@
     "formula_id": "F-P14-MAIN-P07-BUOYANCY",
     "system": "world",
     "title": "主关卡母体 P07 竖向浮力",
-    "explanation": "试用开关开启时，从可见平面和实际躯干盒取三点。P07 判定浸没和支撑，Main Motor 在原水平路径后求竖向速度与碰撞。",
-    "expression": "goal=surface+height*(0.5-float_fraction); vy_next=clamp(vy+(spring*(goal-y)-vertical_damping*vy)*dt,-limit,limit); collision-sweep(vy_next*dt); if blocked vy=0",
-    "operations": ["沿实际碰撞盒中心偏移取三点并按 P07 门槛确认支撑或浮游。", "沿用 P07 设置积分竖向速度；P06 动作时钟有位移优先权。", "实际位姿再驱动 P13 支撑权重，Main 在战斗后提交一次水域边沿。"],
+    "explanation": "生产物理母体从可见平面和实际躯干取三个浸没样本，湿润时进入浮游。Main Motor 在水平路径后求竖向浮力与碰撞。",
+    "expression": "goal=surface+height*(0.5-float_fraction); vy_next=clamp(vy+(spring*(goal-y)-vertical_damping*vy)*dt,-limit,limit); collision-sweep(vy_next*dt); if blocked vy=0. Ordinary path samples from the waterline downward with inside hits enabled; inside hits or hits at the surface block the water column. Horizontal motion into a rising collision normal or a sloped stationary overlap deeper than collision_margin also blocks.",
+    "operations": ["沿实际碰撞盒中心偏移取三点，采样水面和实际浸没。", "满足水域许可的水平候选进原绕障策略，迎坡碰撞按阻挡处理。", "沿用 P07 积分竖向速度，P06 动作优先；浅底能挡竖移，湿润时维持水中动作和零脚底 IK 权重。", "Main 与守护在动作结算后提交水域边沿。"],
     "rounding": "米、秒及浮点；与 P07 实验场共享公式。",
-    "limits": "仅主关卡母体可选物理水面。水平避障仍保留当前 Motor，未启用 BankTransition。",
-    "use_conditions": "Main 开启 use_mother_p07_water 或 use_mother_p13_pose。",
-    "example": "可见水面 -0.135 m，躯干高 0.55 m，浮游占比 0.65，目标高 -0.2175 m。浅棚支撑先拦截下沉时进入 Wade。",
-    "sources": ["scripts/animal/main_mother_motor.gd", "scripts/animal/water_probe.gd", "scripts/animal/water_settings.gd", "scripts/animal/main_mother_bite.gd", "tests/main_mother_p07_water_test.gd"],
-    "parameter_ids": ["PAR-WORLD-P07-WATER-FLOAT_FRACTION", "PAR-WORLD-P07-WATER-SPRING_PER_S2", "PAR-WORLD-P07-WATER-VERTICAL_DAMPING_PER_S", "PAR-WORLD-P07-WATER-VERTICAL_LIMIT_MPS", "PAR-MOTHER-MAIN-P06-BODY-Z-BOUNDS-M"],
+    "limits": "生产物理母体仅选 SurfaceSwim 和 Airborne。独立 P07 与其他动物可继续使用通用陆地状态。",
+    "use_conditions": "守护副本及 Main 开启 use_mother_p07_water 或 use_mother_p13_pose。",
+    "example": "可见水面 -0.135 m，躯干高 0.55 m，浮游占比 0.65，目标高 -0.2175 m。浅棚接触能提前挡住下沉，仍采样 SurfaceSwim。",
+    "sources": ["scripts/animal/main_mother_motor.gd", "scripts/animal/local_avoidance.gd", "scripts/animal/water_probe.gd", "scripts/animal/water_volume.gd", "scripts/animal/water_settings.gd", "scripts/animal/main_mother_bite.gd", "tests/main_mother_p07_water_test.gd"],
+    "parameter_ids": ["PAR-WORLD-P07-WATER-FLOAT_FRACTION", "PAR-WORLD-P07-WATER-SPRING_PER_S2", "PAR-WORLD-P07-WATER-VERTICAL_DAMPING_PER_S", "PAR-WORLD-P07-WATER-VERTICAL_LIMIT_MPS", "PAR-MOTHER-MAIN-P06-BODY-Z-BOUNDS-M", "PAR-WORLD-P07-WATER-BOTTOM_RANGE_M", "PAR-MOTHER-MOTHER-COLLISION_MARGIN", "PAR-WORLD-ANIMAL_LAB-PROFILE-MAX_SLOPE_RAD"],
     "design_status": "PROPOSED",
-    "runtime_status": "Main 20/20，含实图 B 返航和浅棚支撑。完整岸线、实景和硬件 UNVERIFIED。"
+    "runtime_status": "Main 22/22。守护西侧浅滩回口四条直游与斜入路线通过，实际干岸仍阻挡。历史守护斜岸 5/5。完整岸线、实窗和硬件 UNVERIFIED。",
+    "history": [
+        {"date": "2026-11-26", "commit": "G01 workspace", "before": "母体移动从水面上方检查整列，西侧高处遮挡误作干岸", "after": "母体只从水面向下检查水面实体占据", "evidence": "logs/agent_workflow/g01_west_shallows/reentry.txt"}
+    ]
 },
 {
     "formula_id": "F-P06-ADAPTIVE-TURN",
@@ -3079,16 +3094,19 @@
     "system": "mother",
     "title": "主关卡母鳄吻部避障扫掠",
     "explanation": "沿用拟合头盒及展示倍率构成只供避障的前部探测，原身体碰撞盒仍提供关卡碰撞与路点判定。",
-    "expression": "probe_size = fitted_head_box.size * display_scale; probe_center_xz = fitted_head_box.center_xz * display_scale; turn_steps = max(1,ceil(abs(delta_yaw)*head_reach/rotation_sweep_step_m))",
-    "operations": ["按身体姿态扫掠吻部的平移和转向弧。", "滤去支撑面。现有重叠只允许不加深的沿墙或离墙方向。", "返航触发原停滞重规划后以躯干盒完成路线，结束后恢复吻部探测。"],
+    "expression": "probe_size = fitted_head_box.size * display_scale; probe_center_xz = fitted_head_box.center_xz * display_scale; turn_steps = max(1,ceil(abs(delta_yaw)*head_reach/rotation_sweep_step_m)); Guard head_mask = peer_core.collision_layer; Main/O02 head_mask = body.collision_mask at bind_head",
+    "operations": ["按身体姿态扫掠吻部的平移和转向弧。", "滤去支撑面。现有重叠只允许不加深的沿墙或离墙方向。", "守护吻部仅查询同行层，排除母体自己的核心。豹和蜥沿用既有 P11 实体核心尺度。", "返航触发原停滞重规划后以躯干盒完成路线，结束后恢复吻部探测。"],
     "rounding": "旋转子段向上取整；距离用米、角度用弧度。",
-    "limits": "使用拟合代理盒。整网格弯身和攻击位移未纳入该探测。",
-    "use_conditions": "Main 或 O02 的母鳄 P06 平面移动。返航回退规则用于 Main。",
+    "limits": "使用拟合代理盒。整网格弯身与咬击接触分别由现有动画和咬击扫掠处理。守护躯干仍检查地形和水域。",
+    "use_conditions": "Main、守护副本或 O02 的母鳄 P06 平面移动。返航回退规则用于 Main。",
     "example": "展示 2.5 倍时，拟合头盒前端约伸到根前方 3.59 m，现躯干盒前端 1.75 m。",
-    "sources": ["scripts/animal/main_mother_avoidance.gd", "resources/animal/p11_collision_fit.tres", "tests/main_mother_p06_test.gd", "tests/opening_controls_test.gd"],
-    "parameter_ids": ["PAR-WORLD-P11-HULL-CAIMAN", "PAR-PRESENTATION-MAIN-MOTHER-P06-VISUAL-SCALE", "PAR-PRESENTATION-OPENING-P06-VISUAL-SCALE", "PAR-WORLD-ANIMAL_LAB-PROFILE-ROTATION_SWEEP_STEP_M", "PAR-MOTHER-MOTHER-PATH_STALL_SECONDS"],
+    "sources": ["scripts/animal/main_mother_avoidance.gd", "scripts/animal/main_bite_reactions.gd", "scripts/guard_loop/guard_jaguar.gd", "resources/animal/p11_collision_fit.tres", "tests/main_mother_p06_test.gd", "tests/opening_controls_test.gd"],
+    "parameter_ids": ["PAR-WORLD-P11-HULL-CAIMAN", "PAR-PRESENTATION-MAIN-MOTHER-P06-VISUAL-SCALE", "PAR-PRESENTATION-OPENING-P06-VISUAL-SCALE", "PAR-WORLD-ANIMAL_LAB-PROFILE-ROTATION_SWEEP_STEP_M", "PAR-MOTHER-MOTHER-PATH_STALL_SECONDS", "PAR-MOTHER-MOTHER-OBSTACLE_MASK", "PAR-WORLD-ANIMAL_LAB-CONFIG-ACTOR_LAYER", "PAR-WORLD-P11-PEER-CORE-HORIZONTAL-RATIO"],
     "design_status": "PROPOSED",
-    "runtime_status": "定向扫掠、脱困、B 返航通过；全图视觉和硬件 UNVERIFIED。"
+    "runtime_status": "Main 定向扫掠与 B 返航为历史验证。守护实测见 logs/agent_workflow/guard_mother_head_collision/。全图视觉和硬件 UNVERIFIED。",
+    "history": [
+        {"date": "2026-11-26", "commit": "G01 workspace", "before": "守护吻部查询地形", "after": "守护吻部仅查询现有同行层", "reason": "用户明确取消头部对地形的阻挡并保留生物体与咬击接触", "approval": "仅守护副本，复用既有物理层与盒尺寸"}
+    ]
 },
 {
     "formula_id": "F-P14-MOTHER-BODY-WIDTH",
@@ -3127,7 +3145,7 @@
     "system":  "world",
     "title":  "P07 BANK 支撑浸没滞回与受碰撞约束求解",
     "explanation":  "胸腹盆三点，深度未知保持null；显式水平水体。Motor唯一写根，Animation/IK仅消费权重；坡岸先验空再推进。",
-    "expression":  "Validate bank via headroom, compound downcast, dry footing and swept path. direction=sign(forward); lead=headLength for forward, tailLength for reverse; reach=bodyLength/2-bodyCenterZ*direction+lead+bankReach. Heading=bodyForward*direction. Approach speed cap=max(bankSpeed,max(forward*direction,0)*swimSpeed); landing retains directional motion. Main independently sweeps its snout and requires stable dry support before Ground.",
+    "expression":  "Validate bank via headroom, compound downcast, dry footing and swept path. direction=sign(forward); lead=headLength for forward, tailLength for reverse; reach=bodyLength/2-bodyCenterZ*direction+lead+bankReach. Heading=bodyForward*direction. Approach speed cap=max(bankSpeed,max(forward*direction,0)*swimSpeed); landing retains directional motion.",
     "parameter_ids":  [
                           "PAR-WORLD-P07-WATER-BANK_REACH_M",
                           "PAR-WORLD-P07-WATER-BANK_RISE_M",
@@ -3147,8 +3165,7 @@
                           "PAR-WORLD-P07-LAYOUT-CAIMAN_BODY_SIZE_M",
                           "PAR-WORLD-P07-LAYOUT-CAIMAN_HEAD_EXTENT_M",
                           "PAR-WORLD-P07-LAYOUT-CAIMAN_TAIL_LENGTH_M",
-                          "PAR-WORLD-P07-WATER-SPEED_MPS",
-                          "PAR-MOTHER-MAIN-P06-BODY-Z-BOUNDS-M"
+                          "PAR-WORLD-P07-WATER-SPEED_MPS"
                       ],
     "sources":  "scripts/animal/water_probe.gd;scripts/animal/water_motor.gd;scripts/animal/bank_transition.gd;scripts/animal/water_volume.gd;scripts/animal/water_animation_driver.gd;scripts/animal/water_lab.gd;tests/animal_water_test.gd;scripts/animal/water_settings.gd;scripts/animal/water_lab_config.gd;scripts/animal/animal_actor.gd;scripts/animal/skeletal_animation_driver.gd;scripts/animal/animation_context.gd;scripts/animal/adaptive_gait.gd",
     "operations":  [
@@ -3158,11 +3175,14 @@
                    ],
     "rounding":  "Float SI; strict enter \u003e .55 / exit \u003c .35; majority \u003e=2 of 3 support; dt in seconds; no rounding",
     "limits":  "Explicit horizontal static water only. Caiman uses P06 skeleton. Jaguar and tegu remain articulated proxies. Visual/hardware UNVERIFIED.",
-    "use_conditions":  "P07 standalone lab; Main with use_mother_p07_water or use_mother_p13_pose; G01 guard copy with the same physical-water Motor",
+    "use_conditions":  "P07 standalone lab and non-mother actors using generic WaterMotor. Production mother uses F-P14-MAIN-P07-BUOYANCY.",
     "example":  "Full forward uses 2.6 m/s for approach and horizontal settling request. Actual default held-W route measured min 2.5158 m/s over the bank and landing, versus near zero previously.",
     "design_status":  "PROPOSED",
-    "runtime_status":  "P07.5 historical 77/77. P14.2c Main bank fixture 21/22: reverse dry landing passed, forward bank_head_blocked. Main planar 54/54. G01 verified SurfaceSwim and dry terrain queries. Authored shoreline traversal and visual UNVERIFIED.",
-    "version":  "P14_2c_2026-11-19"
+    "runtime_status":  "P07.5 historical 77/77. Former Main known baseline 21/22, forward bank_head_blocked. Current production mother has no bank state.",
+    "version":  "P14_2c_2026-11-19",
+    "history": [
+        {"date": "2026-11-26", "commit": "G01 workspace", "before": "Main mother used P07 bank headroom and dry footing", "after": "Production mother uses swim-only movement and normal avoidance at shore", "approval": "User confirmed removal of mother banking. Generic P07 values kept."}
+    ]
 },
 {
     "formula_id":  "F-P08-BITE",
@@ -3945,5 +3965,64 @@
     ],
     "design_status": "PROPOSED",
     "runtime_status": "同入口 G04 两次 29/29。Main P14 近身接触 9/9。设备、实际窗口与守护陆地边界 UNVERIFIED。"
+},
+{
+    "formula_id": "F-G05-GUARD-JAGUAR",
+    "system": "encounters",
+    "title": "守护豹幼体感知、警报、接触和撤离",
+    "expression": "r = length((豹实际位置 - 幼体实时群中心).xz)。0 < 警报半径 < 感知半径 < 刷新内界。出生 r > 刷新内界；r <= 感知半径申请幼体接近许可；步进后 r <= 警报半径申请强警报。单一幼体连续可扑时累计停顿，elapsed_s >= max(6.0 s, 配置时长) 后且朝向合法才提交攻击。",
+    "operations": [
+        "在现有整张水面内划分取样格，格宽参考原路点接入距离和豹碰撞直径，打乱格序，每格连续取样。刷点需通过本地水域净空和首段可游路线校验。预览保留有效抽样，生成时复核实时距离和净空。",
+        "豹已登记为报警来源、同一幼体在实体咬距内且没被遮挡时停游计时。第一帧记为 0，随后累计实际物理步长。失去目标、离开咬距、被遮挡或母体确认及甩水抢占时清零。停够且朝向合法后才提交原扑咬前摇。结算帧复核范围、朝向和遮挡，GuardLife 只对实际目标扣 3 并按编号去重。",
+        "母体真实视觉确认或有效甩水抢占未结算的动作。对母体咬距以豹到实体躯干最近点计，遮挡与命中由 CombatResolver 核对。母体吻端扫掠使用豹实体躯干，侧后受击与重新武装沿用 J09 及原分离半径。正常失视使用 0 s 等待，首帧推进末次目击点路线，攻击冷却并行推进。",
+        "同一水路入口用于守护豹巡逻、追击、搜索和撤离。两端是水域时，扫掠高度取水面 + 体高 × (0.5 − 浮沉比例)，圆柱取已有豹半径及其直径。首段在平衡高度无法规划时，另选巡路。实际步进由 Motor 复核。",
+        "首次有效命中按结算时的 r 判定。r <= B 所示巢区警戒半径时进入 SAFE_RETREAT，立即结束受击驻留，实际到 r > 刷新内界后上报退远并恢复巡逻，保留一次伤。否则进入 LEFT_MAP，实际抵达配置出口后上报活体离场。P 出击意向独立保留。",
+        "二次命中沿用 J09 的分离、侧后与重新武装，同一只再次有效受击即上报 DEAD。到达非移动目标使用现有豹碰撞球半径。"
+    ],
+    "rounding": "距离用 m。停顿用 s 按物理步长累加，无提前取整，到达阈值后的合法物理帧开始前摇。",
+    "limits": "蜥警报和喘息按 GuardAlarm 阻断豹进入感知圈。首击去向定于实际命中，撤离期间拒绝追加伏击。旧 Main 的 J09 驻留沿用既有配置。",
+    "use_conditions": "G05 守护正常入口，幼体与母体各走 GuardLife 接收。",
+    "example": "r <= 30 m 才申请接近幼体，r <= 19 m 才请求强警报。60 Hz 下连续 359 帧约 5.98 s，仍不得开始扑咬。首击 r = 16 m 先逃远，之后 r = 36 m 尚未完成；首击 r > 16 m 则走向地图出口。首击逃远再巡逻后，第二次合格命中判死亡。",
+    "sources": [
+        "scenes/guard_loop/main_guard.tscn",
+        "scripts/guard_loop/guard_jaguar.gd",
+        "scripts/guard_loop/guard_jaguar_spawn.gd",
+        "scripts/guard_loop/guard_alarm.gd",
+        "scripts/guard_loop/guard_life.gd",
+        "scripts/level01/jaguar_actor.gd",
+        "tests/guard_jaguar_test.gd"
+    ],
+    "parameter_ids": [
+        "PAR-ENCOUNTERS-GUARD-JAGUAR-JUVENILE-DETECTION-RADIUS-M",
+        "PAR-ENCOUNTERS-GUARD-JAGUAR-SPAWN-MIN-RADIUS-M",
+        "PAR-ENCOUNTERS-GUARD-JAGUAR-STRONG-WARNING-RADIUS-M",
+        "PAR-ENCOUNTERS-GUARD-JAGUAR-JUVENILE-ATTACK-PAUSE-SECONDS",
+        "PAR-ENCOUNTERS-ENEMY-NEST_DANGER_RADIUS",
+        "PAR-ENCOUNTERS-JAGUAR-ATTACK_RANGE",
+        "PAR-ENCOUNTERS-JAGUAR-ATTACK_WINDUP",
+        "PAR-FLOW-GUARD-LIFE-JAGUAR-DAMAGE",
+        "PAR-FLOW-GUARD-STRONG-RESPITE-SECONDS",
+        "PAR-ENCOUNTERS-JAGUAR_STEALTH_HEALTH-REQUIRED_HITS",
+        "PAR-ENCOUNTERS-JAGUAR_STEALTH_HEALTH-STAGGER_SECONDS",
+        "PAR-ENCOUNTERS-JAGUAR_STEALTH_HEALTH-AMBUSH_ANGLE",
+        "PAR-ENCOUNTERS-JAGUAR_ENCOUNTER-REPATH_SECONDS",
+        "PAR-ENCOUNTERS-JAGUAR_ENCOUNTER-LOST_SIGHT_SECONDS",
+        "PAR-ENCOUNTERS-SPLASH_ESCAPE-INTERFERENCE_SECONDS",
+        "PAR-WORLD-WAYPOINT_ROUTES-ATTACHMENT_DISTANCE",
+        "PAR-WORLD-WAYPOINT_ROUTES-JAGUAR_RADIUS",
+        "PAR-WORLD-P07-WATER-FLOAT_FRACTION"
+    ],
+    "design_status": "PROPOSED",
+    "runtime_status": "历史验证扑幼体停顿和 30 m 感知、36 m 刷新。撤离实测见 logs/agent_workflow/g05_jaguar_retreat_by_ring/。人工和设备 UNVERIFIED。",
+    "history": [
+        {
+            "date": "2026-11-26",
+            "commit": "G05 workspace",
+            "before": "P 意向区分首击去向，退远完成为 r > 30 m",
+            "after": "按首击位置选去向，橙圈内首击立即退至 r > 36 m 再巡逻，二次合格命中死亡，圈外首击活体离场",
+            "reason": "用户确认首击按警戒圈位置分流，要求立即撤离和 36 m 外恢复巡逻",
+            "approval": "仅守护副本。沿用 B 的巢区警戒半径"
+        }
+    ]
 }
 ]

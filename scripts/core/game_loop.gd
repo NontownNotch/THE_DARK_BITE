@@ -95,6 +95,8 @@ func _ready() -> void:
 		if jaguar_p09:
 			volume.bottom_mask |= mother.routes.obstacle_mask
 		plane.add_child(volume)
+		if physical_water:
+			mother._motor.restrict_to_water(volume.allows_water_move)
 	director.name = "LevelDirector"
 	add_child(director)
 	var objective_ui = preload("res://scripts/ui/objective_ui.gd").new()

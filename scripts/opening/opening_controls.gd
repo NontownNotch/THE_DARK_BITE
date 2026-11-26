@@ -43,6 +43,7 @@ func _ready() -> void:
 	splash.splashed.connect(_splash_released)
 
 	mother._motor = MotherMotor.install(mother, true, mother_body_width_scale, mother_body_z_bounds_m)
+	mother._motor.restrict_to_water(_allows_water_move)
 	add_child(bite)
 	_bite_available = bite.bind_actor(mother, mother._motor, combat, splash, $Bay/Water/Surface, mother_visual_scale)
 	if not _bite_available:
@@ -92,7 +93,15 @@ func _advance_controls(intent: Dictionary, delta: float, allow_cave_guide := tru
 
 
 func _in_water() -> bool:
-	var sample := water.sample_at(mother.global_position)
+	return _has_water_at(mother.global_position)
+
+
+func _allows_water_move(from: Transform3D, to: Transform3D) -> bool:
+	return (to.origin - from.origin).slide(Vector3.UP).is_zero_approx() or _has_water_at(to.origin)
+
+
+func _has_water_at(point: Vector3) -> bool:
+	var sample := water.sample_at(point)
 	return sample.get("bottom_known", false) and float(sample.depth_m) > 0.0
 
 

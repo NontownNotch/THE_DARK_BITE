@@ -16,6 +16,7 @@ var perception: Node
 var investigation: Node
 var resolver: Node
 var receiver: Node3D
+var confirmation_allowed: Callable
 var _engaged := false
 var _lost := false
 var _repath := 0.0
@@ -62,6 +63,8 @@ func reset() -> void:
 	_stop()
 
 func _confirmed(position: Vector3, at_time := NAN) -> void:
+	if confirmation_allowed.is_valid() and not confirmation_allowed.call():
+		return
 	if disruption.active or state in ["HURT", "DEAD"]:
 		return
 	search.finish("NEW_TARGET")
@@ -131,19 +134,23 @@ func advance(delta: float) -> void:
 func _advance_engaged(delta: float, now: float) -> void:
 	# No target transform is read here. Only perception's current true-vision snapshot.
 	var visible: bool = perception.visible_now
+	var immediate_search: bool = lost_sight_seconds <= 0.0 and (not visible or search.active)
 	if visible and not search.active:
 		last_seen = perception.last_seen_position
 		last_seen_time = now
 		_unseen = 0.0
 	elif not visible:
 		_unseen += delta
-		if not search.active:
+		if not search.active and not immediate_search:
 			_stop()
 	var busy: bool = resolver.stage != resolver.Stage.READY
-	if busy:
-		var path := _path_to(last_seen) if visible else {"ok": false}
+	if busy and immediate_search:
+		# Cancel the pending impact while letting the recovery clock keep running.
+		_advance_attack(delta, false)
+		_impact = false
+	elif busy:
 		# Loss/block cancels impact, but retains the full remaining cooldown.
-		_advance_attack(delta, visible and path.ok)
+		_advance_attack(delta, visible and _attack_line_clear())
 		_stop()
 		if _impact:
 			state = "ATTACK"
@@ -154,11 +161,7 @@ func _advance_engaged(delta: float, now: float) -> void:
 			state = "ATTACK_RECOVERY"
 		return
 	if search.active:
-		search.advance(delta)
-		state = "SEARCH"
-		reason = search.phase
-		if not search.active:
-			_resume_routine()
+		_advance_search(delta)
 		return
 	if not visible:
 		state = "LOST_SIGHT"
@@ -166,17 +169,25 @@ func _advance_engaged(delta: float, now: float) -> void:
 		if _unseen >= maxf(0, lost_sight_seconds) and not _lost:
 			_lost = true
 			lost_sight_requested.emit(last_seen)
+			var approach_speed: float = routine.speed
 			search.begin(routine, last_seen, last_seen_time)
 			state = "SEARCH"
 			reason = search.phase
+			if immediate_search and search.phase in ["MOVE_TO_LAST_KNOWN", "SEARCH_POINT"]:
+				routine.speed = approach_speed
+				_advance_search(delta)
+			elif immediate_search:
+				_stop()
 		return
 	_lost = false
-	var offset: Vector3 = _attack_point() - routine.actor.global_position
+	var target := _attack_point()
+	var offset: Vector3 = target - routine.actor.global_position
 	var distance := offset.length()
-	if distance <= maxf(0, resolver.attack_radius):
+	var close_enough: bool = distance <= maxf(0, resolver.attack_radius)
+	var guard_contact := is_instance_valid(receiver.guard_torso)
+	if close_enough and (not guard_contact or _attack_line_clear()):
 		_stop()
-		var path := _path_to(last_seen)
-		if not path.ok:
+		if not guard_contact and not _attack_line_clear():
 			state = "STALK_MOTHER"
 			reason = "unreachable_mother"
 			return
@@ -194,7 +205,7 @@ func _advance_engaged(delta: float, now: float) -> void:
 	_repath -= delta
 	if _repath <= 0 or routine.motion.points.is_empty():
 		_repath = maxf(0.01, repath_seconds)
-		var path := _path_to(last_seen)
+		var path := _path_to(target)
 		if not path.ok:
 			_stop()
 			reason = "unreachable_mother"
@@ -208,11 +219,23 @@ func _advance_engaged(delta: float, now: float) -> void:
 	routine.actor.rotation.y = rotate_toward(yaw, routine.actor.rotation.y, maxf(0.01, routine.turn_speed) * delta)
 	reason = routine.motion.reason
 
+func _advance_search(delta: float) -> void:
+	search.advance(delta)
+	state = "SEARCH"
+	reason = search.phase
+	if not search.active:
+		_resume_routine()
+
 func _path_to(target: Vector3) -> Dictionary:
 	return routine.territory.request_path(routine.actor.global_position, target)
 
 func _attack_point() -> Vector3:
-	return last_seen
+	return receiver.global_position if is_instance_valid(receiver.guard_torso) else last_seen
+
+func _attack_line_clear() -> bool:
+	if is_instance_valid(receiver.guard_torso):
+		return resolver.contact_line_clear(routine.actor, receiver)
+	return _path_to(last_seen).ok
 
 func _request_attack() -> bool:
 	return resolver.request_attack("strong")

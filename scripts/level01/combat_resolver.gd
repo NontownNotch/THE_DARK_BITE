@@ -114,13 +114,8 @@ func _resolve(attacker: Node3D, targets: Array) -> void:
 		reason = "outside_arc"
 		if not horizontal.is_zero_approx() and forward.normalized().dot(horizontal.normalized()) < cos(deg_to_rad(arc_degrees * 0.5)):
 			continue
-		var excluded: Array[RID] = []
-		_exclude_tree(attacker, excluded)
-		_exclude_tree(target, excluded)
-		var query := PhysicsRayQueryParameters3D.create(attacker.global_position, target.global_position, obstacle_mask, excluded)
-		query.hit_from_inside = true
 		reason = "occluded"
-		if not attacker.get_world_3d().direct_space_state.intersect_ray(query).is_empty():
+		if not contact_line_clear(attacker, target):
 			continue
 		_hit_targets[key] = true
 		reason = "target_rejected"
@@ -132,6 +127,14 @@ func _resolve(attacker: Node3D, targets: Array) -> void:
 	last_result = {"attack_id": attack_id, "hits": hits, "reason": "hit" if hits > 0 else reason,
 		"strength": _strength, "grade": _grade}
 	attack_resolved.emit(last_result.duplicate())
+
+func contact_line_clear(attacker: Node3D, target: Node3D) -> bool:
+	var excluded: Array[RID] = []
+	_exclude_tree(attacker, excluded)
+	_exclude_tree(target, excluded)
+	var query := PhysicsRayQueryParameters3D.create(attacker.global_position, target.global_position, obstacle_mask, excluded)
+	query.hit_from_inside = true
+	return attacker.get_world_3d().direct_space_state.intersect_ray(query).is_empty()
 
 
 func _resolve_contacts(attacker: Node3D, final := true) -> void:

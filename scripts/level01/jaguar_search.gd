@@ -25,6 +25,10 @@ func begin(executor: Node, position: Vector3, seen_time: float) -> void:
 	_pending.clear()
 	phase = "MOVE_TO_LAST_KNOWN"
 	if not routine.request_stalk(position):
+		if _uses_guard_routes():
+			_candidates(routine.actor.global_position, true)
+			if _start_next_point():
+				return
 		_observe()
 
 func finish(why: String) -> void:
@@ -42,19 +46,23 @@ func _observe() -> void:
 	_yaw = routine.actor.rotation.y
 	routine.speed = 0.0
 
-func _candidates() -> void:
-	var candidates := PackedVector3Array()
-	# Authored observation/search anchors first, then bounded nearby exits from J03.
+func _candidates(center: Vector3, nearby_first := false) -> void:
+	var candidates: Array[Vector3] = []
+	# Recheck authored anchors and bounded nearby exits through Territory.
 	for zone in routine.territory.zones:
 		for anchor in zone.anchors():
 			if anchor.kind in ["SEARCH", "OBSERVE"]:
 				var point: Vector3 = routine.territory.ground(anchor.position)
-				if point.distance_to(last_known_position) <= routine.motion.search_offset * 3.0:
+				if point.distance_to(center) <= routine.motion.search_offset * 3.0:
 					candidates.append(point)
-	candidates.append_array(routine.motion.search_points(last_known_position))
+	for point: Vector3 in routine.motion.search_points(center):
+		candidates.append(point)
+	if nearby_first:
+		candidates.sort_custom(func(a: Vector3, b: Vector3):
+			return a.distance_squared_to(center) < b.distance_squared_to(center))
 	var previous: Vector3 = routine.actor.global_position
 	for point in candidates:
-		if point.distance_to(last_known_position) < routine.motion.search_offset * 0.5:
+		if point.distance_to(center) < routine.motion.search_offset * 0.5:
 			continue
 		var duplicate := false
 		for selected in _pending:
@@ -65,6 +73,18 @@ func _candidates() -> void:
 		previous = point
 		if _pending.size() == 3:
 			break
+
+func _uses_guard_routes() -> bool:
+	return routine.motion.guard_permission.is_valid()
+
+func _start_next_point() -> bool:
+	while not _pending.is_empty():
+		var point := _pending[0]
+		_pending.remove_at(0)
+		if routine.request_stalk(point):
+			phase = "SEARCH_POINT"
+			return true
+	return false
 
 func advance(delta: float) -> void:
 	if not active:
@@ -77,11 +97,17 @@ func advance(delta: float) -> void:
 		routine._travel(delta, routine.travel_speed)
 		if routine.state == "STALK":
 			return
-		if not routine.reason.begins_with("blocked:"):
-			if phase == "MOVE_TO_LAST_KNOWN":
-				_candidates()
-			else:
-				checked_positions.append(routine.actor.global_position)
+		if routine.reason.begins_with("blocked:"):
+			if _uses_guard_routes():
+				if phase == "MOVE_TO_LAST_KNOWN":
+					_candidates(routine.actor.global_position, true)
+				if not _start_next_point():
+					finish("NO_MORE_POINTS")
+				return
+		elif phase == "MOVE_TO_LAST_KNOWN":
+			_candidates(last_known_position)
+		else:
+			checked_positions.append(routine.actor.global_position)
 		_observe()
 		return
 	_pause = maxf(0, _pause - delta)
@@ -89,11 +115,10 @@ func advance(delta: float) -> void:
 	routine.actor.rotation.y = rotate_toward(routine.actor.rotation.y, _yaw + offset, routine.turn_speed * delta)
 	if _pause > 0:
 		return
-	while not _pending.is_empty():
-		var point := _pending[0]
-		_pending.remove_at(0)
-		if routine.request_stalk(point):
-			phase = "SEARCH_POINT"
-			return
+	if _start_next_point():
+		return
+	if _uses_guard_routes():
+		finish("NO_MORE_POINTS")
+		return
 	# Finite points exhausted: observe until the overall deadline, never loop them.
 	_observe()

@@ -2,6 +2,7 @@ extends AnimalMotor
 ## P07 opt-in Motor. Ground path delegates to exact P05 implementation.
 var settings: AnimalWaterSettings
 var horizontal_speed_limit_mps := INF
+var allow_blocked_turn_translation := false
 var bank = preload("res://scripts/animal/bank_transition.gd").new()
 
 func configure(actor: CharacterBody3D, p: AnimalProfile) -> void:
@@ -20,8 +21,9 @@ func advance(actor: CharacterBody3D, intent: AnimalIntent, p: AnimalProfile, tic
 			probe.transition_to(&"SurfaceSwim" if probe.snapshot.wet else (&"Ground" if probe.snapshot.supported else &"Airborne"))
 	var turn := intent.turn
 	var forward := intent.forward
+	var wish := Vector3.ZERO
 	if not intent.legacy:
-		var wish := intent.move_world
+		wish = intent.move_world
 		if wish.is_zero_approx():
 			wish = Vector3(intent.movement.x, 0, intent.movement.y)
 		turn = -clampf((-actor.global_basis.z).signed_angle_to(wish.normalized(), Vector3.UP), -1, 1) if not wish.is_zero_approx() else 0.0
@@ -53,7 +55,8 @@ func advance(actor: CharacterBody3D, intent: AnimalIntent, p: AnimalProfile, tic
 		angular_velocity_radps = move_toward(angular_velocity_radps, -turn * settings.turn_speed_radps, settings.turn_accel_radps2 * dt)
 		var next_yaw := yaw + angular_velocity_radps * dt
 		avoidance.sync_pose()
-		if avoidance._is_clear_from(next_yaw, Vector3.ZERO, Vector3.ZERO):
+		var turn_clear: bool = avoidance._is_clear_from(next_yaw, Vector3.ZERO, Vector3.ZERO)
+		if turn_clear:
 			actor.rotation.y = next_yaw
 		else:
 			angular_velocity_radps = 0
@@ -64,6 +67,10 @@ func advance(actor: CharacterBody3D, intent: AnimalIntent, p: AnimalProfile, tic
 		lateral *= exp(-settings.lateral_damping_per_s * dt)
 		axial = axial.move_toward(heading * forward * settings.speed_mps, settings.acceleration_mps2 * dt)
 		desired_velocity_mps = axial + lateral
+		if allow_blocked_turn_translation and not turn_clear and not is_zero_approx(turn):
+			# Clear the cover along the requested route, then resume turning.
+			desired_velocity_mps = horizontal.move_toward(wish.limit_length() * settings.speed_mps,
+				settings.acceleration_mps2 * dt)
 		actor.velocity.x = desired_velocity_mps.x
 		actor.velocity.z = desired_velocity_mps.z
 	var landing := false

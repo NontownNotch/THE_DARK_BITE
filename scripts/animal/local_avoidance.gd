@@ -5,6 +5,7 @@ var actor: CharacterBody3D
 var profile: AnimalProfile
 ## Enabled only by the fitted collision lab.
 var peer_layer: int = 0
+var swim_only := false
 var rotation_sweep_offset_m := 0.0
 var state: StringName:
 	get:
@@ -64,6 +65,13 @@ func _probe(from: Transform3D, motion: Vector3, ignored: Array[RID] = []) -> Dic
 		var normal := contact.get_collision_normal(index)
 		if normal.dot(Vector3.UP) < cos(profile.max_slope_rad):
 			return {"clear": false, "normal": normal}
+		if swim_only:
+			var uphill_normal := normal.slide(Vector3.UP)
+			var enters_slope := motion.dot(uphill_normal) < 0.0
+			var overlaps_slope := motion.is_zero_approx() and not uphill_normal.is_zero_approx() \
+				and contact.get_collision_depth(index) > collision_margin
+			if enters_slope or overlaps_slope:
+				return {"clear": false, "normal": normal}
 	return {"clear": true, "normal": Vector3.ZERO}
 
 func _is_clear_from(yaw: float, motion: Vector3, offset: Vector3) -> bool:

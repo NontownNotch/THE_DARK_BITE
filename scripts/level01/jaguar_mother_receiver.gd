@@ -6,6 +6,16 @@ var active_in_level := true
 var protection_remaining := 0.0
 var accepted_hits := 0
 var _latest: Dictionary = {}
+var contact_gate: Callable
+var guard_torso: CollisionShape3D
+
+func sync_pose(mother: Transform3D, attacker: Vector3) -> void:
+	global_transform = mother
+	if not is_instance_valid(guard_torso):
+		return
+	var half_size: Vector3 = (guard_torso.shape as BoxShape3D).size * 0.5
+	var local_point := guard_torso.to_local(attacker).clamp(-half_size, half_size)
+	global_position = guard_torso.to_global(local_point)
 
 func advance(delta: float) -> void:
 	if is_finite(delta) and delta > 0:
@@ -19,6 +29,8 @@ func receive_attack(data: Dictionary) -> bool:
 	# Consume rejected IDs too: invulnerability cannot defer an old impact.
 	_latest[attacker] = id
 	if protection_remaining > 0:
+		return false
+	if contact_gate.is_valid() and not contact_gate.call(self, data):
 		return false
 	protection_remaining = maxf(0, protection_seconds)
 	accepted_hits += 1

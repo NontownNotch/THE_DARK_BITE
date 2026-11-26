@@ -72,7 +72,7 @@ func take_water_request() -> bool:
 	if not _water_request:
 		return false
 	var probe: AnimalWaterProbe = _driver.physical_water
-	if not probe.snapshot.get("wet", false) or actor.state.locomotion in [&"Ground", &"Wade", &"BankTransition"]:
+	if not probe.snapshot.get("wet", false):
 		clear_water_request()
 		return false
 	if actor.state.locomotion != &"SurfaceSwim" or probe.water_weight < 1.0 or actor.motor.action_airborne:
@@ -90,7 +90,7 @@ func request_main() -> bool:
 	if probe != null and probe.snapshot.get("wet", false) and (medium == &"Airborne" or (medium == &"SurfaceSwim" and probe.water_weight < 1.0)):
 		_water_request = true
 		return false
-	if actor.motor.action_airborne or medium not in [&"Ground", &"Wade", &"SurfaceSwim"]:
+	if actor.motor.action_airborne or (medium != &"SurfaceSwim" and (probe != null or medium != &"Ground")):
 		return false
 	if not request(actor.identity()):
 		return false
@@ -149,9 +149,12 @@ func _sync_targets() -> void:
 	_register_legacy(jaguar, jaguar_geometry, jaguar.motion._body)
 
 
-func add_guard_target(target: Node3D, geometry_owner: Node3D, shape: CylinderShape3D, offset := Vector3.ZERO) -> void:
-	_register_legacy(target, geometry_owner, shape, offset)
-	var half_bounds := Vector3(shape.radius, shape.height * 0.5, shape.radius)
+func add_guard_target(target: Node3D, geometry_owner: Node3D, shape: Shape3D,
+		offset := Vector3.ZERO, hurt_shape: Shape3D = null) -> void:
+	_register_legacy(target, geometry_owner, hurt_shape if hurt_shape != null else shape, offset)
+	var half_bounds: Vector3 = Vector3.ONE * shape.radius
+	if shape is CylinderShape3D:
+		half_bounds.y = shape.height * 0.5
 	resolver.attack_radius = maxf(resolver.attack_radius,
 		settings.mouth_offset_m.length() + settings.mouth_radius_m + half_bounds.length() + offset.length())
 

@@ -32,3 +32,33 @@ func sample_at(point: Vector3, excluded: Array = []) -> Dictionary:
 		result.bottom_m = hit.position.y
 		result.depth_m = maxf(0.0, top.y - hit.position.y)
 	return result
+
+
+func column_surface_at(point: Vector3) -> Dictionary:
+	var surface := surface_at(point)
+	var center := Vector3(point.x, global_position.y, point.z)
+	var reach := Vector3.UP * settings.bottom_range_m
+	var ray := PhysicsRayQueryParameters3D.create(center + reach, center - reach, bottom_mask)
+	var hit := get_world_3d().direct_space_state.intersect_ray(ray)
+	if not hit.is_empty() and (surface.is_empty() or hit.position.y >= surface.height_m):
+		return {"medium": &"land", "position": hit.position, "normal": hit.normal}
+	if not surface.is_empty():
+		return {"medium": &"water", "position": center, "normal": Vector3.UP,
+			"bottom_m": -INF if hit.is_empty() else hit.position.y}
+	return {}
+
+
+func allows_water_move(from: Transform3D, to: Transform3D) -> bool:
+	var horizontal := (to.origin - from.origin).slide(Vector3.UP)
+	return horizontal.is_zero_approx() or has_swim_column(to.origin)
+
+
+func has_swim_column(point: Vector3) -> bool:
+	if surface_at(point).is_empty():
+		return false
+	# Query from the waterline so an overhead canopy does not close water below.
+	var top := Vector3(point.x, global_position.y, point.z)
+	var ray := PhysicsRayQueryParameters3D.create(top, top - Vector3.UP * settings.bottom_range_m, bottom_mask)
+	ray.hit_from_inside = true
+	var hit := get_world_3d().direct_space_state.intersect_ray(ray)
+	return hit.is_empty() or hit.position.y < top.y

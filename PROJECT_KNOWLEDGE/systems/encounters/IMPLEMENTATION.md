@@ -120,12 +120,12 @@ JaguarInvestigate.setup(routine,perception,clock)仅绑定一次，接noise_even
 新增4个导出候选参数与F-J05-INVESTIGATE，9个旧ID仅消费关系；值/公式见生成DESIGN与注册表，不建立第二套配置。独立scenes/tests/jaguar_investigate_test.tscn组合J03真实地形夹具，P水声、O旧声、方向键移动声源、V面前视觉候选、R重开。Main不变。32项定向通过，人工1–5 WAITING_TEST；退出RID/ObjectDB警告保留。完整限制与5步操作见Jaguar 13当前交接。
 
 ## J06增量（2026-11-16）
-JaguarEncounter.setup(routine,perception,investigation,resolver,mother_receiver)接J05 detect_requested。顺序必须observe→Encounter.advance，后者独占推进调查/战斗/接收器。确认前DETECT_CONFIRM停留，确认后按距离STALK_MOTHER/CHASE，只消费Perception真实可见快照；Map每次重规划验证许可与巢穴排除，Motion每步扫掠。速度/加速度/转速复用Routine导出值。失视立即清路径，lost_sight_requested(position)每次失视发一次冻结快照；J07前原地等待，声音不接管已确认遭遇。
+JaguarEncounter.setup(routine,perception,investigation,resolver,mother_receiver)接J05 detect_requested。顺序必须observe→Encounter.advance，后者独占推进调查/战斗/接收器。确认前DETECT_CONFIRM停留，确认后按距离STALK_MOTHER/CHASE，只消费Perception真实可见快照；Map每次重规划验证许可与巢穴排除，Motion每步扫掠。速度/加速度/转速复用Routine导出值。失视时冻结最后真实目击位置，并每轮发一次 lost_sight_requested(position)。交给 J07 后可由合法声音线索接管搜索。
 专属JaguarAttack复用CombatResolver，场景覆盖值及新参数详见注册表/生成DESIGN；Main和共享默认均不改。前摇原地固定方向，以抬头+状态倒计时占位显示；结算重新检查距离、扇形、无遮挡。失视或目标路径失效取消待命中但保留恢复，不进行穿墙位移。MotherReceiver仅绑定母体，以attacker_id/attack_id单调去重，保护期拒绝的ID也消费；accepted_hit(data)是伤害/反馈最小语义接口，accepted_hits仅诊断，无母体HP/失败系统。不从碰撞逐帧伤害。
 32项定向检查通过；初始实验点越出许可岸线导致连带失败，改用已有jaguar_shore实际地表；闪避进入不可达位置为取消并恢复，测试按此校验。人工六项WAITING_TEST。Main未挂接、J07搜索/J09伏击/死亡/J11反馈集成不实现；视觉/完整遍历/硬件UNVERIFIED。
 
 ## J07增量（2026-11-16；上段为J06历史）
-Encounter在setup内创建Search，失视立即停追，连续阈值到达且攻击恢复完成后发一次lost_sight_requested并传冻结真实视觉位置/时间。Search不持有母体节点：先MOVE_TO_LAST_KNOWN，再最多3个SEARCH_POINT，中间OBSERVE停顿并转向；优先附近现有SEARCH/OBSERVE锚点，再用Motion有限可达邻点，Map逐段复查许可/巢穴，Motion每步扫掠，无法到达就等待或跳过。Routine._travel(delta,speed_override=-1)保持默认行为，Search传现有travel_speed；各段仍收速、限转速，无瞬移。总时限包含接近，点耗尽不循环；动态阻塞或远距离可使实际检查不足2点。
+Encounter 在 setup 内创建 Search。守护副本生成豹时令 lost_sight_seconds 为 0，失视当帧将冻结的真实目击位置和时间交给 Search 并推进首步，成功规划时沿用原移动速度。失视取消待命中，攻击冷却与搜索并行推进。正数阈值在连续失视达标且攻击恢复完成后启动搜索。Search不持有母体节点：先MOVE_TO_LAST_KNOWN，再最多3个SEARCH_POINT，中间OBSERVE停顿并转向；优先附近现有SEARCH/OBSERVE锚点，再用Motion有限可达邻点，Map逐段复查许可/巢穴，Motion每步扫掠，无法到达就等待或跳过。Routine._travel(delta,speed_override=-1)保持默认行为，Search传现有travel_speed；各段仍收速、限转速，无瞬移。总时限包含接近。守护副本的末次目击路线不可达或行进中受阻时，从豹实际位置筛查附近可达点。替代点耗尽后结束搜索并交回守护流程。动态阻塞或远距离可使实际检查不足两点。
 重新连续视觉确认清Search并恢复追击；新有效声音经既有Investigation评分/路径/年龄门槛转调查，search_end_reason=NEW_TARGET，不改视觉快照。TIMEOUT降低视觉警觉，通过Investigation._resume重新Utility选择，不恢复旧路线。end_search仅记录KILLED/ENCOUNTER_BYPASSED、清移动；未来生命周期调用者负责停止后续advance，无J09/J10实现。更新顺序仍observe→Encounter.advance，禁止重复推进。
 3新候选ID及F-J07-SEARCH，28旧ID仅消费关联，数值/算例见生成DESIGN。独立Search实验台继承J06夹具，V可见性、方向键替身、B根系、P已听线索、R重开；Main不变。27项0失败，J06回归32项、Routine52项0失败；人工五项WAITING_TEST。准确命令、环境警告、参数数组嵌套修复及限制见logs/agent_workflow/j07-summary.json与Jaguar 13当前交接。
 

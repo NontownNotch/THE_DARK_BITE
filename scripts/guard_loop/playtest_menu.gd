@@ -7,6 +7,7 @@ signal movement_noise_toggle_requested
 const Resolver = preload("res://scripts/level01/combat_resolver.gd")
 const Receiver = preload("res://scripts/guard_loop/guard_life.gd").Receiver
 const JUVENILE_VIEW_KEY := KEY_C
+const JAGUAR_SPAWN_KEY := KEY_Y
 const JUVENILE_VIEW_OFFSET := Vector3(2.2, 1.65, 2.5)
 const JUVENILE_VIEW_SIZE_M := 4.2
 
@@ -14,7 +15,12 @@ var _panel: PanelContainer
 var _status: Label
 var _noise_button: Button
 var _tegu_button: Button
+var _jaguar_button: Button
+var _hunt_button: Button
 var _fear_button: Button
+var _teleport_button: Button
+var _teleport_pending := false
+var _teleport_status := ""
 var _juvenile_camera: Camera3D
 var _previous_camera: Camera3D
 var _mother_health_label: Label3D
@@ -78,13 +84,30 @@ func _ready() -> void:
 	close_view.focus_mode = Control.FOCUS_NONE
 	close_view.pressed.connect(_toggle_juvenile_camera)
 	column.add_child(close_view)
+	_teleport_button = Button.new()
+	_teleport_button.name = "TeleportJuveniles"
+	_teleport_button.text = "幼体传到身边"
+	_teleport_button.focus_mode = Control.FOCUS_NONE
+	_teleport_button.pressed.connect(func(): _teleport_pending = true)
+	column.add_child(_teleport_button)
 	add_child(_alarm_preview)
-	_alarm_preview.bind(_guard.alarm, _guard.feedback, column, _guard.tegu_pack.occupied)
+	_alarm_preview.bind(_guard.alarm, _guard.feedback, column, _guard.tegu_pack.occupied, _guard.jaguar.enter_alarm_preview)
 	_tegu_button = Button.new()
 	_tegu_button.text = "来一组真蜥 [N]"
 	_tegu_button.focus_mode = Control.FOCUS_NONE
 	_tegu_button.pressed.connect(_guard.tegu_pack.request_spawn)
 	column.add_child(_tegu_button)
+	_jaguar_button = Button.new()
+	_jaguar_button.name = "SpawnJaguar"
+	_jaguar_button.text = "来一只美洲豹 [%s]" % OS.get_keycode_string(JAGUAR_SPAWN_KEY)
+	_jaguar_button.focus_mode = Control.FOCUS_NONE
+	_jaguar_button.pressed.connect(_guard.jaguar.request_spawn)
+	column.add_child(_jaguar_button)
+	_hunt_button = Button.new()
+	_hunt_button.text = "主动去找巡逻豹 [P]"
+	_hunt_button.focus_mode = Control.FOCUS_NONE
+	_hunt_button.pressed.connect(_guard.gateway.guard_hunt_requested.emit)
+	column.add_child(_hunt_button)
 	var mother: MeshInstance3D = _guard.mother
 	_mother_health_label = _make_health_label(mother, &"MotherHealth")
 	_mother_health_label.position.y = mother.get_aabb().end.y + mother.get_aabb().size.y
@@ -113,13 +136,19 @@ func _process(_delta: float) -> void:
 		var state: String = "平静守护" if status.state == &"GUARD" else "守护失败"
 		if status.alarm != &"":
 			state = "警报中"
-		_status.text = "%s\n母鳄 %d · 幼体 %d · 泰加蜥 %d · 美洲豹 %d\n%s" % [
-			state, status.mother, status.juveniles, status.tegu, status.jaguar, _guard.life.health_text()]
+		_status.text = "%s\n母鳄 %d · 幼体 %d · 泰加蜥 %d · 美洲豹 %d\n%s\n%s" % [
+			state, status.mother, status.juveniles, status.tegu, status.jaguar,
+			_guard.life.health_text(), _guard.jaguar.playtest_status()]
+		if not _teleport_status.is_empty():
+			_status.text += "\n" + _teleport_status
+		_teleport_button.disabled = not _guard.can_spawn()
 		_noise_button.text = "移动噪声%s [H]" % ("关" if _guard.noise.movement_muted else "开")
 		_fear_button.text = "解除幼体受惊 [F7]" if _guard.juvenile_group.is_alarm_frozen() else "预演幼体受惊 [F7]"
 		_fear_button.disabled = not _guard.can_spawn() or _guard.alarm.species != &""
 		_alarm_preview.update_text(_guard.can_spawn())
 		_tegu_button.disabled = not _guard.tegu_pack.can_request_spawn()
+		_jaguar_button.disabled = not _guard.jaguar.can_request_spawn()
+		_hunt_button.disabled = not _guard.jaguar.can_request_hunt()
 		for index in _preview_buttons.size():
 			_preview_buttons[index].disabled = not _can_preview(index)
 
@@ -160,6 +189,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			if not _panel.visible:
 				return
 			_guard.tegu_pack.request_spawn()
+		JAGUAR_SPAWN_KEY:
+			if not _panel.visible:
+				return
+			_guard.jaguar.request_spawn()
 		_:
 			if not _panel.visible or not _guard.can_spawn() or not _alarm_preview.handle_key(event.keycode):
 				return
@@ -201,7 +234,11 @@ func _position_juvenile_camera() -> void:
 
 func _physics_process(delta: float) -> void:
 	if not _guard.can_spawn():
+		_teleport_pending = false
 		return
+	if _teleport_pending:
+		_teleport_pending = false
+		_teleport_juveniles()
 	if _next_preview >= 0:
 		_start_preview(_next_preview)
 		_next_preview = -1
@@ -210,6 +247,15 @@ func _physics_process(delta: float) -> void:
 			break
 		var resolver: Resolver = actor.get_node("CombatResolver")
 		resolver.advance(delta, actor, [_preview_targets[actor]])
+
+
+func _teleport_juveniles() -> void:
+	if not _guard.juvenile_group.teleport_near_mother():
+		_teleport_status = "附近没有幼体能下水的位置"
+		return
+	for display in _guard._juvenile_displays:
+		display.reset_travel_sample()
+	_teleport_status = "幼体已到母鳄身边"
 
 
 func _start_preview(index: int) -> void:

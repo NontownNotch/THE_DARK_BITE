@@ -449,10 +449,18 @@ func _input(event: InputEvent) -> void:
 		opening_beat_requested.emit(key - KEY_1)
 
 
+signal guard_hunt_requested
+@export var guard_hunt_preview := false
+
+
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not event.is_pressed() or event.is_echo():
 		return
 	match event.keycode:
+		KEY_P:
+			if guard_hunt_preview and OS.is_debug_build() and _focused and not event.is_command_or_control_pressed() and not event.alt_pressed:
+				guard_hunt_requested.emit()
+				get_viewport().set_input_as_handled()
 		KEY_H:
 			if OS.is_debug_build() and _focused:
 				movement_noise_toggle_requested.emit()
