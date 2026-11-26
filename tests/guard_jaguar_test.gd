@@ -151,46 +151,40 @@ func run() -> void:
 	place_leopard_in_open_water(-19.0)
 	await bite_from(3.0, true)
 	check(events.size() == 2 and events.back() == [id, Alarm.Disposition.DEAD, false], "second eligible bite reports death")
-	tap(KEY_Y)
 	await physics_frame
 	await physics_frame
 	check(not jaguar.active_in_level and guard.jaguar.actor == jaguar,
-		"Y during respite keeps the fallen leopard in place")
+		"the automatic delay keeps the fallen leopard in place")
 	elapsed += guard.alarm.respite_remaining() + DT
 	await physics_frame
-	check(guard.jaguar.actor == jaguar, "a refused press is not queued until respite ends")
-	tap(KEY_Y)
-	check(await until(func(): return guard.guard_status().jaguar == 1, 15), "Y can spawn again after death and respite")
+	check(guard.jaguar.actor == jaguar, "respite ending does not shorten the automatic delay")
+	elapsed = maxf(elapsed, guard.jaguar._replacement_at)
+	check(await until(func(): return guard.guard_status().jaguar == 1, 15), "defeat delay automatically admits a replacement")
 	check(guard.jaguar.actor.get_instance_id() != id and guard.jaguar.actor.health.stealth_hit_count == 0,
 		"replacement has a fresh identity and no injuries")
 	check(not guard.jaguar.spawn_point.is_equal_approx(prior_spawn), "same round resamples after defeat")
 
 	await open_guard()
 	id = jaguar.get_instance_id()
-	tap(KEY_P)
-	await physics_frame
-	await physics_frame
-	check(guard.jaguar.active_hunt, "P chooses that actual patrol leopard via InputGateway")
+	check(await until(func(): return guard.sortie.candidate == jaguar, 10), "stationary query offers the actual patrol leopard")
 	var front: Vector3 = jaguar.global_position - jaguar.global_basis.z * 3.2
 	place_mother(front, jaguar.global_position)
 	check(await until(func(): return jaguar.perception.target_confirmed, 65), "selected patrol leopard can detect mother")
 	tap(KEY_Q)
 	check(await until(func(): return jaguar.encounter.disruption.active, 55), "keyboard Q in water blinds the actual leopard")
-	check(jaguar.perception.visual_interference > 0 and not jaguar.perception.target_confirmed and guard.jaguar.active_hunt,
-		"visual interference preserves active origin")
+	check(jaguar.perception.visual_interference > 0 and not jaguar.perception.target_confirmed,
+		"visual interference clears current visual confirmation")
 	place_mother(Vector3(28, guard.mother.global_position.y, 5), Vector3.ZERO)
 	check(await until(func(): return not jaguar.encounter.disruption.active and not jaguar.perception.visible_now, 420),
 		"mother escapes visibility after water splash")
-	check(guard.jaguar.active_hunt, "active origin survives loss and recovery")
 
 	# Reuse the proven open-water contact approach to isolate the exit outcome.
 	await open_guard()
 	id = jaguar.get_instance_id()
-	tap(KEY_P)
 	await until(func(): return guard.alarm.species == Alarm.JAGUAR, FAR_WARNING_FRAMES)
 	place_leopard_in_open_water(-19.0)
 	await bite_from(3.0, true)
-	check(jaguar.health.stealth_hit_count == 1 and guard.jaguar.active_hunt, "outside first rear bite is accepted")
+	check(jaguar.health.stealth_hit_count == 1, "outside first rear bite is accepted")
 	place_mother(Vector3(17, guard.mother.global_position.y, 6), Vector3.ZERO)
 	check(await until(func(): return events.size() == 1, 4500), "active leopard walks its reachable exit")
 	if events.is_empty():
@@ -199,14 +193,11 @@ func run() -> void:
 	check(events == [[id, Alarm.Disposition.LEFT_MAP, true]], "leopard is alive at the exit")
 	await physics_frame
 	check(not is_instance_valid(jaguar), "leopard absent after leaving")
-	elapsed += guard.alarm.respite_remaining() + DT
-	var spawn_button: Button = guard.get_node("PlaytestMenu").find_child("SpawnJaguar", true, false)
-	var enabled := await until(func(): return not spawn_button.disabled, 12)
-	check(enabled, "menu spawn button reopens after the leopard exits and respite ends")
-	if enabled:
-		spawn_button.pressed.emit()
+	var automatic_due: float = guard.jaguar._replacement_at
+	tap(KEY_Y)
 	check(await until(func(): return guard.guard_status().jaguar == 1, 15) and not guard.jaguar.active_hunt,
-		"menu spawns a fresh leopard after live exit and clears active hunt")
+		"Y admits a fresh leopard after live exit and clears active hunt")
+	check(elapsed < automatic_due, "Y replaces the live exit before its automatic deadline")
 	print("G05 guard jaguar: %d/%d passed" % [checks - failures, checks])
 	quit(int(failures > 0))
 
@@ -600,8 +591,7 @@ func verify_mother_priority() -> void:
 func verify_retreat_by_ring() -> void:
 	for inside: bool in [true, false]:
 		await open_guard()
-		if inside:
-			tap(KEY_P)
+		# Establish the juvenile threat without sending the mother out to intercept it.
 		check(await until(func(): return guard.alarm.species == Alarm.JAGUAR, FAR_WARNING_FRAMES),
 			"fixture reaches the strong alert with the real leopard")
 		var id: int = jaguar.get_instance_id()
@@ -621,7 +611,6 @@ func verify_retreat_by_ring() -> void:
 			"real rear contact lands on its intended side of the orange ring")
 		if impact.is_empty():
 			continue
-		check(guard.jaguar.active_hunt == inside, "P selection is the opposite of the hit's former outcome")
 		var expected := Alarm.Disposition.SAFE_RETREAT if inside else Alarm.Disposition.LEFT_MAP
 		check(impact.state == "GUARD_WITHDRAW" and impact.stagger == 0.0 and impact.retreat == expected,
 			"the first contact commits the position-based withdrawal immediately")
@@ -653,6 +642,9 @@ func open_guard(spawn := true, spawn_seed := 112) -> void:
 	guard = current_scene
 	guard.juvenile_group._rng.seed = 37
 	guard.jaguar._spawn_sampler.rng.seed = spawn_seed
+	# These leopard fixtures isolate it from the separate G06 tegu scheduler.
+	guard.encounter_clock.leave_radius_m = INF
+	guard.encounter_clock.guard_wait_seconds = INF
 	guard.alarm.clock = func() -> float: return elapsed
 	guard.noise.movement_muted = true
 	events.clear()

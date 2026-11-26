@@ -11,6 +11,7 @@ const GuardAlarm = preload("res://scripts/guard_loop/guard_alarm.gd")
 const TeguPack = preload("res://scripts/guard_loop/guard_tegu_pack.gd")
 const BiteReactions = preload("res://scripts/animal/main_bite_reactions.gd")
 const AlarmOutline = preload("res://scripts/guard_loop/juvenile_alarm_outline.gd")
+const EncounterClock = preload("res://scripts/guard_loop/guard_encounter_clock.gd")
 
 @export var mother_p06_visual_scale := 2.5
 @export_range(0.1, 1.0, 0.01) var mother_p06_body_width_scale := 0.65
@@ -31,7 +32,9 @@ const AlarmOutline = preload("res://scripts/guard_loop/juvenile_alarm_outline.gd
 @onready var alarm: GuardAlarm = $GuardAlarm
 @onready var tegu_pack: TeguPack = $TeguPack
 @onready var jaguar = $GuardJaguarEncounter
+@onready var encounter_clock: EncounterClock = $GuardEncounterClock
 
+var sortie := preload("res://scripts/guard_loop/guard_sortie.gd").new()
 var _juveniles: Array[Node3D] = []
 var _juvenile_displays: Array[Node3D] = []
 var _bite_available := false
@@ -78,13 +81,16 @@ func _ready() -> void:
 	juvenile_group.bind(map, mother, _juveniles, _mother_swim_clearance())
 	tegu_pack.bind(self)
 	jaguar.bind(self)
-	gateway.guard_hunt_requested.connect(jaguar.request_hunt)
+	sortie.bind(self)
+	sortie.sense_result.connect(_report_sensed_patrol)
+	encounter_clock.bind(self)
 	_outline.name = "JuvenileAlarmOutline"
 	add_child(_outline)
 	_outline.bind(_juvenile_displays)
 	alarm.alarm_started.connect(_on_alarm_started)
 	alarm.alarm_ended.connect(_on_alarm_ended)
 	alarm.frame_resolved.connect(_advance_reunion)
+	alarm.frame_resolved.connect(_advance_encounters)
 	objective_changed.connect($ObjectiveUI._on_objective_changed)
 	if OS.is_debug_build():
 		gateway.movement_noise_toggle_requested.connect(_toggle_movement_noise)
@@ -116,6 +122,7 @@ func _physics_process(delta: float) -> void:
 	if interrupted and _bite_available:
 		bite.clear_water_request()
 	var before: Vector3 = mother.global_position
+	var yaw_before: float = mother.global_rotation.y
 	mother.advance(intent, delta)
 	var position_now: Vector3 = mother.global_position
 	var context: Dictionary = map.get_exposure_at(position_now)
@@ -131,6 +138,7 @@ func _physics_process(delta: float) -> void:
 		tegu_pack.advance(delta)
 	if bite_reactions != null:
 		bite_reactions.sample_guard(delta)
+	sortie.observe_motion(before, yaw_before, interrupted)
 	if not can_spawn():
 		return
 	if interrupted:
@@ -155,6 +163,17 @@ func _sample_juvenile_water(delta: float) -> void:
 		if is_instance_valid(display):
 			var surface: Dictionary = map.surface_at(_juveniles[index].global_position)
 			display.sample_water_motion(surface, frightened, delta)
+
+
+func _advance_encounters() -> void:
+	if can_spawn():
+		sortie.resolve()
+		encounter_clock.advance()
+
+
+func _report_sensed_patrol(candidate: Node3D) -> void:
+	if is_instance_valid(candidate):
+		feedback.report_guard_sense_location(candidate.global_position)
 
 
 func juvenile_positions() -> PackedVector3Array:

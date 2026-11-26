@@ -34943,7 +34943,7 @@
         "english_name":  "resolved_seconds",
         "system":  "encounters",
         "category":  "E",
-        "purpose":  "配置危险圈外确认撤离时间；适用对象与分支见来源、使用条件和关联公式。",
+        "purpose":  "配置连续在危险圈外的确认时间。守护蜥用同一时长确认群撤后解除警报来源，抵达出口仍按原条件结算实体离场。",
         "official_design_value":  "UNKNOWN",
         "current_implementation_value":  "3.0",
         "runtime_effective_value":  [
@@ -34981,7 +34981,7 @@
         "script_or_resource_property":  "resolved_seconds",
         "source_line":  24,
         "git_commit":  "296df9b2b67526bdf9a038cf0c8d9099790445b5",
-        "last_verified":  "2026-11-15",
+        "last_verified":  "2026-11-26",
         "history":  [
                         {
                             "commit":  "10c94b960f4977a20a2a3411f0984a55b216a2af",
@@ -34999,6 +34999,14 @@
                             "after": "3.0",
                             "reason": "G04 新增守护副本消费或验证范围。原默认和正式设计值沿用。",
                             "approval": "原批准状态保留"
+                        },
+                        {
+                            "date": "2026-11-26",
+                            "git_commit": "989bb020 + G06 workspace",
+                            "before": "3.0",
+                            "after": "3.0",
+                            "reason": "复用圈外确认时长解除守护蜥群撤来源，实体离场判定沿用原条件。",
+                            "approval": "参数正式批准状态沿用。"
                         }
                     ],
         "design_status":  "UNKNOWN",
@@ -35032,12 +35040,19 @@
                               "line":  103,
                               "text":  "# approach for resolved_seconds. Hits/kills/visibility alone are not evidence.",
                               "binding":  "symbol-match candidate; object identity not assumed"
+                          },
+                          {
+                              "file": "scripts/guard_loop/guard_tegu_pack.gd",
+                              "property": "_update_warning",
+                              "binding": "守护实况成员已进入群撤，步进后仍在圈外，复用成员 resolved_seconds 上报 SAFE_RETREAT。"
                           }
                       ],
         "formula_ids":  [
                             "F-AI-RESOLVE",
                             "F-G04-TEGU-CONTACT-AND-WITHDRAW"
                         ],
+        "verification_scope": "守护同入口默认 3.0 s，无场景覆盖。验证确认时间前保留警报、已撤远且未抵达出口时解除、剩余圈内来源继续维持警报。人眼观感、设备 UNVERIFIED。",
+        "evidence_refs": ["logs/agent_workflow/g06_tegu_alarm_release/focused-engine.log"],
         "increase_effect":  "对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。",
         "decrease_effect":  "同上，改变前检查关联模块和边界；不猜测未确认的设计效果。"
     },
@@ -108077,5 +108092,575 @@
     "implementation_status": "VERIFIED",
     "verification_scope": "同入口实测默认值、较短设置的运行时裁剪、六秒边界、遮挡后重计时及实际幼体命中。实窗、设备和未执行分支 UNVERIFIED。",
     "evidence_refs": ["logs/agent_workflow/g05_juvenile_pause/pause-engine.log"]
+},
+{
+    "parameter_id": "PAR-FLOW-GUARD-STAY-WAIT-SECONDS",
+    "chinese_name": "留守刷蜥等待",
+    "english_name": "guard_wait_seconds",
+    "system": "flow",
+    "category": "spawn_timing",
+    "purpose": "进入留守后的刷蜥基础时长，实际倒数另加本次随机时间。",
+    "official_design_value": "30.0",
+    "current_implementation_value": "30.0",
+    "default_value": "30.0",
+    "runtime_effective_value": "守护副本默认基础时长 30.0 s，无场景覆盖。",
+    "data_type": "float",
+    "unit": "s",
+    "minimum": "0.0",
+    "maximum": "N/A",
+    "range_scope": "试玩参数语义下限。无运行裁剪。留守等待须短于出击宽限。",
+    "step": "N/A",
+    "formula_ids": [
+        "F-G06-GUARD-ENCOUNTER-CLOCK"
+    ],
+    "calculation_dependencies": [],
+    "affected_modules": [
+        "scripts/guard_loop/guard_encounter_clock.gd",
+        "tests/guard_sortie_clock_test.gd"
+    ],
+    "data_source": "2026-11-26 设计者确认留在幼体旁满 30 秒刷泰加蜥。",
+    "file_path": "scripts/guard_loop/guard_encounter_clock.gd",
+    "scene_name": "main_guard.tscn",
+    "node_path": "script",
+    "script_or_resource_property": "guard_wait_seconds",
+    "source_line": 6,
+    "git_commit": "989bb020 + G06 workspace",
+    "last_verified": "2026-11-26",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [
+        {
+            "file": "scripts/guard_loop/guard_encounter_clock.gd",
+            "node": "GuardEncounterClock",
+            "property": "advance"
+        }
+    ],
+    "history": [
+        {
+            "date": "2026-11-26",
+            "git_commit": "989bb020 + G06 workspace",
+            "before": "N/A",
+            "after": "12.0",
+            "reason": "G06 出击确认和自动刷新试玩。",
+            "approval": "PROPOSED"
+        },
+        {
+            "date": "2026-11-26",
+            "git_commit": "989bb020 + G06 workspace",
+            "before": "12.0",
+            "after": "30.0",
+            "reason": "设计者指定留守满 30 秒刷泰加蜥。",
+            "approval": "CONFIRMED"
+        }
+    ],
+    "design_status": "CONFIRMED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "Godot 4.7.2 正常入口验证 30 s 默认值、前一物理帧不刷、到时接纳一组及无刷点重试。实窗、人工观感、硬件 UNVERIFIED。",
+    "evidence_refs": [
+        "logs/agent_workflow/g06_wait_tuning/sortie-verified-engine.log"
+    ]
+},
+{
+    "parameter_id": "PAR-FLOW-GUARD-SORTIE-ALLOWANCE-SECONDS",
+    "chinese_name": "出击离巢宽限",
+    "english_name": "sortie_allowance_seconds",
+    "system": "flow",
+    "category": "spawn_timing",
+    "purpose": "判为出击离巢后的刷蜥基础时长，实际倒数另加本次随机时间。",
+    "official_design_value": "45.0",
+    "current_implementation_value": "45.0",
+    "default_value": "45.0",
+    "runtime_effective_value": "守护副本默认基础时长 45.0 s，无场景覆盖。",
+    "data_type": "float",
+    "unit": "s",
+    "minimum": "0.0",
+    "maximum": "N/A",
+    "range_scope": "试玩参数语义下限。无运行裁剪。留守等待须短于出击宽限。",
+    "step": "N/A",
+    "formula_ids": [
+        "F-G06-GUARD-ENCOUNTER-CLOCK"
+    ],
+    "calculation_dependencies": [
+        "PAR-FLOW-GUARD-STAY-WAIT-SECONDS",
+        "PAR-FLOW-GUARD-LEAVE-RADIUS-M",
+        "PAR-ENCOUNTERS-GUARD-JAGUAR-JUVENILE-DETECTION-RADIUS-M"
+    ],
+    "affected_modules": [
+        "scripts/guard_loop/guard_encounter_clock.gd",
+        "tests/guard_sortie_clock_test.gd"
+    ],
+    "data_source": "2026-11-26 设计者确认出击宽限为 45 秒。",
+    "file_path": "scripts/guard_loop/guard_encounter_clock.gd",
+    "scene_name": "main_guard.tscn",
+    "node_path": "script",
+    "script_or_resource_property": "sortie_allowance_seconds",
+    "source_line": 7,
+    "git_commit": "989bb020 + G06 workspace",
+    "last_verified": "2026-11-26",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [
+        {
+            "file": "scripts/guard_loop/guard_encounter_clock.gd",
+            "node": "GuardEncounterClock",
+            "property": "advance"
+        }
+    ],
+    "history": [
+        {
+            "date": "2026-11-26",
+            "git_commit": "989bb020 + G06 workspace",
+            "before": "N/A",
+            "after": "25.0",
+            "reason": "G06 出击确认和自动刷新试玩。",
+            "approval": "PROPOSED"
+        },
+        {
+            "date": "2026-11-26",
+            "git_commit": "989bb020 + G06 workspace",
+            "before": "25.0",
+            "after": "25.0",
+            "reason": "由离巢实际步进自动判断出击，宽限仍从离巢起算。",
+            "approval": "交互方式已确认。数值 PROPOSED。"
+        },
+        {
+            "date": "2026-11-26",
+            "git_commit": "989bb020 + G06 workspace",
+            "before": "25.0",
+            "after": "45.0",
+            "reason": "设计者指定出击宽限为 45 秒，仍从离巢算起。",
+            "approval": "CONFIRMED"
+        }
+    ],
+    "design_status": "CONFIRMED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "Godot 4.7.2 正常入口验证 45 s 默认值、实际出击离巢、超时前一物理帧不刷、到时刷一组。实窗、人工观感、硬件 UNVERIFIED。",
+    "evidence_refs": [
+        "logs/agent_workflow/g06_wait_tuning/sortie-verified-engine.log"
+    ]
+},
+{
+    "parameter_id": "PAR-FLOW-GUARD-LEAVE-RADIUS-M",
+    "chinese_name": "守护离巢距离",
+    "english_name": "leave_radius_m",
+    "system": "flow",
+    "category": "spawn_timing",
+    "purpose": "母体相对实时幼体群中心严格超过此水平距离时进入离巢，同帧按实际步进及已感知豹位判定出击或普通离巢。",
+    "official_design_value": "UNKNOWN",
+    "current_implementation_value": "12.0",
+    "default_value": "12.0",
+    "runtime_effective_value": "守护副本默认 12.0 m，无场景覆盖。",
+    "data_type": "float",
+    "unit": "m",
+    "minimum": "0.0",
+    "maximum": "N/A",
+    "range_scope": "试玩参数语义下限。无运行裁剪。留守等待须短于出击宽限。",
+    "step": "N/A",
+    "formula_ids": [
+        "F-G06-GUARD-ENCOUNTER-CLOCK"
+    ],
+    "calculation_dependencies": [],
+    "affected_modules": [
+        "scripts/guard_loop/guard_encounter_clock.gd",
+        "tests/guard_sortie_clock_test.gd"
+    ],
+    "data_source": "G06 试玩默认值，待设计者批准。",
+    "file_path": "scripts/guard_loop/guard_encounter_clock.gd",
+    "scene_name": "main_guard.tscn",
+    "node_path": "script",
+    "script_or_resource_property": "leave_radius_m",
+    "source_line": 8,
+    "git_commit": "989bb020 + G06 workspace",
+    "last_verified": "2026-11-26",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [
+        {
+            "file": "scripts/guard_loop/guard_encounter_clock.gd",
+            "node": "GuardEncounterClock",
+            "property": "advance"
+        }
+    ],
+    "history": [
+        {
+            "date": "2026-11-26",
+            "git_commit": "989bb020 + G06 workspace",
+            "before": "N/A",
+            "after": "12.0",
+            "reason": "G06 出击确认和自动刷新试玩。",
+            "approval": "PROPOSED"
+        }
+    ],
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "Godot 4.7.2 正常入口读到默认值，定向边界及安全重试通过。实窗、人工观感、硬件 UNVERIFIED。",
+    "evidence_refs": [
+        "logs/agent_workflow/g06_inferred_sortie/sortie-final-engine.log"
+    ]
+},
+{
+    "parameter_id": "PAR-FLOW-GUARD-SPAWN-RETRY-SECONDS",
+    "chinese_name": "守护刷新重试间隔",
+    "english_name": "spawn_retry_seconds",
+    "system": "flow",
+    "category": "spawn_timing",
+    "purpose": "合法时刻尝试生成但名额准备未完成或找不到可用刷点时重新检查的最短间隔。",
+    "official_design_value": "UNKNOWN",
+    "current_implementation_value": "0.5",
+    "default_value": "0.5",
+    "runtime_effective_value": "守护副本默认 0.5 s，无场景覆盖。",
+    "data_type": "float",
+    "unit": "s",
+    "minimum": "0.0",
+    "maximum": "N/A",
+    "range_scope": "试玩参数语义下限。无运行裁剪。留守等待须短于出击宽限。",
+    "step": "N/A",
+    "formula_ids": [
+        "F-G06-GUARD-ENCOUNTER-CLOCK"
+    ],
+    "calculation_dependencies": [],
+    "affected_modules": [
+        "scripts/guard_loop/guard_encounter_clock.gd",
+        "tests/guard_sortie_clock_test.gd"
+    ],
+    "data_source": "G06 试玩默认值，待设计者批准。",
+    "file_path": "scripts/guard_loop/guard_encounter_clock.gd",
+    "scene_name": "main_guard.tscn",
+    "node_path": "script",
+    "script_or_resource_property": "spawn_retry_seconds",
+    "source_line": 9,
+    "git_commit": "989bb020 + G06 workspace",
+    "last_verified": "2026-11-26",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [
+        {
+            "file": "scripts/guard_loop/guard_encounter_clock.gd",
+            "node": "GuardEncounterClock",
+            "property": "advance"
+        }
+    ],
+    "history": [
+        {
+            "date": "2026-11-26",
+            "git_commit": "989bb020 + G06 workspace",
+            "before": "N/A",
+            "after": "0.5",
+            "reason": "G06 出击确认和自动刷新试玩。",
+            "approval": "PROPOSED"
+        }
+    ],
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "Godot 4.7.2 正常入口读到默认值，定向边界及安全重试通过。实窗、人工观感、硬件 UNVERIFIED。",
+    "evidence_refs": [
+        "logs/agent_workflow/g06_inferred_sortie/sortie-final-engine.log"
+    ]
+},
+{
+    "parameter_id": "PAR-ENCOUNTERS-GUARD-JAGUAR-DEFEAT-REPLACEMENT-SECONDS",
+    "chinese_name": "守护豹死亡自动补位基础等待",
+    "english_name": "defeat_replacement_seconds",
+    "system": "encounters",
+    "category": "spawn_timing",
+    "purpose": "同一只豹确认死亡后启动自动补位。该基础等待另加一次随机延迟。",
+    "official_design_value": "45.0",
+    "current_implementation_value": "45.0",
+    "default_value": "45.0",
+    "runtime_effective_value": "守护副本基础 45.0 s，抽取范围合计 45–60 s，无场景覆盖。",
+    "data_type": "float",
+    "unit": "s",
+    "minimum": "0.0",
+    "maximum": "N/A",
+    "range_scope": "基础等待的语义下限。合计时长由独立随机上限决定。",
+    "step": "N/A",
+    "formula_ids": [
+        "F-G06-GUARD-ENCOUNTER-CLOCK"
+    ],
+    "calculation_dependencies": [
+        "PAR-FLOW-GUARD-STRONG-RESPITE-SECONDS",
+        "PAR-ENCOUNTERS-GUARD-JAGUAR-REPLACEMENT-RANDOM-MAX-SECONDS"
+    ],
+    "affected_modules": [
+        "scripts/guard_loop/guard_jaguar.gd",
+        "tests/guard_sortie_clock_test.gd"
+    ],
+    "data_source": "2026-11-26 设计者指定死亡和活体离图后随机 45–60 s 自动补位。",
+    "file_path": "scripts/guard_loop/guard_jaguar.gd",
+    "scene_name": "main_guard.tscn",
+    "node_path": "script",
+    "script_or_resource_property": "defeat_replacement_seconds",
+    "source_line": 27,
+    "git_commit": "989bb020 + G06 workspace",
+    "last_verified": "2026-11-26",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [
+        {
+            "file": "scripts/guard_loop/guard_jaguar.gd",
+            "node": "GuardJaguarEncounter",
+            "property": "_report"
+        }
+    ],
+    "history": [
+        {
+            "date": "2026-11-26",
+            "git_commit": "989bb020 + G06 workspace",
+            "before": "N/A",
+            "after": "30.0",
+            "reason": "G06 出击确认和自动刷新试玩。",
+            "approval": "PROPOSED"
+        },
+        {
+            "date": "2026-11-26",
+            "git_commit": "989bb020 + G06 workspace",
+            "before": "30.0 s 固定",
+            "after": "45.0 s 基础 + 0–15.0 s",
+            "reason": "设计者指定死亡后的随机补位范围。",
+            "approval": "CONFIRMED"
+        }
+    ],
+    "design_status": "CONFIRMED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "Godot 4.7.2 守护正常入口验证死亡抽样 56.91 s，截止前一帧空场，合格截止到点才自动补位。实窗与设备 UNVERIFIED。",
+    "evidence_refs": [
+        "logs/agent_workflow/g06_inferred_sortie/sortie-final-engine.log",
+        "logs/agent_workflow/g06_jaguar_replacement_random/sortie-engine.log"
+    ]
+},
+{
+    "parameter_id": "PAR-ENCOUNTERS-GUARD-JAGUAR-LIVE-EXIT-REPLACEMENT-SECONDS",
+    "chinese_name": "守护豹活体离图自动补位基础等待",
+    "english_name": "live_exit_replacement_seconds",
+    "system": "encounters",
+    "category": "spawn_timing",
+    "purpose": "豹活体到达出口后启动自动补位。该基础等待另加一次随机延迟。",
+    "official_design_value": "45.0",
+    "current_implementation_value": "45.0",
+    "default_value": "45.0",
+    "runtime_effective_value": "守护副本基础 45.0 s，抽取范围合计 45–60 s，无场景覆盖。",
+    "data_type": "float",
+    "unit": "s",
+    "minimum": "0.0",
+    "maximum": "N/A",
+    "range_scope": "基础等待的语义下限。合计时长由独立随机上限决定。",
+    "step": "N/A",
+    "formula_ids": [
+        "F-G06-GUARD-ENCOUNTER-CLOCK"
+    ],
+    "calculation_dependencies": [
+        "PAR-FLOW-GUARD-STRONG-RESPITE-SECONDS",
+        "PAR-ENCOUNTERS-GUARD-JAGUAR-REPLACEMENT-RANDOM-MAX-SECONDS"
+    ],
+    "affected_modules": [
+        "scripts/guard_loop/guard_jaguar.gd",
+        "tests/guard_sortie_clock_test.gd"
+    ],
+    "data_source": "2026-11-26 设计者指定死亡和活体离图后随机 45–60 s 自动补位。",
+    "file_path": "scripts/guard_loop/guard_jaguar.gd",
+    "scene_name": "main_guard.tscn",
+    "node_path": "script",
+    "script_or_resource_property": "live_exit_replacement_seconds",
+    "source_line": 28,
+    "git_commit": "989bb020 + G06 workspace",
+    "last_verified": "2026-11-26",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [
+        {
+            "file": "scripts/guard_loop/guard_jaguar.gd",
+            "node": "GuardJaguarEncounter",
+            "property": "_report"
+        }
+    ],
+    "history": [
+        {
+            "date": "2026-11-26",
+            "git_commit": "989bb020 + G06 workspace",
+            "before": "N/A",
+            "after": "20.0",
+            "reason": "G06 出击确认和自动刷新试玩。",
+            "approval": "PROPOSED"
+        },
+        {
+            "date": "2026-11-26",
+            "git_commit": "989bb020 + G06 workspace",
+            "before": "20.0 s 固定",
+            "after": "45.0 s 基础 + 0–15.0 s",
+            "reason": "设计者指定活体离图后的随机补位范围。",
+            "approval": "CONFIRMED"
+        }
+    ],
+    "design_status": "CONFIRMED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "Godot 4.7.2 守护正常入口验证活体离图抽样 56.66 s，截止前空场，截止时警报阻挡，喘息结束后沿用原抽取并补位。实窗与设备 UNVERIFIED。",
+    "evidence_refs": [
+        "logs/agent_workflow/g06_inferred_sortie/sortie-final-engine.log",
+        "logs/agent_workflow/g06_jaguar_replacement_random/sortie-engine.log"
+    ]
+},
+{
+    "parameter_id": "PAR-FLOW-GUARD-AWAY-WAIT-SECONDS",
+    "chinese_name": "普通离巢刷蜥等待",
+    "english_name": "away_wait_seconds",
+    "system": "flow",
+    "category": "spawn_timing",
+    "purpose": "进入普通离巢后的刷蜥基础时长，实际倒数另加本次随机时间。",
+    "official_design_value": "15.0",
+    "current_implementation_value": "15.0",
+    "default_value": "15.0",
+    "runtime_effective_value": "守护副本默认基础时长 15.0 s，无场景覆盖。",
+    "data_type": "float",
+    "unit": "s",
+    "minimum": "0.0",
+    "maximum": "N/A",
+    "range_scope": "语义下限为 0。无运行裁剪。",
+    "step": "N/A",
+    "formula_ids": ["F-G06-GUARD-ENCOUNTER-CLOCK"],
+    "calculation_dependencies": ["PAR-FLOW-GUARD-LEAVE-RADIUS-M"],
+    "affected_modules": ["scripts/guard_loop/guard_encounter_clock.gd", "tests/guard_sortie_clock_test.gd"],
+    "data_source": "2026-11-26 设计者确认普通离巢 15 秒后才刷新泰加蜥。",
+    "file_path": "scripts/guard_loop/guard_encounter_clock.gd",
+    "scene_name": "main_guard.tscn",
+    "node_path": "script",
+    "script_or_resource_property": "away_wait_seconds",
+    "source_line": 10,
+    "git_commit": "989bb020 + G06 workspace",
+    "last_verified": "2026-11-26",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [
+        {"file": "scripts/guard_loop/guard_encounter_clock.gd", "node": "GuardEncounterClock", "property": "_wait"}
+    ],
+    "history": [
+        {"date": "2026-11-26", "git_commit": "989bb020 + G06 workspace", "before": "0.0（分支固定值）", "after": "15.0", "reason": "设计者指定普通离巢亦有等待。", "approval": "CONFIRMED"}
+    ],
+    "design_status": "CONFIRMED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "Godot 4.7.2 正常入口验证默认值、真实键盘离巢后 15 s 前一帧不刷、到时接纳三只、警报阻挡及提前回巢取消。实窗和设备 UNVERIFIED。",
+    "evidence_refs": ["logs/agent_workflow/g06_away_wait/sortie-engine.log"]
+},
+{
+    "parameter_id": "PAR-FLOW-GUARD-WAIT-RANDOM-MAX-SECONDS",
+    "chinese_name": "守护刷蜥每次倒数的额外等待上限",
+    "english_name": "wait_random_max_seconds",
+    "system": "flow",
+    "category": "spawn_timing",
+    "purpose": "同一轮刷蜥倒数首次进入普通离巢、留守或出击时，在 0 到该上限间均匀抽取额外等待。重入沿用；出击成功或警报解除后清空旧记录。",
+    "official_design_value": "15.0",
+    "current_implementation_value": "15.0",
+    "default_value": "15.0",
+    "runtime_effective_value": "守护副本默认额外等待抽取范围 0–15.0 s，无场景覆盖。总倒数为基础时长加本次抽取。",
+    "data_type": "float",
+    "unit": "s",
+    "minimum": "0.0",
+    "maximum": "N/A",
+    "range_scope": "运行时抽取上界使用 max(0, 配置值)，保留原配置。抽取和截止时刻均不取整。",
+    "step": "N/A",
+    "formula_ids": ["F-G06-GUARD-ENCOUNTER-CLOCK"],
+    "calculation_dependencies": ["PAR-FLOW-GUARD-AWAY-WAIT-SECONDS", "PAR-FLOW-GUARD-STAY-WAIT-SECONDS", "PAR-FLOW-GUARD-SORTIE-ALLOWANCE-SECONDS"],
+    "affected_modules": ["scripts/guard_loop/guard_encounter_clock.gd", "tests/guard_sortie_clock_test.gd"],
+    "data_source": "2026-11-26 设计者指定每次倒数开始随机增加 0–15 秒。",
+    "file_path": "scripts/guard_loop/guard_encounter_clock.gd",
+    "scene_name": "main_guard.tscn",
+    "node_path": "script",
+    "script_or_resource_property": "wait_random_max_seconds",
+    "source_line": 11,
+    "git_commit": "989bb020 + G06 workspace",
+    "last_verified": "2026-11-26",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [
+        {"file": "scripts/guard_loop/guard_encounter_clock.gd", "node": "GuardEncounterClock", "property": "_select_wait、_deadline、playtest_status"}
+    ],
+    "history": [
+        {"date": "2026-11-26", "git_commit": "989bb020 + G06 workspace", "before": "无随机额外时间", "after": "0–15.0 s", "reason": "按设计者要求在每次刷蜥倒数开始时增加随机时间。", "approval": "CONFIRMED"}
+    ],
+    "design_status": "CONFIRMED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "Godot 4.7.2 守护正常入口核对抽取范围、切换复用及刷点重试。警报解除、出击撤退或击杀会清旧记录，同一帧的结果与解除只抽一次。人工观感与设备 UNVERIFIED。",
+    "evidence_refs": ["logs/agent_workflow/g06_wait_random/sortie-final-engine.log", "logs/agent_workflow/g06_countdown_resume/sortie-engine.log", "logs/agent_workflow/g06_outcome_reset/sortie-engine.log"]
+},
+{
+    "parameter_id": "PAR-FLOW-GUARD-SORTIE-HALF-ANGLE-DEGREES",
+    "chinese_name": "守护出击判定的方向夹角上限",
+    "english_name": "sortie_half_angle_degrees",
+    "system": "flow",
+    "category": "intent",
+    "purpose": "允许侧向游动或绕障时，实际离巢的水平步进仍可锁定感知到的同一只巡逻豹。",
+    "official_design_value": "UNKNOWN",
+    "current_implementation_value": "120.0",
+    "default_value": "120.0",
+    "runtime_effective_value": "守护副本默认 120.0°，无场景覆盖。",
+    "data_type": "float",
+    "unit": "deg",
+    "minimum": "0.0",
+    "maximum": "180.0",
+    "range_scope": "Inspector 范围。运行比较使用原配置转弧度，上限含等号。",
+    "step": "1.0",
+    "formula_ids": ["F-G06-GUARD-ENCOUNTER-CLOCK"],
+    "calculation_dependencies": ["PAR-FLOW-GUARD-LEAVE-RADIUS-M", "PAR-ENCOUNTERS-GUARD-JAGUAR-JUVENILE-DETECTION-RADIUS-M"],
+    "affected_modules": ["scripts/guard_loop/guard_encounter_clock.gd", "scripts/guard_loop/guard_sortie.gd", "tests/guard_sortie_clock_test.gd"],
+    "data_source": "2026-11-26 设计者要求放宽出击范围，具体 120° 暂作试玩值。",
+    "file_path": "scripts/guard_loop/guard_encounter_clock.gd",
+    "scene_name": "main_guard.tscn",
+    "node_path": "script",
+    "script_or_resource_property": "sortie_half_angle_degrees",
+    "source_line": 12,
+    "git_commit": "989bb020 + G06 workspace",
+    "last_verified": "2026-11-26",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [
+        {"file": "scripts/guard_loop/guard_sortie.gd", "node": "script", "property": "consider_sortie"}
+    ],
+    "history": [
+        {"date": "2026-11-26", "git_commit": "989bb020 + G06 workspace", "before": "必须缩短与已感知豹位的水平距离", "after": "实际步进夹角不大于 120.0°", "reason": "允许侧向和局部绕障离巢。", "approval": "放宽已请求，具体角度 PROPOSED。"}
+    ],
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "Godot 4.7.2 守护正常入口读取 120° 默认值。键盘实际离巢步进 105.89° 判出击，146.77° 判普通离巢。普通离巢后感知新巡逻豹并实际朝豹游，仍在界外时可改判出击。120° 等号、实窗及设备 UNVERIFIED。",
+    "evidence_refs": ["logs/agent_workflow/g06_sortie_tolerance/sortie-engine.log", "logs/agent_workflow/g06_late_patrol/sortie-engine.log"]
+},
+{
+    "parameter_id": "PAR-ENCOUNTERS-GUARD-JAGUAR-REPLACEMENT-RANDOM-MAX-SECONDS",
+    "chinese_name": "守护豹自动补位随机附加等待上限",
+    "english_name": "replacement_random_max_seconds",
+    "system": "encounters",
+    "category": "spawn_timing",
+    "purpose": "豹确认死亡或活体离图时在 0 至上限间均匀抽取一次。抽样加到对应自动补位基础等待。",
+    "official_design_value": "15.0",
+    "current_implementation_value": "15.0",
+    "default_value": "15.0",
+    "runtime_effective_value": "守护副本附加等待范围 0–15.0 s，无场景覆盖。",
+    "data_type": "float",
+    "unit": "s",
+    "minimum": "0.0",
+    "maximum": "N/A",
+    "range_scope": "运行时抽样上界使用 max(0, 配置值)，保留配置。",
+    "step": "N/A",
+    "formula_ids": ["F-G06-GUARD-ENCOUNTER-CLOCK"],
+    "calculation_dependencies": [],
+    "affected_modules": ["scripts/guard_loop/guard_jaguar.gd", "tests/guard_sortie_clock_test.gd"],
+    "data_source": "2026-11-26 设计者指定豹死亡或离图后随机 45–60 s 补位。",
+    "file_path": "scripts/guard_loop/guard_jaguar.gd",
+    "scene_name": "main_guard.tscn",
+    "node_path": "script",
+    "script_or_resource_property": "replacement_random_max_seconds",
+    "source_line": 29,
+    "git_commit": "989bb020 + G06 workspace",
+    "last_verified": "2026-11-26",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [
+        {"file": "scripts/guard_loop/guard_jaguar.gd", "node": "GuardJaguarEncounter", "property": "_report"}
+    ],
+    "history": [
+        {"date": "2026-11-26", "git_commit": "989bb020 + G06 workspace", "before": "无随机补位附加时间", "after": "0–15.0 s", "reason": "把 45 秒基础等待扩展为均匀的 45–60 秒。", "approval": "CONFIRMED"}
+    ],
+    "design_status": "CONFIRMED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "Godot 4.7.2 守护正常入口核对两种结果各抽一次、暂时受阻沿用原抽取、实际 Y 填空位消费自动倒数。实窗与设备 UNVERIFIED。",
+    "evidence_refs": ["logs/agent_workflow/g06_jaguar_replacement_random/sortie-engine.log"]
 }
 ]

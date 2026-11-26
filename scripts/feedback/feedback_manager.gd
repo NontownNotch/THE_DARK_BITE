@@ -3,6 +3,7 @@ extends Node
 
 signal event_reported(event: String, strength: float, played: bool)
 signal guard_event_reported(event: StringName, quality: StringName)
+signal guard_sense_location_reported(world_position: Vector3)
 signal guard_audio_requested(event: StringName, quality: StringName)
 signal guard_haptic_requested(event: StringName, quality: StringName)
 
@@ -52,6 +53,10 @@ func report_guard_event(event: StringName, quality: StringName) -> void:
 	guard_event_reported.emit(event, quality)
 	guard_audio_requested.emit(event, quality)
 	guard_haptic_requested.emit(event, quality)
+
+
+func report_guard_sense_location(world_position: Vector3) -> void:
+	guard_sense_location_reported.emit(world_position)
 
 
 func emit_event(event: String, strength: float = 1.0, play_audio := true) -> bool:

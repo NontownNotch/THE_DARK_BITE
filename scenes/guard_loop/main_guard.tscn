@@ -22,6 +22,7 @@
 [ext_resource type="Script" path="res://scripts/guard_loop/guard_alarm.gd" id="21_alarm"]
 [ext_resource type="Script" path="res://scripts/guard_loop/guard_tegu_pack.gd" id="22_tegu"]
 [ext_resource type="Script" path="res://scripts/guard_loop/guard_jaguar.gd" id="23_jaguar"]
+[ext_resource type="Script" path="res://scripts/guard_loop/guard_encounter_clock.gd" id="24_clock"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_ground"]
 albedo_color = Color(0.035, 0.12, 0.18, 1)
@@ -47,7 +48,6 @@ script = ExtResource("2_loop")
 script = ExtResource("3_input")
 start_live = false
 keyboard_quick_turn = true
-guard_hunt_preview = true
 
 [node name="Ground" type="MeshInstance3D" parent="." unique_id=775399890]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.9, 0)
@@ -146,6 +146,9 @@ script = ExtResource("20_juveniles")
 
 [node name="GuardAlarm" type="Node" parent="."]
 script = ExtResource("21_alarm")
+
+[node name="GuardEncounterClock" type="Node" parent="."]
+script = ExtResource("24_clock")
 
 [node name="TeguPack" type="Node" parent="."]
 script = ExtResource("22_tegu")

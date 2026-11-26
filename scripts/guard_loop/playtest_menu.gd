@@ -16,7 +16,6 @@ var _status: Label
 var _noise_button: Button
 var _tegu_button: Button
 var _jaguar_button: Button
-var _hunt_button: Button
 var _fear_button: Button
 var _teleport_button: Button
 var _teleport_pending := false
@@ -103,11 +102,6 @@ func _ready() -> void:
 	_jaguar_button.focus_mode = Control.FOCUS_NONE
 	_jaguar_button.pressed.connect(_guard.jaguar.request_spawn)
 	column.add_child(_jaguar_button)
-	_hunt_button = Button.new()
-	_hunt_button.text = "主动去找巡逻豹 [P]"
-	_hunt_button.focus_mode = Control.FOCUS_NONE
-	_hunt_button.pressed.connect(_guard.gateway.guard_hunt_requested.emit)
-	column.add_child(_hunt_button)
 	var mother: MeshInstance3D = _guard.mother
 	_mother_health_label = _make_health_label(mother, &"MotherHealth")
 	_mother_health_label.position.y = mother.get_aabb().end.y + mother.get_aabb().size.y
@@ -136,9 +130,12 @@ func _process(_delta: float) -> void:
 		var state: String = "平静守护" if status.state == &"GUARD" else "守护失败"
 		if status.alarm != &"":
 			state = "警报中"
-		_status.text = "%s\n母鳄 %d · 幼体 %d · 泰加蜥 %d · 美洲豹 %d\n%s\n%s" % [
+		_status.text = "%s\n母鳄 %d · 幼体 %d · 泰加蜥 %d · 美洲豹 %d\n%s\n%s\n%s" % [
 			state, status.mother, status.juveniles, status.tegu, status.jaguar,
-			_guard.life.health_text(), _guard.jaguar.playtest_status()]
+			_guard.life.health_text(), _guard.jaguar.playtest_status(), _guard.encounter_clock.playtest_status()]
+		var sensed: String = _guard.sortie.playtest_status()
+		if not sensed.is_empty():
+			_status.text += "\n" + sensed
 		if not _teleport_status.is_empty():
 			_status.text += "\n" + _teleport_status
 		_teleport_button.disabled = not _guard.can_spawn()
@@ -148,7 +145,6 @@ func _process(_delta: float) -> void:
 		_alarm_preview.update_text(_guard.can_spawn())
 		_tegu_button.disabled = not _guard.tegu_pack.can_request_spawn()
 		_jaguar_button.disabled = not _guard.jaguar.can_request_spawn()
-		_hunt_button.disabled = not _guard.jaguar.can_request_hunt()
 		for index in _preview_buttons.size():
 			_preview_buttons[index].disabled = not _can_preview(index)
 

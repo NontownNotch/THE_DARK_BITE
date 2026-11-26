@@ -89,6 +89,13 @@ func can_request_spawn() -> bool:
 	return not occupied() and _may_spawn()
 
 
+func try_spawn_now() -> bool:
+	if not can_request_spawn() or _prepared_members.size() < group_size:
+		return false
+	_spawn()
+	return group_id != 0
+
+
 func center() -> Vector3:
 	return guard.juvenile_group._center()
 
@@ -120,14 +127,19 @@ func advance(delta: float) -> void:
 		if not guard.can_spawn():
 			break
 		member.step(delta)
-		_request_warning(member, origin)
+		_update_warning(member, origin)
 
 
-func _request_warning(member: Tegu, origin: Vector3) -> void:
-	if not member.active_in_level or member.behavior in [Tegu.Behavior.FLEE, Tegu.Behavior.HIT_REACT]:
+func _update_warning(member: Tegu, origin: Vector3) -> void:
+	if not member.active_in_level or member.behavior == Tegu.Behavior.HIT_REACT:
 		return
-	if (_inside_danger_ring(member, member.global_position, origin)
-			and not guard.alarm.has_source(member) and allows_warning_entry()):
+	var inside := _inside_danger_ring(member, member.global_position, origin)
+	var has_warning: bool = guard.alarm.has_source(member)
+	if member.behavior == Tegu.Behavior.FLEE:
+		if has_warning and not inside and member.has_abandoned_target and member._outside >= member.resolved_seconds:
+			guard.alarm.report_disposition(member, Alarm.Disposition.SAFE_RETREAT)
+		return
+	if inside and not has_warning and allows_warning_entry():
 		guard.alarm.request_entry(member, Alarm.TEGU)
 
 

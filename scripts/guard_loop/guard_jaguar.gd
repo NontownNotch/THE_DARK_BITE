@@ -2,6 +2,7 @@ extends Node
 ## Guard-specific targets and dispositions. JaguarActor owns sight, pursuit, search and stealth.
 
 signal disposition_changed(actor: Node3D, disposition: int)
+signal sortie_succeeded
 
 const ActorScene = preload("res://scenes/level01/jaguar_actor.tscn")
 const Alarm = preload("res://scripts/guard_loop/guard_alarm.gd")
@@ -23,17 +24,24 @@ const PLAYTEST_STATES := {
 @export var juvenile_attack_pause_seconds := 6.0:
 	set(value):
 		juvenile_attack_pause_seconds = maxf(6.0, value)
+@export var defeat_replacement_seconds := 45.0
+@export var live_exit_replacement_seconds := 45.0
+@export var replacement_random_max_seconds := 15.0
 @export var patrol_paths: Array[NodePath] = []
 @export var exit_paths: Array[NodePath] = []
 
 var guard
 var actor
 var spawn_point := Vector3.INF
-var active_hunt := false
+var active_hunt: bool:
+	get:
+		return is_instance_valid(actor) and guard.sortie.target == actor
 var last_disposition := Alarm.Disposition.CIRCLING
 var _spawn_pending := false
 var _preview_suspended := false
-var _hunt_requested := false
+var _replacement_at := INF
+var _replacement_rng := RandomNumberGenerator.new()
+var _spawn_retry_at := 0.0
 var _patrol_index := 0
 var _regional_patrol := false
 var _entry_granted := false
@@ -42,6 +50,7 @@ var _juvenile_target: Node3D
 var _juvenile_pause_target: Node3D
 var _juvenile_pause_elapsed := 0.0
 var _retreat := Alarm.Disposition.CIRCLING
+var _retreat_started_as_sortie := false
 var _retreat_via_patrol := false
 var _destination := Vector3.INF
 var _repath := 0.0
@@ -52,6 +61,7 @@ var _peer_core: StaticBody3D
 
 func bind(round_root) -> void:
 	guard = round_root
+	_replacement_rng.randomize()
 	guard.alarm.entry_resolved.connect(_entry_resolved)
 	_spawn_sampler.bind(guard.map, guard.mother.routes)
 	_swim_hull.radius = guard.mother.routes.jaguar_radius
@@ -67,10 +77,6 @@ func advance(delta: float) -> void:
 			_spawn()
 	if not is_instance_valid(actor):
 		return
-	if _hunt_requested:
-		_hunt_requested = false
-		if can_request_hunt():
-			active_hunt = true
 	actor.advance(delta)
 	if not guard.can_spawn() or not is_instance_valid(actor) or not actor.active_in_level:
 		return
@@ -88,16 +94,29 @@ func advance(delta: float) -> void:
 		guard.alarm.request_entry(actor, Alarm.JAGUAR)
 
 
-func can_request_hunt() -> bool:
-	return guard.can_spawn() and not _preview_suspended and is_instance_valid(actor) and actor.active_in_level and not active_hunt \
-		and not _tracking and _retreat == Alarm.Disposition.CIRCLING and _mother_chain_idle() \
-		and guard.alarm.species == &""
+func has_live_actor(target) -> bool:
+	return not _preview_suspended and is_instance_valid(target) and target == actor \
+		and actor.active_in_level and actor.visible and not actor.is_queued_for_deletion() \
+		and last_disposition not in [Alarm.Disposition.DEAD, Alarm.Disposition.LEFT_MAP]
+
+
+func threatens_juveniles() -> bool:
+	return has_live_actor(actor) and _retreat == Alarm.Disposition.CIRCLING and _tracking
+
+
+func is_patrol_candidate(target) -> bool:
+	return has_live_actor(target) and _retreat == Alarm.Disposition.CIRCLING and not _tracking \
+		and actor.encounter.state == "GUARD_PATROL" and _mother_chain_idle() \
+		and _distance(actor.global_position) > juvenile_detection_radius_m
+
+
+func sense_patrol() -> Node3D:
+	return actor if is_patrol_candidate(actor) else null
 
 
 func can_request_spawn() -> bool:
-	return not _spawn_pending and not _preview_suspended and guard.can_spawn() \
-		and guard.alarm.species == &"" and guard.alarm.allows_entry(Alarm.JAGUAR) \
-		and (not is_instance_valid(actor) or not actor.active_in_level)
+	# The playtest request can fill the empty slot ahead of automatic replacement.
+	return not _spawn_pending and not _preview_suspended and guard.can_spawn() and not has_live_actor(actor)
 
 
 func request_spawn() -> bool:
@@ -107,9 +126,13 @@ func request_spawn() -> bool:
 	return true
 
 
-func request_hunt() -> void:
-	if can_request_hunt():
-		_hunt_requested = true
+func advance_replacement(now: float, retry_seconds: float) -> void:
+	if not is_finite(_replacement_at) or now < maxf(_replacement_at, _spawn_retry_at) \
+			or not can_request_spawn() or guard.alarm.species != &"" or not guard.alarm.allows_entry(Alarm.JAGUAR):
+		return
+	_spawn()
+	if is_finite(_replacement_at):
+		_spawn_retry_at = now + retry_seconds
 
 
 func accepts_ambush() -> bool:
@@ -180,14 +203,15 @@ func _spawn() -> void:
 	if is_instance_valid(actor):
 		actor.queue_free()
 		guard.remove_child(actor)
-	active_hunt = false
+	_replacement_at = INF
+	_spawn_retry_at = 0.0
 	last_disposition = Alarm.Disposition.CIRCLING
-	_hunt_requested = false
 	_entry_granted = false
 	_tracking = false
 	_juvenile_target = null
 	_clear_juvenile_pause()
 	_retreat = Alarm.Disposition.CIRCLING
+	_retreat_started_as_sortie = false
 	_retreat_via_patrol = false
 	_destination = choice.patrol
 	_regional_patrol = true
@@ -389,6 +413,7 @@ func _clear_juvenile_pause() -> void:
 func _on_stealth_hit(count: int) -> void:
 	if count != 1:
 		return
+	_retreat_started_as_sortie = active_hunt
 	var inside_warning: bool = _distance(actor.global_position) <= guard.tegu_pack.danger_radius()
 	_retreat = Alarm.Disposition.SAFE_RETREAT if inside_warning else Alarm.Disposition.LEFT_MAP
 	_retreat_via_patrol = not inside_warning
@@ -504,10 +529,17 @@ func _detach_targets() -> void:
 
 
 func _report(result: int) -> void:
+	var successful_sortie := result != Alarm.Disposition.CIRCLING and (active_hunt or _retreat_started_as_sortie)
+	_retreat_started_as_sortie = false
 	last_disposition = result
-	if result in [Alarm.Disposition.DEAD, Alarm.Disposition.LEFT_MAP]:
+	if result in [Alarm.Disposition.DEAD, Alarm.Disposition.LEFT_MAP] and not is_finite(_replacement_at):
 		_spawn_sampler.reset()
+		var delay := defeat_replacement_seconds if result == Alarm.Disposition.DEAD else live_exit_replacement_seconds
+		var extra := _replacement_rng.randf_range(0.0, maxf(0.0, replacement_random_max_seconds))
+		_replacement_at = guard.alarm.clock.call() + delay + extra
 	guard.alarm.report_disposition(actor, result)
+	if successful_sortie:
+		sortie_succeeded.emit()
 	disposition_changed.emit(actor, result)
 
 

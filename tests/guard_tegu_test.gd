@@ -63,6 +63,10 @@ func _run() -> void:
 		finish()
 		return
 	var members: Array[Tegu] = pack.members.duplicate()
+	if "--g04-withdrawal-warning" in args:
+		await verify_withdrawal_warning(members)
+		finish()
+		return
 	var front: Tegu = pack.members[0]
 	if "--g04-strike-interval" in OS.get_cmdline_user_args():
 		await verify_strike_interval(members[1])
@@ -82,6 +86,8 @@ func _run() -> void:
 		finish()
 		return
 	var front_escape := {}
+	var fixed_alarm_time: float = guard.alarm.clock.call()
+	guard.alarm.clock = func() -> float: return fixed_alarm_time
 	var motion_sample := _sample_motion.bind(members, front.get_instance_id(), front_escape)
 	physics_frame.connect(motion_sample)
 	var flanks: Array[Tegu] = [members[1], members[2]]
@@ -173,12 +179,14 @@ func _run() -> void:
 	var victim_id := rear.enemy_id
 	var survivors: Array[Tegu] = members.duplicate()
 	survivors.erase(rear)
-	var remaining_on_exit: Array[int] = []
+	var alarm_ends: Array[int] = []
+	guard.alarm.alarm_ended.connect(func(species: StringName):
+		if species == Alarm.TEGU:
+			alarm_ends.append(pack.members.size()))
 	var exit_distances: Array[float] = []
 	for survivor in survivors:
 		survivor.enemy_removed.connect(func(reason):
-			if reason == "exited" and guard.alarm.species == Alarm.TEGU:
-				remaining_on_exit.append(guard.alarm.source_count(Alarm.TEGU))
+			if reason == "exited":
 				exit_distances.append((survivor.global_position - pack.center()).slide(Vector3.UP).length()))
 	await keyboard_bite(rear)
 	print("BITE ", guard.combat.last_result, " KILLS ", kills, " FRONT ", front.debug_text())
@@ -186,8 +194,7 @@ func _run() -> void:
 		"one valid keyboard bite kills exactly one member")
 	check(survivors.all(func(member): return is_instance_valid(member) and member.behavior == Tegu.Behavior.FLEE),
 		"first kill orders both survivors to withdraw")
-	check(guard.alarm.source_count(Alarm.TEGU) == 2 and not pack.request_spawn(),
-		"withdrawal retains both sources and the group slot")
+	check(pack.occupied() and not pack.request_spawn(), "withdrawal retains the group slot")
 	var stayed_withdrawing := true
 	for frame in 2100:
 		if not pack.occupied():
@@ -201,9 +208,9 @@ func _run() -> void:
 			print("EXIT pending ", survivor.enemy_id, " ", survivor.global_position, " goal ", survivor._escape_goal,
 				" waypoint ", survivor._index, "/", survivor._path.size(), " mode ", survivor.body.state.locomotion,
 				" rejection ", survivor.body.motor.last_rejection, " at exit ", survivor._at_exit, " outside ", survivor._outside)
-	check(remaining_on_exit == [1, 0], "weak alarm retains the last survivor after the first exits")
-	check(not pack.occupied() and guard.alarm.species == &"" and guard.alarm.respite_remaining() > 0.0,
-		"actual exit clears last threat and starts respite")
+	check(alarm_ends.size() == 1 and alarm_ends[0] > 0, "weak alarm ends while safely retreating survivors remain on the map")
+	check(guard.alarm.species == &"" and guard.alarm.respite_remaining() > 0.0,
+		"safe retreat clears the last threat and starts respite")
 	check(stayed_withdrawing, "neither animated survivor resumes attacking while departing")
 	check(not pack.request_spawn(), "respite rejects replacement")
 	physics_frame.disconnect(motion_sample)
@@ -224,6 +231,60 @@ func _run() -> void:
 	check(exit_distances.size() == 2 and exit_distances.all(func(distance): return distance >= 26.5),
 		"both live survivors step to farther reachable exits before settling")
 	finish()
+
+
+func verify_withdrawal_warning(members: Array[Tegu]) -> void:
+	var pack = guard.tegu_pack
+	var alarm = guard.alarm
+	var now: Array[float] = [guard.encounter_clock._started_at]
+	alarm.clock = func() -> float: return now[0]
+	var released: Array[StringName] = []
+	alarm.alarm_ended.connect(func(kind: StringName): released.append(kind))
+	var center: Vector3 = pack.center()
+	place_tegu(members[0], center + Vector3.BACK * 3.0)
+	place_tegu(members[1], center + Vector3.LEFT * 6.0)
+	place_tegu(members[2], center + Vector3.RIGHT * 6.0)
+	await frames(3)
+	check(alarm.species == Alarm.TEGU and alarm.source_count(Alarm.TEGU) == 3, "each live in-ring tegu registers a source")
+
+	var first := members[1]
+	var last := members[2]
+	# Enter production group withdrawal at the confirmed-kill boundary.
+	pack.confirm_death(members[0])
+	pack._remove(members[0])
+	check(first.behavior == Tegu.Behavior.FLEE and last.behavior == Tegu.Behavior.FLEE,
+		"first confirmed death commits both survivors to withdrawal")
+	first.flee_speed = 0.0
+	last.flee_speed = 0.0
+	var required_frames := ceili(first.resolved_seconds * Engine.physics_ticks_per_second)
+	place_tegu(first, center + Vector3(-0.5, 0.0, -1.0).normalized() * (first.nest_danger_radius + 2.0))
+	await frames(required_frames - 2)
+	check(alarm.source_count(Alarm.TEGU) == 2 and released.is_empty(),
+		"brief time outside does not clear the first source")
+	await frames(5)
+	check(first._outside >= first.resolved_seconds and not first._at_exit and not alarm.has_source(first),
+		"confirmed safe retreat clears its source before reaching an exit")
+	check(alarm.has_source(last) and alarm.species == Alarm.TEGU and released.is_empty(),
+		"last live in-ring survivor still sustains the warning")
+
+	place_tegu(last, center + Vector3(0.5, 0.0, -1.0).normalized() * (last.nest_danger_radius + 2.0))
+	await frames(required_frames - 2)
+	check(alarm.has_source(last) and released.is_empty(), "last survivor also waits the existing outside confirmation")
+	now[0] += 6.0
+	await frames(5)
+	check(not last._at_exit and alarm.species == &"" and not guard.juvenile_group.is_alarm_frozen() and released == [Alarm.TEGU],
+		"last safe retreat clears the warning exactly once")
+	check(is_equal_approx(alarm.respite_remaining(), alarm.weak_respite_seconds)
+		and guard.encounter_clock._started_at == now[0], "warning clearance starts respite and resets the encounter wait")
+	check(pack.members.size() == 2 and pack.occupied() and not pack.can_request_spawn(),
+		"live survivors retain the single group slot")
+	await frames(4)
+	check(released == [Alarm.TEGU], "remaining outside does not send another alarm end")
+
+
+func place_tegu(member: Tegu, point: Vector3) -> void:
+	member.body.global_position = Vector3(point.x, member.body.global_position.y, point.z)
+	member.sync_pose()
 
 
 func verify_quick_turn() -> void:
