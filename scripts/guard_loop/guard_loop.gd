@@ -18,6 +18,10 @@ const EncounterClock = preload("res://scripts/guard_loop/guard_encounter_clock.g
 @export var mother_p06_body_z_bounds_m := Vector2(-1.75, -0.15)
 @export var mother_p13_pose_settings: Resource = preload("res://resources/animal/p13_terrain_pose.tres")
 @export var reunion_radius_m := 3.2
+@export var pursuit_distance_m := 8.0
+@export var pursuit_seconds := 4.0
+@export_range(0.0, 1.0, 0.01) var pursuit_alignment := 0.75
+@export var pursuit_lockout_seconds := 20.0
 
 @onready var gateway = $InputGateway
 @onready var mother = $MotherPlaceholder
@@ -35,6 +39,7 @@ const EncounterClock = preload("res://scripts/guard_loop/guard_encounter_clock.g
 @onready var encounter_clock: EncounterClock = $GuardEncounterClock
 
 var sortie := preload("res://scripts/guard_loop/guard_sortie.gd").new()
+var pursuit := preload("res://scripts/guard_loop/guard_pursuit.gd").new()
 var _juveniles: Array[Node3D] = []
 var _juvenile_displays: Array[Node3D] = []
 var _bite_available := false
@@ -81,6 +86,7 @@ func _ready() -> void:
 	juvenile_group.bind(map, mother, _juveniles, _mother_swim_clearance())
 	tegu_pack.bind(self)
 	jaguar.bind(self)
+	pursuit.bind(self)
 	sortie.bind(self)
 	sortie.sense_result.connect(_report_sensed_patrol)
 	encounter_clock.bind(self)
@@ -117,18 +123,23 @@ func _physics_process(delta: float) -> void:
 	_sample_juvenile_water(delta)
 	var intent: Dictionary = gateway.read_intent()
 	var interrupted: bool = intent.get("motion_paused", false) or intent.source == "unfocused"
-	var trigger_controls: bool = gateway.mode == "live_hardware" and not interrupted
+	var returning: bool = mother.returning
+	if returning:
+		mother.update_return_center(to_local(juvenile_group._center()))
+	var trigger_controls: bool = gateway.mode == "live_hardware" and not interrupted and not returning
 	feedback.update_attack_controls(trigger_controls, intent.get("attack_released", false))
 	if interrupted and _bite_available:
 		bite.clear_water_request()
 	var before: Vector3 = mother.global_position
 	var yaw_before: float = mother.global_rotation.y
 	mother.advance(intent, delta)
+	if returning and mother.return_path_reason.begins_with("path_unreachable:"):
+		mother.cancel_return()
 	var position_now: Vector3 = mother.global_position
 	var context: Dictionary = map.get_exposure_at(position_now)
 	noise.sample(position_now, position_now.distance_to(before) / delta,
 		false, delta, context.noise_multiplier, mother.get_instance_id())
-	splash.advance(intent, delta, not interrupted and combat.stage == combat.Stage.READY)
+	splash.advance(intent, delta, not interrupted and not returning and combat.stage == combat.Stage.READY)
 	if _bite_available:
 		bite.advance_main(delta)
 		bite.sample_terrain(delta, interrupted)
@@ -138,10 +149,14 @@ func _physics_process(delta: float) -> void:
 		tegu_pack.advance(delta)
 	if bite_reactions != null:
 		bite_reactions.sample_guard(delta)
-	sortie.observe_motion(before, yaw_before, interrupted)
+	sortie.observe_motion(before, yaw_before, interrupted or returning)
 	if not can_spawn():
 		return
-	if interrupted:
+	var forced := pursuit.advance(delta, before, position_now, not interrupted and not returning and intent.forward > 0.0)
+	life.healing_blocked = pursuit.is_locked()
+	if forced:
+		_start_forced_return()
+	if interrupted or returning or forced:
 		return
 	var chained: String = mother.take_chained_attack()
 	if not chained.is_empty() or (_bite_available and bite.take_water_request()) \
@@ -154,6 +169,18 @@ func _physics_process(delta: float) -> void:
 		if is_instance_valid(jaguar.actor) and jaguar.actor.active_in_level:
 			targets.append(jaguar.actor)
 		combat.advance(delta, mother, targets)
+
+
+func _start_forced_return() -> void:
+	splash.cancel_windup()
+	if _bite_available:
+		bite.clear()
+		bite.clear_water_request()
+	else:
+		combat.reset()
+	sortie.finish_excursion()
+	mother.begin_return(to_local(juvenile_group._center()), reunion_radius_m)
+	feedback.report_guard_event(&"forced_return", &"guard")
 
 
 func _sample_juvenile_water(delta: float) -> void:

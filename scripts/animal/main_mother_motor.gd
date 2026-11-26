@@ -178,6 +178,11 @@ func begin_main_return(center: Vector3, radius: float) -> void:
 	_facade.return_path_reason = avoidance.return_path_reason
 
 
+func update_main_return_center(center: Vector3) -> void:
+	avoidance.sync_pose()
+	avoidance.update_return_center(_facade.get_parent_node_3d().to_global(center))
+
+
 func advance_main(sample: Dictionary, delta: float) -> bool:
 	var intent := IntentAdapter.from_legacy(sample)
 	if use_p06:

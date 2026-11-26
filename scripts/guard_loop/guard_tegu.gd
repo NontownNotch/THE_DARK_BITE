@@ -8,7 +8,7 @@ const Resolver = preload("res://scripts/level01/combat_resolver.gd")
 @export var attack_repeat_delay_seconds := 4.0
 @export var bite_target_height_offset_m := -0.25
 @export_range(1.0, 3.0) var sight_response_multiplier := 2.0
-@export_range(1.0, 3.0) var escape_motion_response_multiplier := 1.5
+@export_range(1.0, 4.0) var escape_motion_response_multiplier := 4.0
 @export_range(0.0, 0.99) var mother_speed_limit_ratio := 0.95
 @export_range(1.0, 4.0) var evasion_motion_response_multiplier := 3.0
 
@@ -24,6 +24,7 @@ var _refuge_departure := Vector3.INF
 var _guard_origin := Vector3.ZERO
 var _guard_forward := Vector3.ZERO
 var _escape_goal := Vector3.INF
+var _escape_mother_position := Vector3.INF
 var _applied_motion_response := 1.0
 var _bank_stall_s := 0.0
 var _bank_release_goal := Vector3.INF
@@ -82,9 +83,8 @@ func step(delta: float) -> void:
 	var center: Vector3 = pack.center()
 	if _target == null:
 		return
-	if (behavior == Behavior.FLEE and _approach_replan_remaining <= 0.0
-			and (_plan_failed or (_at_exit and _nest_distance(center) <= nest_danger_radius))):
-		_plan_escape(_escape_goal)
+	if behavior == Behavior.FLEE and _approach_replan_remaining <= 0.0 and _needs_withdrawal_plan():
+		_plan_escape()
 	var goal := center if behavior == Behavior.FLEE else _target.global_position
 	var height := goal.y - global_position.y
 	offspring_stop_radius = maxf(0.0, sqrt(maxf(0.0, contact_radius_m * contact_radius_m
@@ -199,6 +199,8 @@ func reset_actor() -> void:
 	_refuge_departure = Vector3.INF
 	_bank_stall_s = 0.0
 	_bank_release_goal = Vector3.INF
+	_escape_goal = Vector3.INF
+	_escape_mother_position = Vector3.INF
 
 
 func _assess_risk(_delta: float) -> void:
@@ -295,25 +297,38 @@ func _enter_reposition() -> void:
 
 func _walk(speed: float, delta: float) -> bool:
 	_apply_escape_motion_response()
-	if _bank_release_goal.is_finite() and behavior in [Behavior.APPROACH, Behavior.EVADE]:
+	if _bank_release_goal.is_finite() and behavior in [Behavior.APPROACH, Behavior.EVADE, Behavior.FLEE]:
 		var remaining := (_bank_release_goal - body.global_position).dot(-body.global_basis.z) * _bank_release_sign
 		var maximum: float = body.motor.settings.speed_mps
 		if remaining <= waypoint_tolerance or maximum <= 0.0:
 			_replan_after_bank_release()
 		else:
 			# Move along the current body axis until there is room to turn.
-			intent.forward = _bank_release_sign * minf(wander_speed, remaining / delta) / maximum
+			var release_speed := speed if behavior == Behavior.FLEE else wander_speed
+			intent.forward = _bank_release_sign * minf(release_speed, remaining / delta) / maximum
 			_walk_requested = true
 		return false
 	if behavior == Behavior.APPROACH and _target != null and _nest_distance(_target.global_position) <= near_radius_m:
 		speed = minf(speed, wander_speed)
-	var reached := super._walk(speed, delta)
-	if behavior == Behavior.FLEE and route_reason.begins_with("path_unreachable"):
-		_plan_failed = true
+	var reached := false
+	if behavior == Behavior.FLEE and speed > 0.0 and body != null and not _path.is_empty() \
+			and _index == _path.size() - 1 and _nest_distance(_path[-1]) <= body.profile.body_radius_m:
+		_path.clear()
+		reached = true
+	else:
+		reached = super._walk(speed, delta)
+	if behavior == Behavior.FLEE and reached:
+		if pack.can_finish_withdrawal(self, global_position) and _outside + delta >= resolved_seconds:
+			return true
+		# A staging leg ends here. Start the next outward leg without waiting.
+		_approach_replan_remaining = 0.0
+		return false
 	return reached
 
 
 func _check_bank_stall(delta: float) -> void:
+	if behavior == Behavior.FLEE:
+		return
 	if (body == null or body.state.locomotion != &"SurfaceSwim"
 			or behavior not in [Behavior.APPROACH, Behavior.EVADE]):
 		_bank_release_goal = Vector3.INF
@@ -386,6 +401,9 @@ func _apply_escape_motion_response() -> void:
 
 
 func _route_forward_scale(angle: float) -> float:
+	if behavior == Behavior.FLEE:
+		var full_speed_angle := deg_to_rad(movement_alignment_degrees)
+		return clampf(2.0 - angle / full_speed_angle, 0.0, 1.0)
 	var aligned := super._route_forward_scale(angle)
 	if behavior != Behavior.EVADE or aligned > 0.0:
 		return aligned
@@ -414,28 +432,96 @@ func _route_to(from: Vector3, to: Vector3, allowed := Callable()) -> Dictionary:
 
 func _plan_escape(last := Vector3.INF) -> void:
 	if not pack.claim_exit_plan():
-		_plan_failed = true
+		_plan_failed = _path.is_empty()
 		_approach_replan_remaining = 0.0
 		return
 	_approach_replan_remaining = approach_replan_seconds
-	_at_exit = false
-	_path.clear()
-	_index = 0
+	var first_leg := not _escape_mother_position.is_finite()
+	_escape_mother_position = _mother.global_position
 	var exits: PackedVector3Array = pack.exit_points(self)
-	var route := _find_exit(global_position, exits, last)
+	var initial_distance := _nest_distance(_escape_mother_position)
+	var stays_away := func(point: Vector3) -> bool:
+		return (point - _escape_mother_position).slide(Vector3.UP).length() + waypoint_tolerance >= initial_distance
+	_routes.begin_cylinder_batch(_body)
+	var route := _withdrawal_water_leg(true) if first_leg else {}
+	if not route.get("ok", false):
+		route = _find_exit(exits, last, stays_away)
+	var keep_distance: bool = route.ok
 	if not route.ok:
-		# A reachable refuge can sit outside the authored route's attachment radius.
-		# Reconnect through the already validated spawn area before seeking an exit.
-		var backtrack := _route_to(global_position, spawn)
-		if backtrack.ok:
-			var onward := _find_exit(spawn, exits, last)
-			if onward.ok:
-				onward.points = backtrack.points + onward.points
-				route = onward
-	_path = _merge_straight_escape_legs(route.points)
-	_plan_failed = not route.ok
-	route_reason = route.reason
-	_escape_goal = _path[-1] if not _path.is_empty() else Vector3.INF
+		route = _find_exit(exits, last)
+	if not route.ok:
+		var local_leg := _withdrawal_water_leg(false)
+		if not local_leg.is_empty():
+			route = local_leg
+	_routes.end_cylinder_batch()
+	if route.ok:
+		_path = _shorten_withdrawal_path(route.points, initial_distance if keep_distance else 0.0)
+		_index = 0
+		_at_exit = false
+		_escape_goal = _path[-1] if not _path.is_empty() else Vector3.INF
+	if route.ok or _path.is_empty():
+		route_reason = route.reason
+	_plan_failed = _path.is_empty()
+
+
+func _shorten_withdrawal_path(points: PackedVector3Array, minimum_distance: float) -> PackedVector3Array:
+	var shortened := PackedVector3Array()
+	var start := global_position
+	var mother := Vector3(_escape_mother_position.x, start.y, _escape_mother_position.z)
+	var next := 0
+	while next < points.size():
+		if start.is_equal_approx(points[next]):
+			next += 1
+			continue
+		var furthest := next
+		for candidate in range(next + 1, points.size()):
+			var destination := points[candidate]
+			var closest := Geometry3D.get_closest_point_to_segment(mother, start, destination)
+			if closest.distance_to(mother) + waypoint_tolerance < minimum_distance:
+				break
+			if not pack.guard.map.can_swim_step(start, destination - start, Basis.IDENTITY, _body):
+				break
+			furthest = candidate
+		start = points[furthest]
+		shortened.append(start)
+		next = furthest + 1
+	return shortened
+
+
+func _withdrawal_water_leg(initial_step: bool) -> Dictionary:
+	var step: Vector3 = pack.withdrawal_step(self, initial_step)
+	return {"ok": true, "points": PackedVector3Array([step]), "reason": "withdrawal_water_leg"} if step.is_finite() else {}
+
+
+func _needs_withdrawal_plan() -> bool:
+	if _path.is_empty():
+		return true
+	if _bank_release_goal.is_finite() or not _escape_mother_position.is_finite():
+		return false
+	var mother_position := _mother.global_position
+	if (mother_position - _escape_mother_position).slide(Vector3.UP).length() < evade_threat_move_distance:
+		return false
+	var next := _path[mini(_index, _path.size() - 1)]
+	var toward_next := (next - global_position).slide(Vector3.UP)
+	var away := (global_position - mother_position).slide(Vector3.UP)
+	return toward_next.dot(away) < 0.0 or not pack.can_finish_withdrawal(self, _escape_goal)
+
+
+func _retry_escape(delta: float) -> void:
+	if behavior != Behavior.FLEE or _path.is_empty() or not _walk_requested or flee_speed <= 0.0:
+		_escape_stall_s = 0.0
+		return
+	if not is_zero_approx(body.motor.distance_m):
+		_escape_stall_s = 0.0
+		return
+	_escape_stall_s += delta
+	if _escape_stall_s < approach_replan_seconds:
+		return
+	_escape_stall_s = 0.0
+	if _bank_release_goal.is_finite() or not _start_bank_release():
+		var failed_goal := _escape_goal
+		_replan_after_bank_release()
+		_plan_escape(failed_goal)
 
 
 func _merge_straight_escape_legs(points: PackedVector3Array) -> PackedVector3Array:
@@ -454,11 +540,12 @@ func _merge_straight_escape_legs(points: PackedVector3Array) -> PackedVector3Arr
 	return legs
 
 
-func _find_exit(from: Vector3, exits: PackedVector3Array, last: Vector3) -> Dictionary:
+func _find_exit(exits: PackedVector3Array, last: Vector3, allowed := Callable()) -> Dictionary:
 	for exit in exits:
-		if exit.distance_squared_to(last) <= waypoint_tolerance * waypoint_tolerance:
+		if exit.distance_squared_to(last) <= waypoint_tolerance * waypoint_tolerance \
+				or _nest_distance(exit) <= waypoint_tolerance:
 			continue
-		var route := _route_to(from, exit)
+		var route := _route_to(global_position, exit, allowed)
 		if route.ok:
 			return route
 	return {"ok": false, "points": PackedVector3Array(), "reason": "path_unreachable: no guarded exit"}

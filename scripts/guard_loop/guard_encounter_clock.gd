@@ -21,6 +21,7 @@ var _retry_at := 0.0
 var _served := false
 var _away := false
 var _reset_pending := false
+var _reunion_reset_pending := false
 
 
 func bind(round_root) -> void:
@@ -41,6 +42,11 @@ func advance() -> void:
 	var current := Mode.STAY
 	if away:
 		current = Mode.SORTIE if _guard.sortie.has_target() else Mode.AWAY
+	if _reunion_reset_pending:
+		var left_nest: bool = current == Mode.AWAY and not _away \
+			and _guard.sortie.stepped_outside(_guard.tegu_pack.center(), leave_radius_m)
+		_reset_pending = _guard.alarm.respite_remaining() <= 0.0 or left_nest
+		_reunion_reset_pending = not _reset_pending
 	if _reset_pending:
 		_waits.clear()
 		_served = false
@@ -64,7 +70,7 @@ func advance() -> void:
 
 
 func _on_alarm_ended(_species: StringName) -> void:
-	_request_reset()
+	_reunion_reset_pending = true
 
 
 func _request_reset() -> void:

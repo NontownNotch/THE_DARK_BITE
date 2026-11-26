@@ -20,6 +20,8 @@ func run() -> void:
 		await stay_boundary()
 		await stay_and_retry()
 		await ordinary_away()
+		await reunion_ordinary_departure()
+		await reunion_sortie_departure()
 		await sense_and_sortie()
 		await departure_away_from_sensed_patrol()
 		await replacement(Alarm.Disposition.DEAD)
@@ -104,8 +106,15 @@ func stay_and_retry() -> void:
 	expected.state = clock._rng.state
 	guard.alarm.report_disposition(source, Alarm.Disposition.LEFT_MAP)
 	await frames()
+	var safe_until: float = now + guard.alarm.weak_respite_seconds
+	check(clock._served and clock._rng.state == expected.state, "weak alarm release preserves the prior clock")
+	await at(safe_until - TICK)
+	check(clock._served and not pack.occupied() and clock._rng.state == expected.state,
+		"weak reunion preserves the prior clock until its last tick")
+	await at(safe_until)
 	check(clock._started_at == now and clock._extra_wait == expected.randf_range(0.0, 15.0)
-		and clock._rng.state == expected.state, "resolved stay episode draws once for the next countdown")
+		and clock._rng.state == expected.state and not clock._served,
+		"weak reunion end draws once for the next stay countdown")
 
 
 func ordinary_away() -> void:
@@ -114,8 +123,6 @@ func ordinary_away() -> void:
 	var initial: Transform3D = guard.mother.global_transform
 	var clock = guard.encounter_clock
 	var stay_due := expected_deadline(30.0)
-	# Isolate the away spawn rule when the clock fixture jumps past the respite.
-	clock.guard_wait_seconds = INF
 	var outside: Vector3 = center + Vector3.FORWARD * (clock.leave_radius_m + 1.0)
 	var expected := RandomNumberGenerator.new()
 	expected.state = clock._rng.state
@@ -143,14 +150,18 @@ func ordinary_away() -> void:
 	check(not guard.tegu_pack.occupied(), "active warning blocks an expired away timer")
 	guard.alarm.report_disposition(source, Alarm.Disposition.LEFT_MAP)
 	await frames()
-	check(clock._started_at == now and clock._extra_wait == expected.randf_range(0.0, 15.0)
-		and clock._rng.state == expected.state and clock._waits.size() == 1,
-		"alarm release resets all saved waits before any group has spawned")
-	var renewed_away_due := expected_deadline(15.0)
+	check(clock.mode == Clock.Mode.AWAY and expected_deadline(15.0) == ordinary_due
+		and clock._rng.state == expected.state and clock._waits.size() == 2,
+		"strong alarm release does not reset a mother already outside")
 	var safe_until: float = now + guard.alarm.strong_respite_seconds
 	await at(safe_until - TICK)
-	check(guard.tegu_pack.group_id == 0, "respite blocks ordinary away before its boundary")
-	check(clock._rng.state == expected.state, "respite preserves the new draw after alarm release")
+	check(guard.tegu_pack.group_id == 0 and clock._rng.state == expected.state,
+		"strong reunion blocks the old expired wait and preserves its draw")
+	await at(safe_until)
+	check(clock._started_at == now and clock._extra_wait == expected.randf_range(0.0, 15.0)
+		and clock._rng.state == expected.state and clock._waits.size() == 1 and not guard.tegu_pack.occupied(),
+		"strong reunion end resets the away deadline before attempting a spawn")
+	var renewed_away_due := expected_deadline(15.0)
 	guard.mother._motor.reset_main_at(initial)
 	await frames()
 	check(clock.mode == Clock.Mode.STAY and clock._started_at == now and expected_deadline(30.0) > stay_due
@@ -169,6 +180,78 @@ func ordinary_away() -> void:
 	await frames()
 	check(clock.mode == Clock.Mode.AWAY and clock._started_at == now and expected_deadline(15.0) > now,
 		"after one group has appeared, a new ordinary wait starts from the new departure")
+
+
+func reunion_ordinary_departure() -> void:
+	await open_guard()
+	var clock = guard.encounter_clock
+	var home: Transform3D = guard.mother.global_transform
+	var initial_start: float = clock._started_at
+	var direction := Vector3(-1.0, 0.0, -0.4).normalized()
+	var source := Node3D.new()
+	guard.add_child(source)
+	guard.alarm.request_entry(source, Alarm.TEGU)
+	await frames()
+	await at(now + 1.0)
+	guard.alarm.report_disposition(source, Alarm.Disposition.LEFT_MAP)
+	await frames()
+	var safe_until: float = now + guard.alarm.weak_respite_seconds
+	var center: Vector3 = guard.tegu_pack.center()
+	place_mother(center + direction * (clock.leave_radius_m + 1.0))
+	await frames()
+	check(clock.mode == Clock.Mode.AWAY and clock._waits[Clock.Mode.STAY].started_at == initial_start,
+		"a position fixture without a swim step does not end the pending reset")
+	guard.mother._motor.reset_main_at(home)
+	await frames()
+	var expected := RandomNumberGenerator.new()
+	expected.state = clock._rng.state
+	await at(now + 1.0)
+	await swim_across_boundary(direction)
+	check(clock.mode == Clock.Mode.AWAY and clock._started_at == now and clock._waits.size() == 1
+		and clock._extra_wait == expected.randf_range(0.0, 15.0) and clock._rng.state == expected.state,
+		"ordinary keyboard departure during reunion restarts all waits once")
+	var renewed_due := expected_deadline(15.0)
+	guard.mother._motor.reset_main_at(home)
+	await frames()
+	check(clock.mode == Clock.Mode.STAY and clock._started_at == now
+		and clock._extra_wait == expected.randf_range(0.0, 15.0) and clock._rng.state == expected.state,
+		"the stay clock discarded by early departure starts fresh on return")
+	await at(now + TICK)
+	await swim_across_boundary(direction)
+	check(clock.mode == Clock.Mode.AWAY and expected_deadline(15.0) == renewed_due
+		and clock._rng.state == expected.state,
+		"another ordinary crossing in the same reunion preserves the new countdown")
+	await at(safe_until)
+	check(expected_deadline(15.0) == renewed_due and clock._rng.state == expected.state,
+		"reunion end does not reset again after an early ordinary departure")
+	await at(renewed_due - TICK)
+	check(not guard.tegu_pack.occupied(), "no early group after a reunion departure")
+	await at(renewed_due)
+	check(guard.tegu_pack.members.size() == 3, "the early-reset deadline admits one group")
+
+
+func reunion_sortie_departure() -> void:
+	await open_guard()
+	var leopard: Node3D = await spawn_jaguar()
+	if not is_instance_valid(leopard):
+		return
+	var clock = guard.encounter_clock
+	var initial_start: float = clock._started_at
+	var source := Node3D.new()
+	guard.add_child(source)
+	guard.alarm.request_entry(source, Alarm.TEGU)
+	await frames()
+	guard.alarm.report_disposition(source, Alarm.Disposition.LEFT_MAP)
+	await frames()
+	var safe_until: float = now + guard.alarm.weak_respite_seconds
+	await at(now + 1.0)
+	await swim_across_boundary(Vector3(-1.0, 0.0, -0.4).normalized())
+	check(clock.mode == Clock.Mode.SORTIE and guard.sortie.target == leopard
+		and clock._waits[Clock.Mode.STAY].started_at == initial_start,
+		"a sortie crossing during reunion does not discard the saved stay wait")
+	await at(safe_until)
+	check(clock.mode == Clock.Mode.SORTIE and clock._started_at == now and clock._waits.size() == 1,
+		"a sortie crossing still waits for reunion end before resetting")
 
 
 func sense_and_sortie() -> void:
@@ -370,13 +453,17 @@ func sortie_outcomes_reset_waits() -> void:
 	guard.jaguar._on_killed()
 	guard.alarm.report_disposition(source, Alarm.Disposition.DEAD)
 	await frames()
-	check(clock.mode == Clock.Mode.AWAY and clock._started_at == now and clock._waits.size() == 1
+	check(clock.mode == Clock.Mode.AWAY and clock._waits.has(Clock.Mode.SORTIE) and clock._waits.size() == 2
 		and clock._extra_wait == expected.randf_range(0.0, 15.0) and clock._rng.state == expected.state,
-		"sortie defeat and alarm release in the same frame start one fresh away countdown")
+		"sortie defeat and alarm release defer the shared reset despite losing the target outside")
 	var delay: float = guard.jaguar._replacement_at - now
 	check(is_equal_approx(guard.alarm.respite_remaining(), guard.alarm.strong_respite_seconds)
 		and delay >= 45.0 and delay <= 60.0,
 		"strong respite and defeat replacement keep their independent deadlines")
+	await at(now + guard.alarm.strong_respite_seconds)
+	check(clock.mode == Clock.Mode.AWAY and clock._started_at == now and clock._waits.size() == 1
+		and clock._extra_wait == expected.randf_range(0.0, 15.0) and clock._rng.state == expected.state,
+		"sortie defeat and alarm release reset only once at reunion end")
 
 
 func sortie_retreat_after_return() -> void:

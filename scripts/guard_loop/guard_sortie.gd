@@ -65,6 +65,12 @@ func finish_excursion() -> void:
 	_forget_location()
 
 
+func stepped_outside(center: Vector3, radius: float) -> bool:
+	var radius_squared := radius * radius
+	return _moving and _distance_squared(_before, center) <= radius_squared \
+		and _distance_squared(_guard.mother.global_position, center) > radius_squared
+
+
 func has_target() -> bool:
 	return is_instance_valid(target)
 
@@ -80,7 +86,8 @@ func playtest_status() -> String:
 
 func _allows_sensing() -> bool:
 	return _guard.can_spawn() and not sensing_disabled and _guard.alarm.species == &"" \
-		and not _guard.jaguar.threatens_juveniles()
+		and not _guard.jaguar.threatens_juveniles() and not _guard.pursuit.is_locked() \
+		and not _guard.mother.returning
 
 
 func _forget_location() -> void:

@@ -15,13 +15,14 @@ const SPAWN_DIRECTION_SUBDIVISIONS := 4
 @export_range(2, 6) var group_size := 3
 @export var spawn_radius_m := 30.0
 @export var spawn_min_radius_m := 24.0
+@export var withdrawal_distance_m := 42.0
 @export var root_above_water_m := 0.42
 @export_range(6, 24) var direction_samples := 12
 @export var body_size_m := Vector3(1.0, 0.65, 1.2)
 
 var guard
 var flank_directions := PackedVector3Array()
-var _extra_spawn_directions := PackedVector3Array()
+var _spawn_rng := RandomNumberGenerator.new()
 var members: Array[Tegu] = []
 var group_id := 0
 var prepared_clips: AnimationLibrary
@@ -43,10 +44,7 @@ func bind(round_root) -> void:
 	_probe.height = body_size_m.y
 	for index in direction_samples:
 		flank_directions.append(Vector3.FORWARD.rotated(Vector3.UP, TAU * index / direction_samples))
-	var spawn_samples := direction_samples * SPAWN_DIRECTION_SUBDIVISIONS
-	for index in spawn_samples:
-		if index % SPAWN_DIRECTION_SUBDIVISIONS != 0:
-			_extra_spawn_directions.append(Vector3.FORWARD.rotated(Vector3.UP, TAU * index / spawn_samples))
+	_spawn_rng.randomize()
 	_prepare_clips()
 	for slot in group_size:
 		_prepare_member()
@@ -98,6 +96,15 @@ func try_spawn_now() -> bool:
 
 func center() -> Vector3:
 	return guard.juvenile_group._center()
+
+
+func pursuit_targets() -> Array[Node3D]:
+	var targets: Array[Node3D] = []
+	if _withdrawing:
+		for member in members:
+			if member.active_in_level and member.behavior == member.Behavior.FLEE:
+				targets.append(member)
+	return targets
 
 
 func danger_radius() -> float:
@@ -184,20 +191,43 @@ func refuge_points(member: Tegu, distance: float) -> PackedVector3Array:
 
 
 func exit_points(member: Tegu) -> PackedVector3Array:
-	var origin := center()
+	var origin: Vector3 = guard.mother.global_position
 	origin.y = member.global_position.y
 	var exits := PackedVector3Array()
 	var preferred := member.global_position - origin
-	for reduction in [0.0, EXIT_RING_INSET_M, 2.0 * EXIT_RING_INSET_M]:
-		var distance: float = member.evade_distance - reduction
-		if distance > 0.0:
-			exits.append_array(_ring(origin, member.nest_danger_radius + distance, preferred))
+	for extra in [0.0, EXIT_RING_INSET_M, 2.0 * EXIT_RING_INSET_M]:
+		var radius := withdrawal_distance_m + member._body.radius + float(extra)
+		for point in _ring(origin, radius, preferred):
+			if can_finish_withdrawal(member, point) and guard.map.surface_at(point).get("medium") == &"water":
+				exits.append(point)
 	for zone in ["E", "F", "G"]:
 		var exit: Vector3 = member._routes.anchor(zone)
 		exit.y = origin.y
-		if exit.distance_to(origin) > member.nest_danger_radius:
+		if can_finish_withdrawal(member, exit) and guard.map.surface_at(exit).get("medium") == &"water":
 			exits.append(exit)
-	return exits
+	var ordered := Array(exits)
+	ordered.sort_custom(func(a: Vector3, b: Vector3) -> bool:
+		return (a - origin).normalized().dot(preferred) > (b - origin).normalized().dot(preferred))
+	return PackedVector3Array(ordered)
+
+
+func can_finish_withdrawal(member: Tegu, point: Vector3) -> bool:
+	var from_mother: Vector3 = (point - guard.mother.global_position).slide(Vector3.UP)
+	return from_mother.length() >= withdrawal_distance_m and not _inside_danger_ring(member, point, center())
+
+
+func withdrawal_step(member: Tegu, initial_step := false) -> Vector3:
+	var start := member.global_position
+	var mother_position: Vector3 = guard.mother.global_position
+	var away := (start - mother_position).slide(Vector3.UP)
+	var distances := [EXIT_RING_INSET_M] if initial_step else [member.evade_distance, EXIT_RING_INSET_M]
+	for distance in distances:
+		for point in _ring(start, distance, away):
+			if (point - start).dot(away) < 0.0:
+				continue
+			if guard.map.can_swim_step(start, point - start, Basis.IDENTITY, member._body):
+				return point
+	return Vector3.INF
 
 
 func step_clear(member: Tegu, next: Vector3) -> bool:
@@ -227,15 +257,21 @@ func _spawn() -> void:
 		return
 	var origin := center()
 	origin.y = guard.map.water_plane.global_position.y + root_above_water_m
+	var candidates := _sample_spawn_water(origin)
 	var starts := PackedVector3Array()
 	var reachable_points: Dictionary[Vector3, bool] = {}
 	var first := direction_index(-guard.mother.global_basis.z)
+	var routes = guard.mother.routes
+	routes.begin_cylinder_batch(_probe)
 	for slot in group_size:
 		var preferred := flank_directions[(first + roundi(float(slot * direction_samples) / group_size)) % direction_samples]
-		var candidate := _pick_spawn_point(origin, preferred, starts, reachable_points)
+		var candidate := _pick_spawn_point(origin, preferred, starts, candidates, reachable_points)
 		if not candidate.is_finite():
-			return
+			break
 		starts.append(candidate)
+	routes.end_cylinder_batch()
+	if starts.size() != group_size:
+		return
 	_next_group_id += 1
 	group_id = _next_group_id
 	_withdrawing = false
@@ -250,52 +286,69 @@ func _spawn() -> void:
 		_admit(actor)
 
 
+func _sample_spawn_water(origin: Vector3) -> Array[Vector3]:
+	var points: Array[Vector3] = []
+	var sectors := direction_samples * SPAWN_DIRECTION_SUBDIVISIONS
+	var inner_square := spawn_min_radius_m * spawn_min_radius_m
+	var outer_square := spawn_radius_m * spawn_radius_m
+	var clearance: AABB = guard._mother_swim_clearance().grow(_probe.radius)
+	for ring in SPAWN_RING_COUNT:
+		for sector in sectors:
+			var radial_sample := (ring + _spawn_rng.randf()) / SPAWN_RING_COUNT
+			var radius := sqrt(lerpf(inner_square, outer_square, radial_sample))
+			var angle := TAU * (sector + _spawn_rng.randf()) / sectors
+			var point := origin + Vector3.FORWARD.rotated(Vector3.UP, angle) * radius
+			var distance_squared := point.distance_squared_to(origin)
+			if distance_squared <= inner_square or distance_squared >= outer_square:
+				continue
+			if clearance.has_point(guard.mother.to_local(point)):
+				continue
+			var juvenile := nearest_juvenile(point)
+			if juvenile != null and _separated(point, juvenile.global_position) \
+					and guard.map.can_swim_step(point, Vector3.ZERO, Basis.IDENTITY, _probe):
+				points.append(point)
+	return points
+
+
 func _pick_spawn_point(origin: Vector3, preferred: Vector3, starts: PackedVector3Array,
-		reachable_points: Dictionary[Vector3, bool]) -> Vector3:
-	var max_dot := cos(TAU / flank_directions.size())
-	var has_room := func(point: Vector3) -> bool:
+		candidates: Array[Vector3], reachable_points: Dictionary[Vector3, bool]) -> Vector3:
+	var spread: Array[Vector3] = []
+	var nearby: Array[Vector3] = []
+	var max_dot := cos(TAU / direction_samples)
+	candidates.sort_custom(func(a: Vector3, b: Vector3) -> bool:
+		return (a - origin).normalized().dot(preferred) > (b - origin).normalized().dot(preferred))
+	for point in candidates:
 		var direction := (point - origin).normalized()
+		var separated := true
+		var different_angle := true
 		for start in starts:
-			var alignment := (start - origin).normalized().dot(direction)
-			if alignment > max_dot and not is_equal_approx(alignment, max_dot):
-				return false
-		return true
-	for ring in range(SPAWN_RING_COUNT, 0, -1):
-		# Sample strictly between the boundaries, even on the first and last rings.
-		var radius := lerpf(spawn_min_radius_m, spawn_radius_m, float(ring) / (SPAWN_RING_COUNT + 1))
-		for point in _ring(origin, radius, preferred):
-			if ((ring == SPAWN_RING_COUNT or has_room.call(point))
-					and _can_use_spawn_point(point, starts, reachable_points)):
-				return point
-		for point in _ordered_ring(origin, radius, preferred, _extra_spawn_directions):
-			if has_room.call(point) and _can_use_spawn_point(point, starts, reachable_points):
-				return point
-	return Vector3.INF
-
-
-func _can_use_spawn_point(point: Vector3, starts: PackedVector3Array,
-		reachable_points: Dictionary[Vector3, bool]) -> bool:
-	for other in starts:
-		if not _separated(point, other):
-			return false
-	if not reachable_points.has(point):
-		reachable_points[point] = _spawn_point_reachable(point)
-	return reachable_points[point]
+			separated = separated and _separated(point, start)
+			different_angle = different_angle and (start - origin).normalized().dot(direction) <= max_dot
+		if separated:
+			(spread if different_angle else nearby).append(point)
+	var fallback := Vector3.INF
+	for point in spread + nearby:
+		if not reachable_points.has(point):
+			reachable_points[point] = _spawn_point_reachable(point)
+		if reachable_points[point]:
+			return point
+		if not fallback.is_finite() and _has_local_swim_exit(point):
+			fallback = point
+	return fallback
 
 
 func _spawn_point_reachable(point: Vector3) -> bool:
-	var mother: Node3D = guard.mother
-	var local := mother.to_local(point)
-	var clearance: AABB = guard._mother_swim_clearance()
-	clearance = clearance.grow(_probe.radius)
-	if clearance.has_point(local):
-		return false
 	var target := nearest_juvenile(point)
-	if target == null or not _separated(point, target.global_position) or guard.map.surface_at(point).is_empty():
-		return false
 	var goal := Vector3(target.global_position.x, point.y, target.global_position.z)
 	goal = goal.move_toward(point, _probe.radius)
-	return mother.routes.request_path_with_shape(point, goal, _probe).ok
+	return guard.mother.routes.request_path_with_shape(point, goal, _probe).ok
+
+
+func _has_local_swim_exit(point: Vector3) -> bool:
+	for direction in flank_directions:
+		if guard.map.can_swim_step(point, direction * _probe.radius, Basis.IDENTITY, _probe):
+			return true
+	return false
 
 
 func _separated(a: Vector3, b: Vector3) -> bool:

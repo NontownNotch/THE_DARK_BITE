@@ -36,6 +36,7 @@ var home: Vector3
 var _home_rotation: Vector3
 var _yaw_rate: float = 0.0
 var _return_center: Vector3
+var _return_path_center: Vector3
 var _return_radius: float = 0.0
 var _at_branch: bool = false
 var _branch_headings := Vector2.ZERO
@@ -141,7 +142,25 @@ func begin_return(center: Vector3, radius: float) -> void:
 	_request_return_path()
 
 
+func update_return_center(center: Vector3) -> void:
+	_return_center = center
+	if _motor != null:
+		_motor.update_main_return_center(center)
+	elif returning and is_instance_valid(routes):
+		var drift := (center - _return_path_center).slide(Vector3.UP).length()
+		if drift > maxf(waypoint_tolerance, _return_radius - waypoint_tolerance):
+			_request_return_path()
+
+
+func cancel_return() -> void:
+	returning = false
+	motion_state = Motion.MANUAL
+	if _motor != null:
+		_motor.avoidance.cancel_return()
+
+
 func _request_return_path() -> void:
+	_return_path_center = _return_center
 	_return_points.clear()
 	_return_index = 0
 	_path_stall = 0.0

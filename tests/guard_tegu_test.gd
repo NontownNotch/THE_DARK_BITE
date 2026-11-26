@@ -33,7 +33,16 @@ func _run() -> void:
 	await scene_changed
 	guard = current_scene
 	guard.juvenile_group._rng.seed = 37
+	guard.tegu_pack._spawn_rng.seed = 37
 	await frames(12)
+	if "--g04-random-water-spawn" in args:
+		await verify_random_water_spawn()
+		finish()
+		return
+	if "--g04-far-withdrawal" in args:
+		await verify_far_withdrawal()
+		finish()
+		return
 	if "--g04-quick-turn" in args:
 		await verify_quick_turn()
 		finish()
@@ -233,10 +242,85 @@ func _run() -> void:
 	finish()
 
 
+func verify_far_withdrawal() -> void:
+	var pack = guard.tegu_pack
+	var center: Vector3 = pack.center()
+	guard.alarm.clock = func() -> float: return 0.0
+	guard.juvenile_group.set_alarm_frozen(true)
+	tap(KEY_M)
+	tap(KEY_N)
+	await frames(1)
+	check(pack.members.size() == 3, "keyboard admits three real tegus")
+	if pack.members.size() != 3:
+		return
+	var first: Tegu = pack.members[0]
+	var survivors: Array[Tegu] = [pack.members[1], pack.members[2]]
+	aim_mother(center, 2.5, Vector3.FORWARD)
+	var mother: Vector3 = guard.mother.global_position
+	var previous := PackedVector3Array()
+	var initial_distance := PackedFloat32Array()
+	var exits := PackedFloat32Array([-1.0, -1.0])
+	var exit_from_juveniles := PackedFloat32Array([-1.0, -1.0])
+	var first_gain := PackedInt32Array([-1, -1])
+	var stopped := PackedInt32Array([0, 0])
+	var longest_stop := PackedInt32Array([0, 0])
+	for index in survivors.size():
+		var actor := survivors[index]
+		var offset := Vector3(-1.0 if index == 0 else 1.0, 0, -0.3) * 5.0
+		place_tegu(actor, center + offset)
+		var direction: Vector3 = (mother - actor.global_position).slide(Vector3.UP)
+		actor.body.global_rotation.y = atan2(-direction.x, -direction.z)
+		actor.sync_pose()
+		previous.append(actor.global_position)
+		initial_distance.append(direction.length())
+		actor.enemy_removed.connect(func(reason: String):
+			if reason == "exited":
+				exits[index] = (actor.global_position - guard.mother.global_position).slide(Vector3.UP).length()
+				exit_from_juveniles[index] = actor._nest_distance(pack.center()))
+	pack.confirm_death(first)
+	pack._remove(first)
+	for actor in survivors:
+		var candidates: PackedVector3Array = pack.exit_points(actor)
+		var reachable := PackedVector3Array()
+		for point in candidates:
+			var route: Dictionary = actor._route_to(actor.global_position, point)
+			if route.ok:
+				reachable.append(point)
+		print("TEGU PLAN probe ", actor.global_position, " candidates=", candidates.size(), " reachable=", reachable)
+	for frame in 3000:
+		if pack.members.is_empty():
+			break
+		await physics_frame
+		for index in survivors.size():
+			var actor := survivors[index]
+			if not is_instance_valid(actor) or not actor.active_in_level:
+				continue
+			var position_now := actor.global_position
+			if frame in [1, 120, 300, 900, 1800]:
+				print("TEGU PLAN frame=", frame, " pos=", position_now, " goal=", actor._escape_goal,
+					" remaining=", actor._path.size() - actor._index, " route=", actor.route_reason)
+			var distance := (position_now - mother).slide(Vector3.UP).length()
+			if first_gain[index] < 0 and distance >= initial_distance[index] + 2.0:
+				first_gain[index] = frame
+			if first_gain[index] >= 0:
+				stopped[index] = stopped[index] + 1 if position_now.distance_to(previous[index]) < 0.005 else 0
+				longest_stop[index] = maxi(longest_stop[index], stopped[index])
+			previous[index] = position_now
+	for index in survivors.size():
+		print("TEGU FAR member=", index, " gain_frames=", first_gain[index], " stopped_frames=", longest_stop[index],
+			" exit_from_mother=", exits[index], " exit_from_young=", exit_from_juveniles[index], " last=", previous[index])
+		check(first_gain[index] >= 0 and first_gain[index] <= 4 * Engine.physics_ticks_per_second,
+			"first two meters away gained within four seconds")
+		check(longest_stop[index] <= 75, "withdrawal has no prolonged stationary gap after the initial turn")
+		check(exits[index] >= 42.0 and exit_from_juveniles[index] > pack.danger_radius(),
+			"actual disappearance only once far from the mother and outside juvenile danger")
+
+
 func verify_withdrawal_warning(members: Array[Tegu]) -> void:
 	var pack = guard.tegu_pack
 	var alarm = guard.alarm
-	var now: Array[float] = [guard.encounter_clock._started_at]
+	var initial_wait: float = guard.encounter_clock._started_at
+	var now: Array[float] = [initial_wait]
 	alarm.clock = func() -> float: return now[0]
 	var released: Array[StringName] = []
 	alarm.alarm_ended.connect(func(kind: StringName): released.append(kind))
@@ -275,11 +359,15 @@ func verify_withdrawal_warning(members: Array[Tegu]) -> void:
 	check(not last._at_exit and alarm.species == &"" and not guard.juvenile_group.is_alarm_frozen() and released == [Alarm.TEGU],
 		"last safe retreat clears the warning exactly once")
 	check(is_equal_approx(alarm.respite_remaining(), alarm.weak_respite_seconds)
-		and guard.encounter_clock._started_at == now[0], "warning clearance starts respite and resets the encounter wait")
+		and guard.encounter_clock._started_at == initial_wait, "warning clearance starts respite and preserves the encounter wait")
 	check(pack.members.size() == 2 and pack.occupied() and not pack.can_request_spawn(),
 		"live survivors retain the single group slot")
 	await frames(4)
 	check(released == [Alarm.TEGU], "remaining outside does not send another alarm end")
+	now[0] += alarm.weak_respite_seconds
+	await frames(3)
+	check(guard.encounter_clock._started_at == now[0] and pack.members.size() == 2 and pack.occupied(),
+		"reunion end resets the wait while live survivors retain the slot")
 
 
 func place_tegu(member: Tegu, point: Vector3) -> void:
@@ -385,6 +473,45 @@ func verify_warning_entry() -> void:
 		"first warning comes from real circle entry and other outside actors stay unregistered")
 
 
+func verify_random_water_spawn() -> void:
+	var pack = guard.tegu_pack
+	var group = guard.juvenile_group
+	var original: Vector3 = pack.center()
+	var origins := [original, Vector3(-1.0, original.y, -4.0), Vector3(2.0, original.y, -4.0),
+		Vector3(-4.0, original.y, -4.0), Vector3(5.0, original.y, -4.0)]
+	guard.alarm.clock = func() -> float: return 0.0
+	group.set_alarm_frozen(true)
+	tap(KEY_M)
+	for origin: Vector3 in origins:
+		check(group._can_place_formation(origin), "fixture is a valid juvenile formation at %s" % origin)
+		group._place_formation(origin)
+		var previous := PackedVector3Array()
+		for draw in 2:
+			var center: Vector3 = pack.center()
+			var requested_at := Time.get_ticks_usec()
+			tap(KEY_N)
+			await frames(1)
+			var positions := PackedVector3Array()
+			for member: Tegu in pack.members:
+				positions.append(member.spawn)
+			print("TEGU WATER center=", center, " draw=", draw, " us=", Time.get_ticks_usec() - requested_at, " points=", positions)
+			check(positions.size() == 3, "normal N admits one complete group at %s" % origin)
+			if positions.size() == 3:
+				for point in positions:
+					var radius := (point - center).slide(Vector3.UP).length()
+					check(radius > pack.spawn_min_radius_m and radius < pack.spawn_radius_m
+						and guard.map.can_swim_step(point, Vector3.ZERO, Basis.IDENTITY, pack._probe),
+						"spawn is water with body clearance and strictly inside the live band")
+				check(pack._separated(positions[0], positions[1]) and pack._separated(positions[0], positions[2])
+					and pack._separated(positions[1], positions[2]), "admitted peers have separate starts")
+			if draw == 1:
+				check(positions.size() == 3 and positions != previous, "a new N request at the same center draws fresh locations")
+			previous = positions
+			for member in pack.members.duplicate():
+				pack._remove(member)
+			await frames(4)
+
+
 func verify_range_preview() -> void:
 	var pack = guard.tegu_pack
 	var preview: Node3D = guard.get_node("GuardRangePreview")
@@ -442,11 +569,9 @@ func verify_range_preview() -> void:
 		check(distances.all(func(distance: float) -> bool: return distance > 24.0 and distance < 30.0),
 			"each real spawn is strictly outside 24 m and inside 30 m")
 		var exits: PackedVector3Array = pack.exit_points(pack.members[0])
-		var exit_radii: Array[float] = []
-		for ring in 3:
-			exit_radii.append((exits[ring * pack.direction_samples] - pack.center()).slide(Vector3.UP).length())
-		check(is_equal_approx(exit_radii[0], 30.0) and is_equal_approx(exit_radii[1], 27.0)
-			and is_equal_approx(exit_radii[2], 24.0), "the existing withdrawal search radii are preserved")
+		check(not exits.is_empty() and Array(exits).all(func(point: Vector3):
+			return pack.can_finish_withdrawal(pack.members[0], point)),
+			"withdrawal destinations are far from the mother and outside the warning ring")
 		pack.members[0].nest_danger_radius *= 0.5
 		pack.spawn_min_radius_m *= 0.75
 		pack.spawn_radius_m *= 1.25

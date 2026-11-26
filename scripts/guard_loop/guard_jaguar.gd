@@ -104,6 +104,10 @@ func threatens_juveniles() -> bool:
 	return has_live_actor(actor) and _retreat == Alarm.Disposition.CIRCLING and _tracking
 
 
+func pursuit_target() -> Node3D:
+	return actor if _retreat != Alarm.Disposition.CIRCLING and has_live_actor(actor) else null
+
+
 func is_patrol_candidate(target) -> bool:
 	return has_live_actor(target) and _retreat == Alarm.Disposition.CIRCLING and not _tracking \
 		and actor.encounter.state == "GUARD_PATROL" and _mother_chain_idle() \

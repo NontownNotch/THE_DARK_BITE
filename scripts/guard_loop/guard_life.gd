@@ -10,6 +10,7 @@ const Resolver = preload("res://scripts/level01/combat_resolver.gd")
 @export var jaguar_damage: int = 3
 @export var tegu_damage: int = 1
 
+var healing_blocked := false
 var active: bool:
 	get:
 		return not _failed
@@ -75,7 +76,7 @@ func register_attacker(actor: Node3D, resolver: Resolver, species: StringName) -
 
 func heal(animal: Node3D, amount: int) -> bool:
 	var receiver := receiver_for(animal)
-	if not active or receiver == null or amount <= 0:
+	if not active or healing_blocked or receiver == null or amount <= 0:
 		return false
 	var health := receiver.health
 	if health.hp == health.max_hp:
@@ -85,7 +86,7 @@ func heal(animal: Node3D, amount: int) -> bool:
 
 
 func restore_for_reunion() -> bool:
-	if not active:
+	if not active or healing_blocked:
 		return false
 	_mother_health.hp = _mother_health.max_hp
 	_juvenile_group_health.hp = _juvenile_group_health.max_hp
