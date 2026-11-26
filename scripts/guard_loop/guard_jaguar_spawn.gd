@@ -41,7 +41,11 @@ func reset() -> void:
 	_searched_cell = Vector3.INF
 
 
-func _sample(center: Vector3, minimum: float) -> Dictionary:
+func choose_near(center: Vector3, minimum: float, maximum: float, clear: Callable) -> Dictionary:
+	return _sample(center, minimum, maximum, clear)
+
+
+func _sample(center: Vector3, minimum: float, maximum := INF, clear := Callable()) -> Dictionary:
 	var water: MeshInstance3D = _map.water_plane
 	var size: Vector2 = (water.mesh as PlaneMesh).size
 	var span := maxf(_routes.attachment_distance, _clearance.radius * 2.0)
@@ -55,7 +59,9 @@ func _sample(center: Vector3, minimum: float) -> Dictionary:
 		var cell := Vector2(float(index % grid.x), floorf(float(index) / grid.x))
 		var local := (cell + Vector2(rng.randf(), rng.randf())) * cell_size - size * 0.5
 		var point := water.to_global(Vector3(local.x, 0.0, local.y))
-		if not _outside(point, center, minimum) or not _clear(point, point):
+		if not _outside(point, center, minimum) \
+				or (point - center).slide(Vector3.UP).length() > maximum \
+				or (clear.is_valid() and not clear.call(point)) or not _clear(point, point):
 			continue
 		var patrol := local_patrol(point, center)
 		if patrol.is_finite():

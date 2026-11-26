@@ -66,7 +66,8 @@ func advance() -> void:
 		_retry_at = now + spawn_retry_seconds
 		if _served:
 			_waits.clear()
-	_guard.jaguar.advance_replacement(now, spawn_retry_seconds)
+	for slot in _guard.jaguar.slots():
+		slot.advance_replacement(now, spawn_retry_seconds)
 
 
 func _on_alarm_ended(_species: StringName) -> void:

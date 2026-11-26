@@ -15,6 +15,8 @@ const Resolver = preload("res://scripts/level01/combat_resolver.gd")
 var pack
 var group_id: int
 var admitted := false
+var death_confirmed := false
+var bitten_while_withdrawing := false
 var _target: Node3D
 var _attack: Resolver
 var _attack_repeat_remaining := 0.0
@@ -164,8 +166,11 @@ func receive_attack(hit_data: Dictionary) -> bool:
 	if (not admitted or not pack.guard.can_spawn()
 			or not pack.guard.combat.is_committing_contact(self, source, hit_data)):
 		return false
+	var withdrawing: bool = behavior == Behavior.FLEE \
+		and pack.guard.pursuit.started_against_retreat(self, int(hit_data.attack_id))
 	if not super.receive_attack(hit_data):
 		return false
+	bitten_while_withdrawing = withdrawing
 	_cancel_lunge()
 	return true
 

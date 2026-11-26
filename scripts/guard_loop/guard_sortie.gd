@@ -87,6 +87,7 @@ func playtest_status() -> String:
 func _allows_sensing() -> bool:
 	return _guard.can_spawn() and not sensing_disabled and _guard.alarm.species == &"" \
 		and not _guard.jaguar.threatens_juveniles() and not _guard.pursuit.is_locked() \
+		and not _guard.pursuit.over_limit \
 		and not _guard.mother.returning
 
 

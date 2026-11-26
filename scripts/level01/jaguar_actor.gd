@@ -136,14 +136,12 @@ func receive_noise(event: Dictionary) -> void:
 		_noises.append(event.duplicate(true))
 
 func receive_attack(data: Dictionary) -> bool:
-	if guard_port != null and not guard_port.accepts_ambush():
-		return false
-	var combat = _loop.combat
-	var attacker: Node3D = _loop.bite.actor if guard_port != null and _loop._bite_available else _mother
-	if combat.is_committing_contact(self, attacker, data):
-		return health.receive_contact(data, combat, self, attacker)
 	if guard_port != null:
-		return false
+		var source: Node3D = _loop.bite.actor if _loop._bite_available else _mother
+		return guard_port.receive_ambush(data, source)
+	var combat = _loop.combat
+	if combat.is_committing_contact(self, _mother, data):
+		return health.receive_contact(data, combat, self, _mother)
 	return health.receive_attack(data)
 
 func receive_splash(origin: Vector3, forward: Vector3, duration: float) -> bool:

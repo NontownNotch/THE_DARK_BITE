@@ -192,7 +192,7 @@ Director.snapshot/restore只保存早期阶段/教学统计；不保存敌人/�
 
 ### 给 Agent
 
-`GuardJaguarEncounter` 持有本轮单豹及遭遇起因。副本通过 `JaguarActor.guard_port` 采用 GuardMap 边界、原扫掠路线和 P09 Motor。母体确认、追击、失视搜索、甩水以及 J09 受伤和重新武装仍走原执行链。守护声音调查在最终路段以实际水平位置进入巡逻接近半径时接续邻点。`JaguarMotion.search_points` 和 `JaguarRoutine.request_stalk` 接收可选路径查询，守护调查传入限制在线索邻域的 Territory 查询，实体 Motor 继续逐步扫掠。扑幼体的准备和碰撞结算分别复核许可、实际接触与同一接收器。母体遭遇的接收器在 CombatResolver 提交期间委托 GuardLife，统一扣血和去重。
+`GuardJaguarEncounter` 每实例持有一个豹名额及遭遇起因。副本通过 `JaguarActor.guard_port` 采用 GuardMap 边界、原扫掠路线和 P09 Motor。母体确认、追击、失视搜索、甩水以及 J09 受伤和重新武装仍走原执行链。守护声音调查在最终路段以实际水平位置进入巡逻接近半径时接续邻点。`JaguarMotion.search_points` 和 `JaguarRoutine.request_stalk` 接收可选路径查询，守护调查传入限制在线索邻域的 Territory 查询，实体 Motor 继续逐步扫掠。扑幼体的准备和碰撞结算分别复核许可、实际接触与同一接收器。母体遭遇的接收器在 CombatResolver 提交期间委托 GuardLife，统一扣血和去重。
 
 试玩菜单 Y 与按钮都经 `GuardJaguarEncounter.request_spawn()`。当前预演允许且活豹名额为空时，在下一物理帧尝试合法远点。两条补位路径都以整张水面为取样范围，核对距离、水域净空和本地首段水路。B 预览复用本次候选，生成时重新验证。豹先沿本地路线游开，随后用现有路线器寻找通往幼体所在水域的路，进圈仍受警报和喘息限制。同一只活豹退远后保留名额。死亡和活体离图从处置事件起，以对应基础间隔加一次额外抽样算自动补位截止。自动补位到点再核对警报、喘息和刷点，暂时受阻沿用原截止。Y 成功填补时消费旧自动补位。重开为空场。J/K/U 仍启动旧警报预演。
 
@@ -204,7 +204,7 @@ Director.snapshot/restore只保存早期阶段/教学统计；不保存敌人/�
 
 `GuardJaguarEncounter.sortie_succeeded` 在确认出击目标撤至安全区、活体离图或死亡时发出。第一口有效命中触发撤退时记录出击归因，即使母体先回巢，稍后确认撤离仍算出击成功。`GuardEncounterClock` 收到 `GuardAlarm.alarm_ended` 后挂起重置，每次仲裁结束按 `respite_remaining()` 检查到期。等待期间仍保留旧记录，若母体从内跨外的实际水平步进首次判为 `AWAY`，则提前清空三种记录并从帧末情境重新计时。提前结算会消费本次待重置。等待期间收到的出击成功并入本次重置。豹补位与喘息继续各自计时。公式见参数注册表。
 
-J09 有效首击当帧按豹的位置相对橙圈判定 `SAFE_RETREAT` 或 `LEFT_MAP`。清除首击驻留，受伤展示可随撤离播放。实际完成后以 `disposition_changed(actor, disposition)` 报告。守护豹提交水路移动时，P09 水中 Motor 可沿路径先移开再完成受阻转身。巡逻、追击、失视搜索和撤离统一读取浮力平衡高度的净空，实体碰撞和移动许可照常复核。圈内首击后，豹实际游到距实时幼体群严格超过 36 m 才恢复原巡逻，保留受伤记录。水中撤离优先按实际游泳高度检查水下净空。活体离场先沿既有巡逻水道绕过遮挡，再到出口。J09 击杀单报 `DEAD`。追杀统计留 G08。验证见 [试玩单](../../../docs/guard_loop/PLAYTEST.md)。
+J09 有效首击当帧按豹的位置相对橙圈判定 `SAFE_RETREAT` 或 `LEFT_MAP`。清除首击驻留，受伤展示可随撤离播放。实际完成后以 `disposition_changed(actor, disposition)` 报告。守护豹提交水路移动时，P09 水中 Motor 可沿路径先移开再完成受阻转身。巡逻、追击、失视搜索和撤离统一读取浮力平衡高度的净空，实体碰撞和移动许可照常复核。圈内首击后，豹实际游到距实时幼体群严格超过 36 m 才恢复原巡逻，保留受伤记录。水中撤离优先按实际游泳高度检查水下净空。活体离场先沿既有巡逻水道绕过遮挡，再到出口。J09 击杀单报 `DEAD`。撤游时依旧复核重新接近和侧后伏击。验证见 [试玩单](../../../docs/guard_loop/PLAYTEST.md)。
 
 ## G07 过度追逐与自主回归
 
@@ -217,3 +217,15 @@ J09 有效首击当帧按豹的位置相对橙圈判定 `SAFE_RETREAT` 或 `LEFT
 `GuardPursuit` 读取蜥群首杀后的 FLEE 成员、仍在场的守护撤退豹、InputGateway 的前进意向及母体移动后真实水平位移。达线只接受一次请求。守护根节点取消在途攻击和甩水，调用 `Mother.begin_return` 并在物理帧更新实时群中心。Mother Motor 在群中心移出既有路径到达余量时重新规划。确认路径不可达后释放移动给玩家，禁用期限继续。RETURN 期间移动导航优先，禁止新攻击与甩水。
 
 禁用期限从请求时刻开始，读取同一守护时钟。禁疗同时覆盖 `heal` 和 `restore_for_reunion`。GuardSortie 暂停主动感知查询并清空旧方位，解禁后走原静止、警报和真实巡逻豹检查。返航开始以 `FeedbackManager.report_guard_event(&"forced_return", &"guard")` 发送语义事件供订阅。场景重载清除连续计时、期限、导航和旧位置信息。
+
+## G08 越界次数与额外美洲豹
+
+### 给设计者
+
+追咬撤游的泰加蜥和逃豹会分别更新菜单计数。每累计三次，留意幼体附近新来的豹，场上最多五只。蜥警报在响时，新豹会等到解除。几只豹同时威胁幼体时，驱退其中一只后继续看幼体的橙边。按 R 重开可重新感知远处巡逻豹。
+
+### 给 Agent
+
+`GuardPursuit.begin_attack` 在输入意向被受理时保存攻击编号及在撤实体。蜥在接触提交前复核 FLEE，群组只消费首杀之后已合格的首次确认死亡。豹由 `JaguarActor.receive_attack` 委托独立名额的 `receive_ambush`，以接触前撤退和原 `JaguarStealthHealth` 接收结果计每次攻击至多一分。
+
+首次越界结束现有出击记忆，禁用 GuardSortie 感知和 GuardAlarm 当前及后续喘息，经 FeedbackManager 发 `pursuit_limit_reached`。每完整达到一次临界间隔增加一个名额，总量含原名额最多五个。额外名额由 GuardJaguarEncounter 复用同一场景配置独立实例化，普通补位逐名额运行。所有待近刷名额在 `frame_resolved` 后按原警报许可逐个尝试，按当刻群中心核对近刷点及在场同伴净空。各豹独立接收感知、噪声、甩水和命中，警报仲裁按同种有效来源实例追踪。重载场景清除累计、越界和额外名额。见 [验收](../../../docs/guard_loop/PLAYTEST.md)。

@@ -19,6 +19,7 @@ var species: StringName
 var _requests: Dictionary[int, Dictionary] = {}
 var _sources: Dictionary[int, WeakRef] = {}
 var _respite_until := 0.0
+var _respite_disabled := false
 var _active := true
 
 
@@ -28,7 +29,14 @@ func _ready() -> void:
 
 
 func respite_remaining() -> float:
+	if _respite_disabled:
+		return 0.0
 	return maxf(0.0, _respite_until - clock.call())
+
+
+func cancel_round_respite() -> void:
+	_respite_disabled = true
+	_respite_until = 0.0
 
 
 func can_spawn_tegu() -> bool:
@@ -88,7 +96,8 @@ func _physics_process(_delta: float) -> void:
 		var ended := species
 		species = &""
 		var duration := strong_respite_seconds if ended == JAGUAR else weak_respite_seconds
-		_respite_until = now + maxf(0.0, duration)
+		if not _respite_disabled:
+			_respite_until = now + maxf(0.0, duration)
 		alarm_ended.emit(ended)
 	if not _active:
 		return
@@ -129,7 +138,7 @@ func _winner(batch: Dictionary, ids: Array, now: float) -> StringName:
 
 
 func _allows_entry_at(kind: StringName, now: float) -> bool:
-	return _active and kind in [TEGU, JAGUAR] and now >= _respite_until \
+	return _active and kind in [TEGU, JAGUAR] and (_respite_disabled or now >= _respite_until) \
 		and (species == &"" or species == kind)
 
 

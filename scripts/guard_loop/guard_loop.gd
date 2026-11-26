@@ -22,6 +22,7 @@ const EncounterClock = preload("res://scripts/guard_loop/guard_encounter_clock.g
 @export var pursuit_seconds := 4.0
 @export_range(0.0, 1.0, 0.01) var pursuit_alignment := 0.75
 @export var pursuit_lockout_seconds := 20.0
+@export_range(1, 20, 1, "or_greater") var pursuit_limit := 3
 
 @onready var gateway = $InputGateway
 @onready var mother = $MotherPlaceholder
@@ -143,8 +144,9 @@ func _physics_process(delta: float) -> void:
 	if _bite_available:
 		bite.advance_main(delta)
 		bite.sample_terrain(delta, interrupted)
-	if can_spawn():
-		jaguar.advance(delta)
+	for slot in jaguar.slots():
+		if can_spawn():
+			slot.advance(delta)
 	if can_spawn():
 		tegu_pack.advance(delta)
 	if bite_reactions != null:
@@ -162,12 +164,13 @@ func _physics_process(delta: float) -> void:
 	if not chained.is_empty() or (_bite_available and bite.take_water_request()) \
 			or (intent.attack_pressed and not mother.is_dashing()):
 		var accepted: bool = bite.request_main() if _bite_available else combat.request_attack()
-		if accepted and trigger_controls:
-			feedback.attack_triggered("normal")
+		if accepted:
+			pursuit.begin_attack(combat.attack_id)
+			if trigger_controls:
+				feedback.attack_triggered("normal")
 	if not _bite_available:
 		var targets: Array = tegu_pack.members.duplicate()
-		if is_instance_valid(jaguar.actor) and jaguar.actor.active_in_level:
-			targets.append(jaguar.actor)
+		targets.append_array(jaguar.live_actors())
 		combat.advance(delta, mother, targets)
 
 
@@ -194,6 +197,7 @@ func _sample_juvenile_water(delta: float) -> void:
 
 func _advance_encounters() -> void:
 	if can_spawn():
+		jaguar.try_special_spawn()
 		sortie.resolve()
 		encounter_clock.advance()
 
@@ -220,8 +224,7 @@ func guard_status() -> Dictionary:
 		"alarm": alarm.species,
 		"mother": 1, "juveniles": juvenile_positions().size(),
 		"tegu": maxi(live_tegu, alarm.source_count(GuardAlarm.TEGU)),
-		"jaguar": maxi(int(is_instance_valid(jaguar.actor) and jaguar.actor.visible and jaguar.actor.active_in_level),
-			alarm.source_count(GuardAlarm.JAGUAR))}
+		"jaguar": maxi(jaguar.live_actors().size(), alarm.source_count(GuardAlarm.JAGUAR))}
 
 
 ## The round gate. Tegu producers also need alarm.can_spawn_tegu().

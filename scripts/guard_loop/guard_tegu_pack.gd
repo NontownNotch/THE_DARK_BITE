@@ -382,6 +382,9 @@ func _admit(source: Tegu) -> void:
 
 
 func confirm_death(member: Tegu) -> void:
+	if member.death_confirmed or not members.has(member):
+		return
+	member.death_confirmed = true
 	if guard.bite_reactions != null:
 		guard.bite_reactions.unbind_guard_target(member)
 	guard.alarm.report_disposition(member, Alarm.Disposition.DEAD)
@@ -391,6 +394,8 @@ func confirm_death(member: Tegu) -> void:
 		for peer in members:
 			if peer != member:
 				peer.withdraw()
+	elif member.bitten_while_withdrawing and guard.can_spawn():
+		guard.pursuit.confirm_tegu_kill()
 	member_killed.emit(member.group_id, member.enemy_id, first)
 
 

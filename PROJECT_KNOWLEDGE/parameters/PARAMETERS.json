@@ -106459,7 +106459,7 @@
     "proposed_design_value": "N/A",
     "current_implementation_value": "8.0",
     "default_value": "8.0",
-    "runtime_effective_value": "解除时开始 8.0 s，截止时刻允许重新申请。",
+    "runtime_effective_value": "越界前解除时开始 8.0 s；越界后当前及后续均为 0 s。",
     "data_type": "float",
     "unit": "s",
     "minimum": "0",
@@ -106468,7 +106468,8 @@
     "step": "UNKNOWN",
     "formula_ids": [
         "F-G03-GUARD-RESPITE",
-        "F-G04-TEGU-CONTACT-AND-WITHDRAW"
+        "F-G04-TEGU-CONTACT-AND-WITHDRAW",
+        "F-G08-GUARD-PURSUIT-LIMIT"
     ],
     "calculation_dependencies": [
         "PAR-FLOW-GUARD-STRONG-RESPITE-SECONDS"
@@ -106512,12 +106513,13 @@
             "after": "8.0",
             "reason": "G04 新增守护副本消费或验证范围。原默认和正式设计值沿用。",
             "approval": "原批准状态保留"
-        }
+        },
+        {"date":"2026-11-26","git_commit":"3e6ed068 + G08 workspace","before":"解除后 8 s","after":"越界前 8 s，越界后 0 s","reason":"G08 取消本局当前及未来喘息。","approval":"用户 G08 指定"}
     ],
     "design_status": "CONFIRMED",
     "implementation_status": "VERIFIED",
-    "verification_scope": "G03 同入口假时钟检查 7.99 s 和 8.00 s；真实敌人和设备 UNVERIFIED。",
-    "evidence_refs": ["logs/agent_workflow/g03/alarm-final-engine.log"]
+    "verification_scope": "G03 同入口检查 7.99 s 和 8.00 s；G08 检查越界后弱警报解除首帧获准近刷。实窗和设备 UNVERIFIED。",
+    "evidence_refs": ["logs/agent_workflow/g03/alarm-final-engine.log", "logs/agent_workflow/g08/g08.txt"]
 },
 {
     "parameter_id": "PAR-FLOW-GUARD-STRONG-RESPITE-SECONDS",
@@ -106530,7 +106532,7 @@
     "proposed_design_value": "N/A",
     "current_implementation_value": "15.0",
     "default_value": "15.0",
-    "runtime_effective_value": "解除时开始 15.0 s，截止时刻允许重新申请。",
+    "runtime_effective_value": "越界前解除时开始 15.0 s；越界后当前及后续均为 0 s。",
     "data_type": "float",
     "unit": "s",
     "minimum": "0",
@@ -106538,7 +106540,8 @@
     "range_scope": "计算截止时对持续时间设零下限。",
     "step": "UNKNOWN",
     "formula_ids": [
-        "F-G03-GUARD-RESPITE"
+        "F-G03-GUARD-RESPITE",
+        "F-G08-GUARD-PURSUIT-LIMIT"
     ],
     "calculation_dependencies": [
         "PAR-FLOW-GUARD-WEAK-RESPITE-SECONDS"
@@ -106573,12 +106576,13 @@
             "after": "15.0",
             "reason": "G03 增加解除后的共用门禁。",
             "approval": "用户 G03 指定"
-        }
+        },
+        {"date":"2026-11-26","git_commit":"3e6ed068 + G08 workspace","before":"解除后 15 s","after":"越界前 15 s，越界后 0 s","reason":"G08 取消本局当前及未来喘息。","approval":"用户 G08 指定"}
     ],
     "design_status": "CONFIRMED",
     "implementation_status": "VERIFIED",
-    "verification_scope": "G03 同入口假时钟检查 14.99 s 和 15.00 s；真实敌人和设备 UNVERIFIED。",
-    "evidence_refs": ["logs/agent_workflow/g03/alarm-final-engine.log"]
+    "verification_scope": "G03 同入口检查 14.99 s 和 15.00 s；G08 验证越界清当前强喘息并阻止后续强喘息。实窗和设备 UNVERIFIED。",
+    "evidence_refs": ["logs/agent_workflow/g03/alarm-final-engine.log", "logs/agent_workflow/g08/g08.txt"]
 },
 {
     "parameter_id": "PAR-FLOW-GUARD-REUNION-RADIUS-M",
@@ -108000,7 +108004,7 @@
     "english_name": "juvenile_detection_radius_m",
     "system": "encounters",
     "category": "detection",
-    "purpose": "限定豹接近幼体的许可与恢复追踪边界。",
+    "purpose": "限定豹接近幼体的许可与恢复追踪边界，兼作额外名额首次近刷的含等号上界。",
     "official_design_value": "30.0",
     "proposed_design_value": "N/A",
     "current_implementation_value": "30.0",
@@ -108009,31 +108013,33 @@
     "data_type": "float",
     "unit": "m",
     "range_scope": "生成要求正的强警报半径 < 此值 < 刷新内界。",
-    "formula_ids": ["F-G05-GUARD-JAGUAR"],
+    "formula_ids": ["F-G05-GUARD-JAGUAR", "F-G08-GUARD-PURSUIT-LIMIT"],
     "calculation_dependencies": ["PAR-ENCOUNTERS-GUARD-JAGUAR-STRONG-WARNING-RADIUS-M", "PAR-ENCOUNTERS-GUARD-JAGUAR-SPAWN-MIN-RADIUS-M"],
     "affected_modules": ["scripts/guard_loop/guard_alarm.gd", "scripts/guard_loop/guard_jaguar.gd", "scripts/guard_loop/guard_range_preview.gd"],
     "file_path": "scripts/guard_loop/guard_jaguar.gd",
     "scene_name": "main_guard.tscn",
     "node_path": "script",
     "script_or_resource_property": "juvenile_detection_radius_m",
-    "source_line": 10,
+    "source_line": 22,
     "git_commit": "1f29de2c5bcb3c274ca739586fb0ae11d194c1dc + G05 workspace",
     "last_verified": "2026-11-26",
     "scene_overrides": [],
     "runtime_assignments": [],
     "use_sites": [
         {"file": "scripts/guard_loop/guard_jaguar.gd", "node": "GuardJaguarEncounter", "property": "motion, juvenile entry and radius validation"},
-        {"file": "scripts/guard_loop/guard_range_preview.gd", "node": "GuardRangePreview", "property": "JaguarDetectionRange"}
+        {"file": "scripts/guard_loop/guard_range_preview.gd", "node": "GuardRangePreview", "property": "JaguarDetectionRange"},
+        {"file": "scripts/guard_loop/guard_jaguar.gd", "node": "GuardJaguarExtraEncounter2…5", "property": "_spawn 的近刷上界"}
     ],
     "history": [
         {"date": "2026-11-26", "before": "N/A", "after": "22.0", "reason": "G05 提供可观察的先感知后报警时段。", "approval": "试玩值待确认"},
         {"date": "2026-11-26", "git_commit": "1f29de2c5bcb3c274ca739586fb0ae11d194c1dc + G05 workspace", "before": "22.0", "after": "24.0", "reason": "用户指定豹感知幼体半径。", "approval": "CONFIRMED"},
-        {"date": "2026-11-26", "git_commit": "1f29de2c5bcb3c274ca739586fb0ae11d194c1dc + G05 workspace", "before": "24.0", "after": "30.0", "reason": "用户要求扩大豹感知幼体边界。", "approval": "CONFIRMED"}
+        {"date": "2026-11-26", "git_commit": "1f29de2c5bcb3c274ca739586fb0ae11d194c1dc + G05 workspace", "before": "24.0", "after": "30.0", "reason": "用户要求扩大豹感知幼体边界。", "approval": "CONFIRMED"},
+        {"date":"2026-11-26","git_commit":"3e6ed068 + G08 workspace","before":"30 m 感知门槛","after":"30 m 感知与近刷上界","reason":"G08 新豹出生于感知范围内。","approval":"用户 G08 指定"}
     ],
     "design_status": "CONFIRMED",
     "implementation_status": "VERIFIED",
-    "verification_scope": "正常守护入口检查感知圈几何、实际进入顺序、守巢撤至圈外。实窗和设备 UNVERIFIED。",
-    "evidence_refs": ["logs/agent_workflow/g05/probe-alarm-engine.log", "logs/agent_workflow/g05_jaguar_far_spawn/ranges-replay-engine.log", "logs/agent_workflow/g05_jaguar_far_spawn/far-spawns-final-engine.log", "logs/agent_workflow/g05_jaguar_sense_30/jaguar-ranges-replay-engine.log", "logs/agent_workflow/g05_jaguar_sense_30/guard-water-route-engine.log"]
+    "verification_scope": "正常入口检查感知圈几何、进入顺序、退至圈外。G08 检查首次近刷在半径内且进入真实追踪。实窗、全部水域和设备 UNVERIFIED。",
+    "evidence_refs": ["logs/agent_workflow/g05/probe-alarm-engine.log", "logs/agent_workflow/g05_jaguar_far_spawn/ranges-replay-engine.log", "logs/agent_workflow/g05_jaguar_far_spawn/far-spawns-final-engine.log", "logs/agent_workflow/g05_jaguar_sense_30/jaguar-ranges-replay-engine.log", "logs/agent_workflow/g05_jaguar_sense_30/guard-water-route-engine.log", "logs/agent_workflow/g08/g08.txt"]
 },
 {
     "parameter_id": "PAR-ENCOUNTERS-GUARD-JAGUAR-STRONG-WARNING-RADIUS-M",
@@ -108041,7 +108047,7 @@
     "english_name": "strong_warning_radius_m",
     "system": "encounters",
     "category": "detection",
-    "purpose": "跟踪已靠近幼体的豹并提交强警报。",
+    "purpose": "跟踪已靠近幼体的豹并提交强警报，兼作额外名额首次近刷的严格下界。",
     "official_design_value": "UNKNOWN",
     "proposed_design_value": "19.0",
     "current_implementation_value": "19.0",
@@ -108050,21 +108056,23 @@
     "data_type": "float",
     "unit": "m",
     "range_scope": "启动要求此值大于零且严格小于豹感知幼体半径。",
-    "formula_ids": ["F-G05-GUARD-JAGUAR"],
+    "formula_ids": ["F-G05-GUARD-JAGUAR", "F-G08-GUARD-PURSUIT-LIMIT"],
     "calculation_dependencies": ["PAR-ENCOUNTERS-GUARD-JAGUAR-JUVENILE-DETECTION-RADIUS-M"],
     "affected_modules": ["scripts/guard_loop/guard_alarm.gd", "scripts/guard_loop/guard_jaguar.gd"],
     "file_path": "scripts/guard_loop/guard_jaguar.gd",
     "scene_name": "main_guard.tscn",
     "node_path": "script",
     "script_or_resource_property": "strong_warning_radius_m",
-    "source_line": 11,
+    "source_line": 23,
     "git_commit": "1f29de2c5bcb3c274ca739586fb0ae11d194c1dc + G05 workspace",
     "last_verified": "2026-11-26",
     "scene_overrides": [],
     "runtime_assignments": [],
-    "use_sites": [{"file": "scripts/guard_loop/guard_jaguar.gd", "node": "GuardJaguarEncounter", "property": "advance"}],
+    "use_sites": [{"file": "scripts/guard_loop/guard_jaguar.gd", "node": "GuardJaguarEncounter", "property": "advance"},
+        {"file": "scripts/guard_loop/guard_jaguar.gd", "node": "GuardJaguarExtraEncounter2…5", "property": "_spawn 的近刷下界"}],
     "history": [
-        {"date": "2026-11-26", "before": "N/A", "after": "19.0", "reason": "G05 让守巢可先观察豹转向，再看到幼体报警。", "approval": "试玩值待确认"}
+        {"date": "2026-11-26", "before": "N/A", "after": "19.0", "reason": "G05 让守巢可先观察豹转向，再看到幼体报警。", "approval": "试玩值待确认"},
+        {"date":"2026-11-26","git_commit":"3e6ed068 + G08 workspace","before":"19 m 强警报范围","after":"19 m 强警报范围并为近刷严格下界","reason":"留出先看到新豹接近再报警的距离。","approval":"PROPOSED"}
     ],
     "design_status": "PROPOSED",
     "implementation_status": "VERIFIED",
@@ -108077,7 +108085,7 @@
     "english_name": "spawn_min_radius_m",
     "system": "encounters",
     "category": "spawn",
-    "purpose": "整图水域刷点与圈内首击后退远完成到幼体实时群中心的严格距离下界。",
+    "purpose": "整图普通远刷与圈内首击后退远完成到幼体实时群中心的严格距离下界。",
     "official_design_value": "36.0",
     "proposed_design_value": "N/A",
     "current_implementation_value": "36.0",
@@ -108085,15 +108093,15 @@
     "runtime_effective_value": "36.0 m，守护副本默认，无场景覆盖。",
     "data_type": "float",
     "unit": "m",
-    "range_scope": "刷新及退远完成必须严格大于此值，配置必须大于幼体感知半径。",
-    "formula_ids": ["F-G05-GUARD-JAGUAR"],
+    "range_scope": "普通远刷及退远完成必须严格大于此值，配置必须大于幼体感知半径。",
+    "formula_ids": ["F-G05-GUARD-JAGUAR", "F-G08-GUARD-PURSUIT-LIMIT"],
     "calculation_dependencies": ["PAR-ENCOUNTERS-GUARD-JAGUAR-JUVENILE-DETECTION-RADIUS-M"],
     "affected_modules": ["scripts/guard_loop/guard_jaguar.gd", "scripts/guard_loop/guard_jaguar_spawn.gd", "scripts/guard_loop/guard_range_preview.gd"],
     "file_path": "scripts/guard_loop/guard_jaguar.gd",
     "scene_name": "main_guard.tscn",
     "node_path": "script",
     "script_or_resource_property": "spawn_min_radius_m",
-    "source_line": 21,
+    "source_line": 24,
     "git_commit": "1f29de2c5bcb3c274ca739586fb0ae11d194c1dc + G05 workspace",
     "last_verified": "2026-11-26",
     "scene_overrides": [],
@@ -108796,5 +108804,43 @@
     "design_status": "PROPOSED", "implementation_status": "VERIFIED", "last_verified": "2026-11-26",
     "verification_scope": "同入口验证到期前一帧与到期、单次补偿团聚以及重开。 实窗与设备 UNVERIFIED。",
     "evidence_refs": ["logs/agent_workflow/g07/pursuit-second.txt"]
+},
+{
+    "parameter_id": "PAR-FLOW-GUARD-PURSUIT-LIMIT",
+    "chinese_name": "守护撤退追杀累计间隔", "english_name": "pursuit_limit", "system": "flow", "category": "guard",
+    "purpose": "撤退蜥确认击杀和有效逃豹攻击每满此间隔解锁一席，首次满额触发本局越界。",
+    "official_design_value": "3", "proposed_design_value": "3", "current_implementation_value": "3",
+    "default_value": "3", "runtime_effective_value": "3。正常守护入口无场景覆盖，以 max(1, pursuit_limit) 计算完整间隔。",
+    "data_type": "int", "unit": "次", "minimum": "1", "maximum": "UNKNOWN", "step": "1",
+    "range_scope": "运行判定设 1 为下限。Inspector 滑条显示 1–20，可输入更大值。",
+    "file_path": "scripts/guard_loop/guard_loop.gd", "scene_name": "main_guard.tscn", "node_path": ".",
+    "script_or_resource_property": "pursuit_limit", "source_line": 25, "git_commit": "3e6ed068 + G08 workspace",
+    "scene_overrides": [], "runtime_assignments": [], "formula_ids": ["F-G08-GUARD-PURSUIT-LIMIT"],
+    "calculation_dependencies": ["PAR-ENCOUNTERS-GUARD-JAGUAR-MAX-COUNT"],
+    "affected_modules": ["scripts/guard_loop/guard_pursuit.gd","scripts/guard_loop/guard_alarm.gd","scripts/guard_loop/guard_jaguar.gd","scripts/guard_loop/guard_sortie.gd"],
+    "use_sites": [{"file":"scripts/guard_loop/guard_pursuit.gd","node":"GuardPursuit","property":"_check_limit"}],
+    "history": [{"date":"2026-11-26","git_commit":"3e6ed068 + G08 workspace","before":"无累计界限","after":"3","reason":"G08 独立试玩值。","approval":"PROPOSED"},{"date":"2026-11-26","git_commit":"3e6ed068 + G08 stacking workspace","before":"只在第 3 次增加一席","after":"每完整累计 3 次增加一席","reason":"用户确认逐档叠加。","approval":"CONFIRMED"}],
+    "design_status": "CONFIRMED", "implementation_status": "VERIFIED", "last_verified": "2026-11-26",
+    "verification_scope": "正常入口验证混合达线、跨组、每档前后及 15 次封顶。后续档用确认结果夹具。实窗、自由追咬与设备 UNVERIFIED。",
+    "evidence_refs": ["logs/agent_workflow/g08/g08.txt","logs/agent_workflow/g08_stacking/g08-final.txt"]
+},
+{
+    "parameter_id": "PAR-ENCOUNTERS-GUARD-JAGUAR-MAX-COUNT",
+    "chinese_name": "守护美洲豹总名额上限", "english_name": "MAX_JAGUARS", "system": "encounters", "category": "spawn",
+    "purpose": "限制本局可用豹总名额，原始名额计入。",
+    "official_design_value": "5", "proposed_design_value": "5", "current_implementation_value": "5",
+    "default_value": "5", "runtime_effective_value": "5，含原始名额。由 GuardJaguarEncounter 的脚本常量约束。",
+    "data_type": "int", "unit": "只", "minimum": "1", "maximum": "5", "step": "1",
+    "range_scope": "名额从 1 起，解锁时以 5 封顶。",
+    "file_path": "scripts/guard_loop/guard_jaguar.gd", "scene_name": "main_guard.tscn", "node_path": "GuardJaguarEncounter",
+    "script_or_resource_property": "MAX_JAGUARS", "source_line": 11, "git_commit": "3e6ed068 + G08 stacking workspace",
+    "scene_overrides": [], "runtime_assignments": [], "formula_ids": ["F-G08-GUARD-PURSUIT-LIMIT"],
+    "calculation_dependencies": ["PAR-FLOW-GUARD-PURSUIT-LIMIT"],
+    "affected_modules": ["scripts/guard_loop/guard_jaguar.gd","scripts/guard_loop/guard_pursuit.gd"],
+    "use_sites": [{"file":"scripts/guard_loop/guard_jaguar.gd","node":"GuardJaguarEncounter","property":"unlock_slots"}],
+    "history": [{"date":"2026-11-26","git_commit":"3e6ed068 + G08 stacking workspace","before":"2","after":"5","reason":"用户要求逐档叠加且最多五只。","approval":"CONFIRMED"}],
+    "design_status": "CONFIRMED", "implementation_status": "VERIFIED", "last_verified": "2026-11-26",
+    "verification_scope": "正常入口检查五个独立在场实例、15 次仍不解锁第六只、Y 满额拒绝及第五席普通远刷补位。实窗与设备 UNVERIFIED。",
+    "evidence_refs": ["logs/agent_workflow/g08_stacking/g08-final.txt"]
 }
 ]

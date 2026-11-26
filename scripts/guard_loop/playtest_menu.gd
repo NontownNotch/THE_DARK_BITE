@@ -139,6 +139,7 @@ func _process(_delta: float) -> void:
 		var pursuit_status: String = _guard.pursuit.playtest_status()
 		if not pursuit_status.is_empty():
 			_status.text += "\n" + pursuit_status
+		_status.text += "\n" + _guard.pursuit.tally_status()
 		if not _teleport_status.is_empty():
 			_status.text += "\n" + _teleport_status
 		_teleport_button.disabled = not _guard.can_spawn()

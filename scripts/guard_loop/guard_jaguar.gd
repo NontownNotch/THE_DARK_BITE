@@ -8,6 +8,7 @@ const ActorScene = preload("res://scenes/level01/jaguar_actor.tscn")
 const Alarm = preload("res://scripts/guard_loop/guard_alarm.gd")
 const WaterSettings = preload("res://resources/animal/p07_water_settings.tres")
 const Fit = preload("res://resources/animal/p11_collision_fit.tres")
+const MAX_JAGUARS := 5
 const PLAYTEST_STATES := {
 	"GUARD_PATROL": "巡逻", "ROUTINE": "巡逻", "APPROACH_JUVENILES": "转向幼体",
 	"PAUSE_BEFORE_JUVENILE_ATTACK": "停在幼体旁", "ATTACK_JUVENILE": "扑幼体",
@@ -38,6 +39,9 @@ var active_hunt: bool:
 		return is_instance_valid(actor) and guard.sortie.target == actor
 var last_disposition := Alarm.Disposition.CIRCLING
 var _spawn_pending := false
+var _near_spawn_pending := false
+var _extra_slots: Array[Node] = []
+var _slot_number := 1
 var _preview_suspended := false
 var _replacement_at := INF
 var _replacement_rng := RandomNumberGenerator.new()
@@ -68,12 +72,51 @@ func bind(round_root) -> void:
 	_swim_hull.height = _swim_hull.radius * 2.0
 
 
+func slots() -> Array:
+	return [self] + _extra_slots
+
+
+func live_actors() -> Array[Node3D]:
+	var actors: Array[Node3D] = []
+	for slot in slots():
+		if slot.has_live_actor(slot.actor):
+			actors.append(slot.actor)
+	return actors
+
+
+func unlock_slots(capacity: int) -> void:
+	for number in range(_extra_slots.size() + 2, mini(capacity, MAX_JAGUARS) + 1):
+		# Duplicate scene configuration only. Each slot owns its runtime and actor.
+		var slot = duplicate(DUPLICATE_SCRIPTS)
+		slot.name = "GuardJaguarExtraEncounter%d" % number
+		slot._slot_number = number
+		slot._near_spawn_pending = true
+		guard.add_child(slot)
+		slot.bind(guard)
+		_extra_slots.append(slot)
+
+
+func pending_near_count() -> int:
+	var pending := 0
+	for slot in _extra_slots:
+		pending += int(slot._near_spawn_pending)
+	return pending
+
+
+func try_special_spawn() -> void:
+	if _extra_slots.is_empty() or _preview_suspended or not guard.alarm.allows_entry(Alarm.JAGUAR):
+		return
+	for slot in _extra_slots:
+		if slot._near_spawn_pending:
+			slot._spawn(true)
+
+
 func advance(delta: float) -> void:
 	if _preview_suspended:
 		return
 	if _spawn_pending:
 		_spawn_pending = false
-		if can_request_spawn():
+		if _can_fill_slot():
 			_spawn()
 	if not is_instance_valid(actor):
 		return
@@ -119,20 +162,27 @@ func sense_patrol() -> Node3D:
 
 
 func can_request_spawn() -> bool:
-	# The playtest request can fill the empty slot ahead of automatic replacement.
-	return not _spawn_pending and not _preview_suspended and guard.can_spawn() and not has_live_actor(actor)
+	for slot in slots():
+		if not slot._spawn_pending and slot._can_fill_slot():
+			return true
+	return false
 
 
 func request_spawn() -> bool:
-	if not can_request_spawn():
-		return false
-	_spawn_pending = true
-	return true
+	for slot in slots():
+		if not slot._spawn_pending and slot._can_fill_slot():
+			slot._spawn_pending = true
+			return true
+	return false
+
+
+func _can_fill_slot() -> bool:
+	return not _near_spawn_pending and not _preview_suspended and guard.can_spawn() and not has_live_actor(actor)
 
 
 func advance_replacement(now: float, retry_seconds: float) -> void:
 	if not is_finite(_replacement_at) or now < maxf(_replacement_at, _spawn_retry_at) \
-			or not can_request_spawn() or guard.alarm.species != &"" or not guard.alarm.allows_entry(Alarm.JAGUAR):
+			or _spawn_pending or not _can_fill_slot() or guard.alarm.species != &"" or not guard.alarm.allows_entry(Alarm.JAGUAR):
 		return
 	_spawn()
 	if is_finite(_replacement_at):
@@ -143,7 +193,22 @@ func accepts_ambush() -> bool:
 	return guard.can_spawn() and not _preview_suspended and _retreat == Alarm.Disposition.CIRCLING
 
 
+func receive_ambush(data: Dictionary, attacker: Node3D) -> bool:
+	if not guard.can_spawn() or not has_live_actor(actor):
+		return false
+	var id := int(data.get("attack_id", 0))
+	var pursuit_hit: bool = _retreat != Alarm.Disposition.CIRCLING \
+		and guard.pursuit.started_against_retreat(actor, id)
+	if not actor.health.receive_contact(data, guard.combat, actor, attacker):
+		return false
+	if pursuit_hit:
+		guard.pursuit.confirm_jaguar_hit(id)
+	return true
+
+
 func enter_alarm_preview() -> bool:
+	if not _extra_slots.is_empty():
+		return false
 	if is_instance_valid(actor) and (guard.alarm.has_source(actor) or active_hunt):
 		return false
 	if not _preview_suspended and is_instance_valid(actor):
@@ -157,6 +222,13 @@ func enter_alarm_preview() -> bool:
 
 
 func playtest_status() -> String:
+	var status := _slot_status()
+	for slot in _extra_slots:
+		status += "\n%d 号%s" % [slot._slot_number, slot._slot_status()]
+	return status
+
+
+func _slot_status() -> String:
 	if _preview_suspended:
 		return "美洲豹：警报预演 · 按 R 重开"
 	if last_disposition == Alarm.Disposition.LEFT_MAP:
@@ -196,14 +268,20 @@ func _valid_radii() -> bool:
 		and juvenile_detection_radius_m < spawn_min_radius_m
 
 
-func _spawn() -> void:
+func _spawn(near_juveniles := false) -> void:
 	if patrol_paths.is_empty() or not _valid_radii():
 		return
 	_patrol_index = patrol_paths.size() - 1
-	var choice: Dictionary = _spawn_sampler.choose(center(), spawn_min_radius_m)
+	var choice: Dictionary
+	if near_juveniles:
+		choice = _spawn_sampler.choose_near(center(), strong_warning_radius_m,
+			juvenile_detection_radius_m, _near_spawn_clear)
+	else:
+		choice = _spawn_sampler.choose(center(), spawn_min_radius_m)
 	spawn_point = choice.get("point", Vector3.INF)
 	if not spawn_point.is_finite():
 		return
+	_near_spawn_pending = false
 	if is_instance_valid(actor):
 		actor.queue_free()
 		guard.remove_child(actor)
@@ -222,7 +300,7 @@ func _spawn() -> void:
 	_repath = 0.0
 	actor = ActorScene.instantiate()
 	actor.guard_port = self
-	actor.name = "GuardJaguar"
+	actor.name = "GuardJaguar" if _slot_number == 1 else "GuardJaguarExtra%d" % _slot_number
 	guard.add_child(actor)
 	var facing := (_destination - spawn_point).slide(Vector3.UP)
 	actor.rotation.y = atan2(-facing.x, -facing.z)
@@ -252,6 +330,16 @@ func _spawn() -> void:
 			_peer_core = Fit.install_peer_core(body, guard.mother._motor.avoidance.peer_layer)
 			var torso: CollisionShape3D = body.get_node("BodyCollision")
 			guard.bite.add_guard_target(actor, body, actor.motion._body, torso.position, torso.shape)
+
+
+func _near_spawn_clear(point: Vector3) -> bool:
+	var separation := _swim_hull.radius * 2.0
+	if (point - guard.mother.global_position).slide(Vector3.UP).length() <= separation:
+		return false
+	for peer in guard.jaguar.live_actors():
+		if (point - peer.global_position).slide(Vector3.UP).length() <= separation:
+			return false
+	return true
 
 
 func advance_behavior(delta: float) -> bool:
@@ -528,6 +616,8 @@ func _detach_targets() -> void:
 	if is_instance_valid(_peer_core):
 		_peer_core.collision_layer = 0
 	guard.splash.targets.erase(actor)
+	if guard.noise.noise_emitted.is_connected(actor.receive_noise):
+		guard.noise.noise_emitted.disconnect(actor.receive_noise)
 	if guard._bite_available:
 		guard.bite.remove_guard_target(actor)
 
