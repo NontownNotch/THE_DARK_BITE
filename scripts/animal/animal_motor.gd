@@ -138,15 +138,19 @@ func advance_action(actor: CharacterBody3D, motion, p: AnimalProfile, tick: int,
 			var horizontal := segment.slide(Vector3.UP)
 			peer_fraction = _attack_peer_fraction(actor, float(motion.origin_y), horizontal)
 			segment -= horizontal * (1.0 - peer_fraction)
-		var next_pose := actor.global_transform
+		var segment_start := actor.global_transform
+		var next_pose := segment_start
 		next_pose.origin += segment
-		if motion_constraint.is_valid() and not motion_constraint.call(actor.global_transform, next_pose):
+		if motion_constraint.is_valid() and not motion_constraint.call(segment_start, next_pose):
 			blocked = true
 			break
 		if not motion.water and (not prescribed_height or motion.contact_stopped) and index == motion.segments.size() - 1:
 			_action_vertical_speed -= p.gravity_mps2 * dt
 			segment.y += _action_vertical_speed * dt
 		var collision := actor.move_and_collide(segment)
+		if not _keep_executed_pose(actor, segment_start):
+			blocked = true
+			break
 		if collision:
 			floor_hit = collision.get_normal().dot(Vector3.UP) >= cos(p.max_slope_rad)
 			if not floor_hit:
@@ -156,7 +160,12 @@ func advance_action(actor: CharacterBody3D, motion, p: AnimalProfile, tick: int,
 			_action_vertical_speed = 0.0
 			var remainder := collision.get_remainder().slide(collision.get_normal())
 			if not remainder.is_zero_approx():
+				var slide_start := actor.global_transform
 				var second := actor.move_and_collide(remainder)
+				if not _keep_executed_pose(actor, slide_start):
+					blocked = true
+					action_path.append(actor.global_transform)
+					break
 				if second and second.get_normal().dot(Vector3.UP) < cos(p.max_slope_rad):
 					blocked = _blocks_attack(actor, motion, second)
 					action_path.append(actor.global_transform)
@@ -176,6 +185,9 @@ func advance_action(actor: CharacterBody3D, motion, p: AnimalProfile, tick: int,
 	actor.state.locomotion = &"Airborne" if action_airborne else &"Ground"
 	last_rejection = &"action_blocked" if blocked else &""
 	return blocked
+
+func _keep_executed_pose(_actor: CharacterBody3D, _previous: Transform3D) -> bool:
+	return true
 
 func get_attack_contact_bodies() -> Array[RID]:
 	if attack_contact_bodies.is_valid():

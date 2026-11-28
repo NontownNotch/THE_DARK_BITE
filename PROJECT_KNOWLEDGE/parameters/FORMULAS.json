@@ -897,22 +897,26 @@
         "formula_id":  "F-MOVE-STEER",
         "system":  "mother",
         "title":  "角速度的建立与刹停",
-        "explanation":  "转向不是立即跳到一个角度，而是用每秒变化上限逐步接近目标；反向先刹到零。",
-        "expression":  "rate_limit=turn_speed*lerp(stationary_turn_scale,moving_turn_scale,abs(forward)); target=-turn*rate_limit; reversing=yaw_rate*target\u003c0; response=brake if reversing or abs(target)\u003cabs(yaw_rate) else response; yaw_rate=move_toward(yaw_rate,0 if reversing else target,response*dt)",
-        "sources":  "scripts/behavior/mother.gd:_steer",
+        "explanation":  "角速度逐步接近目标，反向先刹到零。新方向接管普通移动时清除旧绕行，松开后用短前瞻接着转向已接纳的路线。",
+        "expression":  "rate_limit=turn_speed*lerp(stationary_turn_scale,moving_turn_scale,abs(forward)); target=-turn*rate_limit; reversing=yaw_rate*target\u003c0; response=brake if reversing or abs(target)\u003cabs(yaw_rate) else response; yaw_rate=move_toward(yaw_rate,0 if reversing else target,response*dt); turn_side=-sign(turn) if abs(turn)>turn_intent_threshold else 0; directed bypass requires angle_difference(body_yaw,candidate)*turn_side>0",
+        "sources":  "scripts/behavior/mother.gd:advance/_steer/_navigate/_find_bypass / tests/guard_tegu_test.gd:verify_native_shore",
         "parameter_ids":  [
                               "PAR-MOTHER-MOTHER-TURN_SPEED",
                               "PAR-MOTHER-MOTHER-STATIONARY_TURN_SCALE",
                               "PAR-MOTHER-MOTHER-MOVING_TURN_SCALE",
                               "PAR-MOTHER-MOTHER-STEERING_RESPONSE",
-                              "PAR-MOTHER-MOTHER-STEERING_BRAKE"
+                              "PAR-MOTHER-MOTHER-STEERING_BRAKE",
+                              "PAR-MOTHER-MOTHER-TURN_INTENT_THRESHOLD"
                           ],
         "operations":  [
                            "rate_limit=turn_speed*lerp(stationary_turn_scale,moving_turn_scale,abs(forward))",
                            "target=-turn*rate_limit",
                            "reversing=yaw_rate*target\u003c0",
                            "response=brake if reversing or abs(target)\u003cabs(yaw_rate) else response",
-                           "yaw_rate=move_toward(yaw_rate,0 if reversing else target,response*dt)"
+                           "yaw_rate=move_toward(yaw_rate,0 if reversing else target,response*dt)",
+                           "普通运动检测方向进入或反转边沿，在该边沿清除旧绕行。",
+                           "持续转向只接纳实际朝向的输入侧绕行，原形和转向后形状均需安全。",
+                           "松开时若已接纳绕行且仍在行进，将该绕行朝向作为暂定目标，角差大于 turn_speed*dt 时继续使用短前瞻与同侧筛选。对齐或同侧候选失效后恢复自主前瞻。"
                        ],
         "rounding":  "浮点计算；未显式取整",
         "limits":  "以表达式中的clamp/min/max及使用条件为准",
@@ -920,7 +924,7 @@
         "example":  "满移动时转速上限1rad/s；从静止按1.2rad/s²建立到上限理论约0.83s；刹1rad/s按1.8rad/s²约0.56s。",
         "version":  "CURRENT_IMPLEMENTATION",
         "design_status":  "UNKNOWN",
-        "runtime_status":  "UNVERIFIED（除另列启动采样值外）"
+        "runtime_status":  "守护副本左右镜像 7/7，西侧原地形松 A 后继续向左转且沿同侧水路通过一段。实窗与设备 UNVERIFIED"
     },
     {
         "formula_id":  "F-MOVE-RETURN",
@@ -955,9 +959,9 @@
         "formula_id":  "F-MOVE-BURST",
         "system":  "mother",
         "title":  "有限突进和180度急转",
-        "explanation":  "动作按有限剩余距离/角度推进，每个小段检查碰撞；不是瞬移。",
+        "explanation":  "突进分段扫掠地形。原地急转逐角步核对同行碰撞，竖向浮动仍扫掠，转身期间不应用横向恢复。",
         "expression":  "dt=clamp(delta,0,0.1); dash_step=min(remaining,dash_distance/max(0.01,dash_seconds)*dt); turn_angle=min(remaining,PI/max(0.01,quick_turn_seconds)*dt); 每段角度\u003c=max(0.001,burst_turn_step)",
-        "sources":  "scripts/behavior/mother_burst.gd:advance",
+        "sources":  "scripts/behavior/mother_burst.gd:advance / scripts/animal/local_avoidance.gd:_quick_turn_clear / scripts/animal/main_mother_motor.gd:_move_swim_vertical",
         "parameter_ids":  [
                               "PAR-MOTHER-MOTHER-DASH_DISTANCE",
                               "PAR-MOTHER-MOTHER-DASH_SECONDS",
@@ -973,11 +977,11 @@
                        ],
         "rounding":  "浮点计算；未显式取整",
         "limits":  "以表达式中的clamp/min/max及使用条件为准",
-        "use_conditions":  "母体未返航且动作可接收输入。独立开场和 G04 守护副本由 InputGateway 的 E 键边沿发快转意向，沿现有碰撞与冷却条件执行。",
-        "example":  "保留的突进理论约14.29m/s、持续0.35s，当前入口禁用。G04 正常入口用既有 0.45 s 在 60 Hz 下实转 27 个物理帧，完成 180°。测试墙在约 5.73° 阻断。",
+        "use_conditions":  "母体未返航且动作可接收输入。独立开场和守护副本的 E 键沿用现有意向与冷却。地形拦截适用于常规转动和位移，原地急转接受同行层的角步限制",
+        "example":  "保留突进理论约14.29m/s、持续0.35s，当前入口禁用。守护副本用既有 0.45 s 在 60 Hz 下实转 27 帧。测试墙旁完成约 180°，水平位移 0 m。切换到同行层的同一夹具可以挡住急转。",
         "version":  "CURRENT_IMPLEMENTATION",
         "design_status":  "UNKNOWN",
-        "runtime_status":  "G04 同入口快转 7/7，既有独立开场键盘检查 46/46。实窗、真实岸线和设备 UNVERIFIED。"
+        "runtime_status":  "守护快转 11/11，独立开场 46/46，G07 28/28。实窗、真实岸线手感及设备 UNVERIFIED"
     },
     {
         "formula_id":  "F-COMBAT-CYCLE",
@@ -3059,18 +3063,20 @@
     "system": "world",
     "title": "主关卡母体 P07 竖向浮力",
     "explanation": "生产物理母体从可见平面和实际躯干取三个浸没样本，湿润时进入浮游。Main Motor 在水平路径后求竖向浮力与碰撞。",
-    "expression": "goal=surface+height*(0.5-float_fraction); vy_next=clamp(vy+(spring*(goal-y)-vertical_damping*vy)*dt,-limit,limit); collision-sweep(vy_next*dt); if blocked vy=0. Ordinary path samples from the waterline downward with inside hits enabled; inside hits or hits at the surface block the water column. Horizontal motion into a rising collision normal or a sloped stationary overlap deeper than collision_margin also blocks.",
-    "operations": ["沿实际碰撞盒中心偏移取三点，采样水面和实际浸没。", "满足水域许可的水平候选进原绕障策略，迎坡碰撞按阻挡处理。", "沿用 P07 积分竖向速度，P06 动作优先；浅底能挡竖移，湿润时维持水中动作和零脚底 IK 权重。", "Main 与守护在动作结算后提交水域边沿。"],
+    "expression": "goal=surface+height*(0.5-float_fraction); vy_next=clamp(vy+(spring*(goal-y)-vertical_damping*vy)*dt,-limit,limit); collision-sweep(vy_next*dt); validate executed XZ and a swept landing. For sideways or upward motion, derive landing Y by a downward torso sweep toward goal. Require landing_y<=surface+height/2-safe_margin and a clear stationary torso. Reject invalid action segments before recording contact geometry.",
+    "operations": ["沿实际碰撞盒中心偏移取三点，采样水面和实际浸没。", "从水面向下查询可游列。满足水域许可的水平候选进原绕障策略，迎坡和超出碰撞余量的斜面重叠按阻挡处理。", "沿用 P07 积分竖向速度，P06 动作优先。浮沉的干岸纠正回滚后只取实际竖向试扫。快转期间只应用竖向结果。", "动作或碰撞纠正产生水平或上升位移时，从实际位姿试扫到浮姿高度。命中时取该次试扫的实际竖向行程。最终躯干需浸水并有可游净空。被拒绝的动作落点不进入咬击路径。"],
     "rounding": "米、秒及浮点；与 P07 实验场共享公式。",
     "limits": "生产物理母体仅选 SurfaceSwim 和 Airborne。独立 P07 与其他动物可继续使用通用陆地状态。",
     "use_conditions": "守护副本及 Main 开启 use_mother_p07_water 或 use_mother_p13_pose。",
     "example": "可见水面 -0.135 m，躯干高 0.55 m，浮游占比 0.65，目标高 -0.2175 m。浅棚接触能提前挡住下沉，仍采样 SurfaceSwim。",
-    "sources": ["scripts/animal/main_mother_motor.gd", "scripts/animal/local_avoidance.gd", "scripts/animal/water_probe.gd", "scripts/animal/water_volume.gd", "scripts/animal/water_settings.gd", "scripts/animal/main_mother_bite.gd", "tests/main_mother_p07_water_test.gd"],
+    "sources": ["scripts/animal/main_mother_motor.gd", "scripts/animal/animal_motor.gd", "scripts/animal/local_avoidance.gd", "scripts/animal/water_probe.gd", "scripts/animal/water_volume.gd", "scripts/animal/water_settings.gd", "scripts/animal/main_mother_bite.gd", "tests/main_mother_p07_water_test.gd", "tests/guard_tegu_test.gd"],
     "parameter_ids": ["PAR-WORLD-P07-WATER-FLOAT_FRACTION", "PAR-WORLD-P07-WATER-SPRING_PER_S2", "PAR-WORLD-P07-WATER-VERTICAL_DAMPING_PER_S", "PAR-WORLD-P07-WATER-VERTICAL_LIMIT_MPS", "PAR-MOTHER-MAIN-P06-BODY-Z-BOUNDS-M", "PAR-WORLD-P07-WATER-BOTTOM_RANGE_M", "PAR-MOTHER-MOTHER-COLLISION_MARGIN", "PAR-WORLD-ANIMAL_LAB-PROFILE-MAX_SLOPE_RAD"],
     "design_status": "PROPOSED",
-    "runtime_status": "Main 22/22。守护西侧浅滩回口四条直游与斜入路线通过，实际干岸仍阻挡。历史守护斜岸 5/5。完整岸线、实窗和硬件 UNVERIFIED。",
+    "runtime_status": "守护原地形回放 9/9。西侧已知悬空点落回可游位置，随后可倒游。定向岸边扑咬 56 次都回水。完整岸线、实窗和硬件 UNVERIFIED",
     "history": [
-        {"date": "2026-11-26", "commit": "G01 workspace", "before": "母体移动从水面上方检查整列，西侧高处遮挡误作干岸", "after": "母体只从水面向下检查水面实体占据", "evidence": "logs/agent_workflow/g01_west_shallows/reentry.txt"}
+        {"date": "2026-11-26", "commit": "G01 workspace", "before": "母体移动从水面上方检查整列，西侧高处遮挡误作干岸", "after": "母体只从水面向下检查水面实体占据", "evidence": "logs/agent_workflow/g01_west_shallows/reentry.txt"},
+        {"date": "2026-11-26", "commit": "d2b912a + shore commit workspace", "before": "碰撞横推可能绕过候选水域许可", "after": "浮沉和咬击结算复核实际落点，水域参数沿用", "evidence": "logs/agent_workflow/mother_shore_commit/shore-final.txt"},
+        {"date": "2026-11-28", "commit": "d2b912a + native shore workspace", "before": "俯视落点有水仍可在高处卡住", "after": "实际落点试扫并验证可游躯干净空", "evidence": "logs/agent_workflow/mother_real_shore/native-verified.txt"}
     ]
 },
 {

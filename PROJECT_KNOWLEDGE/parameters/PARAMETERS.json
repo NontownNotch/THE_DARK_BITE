@@ -40701,7 +40701,7 @@
     "english_name":  "turn_intent_threshold",
     "system":  "mother",
     "category":  "G",
-    "purpose":  "配置新转向意向门槛；适用对象与分支见来源、使用条件和关联公式。",
+    "purpose":  "绝对转向输入须超过此门槛。新方向接管普通绕行，保持同方向时只接纳该侧安全候选。",
     "official_design_value":  "UNKNOWN",
     "current_implementation_value":  "0.1",
     "runtime_effective_value":  [
@@ -40722,7 +40722,7 @@
     "calculation_dependencies":  [
 
                                  ],
-    "use_conditions":  "适用于母体转向，并用于第 8 幕路口教学的左右意向边沿。原型 Main 和开场定向验证分别见历史。",
+    "use_conditions":  "母体普通转向的新方向边沿、持续同侧选择及松开后的已选路线接续。也用于第 8 幕路口教学意向边沿。",
     "affected_modules":  [
                              "scripts/behavior/mother.gd",
                              "scripts/animal/local_avoidance.gd",
@@ -40762,6 +40762,15 @@
                         "after":  "0.1",
                         "reason":  "路口教学直接复用 Mother 实例门槛，模拟摄像头和键盘通过。",
                         "approval":  "数值无变化，实体摄像头 UNVERIFIED。"
+                    },
+                    {
+                        "date": "2026-11-28",
+                        "commit": "d2b912a + fork steering workspace",
+                        "before": "0.1，持续输入每帧清除候选，并可反侧绕行",
+                        "after": "0.1，新方向清除旧绕行，持续输入只选该侧",
+                        "reason": "修复守护副本手动方向与自动绕行争用。",
+                        "approval": "修复行为，正式数值状态保持",
+                        "evidence": "logs/agent_workflow/fork_steering/fork-final.txt"
                     }
                 ],
     "design_status":  "UNKNOWN",
@@ -40780,9 +40789,9 @@
     "use_sites":  [
                       {
                           "file":  "scripts/behavior/mother.gd",
-                          "line":  187,
+                          "line":  238,
                           "text":  "var turn_side := -signf(turn) if absf(turn) \u003e turn_intent_threshold else 0.0",
-                          "binding":  "symbol-match candidate; object identity not assumed"
+                          "binding":  "Mother 生效导出项，守护正常入口双向键盘回放"
                       },
                       {
                           "file":  "scripts/opening/opening_sequence.gd",
@@ -40793,7 +40802,8 @@
                       }
                   ],
     "formula_ids":  [
-                        "F-PRESENTATION-OPENING-JUNCTION-LOOKBACK"
+                        "F-PRESENTATION-OPENING-JUNCTION-LOOKBACK",
+                        "F-MOVE-STEER"
                     ],
     "increase_effect":  "抬高对应比较门槛；进入/退出和大于/小于判定不能混同。",
     "decrease_effect":  "降低比较门槛，可能更易触发或更难退出；详见源码条件。",
@@ -41167,7 +41177,7 @@
     "english_name":  "obstacle_mask",
     "system":  "mother",
     "category":  "J",
-    "purpose":  "配置实体障碍查询位标；适用对象与分支见来源、使用条件和关联公式。",
+    "purpose":  "用于普通转向、平移和突进的地形查询。原地急转由同行碰撞层决定是否继续。",
     "official_design_value":  "UNKNOWN",
     "current_implementation_value":  "1",
     "runtime_effective_value":  [
@@ -41830,7 +41840,7 @@
                                     {
                                         "context": "O02 独立浅湾键盘定向",
                                         "value": 0.45,
-                                        "scope": "在空旷水面完成半圈，近墙中途停止。",
+                                        "scope": "原 O02 带地形拦截的历史证据。",
                                         "source": "tests/opening_controls_test.gd"
                                     },
                                     {
@@ -41838,6 +41848,12 @@
                                         "value": 0.45,
                                         "scope": "实际运行 27 个物理帧完成 180°。 实窗和设备 UNVERIFIED。",
                                         "source": "tests/guard_tegu_test.gd --g04-quick-turn"
+                                    },
+                                    {
+                                        "context": "守护副本贴墙快转",
+                                        "value": 0.45,
+                                        "scope": "60 Hz 27 帧，墙旁完整半圈且无水平位移；实窗与设备 UNVERIFIED。",
+                                        "source": "logs/agent_workflow/quick_turn_terrain/guard-terrain.txt"
                                     }
                                 ],
     "unit":  "s",
@@ -41901,6 +41917,14 @@
                         "after": "0.45",
                         "reason": "守护副本 E 键复用 MotherBurst，记录来源与行为回归。",
                         "approval": "键位已确认，原数值批准状态保持"
+                    },
+                    {
+                        "date": "2026-11-26",
+                        "git_commit": "d2b912a + quick turn terrain workspace",
+                        "before": "0.45，地形可能提前中止",
+                        "after": "0.45，地形旁可完成半圈",
+                        "reason": "用户要求解除地形造成的急转中止。",
+                        "approval": "行为调整已确认，原数值批准状态保持"
                     }
                 ],
     "design_status":  "UNKNOWN",
@@ -42092,7 +42116,7 @@
     "english_name":  "burst_turn_step",
     "system":  "mother",
     "category":  "G",
-    "purpose":  "配置急转碰撞检查角步长；适用对象与分支见来源、使用条件和关联公式。",
+    "purpose":  "配置急转角子步上限，用于逐段检查同行姿态。",
     "official_design_value":  "UNKNOWN",
     "current_implementation_value":  "0.05",
     "runtime_effective_value":  [
@@ -42104,7 +42128,7 @@
                                     {
                                         "context": "O02 独立浅湾键盘定向",
                                         "value": 0.05,
-                                        "scope": "原角步进上限，近墙扫掠拒绝中间朝向。数值静态核对。",
+                                        "scope": "原 O02 带地形拦截的历史证据。",
                                         "source": "tests/opening_controls_test.gd"
                                     },
                                     {
@@ -42112,6 +42136,12 @@
                                         "value": 0.05,
                                         "scope": "读取 Motor 实例值。测试墙在约 5.73° 时阻断，未逐段观测角步长。 实窗和设备 UNVERIFIED。",
                                         "source": "tests/guard_tegu_test.gd --g04-quick-turn"
+                                    },
+                                    {
+                                        "context": "守护副本贴墙与同行夹具",
+                                        "value": 0.05,
+                                        "scope": "读取实例。地形角步放行，同行夹具仍挡住；逐子步角度未实测。",
+                                        "source": "logs/agent_workflow/quick_turn_terrain/guard-terrain.txt"
                                     }
                                 ],
     "unit":  "rad",
@@ -98070,7 +98100,7 @@
     "english_name":  "bottom_range_m",
     "system":  "world",
     "category":  "H",
-    "purpose":  "P07独立水陆实验；Resource为唯一运行入口，不覆盖生产AI许可或P05/P06参数。",
+    "purpose":  "显式水体的水底查询距离。守护和 Main 复用它检查母鳄候选与碰撞结算后的水域列。",
     "official_design_value":  "UNKNOWN",
     "current_implementation_value":  "8.0",
     "runtime_effective_value":  "Resource values unchanged; independently sampled defaults UNVERIFIED",
@@ -98081,11 +98111,11 @@
     "maximum":  "UNKNOWN",
     "range_scope":  "Experimental Resource seeds; no runtime clamp implied by Inspector. Positive times/ranges required.",
     "step":  "N/A",
-    "formula":  "F-P07-WATER",
+    "formula":  "F-P07-WATER / F-P14-MAIN-P07-BUOYANCY",
     "calculation_dependencies":  [
 
                                  ],
-    "use_conditions":  "animal_water_lab.tscn only; explicit horizontal WaterVolume; three species proxies",
+    "use_conditions":  "独立水体实验及启用水域限制的守护、Main 物理母体。碰撞产生水平恢复时，实际落点重新查同一水域列。",
     "affected_modules":  [
                              "scripts/animal/water_probe.gd",
                              "scripts/animal/water_motor.gd",
@@ -98125,6 +98155,15 @@
                         "reason":  "P07.2 support and Bank logic repaired; values unchanged. Human visual acceptance pending.",
                         "approval":  "PROPOSED; official UNKNOWN",
                         "git_commit":  "b3ac48000b51b27a3fe84637269ac053cea16b9a + P07 workspace"
+                    },
+                    {
+                        "date": "2026-11-26",
+                        "git_commit": "d2b912a + shore commit workspace",
+                        "before": "8.0，复核候选位置",
+                        "after": "8.0，复核候选及实际落点",
+                        "reason": "守护正常入口再现碰撞横推出水。数值沿用。",
+                        "approval": "修复行为，正式数值状态保持",
+                        "evidence": "logs/agent_workflow/mother_shore_commit/shore-final.txt"
                     }
                 ],
     "design_status":  "PROPOSED",

@@ -82,7 +82,8 @@ func _run() -> void:
 	_key(KEY_E, true)
 	await _frames(36)
 	_key(KEY_E, false)
-	_check(absf(mother.rotation.y) < PI - 0.2, "wall interrupts intermediate quick-turn sweep")
+	_check(absf(absf(mother.rotation.y) - PI) < 0.001
+		and (mother.global_position - start).slide(Vector3.UP).length() < 0.02, "E completes an in-place half turn against a wall")
 	wall.free()
 	await _reset()
 

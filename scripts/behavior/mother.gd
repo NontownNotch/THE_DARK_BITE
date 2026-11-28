@@ -46,6 +46,8 @@ var _body_shape_offset := Vector3.ZERO
 var _avoid_heading: float = NAN
 var _avoid_goal: float = NAN
 var _avoid_side: float = 1.0
+var _steering_side := 0.0
+var _finishing_detour := false
 var _corner_release_used: float = 0.0
 var routes: Node3D
 var return_path_reason: String = "idle"
@@ -84,6 +86,8 @@ func reset_actor() -> void:
 	_avoid_heading = NAN
 	_avoid_goal = NAN
 	_avoid_side = 1.0
+	_steering_side = 0.0
+	_finishing_detour = false
 	_corner_release_used = 0.0
 	returning = false
 	_return_points.clear()
@@ -99,6 +103,8 @@ func continuous_speed_limit_mps() -> float:
 func clear_motion() -> void:
 	# Linear travel is computed per advance, never stored in the speed settings.
 	_yaw_rate = 0.0
+	_steering_side = 0.0
+	_finishing_detour = false
 	_burst.clear()
 	if _motor != null:
 		_motor.clear_main()
@@ -230,11 +236,17 @@ func advance(intent: Dictionary, delta: float) -> bool:
 	var turn := clampf(float(intent.get("turn", intent.side)), -1.0, 1.0)
 	var forward := clampf(float(intent.forward), -1.0, 1.0)
 	var turn_side := -signf(turn) if absf(turn) > turn_intent_threshold else 0.0
-	if not is_zero_approx(turn_side):
+	if not is_zero_approx(turn_side) and turn_side != _steering_side:
 		# A fresh directional intention cancels the previous detour's ownership.
 		_avoid_goal = NAN
 		_avoid_heading = NAN
 		_avoid_side = turn_side
+		_finishing_detour = false
+	elif is_zero_approx(turn_side) and not is_zero_approx(_steering_side) and not is_nan(_avoid_heading):
+		# Finish the accepted detour instead of steering back to its old anchor.
+		_avoid_goal = _avoid_heading
+		_finishing_detour = true
+	_steering_side = turn_side
 	_steer(turn, forward, delta)
 	var desired_yaw := rotation.y + _yaw_rate * delta
 	if _at_branch:
@@ -268,17 +280,24 @@ func _steer(turn: float, forward: float, delta: float) -> void:
 
 
 func _navigate(desired_yaw: float, speed: float, delta: float, turn_side: float = 0.0) -> void:
+	if _finishing_detour:
+		var remaining := angle_difference(rotation.y, _avoid_goal) if not is_nan(_avoid_goal) else 0.0
+		_finishing_detour = not is_zero_approx(speed) and absf(remaining) > turn_speed * delta
+		if _finishing_detour:
+			desired_yaw = _avoid_goal
+			turn_side = signf(remaining)
 	var anticipation := anticipation_seconds if is_zero_approx(turn_side) else 0.0
 	var probe_distance := maxf(look_ahead, absf(speed) * maxf(anticipation, delta))
 	if not is_zero_approx(speed):
 		if not is_nan(_avoid_goal):
-			_avoid_goal = desired_yaw if returning or _at_branch else _avoid_goal + angle_difference(rotation.y, desired_yaw)
+			_avoid_goal = desired_yaw if returning or _at_branch or _finishing_detour else _avoid_goal + angle_difference(rotation.y, desired_yaw)
 			desired_yaw = _avoid_goal
 		var travel := _heading(desired_yaw) * signf(speed) * probe_distance
 		if not _is_clear(desired_yaw, travel):
 			_avoid_goal = desired_yaw
 			_avoid_heading = _find_bypass(desired_yaw, probe_distance, signf(speed), false, turn_side)
 			if is_nan(_avoid_heading):
+				_finishing_detour = false
 				motion_state = Motion.BLOCKED
 			else:
 				motion_state = Motion.AVOID
@@ -385,17 +404,12 @@ func _find_bypass(yaw: float, distance: float, travel_sign: float, prefer_curren
 	for step in range(1, 9):
 		for side in [_avoid_side, -_avoid_side]:
 			candidates.append(yaw + side * minf(avoidance_angle * step / 4.0, PI * 0.5))
-	if not is_zero_approx(turn_side):
-		# Try every safe angle on the requested side before an opposite correction.
-		candidates.sort_custom(func(a: float, b: float) -> bool:
-			var offset_a := angle_difference(yaw, a)
-			var offset_b := angle_difference(yaw, b)
-			var preferred_a := offset_a*turn_side > 0.0
-			var preferred_b := offset_b*turn_side > 0.0
-			return absf(offset_a) < absf(offset_b) if preferred_a == preferred_b else preferred_a)
 	# When turning is refused, first seek travel with the current body orientation.
 	for current_shape in [prefer_current, not prefer_current]:
 		for candidate in candidates:
+			# A held steering intent rules out the opposite detour for both shapes.
+			if not is_zero_approx(turn_side) and angle_difference(rotation.y, candidate) * turn_side <= 0.0:
+				continue
 			var travel := _heading(candidate) * travel_sign * distance
 			if _is_clear(rotation.y if current_shape else candidate, travel):
 				_avoid_side = 1.0 if angle_difference(yaw, candidate) >= 0.0 else -1.0
@@ -422,6 +436,10 @@ func _safe_fraction(yaw: float, motion: Vector3) -> float:
 
 func _heading(yaw: float) -> Vector3:
 	return Vector3(-sin(yaw), 0.0, -cos(yaw))
+
+
+func _quick_turn_clear(_yaw: float) -> bool:
+	return true # This geometry backend has terrain only.
 
 
 func _is_clear(yaw: float, motion: Vector3) -> bool:

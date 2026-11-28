@@ -61,11 +61,11 @@ func advance(body, intent: Dictionary, delta: float) -> bool:
 	else:
 		body.motion_state = body.Motion.QUICK_TURN
 		var angle: float = minf(_remaining, PI / maxf(0.01, body.quick_turn_seconds) * dt)
-		# Check intermediate orientations, not just a clear final 180-degree pose.
+		# Terrain checks govern travel. An in-place burst only sweeps against peers.
 		while angle > 0.0001:
 			var step: float = minf(angle, maxf(0.001, body.burst_turn_step))
 			var yaw: float = body.rotation.y + _direction * step
-			if not body._is_clear(yaw, Vector3.ZERO):
+			if not body._quick_turn_clear(yaw):
 				body.motion_state = body.Motion.BLOCKED
 				active = ""
 				break

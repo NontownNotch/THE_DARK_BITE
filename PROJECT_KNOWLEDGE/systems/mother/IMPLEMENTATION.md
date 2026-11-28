@@ -2,13 +2,17 @@
 
 ## 给设计者
 
-按住 W 朝岸游，有通路时母鳄会沿一侧转开。浅底接触身体时仍保持游姿。遇到其他动物仍有碰撞，Space 仍可咬击。
+按住 W 朝岸游，有通路时母鳄会沿一侧转开。贴岸按 E 也能原地转完半圈。浅底接触身体时仍保持游姿。遇到其他动物仍有碰撞，Space 仍可咬击。
+
+在岔口按住 A 或 D 可以改变绕行方向。母鳄会在你指的那侧找有空位的水路。选好后松开方向并继续前进，她会接着完成这一侧的转向。岸边扑咬后，她会落回能继续游动的位置。
 
 ## 给 Agent
 
+普通移动在显著转向的新边沿或反转时清除旧绕行。持续同方向输入时保留同侧候选。松开转向后，`_navigate` 用已接纳的绕行朝向与短前瞻接续转弯，直到对齐或同侧候选失效。返航沿原自主调用。物理母鳄的水平或上升碰撞结果由 `_has_swim_landing` 按拟合躯干试扫至浮姿高度，须能浸水且无妨碍游动的斜面或墙体重叠。
+
 P14.2c 试用。开启 `use_mother_p07_water` 复用原浮力阻尼，P06 跃咬拥有动作位移优先权，完成后回到实图浮姿。水平避障与返航沿用 Main Motor。R 清竖速和探针状态，边沿 ID 单调，并在 Main 结算后发出。
 
-共享 `MainMotherMotor` 删除母体登岸状态和落脚搜索。Main 和守护装配调用 `restrict_to_water`，普通移动和受击候选进原局部绕障，咬击通过既有 `motion_constraint` 检查分段终点。两入口的母体移动使用 `AnimalWaterVolume.has_swim_column`，从水面向下检查水面是否被实体占据。守护还检查地图边界。水面上方遮挡由实体躯干扫掠处理，西侧浅滩回口可通过。`LocalAvoidance.swim_only` 将迎坡平移和有穿透的斜面静态姿态视为障碍，水平的浅底仍可挡竖移。开场沿既有洞道水深查询约束候选，保持原游姿高度和跃咬。
+共享 `MainMotherMotor` 删除母体登岸状态和落脚搜索。Main 和守护装配调用 `restrict_to_water`，普通移动和受击候选走原局部绕障。两入口用 `AnimalWaterVolume.has_swim_column` 从水面向下检查水面是否被实体占据，守护还查地图边界。浮沉、动作和动作滑动通过同一个 `motion_constraint` 复核碰撞后的实际落点。出水纠偏回滚到该段起点，浮沉再取竖向试扫，动作在记录咬击路径前停止该段。水面上方遮挡由实体躯干扫掠处理，西侧浅滩回口可通过。`LocalAvoidance.swim_only` 检查迎坡及斜面重叠，浅底仍可挡竖移。开场复用既有洞道水深查询。
 
 Main P06 Inspector `mother_p06_body_width_scale` 控制横向，`mother_p06_body_z_bounds_m` 控制前后边界。Motor、Waypoints 和青色线框共享实际盒及局部偏移。B 或调试按钮显示碰撞盒，R 保持显示。吻部利用自身拟合尺寸，显示为橙色。
 
@@ -39,7 +43,7 @@ Mother._ready创建内部Waypoints，依赖Main/TerrainRoot、GameplayZones及�
 
 begin_return通过WaypointRoutes请求路径；返回到合理半径，不强行回出生坐标。路径受阻仅一次重规划，仍失败就停止并报告原因。
 
-MotherBurst为RefCounted：突进默认5m/0.35s，急转0.45s/180°，冷却1s；使用Mother提供的扫掠，急转按≤0.05rad检查中间姿态。突进期间一次攻击缓存经take_chained_attack归还GameLoop，仍走CombatResolver前摇/范围/冷却；当前dash输入入口关闭。
+MotherBurst 为 RefCounted。突进默认 5 m/0.35 s，急转 0.45 s/180°，冷却 1 s。急转经 `_quick_turn_clear` 按≤0.05 rad 核对同行躯干与已绑定同行层的吻部。Motor 的竖向试扫只在急转中应用所得竖向位移。普通转动、平移和突进继续使用原地形扫掠。突进期间一次攻击缓存经 `take_chained_attack` 归还 GameLoop，仍走 CombatResolver；当前 dash 输入入口关闭。
 
 GameLoop.pursuit_return_enabled=false。开启时仍要求：弱敌确认已解除、Jaguar不是CHASE、弱敌撤离结果、离幼体>8、前进且实际位移朝敌并远离巢穴，持续≥1.2s才begin_return。此条件比“安全且离远”更严格；不是默认已验证产品闭环。
 

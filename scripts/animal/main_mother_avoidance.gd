@@ -80,6 +80,12 @@ func _head_step_clear(from: Transform3D, to: Transform3D) -> bool:
 	return true
 
 
+func _quick_turn_clear(yaw: float) -> bool:
+	return super._quick_turn_clear(yaw) and (
+		_head_body == null or _head_body.collision_mask != peer_layer or
+		_head_step_clear(_head_pose(_pose(rotation.y, Vector3.ZERO)), _head_pose(_pose(yaw, Vector3.ZERO))))
+
+
 func _path_clear(yaw: float, motion: Vector3, offset: Vector3, touching: Dictionary) -> bool:
 	if water_route.is_valid():
 		var start := _pose(yaw, offset)

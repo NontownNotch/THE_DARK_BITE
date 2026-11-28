@@ -219,11 +219,11 @@ func advance(_actor: CharacterBody3D, intent: AnimalIntent, _profile: AnimalProf
 		"motion_paused": intent.motion_paused}
 	avoidance.sync_pose()
 	_arrival = avoidance.advance(steering, delta)
-	# The virtual planner has swept every displacement using this body's shape
-	# and checked intermediate orientations before publishing its final pose.
+	# The virtual planner checks swept travel and the applicable turn contacts.
 	body.global_transform = avoidance.global_transform
+	var in_place_turn: bool = avoidance.motion_state == avoidance.Motion.QUICK_TURN
 	if _water_probe != null:
-		_advance_physical_vertical(delta)
+		_advance_physical_vertical(delta, in_place_turn)
 	elif use_p06:
 		var driver = body.get_node("AnimationDriver")
 		if driver.simulated_water == &"SurfaceSwim" and sample_surface_height.is_valid():
@@ -232,7 +232,7 @@ func advance(_actor: CharacterBody3D, intent: AnimalIntent, _profile: AnimalProf
 			var limit := WaterSettings.vertical_limit_mps * delta
 			var step := clampf(goal - body.global_position.y, -limit, limit)
 			if not is_zero_approx(step):
-				body.move_and_collide(Vector3.UP * step)
+				_move_swim_vertical(step, in_place_turn)
 	_record_motion(before, yaw, delta)
 	last_rejection = &"main_blocked" if avoidance.motion_state == avoidance.Motion.BLOCKED else &""
 	if _water_probe == null:
@@ -265,12 +265,12 @@ func advance_fall(actor: CharacterBody3D, _profile: AnimalProfile, tick: int, de
 	var target: float = actor.get_node("AnimationDriver").motion.origin_y
 	var step := clampf(target - actor.global_position.y, -WaterSettings.vertical_limit_mps * delta, WaterSettings.vertical_limit_mps * delta)
 	var before := actor.global_position
-	var collision := actor.move_and_collide(Vector3.UP * step)
+	var blocked := _move_swim_vertical(step, false)
 	actual_velocity_mps = (actor.global_position - before) / delta
 	distance_m = 0.0
-	action_airborne = collision == null and not is_equal_approx(actor.global_position.y, target)
+	action_airborne = not blocked and not is_equal_approx(actor.global_position.y, target)
 
-func _advance_physical_vertical(delta: float) -> bool:
+func _advance_physical_vertical(delta: float, in_place_turn := false) -> bool:
 	if _water_probe.mode == &"SurfaceSwim" and _water_probe.snapshot.surface_m != null:
 		_water_vertical_speed_mps = WaterSettings.buoyant_speed(body.global_position.y,
 			_water_probe.snapshot.surface_m, body.profile.body_size_m.y, _water_vertical_speed_mps, delta)
@@ -279,11 +279,55 @@ func _advance_physical_vertical(delta: float) -> bool:
 		_water_vertical_speed_mps = clampf(_water_vertical_speed_mps - body.profile.gravity_mps2 * delta, -limit, limit)
 	if is_zero_approx(_water_vertical_speed_mps):
 		return false
-	var collision := body.move_and_collide(Vector3.UP * _water_vertical_speed_mps * delta)
-	if collision != null:
+	var blocked := _move_swim_vertical(_water_vertical_speed_mps * delta, in_place_turn)
+	if blocked:
 		_water_vertical_speed_mps = 0.0
 	body.velocity.y = _water_vertical_speed_mps
+	return blocked
+
+
+func _move_swim_vertical(step: float, in_place_turn: bool) -> bool:
+	var motion := Vector3.UP * step
+	var previous := body.global_transform
+	var collision := body.move_and_collide(motion, in_place_turn)
+	if not in_place_turn:
+		if _keep_executed_pose(body, previous):
+			return collision != null
+		collision = body.move_and_collide(motion, true)
+	# Keep vertical travel without applying the solver's sideways recovery.
+	var travel := step if collision == null else collision.get_travel().y
+	body.global_position.y += clampf(travel, minf(0.0, step), maxf(0.0, step))
 	return collision != null
+
+
+func _keep_executed_pose(actor: CharacterBody3D, previous: Transform3D) -> bool:
+	# The solver can add a sideways recovery to a legal vertical or action step.
+	var executed := actor.global_transform
+	if not motion_constraint.is_valid() or (motion_constraint.call(previous, executed)
+			and _has_swim_landing(previous, executed)):
+		return true
+	actor.global_transform = previous
+	return false
+
+
+func _has_swim_landing(previous: Transform3D, executed: Transform3D) -> bool:
+	if _water_probe == null or not sample_surface_height.is_valid():
+		return true
+	var step := executed.origin - previous.origin
+	if step.y <= 0.0 and step.slide(Vector3.UP).is_zero_approx():
+		return true
+	# Water below a ledge does not make its dry top a valid landing.
+	var surface: float = sample_surface_height.call()
+	var wet_height := surface + body.profile.body_size_m.y / 2.0 - body.safe_margin
+	var float_y := WaterSettings.float_center_y(surface, body.profile.body_size_m.y)
+	var landing := executed
+	if executed.origin.y > float_y:
+		var drop := Vector3.UP * (float_y - executed.origin.y)
+		var swept: PhysicsTestMotionResult3D = avoidance._motion_contacts(executed, drop)
+		landing.origin.y += clampf(swept.get_travel().y, drop.y, 0.0)
+	# A wet landing must also leave the torso clear for the next swim step.
+	return landing.origin.y <= wet_height and avoidance._probe(landing, Vector3.ZERO).clear
+
 
 func _publish_pose() -> void:
 	_facade.global_transform = body.global_transform

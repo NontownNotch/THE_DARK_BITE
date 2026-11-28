@@ -221,7 +221,8 @@ func _obstacles() -> void:
 	mother.advance(neutral.merged({"quick_turn_pressed": true}, true), 0.1)
 	for index in range(6):
 		mother.advance(neutral, 0.1)
-	_check(mother.rotation.y < PI * 0.5 and mother._is_clear(mother.rotation.y, Vector3.ZERO), "quick turn checks intermediate orientations and stops before obstruction")
+	_check(absf(angle_difference(PI, mother.rotation.y)) < 0.001 and mother.position.is_zero_approx(),
+		"quick turn crosses the blocked intermediate yaw in place")
 	wall.free()
 
 

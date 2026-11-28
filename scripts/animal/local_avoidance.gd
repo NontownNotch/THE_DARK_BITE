@@ -74,6 +74,18 @@ func _probe(from: Transform3D, motion: Vector3, ignored: Array[RID] = []) -> Dic
 				return {"clear": false, "normal": normal}
 	return {"clear": true, "normal": Vector3.ZERO}
 
+func _quick_turn_clear(yaw: float) -> bool:
+	if peer_layer == 0:
+		return true
+	var destination := _peer_contacts(_pose(yaw, Vector3.ZERO))
+	if destination.is_empty():
+		return true
+	var current := _peer_contacts(_pose(rotation.y, Vector3.ZERO))
+	for rid: RID in destination:
+		if not current.has(rid) or destination[rid].depth > current[rid].depth + actor.safe_margin:
+			return false
+	return true
+
 func _is_clear_from(yaw: float, motion: Vector3, offset: Vector3) -> bool:
 	if _path_clear(yaw, motion, offset, {}):
 		return true
@@ -99,7 +111,7 @@ func _path_clear(yaw: float, motion: Vector3, offset: Vector3, touching: Diction
 	candidate.origin += motion
 	if not _pose_clear(candidate, touching, ignored):
 		return false
-	# Mother tests candidate poses for planning. Actual yaw/quick-turn/corner
+	# Mother tests candidate poses for planning. Normal yaw and corner
 	# commits additionally prove all intermediate poses, including head/tail.
 	if motion.is_zero_approx():
 		var angle := angle_difference(rotation.y, yaw)

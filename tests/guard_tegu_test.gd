@@ -47,6 +47,18 @@ func _run() -> void:
 		await verify_quick_turn()
 		finish()
 		return
+	if "--guard-shore-recovery" in args:
+		await verify_shore_recovery()
+		finish()
+		return
+	if "--guard-fork-steering" in args:
+		await verify_fork_steering()
+		finish()
+		return
+	if "--guard-native-shore" in args:
+		await verify_native_shore()
+		finish()
+		return
 	if "--g04-warning-entry" in args:
 		await verify_warning_entry()
 		finish()
@@ -408,22 +420,52 @@ func verify_quick_turn() -> void:
 	guard = current_scene
 	await frames(12)
 	mother = guard.mother
+	planner = mother._motor.avoidance
 	yaw = mother.rotation.y
+	initial = mother.global_transform
 	var side: Vector3 = -mother.global_basis.x * 1.6
 	var wall := cover_between(mother.global_position + side, mother.global_position + side)
 	wall.global_rotation.y = yaw
 	var shape := wall.get_child(0).shape as BoxShape3D
 	shape.size = Vector3(0.24, 2.0, 8.0)
 	await frames(2)
+	check(not planner._is_clear(yaw + PI * 0.5, Vector3.ZERO), "wall intersects the ordinary rotation sweep")
+	var turn_origin: Vector3 = mother.global_position
+	var last_turn_position := turn_origin
 	var blocked := false
 	key(KEY_E, true, false)
 	for frame in 35:
 		await physics_frame
 		blocked = blocked or mother.motion_state == mother.Motion.BLOCKED
+		if mother.motion_state == mother.Motion.QUICK_TURN:
+			last_turn_position = mother.global_position
 	key(KEY_E, false, false)
 	var actual_angle := absf(angle_difference(yaw, mother.rotation.y))
-	print("G04 QUICK TURN wall angle=", rad_to_deg(actual_angle), " blocked=", blocked)
-	check(blocked and actual_angle < PI - 0.2, "E after restart still stops at a wall before finishing the turn")
+	var drift: float = (mother.global_position - turn_origin).slide(Vector3.UP).length()
+	print("G04 QUICK TURN wall angle=", rad_to_deg(actual_angle), " blocked=", blocked, " horizontal drift=", drift,
+		" initial=", initial.origin, " before E=", turn_origin, " last turn=", last_turn_position,
+		" current=", mother.global_position)
+	check(not blocked and is_equal_approx(actual_angle, PI) and drift < 0.02,
+		"E completes the half turn against a wall without horizontal travel")
+
+	var toward_wall := side.normalized()
+	var wall_yaw := atan2(-toward_wall.x, -toward_wall.z)
+	mother._motor.reset_main_at(Transform3D(Basis(Vector3.UP, wall_yaw), initial.origin - toward_wall * 0.8))
+	key(KEY_W, true, false)
+	await frames(40)
+	key(KEY_W, false, false)
+	check((mother.global_position - wall.global_position).dot(toward_wall) < 0.0,
+		"ordinary forward intent still cannot cross the terrain")
+
+	mother._motor.reset_main_at(initial)
+	wall.collision_layer = planner.peer_layer
+	await frames(4)
+	check(planner.peer_layer != 0, "the same fixture can occupy the existing animal collision layer")
+	key(KEY_E, true, false)
+	await frames(35)
+	key(KEY_E, false, false)
+	check(absf(angle_difference(yaw, mother.rotation.y)) < PI - 0.2,
+		"E still respects the peer collision check")
 	wall.queue_free()
 
 	var binding := InputEventKey.new()
@@ -432,6 +474,179 @@ func verify_quick_turn() -> void:
 	await process_frame
 	await process_frame
 	check(not InputMap.action_has_event("intent_quick_turn", binding), "guard E binding is removed on scene exit")
+
+
+func verify_shore_recovery() -> void:
+	var mother = guard.mother
+	guard.set_physics_process(false)
+	var start: Transform3D = mother.global_transform
+	var volume: AnimalWaterVolume = guard.map._water
+	# Reproduce an edge just beyond the contact solver's sideways recovery.
+	# The normal GuardMap and physical Motor enforce the authored water volume.
+	volume.global_position.x = start.origin.x - 0.12 + volume.size_m.x * 0.5
+	var side: Vector3 = mother.global_basis.x * 0.55
+	var wall := cover_between(start.origin + side, start.origin + side)
+	wall.global_rotation.y = mother.global_rotation.y
+	(wall.get_child(0).shape as BoxShape3D).size = Vector3(0.5, 2.0, 8.0)
+	await frames(2)
+	print("GUARD SHORE edge start=", volume.has_swim_column(start.origin),
+		" dry side=", not volume.has_swim_column(start.origin - side),
+		" volume=", volume.global_position, " size=", volume.size_m)
+	check(volume.has_swim_column(start.origin) and not volume.has_swim_column(start.origin - side),
+		"normal scene fixture starts wet with dry space across the edge")
+	guard.set_physics_process(true)
+	var stayed_wet := true
+	for frame in 12:
+		await physics_frame
+		stayed_wet = stayed_wet and volume.has_swim_column(mother.global_position)
+	print("GUARD SHORE idle initial=", start.origin, " final=", mother.global_position, " wet=", stayed_wet)
+	check(stayed_wet, "idle collision recovery keeps the mother in the water")
+	check(mother.global_position.y < start.origin.y and mother._motor.body.state.locomotion == &"SurfaceSwim",
+		"rejecting lateral recovery still lets the mother settle into the water")
+
+	mother._motor.reset_main_at(start)
+	key(KEY_E, true, false)
+	var wet_after_turn := true
+	for frame in 45:
+		await physics_frame
+		wet_after_turn = wet_after_turn and volume.has_swim_column(mother.global_position)
+	key(KEY_E, false, false)
+	var angle: float = absf(angle_difference(start.basis.get_euler().y, mother.global_rotation.y))
+	print("GUARD SHORE after E pose=", mother.global_position, " angle=", rad_to_deg(angle), " wet=", wet_after_turn)
+	check(wet_after_turn, "collision recovery stays wet during and after E")
+	check(is_equal_approx(angle, PI), "E still completes the half turn beside the shore")
+
+	guard.set_physics_process(false)
+	mother._motor.reset_main_at(start)
+	var motor = mother._motor
+	var actor: AnimalActor = motor.body
+	var motion = preload("res://scripts/animal/action_motion.gd").new()
+	motion.water = true
+	motion.origin_y = start.origin.y
+	motion.profile = actor.profile.attack_profile
+	motion.identity = actor.identity()
+	motion.segments.append(Vector3.DOWN * 0.025)
+	var blocked: bool = motor.advance_action(actor, motion, actor.profile, motor._last_tick + 1, 1.0 / 60.0)
+	print("GUARD SHORE action pose=", actor.global_position, " blocked=", blocked, " path=", motor.action_path.size())
+	check(blocked and volume.has_swim_column(actor.global_position) and motor.action_path.size() == 1,
+		"action contact recovery rejects the dry landing before recording a bite path")
+	wall.queue_free()
+
+
+func verify_fork_steering() -> void:
+	var mother = guard.mother
+	var start: Transform3D = mother.global_transform
+	var point := start.origin + Vector3.FORWARD * 3.8
+	var splitter := cover_between(point, point)
+	(splitter.get_child(0).shape as BoxShape3D).size = Vector3(1.8, 2.0, 3.0)
+	await frames(2)
+	for side: float in [1.0, -1.0]:
+		var bank_point := point + Vector3.LEFT * side * 2.0
+		var bank := cover_between(bank_point, bank_point)
+		(bank.get_child(0).shape as BoxShape3D).size = Vector3(2.2, 2.0, 3.0)
+		await frames(2)
+		mother._motor.reset_main_at(start)
+		var planner = mother._motor.avoidance
+		planner._avoid_side = -side
+		key(KEY_W, true)
+		var picked_opposite := false
+		for frame in 16:
+			await physics_frame
+			if not is_nan(planner._avoid_heading) and planner._avoid_heading * side < 0.0:
+				picked_opposite = true
+				break
+		check(picked_opposite, "forward alone picks the original bypass")
+		var steer_key := KEY_A if side > 0.0 else KEY_D
+		key(steer_key, true)
+		await frames(2)
+		var wrong_frames := 0
+		for frame in 12:
+			await physics_frame
+			if not is_nan(planner._avoid_heading) and angle_difference(mother.rotation.y, planner._avoid_heading) * side < -0.001:
+				wrong_frames += 1
+		bank.queue_free()
+		await frames(2)
+		var crossed := false
+		var steering := true
+		for frame in 210:
+			await physics_frame
+			if steering and not is_nan(planner._avoid_heading) and angle_difference(mother.rotation.y, planner._avoid_heading) * side < -0.001:
+				wrong_frames += 1
+			var lateral: float = (start.origin.x - mother.global_position.x) * side
+			if steering and lateral > 1.4 and mother.rotation.y * side > 0.65:
+				key(steer_key, false, false)
+				steering = false
+			if lateral > 1.0 and mother.global_position.z < splitter.global_position.z - 1.5:
+				crossed = true
+				break
+		key(steer_key, false)
+		key(KEY_W, false)
+		await frames(2)
+		print("GUARD FORK side=", side, " opposite_frames=", wrong_frames, " crossed=", crossed,
+			" position=", mother.global_position, " yaw=", mother.rotation.y)
+		check(wrong_frames == 0, "held steering does not request an opposite bypass")
+		check(crossed, "mother clears the splitter through the requested open branch")
+
+
+func verify_native_shore() -> void:
+	var motor = guard.mother._motor
+	var actor: AnimalActor = motor.body
+	var water: AnimalWaterVolume = guard.map._water
+	var dt := 1.0 / Engine.physics_ticks_per_second
+	var y: float = motor._water_probe.settings.float_center_y(water.global_position.y, actor.profile.body_size_m.y)
+	guard.set_physics_process(false)
+	var fork := Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(-25.0, y, -2.0))
+	motor.reset_main_at(fork)
+	motor.avoidance._avoid_side = -1.0
+	key(KEY_W, true)
+	for frame in 6:
+		motor.advance_main(guard.gateway.read_intent(false), dt)
+	check(angle_difference(actor.rotation.y, motor.avoidance._avoid_heading) < 0.0, "authored west turn first selects a right bypass")
+	key(KEY_A, true)
+	motor.advance_main(guard.gateway.read_intent(false), dt)
+	var selected: float = motor.avoidance._avoid_heading
+	var previous_yaw := actor.rotation.y
+	check(angle_difference(previous_yaw, selected) > 0.2, "authored west turn accepts the left request")
+	key(KEY_A, false)
+	motor.advance_main(guard.gateway.read_intent(false), dt)
+	check(angle_difference(previous_yaw, actor.rotation.y) > 0.0, "releasing A retains the chosen turn at the original shore")
+	var fork_exit := actor.global_position
+	for frame in 45:
+		motor.advance_main(guard.gateway.read_intent(false), dt)
+	var fork_travel := actor.global_position - fork_exit
+	print("GUARD NATIVE FORK travel=", fork_travel, " wet=", water.has_swim_column(actor.global_position))
+	check(fork_travel.dot(-fork.basis.x) > 0.25 and water.has_swim_column(actor.global_position),
+		"forward intent continues into the left water route after release")
+	key(KEY_W, false)
+	await frames(2)
+	guard.set_physics_process(true)
+	for approach in [Vector3(-22.0, -PI * 0.5, -1.0), Vector3(-20.0, -PI, -3.0), Vector3(-12.0, -PI, 3.0)]:
+		var start := Vector3(approach.x, y, approach.z)
+		guard.bite.clear()
+		motor.reset_main_at(Transform3D(Basis(Vector3.UP, approach.y), start))
+		await frames(24)
+		var id: int = guard.combat.attack_id
+		key(KEY_SPACE, true)
+		await frames(2)
+		key(KEY_SPACE, false)
+		await frames(120)
+		var settled := water.has_swim_column(actor.global_position) and actor.state.locomotion == &"SurfaceSwim"
+		check(guard.combat.attack_id > id and settled and not motor.action_airborne, "real shore bite settles back into controllable water")
+		print("GUARD NATIVE SHORE ", start, " final=", actor.global_position, " swimming=", settled)
+		if approach.x == -12.0:
+			var before := actor.global_position
+			motor.avoidance.sync_pose()
+			var back: Vector3 = actor.global_basis.z
+			print("GUARD NATIVE ESCAPE back probe=", motor.avoidance._is_clear(actor.rotation.y, back * 0.25),
+				" action=", actor.state.action, " pose=", before,
+				" terrain=", motor.avoidance._probe(actor.global_transform, Vector3.ZERO),
+				" still=", motor.avoidance._is_clear(actor.rotation.y, Vector3.ZERO))
+			key(KEY_S, true)
+			await frames(24)
+			key(KEY_S, false)
+			print("GUARD NATIVE ESCAPE final=", actor.global_position, " state=", motor.avoidance.state,
+				" control=", guard.gateway.read_intent(false))
+			check((actor.global_position - before).slide(Vector3.UP).length() > 0.25, "mother can back away after the shore bite")
 
 
 func verify_warning_entry() -> void:

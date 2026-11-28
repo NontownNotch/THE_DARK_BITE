@@ -357,7 +357,7 @@ flowchart LR
 | <a id="par-world-p07-water-bank_stable_s"></a>**PAR-WORLD-P07-WATER-BANK_STABLE_S**<br>P07 水陆 bank_stable_s<br>P07独立水陆实验；Resource为唯一运行入口，不覆盖生产AI许可或P05/P06参数。 | 0.2 → 0.2 | P14.2c Main water fixture 21/22. Reverse dry landing passed. Forward bank_head_blocked. Authored shore UNVERIFIED. | s<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
 | <a id="par-world-p07-water-bank_timeout_s"></a>**PAR-WORLD-P07-WATER-BANK_TIMEOUT_S**<br>P07 水陆 bank_timeout_s<br>P07独立水陆实验；Resource为唯一运行入口，不覆盖生产AI许可或P05/P06参数。 | 5.0 → 5.0 | P14.2c Main water fixture 21/22. Reverse dry landing passed. Forward bank_head_blocked. Authored shore UNVERIFIED. | s<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
 | <a id="par-world-p07-water-blend_s"></a>**PAR-WORLD-P07-WATER-BLEND_S**<br>P07 水陆 blend_s<br>P07独立水陆实验；Resource为唯一运行入口，不覆盖生产AI许可或P05/P06参数。 | 0.30 → 0.30 | Resource values unchanged; independently sampled defaults UNVERIFIED | s<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
-| <a id="par-world-p07-water-bottom_range_m"></a>**PAR-WORLD-P07-WATER-BOTTOM_RANGE_M**<br>P07 水陆 bottom_range_m<br>P07独立水陆实验；Resource为唯一运行入口，不覆盖生产AI许可或P05/P06参数。 | 8.0 → 8.0 | Resource values unchanged; independently sampled defaults UNVERIFIED | m<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
+| <a id="par-world-p07-water-bottom_range_m"></a>**PAR-WORLD-P07-WATER-BOTTOM_RANGE_M**<br>P07 水陆 bottom_range_m<br>显式水体的水底查询距离。守护和 Main 复用它检查母鳄候选与碰撞结算后的水域列。 | 8.0 → 8.0 | Resource values unchanged; independently sampled defaults UNVERIFIED | m<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
 | <a id="par-world-p07-water-enter_fraction"></a>**PAR-WORLD-P07-WATER-ENTER_FRACTION**<br>P07 水陆 enter_fraction<br>P07独立水陆实验；Resource为唯一运行入口，不覆盖生产AI许可或P05/P06参数。 | 0.55 → 0.55 | Resource values unchanged; independently sampled defaults UNVERIFIED | ratio (0..1)<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
 | <a id="par-world-p07-water-enter_s"></a>**PAR-WORLD-P07-WATER-ENTER_S**<br>P07 水陆 enter_s<br>P07独立水陆实验；Resource为唯一运行入口，不覆盖生产AI许可或P05/P06参数。 | 0.15 → 0.15 | Resource values unchanged; independently sampled defaults UNVERIFIED | s<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
 | <a id="par-world-p07-water-exit_fraction"></a>**PAR-WORLD-P07-WATER-EXIT_FRACTION**<br>P07 水陆 exit_fraction<br>P07独立水陆实验；Resource为唯一运行入口，不覆盖生产AI许可或P05/P06参数。 | 0.35 → 0.35 | Resource values unchanged; independently sampled defaults UNVERIFIED | ratio (0..1)<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
@@ -706,17 +706,17 @@ No copied steer/navigate/bypass/corner/burst algorithm: subclass inherits exact 
 
 #### F-P14-MAIN-P07-BUOYANCY — 主关卡母体 P07 竖向浮力
 
-试用开关开启时，从可见平面和实际躯干盒取三点。P07 判定浸没和支撑，Main Motor 在原水平路径后求竖向速度与碰撞。
+生产物理母体从可见平面和实际躯干取三个浸没样本，湿润时进入浮游。Main Motor 在水平路径后求竖向浮力与碰撞。
 
-计算顺序：goal=surface+height*(0.5-float_fraction); vy_next=clamp(vy+(spring*(goal-y)-vertical_damping*vy)*dt,-limit,limit); collision-sweep(vy_next*dt); if blocked vy=0
+计算顺序：goal=surface+height*(0.5-float_fraction); vy_next=clamp(vy+(spring*(goal-y)-vertical_damping*vy)*dt,-limit,limit); collision-sweep(vy_next*dt); validate executed XZ and a swept landing. For sideways or upward motion, derive landing Y by a downward torso sweep toward goal. Require landing_y<=surface+height/2-safe_margin and a clear stationary torso. Reject invalid action segments before recording contact geometry.
 
-取整：米、秒及浮点；与 P07 实验场共享公式。。限制：仅主关卡母体可选物理水面。水平避障仍保留当前 Motor，未启用 BankTransition。。条件：Main 开启 use_mother_p07_water 或 use_mother_p13_pose。。
+取整：米、秒及浮点；与 P07 实验场共享公式。。限制：生产物理母体仅选 SurfaceSwim 和 Airborne。独立 P07 与其他动物可继续使用通用陆地状态。。条件：守护副本及 Main 开启 use_mother_p07_water 或 use_mother_p13_pose。。
 
-例子：可见水面 -0.135 m，躯干高 0.55 m，浮游占比 0.65，目标高 -0.2175 m。浅棚支撑先拦截下沉时进入 Wade。
+例子：可见水面 -0.135 m，躯干高 0.55 m，浮游占比 0.65，目标高 -0.2175 m。浅棚接触能提前挡住下沉，仍采样 SurfaceSwim。
 
-输入参数ID：PAR-WORLD-P07-WATER-FLOAT_FRACTION、PAR-WORLD-P07-WATER-SPRING_PER_S2、PAR-WORLD-P07-WATER-VERTICAL_DAMPING_PER_S、PAR-WORLD-P07-WATER-VERTICAL_LIMIT_MPS、PAR-MOTHER-MAIN-P06-BODY-Z-BOUNDS-M。输出是上述表达式的结果；不是另一个独立维护的配置值。
+输入参数ID：PAR-WORLD-P07-WATER-FLOAT_FRACTION、PAR-WORLD-P07-WATER-SPRING_PER_S2、PAR-WORLD-P07-WATER-VERTICAL_DAMPING_PER_S、PAR-WORLD-P07-WATER-VERTICAL_LIMIT_MPS、PAR-MOTHER-MAIN-P06-BODY-Z-BOUNDS-M、PAR-WORLD-P07-WATER-BOTTOM_RANGE_M、PAR-MOTHER-MOTHER-COLLISION_MARGIN、PAR-WORLD-ANIMAL_LAB-PROFILE-MAX_SLOPE_RAD。输出是上述表达式的结果；不是另一个独立维护的配置值。
 
-代码来源：scripts/animal/main_mother_motor.gd scripts/animal/water_probe.gd scripts/animal/water_settings.gd scripts/animal/main_mother_bite.gd tests/main_mother_p07_water_test.gd。公式状态：PROPOSED；Main 20/20，含实图 B 返航和浅棚支撑。完整岸线、实景和硬件 UNVERIFIED。。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
+代码来源：scripts/animal/main_mother_motor.gd scripts/animal/animal_motor.gd scripts/animal/local_avoidance.gd scripts/animal/water_probe.gd scripts/animal/water_volume.gd scripts/animal/water_settings.gd scripts/animal/main_mother_bite.gd tests/main_mother_p07_water_test.gd tests/guard_tegu_test.gd。公式状态：PROPOSED；守护原地形回放 9/9。西侧已知悬空点落回可游位置，随后可倒游。定向岸边扑咬 56 次都回水。完整岸线、实窗和硬件 UNVERIFIED。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
 
 #### F-P07-BANK — P07 BANK 支撑浸没滞回与受碰撞约束求解
 
