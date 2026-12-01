@@ -129,13 +129,26 @@ class USBTriggers:
         report = bytearray(48)
         report[0], report[1] = 0x02, 0x0C  # Trigger flags only; leave rumble/LED/audio untouched.
         report[11:22] = report[22:33] = effect
-        data = c.create_string_buffer(bytes(report), 48)
+        self._write_report(report)
+
+    def route_speaker(self, enabled):
+        # USB audio fields only. Output path 3 routes front-right to the mono speaker.
+        report = bytearray(48)
+        report[0], report[1] = 0x02, 0x80
+        if enabled:
+            report[1] |= 0x20  # Speaker volume valid.
+            report[2] = 0x80  # Speaker preamp valid.
+            report[6], report[8], report[38] = 0x64, 0x30, 0x02
+        self._write_report(report)
+
+    def _write_report(self, report):
+        data = c.create_string_buffer(bytes(report), len(report))
         operation = Overlapped()
         operation.event = self.k.CreateEventW(None, True, False, None)
         if not operation.event:
             raise c.WinError(c.get_last_error())
         try:
-            completed = self.k.WriteFile(self.handle, data, 48, None, c.byref(operation))
+            completed = self.k.WriteFile(self.handle, data, len(report), None, c.byref(operation))
             if not completed:
                 if c.get_last_error() != 997:  # ERROR_IO_PENDING
                     raise c.WinError(c.get_last_error())
@@ -143,10 +156,10 @@ class USBTriggers:
                     self.k.CancelIoEx(self.handle, c.byref(operation))
                     count = w.DWORD()
                     self.k.GetOverlappedResult(self.handle, c.byref(operation), c.byref(count), True)
-                    raise OSError("USB trigger write timed out")
+                    raise OSError("USB output write timed out")
             count = w.DWORD()
-            if not self.k.GetOverlappedResult(self.handle, c.byref(operation), c.byref(count), False) or count.value != 48:
-                raise OSError("USB trigger write failed/short")
+            if not self.k.GetOverlappedResult(self.handle, c.byref(operation), c.byref(count), False) or count.value != len(report):
+                raise OSError("USB output write failed/short")
         finally:
             self.k.CloseHandle(operation.event)
 

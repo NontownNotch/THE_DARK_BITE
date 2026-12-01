@@ -11,8 +11,10 @@ extends Resource
 @export var context_interval := 0.1
 
 var status := "water: idle"
+var movement_loop := false
 var _elapsed := 0.0
 var _active := false
+var _movement_requested := false
 
 
 func _init() -> void:
@@ -30,7 +32,14 @@ func is_root_water(context: Dictionary) -> bool:
 	return context.get("haptic_environment", "OpenWater") == "RootWater"
 
 
-func update(delta: float, actual_speed: float, full_speed: float, context: Dictionary, adapter: Node) -> bool:
+func speed_weight(actual_speed: float, full_speed: float) -> float:
+	if not is_finite(actual_speed) or not is_finite(full_speed) or actual_speed < minimum_speed:
+		return 0.0
+	return clampf(actual_speed / maxf(full_speed, 0.001), 0.0, 1.0)
+
+
+func update(delta: float, actual_speed: float, full_speed: float, context: Dictionary, adapter: Node,
+		movement_frame: int = -1) -> bool:
 	if not enabled or not is_finite(actual_speed) or not is_finite(full_speed):
 		if _active:
 			adapter.stop_feedback(true)
@@ -39,15 +48,24 @@ func update(delta: float, actual_speed: float, full_speed: float, context: Dicti
 	_elapsed += maxf(delta, 0.0)
 	if actual_speed < minimum_speed:
 		if _active:
-			adapter.request_environment({"mode": "environment", "water": 0.0, "friction": 0.0})
+			var silence := {"mode": "environment", "water": 0.0, "friction": 0.0}
+			if movement_loop:
+				silence = _movement_command(0.0, movement_frame)
+			adapter.request_environment(silence)
 		reset()
 		return false
 	if not adapter.has_method("request_environment"):
 		return false
-	if _elapsed < maxf(0.02, context_interval):
+	var starting_movement := movement_loop and not _movement_requested
+	if not starting_movement and _elapsed < maxf(0.02, context_interval):
 		return _active
 	_elapsed = 0.0
-	var speed := clampf(actual_speed / maxf(full_speed, 0.001), 0.0, 1.0)
+	var speed := speed_weight(actual_speed, full_speed)
+	if movement_loop:
+		_movement_requested = true
+		_active = adapter.request_environment(_movement_command(speed, movement_frame))
+		status = "movement: %.2f | %s" % [speed, "PCM requested" if _active else "PCM unavailable"]
+		return _active
 	var narrow := is_root_water(context)
 	var command := {"mode": "environment", "textures": [water.descriptor(), roots.descriptor()],
 		"water": water_strength * speed, "friction": root_strength * speed if narrow else 0.0,
@@ -59,8 +77,16 @@ func update(delta: float, actual_speed: float, full_speed: float, context: Dicti
 	return _active
 
 
+func _movement_command(speed: float, movement_frame: int) -> Dictionary:
+	var command := {"mode": "environment", "movement": speed, "output_gain": output_gain}
+	if movement_frame >= 0:
+		command["movement_frame"] = movement_frame
+	return command
+
+
 func reset() -> void:
 	_active = false
+	_movement_requested = false
 	_elapsed = 0.0
 	status = "water: idle"
 

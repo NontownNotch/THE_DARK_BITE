@@ -1,5 +1,5 @@
 extends Resource
-## Explicit opt-in by HapticLab only. Requests never certify physical capabilities.
+## USB PCM session for gameplay and HapticLab. Requests never certify physical capabilities.
 
 @export_file var python_executable := "res://.venv/Scripts/python.exe"
 var status := "HD PCM: disconnected; physical UNVERIFIED"
@@ -9,6 +9,10 @@ var _pipes: Dictionary = {}
 var _pid := -1
 var _heartbeat := 0.0
 var _text := ""
+var _attack_id := 0
+var _active_attack_id := 0
+var _speaker_pending := false
+var _speaker_failed := false
 
 
 func connect_usb(isolate_triggers: bool = true) -> void:
@@ -37,7 +41,31 @@ func play(command: Dictionary) -> bool:
 	return endpoint_ready and not command.is_empty() and _send(command)
 
 
+func play_attack(speaker_gain := 0.0) -> bool:
+	_attack_id += 1
+	_speaker_pending = false
+	_speaker_failed = false
+	if not play({"mode": "attack", "id": _attack_id, "speaker_gain": speaker_gain}):
+		return false
+	_active_attack_id = _attack_id
+	_speaker_pending = speaker_gain > 0.0
+	return true
+
+
+func attack_playing() -> bool:
+	return endpoint_ready and _active_attack_id != 0
+
+
+func take_attack_speaker_failure() -> bool:
+	var failed := _speaker_failed
+	_speaker_failed = false
+	return failed
+
+
 func stop() -> void:
+	_active_attack_id = 0
+	_speaker_pending = false
+	_speaker_failed = false
 	_send({"mode": "stop"})
 
 
@@ -50,6 +78,9 @@ func close() -> void:
 	_pipes.clear()
 	_pid = -1
 	endpoint_ready = false
+	_active_attack_id = 0
+	_speaker_pending = false
+	_speaker_failed = false
 
 
 func advance(delta: float) -> void:
@@ -68,6 +99,12 @@ func advance(delta: float) -> void:
 				endpoint_ready = true
 			if message.get("state") in ["unavailable", "expired", "cleanup_failed"]:
 				endpoint_ready = false
+			if message.get("id") == _active_attack_id:
+				if message.get("state") in ["attack_playing", "attack_finished"] and _speaker_pending:
+					_speaker_failed = not message.get("speaker", false)
+					_speaker_pending = false
+				if message.get("state") == "attack_finished":
+					_active_attack_id = 0
 			status = "HD PCM: " + line
 	var errors: FileAccess = _pipes.get("stderr")
 	if errors != null:
@@ -80,7 +117,9 @@ func advance(delta: float) -> void:
 			status = "HD PCM unavailable: " + _text.right(400)
 		elif "probing" in status:
 			status = "HD PCM unavailable: Python exited; check executable"
+		var use_default := _speaker_pending or _speaker_failed
 		close()
+		_speaker_failed = use_default
 		return
 	_heartbeat += maxf(delta, 0.0)
 	if _heartbeat >= 0.2:

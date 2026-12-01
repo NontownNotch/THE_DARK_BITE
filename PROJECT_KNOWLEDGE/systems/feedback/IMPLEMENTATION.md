@@ -27,7 +27,17 @@ HapticTexture/Composer是Resource描述层，只生成纹理/混合/包络/左�
 
 TriggerBridge以stdlib ctypes调用Windows SetupAPI/hid/kernel32，仅接受唯一可写Sony054c:0ce6 USB gamepad、48字节输出。set_ready/attack/stop/close/advance控制墙、先off、延迟脉冲与重武装；心跳200ms，Python总租约700ms、EOF独立off。
 
-PCM桥经WASAPI选唯一名称匹配音频端点，要求精确4ch48k PCM16/float32，前2声道恒零、3/4左右；失败不向默认立体声播放。HapticEnvironment缓存录音、独立350ms控制租约、150ms平滑、120ms交叠循环；高优先打断，停止淡出，系统关闭立即清理。父heartbeat不能续旧环境命令。
+PCM桥经WASAPI选唯一名称匹配音频端点，要求精确4ch48k PCM16/float32。声道 3/4 对应左右触觉，声道 2 仅在选择 DualSense 扬声器的咬击中承载音效。HapticEnvironment缓存录音、独立350ms控制租约、150ms平滑、120ms交叠循环；高优先打断，停止淡出，系统关闭立即清理。父heartbeat不能续旧环境命令。
+
+守护副本以实际水平位移除以物理帧时长得到移速，按母体连续游动满速归一化，经 `WaterFeedback` 发送 `environment/movement`。桥流式读取 `assets/haptics/raw/NOX_Footsteps_Water_Run_Loop_42spm_Soft_Long_CalmStream_120s-haptics-stereo.wav` 的 48 kHz 双声道 PCM16，播完 120 秒接回开头。平滑后的移速权重与现有环境增益只作用于振幅。限幅后的游动触觉 PCM 按 `MOVEMENT_OUTPUT_SCALE` 减半，声道 1/2 保持静音。停步淡出，咬击优先，继续移动时接续录音位置。公式 `F-FEEDBACK-GUARD-MOVEMENT`。
+
+守护副本同时给 `MovementAudio` 传相同的实际移速权重。`assets/audio/Output 1-2.wav` 在游戏默认音频设备循环，音量为平滑后的权重乘既有 `audio_gain`，可与咬击音效并播。`movement_frame` 是补偿 Godot 混音和音频输出延迟后的录音帧号。桥结合 WASAPI 队列对齐下一批震动样本，连续播放时仅在偏差超过一个传输块才校正。起游和咬击结束后的第一次移速指令立即发出。停步淡出后保存音效位置，继续游动时接续。失焦、校准或重置立即停止。公式 `F-FEEDBACK-SWIM-AUDIO`、`F-FEEDBACK-SWIM-SYNC`。[Godot 音频同步方法](https://docs.godotengine.org/en/stable/tutorials/audio/sync_with_audio.html#using-the-sound-hardware-clock-to-sync)
+
+母体咬击获准蓄力时，FeedbackManager 经 DualSenseAdapter 发 `attack` 一次性指令。PCM 桥直接读取 `assets/haptics/raw/Footsteps_Water_Jump_Big_02-haptics-stereo.wav`，保留 PCM16/48 kHz 左右样本并映射到触觉声道 3/4。首尾保留原样，末块补静音。正常播完后恢复环境触觉和普通震动，下一次获准咬击从头播放，失焦或重置停止。端点不可用时沿用既有反馈。
+
+同一次 `attack_triggered` 请求也从头播放 `assets/audio/Footsteps_Water_Jump_Big_02.wav`。默认走游戏音频输出，与警报和命中提示各用自己的播放器。守护 M 菜单切换后，下一次咬击可随 `attack` 指令传 `speaker_gain`，沿用 `audio_gain`。桥将单声源转成 PCM16 放入声道 2，与原始触觉样本同帧送出。桥按播放范围写入并清理扬声器路由。端点不可用或扬声器初始化失败时，游戏回退到默认音频。失焦、T 手动校准或重置会停止攻击音效。[USB 扬声器路由实现参考](https://kernel.googlesource.com/pub/scm/linux/kernel/git/torvalds/linux.git/+/c17fdf62aeecbbaf2c2fd5c494e2089c02b0e75b/drivers/hid/hid-playstation.c#1373)
+
+F2 启用手柄后的陀螺仪自动校准与攻击反馈独立。守护副本仍按意向门控扳机就绪，T 手动校准期间暂停动作并清除两种输出。
 
 无新增GDExtension/驱动。HID/音频端点没有Windows容器ID关联，实体效果仍UNVERIFIED，API ready不等于物理输出通过。
 

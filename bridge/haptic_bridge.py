@@ -2,15 +2,47 @@
 import argparse
 import json
 import queue
+import struct
 import sys
 import threading
 import time
+import wave
+from pathlib import Path
 
 from dualsense_usb import USBTriggers
 from trigger_bridge import OFF, LEASE_SECONDS, read_commands
-from haptic_audio import BLOCK, QuadAudio
-from haptic_pcm import TextureMixer, convert
+from haptic_audio import BLOCK, RATE, QuadAudio
+from haptic_pcm import MAX_SECONDS, TextureMixer, convert, number
 from haptic_environment import EnvironmentMixer
+
+ATTACK_WAV = (Path(__file__).resolve().parents[1] / "assets" / "haptics" / "raw"
+              / "Footsteps_Water_Jump_Big_02-haptics-stereo.wav")
+ATTACK_SOUND = ATTACK_WAV.parents[2] / "audio" / "Footsteps_Water_Jump_Big_02.wav"
+
+
+def read_attack_wav(path=ATTACK_WAV, channels=2, width=2):
+    with wave.open(str(path), "rb") as wav:
+        frames = wav.getnframes()
+        if ((wav.getnchannels(), wav.getsampwidth(), wav.getframerate()) != (channels, width, RATE)
+                or not 0 < frames <= MAX_SECONDS * RATE):
+            raise ValueError("Attack WAV format or length does not match the 48 kHz output")
+        pcm = wav.readframes(frames)
+    if len(pcm) != frames * channels * width:
+        raise ValueError("Truncated attack WAV")
+    return pcm
+
+
+def attack_block(stereo, speaker=b"", gain=0.0):
+    quad = bytearray(BLOCK * 8)
+    # Keep all actuator PCM bytes, with zero padding at EOF.
+    for offset in range(4):
+        channel_byte = stereo[offset::4]
+        quad[4 + offset:len(stereo) * 2:8] = channel_byte
+    for offset in range(0, len(speaker), 3):
+        sample = int.from_bytes(speaker[offset:offset + 3], "little", signed=True)
+        value = min(32767, round(sample * gain / 256))
+        struct.pack_into("<h", quad, (offset // 3) * 8 + 2, value)
+    return bytes(quad)
 
 
 def report(state, **fields):
@@ -24,13 +56,26 @@ def run(probe=False, keep_triggers=False):
     usb = audio = None
     mixer = TextureMixer()
     environment = EnvironmentMixer()
+    attack_pcm = b""
+    attack_id = None
+    attack_offset = 0
+    speaker_pcm = b""
+    speaker_gain = 0.0
+    speaker_routed = False
+
+    def route_speaker(enabled):
+        nonlocal speaker_routed
+        if enabled != speaker_routed:
+            usb.route_speaker(enabled)
+            speaker_routed = enabled
+
     try:
         usb = USBTriggers()  # Existing strict unique Sony USB gamepad check, no input reads.
         if not keep_triggers:
             usb.write(OFF)
         audio = QuadAudio()
         report("ready", usb=True, pcm_endpoint=True, name=audio.name,
-               format="PCM16 / 48000Hz / quad: silence,silence,left,right",
+               format="PCM16 / 48000Hz / quad: silence,speaker,haptic-left,haptic-right",
                transport=getattr(audio, "info", {}))
         if probe:
             return 0  # Silent capability probe: no audio buffers or trigger effects enabled.
@@ -53,12 +98,43 @@ def run(probe=False, keep_triggers=False):
                 if mode == "quit":
                     return 0
                 if mode == "stop":
+                    attack_id = None
                     mixer.stop()
                     environment.stop()
                     audio.stop()
+                    route_speaker(False)
                     if not keep_triggers:
                         usb.write(OFF)
                     report("stopped")
+                elif mode == "attack":
+                    requested_gain = number(command, "speaker_gain", 0, 1, 0)
+                    try:
+                        if not attack_pcm:
+                            attack_pcm = read_attack_wav()
+                    except (OSError, EOFError, ValueError, wave.Error) as error:
+                        report("attack_finished", id=command["id"], reason=str(error))
+                    else:
+                        mixer.stop()
+                        environment.stop()
+                        audio.stop()
+                        speaker_gain = 0.0
+                        speaker_error = ""
+                        if requested_gain:
+                            try:
+                                if not speaker_pcm:
+                                    pcm = read_attack_wav(ATTACK_SOUND, channels=1, width=3)
+                                    if len(pcm) // 3 != len(attack_pcm) // 4:
+                                        raise ValueError("Speaker and haptic WAV lengths must match")
+                                    speaker_pcm = pcm
+                                route_speaker(True)
+                                speaker_gain = requested_gain
+                            except (OSError, EOFError, ValueError, wave.Error) as error:
+                                speaker_error = str(error)
+                        if not speaker_gain:
+                            route_speaker(False)
+                        attack_id = command["id"]
+                        attack_offset = 0
+                        report("attack_playing", id=attack_id, speaker=bool(speaker_gain), speaker_error=speaker_error)
                 elif mode == "play":
                     environment.stop()
                     if mixer.start(command):
@@ -66,8 +142,14 @@ def run(probe=False, keep_triggers=False):
                     else:
                         report("busy", reason="crossfade in progress; retry after <=1s")
                 elif mode == "environment":
-                    mixer.stop()
-                    environment.update(command, now)
+                    if attack_id is None:
+                        mixer.stop()
+                        was_moving = environment.current == "movement"
+                        environment.update(command, now)
+                        if "movement_frame" in command and environment.current == "movement":
+                            audio.reap()
+                            environment.align_movement(command["movement_frame"], audio.padding,
+                                                       BLOCK if was_moving else 0)
                 elif mode != "heartbeat":
                     raise ValueError("Unknown mode")
                 lease = now + LEASE_SECONDS
@@ -81,7 +163,17 @@ def run(probe=False, keep_triggers=False):
             environment.tick(now)
             audio.reap()
             active = environment if environment.current is not None else mixer
-            if active.current is not None and len(audio.pending) < 2:
+            if attack_id is not None:
+                if attack_offset < len(attack_pcm) and len(audio.pending) < 2:
+                    end = attack_offset + BLOCK * 4
+                    speaker = speaker_pcm[attack_offset // 4 * 3:end // 4 * 3] if speaker_gain else b""
+                    if audio.submit(attack_block(attack_pcm[attack_offset:end], speaker, speaker_gain)):
+                        attack_offset = end
+                elif attack_offset >= len(attack_pcm) and not audio.pending:
+                    route_speaker(False)
+                    report("attack_finished", id=attack_id)
+                    attack_id = None
+            elif active.current is not None and len(audio.pending) < 2:
                 audio.submit(active.render(BLOCK))
             time.sleep(.002)
         report("expired", reason="parent heartbeat lost")
@@ -91,13 +183,17 @@ def run(probe=False, keep_triggers=False):
         return 1
     finally:
         mixer.stop()
-        environment.stop()
+        environment.close()
         if audio is not None:
             try:
                 audio.close()
             except OSError as error:
                 report("cleanup_failed", reason=str(error))
         if usb is not None:
+            try:
+                route_speaker(False)
+            except OSError as error:
+                report("cleanup_failed", reason=str(error))
             try:
                 if not keep_triggers:
                     usb.write(OFF)

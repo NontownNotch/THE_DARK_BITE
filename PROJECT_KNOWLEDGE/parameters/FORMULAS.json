@@ -1508,6 +1508,91 @@
         "runtime_status":  "UNVERIFIED（除另列启动采样值外）"
     },
     {
+        "formula_id":  "F-FEEDBACK-GUARD-MOVEMENT",
+        "system":  "feedback",
+        "title":  "守护移动录音的速度强度",
+        "explanation":  "按母鳄实际水平位移归一化速度。录音固定采样率循环，速度只改变左右触觉幅度。",
+        "expression":  "actual=length(ΔXZ)/max(delta,.001); full=max(0,move_speed*max(1,forward_speed_multiplier)); s=clamp(actual/max(full,.001),0,1) or 0 below minimum_speed; limited=clamp(round(pcm16*s_smooth*gain_smooth),-32768,32767); output=round(limited*MOVEMENT_OUTPUT_SCALE)",
+        "sources":  "scripts/guard_loop/guard_loop.gd:_physics_process；scripts/behavior/mother.gd:continuous_speed_limit_mps；scripts/feedback/water_feedback.gd:update；bridge/haptic_environment.py:_update_movement/_render_movement",
+        "parameter_ids":  [
+                              "PAR-MOTHER-MOTHER-MOVE_SPEED",
+                              "PAR-MOTHER-MOTHER-FORWARD_SPEED_MULTIPLIER",
+                              "PAR-FEEDBACK-WATER_FEEDBACK-MINIMUM_SPEED",
+                              "PAR-FEEDBACK-WATER_FEEDBACK-CONTEXT_INTERVAL",
+                              "PAR-FEEDBACK-WATER_FEEDBACK-OUTPUT_GAIN",
+                              "PAR-FEEDBACK-HAPTIC_ENVIRONMENT-CONTROL_LEASE",
+                              "PAR-FEEDBACK-HAPTIC_ENVIRONMENT-RESPONSE",
+                              "PAR-FEEDBACK-HAPTIC_ENVIRONMENT-MOVEMENT_OUTPUT_SCALE",
+                              "PAR-FEEDBACK-HAPTIC_PCM-RATE"
+                          ],
+        "operations":  [
+                           "取 XZ 位移求实际速度，按连续游动满速归一化",
+                           "低于停步门槛时发送零，控制租约到期衰减至零",
+                           "每个采样更新速度权重（1/(RATE*RESPONSE)）和增益权重（4/(RATE*RESPONSE)）",
+                           "PCM16 样本乘平滑后的权重并限幅，最后乘游动输出倍率",
+                           "输出四声道 (0,0,L,R)，WAV 读到末尾从头接续"
+                       ],
+        "rounding":  "Python round，中点到偶数。先量化并限幅至有符号 PCM16，再乘倍率并取整。",
+        "limits":  "速度权重 0 到 1，增益权重 0 到 4。停止时读到淡出尾部，恢复后延续播放位置。攻击独占时暂停移动录音。",
+        "use_conditions":  "守护副本启用移动录音且攻击触觉未占用输出",
+        "example":  "连续满速 4.5 m/s 时，实际 2.25 m/s 的稳定权重为 0.5。输出增益为 3，源样本 256 先得 384，再输出 192。原输出触及 32767 时，现输出 16384。停止将权重向 0 递减。",
+        "version":  "CURRENT_IMPLEMENTATION",
+        "design_status":  "PROPOSED",
+        "runtime_status":  "守护移速命令与 PCM 回环已测试；实体震感 UNVERIFIED"
+    },
+    {
+        "formula_id":  "F-FEEDBACK-SWIM-AUDIO",
+        "system":  "feedback",
+        "title":  "守护游动音效随实际移速变化",
+        "explanation":  "守护副本沿用移动触觉的实际速度口径，在游戏音频设备上循环播放游动录音。",
+        "expression":  "actual=length(ΔXZ)/max(delta,.001); full=max(0,move_speed*max(1,forward_speed_multiplier)); s=clamp(actual/max(full,.001),0,1) or 0 below minimum_speed; weight=move_toward(previous,s,dt/response_seconds); volume_linear=weight*audio_gain",
+        "sources":  "scripts/guard_loop/guard_loop.gd:_physics_process；scripts/feedback/water_feedback.gd:speed_weight；scripts/feedback/feedback_manager.gd:update_environment；scripts/feedback/movement_audio.gd:update_motion/_process",
+        "parameter_ids":  [
+                              "PAR-MOTHER-MOTHER-MOVE_SPEED",
+                              "PAR-MOTHER-MOTHER-FORWARD_SPEED_MULTIPLIER",
+                              "PAR-FEEDBACK-WATER_FEEDBACK-MINIMUM_SPEED",
+                              "PAR-FEEDBACK-FEEDBACK_MANAGER-AUDIO_GAIN",
+                              "PAR-FEEDBACK-MOVEMENT_AUDIO-RESPONSE_SECONDS"
+                          ],
+        "operations":  [
+                           "按真实水平移速归一化，低于停步门槛时目标为零",
+                           "未静音时按 dt/response_seconds 追赶目标，response_seconds<=0 时直接采用目标",
+                           "用平滑权重乘现有游戏音频增益，停止时淡出至零并记住播放位置"
+                       ],
+        "rounding":  "速度、权重和线性音量用浮点；录音循环末帧索引以 roundi 计算",
+        "limits":  "速度权重 0 到 1；不改变录音速率。音频增益不大于零时目标为零。",
+        "use_conditions":  "守护副本启用游动录音，窗口有焦点且动作未暂停",
+        "example":  "连续满速 4.5 m/s 时，2.25 m/s 的稳定权重为 0.5。既有 audio_gain=0.18 时线性音量为 0.09。满权重停步时默认 0.15 s 内降至零。",
+        "version":  "CURRENT_IMPLEMENTATION",
+        "design_status":  "PROPOSED",
+        "runtime_status":  "守护场景音量、淡出与循环设置已测试；实际听感 UNVERIFIED"
+    },
+    {
+        "formula_id":  "F-FEEDBACK-SWIM-SYNC",
+        "system":  "feedback",
+        "title":  "守护游动触觉跟随音效节拍",
+        "explanation":  "两份录音的重音在同一时间轴对齐。Godot 估计当前听到的录音帧，USB 端排队量用于估计下一批触觉帧所对应的位置。",
+        "expression":  "heard=mix_position+time_since_mix-output_latency; phase=posmod(roundi(heard*mix_rate),total_frames); desired=(phase+WASAPI_padding_frames)%total_frames; error=min((desired-cursor)%total_frames,(cursor-desired)%total_frames)",
+        "sources":  "scripts/feedback/movement_audio.gd:audible_frame；scripts/feedback/water_feedback.gd:update；bridge/haptic_bridge.py:run；bridge/haptic_environment.py:align_movement",
+        "parameter_ids":  [
+                              "PAR-FEEDBACK-WATER_FEEDBACK-CONTEXT_INTERVAL",
+                              "PAR-FEEDBACK-HAPTIC_PCM-RATE",
+                              "PAR-FEEDBACK-HAPTIC_AUDIO-BLOCK"
+                          ],
+        "operations":  [
+                           "播放首次回环前将 heard 下限设为本次播放起点",
+                           "起游和咬击后的第一次移动立即发送；之后沿用 context_interval",
+                           "新触觉播放立即对齐；连播时只在环形误差超过一个 BLOCK 时跳转"
+                       ],
+        "rounding":  "Godot roundi 将声音时间换算为最近一帧。排队与环形差使用整数。",
+        "limits":  "帧号在同长录音一圈内；未播放声音时省略帧号。BLOCK 复用现有设备传输块。",
+        "use_conditions":  "守护副本的游动音效已在播放且运动触觉可用；咬击独占时不发移动 PCM",
+        "example":  "音效帧 72000、USB 仍排队 480 帧时，下一块以 72480 为目标。连续播放误差 100 帧时保留原游标。",
+        "version":  "CURRENT_IMPLEMENTATION",
+        "design_status":  "PROPOSED",
+        "runtime_status":  "默认音频和真实 USB 联调通过；实际听感、震感与端到端延迟 UNVERIFIED"
+    },
+    {
         "formula_id":  "F-FEEDBACK-PULSE",
         "system":  "feedback",
         "title":  "扳机脉冲量化与卸力时序",

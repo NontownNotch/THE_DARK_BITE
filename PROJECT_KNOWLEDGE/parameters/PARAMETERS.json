@@ -1,5 +1,81 @@
 [
 {
+    "parameter_id": "PAR-FEEDBACK-HAPTIC_ENVIRONMENT-MOVEMENT_OUTPUT_SCALE",
+    "chinese_name": "守护游动触觉最终振幅倍率",
+    "english_name": "MOVEMENT_OUTPUT_SCALE",
+    "system": "feedback",
+    "category": "J",
+    "purpose": "缩放限幅后的游动触觉 PCM，包含原先触及限幅的峰值。",
+    "official_design_value": "0.5",
+    "current_implementation_value": "0.5",
+    "runtime_effective_value": "软件 PCM 逐样本核对；实体体感 UNVERIFIED",
+    "unit": "倍率",
+    "data_type": "float",
+    "default_value": "0.5",
+    "minimum": "UNKNOWN",
+    "maximum": "UNKNOWN",
+    "range_scope": "技术常量，运行时无 Inspector 覆盖。",
+    "formula": "关联F-FEEDBACK-GUARD-MOVEMENT；完整运算见FORMULAS.json",
+    "calculation_dependencies": ["PAR-FEEDBACK-WATER_FEEDBACK-OUTPUT_GAIN", "PAR-FEEDBACK-HAPTIC_ENVIRONMENT-RESPONSE"],
+    "use_conditions": "守护副本播放移动录音。",
+    "affected_modules": ["bridge/haptic_environment.py"],
+    "data_source": "current_worktree",
+    "file_path": "bridge/haptic_environment.py",
+    "scene_name": "main_guard",
+    "node_path": "script",
+    "script_or_resource_property": "MOVEMENT_OUTPUT_SCALE",
+    "source_line": 12,
+    "git_commit": "a42acf5951ddc9b635ae21e7f701dd0e5f367f1f",
+    "last_verified": "2026-12-01",
+    "history": [{"commit":"WORKTREE@a42acf5","date":"2026-12-01","subject":"用户要求将游动震动强度减半","path":"bridge/haptic_environment.py","symbol":"MOVEMENT_OUTPUT_SCALE","operation":"implicit 1.0 -> 0.5","expression":"0.5"}],
+    "design_status": "CONFIRMED",
+    "implementation_status": "IMPLEMENTED",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [{"file":"bridge/haptic_environment.py","line":132,"text":"round(limited * MOVEMENT_OUTPUT_SCALE)","binding":"移动触觉专用输出"}],
+    "formula_ids": ["F-FEEDBACK-GUARD-MOVEMENT"],
+    "increase_effect": "最终 PCM 振幅变大。",
+    "decrease_effect": "最终 PCM 振幅变小。"
+},
+{
+    "parameter_id": "PAR-FEEDBACK-MOVEMENT_AUDIO-RESPONSE_SECONDS",
+    "chinese_name": "游动音量全幅响应时间",
+    "english_name": "response_seconds",
+    "system": "feedback",
+    "category": "J",
+    "purpose": "限制游动音量权重的变化速度，支持起步和停步的音量渐变。",
+    "official_design_value": "UNKNOWN",
+    "current_implementation_value": "0.15",
+    "runtime_effective_value": "守护副本使用脚本默认，停步淡出已测试，实际听感 UNVERIFIED",
+    "unit": "s",
+    "data_type": "float",
+    "default_value": "0.15",
+    "minimum": "UNKNOWN",
+    "maximum": "UNKNOWN",
+    "range_scope": "非正值时直接使用目标权重。",
+    "formula": "关联F-FEEDBACK-SWIM-AUDIO；完整运算见FORMULAS.json",
+    "calculation_dependencies": ["PAR-FEEDBACK-FEEDBACK_MANAGER-AUDIO_GAIN", "PAR-FEEDBACK-WATER_FEEDBACK-MINIMUM_SPEED"],
+    "use_conditions": "守护副本的游动音效正在处理音量。",
+    "affected_modules": ["scripts/feedback/feedback_manager.gd"],
+    "data_source": "current_worktree",
+    "file_path": "scripts/feedback/movement_audio.gd",
+    "scene_name": "main_guard",
+    "node_path": "script",
+    "script_or_resource_property": "response_seconds",
+    "source_line": 4,
+    "git_commit": "a42acf5951ddc9b635ae21e7f701dd0e5f367f1f",
+    "last_verified": "2026-11-29",
+    "history": [{"commit":"WORKTREE@a42acf5","date":"2026-11-29","subject":"守护游动音效新增响应时间，取值未批准","path":"scripts/feedback/movement_audio.gd","symbol":"response_seconds","operation":"+","expression":"0.15"}],
+    "design_status": "PROPOSED",
+    "implementation_status": "IMPLEMENTED",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "use_sites": [{"file":"scripts/feedback/movement_audio.gd","line":53,"text":"delta / response_seconds","binding":"游动音量平滑"}],
+    "formula_ids": ["F-FEEDBACK-SWIM-AUDIO"],
+    "increase_effect": "音量权重变化更慢。",
+    "decrease_effect": "音量权重变化更快，非正值时立即变化。"
+},
+{
     "parameter_id": "PAR-FLOW-OPENING-AMBUSH-REFUGE-APPROACH-SPEED-RATIO",
     "chinese_name": "第 8 幕豹接近避难湾速度比例",
     "system": "flow",
@@ -16100,7 +16176,7 @@
         "maximum":  "UNKNOWN",
         "range_scope":  "UNKNOWN",
         "step":  "N/A",
-        "formula":  "关联F-TECH-AUDIO；完整运算见FORMULAS.json及系统Design附录",
+        "formula":  "关联F-TECH-AUDIO、F-FEEDBACK-SWIM-SYNC；完整运算见FORMULAS.json及系统Design附录",
         "calculation_dependencies":  [
                                          "PAR-FEEDBACK-HAPTIC_AUDIO-RATE",
                                          "PAR-FEEDBACK-HAPTIC_MATERIALS-RATE",
@@ -16198,10 +16274,12 @@
                               "line":  85,
                               "text":  "audio.submit(active.render(BLOCK))",
                               "binding":  "symbol-match candidate; object identity not assumed"
-                          }
+                          },
+                          {"file": "bridge/haptic_bridge.py", "line": 152, "text": "BLOCK if was_moving else 0", "binding": "持续游动的同步容差复用传输块"}
                       ],
         "formula_ids":  [
-                            "F-TECH-AUDIO"
+                            "F-TECH-AUDIO",
+                            "F-FEEDBACK-SWIM-SYNC"
                         ],
         "increase_effect":  "对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。",
         "decrease_effect":  "同上，改变前检查关联模块和边界；不猜测未确认的设计效果。"
@@ -16223,7 +16301,7 @@
         "maximum":  "UNKNOWN",
         "range_scope":  "UNKNOWN",
         "step":  "N/A",
-        "formula":  "关联F-FEEDBACK-WATER；完整运算见FORMULAS.json及系统Design附录",
+        "formula":  "关联F-FEEDBACK-WATER、F-FEEDBACK-GUARD-MOVEMENT；完整运算见FORMULAS.json及系统Design附录",
         "calculation_dependencies":  [
                                          "PAR-FEEDBACK-HAPTIC_ENVIRONMENT-RESPONSE",
                                          "PAR-FEEDBACK-HAPTIC_TEXTURE-GAIN",
@@ -16244,7 +16322,7 @@
         "scene_name":  "N/A",
         "node_path":  "script",
         "script_or_resource_property":  "CONTROL_LEASE",
-        "source_line":  7,
+        "source_line":  10,
         "git_commit":  "296df9b2b67526bdf9a038cf0c8d9099790445b5",
         "last_verified":  "2026-11-15",
         "history":  [
@@ -16271,10 +16349,12 @@
                               "line":  38,
                               "text":  "self.deadline = now + CONTROL_LEASE",
                               "binding":  "symbol-match candidate; object identity not assumed"
-                          }
+                          },
+                          {"file": "bridge/haptic_environment.py", "line": 71, "text": "self.deadline = now + CONTROL_LEASE", "binding": "守护移动录音已核对消费路径，沿用现值"}
                       ],
         "formula_ids":  [
-                            "F-FEEDBACK-WATER"
+                            "F-FEEDBACK-WATER",
+                            "F-FEEDBACK-GUARD-MOVEMENT"
                         ],
         "increase_effect":  "对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。",
         "decrease_effect":  "同上，改变前检查关联模块和边界；不猜测未确认的设计效果。"
@@ -16296,7 +16376,7 @@
         "maximum":  "UNKNOWN",
         "range_scope":  "UNKNOWN",
         "step":  "N/A",
-        "formula":  "关联F-FEEDBACK-WATER；完整运算见FORMULAS.json及系统Design附录",
+        "formula":  "关联F-FEEDBACK-WATER、F-FEEDBACK-GUARD-MOVEMENT；完整运算见FORMULAS.json及系统Design附录",
         "calculation_dependencies":  [
                                          "PAR-FEEDBACK-HAPTIC_ENVIRONMENT-CONTROL_LEASE",
                                          "PAR-FEEDBACK-HAPTIC_TEXTURE-GAIN",
@@ -16319,7 +16399,7 @@
         "scene_name":  "N/A",
         "node_path":  "script",
         "script_or_resource_property":  "RESPONSE",
-        "source_line":  8,
+        "source_line":  11,
         "git_commit":  "296df9b2b67526bdf9a038cf0c8d9099790445b5",
         "last_verified":  "2026-11-15",
         "history":  [
@@ -16377,10 +16457,12 @@
                               "line":  315,
                               "text":  "arm.spring_length = minf(safe_length, lerpf(current, target, 1.0 - exp(-response * delta)))",
                               "binding":  "symbol-match candidate; object identity not assumed"
-                          }
+                          },
+                          {"file": "bridge/haptic_environment.py", "line": 107, "text": "step = maximum / (RATE * RESPONSE)", "binding": "守护移动录音已核对消费路径，沿用现值"}
                       ],
         "formula_ids":  [
-                            "F-FEEDBACK-WATER"
+                            "F-FEEDBACK-WATER",
+                            "F-FEEDBACK-GUARD-MOVEMENT"
                         ],
         "increase_effect":  "相应速度/变化率/幅度更高；须区分控制输入、角色速度和反馈幅度。",
         "decrease_effect":  "相应变化更慢/更弱；实际结果还受限幅、状态、碰撞约束。"
@@ -16968,7 +17050,7 @@
         "maximum":  "UNKNOWN",
         "range_scope":  "UNKNOWN",
         "step":  "N/A",
-        "formula":  "关联F-FEEDBACK-PCM；完整运算见FORMULAS.json及系统Design附录",
+        "formula":  "关联F-FEEDBACK-PCM、F-FEEDBACK-GUARD-MOVEMENT、F-FEEDBACK-SWIM-SYNC；完整运算见FORMULAS.json及系统Design附录",
         "calculation_dependencies":  [
                                          "PAR-FEEDBACK-HAPTIC_COMPOSER-BLEND",
                                          "PAR-FEEDBACK-HAPTIC_COMPOSER-CROSSFADE",
@@ -17351,10 +17433,13 @@
                               "line":  61,
                               "text":  "_direction = signf(rate)",
                               "binding":  "symbol-match candidate; object identity not assumed"
-                          }
+                          },
+                          {"file": "bridge/haptic_environment.py", "line": 63, "text": "(2, 2, RATE)", "binding": "守护移动录音已核对消费路径，沿用现值"}
                       ],
         "formula_ids":  [
-                            "F-FEEDBACK-PCM"
+                            "F-FEEDBACK-PCM",
+                            "F-FEEDBACK-GUARD-MOVEMENT",
+                            "F-FEEDBACK-SWIM-SYNC"
                         ],
         "increase_effect":  "对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。",
         "decrease_effect":  "同上，改变前检查关联模块和边界；不猜测未确认的设计效果。"
@@ -39032,7 +39117,7 @@
     "maximum":  "UNKNOWN",
     "range_scope":  "UNKNOWN",
     "step":  "N/A",
-    "formula":  "关联F-MOVE-TRAVEL、F-FEEDBACK-WATER；完整运算见FORMULAS.json及系统Design附录",
+    "formula":  "关联F-MOVE-TRAVEL、F-FEEDBACK-WATER、F-FEEDBACK-GUARD-MOVEMENT、F-FEEDBACK-SWIM-AUDIO；完整运算见FORMULAS.json及系统Design附录",
     "calculation_dependencies":  [
                                      "PAR-FEEDBACK-HAPTIC_ENVIRONMENT-CONTROL_LEASE",
                                      "PAR-FEEDBACK-HAPTIC_ENVIRONMENT-RESPONSE",
@@ -39175,11 +39260,14 @@
                           "node": "OpeningControls",
                           "binding": "MotherMotor → LocalAvoidance → Mother / MotherBurst",
                           "scope": "O02 独立浅湾键盘定向"
-                      }
+                      },
+                      {"file": "scripts/guard_loop/guard_loop.gd", "line": 145, "text": "mother.continuous_speed_limit_mps()", "binding": "守护移动录音已核对消费路径，沿用现值"}
                   ],
     "formula_ids":  [
                         "F-MOVE-TRAVEL",
-                        "F-FEEDBACK-WATER"
+                        "F-FEEDBACK-WATER",
+                        "F-FEEDBACK-GUARD-MOVEMENT",
+                        "F-FEEDBACK-SWIM-AUDIO"
                     ],
     "increase_effect":  "相应速度/变化率/幅度更高；须区分控制输入、角色速度和反馈幅度。",
     "decrease_effect":  "相应变化更慢/更弱；实际结果还受限幅、状态、碰撞约束。",
@@ -39225,7 +39313,7 @@
     "maximum":  "UNKNOWN",
     "range_scope":  "UNKNOWN",
     "step":  "N/A",
-    "formula":  "关联F-MOVE-TRAVEL、F-FEEDBACK-WATER；完整运算见FORMULAS.json及系统Design附录",
+    "formula":  "关联F-MOVE-TRAVEL、F-FEEDBACK-WATER、F-FEEDBACK-GUARD-MOVEMENT、F-FEEDBACK-SWIM-AUDIO；完整运算见FORMULAS.json及系统Design附录",
     "calculation_dependencies":  [
                                      "PAR-FEEDBACK-HAPTIC_ENVIRONMENT-CONTROL_LEASE",
                                      "PAR-FEEDBACK-HAPTIC_ENVIRONMENT-RESPONSE",
@@ -39312,11 +39400,14 @@
                           "node": "OpeningControls",
                           "binding": "MotherMotor → LocalAvoidance → Mother / MotherBurst",
                           "scope": "O02 独立浅湾键盘定向"
-                      }
+                      },
+                      {"file": "scripts/guard_loop/guard_loop.gd", "line": 145, "text": "mother.continuous_speed_limit_mps()", "binding": "守护移动录音已核对消费路径，沿用现值"}
                   ],
     "formula_ids":  [
                         "F-MOVE-TRAVEL",
-                        "F-FEEDBACK-WATER"
+                        "F-FEEDBACK-WATER",
+                        "F-FEEDBACK-GUARD-MOVEMENT",
+                        "F-FEEDBACK-SWIM-AUDIO"
                     ],
     "increase_effect":  "相应速度/变化率/幅度更高；须区分控制输入、角色速度和反馈幅度。",
     "decrease_effect":  "相应变化更慢/更弱；实际结果还受限幅、状态、碰撞约束。",
@@ -43767,7 +43858,7 @@
         "maximum":  "1.0",
         "range_scope":  "Inspector编辑提示；不等于代码强制约束",
         "step":  "N/A",
-        "formula":  "关联F-FEEDBACK-EVENT；完整运算见FORMULAS.json及系统Design附录",
+        "formula":  "关联F-FEEDBACK-EVENT、F-FEEDBACK-SWIM-AUDIO；完整运算见FORMULAS.json及系统Design附录",
         "calculation_dependencies":  [
                                          "PAR-FEEDBACK-FEEDBACK_MANAGER-PROFILES",
                                          "PAR-FEEDBACK-FEEDBACK_MANAGER-RUMBLE_GAIN",
@@ -43812,7 +43903,7 @@
         "scene_name":  "N/A",
         "node_path":  "script",
         "script_or_resource_property":  "audio_gain",
-        "source_line":  16,
+        "source_line":  31,
         "git_commit":  "296df9b2b67526bdf9a038cf0c8d9099790445b5",
         "last_verified":  "2026-11-15",
         "history":  [
@@ -43864,10 +43955,12 @@
                               "line":  26,
                               "text":  "feedback.audio_gain = 0.0",
                               "binding":  "symbol-match candidate; object identity not assumed"
-                          }
+                          },
+                          {"file": "scripts/feedback/feedback_manager.gd", "line": 149, "text": "update_motion(water_feedback.speed_weight(speed, full_speed), audio_gain)", "binding": "守护游动音效复用现值"}
                       ],
         "formula_ids":  [
-                            "F-FEEDBACK-EVENT"
+                            "F-FEEDBACK-EVENT",
+                            "F-FEEDBACK-SWIM-AUDIO"
                         ],
         "increase_effect":  "相应速度/变化率/幅度更高；须区分控制输入、角色速度和反馈幅度。",
         "decrease_effect":  "相应变化更慢/更弱；实际结果还受限幅、状态、碰撞约束。"
@@ -47800,7 +47893,7 @@
         "maximum":  "4.0",
         "range_scope":  "Inspector编辑提示；不等于代码强制约束",
         "step":  "N/A",
-        "formula":  "关联F-FEEDBACK-WATER；完整运算见FORMULAS.json及系统Design附录",
+        "formula":  "关联F-FEEDBACK-WATER、F-FEEDBACK-GUARD-MOVEMENT；完整运算见FORMULAS.json及系统Design附录",
         "calculation_dependencies":  [
                                          "PAR-FEEDBACK-HAPTIC_ENVIRONMENT-CONTROL_LEASE",
                                          "PAR-FEEDBACK-HAPTIC_ENVIRONMENT-RESPONSE",
@@ -47894,10 +47987,12 @@
                               "line":  71,
                               "text":  "for spec in [[\"strength\", 0.0, 1.0], [\"output_gain\", 0.0, 4.0], [\"speed\", 0.0, 1.0], [\"roughness\", 0.0, 1.0],",
                               "binding":  "symbol-match candidate; object identity not assumed"
-                          }
+                          },
+                          {"file": "scripts/feedback/water_feedback.gd", "line": 81, "text": "\"movement\": speed, \"output_gain\": output_gain", "binding": "守护移动录音已核对消费路径，沿用现值"}
                       ],
         "formula_ids":  [
-                            "F-FEEDBACK-WATER"
+                            "F-FEEDBACK-WATER",
+                            "F-FEEDBACK-GUARD-MOVEMENT"
                         ],
         "increase_effect":  "相应速度/变化率/幅度更高；须区分控制输入、角色速度和反馈幅度。",
         "decrease_effect":  "相应变化更慢/更弱；实际结果还受限幅、状态、碰撞约束。"
@@ -47925,7 +48020,7 @@
         "maximum":  "UNKNOWN",
         "range_scope":  "UNKNOWN",
         "step":  "N/A",
-        "formula":  "关联F-FEEDBACK-WATER；完整运算见FORMULAS.json及系统Design附录",
+        "formula":  "关联F-FEEDBACK-WATER、F-FEEDBACK-GUARD-MOVEMENT、F-FEEDBACK-SWIM-AUDIO；完整运算见FORMULAS.json及系统Design附录",
         "calculation_dependencies":  [
                                          "PAR-FEEDBACK-HAPTIC_ENVIRONMENT-CONTROL_LEASE",
                                          "PAR-FEEDBACK-HAPTIC_ENVIRONMENT-RESPONSE",
@@ -47992,10 +48087,14 @@
                               "line":  42,
                               "text":  "elif measured_speed \u003e= minimum_speed and _clock \u003e= _next_swim:",
                               "binding":  "symbol-match candidate; object identity not assumed"
-                          }
+                          },
+                          {"file": "scripts/feedback/water_feedback.gd", "line": 41, "text": "if actual_speed < minimum_speed", "binding": "守护移动录音已核对消费路径，沿用现值"},
+                          {"file": "scripts/feedback/water_feedback.gd", "line": 36, "text": "actual_speed < minimum_speed", "binding": "守护游动音效复用现值"}
                       ],
         "formula_ids":  [
-                            "F-FEEDBACK-WATER"
+                            "F-FEEDBACK-WATER",
+                            "F-FEEDBACK-GUARD-MOVEMENT",
+                            "F-FEEDBACK-SWIM-AUDIO"
                         ],
         "increase_effect":  "相应速度/变化率/幅度更高；须区分控制输入、角色速度和反馈幅度。",
         "decrease_effect":  "相应变化更慢/更弱；实际结果还受限幅、状态、碰撞约束。"
@@ -48023,7 +48122,7 @@
         "maximum":  "UNKNOWN",
         "range_scope":  "UNKNOWN",
         "step":  "N/A",
-        "formula":  "关联F-FEEDBACK-WATER；完整运算见FORMULAS.json及系统Design附录",
+        "formula":  "关联F-FEEDBACK-WATER、F-FEEDBACK-GUARD-MOVEMENT、F-FEEDBACK-SWIM-SYNC；完整运算见FORMULAS.json及系统Design附录",
         "calculation_dependencies":  [
                                          "PAR-FEEDBACK-HAPTIC_ENVIRONMENT-CONTROL_LEASE",
                                          "PAR-FEEDBACK-HAPTIC_ENVIRONMENT-RESPONSE",
@@ -48076,10 +48175,13 @@
                               "line":  47,
                               "text":  "if _elapsed \u003c maxf(0.02, context_interval):",
                               "binding":  "symbol-match candidate; object identity not assumed"
-                          }
+                          },
+                          {"file": "scripts/feedback/water_feedback.gd", "line": 60, "text": "if not starting_movement and _elapsed < maxf(0.02, context_interval)", "binding": "守护移动录音已核对消费路径，沿用现值"}
                       ],
         "formula_ids":  [
-                            "F-FEEDBACK-WATER"
+                            "F-FEEDBACK-WATER",
+                            "F-FEEDBACK-GUARD-MOVEMENT",
+                            "F-FEEDBACK-SWIM-SYNC"
                         ],
         "increase_effect":  "相应动作/更新更迟或更少；与其他阶段总时长同时约束。",
         "decrease_effect":  "更早/更频繁；不保证能绕过其他冷却或释放门槛。"

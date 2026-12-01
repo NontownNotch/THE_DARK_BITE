@@ -49,7 +49,7 @@ var _neutral_reference := Vector3.ZERO
 var _drive_forward := 0.0
 var _reverse_hold := 0.0
 var _fast_gait := false
-var _environment_device := ""
+var _gameplay_haptics_device := ""
 var _environment_active := false
 var _camera_pitch_direction := 0.0
 var _camera_pitch_travel := 0.0
@@ -70,7 +70,7 @@ func select(id: int) -> void:
 	_clear_camera_pitch()
 	stop_feedback()
 	haptic_output.close()
-	_environment_device = ""
+	_gameplay_haptics_device = ""
 	adaptive_triggers.close()
 	if motion_available():
 		if _calibration_start >= 0:
@@ -88,7 +88,7 @@ func select(id: int) -> void:
 
 
 func request_rumble(weak: float, strong: float, seconds: float) -> bool:
-	if not connected() or _calibration_start >= 0 or not is_finite(weak) or not is_finite(strong) or not is_finite(seconds) or seconds <= 0.0:
+	if not connected() or _calibration_start >= 0 or attack_haptic_playing() or not is_finite(weak) or not is_finite(strong) or not is_finite(seconds) or seconds <= 0.0:
 		return false
 	haptic_output.stop() # Explicit A/B comparison; rumble and PCM never compete.
 	_environment_active = false
@@ -106,14 +106,15 @@ func stop_feedback(keep_triggers: bool = false) -> void:
 
 
 func update_attack_feedback(ready: bool, released: bool = true) -> void:
-	# Selection belongs to InputGateway; non-DualSense devices keep basic rumble.
+	_prepare_gameplay_haptics()
+	# Gameplay gates attack output during input pauses. Startup gyro calibration can run alongside it.
 	var name_lower := Input.get_joy_name(device).to_lower() if connected() else ""
-	adaptive_triggers.set_ready(ready and connected() and _calibration_start < 0
+	adaptive_triggers.set_ready(ready and connected()
 		and ("dualsense" in name_lower or "ps5" in name_lower), released)
 
 
 func request_attack_trigger(strong: bool, gain: float) -> bool:
-	if not connected() or _calibration_start >= 0:
+	if not connected():
 		return false
 	return adaptive_triggers.attack(strong, gain)
 
@@ -134,26 +135,8 @@ func request_haptic(command: Dictionary) -> bool:
 
 
 func request_environment(command: Dictionary) -> bool:
-	# Output selection is independent from keyboard/body/controller input selection.
-	if DisplayServer.get_name() == "headless":
-		return false # Automated scene tests never start real hardware.
-	var candidate := -1
-	for id in Input.get_connected_joypads():
-		var label := Input.get_joy_name(id).to_lower()
-		if "dualsense" in label or "ps5" in label or "wireless controller" in label:
-			candidate = id
-			break
-	if candidate < 0:
-		if not _environment_device.is_empty():
-			haptic_output.close()
-		_environment_device = ""
-		_environment_active = false
-		return false
-	var key := "%d:%s" % [candidate, Input.get_joy_name(candidate)]
-	if key != _environment_device:
-		_environment_device = key # One probe per connection/selection; never respawn on every frame.
-		haptic_output.connect_usb(false)
-	if not haptic_output.endpoint_ready:
+	var candidate := _prepare_gameplay_haptics()
+	if candidate < 0 or not haptic_output.endpoint_ready or attack_haptic_playing():
 		return false
 	if not _environment_active:
 		Input.stop_joy_vibration(candidate)
@@ -161,10 +144,52 @@ func request_environment(command: Dictionary) -> bool:
 	return _environment_active
 
 
+func request_attack_haptic(speaker_gain := 0.0) -> bool:
+	var candidate := _prepare_gameplay_haptics()
+	if candidate < 0 or not haptic_output.play_attack(speaker_gain):
+		return false
+	Input.stop_joy_vibration(candidate)
+	if connected() and device != candidate:
+		Input.stop_joy_vibration(device)
+	_environment_active = false
+	return true
+
+
+func attack_haptic_playing() -> bool:
+	return haptic_output.attack_playing()
+
+
+func take_attack_speaker_failure() -> bool:
+	return haptic_output.has_method("take_attack_speaker_failure") and haptic_output.take_attack_speaker_failure()
+
+
+func _prepare_gameplay_haptics() -> int:
+	# Output selection is independent from keyboard/body/controller input selection.
+	if DisplayServer.get_name() == "headless":
+		return -1 # Automated scene tests never start real hardware.
+	var candidate := -1
+	for id in Input.get_connected_joypads():
+		var label := Input.get_joy_name(id).to_lower()
+		if "dualsense" in label or "ps5" in label or "wireless controller" in label:
+			candidate = id
+			break
+	if candidate < 0:
+		if not _gameplay_haptics_device.is_empty():
+			haptic_output.close()
+		_gameplay_haptics_device = ""
+		_environment_active = false
+		return -1
+	var key := "%d:%s" % [candidate, Input.get_joy_name(candidate)]
+	if key != _gameplay_haptics_device:
+		_gameplay_haptics_device = key # One probe per connection/selection.
+		haptic_output.connect_usb(false)
+	return candidate
+
+
 func feedback_capabilities() -> String:
-	return "basic rumble: %s\nadaptive_trigger=UNVERIFIED (%s); HD Haptics=UNVERIFIED" % [
+	return "basic rumble: %s\nadaptive_trigger=UNVERIFIED (%s); HD Haptics=UNVERIFIED\n%s" % [
 		"native request available; this run UNVERIFIED" if connected() else "unavailable / keyboard",
-		adaptive_triggers.status]
+		adaptive_triggers.status, haptic_output.status]
 
 
 func calibrate() -> void:

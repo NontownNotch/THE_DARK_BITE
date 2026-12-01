@@ -67,6 +67,14 @@ func _ready() -> void:
 	_noise_button.focus_mode = Control.FOCUS_NONE
 	_noise_button.pressed.connect(movement_noise_toggle_requested.emit)
 	column.add_child(_noise_button)
+	var attack_audio := OptionButton.new()
+	attack_audio.name = "AttackAudioOutput"
+	attack_audio.add_item("咬击音效 · 默认音频设备")
+	attack_audio.add_item("咬击音效 · DualSense 扬声器")
+	attack_audio.tooltip_text = "下次咬击生效。USB 手柄音频不可用时走默认音频设备。"
+	attack_audio.focus_mode = Control.FOCUS_NONE
+	attack_audio.item_selected.connect(func(index: int): _guard.feedback.attack_on_controller = index == 1)
+	column.add_child(attack_audio)
 	for title in ["预演 · 蜥咬幼体群 [1]", "预演 · 豹咬幼体群 [2]", "预演 · 豹咬母鳄 [3]"]:
 		var button := Button.new()
 		button.text = title

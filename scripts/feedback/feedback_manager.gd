@@ -1,11 +1,14 @@
 extends Node
-## Semantic, single-voice feedback. Tones are original procedural placeholders.
+## Semantic feedback with a separate voice for the recorded bite sound.
 
 signal event_reported(event: String, strength: float, played: bool)
 signal guard_event_reported(event: StringName, quality: StringName)
 signal guard_sense_location_reported(world_position: Vector3)
 signal guard_audio_requested(event: StringName, quality: StringName)
 signal guard_haptic_requested(event: StringName, quality: StringName)
+
+const ATTACK_SOUND := preload("res://assets/audio/Footsteps_Water_Jump_Big_02.wav")
+const MovementAudio = preload("res://scripts/feedback/movement_audio.gd")
 
 # weak motor, strong motor, duration, tone Hz, priority
 const PROFILES := {
@@ -33,6 +36,7 @@ const JAGUAR_PROFILES := {
 @export var water_feedback: Resource = preload("res://scripts/feedback/water_feedback.gd").new()
 
 var adapter: Node
+var attack_on_controller := false
 var history: Array[String] = []
 var enemy_weight := 0.0
 var offspring_weight := 0.0
@@ -41,11 +45,23 @@ var _remaining := 0.0
 var _priority := -1
 var _focused := true
 var _player: AudioStreamPlayer
+var _attack_player: AudioStreamPlayer
+var _movement_player: MovementAudio
 
 
 func _ready() -> void:
 	_player = AudioStreamPlayer.new()
 	add_child(_player)
+	_attack_player = AudioStreamPlayer.new()
+	_attack_player.stream = ATTACK_SOUND
+	add_child(_attack_player)
+
+
+func use_movement_audio(recording: AudioStreamWAV) -> void:
+	_movement_player = MovementAudio.new()
+	_movement_player.name = "MovementAudio"
+	_movement_player.use_recording(recording)
+	add_child(_movement_player)
 
 
 ## G03 provides subscription points before any guard sound or haptic assets exist.
@@ -96,6 +112,9 @@ func emit_event(event: String, strength: float = 1.0, play_audio := true) -> boo
 
 
 func _process(delta: float) -> void:
+	if _focused and is_instance_valid(adapter) and adapter.has_method("take_attack_speaker_failure") \
+			and adapter.take_attack_speaker_failure():
+		_play_attack_sound()
 	_remaining = maxf(0.0, _remaining - delta)
 	if _remaining <= 0.0 and not active_event.is_empty():
 		stop(true)
@@ -121,14 +140,21 @@ func play_haptic(composer: Resource) -> bool:
 func update_environment(delta: float, speed: float, full_speed: float, context: Dictionary,
 		allowed: bool = true) -> bool:
 	if not allowed or not _focused:
-		if water_feedback.is_active():
+		var movement_playing := _movement_player != null and _movement_player.playing
+		if movement_playing or water_feedback.is_active() or _attack_haptic_playing() or (_attack_player != null and _attack_player.playing):
 			stop()
 		return false
+	var movement_frame := -1
+	if _movement_player != null:
+		_movement_player.update_motion(water_feedback.speed_weight(speed, full_speed), audio_gain)
+		movement_frame = _movement_player.audible_frame()
+	if _attack_haptic_playing():
+		return true
 	if _remaining > 0.0 and _priority > 1:
 		return false
 	if not is_instance_valid(adapter):
 		return false
-	return water_feedback.update(delta, speed, full_speed, context, adapter)
+	return water_feedback.update(delta, speed, full_speed, context, adapter, movement_frame)
 
 
 func compare_haptic_rumble() -> bool:
@@ -142,19 +168,49 @@ func compare_haptic_rumble() -> bool:
 
 func attack_triggered(strength: String) -> bool:
 	# Trigger recoil starts on accepted windup, including misses, never on held input.
-	if not _focused or not is_instance_valid(adapter):
+	if not _focused:
+		return false
+	var has_adapter := is_instance_valid(adapter)
+	var speaker_gain := audio_gain if attack_on_controller else 0.0
+	var haptic_requested := false
+	if has_adapter and adapter.has_method("request_attack_haptic"):
+		haptic_requested = adapter.request_attack_haptic(speaker_gain) if speaker_gain > 0.0 else adapter.request_attack_haptic()
+	if haptic_requested:
+		water_feedback.reset()
+	if speaker_gain <= 0.0 or not haptic_requested:
+		_play_attack_sound()
+	elif _attack_player != null:
+		_attack_player.stop()
+	if not has_adapter:
 		return false
 	# Alarm priority can suppress recoil, but never prevent the wall dropping.
 	var gain := 0.0 if _remaining > 0.0 and _priority > 3 else rumble_gain
 	return adapter.request_attack_trigger(strength == "strong", gain)
 
 
-func stop(keep_triggers: bool = false) -> void:
+func _play_attack_sound() -> void:
+	if _attack_player == null:
+		return
+	_attack_player.stop()
+	if audio_gain > 0.0:
+		_attack_player.volume_db = linear_to_db(audio_gain)
+		_attack_player.play()
+
+
+func _attack_haptic_playing() -> bool:
+	return is_instance_valid(adapter) and adapter.has_method("attack_haptic_playing") and adapter.attack_haptic_playing()
+
+
+func stop(keep_attack_feedback: bool = false) -> void:
 	water_feedback.reset()
-	if is_instance_valid(adapter):
-		adapter.stop_feedback(keep_triggers)
+	if is_instance_valid(adapter) and not (keep_attack_feedback and _attack_haptic_playing()):
+		adapter.stop_feedback(keep_attack_feedback)
 	if _player != null:
 		_player.stop()
+	if not keep_attack_feedback and _attack_player != null:
+		_attack_player.stop()
+	if not keep_attack_feedback and _movement_player != null:
+		_movement_player.stop_motion()
 	_remaining = 0.0
 	_priority = -1
 	active_event = ""

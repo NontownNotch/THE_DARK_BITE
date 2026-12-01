@@ -70,6 +70,8 @@ func _ready() -> void:
 		add_child(bite_reactions)
 		bite_reactions.setup_guard(self)
 	feedback.adapter = gateway.controller
+	feedback.water_feedback.movement_loop = true
+	feedback.use_movement_audio(preload("res://assets/audio/Output 1-2.wav"))
 	gateway.reset_requested.connect(request_restart)
 	gateway.recalibration_requested.connect(_interrupt_motion)
 	gateway.motion_interrupted.connect(_interrupt_motion)
@@ -138,6 +140,9 @@ func _physics_process(delta: float) -> void:
 		mother.cancel_return()
 	var position_now: Vector3 = mother.global_position
 	var context: Dictionary = map.get_exposure_at(position_now)
+	var travel := position_now - before
+	feedback.update_environment(delta, Vector2(travel.x, travel.z).length() / maxf(delta, 0.001),
+		mother.continuous_speed_limit_mps(), context, not interrupted)
 	noise.sample(position_now, position_now.distance_to(before) / delta,
 		false, delta, context.noise_multiplier, mother.get_instance_id())
 	splash.advance(intent, delta, not interrupted and not returning and combat.stage == combat.Stage.READY)
@@ -166,8 +171,7 @@ func _physics_process(delta: float) -> void:
 		var accepted: bool = bite.request_main() if _bite_available else combat.request_attack()
 		if accepted:
 			pursuit.begin_attack(combat.attack_id)
-			if trigger_controls:
-				feedback.attack_triggered("normal")
+			feedback.attack_triggered("normal")
 	if not _bite_available:
 		var targets: Array = tegu_pack.members.duplicate()
 		targets.append_array(jaguar.live_actors())
