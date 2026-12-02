@@ -92,7 +92,7 @@ func _physics_process(_delta: float) -> void:
 	for id in _sources.keys():
 		if not _present(_sources[id].get_ref()):
 			_sources.erase(id)
-	if species != &"" and _sources.is_empty():
+	if species != &"" and _sources.is_empty() and not _has_replacement_source(now):
 		var ended := species
 		species = &""
 		var duration := strong_respite_seconds if ended == JAGUAR else weak_respite_seconds
@@ -135,6 +135,15 @@ func _winner(batch: Dictionary, ids: Array, now: float) -> StringName:
 			if request.kind == kind and _present(request.source.get_ref()):
 				return kind
 	return &""
+
+
+func _has_replacement_source(now: float) -> bool:
+	if not _allows_entry_at(species, now):
+		return false
+	for request: Dictionary in _requests.values():
+		if request.kind == species and request.raises_alarm and _present(request.source.get_ref()):
+			return true
+	return false
 
 
 func _allows_entry_at(kind: StringName, now: float) -> bool:

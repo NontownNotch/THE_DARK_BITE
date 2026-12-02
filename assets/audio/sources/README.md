@@ -34,6 +34,10 @@
 | 短促的龇牙低吼 | [4.43 秒 MP3](reference/jaguar_threat_short_snarl_soundideas_10465358_preview.mp3) | Black Jaguar: Snarl and Growl，ID 10465358。[原厂目录](https://portal.sound-ideas.com/Files/SpecificationFile/Just_Birds_and_Animals_I_Sound_Effects_Library.pdf#page=7) |
 | 带咬合声的低吼 | [6.96 秒 MP3](reference/jaguar_threat_snap_growl_soundideas_10465880_preview.mp3) | Spotted Jaguar: Snap and Growl，ID 10465880。[原厂目录](https://portal.sound-ideas.com/Files/SpecificationFile/Just_Birds_and_Animals_I_Sound_Effects_Library.pdf#page=7) |
 
+守护副本试玩片段取 10465880 的两次完整发声（0.04–3.62 秒、3.99–6.68 秒），以及 10287004 的第一声（0.00–2.90 秒）。三段单声道 WAV 位于 `assets/audio/guard/`。
+
+橙色巢区警戒圈内的豹蓄势另用 10287004 解码后的后半段，约 6.831–13.662 秒，见 [准备攻击 WAV](../guard/jaguar_growl_hiss_prepare.wav)。
+
 ## 美洲豹远距离反复吼叫
 
 [Nina 的连吼 · 13.93 秒 WAV](reference/jaguar_nina_distant_call.wav) 取自 Fábio Teixeira / Instituto Impacto 在巴西潘塔纳尔拍摄的野生母豹 Nina 发声画面。保留原片约 0.16–14.09 秒内的完整呼叫串和停顿，经降噪、低通和首尾淡化制成远声版。48 kHz / 24-bit 单声道，已通过完整解码。原片的收音距离和这一轮发声动机未记录，远距感来自处理，游戏听感和发布许可待确认。[原片与摄影署名](https://primeirapagina.com.br/animais/esturros-no-pantanal-mostram-como-a-onca-pintada-se-comunica/) · [测量数据](../../../logs/agent_workflow/jaguar_territorial_call/metrics.json)

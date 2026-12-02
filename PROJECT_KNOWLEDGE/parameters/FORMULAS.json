@@ -1,5 +1,50 @@
 [
 {
+    "formula_id": "F-FEEDBACK-JAGUAR-CALL-TIMING",
+    "system": "feedback",
+    "title": "美洲豹随机叫声间隔",
+    "expression": "等待 = Uniform(max(0,min(x,y)),max(0,max(x,y)))，x/y 为 call_gap_seconds。",
+    "operations": ["有活豹时为首声抽取等待。播放时更新发声豹的位置。普通叫声每轮三段无放回，播完一轮才重新装填。", "豹进入圈内准备攻击时立即抢占普通叫声，同一次准备只播放一次。若成功转入扑咬则允许录音自然结束。取消准备、离圈或回合中断时清除。", "其他生物的警报生效时停止豹叫并清除等待。警报解除后普通叫声重新抽取等待。"],
+    "rounding": "浮点秒，第一个达到截止的有效物理帧触发。",
+    "limits": "普通低吼默认等待 10–14 秒。准备声与普通低吼共用一条声音通道。",
+    "use_conditions": "守护副本有在场活豹且游戏接受处理，当前无警报或警报由美洲豹引发。",
+    "example": "低吼在 6.0 秒播完，抽到 12.0 秒，则下一声约在 18.0 秒开始。",
+    "sources": "scripts/feedback/jaguar_calls.gd / scripts/guard_loop/guard_loop.gd / scripts/guard_loop/guard_jaguar.gd",
+    "parameter_ids": ["PAR-FEEDBACK-JAGUAR-CALL-GAP-SECONDS", "PAR-ENCOUNTERS-ENEMY-NEST_DANGER_RADIUS", "PAR-ENCOUNTERS-GUARD-JAGUAR-JUVENILE-ATTACK-PAUSE-SECONDS"],
+    "design_status": "PROPOSED",
+    "runtime_status": "守护入口定向验证。耳机实听 UNVERIFIED。"
+},
+{
+    "formula_id": "F-FEEDBACK-JAGUAR-TWIG-SYNC",
+    "system": "feedback",
+    "title": "断枝和水步声音与一次性触觉对齐",
+    "expression": "等待帧=max(0,round((Godot 距下次混音秒数+输出延迟秒数)×RATE)−手柄已排队帧)。每侧 PCM 叠加分量 = round(对应录音样本 × SpatialHearing 同侧系数 × TWIG_GAIN)。",
+    "operations": ["声音启动时请求同一变体的一次触觉。音频与触觉各对使用相同的采样率和帧长。队列已超过估计等待时从首样尽快提交。每侧采用触发瞬间系数，播至录音末尾停止。已提交的块自然结束。"],
+    "rounding": "Python round，中点到偶数。等待和偏移以 48 kHz 样本帧计。",
+    "limits": "现有桥对传入延迟采用 MAX_SECONDS 边界。最终叠加按 PCM16 限幅。",
+    "use_conditions": "守护断枝或水步已启动，且 USB DualSense PCM 桥就绪。",
+    "example": "音频预计 50 帧后出声、手柄已排队 37 帧，额外等待 13 帧。录音样本 1000、同侧系数 0.5 时，混音前分量由 500 变为 1000。",
+    "sources": "scripts/guard_loop/guard_loop.gd / scripts/feedback/feedback_manager.gd / scripts/input/dualsense_adapter.gd / bridge/haptic_bridge.py / bridge/haptic_juvenile_heartbeat.py",
+    "parameter_ids": ["PAR-FEEDBACK-HAPTIC_PCM-RATE", "PAR-FEEDBACK-HAPTIC_PCM-MAX_SECONDS", "PAR-FEEDBACK-HAPTIC_ENVIRONMENT-CONTROL_LEASE", "PAR-FEEDBACK-SPATIAL-HALF-DISTANCE", "PAR-FEEDBACK-JAGUAR-TWIG-GAP-SECONDS", "PAR-FEEDBACK-JAGUAR-TWIG-HAPTIC-GAIN"],
+    "design_status": "PROPOSED",
+    "runtime_status": "软件核对同一事件、空间系数、帧等待和单次 PCM。实机端到端同步 UNVERIFIED。"
+},
+{
+    "formula_id": "F-FEEDBACK-JAGUAR-TWIG-TIMING",
+    "system": "feedback",
+    "title": "停稳后的美洲豹断枝和水步声",
+    "expression": "等待 = Uniform(max(0,min(x,y)),max(0,max(x,y)))，其中 x/y 为 jaguar_twig_gap_seconds。",
+    "operations": ["帧末先确认守护生效、母鳄停稳、活豹在场、无警报且未团聚。第一次符合或前段播放完毕时抽取等待，随后按物理帧递减。到点随机取当前活豹与五组音效触觉之一，以豹的当前世界坐标播放一次。任一条件解除时清除等待和播放。"],
+    "rounding": "浮点秒，首个达到截止的有效物理帧触发。",
+    "limits": "默认等待 8–12 秒，当前段完成前不再触发。",
+    "use_conditions": "守护副本，存在未退场活豹，母鳄没有水平位移或转向，当前无警报或团聚。",
+    "example": "停稳后抽到 10 秒，连续满足条件满 10 秒时从一只在场豹的位置发声。",
+    "sources": "scripts/guard_loop/guard_loop.gd / scripts/guard_loop/guard_sortie.gd",
+    "parameter_ids": ["PAR-FEEDBACK-JAGUAR-TWIG-GAP-SECONDS"],
+    "design_status": "PROPOSED",
+    "runtime_status": "定向检查已测，耳机实听 UNVERIFIED。"
+},
+{
     "formula_id": "F-FEEDBACK-REUNION-CALL-TIMING",
     "system": "feedback",
     "title": "团聚短叫声间隔",
@@ -37,23 +82,26 @@
     "formula_id": "F-FEEDBACK-SPATIAL-HEARING",
     "system": "feedback",
     "title": "母体水平朝向与守护声源的声像、模糊度和触觉预览",
-    "expression": "g=1/(1+d/max(half_distance_m,.001)); c=g/(1+rear); blur=1-c; pan=side*(1+c)/2; L/R=g*sqrt((1∓pan)/2); cutoff=low*(high/low)^c; audio_volume=g*clamp(audio_gain*scale,0,1)，警报用 juvenile_alarm_audio_gain_scale，巡逻豹与团聚短声用 1。",
+    "expression": "g=1/(1+d/max(half_distance_m,.001)); c=g/(1+rear); blur=1-c; pan=side*(1+c)/2; L/R=g*sqrt((1∓pan)/2); cutoff=low*(high/low)^c; audio_volume=g*clamp(audio_gain*pre_scale,0,1)*max(0,post_scale)。警报 pre_scale 用 juvenile_alarm_audio_gain_scale，断枝与豹叫 post_scale 分别用 jaguar_twig_gain_scale 和 call_gain_scale，准备豹叫另乘 10^(preparation_trim_db/20)。其余对应倍率为 1。",
     "operations": [
         "先从双方世界位置得到水平距离 d 与单位方向。前向为母体 −Z 在水平面的归一化投影。side 为右轴投影，rear 为后轴投影的非负部分。",
-        "无水平距离时两侧相等，模糊度为零。巡逻豹使用固定感知点，警报循环和团聚短声使用幼体群实时中心。",
+        "无水平距离时两侧相等，模糊度为零。巡逻豹感知与断枝声使用各自触发时的豹位，随机低吼跟随发声活豹，警报循环和团聚短声使用幼体群实时中心。",
         "有音轨时设置低通截止频率、声像和音量。空音轨的巡逻豹预览保留 preview_seconds 后清空。"
     ],
     "rounding": "浮点运算，菜单显示时取整或保留两位。",
     "limits": "side 和 pan 为 −1 到 1；rear、c、blur、g、L/R 为 0 到 1。截止频率限制在 20 到 20500 Hz。",
     "use_conditions": "守护的巡逻豹感知点，以及幼体报警或团聚时的群中心。",
-    "example": "默认正右 30 m：g=0.5，blur=0.5，pan=0.75，左约 0.177，右约 0.468。两档警报的播放音量为 0.5×(0.18×2.0)=0.18，原为 0.09。同距正后 blur=0.75，两侧相等。",
+    "example": "默认正右 30 m 时 g=0.5，blur=0.5，pan=0.75。两档警报和随机豹叫的播放增益为 0.18，断枝为 0.72。满距离权重时随机豹叫的增益从 0.18 提至 0.36。",
     "sources": "scripts/feedback/spatial_hearing.gd / tests/spatial_hearing_test.gd",
     "parameter_ids": [
         "PAR-FEEDBACK-SPATIAL-HALF-DISTANCE",
         "PAR-FEEDBACK-SPATIAL-CUTOFF",
         "PAR-FEEDBACK-SPATIAL-PREVIEW",
         "PAR-FEEDBACK-FEEDBACK_MANAGER-AUDIO_GAIN",
-        "PAR-FEEDBACK-GUARD-JUVENILE-ALARM-AUDIO-GAIN-SCALE"
+        "PAR-FEEDBACK-GUARD-JUVENILE-ALARM-AUDIO-GAIN-SCALE",
+        "PAR-FEEDBACK-JAGUAR-TWIG-GAIN-SCALE",
+        "PAR-FEEDBACK-JAGUAR-CALL-GAIN-SCALE",
+        "PAR-FEEDBACK-JAGUAR-PREPARATION-TRIM-DB"
     ],
     "design_status": "PROPOSED",
     "runtime_status": "守护入口定向检查双警报循环、定位与停播。耳机实听 UNVERIFIED。"
@@ -3779,8 +3827,8 @@
     "title": "守护副本脱险喘息",
     "expression": "越界前，截止秒 = 末个有效来源结束的仲裁时刻 + max(0, 对应警报时长)；到期前共用时间门禁。越界后截止清零且不再设定，剩余恒为零。",
     "operations": [
-        "先消费撤至安全处、离图、死亡或已不在场的有效来源；盘旋保留资格。",
-        "最后一个有效来源消失时按原警报强度置截止点，仅一次。越界时清除现有截止并跳过后续设置。",
+        "先移除出警戒圈的豹、确认撤离的蜥及离图、死亡或已不在场的来源。",
+        "最后一个有效来源消失且本帧没有获准的同种报警请求时，按原警报强度置截止点，仅一次。纯感知请求不维持警报。越界时清除现有截止并跳过后续设置。",
         "到期或越界后开放时间门禁；仍需符合本局状态和当帧互斥。"
     ],
     "rounding": "单调秒计时，逻辑不按显示精度取整。",
@@ -3797,7 +3845,7 @@
         "PAR-FLOW-GUARD-STRONG-RESPITE-SECONDS"
     ],
     "design_status": "CONFIRMED",
-    "runtime_status": "Godot 4.7.2 守护副本 59/59 回归包含假时钟前后、两种提交顺序、多个来源、重复结束和失败优先。真实敌人 UNVERIFIED。"
+    "runtime_status": "历史 Godot 4.7.2 守护副本 59/59。2026-12-02 G05 同入口边界夹具 10/10，含同帧交接与纯感知不保警；G03 旧套件 53/85，失败项与既有记录相同。实窗和设备 UNVERIFIED。"
 },
 {
     "formula_id": "F-G08-GUARD-PURSUIT-LIMIT",
@@ -3808,7 +3856,7 @@
         "母体受理攻击时快照当时在撤的实体，真实接触提交前复核同一实体仍在撤。",
         "每组蜥首杀豁免，其余已合格的确认死亡各计一。豹按原受击规则，仅每次有效攻击计一。",
         "补足已解锁名额至期望值。首次达线清空主动感知和有效喘息，保留警报物种互斥。",
-        "首次警报仲裁允许豹进入时，逐个复核待刷名额、实时群中心和同伴净空，取强警报半径 < 水平距离 ≤ 感知半径的水域。各名额成功后各消费一次近刷，普通刷点严格在原 36 m 内界之外。"
+        "首次警报仲裁允许豹进入时，逐个复核待刷名额、实时群中心和同伴净空，取 max(近刷配置下界, 橙圈半径) < 水平距离 ≤ 感知半径的水域。各名额成功后各消费一次近刷，普通刷点严格在原 36 m 内界之外。"
     ],
     "rounding": "合计为整数，以向下取整计算完整间隔数。水平距离按米比较。",
     "limits": "每个完整间隔解锁一个名额，总名额含原名额最多 5 个。感知和喘息在首次达线时关闭一次。重载场景清零。",
@@ -3829,6 +3877,7 @@
         "PAR-FLOW-GUARD-WEAK-RESPITE-SECONDS",
         "PAR-FLOW-GUARD-STRONG-RESPITE-SECONDS",
         "PAR-ENCOUNTERS-GUARD-JAGUAR-STRONG-WARNING-RADIUS-M",
+        "PAR-ENCOUNTERS-ENEMY-NEST_DANGER_RADIUS",
         "PAR-ENCOUNTERS-GUARD-JAGUAR-JUVENILE-DETECTION-RADIUS-M",
         "PAR-ENCOUNTERS-GUARD-JAGUAR-SPAWN-MIN-RADIUS-M"
     ],
@@ -4188,7 +4237,7 @@
     "formula_id": "F-G05-GUARD-JAGUAR",
     "system": "encounters",
     "title": "守护豹幼体感知、警报、接触和撤离",
-    "expression": "r = length((豹实际位置 - 幼体实时群中心).xz)。0 < 警报半径 < 感知半径 < 刷新内界。出生 r > 刷新内界；r <= 感知半径申请幼体接近许可；步进后 r <= 警报半径申请强警报。单一幼体连续可扑时累计停顿，elapsed_s >= max(6.0 s, 配置时长) 后且朝向合法才提交攻击。",
+    "expression": "r = length((豹实际位置 - 幼体实时群中心).xz)。普通出生 r > 刷新内界，r <= 感知半径时申请幼体接近许可。步进后 r <= 橙圈半径时，符合追踪或已确认母体条件且未撤退、未受干扰的豹申请强警报。已登记豹在 r > 橙圈半径时注销警报来源，包括正在撤退的豹。单一幼体连续可扑时累计停顿，elapsed_s >= max(6.0 s, 配置时长) 后且朝向合法才提交攻击。",
     "operations": [
         "在现有整张水面内划分取样格，格宽参考原路点接入距离和豹碰撞直径，打乱格序，每格连续取样。刷点需通过本地水域净空和首段可游路线校验。预览保留有效抽样，生成时复核实时距离和净空。",
         "豹已登记为报警来源、同一幼体在实体咬距内且没被遮挡时停游计时。第一帧记为 0，随后累计实际物理步长。失去目标、离开咬距、被遮挡或母体确认及甩水抢占时清零。停够且朝向合法后才提交原扑咬前摇。结算帧复核范围、朝向和遮挡，GuardLife 只对实际目标扣 3 并按编号去重。",
@@ -4200,20 +4249,21 @@
     "rounding": "距离用 m。停顿用 s 按物理步长累加，无提前取整，到达阈值后的合法物理帧开始前摇。",
     "limits": "蜥警报和有效喘息按 GuardAlarm 阻断豹进入感知圈。首击去向定于实际命中，正在撤退时仍须满足原重新接近和侧后伏击条件。G08 各新增名额仅首次填入使用近刷。旧 Main 的 J09 驻留沿用既有配置。",
     "use_conditions": "G05 守护正常入口，幼体与母体各走 GuardLife 接收。",
-    "example": "r <= 30 m 才申请接近幼体，r <= 19 m 才请求强警报。60 Hz 下连续 359 帧约 5.98 s，仍不得开始扑咬。首击 r = 16 m 先逃远，之后 r = 36 m 尚未完成；首击 r > 16 m 则走向地图出口。首击逃远再巡逻后，第二次合格命中判死亡。",
+    "example": "r <= 30 m 才申请接近幼体。使用当前橙圈时，r = 16 m 可登记强警报，最后一只报警的豹游到 r > 16 m 就解除。60 Hz 下连续 359 帧约 5.98 s，仍不得开始扑咬。首击 r = 16 m 先逃远，之后 r = 36 m 尚未完成；首击 r > 16 m 则走向地图出口。首击逃远再巡逻后，第二次合格命中判死亡。",
     "sources": [
         "scenes/guard_loop/main_guard.tscn",
         "scripts/guard_loop/guard_jaguar.gd",
         "scripts/guard_loop/guard_jaguar_spawn.gd",
         "scripts/guard_loop/guard_alarm.gd",
         "scripts/guard_loop/guard_life.gd",
+        "scripts/guard_loop/guard_tegu_pack.gd",
+        "scripts/guard_loop/guard_range_preview.gd",
         "scripts/level01/jaguar_actor.gd",
         "tests/guard_jaguar_test.gd"
     ],
     "parameter_ids": [
         "PAR-ENCOUNTERS-GUARD-JAGUAR-JUVENILE-DETECTION-RADIUS-M",
         "PAR-ENCOUNTERS-GUARD-JAGUAR-SPAWN-MIN-RADIUS-M",
-        "PAR-ENCOUNTERS-GUARD-JAGUAR-STRONG-WARNING-RADIUS-M",
         "PAR-ENCOUNTERS-GUARD-JAGUAR-JUVENILE-ATTACK-PAUSE-SECONDS",
         "PAR-ENCOUNTERS-ENEMY-NEST_DANGER_RADIUS",
         "PAR-ENCOUNTERS-JAGUAR-ATTACK_RANGE",
@@ -4231,7 +4281,7 @@
         "PAR-WORLD-P07-WATER-FLOAT_FRACTION"
     ],
     "design_status": "PROPOSED",
-    "runtime_status": "历史验证扑幼体停顿和 30 m 感知、36 m 刷新。撤离实测见 logs/agent_workflow/g05_jaguar_retreat_by_ring/。人工和设备 UNVERIFIED。",
+    "runtime_status": "2026-12-02 同入口边界夹具 10/10，幼体传送 10/10。历史验证扑幼体停顿和 30 m 感知、36 m 刷新。人工和设备 UNVERIFIED。",
     "history": [
         {
             "date": "2026-11-26",
@@ -4240,26 +4290,34 @@
             "after": "按首击位置选去向，橙圈内首击立即退至 r > 36 m 再巡逻，二次合格命中死亡，圈外首击活体离场",
             "reason": "用户确认首击按警戒圈位置分流，要求立即撤离和 36 m 外恢复巡逻",
             "approval": "仅守护副本。沿用 B 的巢区警戒半径"
+        },
+        {
+            "date": "2026-12-02",
+            "commit": "55aa694 + G05 alarm boundary workspace",
+            "before": "19 m 开始，巡游超出感知半径或完成撤离才解除",
+            "after": "进出均使用现有橙圈，末源解除时同帧检查同种替补",
+            "reason": "修复提早触发与延迟解除",
+            "approval": "边界沿用现有圈，原数值批准状态保留"
         }
     ]
 },
 {
     "formula_id": "F-G06-GUARD-ENCOUNTER-CLOCK",
     "system": "flow",
-    "title": "守护副本刷蜥和豹补位",
-    "expression": "水平距离 r = |xz(母体实际位置 − 实时幼体群中心)|。蜥截止点 = 该情境在本轮第一次出现的单调时刻 + 基础时长（留守、出击离巢或普通离巢）+ 第一次抽取的额外等待。豹自动补位截止点 = 死亡或活体抵达出口的处置时刻 + 对应基础延迟 + 一次随机附加等待。",
+    "title": "守护副本刷蜥、首豹与豹补位",
+    "expression": "水平距离 r = |xz(母体实际位置 − 实时幼体群中心)|。蜥截止点 = 该情境在本轮第一次出现的单调时刻 + 基础时长（留守、出击离巢或普通离巢）+ 第一次抽取的额外等待。首豹截止点 = 本局开局单调时刻 + 首豹基础等待 + 一次随机附加等待。豹补位截止点 = 死亡或活体抵达出口的处置时刻 + 对应基础等待 + 一次随机附加等待。",
     "operations": [
         "泰加蜥累计时间 = (暂停时刻，或未暂停时的当前单调时刻) − 已完成的暂停总时长。以该时间记录各情境起点、计算刷蜥和重试截止点、显示剩余时间。暂停期间禁止自动刷蜥。豹与警报喘息仍用真实单调时间。",
         "本帧警报仲裁后采样实际水平距离。离巢首帧按同一群中心比较母体实际步进的前后位置，离群水平距离平方须严格增加。普通离巢期间只要母体仍在界外，也可判定出击。两种情况都要求同一豹仍可感知。将本帧实际步进与从步进起点指向记录豹位的两个水平向量取无符号夹角，夹角不大于配置上限时锁定出击。角度配置转换为弧度后比较。静止或仅转身时没有实际水平步进。",
         "在自动刷出一组之前，回巢或在普通与出击之间变更时切换为对应情境的截止点。每种情境仅首次出现时从 0 到 max(0, 随机额外等待上限) 均匀抽取一次。重入使用该情境原起点和原抽取。已消费则保留本次离巢原名额。菜单读取所选截止点。",
         "报警解除后挂起重置，直到既有喘息期限到达，或母体上一帧未离巢且本帧实际水平步进由 r ≤ 离巢半径跨至 r > 离巢半径并判为普通离巢。任一条件成立即清空三种情境的起点与抽取，按帧末情境重新计时并清空本轮已用名额，本次延期只结算一次。确认出击目标撤退、活体离图、死亡时同样请求重置，有待结算的报警解除时并入该次重置。撤退归因沿用触发退却的有效命中。喘息、在场名额与豹补位继续独立判定。",
         "仅当所选截止点到达或超过时，才按当帧警报、喘息及名额重判。无合法刷点，按重试间隔再次核对，切换情境复用重试间隔及原抽取。成功接纳完整一组三只蜥后清掉本轮所有倒数记录。",
-        "同一只豹活着退远继续巡逻时不启动补位时钟。每个名额的死亡与活体离场各均匀抽取一次附加等待。自动补位到点仍须满足警报、有效喘息与该名额空缺门禁，受阻沿用原抽取。手动 Y 可填可用空位，成功消费该名额倒数。两种途径均要求严格大于 36 m 的可达点。G08 额外名额首次近刷走独立门禁。"
+        "只在开局给原名额抽一次首刷等待。首刷到点允许在外围出现，进圈仍遵守警报和喘息。每个名额的死亡与活体离场各抽一次补位等待，带伤退远继续巡逻时原名额仍在。补位到点须满足警报、有效喘息和该名额空缺门禁，受阻沿用原抽取。手动 Y 可填可用空位，成功消费该名额倒数。首刷、补位和 Y 均要求严格大于 36 m 的可达点。G08 额外名额首次近刷走独立门禁。"
     ],
     "rounding": "单调秒和水平米，抽取与判定不取整。菜单按一位小数显示。达到截止点的第一个合格物理帧执行。",
-    "limits": "蜥普通离巢、留守、出击基础分别为 15、30、45 s，额外等待默认为 0–15 s。豹自动补位基础 45 s，额外等待默认为 0–15 s。离巢边界严格大于。试玩出击夹角上限 120° 含等号。警报和喘息锁定期间停止自动刷新。手动 Y 生成后仍遵守进圈门禁。",
-    "use_conditions": "G06 守护正常入口。首只豹仍通过 Y 出场。",
-    "example": "若 t=100 s 普通离巢抽到 6 s，截止为 t=121 s。t=110 s 首次出击又抽到 6 s，出击截止为 t=161 s。若 t=120 s 出击击杀且强警报解除，母体已在界外，改判普通离巢时沿用旧截止点，t=135 s 喘息结束时才重置。若此时抽到 6 s，新截止为 t=156 s。如果母体先回巢并在 t=126 s 实际游出、判为普通离巢，改为在 t=126 s 重置，抽到 6 s 则截止为 t=147 s。豹若抽到额外 5 s，自动补位截止 t=170 s。",
+    "limits": "蜥普通离巢、留守、出击基础分别为 15、30、45 s，额外等待默认为 0–15 s。豹首刷基础 30 s，补位基础 45 s。两者额外等待均为 0–15 s。离巢边界严格大于。试玩出击夹角上限 120° 含等号。警报和喘息锁定期间停止刷蜥及豹的自动补位。首豹和 Y 允许在外围生成，实际进圈仍走原门禁。",
+    "use_conditions": "G06 守护正常入口，首豹与已处置名额的普通远刷。",
+    "example": "若 t=100 s 普通离巢抽到 6 s，截止为 t=121 s。t=110 s 首次出击又抽到 6 s，出击截止为 t=161 s。若 t=120 s 出击击杀且强警报解除，母体已在界外，改判普通离巢时沿用旧截止点，t=135 s 喘息结束时才重置。若此时抽到 6 s，新截止为 t=156 s。如果母体先回巢并在 t=126 s 实际游出、判为普通离巢，改为在 t=126 s 重置，抽到 6 s 则截止为 t=147 s。首豹若从 t=100 s 起抽到额外 5 s，首刷截止 t=135 s。若豹在 t=120 s 死亡且抽到额外 5 s，则补位截止 t=170 s。",
     "sources": [
         "scripts/guard_loop/guard_encounter_clock.gd",
         "scripts/guard_loop/guard_jaguar.gd",
@@ -4276,6 +4334,7 @@
         "PAR-FLOW-GUARD-SORTIE-HALF-ANGLE-DEGREES",
         "PAR-FLOW-GUARD-LEAVE-RADIUS-M",
         "PAR-FLOW-GUARD-SPAWN-RETRY-SECONDS",
+        "PAR-ENCOUNTERS-GUARD-JAGUAR-FIRST-SPAWN-SECONDS",
         "PAR-ENCOUNTERS-GUARD-JAGUAR-DEFEAT-REPLACEMENT-SECONDS",
         "PAR-ENCOUNTERS-GUARD-JAGUAR-LIVE-EXIT-REPLACEMENT-SECONDS",
         "PAR-ENCOUNTERS-GUARD-JAGUAR-REPLACEMENT-RANDOM-MAX-SECONDS",
@@ -4287,8 +4346,16 @@
         "PAR-ENCOUNTERS-GUARD-JAGUAR-SPAWN-MIN-RADIUS-M"
     ],
     "design_status": "PROPOSED",
-    "runtime_status": "Godot 4.7.2 守护正常入口 117/117。假时钟和进入/解除夹具配合实际键盘步进，验证两种补豹倒数、喘息、守护重置及菜单暂停后的剩余时间。120° 等号、实窗和设备 UNVERIFIED。",
+    "runtime_status": "历史守护正常入口 117/117。2026-12-02 Godot 4.7.2 同入口 26/26，验证首刷、原两种补位及 Y 优先填位。120° 等号、实窗和设备 UNVERIFIED。",
     "history": [
+        {
+            "date": "2026-12-02",
+            "commit": "55aa694 + G06 first natural jaguar workspace",
+            "before": "开局不自动安排第一只豹",
+            "after": "开局 30–45 s 触发第一只远豹，正常警报和接近门禁分别结算",
+            "reason": "设计者要求首豹自然出场及时间区间。",
+            "approval": "CONFIRMED"
+        },
         {
             "date": "2026-11-26",
             "commit": "989bb020 + G06 workspace",

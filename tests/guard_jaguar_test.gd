@@ -70,6 +70,13 @@ func run() -> void:
 		print("G05 retreat by ring: %d/%d passed" % [checks - failures, checks])
 		quit(int(failures > 0))
 		return
+	if "--g05-alarm-boundary" in args:
+		await verify_alarm_boundary()
+		print("G05 alarm boundary: %d/%d passed" % [checks - failures, checks])
+		unload_current_scene()
+		await process_frame
+		quit(int(failures > 0))
+		return
 	await open_guard(false)
 	tap(KEY_Y)
 	await until(func(): return false, 12)
@@ -89,7 +96,7 @@ func run() -> void:
 	check(distance() > guard.jaguar.spawn_min_radius_m, "one live leopard spawns outside the minimum")
 	check(await until(func(): return jaguar.encounter.state == "APPROACH_JUVENILES", FAR_APPROACH_FRAMES), "patrol turns toward juveniles")
 	check(guard.alarm.species == &"" and distance() <= guard.jaguar.juvenile_detection_radius_m
-		and distance() > guard.jaguar.strong_warning_radius_m
+		and distance() > guard.tegu_pack.danger_radius()
 		and first_position.distance_to(jaguar.global_position) > 1.0, "real patrol movement and approach precede warning")
 	var motor = jaguar.main_motor
 	var driver = motor._driver
@@ -98,7 +105,7 @@ func run() -> void:
 	check(is_equal_approx(driver.loader.model.position.y, -motor.body.profile.body_size_m.y * 0.5),
 		"guard swim model retains its fitted waterline")
 	check(await until(func(): return guard.alarm.species == Alarm.JAGUAR, 640), "strong warning after approach")
-	check(distance() <= guard.jaguar.strong_warning_radius_m and juvenile_hp() == 3, "real boundary crossing is harmless")
+	check(distance() <= guard.tegu_pack.danger_radius() and juvenile_hp() == 3, "real boundary crossing is harmless")
 	check(not guard.tegu_pack.can_request_spawn(), "strong warning blocks N admission")
 	place_mother(Vector3(33, guard.mother.global_position.y, 5), Vector3.ZERO)
 	check(await until(func(): return jaguar.encounter.state == "ATTACK_JUVENILE", 1600), "leopard reaches juvenile windup")
@@ -315,14 +322,14 @@ func verify_teleport_alarm() -> void:
 	place_mother(point, point + front)
 	check(await until(func(): return jaguar.perception.target_confirmed and jaguar.encounter._engaged, 90),
 		"leopard genuinely confirms the mother before relocation")
-	check(guard.alarm.species == &"" and distance() > guard.jaguar.strong_warning_radius_m,
+	check(guard.alarm.species == &"" and distance() > guard.tegu_pack.danger_radius(),
 		"confirming the mother outside the warning circle is quiet")
 	var button: Button = guard.get_node("PlaytestMenu").find_child("TeleportJuveniles", true, false)
 	check(button.is_visible_in_tree() and not button.disabled, "normal playtest menu has the relocation button")
 	button.pressed.emit()
 	check(await until(func(): return guard.alarm.has_source(jaguar), 24),
 		"relocation raises the strong alarm through the real leopard")
-	check(distance() <= guard.jaguar.strong_warning_radius_m and guard.alarm.species == Alarm.JAGUAR,
+	check(distance() <= guard.tegu_pack.danger_radius() and guard.alarm.species == Alarm.JAGUAR,
 		"strong alarm uses the current juvenile position")
 	check(guard._outline.visible and guard.juvenile_group.is_alarm_frozen(),
 		"the live alarm enables juvenile outlines and huddling")
@@ -586,6 +593,71 @@ func verify_mother_priority() -> void:
 	check(await until(func(): return jaguar.encounter.state in [
 		"APPROACH_JUVENILES", "PAUSE_BEFORE_JUVENILE_ATTACK"], 20),
 		"juvenile approach resumes after the mother encounter releases")
+
+
+func verify_alarm_boundary() -> void:
+	await open_guard()
+	check(is_instance_valid(jaguar), "Y spawns the real leopard")
+	if not is_instance_valid(jaguar):
+		return
+	guard.set_physics_process(false)
+	guard.alarm.set_physics_process(false)
+	var alarm = guard.alarm
+	var first = guard.jaguar
+	var radius: float = guard.tegu_pack.danger_radius()
+	var transitions: Array[StringName] = []
+	alarm.alarm_started.connect(func(_kind): transitions.append(&"start"))
+	alarm.alarm_ended.connect(func(_kind): transitions.append(&"end"))
+	check(radius > 0.0 and radius + 0.5 < first.juvenile_detection_radius_m, "warning ring lies inside detection")
+	first._entry_granted = true
+	first._tracking = true
+	place_at_ring(first, radius + 0.5)
+	alarm._physics_process(0.0)
+	check(transitions.is_empty() and not guard._outline.visible and first._tracking,
+		"tracking immediately outside the visible ring is quiet")
+	place_at_ring(first, radius - 0.5)
+	alarm._physics_process(0.0)
+	check(alarm.has_source(jaguar) and guard._outline.visible, "crossing inside raises the actual juvenile outline")
+	place_at_ring(first, radius + 0.5)
+	alarm.request_entry(jaguar, Alarm.JAGUAR, false)
+	alarm._physics_process(0.0)
+	check(transitions == [&"start", &"end"] and not guard._outline.visible and first._tracking
+		and alarm.respite_remaining() > 0.0, "circling out clears on that frame despite a detection-only request")
+	elapsed += alarm.strong_respite_seconds
+	first.unlock_slots(2)
+	first.try_special_spawn()
+	var second = first.slots().back()
+	check(is_instance_valid(second.actor), "real extra slot spawns a second leopard")
+	if not is_instance_valid(second.actor):
+		return
+	place_at_ring(first, radius - 0.5)
+	alarm._physics_process(0.0)
+	first._on_stealth_hit(1)
+	place_at_ring(first, radius - 0.5)
+	alarm._physics_process(0.0)
+	check(alarm.has_source(jaguar) and first._retreat == Alarm.Disposition.SAFE_RETREAT,
+		"a wounded leopard still in the ring remains a source")
+	second._tracking = true
+	place_at_ring(first, radius + 0.5)
+	place_at_ring(second, radius - 0.5)
+	alarm._physics_process(0.0)
+	check(first._retreat == Alarm.Disposition.SAFE_RETREAT and not alarm.has_source(jaguar)
+		and alarm.has_source(second.actor) and guard._outline.visible and alarm.respite_remaining() == 0.0
+		and transitions == [&"start", &"end", &"start"], "same-frame handoff keeps the outline on without starting respite")
+	place_at_ring(second, radius + 0.5)
+	alarm._physics_process(0.0)
+	check(transitions == [&"start", &"end", &"start", &"end"] and not guard._outline.visible
+		and alarm.source_count(Alarm.JAGUAR) == 0, "last source leaving the visible ring clears the outline")
+
+
+func place_at_ring(slot, radius: float) -> void:
+	var body: AnimalActor = slot.actor.main_motor.body
+	var point: Vector3 = slot.center() + Vector3.LEFT * radius
+	point.y = body.global_position.y
+	body.motor.reset_pose(body, Transform3D(body.global_basis, point))
+	slot.actor.motion.sync_proxy()
+	# Simulate the position just after locomotion to isolate the production alarm check.
+	slot.advance(0.0)
 
 
 func verify_retreat_by_ring() -> void:

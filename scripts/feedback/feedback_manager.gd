@@ -48,6 +48,7 @@ var _priority := -1
 var _focused := true
 var _juvenile_haptic_quality: StringName
 var _juvenile_haptic_elapsed := 0.0
+var _jaguar_twig_haptic_requested := false
 var _player: AudioStreamPlayer
 var _attack_player: AudioStreamPlayer
 var _movement_player: MovementAudio
@@ -192,6 +193,20 @@ func update_juvenile_haptic(delta: float, spatial_sample: Dictionary, quality: S
 		_juvenile_haptic_elapsed = 0.0
 
 
+func play_jaguar_twig_haptic(spatial_sample: Dictionary, audio_delay: float, variant: int) -> void:
+	if not _focused or spatial_sample.is_empty() or not is_instance_valid(adapter) \
+			or not adapter.has_method("request_juvenile_haptic"):
+		return
+	var gains := Vector2(spatial_sample.haptic_left, spatial_sample.haptic_right)
+	_jaguar_twig_haptic_requested = adapter.request_juvenile_haptic(gains, &"twig", audio_delay, variant)
+
+
+func stop_jaguar_twig_haptic() -> void:
+	if _jaguar_twig_haptic_requested and is_instance_valid(adapter):
+		adapter.request_juvenile_haptic(Vector2.ZERO, &"twig")
+	_jaguar_twig_haptic_requested = false
+
+
 func attack_triggered(strength: String) -> bool:
 	# Trigger recoil starts on accepted windup, including misses, never on held input.
 	if not _focused:
@@ -241,6 +256,7 @@ func stop(keep_attack_feedback: bool = false) -> void:
 		adapter.stop_feedback(keep_attack_feedback)
 		_juvenile_haptic_quality = &""
 		_juvenile_haptic_elapsed = 0.0
+		_jaguar_twig_haptic_requested = false
 	if _player != null:
 		_player.stop()
 	if not keep_attack_feedback and _attack_player != null:
@@ -291,6 +307,7 @@ func _notification(what: int) -> void:
 	elif what == NOTIFICATION_APPLICATION_FOCUS_IN:
 		_focused = true
 	elif what == NOTIFICATION_PAUSED:
+		stop_jaguar_twig_haptic()
 		update_juvenile_haptic(0.0, {})
 
 

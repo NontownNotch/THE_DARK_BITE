@@ -28,6 +28,17 @@ const EncounterClock = preload("res://scripts/guard_loop/guard_encounter_clock.g
 @export var juvenile_alarm_sound: AudioStreamWAV = preload("res://assets/audio/guard/spectacled_caiman_juvenile_contact_asa.wav")
 @export var strong_juvenile_alarm_sound: AudioStreamWAV = preload("res://assets/audio/guard/yacare_caiman_juvenile_distress_thevenet_exp1.wav")
 @export var juvenile_alarm_audio_gain_scale := 2.0
+@export var jaguar_twig_gap_seconds := Vector2(8.0, 12.0)
+@export var jaguar_twig_gain_scale := 8.0
+
+const JAGUAR_TWIG := preload("res://assets/audio/guard/twig_snap_kyles.wav")
+const JAGUAR_CUES: Array[AudioStreamWAV] = [
+	JAGUAR_TWIG,
+	preload("res://assets/audio/guard/jaguar_water_step_01.wav"),
+	preload("res://assets/audio/guard/jaguar_water_step_02.wav"),
+	preload("res://assets/audio/guard/jaguar_water_step_03.wav"),
+	preload("res://assets/audio/guard/jaguar_water_step_04.wav"),
+]
 
 @onready var gateway = $InputGateway
 @onready var mother = $MotherPlaceholder
@@ -58,7 +69,10 @@ var _fear_preview := false
 var _reunion_pending := false
 var _reunion_gathering := false
 var _reunion_haptic_active := false
+var _jaguar_twig_wait := -1.0
+var _jaguar_twig_rng := RandomNumberGenerator.new()
 var spatial_hearing := preload("res://scripts/feedback/spatial_hearing.gd").new()
+var jaguar_calls := preload("res://scripts/feedback/jaguar_calls.gd").new()
 
 
 func _ready() -> void:
@@ -81,6 +95,9 @@ func _ready() -> void:
 	spatial_hearing.name = "SpatialHearing"
 	spatial_hearing.listener = mother
 	feedback.add_child(spatial_hearing)
+	jaguar_calls.name = "JaguarCalls"
+	jaguar_calls.listener = mother
+	feedback.add_child(jaguar_calls)
 	feedback.water_feedback.movement_loop = true
 	feedback.use_movement_audio(preload("res://assets/audio/Output 1-2.wav"))
 	gateway.reset_requested.connect(request_restart)
@@ -212,16 +229,56 @@ func _sample_juvenile_water(delta: float) -> void:
 
 
 func _advance_encounters() -> void:
+	var delta := get_physics_process_delta_time()
 	if can_spawn():
 		jaguar.try_special_spawn()
 		sortie.resolve()
 		encounter_clock.advance()
+	_update_jaguar_twig(delta)
+	if alarm.species != &"" and alarm.species != GuardAlarm.JAGUAR:
+		jaguar_calls.stop_calls()
+	elif can_spawn():
+		var finish: bool = jaguar.can_finish_preparation_call(jaguar_calls.preparation_emitter(), jaguar_calls.preparation_committed)
+		jaguar_calls.update_calls(delta, jaguar.live_actors(), feedback.audio_gain, jaguar.attack_preparation_actor(), finish)
+
+
+func _update_jaguar_twig(delta: float) -> void:
+	if not can_spawn() or not sortie.is_still() or alarm.species != &"" \
+			or _reunion_haptic_active or _reunion_gathering:
+		_clear_jaguar_twig()
+		return
+	var actors: Array[Node3D] = jaguar.live_actors()
+	if actors.is_empty():
+		_clear_jaguar_twig()
+		return
+	if spatial_hearing.source == &"jaguar_twig" and spatial_hearing.playing:
+		return
+	if _jaguar_twig_wait < 0.0:
+		var gap := jaguar_twig_gap_seconds
+		_jaguar_twig_wait = _jaguar_twig_rng.randf_range(maxf(0.0, minf(gap.x, gap.y)), maxf(0.0, maxf(gap.x, gap.y)))
+	_jaguar_twig_wait -= delta
+	if _jaguar_twig_wait <= 0.0:
+		var source := actors[_jaguar_twig_rng.randi_range(0, actors.size() - 1)]
+		var variant := _jaguar_twig_rng.randi_range(0, JAGUAR_CUES.size() - 1)
+		var audio_delay := maxf(0.0, AudioServer.get_output_latency() + AudioServer.get_time_to_next_mix())
+		spatial_hearing.present(&"jaguar_twig", source.global_position, JAGUAR_CUES[variant],
+			feedback.audio_gain, false, jaguar_twig_gain_scale)
+		if spatial_hearing.source == &"jaguar_twig" and spatial_hearing.playing:
+			feedback.play_jaguar_twig_haptic(spatial_hearing.sample, audio_delay, variant)
+		_jaguar_twig_wait = -1.0
+
+
+func _clear_jaguar_twig() -> void:
+	_jaguar_twig_wait = -1.0
+	feedback.stop_jaguar_twig_haptic()
+	if spatial_hearing.source == &"jaguar_twig":
+		spatial_hearing.clear_cue()
 
 
 func _report_sensed_patrol(candidate: Node3D) -> void:
 	if is_instance_valid(candidate):
 		feedback.report_guard_sense_location(candidate.global_position)
-		if spatial_hearing.source != &"juvenile_reunion":
+		if spatial_hearing.source not in [&"juvenile_reunion", &"jaguar_twig"]:
 			spatial_hearing.present(&"patrol", candidate.global_position, patrol_sound, feedback.audio_gain)
 
 
@@ -257,6 +314,7 @@ func toggle_fear_preview() -> void:
 
 
 func _on_alarm_started(species: StringName) -> void:
+	_clear_jaguar_twig()
 	spatial_hearing.stop_reunion_calls()
 	_fear_preview = false
 	_reunion_gathering = false
@@ -399,6 +457,8 @@ func _can_splash() -> bool:
 
 
 func _interrupt_motion() -> void:
+	jaguar_calls.stop_calls()
+	_clear_jaguar_twig()
 	spatial_hearing.clear_cue()
 	if bite_reactions != null:
 		bite_reactions.clear_main()

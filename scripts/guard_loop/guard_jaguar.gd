@@ -20,11 +20,12 @@ const PLAYTEST_STATES := {
 }
 
 @export var juvenile_detection_radius_m := 30.0
-@export var strong_warning_radius_m := 19.0
+@export var near_spawn_min_radius_m := 19.0
 @export var spawn_min_radius_m := 36.0
 @export var juvenile_attack_pause_seconds := 6.0:
 	set(value):
 		juvenile_attack_pause_seconds = maxf(6.0, value)
+@export var first_spawn_seconds := 30.0
 @export var defeat_replacement_seconds := 45.0
 @export var live_exit_replacement_seconds := 45.0
 @export var replacement_random_max_seconds := 15.0
@@ -43,6 +44,7 @@ var _near_spawn_pending := false
 var _extra_slots: Array[Node] = []
 var _slot_number := 1
 var _preview_suspended := false
+var _first_spawn_pending := false
 var _replacement_at := INF
 var _replacement_rng := RandomNumberGenerator.new()
 var _spawn_retry_at := 0.0
@@ -84,6 +86,31 @@ func live_actors() -> Array[Node3D]:
 	return actors
 
 
+func attack_preparation_actor() -> Node3D:
+	var radius: float = guard.tegu_pack.danger_radius()
+	for slot in slots():
+		if not slot.has_live_actor(slot.actor):
+			continue
+		var candidate: Node3D = slot.actor
+		if slot._distance(candidate.global_position) > radius:
+			continue
+		var state: String = slot.actor.encounter.state
+		if state == "ATTACK_WINDUP" or (state == "PAUSE_BEFORE_JUVENILE_ATTACK" \
+				and is_instance_valid(slot._juvenile_pause_target) and guard.alarm.has_source(candidate)):
+			return candidate
+	return null
+
+
+func can_finish_preparation_call(candidate: Node3D, attack_committed: bool) -> bool:
+	if not is_instance_valid(candidate):
+		return false
+	var radius: float = guard.tegu_pack.danger_radius()
+	for slot in slots():
+		if slot.has_live_actor(candidate) and slot._distance(candidate.global_position) <= radius:
+			return attack_committed or slot.actor.encounter.state in ["ATTACK_JUVENILE", "ATTACK"]
+	return false
+
+
 func unlock_slots(capacity: int) -> void:
 	for number in range(_extra_slots.size() + 2, mini(capacity, MAX_JAGUARS) + 1):
 		# Duplicate scene configuration only. Each slot owns its runtime and actor.
@@ -123,16 +150,18 @@ func advance(delta: float) -> void:
 	actor.advance(delta)
 	if not guard.can_spawn() or not is_instance_valid(actor) or not actor.active_in_level:
 		return
-	if _retreat == Alarm.Disposition.CIRCLING and _distance(actor.global_position) > juvenile_detection_radius_m:
-		if guard.alarm.has_source(actor):
-			guard.alarm.report_disposition(actor, Alarm.Disposition.SAFE_RETREAT)
+	var distance := _distance(actor.global_position)
+	if _retreat == Alarm.Disposition.CIRCLING and distance > juvenile_detection_radius_m:
 		_tracking = false
 		_entry_granted = false
+	if distance > guard.tegu_pack.danger_radius():
+		if guard.alarm.has_source(actor):
+			guard.alarm.report_disposition(actor, Alarm.Disposition.SAFE_RETREAT)
+		return
 	# A confirmed mother changes the bite target, but the live leopard can still
 	# threaten nearby juveniles when the group moves into range.
 	if (_tracking or actor.encounter._engaged) \
 			and _retreat == Alarm.Disposition.CIRCLING and not guard.alarm.has_source(actor) \
-			and _distance(actor.global_position) <= strong_warning_radius_m \
 			and not actor.encounter.disruption.active:
 		guard.alarm.request_entry(actor, Alarm.JAGUAR)
 
@@ -180,9 +209,22 @@ func _can_fill_slot() -> bool:
 	return not _near_spawn_pending and not _preview_suspended and guard.can_spawn() and not has_live_actor(actor)
 
 
+func schedule_first_spawn(now: float) -> void:
+	_first_spawn_pending = true
+	_schedule_spawn(now, first_spawn_seconds)
+
+
+func _schedule_spawn(now: float, delay_seconds: float) -> void:
+	var extra := _replacement_rng.randf_range(0.0, maxf(0.0, replacement_random_max_seconds))
+	_replacement_at = now + delay_seconds + extra
+
+
 func advance_replacement(now: float, retry_seconds: float) -> void:
 	if not is_finite(_replacement_at) or now < maxf(_replacement_at, _spawn_retry_at) \
-			or _spawn_pending or not _can_fill_slot() or guard.alarm.species != &"" or not guard.alarm.allows_entry(Alarm.JAGUAR):
+			or _spawn_pending or not _can_fill_slot():
+		return
+	# The first patrol starts far outside the juvenile approach gate.
+	if not _first_spawn_pending and (guard.alarm.species != &"" or not guard.alarm.allows_entry(Alarm.JAGUAR)):
 		return
 	_spawn()
 	if is_finite(_replacement_at):
@@ -264,8 +306,12 @@ func preview_spawn_point() -> Vector3:
 
 
 func _valid_radii() -> bool:
-	return 0.0 < strong_warning_radius_m and strong_warning_radius_m < juvenile_detection_radius_m \
+	return 0.0 < near_spawn_min_radius_m and _near_spawn_inner_radius() < juvenile_detection_radius_m \
 		and juvenile_detection_radius_m < spawn_min_radius_m
+
+
+func _near_spawn_inner_radius() -> float:
+	return maxf(near_spawn_min_radius_m, guard.tegu_pack.danger_radius())
 
 
 func _spawn(near_juveniles := false) -> void:
@@ -274,7 +320,7 @@ func _spawn(near_juveniles := false) -> void:
 	_patrol_index = patrol_paths.size() - 1
 	var choice: Dictionary
 	if near_juveniles:
-		choice = _spawn_sampler.choose_near(center(), strong_warning_radius_m,
+		choice = _spawn_sampler.choose_near(center(), _near_spawn_inner_radius(),
 			juvenile_detection_radius_m, _near_spawn_clear)
 	else:
 		choice = _spawn_sampler.choose(center(), spawn_min_radius_m)
@@ -282,6 +328,7 @@ func _spawn(near_juveniles := false) -> void:
 	if not spawn_point.is_finite():
 		return
 	_near_spawn_pending = false
+	_first_spawn_pending = false
 	if is_instance_valid(actor):
 		actor.queue_free()
 		guard.remove_child(actor)
@@ -629,8 +676,7 @@ func _report(result: int) -> void:
 	if result in [Alarm.Disposition.DEAD, Alarm.Disposition.LEFT_MAP] and not is_finite(_replacement_at):
 		_spawn_sampler.reset()
 		var delay := defeat_replacement_seconds if result == Alarm.Disposition.DEAD else live_exit_replacement_seconds
-		var extra := _replacement_rng.randf_range(0.0, maxf(0.0, replacement_random_max_seconds))
-		_replacement_at = guard.alarm.clock.call() + delay + extra
+		_schedule_spawn(guard.alarm.clock.call(), delay)
 	guard.alarm.report_disposition(actor, result)
 	if successful_sortie:
 		sortie_succeeded.emit()

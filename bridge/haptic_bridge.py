@@ -155,7 +155,11 @@ def run(probe=False, keep_triggers=False):
                                                        BLOCK if was_moving else 0)
                 elif mode == "juvenile_heartbeat":
                     try:
-                        juvenile_heartbeat.update(command, now)
+                        queued_frames = 0
+                        if command.get("quality") == "twig" and command.get("active"):
+                            audio.reap()
+                            queued_frames = audio.padding
+                        juvenile_heartbeat.update(command, now, queued_frames)
                     except (OSError, ValueError, EOFError, wave.Error) as error:
                         juvenile_heartbeat.stop()
                         report("juvenile_heartbeat_unavailable", reason=str(error))

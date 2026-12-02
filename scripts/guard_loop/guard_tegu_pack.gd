@@ -30,6 +30,7 @@ var _next_group_id := 0
 var _withdrawing := false
 var _spawn_pending := false
 var _prepared_members: Array[Tegu] = []
+var _cached_danger_radius := 0.0
 var _last_approach_plan_frame := -1
 var _last_exit_plan_frame := -1
 var _mesh := BoxMesh.new()
@@ -70,6 +71,7 @@ func _prepare_member() -> void:
 	actor.hide()
 	guard.add_child(actor)
 	_prepared_members.append(actor)
+	_cached_danger_radius = actor.nest_danger_radius
 
 
 func occupied() -> bool:
@@ -112,7 +114,7 @@ func danger_radius() -> float:
 		return members[0].nest_danger_radius
 	if not _prepared_members.is_empty():
 		return _prepared_members[0].nest_danger_radius
-	return 0.0
+	return _cached_danger_radius
 
 
 func allows_warning_entry() -> bool:
@@ -414,4 +416,5 @@ func _remove(member: Tegu) -> void:
 	members.erase(member)
 	member.queue_free()
 	if members.is_empty():
+		_cached_danger_radius = member.nest_danger_radius
 		group_id = 0

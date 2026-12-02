@@ -3,10 +3,14 @@ extends SceneTree
 class HapticProbe extends Node:
 	var samples: Array[Vector2] = []
 	var qualities: Array[StringName] = []
+	var audio_delays: Array[float] = []
+	var variants: Array[int] = []
 
-	func request_juvenile_haptic(gains: Vector2, quality: StringName) -> bool:
+	func request_juvenile_haptic(gains: Vector2, quality: StringName, audio_delay := 0.0, variant := 0) -> bool:
 		samples.append(gains)
 		qualities.append(quality)
+		audio_delays.append(audio_delay)
+		variants.append(variant)
 		return true
 
 	func update_attack_feedback(_ready_for_attack: bool, _released: bool) -> void:
@@ -81,6 +85,10 @@ func run() -> void:
 	check(hearing.sample.is_empty(), "unfocused preview suppressed")
 	check_heartbeat(guard)
 	check_reunion_haptics(guard)
+	check_jaguar_twig(guard)
+	check_jaguar_calls(guard)
+	check_jaguar_calls_during_tegu_alarm(guard)
+	check_jaguar_preparation_call(guard)
 	guard.free()
 	check(AudioServer.bus_count == bus_count, "round disposal releases only its audio bus")
 	print("spatial hearing: %s/%s" % [checks - failures, checks])
@@ -258,3 +266,204 @@ func check_reunion_haptics(guard) -> void:
 	guard.alarm._respite_until = 100.0
 	guard._physics_process(1.0 / 60.0)
 	check(probe.samples.back() == Vector2.ZERO, "respite ending stops cloth even while mother remains nearby")
+
+
+func check_jaguar_twig(guard) -> void:
+	var hearing = guard.spatial_hearing
+	var probe: HapticProbe = guard.feedback.adapter
+	probe.samples.clear()
+	hearing._notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
+	hearing.clear_cue()
+	guard.alarm.species = &""
+	var mother: Node3D = guard.mother
+	guard.sortie.observe_motion(mother.global_position, mother.global_rotation.y, false)
+	guard._update_jaguar_twig(12.0)
+	check(hearing.source == &"" and guard._jaguar_twig_wait < 0.0, "no jaguar means no twig cue")
+	guard.jaguar._spawn_sampler.rng.seed = 112
+	guard.jaguar._spawn()
+	var actors: Array[Node3D] = guard.jaguar.live_actors()
+	check(actors.size() == 1, "twig check has one live jaguar")
+	if actors.is_empty():
+		return
+	guard._jaguar_twig_rng.seed = 18
+	guard.sortie.observe_motion(mother.global_position + Vector3.RIGHT, mother.global_rotation.y, false)
+	guard._update_jaguar_twig(12.0)
+	check(hearing.source == &"", "moving mother cannot trigger a twig cue")
+	guard.sortie.observe_motion(mother.global_position, mother.global_rotation.y + 1.0, false)
+	guard._update_jaguar_twig(12.0)
+	check(hearing.source == &"", "mother turning in place cannot trigger a twig cue")
+	guard.sortie.observe_motion(mother.global_position, mother.global_rotation.y, false)
+	guard._update_jaguar_twig(0.0)
+	var first_wait: float = guard._jaguar_twig_wait
+	check(hearing.source == &"" and first_wait >= 8.0 and first_wait <= 12.0, "twig and water cues wait 8 to 12 seconds")
+	guard._update_jaguar_twig(first_wait)
+	var clip := hearing.stream as AudioStreamWAV
+	check(hearing.source == &"jaguar_twig" and hearing.playing and clip != null and not clip.stereo
+		and hearing.sample == hearing.locate(actors.front().global_position), "twig plays at the live jaguar position")
+	var sample: Dictionary = hearing.sample
+	check(probe.samples.size() == 1 and probe.qualities.back() == &"twig" and probe.audio_delays.back() >= 0.0
+		and probe.samples.back().is_equal_approx(Vector2(sample.haptic_left, sample.haptic_right)),
+		"twig audio event requests one haptic using the same spatial sample")
+	check(is_equal_approx(hearing.volume_linear, guard.feedback.audio_gain * hearing.sample.gain * 8.0),
+		"twig uses eight times the original gain at the same distance")
+	guard._clear_jaguar_twig()
+	check(probe.qualities.back() == &"twig" and probe.samples.back() == Vector2.ZERO,
+		"clearing the twig cancels its actuator request")
+	actors.front().global_position = mother.global_position
+	guard._update_jaguar_twig(12.0)
+	check(is_equal_approx(hearing.volume_linear, 1.44), "nearby twig retains the full boost")
+	hearing.clear_cue()
+	guard._update_jaguar_twig(0.0)
+	var second_wait: float = guard._jaguar_twig_wait
+	check(second_wait >= 8.0 and second_wait <= 12.0 and second_wait != first_wait, "next twig or water cue gets a fresh delay")
+	guard.alarm.species = &"tegu"
+	guard._update_jaguar_twig(12.0)
+	check(hearing.source == &"" and guard._jaguar_twig_wait < 0.0, "alarm cancels the pending twig")
+	guard.alarm.species = &""
+	guard._reunion_haptic_active = true
+	guard._update_jaguar_twig(12.0)
+	check(hearing.source == &"" and guard._jaguar_twig_wait < 0.0, "reunion suppresses the twig")
+	guard._reunion_haptic_active = false
+	var heard := {}
+	for index in 32:
+		guard._clear_jaguar_twig()
+		guard._update_jaguar_twig(12.0)
+		var variant: int = probe.variants.back()
+		heard[variant] = hearing.stream == guard.JAGUAR_CUES[variant]
+	check(heard == {0: true, 1: true, 2: true, 3: true, 4: true},
+		"twig and all four water cues choose matching haptic variants")
+	actors.front().hide()
+	guard._update_jaguar_twig(0.0)
+	check(hearing.source == &"" and not hearing.playing, "last jaguar leaving clears active twig audio")
+
+
+func check_jaguar_calls(guard) -> void:
+	var calls = guard.jaguar_calls
+	calls._rng.seed = 47
+	calls.update_calls(14.0, guard.jaguar.live_actors(), guard.feedback.audio_gain)
+	check(not calls.playing and calls._wait < 0.0, "no live jaguar means no scheduled growl")
+	var jaguar: Node3D = guard.jaguar.actor
+	if not is_instance_valid(jaguar):
+		check(false, "growl check needs a jaguar")
+		return
+	jaguar.show()
+	var live: Array[Node3D] = guard.jaguar.live_actors()
+	calls.update_calls(0.0, live, guard.feedback.audio_gain)
+	check(not calls.playing and calls._wait >= 10.0 and calls._wait <= 14.0, "first growl waits 10 to 14 seconds")
+	var hearing = guard.spatial_hearing
+	hearing.present(&"jaguar_twig", jaguar.global_position, guard.JAGUAR_TWIG, guard.feedback.audio_gain)
+	var heard := {}
+	for index in 3:
+		calls.update_calls(14.0, live, guard.feedback.audio_gain)
+		var clip := calls.stream as AudioStreamWAV
+		if not calls.playing or clip == null:
+			check(false, "repeated growl uses its own audio voice")
+			return
+		heard[clip.resource_path.get_file()] = not clip.stereo and clip.loop_mode == AudioStreamWAV.LOOP_DISABLED
+		jaguar.global_position += Vector3.LEFT
+		calls.update_calls(0.0, live, guard.feedback.audio_gain)
+		calls._process(0.0)
+		check(calls.sample == calls.locate(jaguar.global_position) and calls.stream == clip,
+			"playing growl follows its jaguar without restarting")
+		check(is_equal_approx(calls.volume_linear, guard.feedback.audio_gain * calls.sample.gain * 2.0),
+			"growl gain is doubled at the current distance")
+		if index < 2:
+			calls.clear_cue()
+	check(heard == {"jaguar_snap_growl_01.wav": true, "jaguar_snap_growl_02.wav": true, "jaguar_growl_hiss_01.wav": true},
+		"the rotation uses all three distinct mono clips")
+	check(hearing.source == &"jaguar_twig" and hearing.playing and hearing.bus != calls.bus,
+		"growl voice does not interrupt the other spatial cue")
+	jaguar.hide()
+	calls.update_calls(14.0, guard.jaguar.live_actors(), guard.feedback.audio_gain)
+	check(not calls.playing and calls._wait < 0.0, "departure stops the growl and its schedule")
+
+
+func check_jaguar_calls_during_tegu_alarm(guard) -> void:
+	var jaguar = guard.jaguar.actor
+	if not is_instance_valid(jaguar):
+		check(false, "alarm gate check needs a jaguar")
+		return
+	var calls = guard.jaguar_calls
+	jaguar.show()
+	jaguar.encounter.state = "CHASE"
+	calls.update_calls(14.0, guard.jaguar.live_actors(), guard.feedback.audio_gain)
+	check(calls.source == &"jaguar_call" and calls.playing, "ordinary call plays before the tegu alarm")
+
+	var tegu := Node3D.new()
+	guard.add_child(tegu)
+	check(guard.alarm.request_entry(tegu, &"tegu"), "tegu requests an alarm through the round arbiter")
+	guard.alarm._physics_process(0.0)
+	check(guard.alarm.species == &"tegu" and not calls.playing and calls.source == &"",
+		"confirmed tegu alarm stops the active jaguar call")
+	guard._advance_encounters()
+	check(not calls.playing and calls._wait < 0.0, "ordinary calls do not get scheduled during a tegu alarm")
+
+	var radius: float = guard.tegu_pack.danger_radius()
+	jaguar.global_position = guard.jaguar.center() + Vector3.RIGHT * (radius - 0.5)
+	jaguar.encounter.state = "ATTACK_WINDUP"
+	check(guard.jaguar.attack_preparation_actor() == jaguar, "in-ring jaguar is eligible for a preparation call")
+	guard._advance_encounters()
+	check(not calls.playing and calls.source == &"", "tegu alarm also blocks a preparation call")
+
+	jaguar.encounter.state = "CHASE"
+	tegu.free()
+	guard.alarm._physics_process(0.0)
+	check(guard.alarm.species == &"" and not calls.playing
+		and calls._wait >= 10.0 - guard.get_physics_process_delta_time() and calls._wait <= 14.0,
+		"ordinary calls start a new random wait after the tegu alarm clears")
+	calls.update_calls(14.0, guard.jaguar.live_actors(), guard.feedback.audio_gain)
+	check(calls.source == &"jaguar_call" and calls.playing, "ordinary calls can play again after the alarm")
+
+
+func check_jaguar_preparation_call(guard) -> void:
+	var jaguar = guard.jaguar.actor
+	if not is_instance_valid(jaguar):
+		check(false, "preparation check needs a jaguar")
+		return
+	var calls = guard.jaguar_calls
+	jaguar.show()
+	var live: Array[Node3D] = guard.jaguar.live_actors()
+	var center: Vector3 = guard.jaguar.center()
+	var radius: float = guard.tegu_pack.danger_radius()
+	jaguar.global_position = center + Vector3.RIGHT * (radius + 0.5)
+	jaguar.encounter.state = "ATTACK_WINDUP"
+	check(guard.jaguar.attack_preparation_actor() == null, "attack windup outside the watch ring keeps normal calls")
+	jaguar.global_position = center + Vector3.RIGHT * (radius - 0.5)
+	calls.update_calls(14.0, live, guard.feedback.audio_gain)
+	calls.update_calls(0.0, live, guard.feedback.audio_gain, guard.jaguar.attack_preparation_actor())
+	var clip := calls.stream as AudioStreamWAV
+	check(calls.source == &"jaguar_prepare" and calls.playing and clip != null and not clip.stereo
+		and clip.resource_path.ends_with("jaguar_growl_hiss_prepare.wav")
+		and clip.data.size() == 301248 * 2, "inside windup replaces a random call with the second half")
+	check(is_equal_approx(calls.volume_linear, guard.feedback.audio_gain * calls.sample.gain * 2.0 * db_to_linear(4.9)),
+		"prepared call uses the loudness trim with normal spatial attenuation")
+	jaguar.encounter.state = "CHASE"
+	guard._advance_encounters()
+	check(calls.source != &"jaguar_prepare" and not calls.playing, "cancelled windup stops the prepared cue")
+	jaguar.encounter.state = "ATTACK_WINDUP"
+	guard._advance_encounters()
+	calls.clear_cue()
+	calls.update_calls(14.0, live, guard.feedback.audio_gain, guard.jaguar.attack_preparation_actor())
+	check(not calls.playing, "same preparation does not repeat a completed cue")
+	jaguar.encounter.state = "CHASE"
+	calls.update_calls(0.0, live, guard.feedback.audio_gain, guard.jaguar.attack_preparation_actor())
+	jaguar.encounter.state = "PAUSE_BEFORE_JUVENILE_ATTACK"
+	guard.jaguar._juvenile_pause_target = guard.life.receiver_for(guard._juveniles.front())
+	guard.alarm.species = &""
+	guard.alarm._respite_until = 0.0
+	guard.alarm.request_entry(jaguar, &"jaguar")
+	guard.alarm._physics_process(0.0)
+	check(calls.source == &"jaguar_prepare" and calls.playing and calls.stream == clip,
+		"normal alarm frame requests the same cue during the wait before attacking juveniles")
+	jaguar.encounter.state = "ATTACK_JUVENILE"
+	guard._advance_encounters()
+	check(calls.source == &"jaguar_prepare" and calls.playing and calls.preparation_committed,
+		"actual attack transition lets the prepared cue finish")
+	jaguar.encounter.state = "ATTACK_RECOVERY"
+	guard._advance_encounters()
+	check(calls.source == &"jaguar_prepare" and calls.playing and calls.stream == clip,
+		"attack recovery preserves the same playback")
+	jaguar.global_position = center + Vector3.RIGHT * (radius + 0.5)
+	guard._advance_encounters()
+	check(calls.source == &"" and not calls.playing and calls._wait >= 10.0 and calls._wait <= 14.0,
+		"leaving the ring stops the cue and waits before the next ordinary call")

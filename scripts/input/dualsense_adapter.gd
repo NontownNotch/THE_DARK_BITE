@@ -155,10 +155,10 @@ func request_attack_haptic(speaker_gain := 0.0) -> bool:
 	return true
 
 
-func request_juvenile_haptic(gains: Vector2, quality: StringName) -> bool:
+func request_juvenile_haptic(gains: Vector2, quality: StringName, audio_delay := 0.0, variant := 0) -> bool:
 	return _prepare_gameplay_haptics() >= 0 and haptic_output.play({
 		"mode": "juvenile_heartbeat", "active": gains != Vector2.ZERO, "quality": quality,
-		"left": gains.x, "right": gains.y})
+		"left": gains.x, "right": gains.y, "audio_delay": audio_delay, "variant": variant})
 
 
 func attack_haptic_playing() -> bool:

@@ -4,13 +4,14 @@ import struct
 import sys
 import unittest
 from unittest.mock import patch
+import wave
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "bridge"))
 
 from haptic_audio import BLOCK, RATE
 from haptic_bridge import attack_block
 from haptic_environment import CONTROL_LEASE, EnvironmentMixer
-from haptic_juvenile_heartbeat import JuvenileHeartbeat, RECORDINGS
+from haptic_juvenile_heartbeat import JuvenileHeartbeat, RECORDINGS, TWIG_RECORDINGS
 
 
 def frame(block, index=0):
@@ -87,6 +88,49 @@ class JuvenileHeartbeatTests(unittest.TestCase):
         index = next(i for i, (left, _) in enumerate(samples) if abs(left) > 1024)
         self.cue.offset = index * 4
         self.assertEqual(frame(self.cue.mix(base)), (0, frame(base)[1], 500 + samples[index][0], -900))
+
+    def test_twig_uses_audio_delay_less_queue_and_plays_once(self):
+        command = {"quality": "twig", "left": 0.5, "right": 1, "audio_delay": 50 / RATE}
+        self.cue.update(command, 1.1, queued_frames=37)
+        pcm = self.cue.pcm
+        self.assertEqual(len(pcm), 25178 * 4)
+        self.assertEqual(self.cue.delay_frames, 13)
+        base = struct.pack("<hhhh", 123, -456, 0, 0) * BLOCK
+        output = bytearray(self.cue.mix(base))
+        self.assertEqual(output[:13 * 8], base[:13 * 8])
+        self.cue.tick(1.1 + CONTROL_LEASE)
+        self.assertEqual(self.cue.quality, "twig")
+        consumed = BLOCK - 13
+        for _ in range((25178 - consumed + BLOCK - 1) // BLOCK):
+            output.extend(self.cue.mix(base))
+        self.assertIsNone(self.cue.quality)
+        for index, (left, right) in enumerate(struct.iter_unpack("<hh", pcm), start=13):
+            limited_right = max(-32768, min(32767, right * 2))
+            self.assertEqual(frame(output, index), (123, -456, left, limited_right))
+        tail = output[(13 + 25178) * 8:]
+        self.assertEqual(tail, base[:len(tail)])
+        self.assertIs(self.cue.mix(base), base)
+
+    def test_twig_stop_does_not_clear_an_alarm_recording(self):
+        self.cue.update({"active": False, "quality": "twig"}, 1.1)
+        self.assertEqual(self.cue.quality, "weak")
+        self.cue.update({"quality": "twig", "left": 1}, 1.2)
+        self.cue.update({"active": False, "quality": "twig"}, 1.3)
+        self.assertIsNone(self.cue.quality)
+
+    def test_water_variants_pair_audio_and_haptics_and_keep_shared_timing(self):
+        assets = Path(__file__).resolve().parents[1] / "assets"
+        for variant, recording in enumerate(TWIG_RECORDINGS[1:], start=1):
+            with self.subTest(variant=variant):
+                command = dict(quality="twig", variant=variant, right=0.5, audio_delay=60 / RATE)
+                self.cue.update(command, 1.1, queued_frames=40)
+                with wave.open(str(assets / "audio" / "guard" / f"jaguar_water_step_{variant:02d}.wav"), "rb") as audio:
+                    self.assertEqual(audio.getframerate(), RATE)
+                    self.assertEqual(audio.getnframes() * 4, len(self.cue.pcm))
+                self.assertEqual(self.cue.pcm, self.cue._read_recording(recording))
+                self.assertEqual(self.cue.delay_frames, 20)
+                self.cue.update(dict(quality="twig", active=False), 1.2)
+                self.assertIsNone(self.cue.quality)
 
     def test_saturates_and_preserves_other_layer_after_stop_and_timeout(self):
         self.cue.left = 1.0

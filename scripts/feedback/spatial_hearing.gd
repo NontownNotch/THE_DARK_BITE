@@ -93,8 +93,9 @@ func stop_reunion_calls() -> void:
 	_reunion_playlist.clear()
 
 
-func present(id: StringName, point: Vector3, clip: AudioStream = null, gain := 1.0, loop := false) -> void:
-	if not _focused or not can_process() or id == &"" or not is_finite(gain):
+func present(id: StringName, point: Vector3, clip: AudioStream = null, gain := 1.0,
+		loop := false, gain_scale := 1.0) -> void:
+	if not _focused or not can_process() or id == &"" or not is_finite(gain) or not is_finite(gain_scale):
 		return
 	var initial := locate(point)
 	if initial.is_empty():
@@ -102,7 +103,7 @@ func present(id: StringName, point: Vector3, clip: AudioStream = null, gain := 1
 	stop()
 	source = id
 	_point = point
-	_gain = clampf(gain, 0.0, 1.0)
+	_gain = clampf(gain, 0.0, 1.0) * maxf(0.0, gain_scale)
 	_loop_clip = (clip as AudioStreamWAV) if loop else null
 	stream = clip
 	_remaining = maxf(preview_seconds, 0.0)
@@ -172,6 +173,7 @@ func preview_text() -> String:
 	match source:
 		&"juvenile_alarm": label = "幼体警报"
 		&"juvenile_reunion": label = "团聚叫声"
+		&"jaguar_twig": label = "美洲豹动静"
 	return "%s %.1f 米 · 声像 %+.2f · 触觉预览 左 %.2f / 右 %.2f · 模糊 %.0f%%" % [
 		label, sample.distance_m, sample.pan, sample.haptic_left, sample.haptic_right, 100.0 * sample.blur]
 

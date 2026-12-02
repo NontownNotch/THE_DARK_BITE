@@ -31,7 +31,9 @@ var _tegu_paused_total := 0.0
 func bind(round_root) -> void:
 	_guard = round_root
 	_rng.randomize()
-	_select_wait(_guard.alarm.clock.call())
+	var now: float = _guard.alarm.clock.call()
+	_select_wait(now)
+	_guard.jaguar.schedule_first_spawn(now)
 	_guard.alarm.alarm_ended.connect(_on_alarm_ended)
 	_guard.jaguar.sortie_succeeded.connect(_request_reset)
 

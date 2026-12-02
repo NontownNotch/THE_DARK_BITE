@@ -28,6 +28,10 @@ func observe_motion(before: Vector3, yaw_before: float, interrupted: bool) -> vo
 	_still = not interrupted and not _moving and is_zero_approx(turned)
 
 
+func is_still() -> bool:
+	return _still
+
+
 func resolve() -> void:
 	if has_target():
 		if not _guard.jaguar.has_live_actor(target):

@@ -16,6 +16,15 @@ func _initialize() -> void:
 
 
 func run() -> void:
+	if "--first-jaguar" in OS.get_cmdline_user_args():
+		await first_natural_spawn()
+		await replacement(Alarm.Disposition.DEAD)
+		await replacement(Alarm.Disposition.LEFT_MAP)
+		print("G06 natural first jaguar and replacement: %d/%d passed" % [checks - failures, checks])
+		unload_current_scene()
+		await process_frame
+		quit(int(failures > 0))
+		return
 	if "--late-patrol" not in OS.get_cmdline_user_args():
 		await stay_boundary()
 		await pause_countdown()
@@ -47,6 +56,50 @@ func open_guard() -> void:
 	now = guard.encounter_clock._started_at
 	guard.alarm.clock = func() -> float: return now
 	await frames(3)
+
+
+func first_natural_spawn() -> void:
+	await open_guard()
+	guard.encounter_clock.guard_wait_seconds = INF
+	var slot = guard.jaguar
+	var due: float = slot._replacement_at
+	var rng_state: int = slot._replacement_rng.state
+	check(slot.first_spawn_seconds == 30.0 and due >= now + 30.0 and due <= now + 45.0,
+		"opening schedules the first patrol for 30–45 seconds")
+	if not is_finite(due):
+		return
+	await at(due - TICK)
+	check(guard.guard_status().jaguar == 0, "no first leopard before its deadline")
+	var source := Node3D.new()
+	guard.add_child(source)
+	guard.alarm.request_entry(source, Alarm.TEGU)
+	var radius: float = slot.spawn_min_radius_m
+	slot.spawn_min_radius_m = 1000.0
+	await at(due)
+	var retry: float = slot._spawn_retry_at
+	check(guard.guard_status().jaguar == 0 and retry > now and slot._replacement_at == due,
+		"no valid first spawn preserves the deadline and schedules a retry")
+	slot.spawn_min_radius_m = radius
+	await at(retry - TICK)
+	check(guard.guard_status().jaguar == 0, "no retry before the existing retry interval")
+	await at(retry)
+	check(guard.guard_status().jaguar == 1 and slot._replacement_rng.state == rng_state
+		and not is_finite(slot._replacement_at), "first eligible retry spawns one leopard without Y or another draw")
+	check(slot.spawn_point.is_finite() and (slot.spawn_point - slot.center()).slide(Vector3.UP).length() > radius,
+		"the first wild leopard uses a real distant spawn point")
+	check(guard.alarm.species == Alarm.TEGU and not slot.allows_step(slot.spawn_point, slot.center()),
+		"the first patrol can spawn during weak alarm and still respects the approach gate")
+	await open_guard()
+	guard.encounter_clock.guard_wait_seconds = INF
+	due = guard.jaguar._replacement_at
+	check(is_finite(due) and guard.guard_status().jaguar == 0, "a fresh round schedules independently")
+	var leopard: Node3D = await spawn_jaguar()
+	if not is_instance_valid(leopard):
+		return
+	var id := leopard.get_instance_id()
+	await at(due)
+	check(guard.guard_status().jaguar == 1 and guard.jaguar.actor.get_instance_id() == id
+		and not is_finite(guard.jaguar._replacement_at), "Y before the first deadline prevents a duplicate")
 
 
 func stay_boundary() -> void:
