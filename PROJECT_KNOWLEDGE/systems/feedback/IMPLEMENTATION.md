@@ -1,5 +1,13 @@
 # 反馈、HID与PCM技术实现
 
+团聚成功后，守护通过 `FeedbackManager.update_juvenile_haptic` 发送 `gentle` 和幼体群实时方位，继续使用既有触觉声部。门禁沿用团聚距离与喘息环游或迟到靠拢状态。离开后再次接近须有新的团聚确认。
+
+团聚短声沿用相同门禁和 SpatialHearing。运行 WAV 以单声道 PCM 导入并按峰值归一化。首声从三段中抽取，之后在播放器完成信号后计算停顿。每轮无放回抽取，播放中更新到幼体实时群中心。离开、团聚结束或进入新警报时清播放、剩余停顿和抽选状态。
+
+守护根节点在 FeedbackManager 下创建 SpatialHearing。巡逻豹感知用 `present(id, world_position, clip, gain)` 记录发声位置。幼体警报用 `follow_loop(id, world_position, clip, gain)` 按等级选择 WAV，并逐帧刷新幼体群中心。同级更新保持播放位置，实例独立的 WAV 从头到尾循环。失焦或暂停清理声部，恢复后仍处于警报则重新播放。音轨经私有低通和声像总线按 MotherPlaceholder 的水平前轴定位。巡逻豹无音轨时短时预览。`sample_changed(source, sample)` 提供空间参数，清理时发空字典。
+
+GuardAlarm.species 为 TEGU 或 JAGUAR 时，每个物理帧把 SpatialHearing.locate 对幼体群实时中心的结果与警报等级交给 FeedbackManager。管理器经 DualSenseAdapter 刷新 `juvenile_heartbeat`。桥按等级缓存对应双声道 PCM16 原录音，并从首样顺序播放，到末尾回绕。同级刷新保持读头位置。心跳左右分别平滑后叠加到待提交块的触觉通道并限幅。警报结束时清该层，已排队的 PCM 自然播完。失焦、暂停、重开或控制租约过期也清除心跳。某一等级的源不可用时，其他声部仍可输出。
+
 第 8 幕仅在 `JaguarMotherReceiver.accepted_hit` 上发送 `mother_struck`，由 `FeedbackManager` 选原 `attack_weak` 配置，音频和震动请求维持原焦点、优先级及 `DualSenseAdapter` 路径。命中快照的 `world_position` 决定受击方向。独立开场允许原受击层叠在当前动作上，动作提示跟随受击层时钟。无窗口验证覆盖真实命中和去重，窗口与实体设备 UNVERIFIED。
 
 ## 用户人工验收更新（2026-11-17）
@@ -33,7 +41,7 @@ PCM桥经WASAPI选唯一名称匹配音频端点，要求精确4ch48k PCM16/floa
 
 守护副本同时给 `MovementAudio` 传相同的实际移速权重。`assets/audio/Output 1-2.wav` 在游戏默认音频设备循环，音量为平滑后的权重乘既有 `audio_gain`，可与咬击音效并播。`movement_frame` 是补偿 Godot 混音和音频输出延迟后的录音帧号。桥结合 WASAPI 队列对齐下一批震动样本，连续播放时仅在偏差超过一个传输块才校正。起游和咬击结束后的第一次移速指令立即发出。停步淡出后保存音效位置，继续游动时接续。失焦、校准或重置立即停止。公式 `F-FEEDBACK-SWIM-AUDIO`、`F-FEEDBACK-SWIM-SYNC`。[Godot 音频同步方法](https://docs.godotengine.org/en/stable/tutorials/audio/sync_with_audio.html#using-the-sound-hardware-clock-to-sync)
 
-母体咬击获准蓄力时，FeedbackManager 经 DualSenseAdapter 发 `attack` 一次性指令。PCM 桥直接读取 `assets/haptics/raw/Footsteps_Water_Jump_Big_02-haptics-stereo.wav`，保留 PCM16/48 kHz 左右样本并映射到触觉声道 3/4。首尾保留原样，末块补静音。正常播完后恢复环境触觉和普通震动，下一次获准咬击从头播放，失焦或重置停止。端点不可用时沿用既有反馈。
+母体咬击获准蓄力，或守护、开场和 Main 收到 `SplashEscape.splashed` 后，FeedbackManager 经 DualSenseAdapter 发 `attack` 一次性指令。两者复用同一音效及音频输出选择，扳机回弹仍由咬击入口处理。PCM 桥直接读取 `assets/haptics/raw/Footsteps_Water_Jump_Big_02-haptics-stereo.wav`，保留 PCM16/48 kHz 左右样本并映射到触觉声道 3/4。首尾保留原样，末块补静音。正常播完后恢复环境触觉和普通震动，下次触发从头播放，失焦或重置停止。端点不可用时沿用既有反馈。
 
 同一次 `attack_triggered` 请求也从头播放 `assets/audio/Footsteps_Water_Jump_Big_02.wav`。默认走游戏音频输出，与警报和命中提示各用自己的播放器。守护 M 菜单切换后，下一次咬击可随 `attack` 指令传 `speaker_gain`，沿用 `audio_gain`。桥将单声源转成 PCM16 放入声道 2，与原始触觉样本同帧送出。桥按播放范围写入并清理扬声器路由。端点不可用或扬声器初始化失败时，游戏回退到默认音频。失焦、T 手动校准或重置会停止攻击音效。[USB 扬声器路由实现参考](https://kernel.googlesource.com/pub/scm/linux/kernel/git/torvalds/linux.git/+/c17fdf62aeecbbaf2c2fd5c494e2089c02b0e75b/drivers/hid/hid-playstation.c#1373)
 

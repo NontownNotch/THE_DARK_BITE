@@ -15,6 +15,7 @@ var _panel: PanelContainer
 var _status: Label
 var _noise_button: Button
 var _tegu_button: Button
+var _tegu_countdown_button: Button
 var _jaguar_button: Button
 var _fear_button: Button
 var _teleport_button: Button
@@ -104,6 +105,12 @@ func _ready() -> void:
 	_tegu_button.focus_mode = Control.FOCUS_NONE
 	_tegu_button.pressed.connect(_guard.tegu_pack.request_spawn)
 	column.add_child(_tegu_button)
+	_tegu_countdown_button = Button.new()
+	_tegu_countdown_button.name = "ToggleTeguCountdown"
+	_tegu_countdown_button.text = "暂停泰加蜥生成倒计时"
+	_tegu_countdown_button.focus_mode = Control.FOCUS_NONE
+	_tegu_countdown_button.pressed.connect(_guard.encounter_clock.toggle_tegu_countdown)
+	column.add_child(_tegu_countdown_button)
 	_jaguar_button = Button.new()
 	_jaguar_button.name = "SpawnJaguar"
 	_jaguar_button.text = "来一只美洲豹 [%s]" % OS.get_keycode_string(JAGUAR_SPAWN_KEY)
@@ -144,6 +151,9 @@ func _process(_delta: float) -> void:
 		var sensed: String = _guard.sortie.playtest_status()
 		if not sensed.is_empty():
 			_status.text += "\n" + sensed
+		var spatial: String = _guard.spatial_hearing.preview_text()
+		if not spatial.is_empty():
+			_status.text += "\n" + spatial
 		var pursuit_status: String = _guard.pursuit.playtest_status()
 		if not pursuit_status.is_empty():
 			_status.text += "\n" + pursuit_status
@@ -156,6 +166,9 @@ func _process(_delta: float) -> void:
 		_fear_button.disabled = not _guard.can_spawn() or _guard.alarm.species != &""
 		_alarm_preview.update_text(_guard.can_spawn())
 		_tegu_button.disabled = not _guard.tegu_pack.can_request_spawn()
+		_tegu_countdown_button.disabled = not _guard.can_spawn()
+		_tegu_countdown_button.text = "恢复泰加蜥生成倒计时" if _guard.encounter_clock.tegu_countdown_paused \
+			else "暂停泰加蜥生成倒计时"
 		_jaguar_button.disabled = not _guard.jaguar.can_request_spawn()
 		for index in _preview_buttons.size():
 			_preview_buttons[index].disabled = not _can_preview(index)

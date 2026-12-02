@@ -23,6 +23,11 @@ const EncounterClock = preload("res://scripts/guard_loop/guard_encounter_clock.g
 @export_range(0.0, 1.0, 0.01) var pursuit_alignment := 0.75
 @export var pursuit_lockout_seconds := 20.0
 @export_range(1, 20, 1, "or_greater") var pursuit_limit := 3
+@export_group("Spatial hearing")
+@export var patrol_sound: AudioStream
+@export var juvenile_alarm_sound: AudioStreamWAV = preload("res://assets/audio/guard/spectacled_caiman_juvenile_contact_asa.wav")
+@export var strong_juvenile_alarm_sound: AudioStreamWAV = preload("res://assets/audio/guard/yacare_caiman_juvenile_distress_thevenet_exp1.wav")
+@export var juvenile_alarm_audio_gain_scale := 2.0
 
 @onready var gateway = $InputGateway
 @onready var mother = $MotherPlaceholder
@@ -52,6 +57,8 @@ var _outline := AlarmOutline.new()
 var _fear_preview := false
 var _reunion_pending := false
 var _reunion_gathering := false
+var _reunion_haptic_active := false
+var spatial_hearing := preload("res://scripts/feedback/spatial_hearing.gd").new()
 
 
 func _ready() -> void:
@@ -59,6 +66,7 @@ func _ready() -> void:
 	map.install_water(mother.obstacle_mask)
 	mother._motor.restrict_to_water(map.allows_water_move)
 	splash.setup(mother, map, noise, [], _can_splash)
+	splash.splashed.connect(feedback.splash_released)
 	_bite_available = bite.bind_actor(mother, mother._motor, combat, splash, map.water_plane, mother_p06_visual_scale)
 	if _bite_available:
 		# Combat sight rays must exclude the actual MotorBody, which is internal to the facade.
@@ -70,6 +78,9 @@ func _ready() -> void:
 		add_child(bite_reactions)
 		bite_reactions.setup_guard(self)
 	feedback.adapter = gateway.controller
+	spatial_hearing.name = "SpatialHearing"
+	spatial_hearing.listener = mother
+	feedback.add_child(spatial_hearing)
 	feedback.water_feedback.movement_loop = true
 	feedback.use_movement_audio(preload("res://assets/audio/Output 1-2.wav"))
 	gateway.reset_requested.connect(request_restart)
@@ -143,6 +154,7 @@ func _physics_process(delta: float) -> void:
 	var travel := position_now - before
 	feedback.update_environment(delta, Vector2(travel.x, travel.z).length() / maxf(delta, 0.001),
 		mother.continuous_speed_limit_mps(), context, not interrupted)
+	_update_juvenile_feedback(delta, interrupted, respite)
 	noise.sample(position_now, position_now.distance_to(before) / delta,
 		false, delta, context.noise_multiplier, mother.get_instance_id())
 	splash.advance(intent, delta, not interrupted and not returning and combat.stage == combat.Stage.READY)
@@ -209,6 +221,8 @@ func _advance_encounters() -> void:
 func _report_sensed_patrol(candidate: Node3D) -> void:
 	if is_instance_valid(candidate):
 		feedback.report_guard_sense_location(candidate.global_position)
+		if spatial_hearing.source != &"juvenile_reunion":
+			spatial_hearing.present(&"patrol", candidate.global_position, patrol_sound, feedback.audio_gain)
 
 
 func juvenile_positions() -> PackedVector3Array:
@@ -243,16 +257,51 @@ func toggle_fear_preview() -> void:
 
 
 func _on_alarm_started(species: StringName) -> void:
+	spatial_hearing.stop_reunion_calls()
 	_fear_preview = false
 	_reunion_gathering = false
+	if _reunion_haptic_active:
+		_reunion_haptic_active = false
+		feedback.update_juvenile_haptic(0.0, {})
 	juvenile_group.set_respite_circle(false)
 	juvenile_group.set_safe_approach(false)
 	juvenile_group.set_alarm_frozen(true, true)
 	_outline.set_alarm(true)
+	_update_juvenile_alarm_audio(species, juvenile_group._center())
 	feedback.report_guard_event(&"alarm_started", _alarm_quality(species))
 
 
+func _update_juvenile_alarm_audio(species: StringName, center: Vector3) -> void:
+	var clip := strong_juvenile_alarm_sound if species == GuardAlarm.JAGUAR else juvenile_alarm_sound
+	spatial_hearing.follow_loop(&"juvenile_alarm", center, clip, feedback.audio_gain * juvenile_alarm_audio_gain_scale)
+
+
+func _update_juvenile_feedback(delta: float, interrupted: bool, respite: bool) -> void:
+	if _reunion_haptic_active:
+		_reunion_haptic_active = alarm.species == &"" and not _fear_preview \
+			and (respite or _reunion_gathering) and juvenile_group.is_mother_near(reunion_radius_m, respite)
+	var quality := &""
+	var center := Vector3.ZERO
+	if not interrupted and alarm.species != &"":
+		quality = _alarm_quality(alarm.species)
+		center = juvenile_group._center()
+		_update_juvenile_alarm_audio(alarm.species, center)
+	elif spatial_hearing.source == &"juvenile_alarm":
+		spatial_hearing.clear_cue()
+	if not interrupted and _reunion_haptic_active:
+		quality = &"gentle"
+		center = juvenile_group._center()
+		spatial_hearing.update_reunion_calls(delta, center, feedback.audio_gain)
+	else:
+		spatial_hearing.stop_reunion_calls()
+	var sample := spatial_hearing.locate(center) if quality != &"" else {}
+	feedback.update_juvenile_haptic(delta, sample, quality)
+
+
 func _on_alarm_ended(species: StringName) -> void:
+	feedback.update_juvenile_haptic(0.0, {})
+	if spatial_hearing.source == &"juvenile_alarm":
+		spatial_hearing.clear_cue()
 	_reunion_pending = true
 	juvenile_group.set_alarm_frozen(false)
 	_outline.set_alarm(false)
@@ -269,6 +318,7 @@ func _advance_reunion() -> void:
 		return
 	if life.restore_for_reunion():
 		_reunion_pending = false
+		_reunion_haptic_active = true
 		if alarm.respite_remaining() <= 0.0:
 			_reunion_gathering = true
 			juvenile_group.set_safe_approach(true, minf(reunion_radius_m, juvenile_group.effective_member_radius()))
@@ -293,6 +343,7 @@ func _on_guard_failed(animal: Node3D, display_name: String) -> void:
 	alarm.stop_round()
 	juvenile_group.set_respite_circle(false)
 	_reunion_pending = false
+	_reunion_haptic_active = false
 	_outline.set_alarm(false)
 	_interrupt_motion()
 	if animal == mother and _bite_available:
@@ -348,6 +399,7 @@ func _can_splash() -> bool:
 
 
 func _interrupt_motion() -> void:
+	spatial_hearing.clear_cue()
 	if bite_reactions != null:
 		bite_reactions.clear_main()
 	mother.clear_motion()

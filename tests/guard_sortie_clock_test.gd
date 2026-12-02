@@ -18,6 +18,7 @@ func _initialize() -> void:
 func run() -> void:
 	if "--late-patrol" not in OS.get_cmdline_user_args():
 		await stay_boundary()
+		await pause_countdown()
 		await stay_and_retry()
 		await ordinary_away()
 		await reunion_ordinary_departure()
@@ -60,6 +61,25 @@ func stay_boundary() -> void:
 	check(not guard.tegu_pack.occupied(), "normal stay has no group one tick before its sampled deadline")
 	await at(due)
 	check(guard.tegu_pack.members.size() == 3, "normal stay admits the first group at its sampled deadline")
+
+
+func pause_countdown() -> void:
+	await open_guard()
+	var clock = guard.encounter_clock
+	var button := guard.get_node("PlaytestMenu").find_child("ToggleTeguCountdown", true, false) as Button
+	var due := expected_deadline(30.0)
+	await at(due - 2.0)
+	var status: String = clock.playtest_status()
+	button.pressed.emit()
+	await at(due + 5.0)
+	check(clock.tegu_countdown_paused and clock.playtest_status() == status, "menu pauses displayed tegu timer")
+	check(not guard.tegu_pack.occupied() and guard.tegu_pack.can_request_spawn(),
+		"automatic spawn waits while manual spawn remains available")
+	button.pressed.emit()
+	await at(due + 7.0 - TICK)
+	check(not clock.tegu_countdown_paused and not guard.tegu_pack.occupied(), "resume preserves the remaining wait")
+	await at(due + 7.0)
+	check(guard.tegu_pack.members.size() == 3, "automatic spawn occurs at resumed deadline")
 
 
 func stay_and_retry() -> void:

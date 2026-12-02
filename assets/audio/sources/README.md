@@ -1,6 +1,28 @@
 # 声音素材
 
-收录 11 段原始下载音频及美洲豹声音试样。Freesound 文件为原站公开的高质量 MP3 预览。可用音频编辑器打开这些文件，Godot 会跳过这一目录。
+这里收录原始录音、声音试样和触觉素材。部分素材取自 Freesound 公开的高质量 MP3 预览。可用音频编辑器打开这些文件，Godot 会跳过这一目录。
+
+## DualSense 轻柔震动
+
+三段 WAV 均从 CC0 录音的公开试听版剪出，滤出低频，给首尾加淡化，再以较低的峰值导出。48 kHz、16-bit PCM、左右握把同波形，可用项目现有的触觉桥载入。峰值为文件本身的电平。已验证格式和完整解码，USB DualSense 实际体感待测。
+
+| 触感候选 | 触觉 WAV | 取段与来源 |
+|---|---|---|
+| 水波缓起缓落 | [3.30 秒 WAV](reference/dualsense_gentle_water.wav) | Daen23 手轻拨水的 11.95–15.25 秒，高通 28 Hz、低通 135 Hz，峰值约 −16 dBFS。[原声试听 · CC0](https://freesound.org/people/Daen23/sounds/431627/) |
+| 轻擦的细纹理 | [3.35 秒 WAV](reference/dualsense_soft_cloth.wav) | TheSupremeMuffinPooter 用接触麦克风缓慢摩擦灯芯绒的 0.82–4.17 秒，高通 33 Hz、低通 160 Hz，峰值约 −18 dBFS。[原声试听 · CC0](https://freesound.org/people/TheSupremeMuffinPooter/sounds/525275/) |
+| 短促柔和的触点 | [0.396 秒 WAV](reference/dualsense_soft_tap.wav) | KoimeMatsuchiya 的软枕碰击实录，加 22 ms 淡入，高通 33 Hz、低通 120 Hz，峰值约 −17 dBFS。[原声试听 · CC0](https://freesound.org/people/KoimeMatsuchiya/sounds/872227/) |
+
+### 长循环与触觉桥版
+
+60 秒版内嵌整段正向循环点。6 秒版适配现有触觉桥的单文件长度上限，载入后开启循环可持续试震。全部为 48 kHz、16-bit PCM 立体声，左右握把同波形。水波和擦布用原录音的不同片段交叉淡化，软触点用有间隔的轻点组成。文件首尾采样连续，USB DualSense 实际体感待测。
+
+| 触感 | 60 秒长循环 | 6 秒触觉桥循环 |
+|---|---|---|
+| 轻柔水波，缓起缓落 | [WAV](reference/dualsense_gentle_water_loop_60s.wav) | [WAV](reference/dualsense_gentle_water_loop_6s.wav) |
+| 慢擦布料，细碎纹理 | [WAV](reference/dualsense_soft_cloth_loop_60s.wav) | [WAV](reference/dualsense_soft_cloth_loop_6s.wav) |
+| 软枕轻碰，间歇轻点 | [22 下 · WAV](reference/dualsense_soft_tap_loop_60s.wav) | [2 下 · WAV](reference/dualsense_soft_tap_loop_6s.wav) |
+
+[循环制作与验证日志](../../../logs/agent_workflow/dualsense_soft_loops/verification.txt) · [短原版验证](../../../logs/agent_workflow/dualsense_soft_audio/verification.txt)
 
 ## 美洲豹近距离威胁声
 
@@ -48,3 +70,14 @@
 另找到母黑凯门鳄在幼体求救时发出两次低吼的记录。Wiley 的音频请求返回 HTTP 403，母鳄回应音频尚待取得。[论文的支持材料](https://onlinelibrary.wiley.com/doi/10.1111/j.1469-185X.2009.00079.x#support-information-section) · [Wiley Audio S6](https://onlinelibrary.wiley.com/action/downloadSupplement?doi=10.1111%2Fj.1469-185X.2009.00079.x&file=BRV_79_sm_AudioS6.wav)
 
 11 段文件均通过流信息读取和完整解码。泰加蜥的发声归属、底噪与游戏混音试听仍待确认。[本地验证日志](../../../logs/agent_workflow/audio_source_collection/verification.txt)
+
+## 凯门鳄叫声补查
+
+目前可下载、能确认物种及发声情境的黑凯门鳄幼体录音仍是上表的 S1 和 S2。圭亚那研究的原始录音涉及 10 个家庭组，论文只附两段示例。2012 年研究还有黑凯门鳄幼体接触叫数据，公开演示提供的是眼镜凯门鳄和尼罗鳄。母黑凯门鳄在幼体求救时发出的两声低吼有图谱和音频编号，Wiley S6 下载仍返回 403。[圭亚那研究](https://www.sciencedirect.com/science/article/pii/S094420061100078X) · [2012 年研究](https://link.springer.com/article/10.1007/s10071-012-0533-7) · [母鳄记录](https://onlinelibrary.wiley.com/doi/10.1111/j.1469-185X.2009.00079.x#support-information-section)
+
+| 近缘种试听对照 | 本地音频 | 物种、情境与来源 |
+|---|---|---|
+| 幼体接触叫 | [4.67 秒 WAV](reference/spectacled_caiman_juvenile_contact_asa.wav) | 眼镜凯门鳄（*Caiman crocodilus*）。美国声学学会公布的研究者原档，44.1 kHz / 16-bit 单声道，发布许可未确认。[研究者说明](https://acoustics.org/pressroom/httpdocs/165th/1pAB1_Mathevon.html) · [原始 WAV](https://acoustics.org/pressroom/httpdocs/165th/Multimedia/1pAB1_Mathevon_Spectacled_call.wav) |
+| 幼体求救叫 | [17 秒 WAV](reference/yacare_caiman_juvenile_distress_thevenet_exp1.wav) | 巴拉圭凯门鳄（*Caiman yacare*）。Thévenet 等在巴西潘塔纳尔采集约三周龄幼体实录，滤波、调平后编成 10 声实验回放。截取公开示例 WAV 最前 17 秒，保留回放间隔及原音频采样，44.1 kHz / 16-bit 双声道。[研究方法](https://www.nature.com/articles/s42003-022-03799-7) · [原始数据](https://doi.org/10.5281/zenodo.5971364) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+
+两段近缘种对照均通过完整解码，实际听感待试听。[补查与验证日志](../../../logs/agent_workflow/black_caiman_audio_followup/verification.txt)

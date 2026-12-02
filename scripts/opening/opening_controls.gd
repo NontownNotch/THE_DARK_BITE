@@ -38,6 +38,7 @@ func _ready() -> void:
 	add_child(noise)
 	add_child(combat)
 	add_child(splash)
+	splash.play_audio = false
 	splash.setup(mother, null, noise, [], _in_water)
 	combat.attack_resolved.connect(_bite_resolved)
 	splash.splashed.connect(_splash_released)
@@ -138,9 +139,9 @@ func _bite_resolved(result: Dictionary) -> void:
 	feedback.emit_event("attack_weak" if result.hits > 0 else "water_ripple")
 
 
-func _splash_released(_position: Vector3) -> void:
+func _splash_released(position: Vector3) -> void:
 	_action_text = "水花甩出"
-	feedback.emit_event("water_ripple")
+	feedback.splash_released(position)
 
 
 func _interrupt_actions() -> void:

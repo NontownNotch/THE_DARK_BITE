@@ -1,5 +1,64 @@
 [
 {
+    "formula_id": "F-FEEDBACK-REUNION-CALL-TIMING",
+    "system": "feedback",
+    "title": "团聚短叫声间隔",
+    "expression": "首次在确认团聚后的下一次有效更新播放。后续在上一段停止后，再等待 Uniform(max(0,min(x,y)),max(0,max(x,y))) 秒，其中 x/y 为 reunion_call_gap_seconds。",
+    "operations": ["从尚未播放的录音均匀抽取一段。三段全播后重置候选。上一段仍播放时只更新位置，停止后才扣减已抽取的等待。结束团聚时清除。"],
+    "rounding": "间隔保留浮点秒，初次达到截止的有效物理帧播放。",
+    "limits": "默认 1.0–2.5 秒。一次一段。",
+    "use_conditions": "已确认团聚且仍接近幼体，团聚阶段有效。",
+    "example": "上一段在 t=3.0 秒结束，抽到 1.6 秒，下一段最早自 t=4.6 秒开始。",
+    "sources": "scripts/feedback/spatial_hearing.gd / scripts/guard_loop/guard_loop.gd",
+    "parameter_ids": ["PAR-FEEDBACK-REUNION-CALL-GAP-SECONDS", "PAR-FLOW-GUARD-REUNION-RADIUS-M"],
+    "design_status": "PROPOSED",
+    "runtime_status": "Godot 守护入口定向检查，耳机实听 UNVERIFIED。"
+},
+{
+    "formula_id": "F-FEEDBACK-JUVENILE-HEARTBEAT",
+    "system": "feedback",
+    "title": "幼体警报和团聚触觉叠加",
+    "expression": "target=L/R(幼体群实时中心，相对母体) × (弱警报 clamp(juvenile_heartbeat_gain,0,1)，强警报 clamp(strong_juvenile_heartbeat_gain,0,2)，团聚 1)。w 每采样向目标最多移动 1/(RATE × RESPONSE)。输出 = clamp(base + round(w × 对应提示的 PCM × 录音倍率), -32768, 32767)，团聚的录音倍率为 REUNION_GAIN，其余为 1。",
+    "operations": [
+        "沿用 F-FEEDBACK-SPATIAL-HEARING 的左、右系数。刷新沿用现有环境请求间隔与控制租约。两侧独立乘输入振幅并逐采样趋近目标。",
+        "先计算既有声道，再叠加后方两个触觉声道。提示变化时，从对应录音首样开始，到末尾回绕。清除命令或租约超时令下一块起释放该层并把读头归零。",
+        "警报解除后须已有团聚确认，仍满足团聚接近距离，且处于喘息环游或迟到的团聚靠拢，才发送布料触觉。"
+    ],
+    "rounding": "Python round，中点到偶数。叠加后夹到有符号 PCM16。",
+    "limits": "每侧目标系数上界为弱 1、强 2、团聚 1，末端按 PCM16 限幅。现有扬声器声道透传。",
+    "use_conditions": "守护幼体警报或成功近身团聚阶段，且 USB DualSense 的 PCM 桥已就绪。",
+    "example": "弱、强警报同一方位的目标倍数为 1.75。团聚录音采样为 1000，同侧平滑权重为 0.5 时，叠加分量由 2000 提为 4000。",
+    "sources": "scripts/feedback/spatial_hearing.gd / scripts/feedback/feedback_manager.gd / bridge/haptic_juvenile_heartbeat.py / bridge/haptic_bridge.py",
+    "parameter_ids": ["PAR-FEEDBACK-JUVENILE-HEARTBEAT-GAIN", "PAR-FEEDBACK-STRONG-JUVENILE-HEARTBEAT-GAIN", "PAR-FEEDBACK-GUARD-REUNION-HAPTIC-GAIN", "PAR-FLOW-GUARD-REUNION-RADIUS-M", "PAR-FLOW-GUARD-WEAK-RESPITE-SECONDS", "PAR-FLOW-GUARD-STRONG-RESPITE-SECONDS", "PAR-FEEDBACK-SPATIAL-HALF-DISTANCE", "PAR-FEEDBACK-WATER_FEEDBACK-CONTEXT_INTERVAL", "PAR-FEEDBACK-HAPTIC_ENVIRONMENT-RESPONSE", "PAR-FEEDBACK-HAPTIC_ENVIRONMENT-CONTROL_LEASE", "PAR-FEEDBACK-HAPTIC_PCM-RATE"],
+    "design_status": "PROPOSED",
+    "runtime_status": "软件侧已测，DualSense 实体手感 UNVERIFIED。"
+},
+{
+    "formula_id": "F-FEEDBACK-SPATIAL-HEARING",
+    "system": "feedback",
+    "title": "母体水平朝向与守护声源的声像、模糊度和触觉预览",
+    "expression": "g=1/(1+d/max(half_distance_m,.001)); c=g/(1+rear); blur=1-c; pan=side*(1+c)/2; L/R=g*sqrt((1∓pan)/2); cutoff=low*(high/low)^c; audio_volume=g*clamp(audio_gain*scale,0,1)，警报用 juvenile_alarm_audio_gain_scale，巡逻豹与团聚短声用 1。",
+    "operations": [
+        "先从双方世界位置得到水平距离 d 与单位方向。前向为母体 −Z 在水平面的归一化投影。side 为右轴投影，rear 为后轴投影的非负部分。",
+        "无水平距离时两侧相等，模糊度为零。巡逻豹使用固定感知点，警报循环和团聚短声使用幼体群实时中心。",
+        "有音轨时设置低通截止频率、声像和音量。空音轨的巡逻豹预览保留 preview_seconds 后清空。"
+    ],
+    "rounding": "浮点运算，菜单显示时取整或保留两位。",
+    "limits": "side 和 pan 为 −1 到 1；rear、c、blur、g、L/R 为 0 到 1。截止频率限制在 20 到 20500 Hz。",
+    "use_conditions": "守护的巡逻豹感知点，以及幼体报警或团聚时的群中心。",
+    "example": "默认正右 30 m：g=0.5，blur=0.5，pan=0.75，左约 0.177，右约 0.468。两档警报的播放音量为 0.5×(0.18×2.0)=0.18，原为 0.09。同距正后 blur=0.75，两侧相等。",
+    "sources": "scripts/feedback/spatial_hearing.gd / tests/spatial_hearing_test.gd",
+    "parameter_ids": [
+        "PAR-FEEDBACK-SPATIAL-HALF-DISTANCE",
+        "PAR-FEEDBACK-SPATIAL-CUTOFF",
+        "PAR-FEEDBACK-SPATIAL-PREVIEW",
+        "PAR-FEEDBACK-FEEDBACK_MANAGER-AUDIO_GAIN",
+        "PAR-FEEDBACK-GUARD-JUVENILE-ALARM-AUDIO-GAIN-SCALE"
+    ],
+    "design_status": "PROPOSED",
+    "runtime_status": "守护入口定向检查双警报循环、定位与停播。耳机实听 UNVERIFIED。"
+},
+{
     "formula_id": "F-WORLD-OPENING-DETOUR-BENDS",
     "system": "world",
     "title": "绕后回折与入洞的等宽弧线",
@@ -4190,6 +4249,7 @@
     "title": "守护副本刷蜥和豹补位",
     "expression": "水平距离 r = |xz(母体实际位置 − 实时幼体群中心)|。蜥截止点 = 该情境在本轮第一次出现的单调时刻 + 基础时长（留守、出击离巢或普通离巢）+ 第一次抽取的额外等待。豹自动补位截止点 = 死亡或活体抵达出口的处置时刻 + 对应基础延迟 + 一次随机附加等待。",
     "operations": [
+        "泰加蜥累计时间 = (暂停时刻，或未暂停时的当前单调时刻) − 已完成的暂停总时长。以该时间记录各情境起点、计算刷蜥和重试截止点、显示剩余时间。暂停期间禁止自动刷蜥。豹与警报喘息仍用真实单调时间。",
         "本帧警报仲裁后采样实际水平距离。离巢首帧按同一群中心比较母体实际步进的前后位置，离群水平距离平方须严格增加。普通离巢期间只要母体仍在界外，也可判定出击。两种情况都要求同一豹仍可感知。将本帧实际步进与从步进起点指向记录豹位的两个水平向量取无符号夹角，夹角不大于配置上限时锁定出击。角度配置转换为弧度后比较。静止或仅转身时没有实际水平步进。",
         "在自动刷出一组之前，回巢或在普通与出击之间变更时切换为对应情境的截止点。每种情境仅首次出现时从 0 到 max(0, 随机额外等待上限) 均匀抽取一次。重入使用该情境原起点和原抽取。已消费则保留本次离巢原名额。菜单读取所选截止点。",
         "报警解除后挂起重置，直到既有喘息期限到达，或母体上一帧未离巢且本帧实际水平步进由 r ≤ 离巢半径跨至 r > 离巢半径并判为普通离巢。任一条件成立即清空三种情境的起点与抽取，按帧末情境重新计时并清空本轮已用名额，本次延期只结算一次。确认出击目标撤退、活体离图、死亡时同样请求重置，有待结算的报警解除时并入该次重置。撤退归因沿用触发退却的有效命中。喘息、在场名额与豹补位继续独立判定。",
@@ -4227,7 +4287,7 @@
         "PAR-ENCOUNTERS-GUARD-JAGUAR-SPAWN-MIN-RADIUS-M"
     ],
     "design_status": "PROPOSED",
-    "runtime_status": "Godot 4.7.2 守护正常入口 113/113。假时钟和进入/解除夹具配合实际键盘步进，验证弱强喘息到期、在外延后、普通离巢提前一次、出击离巢延后、同帧出击结果合并，及两种补豹倒数独立。120° 等号、实窗和设备 UNVERIFIED。",
+    "runtime_status": "Godot 4.7.2 守护正常入口 117/117。假时钟和进入/解除夹具配合实际键盘步进，验证两种补豹倒数、喘息、守护重置及菜单暂停后的剩余时间。120° 等号、实窗和设备 UNVERIFIED。",
     "history": [
         {
             "date": "2026-11-26",

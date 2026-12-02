@@ -22,6 +22,10 @@ var _served := false
 var _away := false
 var _reset_pending := false
 var _reunion_reset_pending := false
+var tegu_countdown_paused: bool:
+	get: return _tegu_pause_at >= 0.0
+var _tegu_pause_at := -1.0
+var _tegu_paused_total := 0.0
 
 
 func bind(round_root) -> void:
@@ -34,6 +38,7 @@ func bind(round_root) -> void:
 
 func advance() -> void:
 	var now: float = _guard.alarm.clock.call()
+	var tegu_now := _tegu_time(now)
 	var away: bool = not _guard.juvenile_group.is_mother_near(leave_radius_m)
 	if _away and not away:
 		_guard.sortie.finish_excursion()
@@ -50,24 +55,37 @@ func advance() -> void:
 	if _reset_pending:
 		_waits.clear()
 		_served = false
-		_retry_at = now
+		_retry_at = tegu_now
 	if current != mode or _reset_pending:
 		# Changing intent within the same outing preserves its group budget.
 		if _away != away:
 			_served = false
 		mode = current
 		if not _served:
-			_select_wait(now)
+			_select_wait(tegu_now)
 	_reset_pending = false
 	_away = away
-	if not _served and now >= _retry_at and now >= _deadline() \
+	if not tegu_countdown_paused and not _served and tegu_now >= _retry_at and tegu_now >= _deadline() \
 			and _guard.tegu_pack.can_request_spawn():
 		_served = _guard.tegu_pack.try_spawn_now()
-		_retry_at = now + spawn_retry_seconds
+		_retry_at = tegu_now + spawn_retry_seconds
 		if _served:
 			_waits.clear()
 	for slot in _guard.jaguar.slots():
 		slot.advance_replacement(now, spawn_retry_seconds)
+
+
+func toggle_tegu_countdown() -> void:
+	var now: float = _guard.alarm.clock.call()
+	if tegu_countdown_paused:
+		_tegu_paused_total += now - _tegu_pause_at
+		_tegu_pause_at = -1.0
+	else:
+		_tegu_pause_at = now
+
+
+func _tegu_time(now: float) -> float:
+	return (_tegu_pause_at if tegu_countdown_paused else now) - _tegu_paused_total
 
 
 func _on_alarm_ended(_species: StringName) -> void:
@@ -101,7 +119,7 @@ func _wait() -> float:
 func playtest_status() -> String:
 	if _served:
 		return "本次已来一组蜥"
-	var remaining := maxf(0.0, _deadline() - _guard.alarm.clock.call())
+	var remaining := maxf(0.0, _deadline() - _tegu_time(_guard.alarm.clock.call()))
 	match mode:
 		Mode.STAY: return "留守 · 还可等 %.1f 秒" % remaining
 		Mode.SORTIE: return "出击离巢 · 还可等 %.1f 秒" % remaining

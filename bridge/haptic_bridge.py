@@ -14,6 +14,7 @@ from trigger_bridge import OFF, LEASE_SECONDS, read_commands
 from haptic_audio import BLOCK, RATE, QuadAudio
 from haptic_pcm import MAX_SECONDS, TextureMixer, convert, number
 from haptic_environment import EnvironmentMixer
+from haptic_juvenile_heartbeat import JuvenileHeartbeat
 
 ATTACK_WAV = (Path(__file__).resolve().parents[1] / "assets" / "haptics" / "raw"
               / "Footsteps_Water_Jump_Big_02-haptics-stereo.wav")
@@ -56,6 +57,7 @@ def run(probe=False, keep_triggers=False):
     usb = audio = None
     mixer = TextureMixer()
     environment = EnvironmentMixer()
+    juvenile_heartbeat = JuvenileHeartbeat()
     attack_pcm = b""
     attack_id = None
     attack_offset = 0
@@ -101,6 +103,7 @@ def run(probe=False, keep_triggers=False):
                     attack_id = None
                     mixer.stop()
                     environment.stop()
+                    juvenile_heartbeat.stop()
                     audio.stop()
                     route_speaker(False)
                     if not keep_triggers:
@@ -150,6 +153,12 @@ def run(probe=False, keep_triggers=False):
                             audio.reap()
                             environment.align_movement(command["movement_frame"], audio.padding,
                                                        BLOCK if was_moving else 0)
+                elif mode == "juvenile_heartbeat":
+                    try:
+                        juvenile_heartbeat.update(command, now)
+                    except (OSError, ValueError, EOFError, wave.Error) as error:
+                        juvenile_heartbeat.stop()
+                        report("juvenile_heartbeat_unavailable", reason=str(error))
                 elif mode != "heartbeat":
                     raise ValueError("Unknown mode")
                 lease = now + LEASE_SECONDS
@@ -161,20 +170,25 @@ def run(probe=False, keep_triggers=False):
                     usb.write(OFF) # Isolated lab owns trigger-off; gameplay never fights trigger bridge.
                 next_usb_check = now + .2
             environment.tick(now)
+            juvenile_heartbeat.tick(now)
             audio.reap()
             active = environment if environment.current is not None else mixer
             if attack_id is not None:
                 if attack_offset < len(attack_pcm) and len(audio.pending) < 2:
                     end = attack_offset + BLOCK * 4
                     speaker = speaker_pcm[attack_offset // 4 * 3:end // 4 * 3] if speaker_gain else b""
-                    if audio.submit(attack_block(attack_pcm[attack_offset:end], speaker, speaker_gain)):
+                    base = attack_block(attack_pcm[attack_offset:end], speaker, speaker_gain)
+                    if audio.submit(juvenile_heartbeat.mix(base)):
                         attack_offset = end
                 elif attack_offset >= len(attack_pcm) and not audio.pending:
                     route_speaker(False)
                     report("attack_finished", id=attack_id)
                     attack_id = None
-            elif active.current is not None and len(audio.pending) < 2:
-                audio.submit(active.render(BLOCK))
+            elif len(audio.pending) < 2:
+                if active.current is not None:
+                    audio.submit(juvenile_heartbeat.mix(active.render(BLOCK)))
+                elif juvenile_heartbeat.deadline:
+                    audio.submit(juvenile_heartbeat.mix())
             time.sleep(.002)
         report("expired", reason="parent heartbeat lost")
         return 0

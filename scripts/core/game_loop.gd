@@ -117,7 +117,9 @@ func _ready() -> void:
 	noise.noise_emitted.connect(jaguar.receive_noise)
 	splash.name = "SplashEscape"
 	add_child(splash)
+	splash.play_audio = false
 	splash.setup(mother, $GameplayZones, noise, [jaguar])
+	splash.splashed.connect(feedback.splash_released)
 	director.search_encounter_requested.connect(jaguar.begin_encounter)
 	jaguar.mother_struck.connect(_on_mother_struck)
 	jaguar.jaguar_killed.connect(director.report_jaguar_killed)

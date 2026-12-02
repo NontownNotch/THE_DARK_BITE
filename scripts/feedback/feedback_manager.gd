@@ -29,6 +29,8 @@ const JAGUAR_PROFILES := {
 }
 @export_range(0.0, 1.0) var rumble_gain := 0.7
 @export_range(0.0, 1.0) var audio_gain := 0.18
+@export_range(0.0, 1.0) var juvenile_heartbeat_gain := 0.8
+@export_range(0.0, 2.0) var strong_juvenile_heartbeat_gain := 1.4
 @export var ripple_interval := 0.85
 @export var warning_interval := 1.8
 @export var fade_interval := 0.35
@@ -44,6 +46,8 @@ var active_event := ""
 var _remaining := 0.0
 var _priority := -1
 var _focused := true
+var _juvenile_haptic_quality: StringName
+var _juvenile_haptic_elapsed := 0.0
 var _player: AudioStreamPlayer
 var _attack_player: AudioStreamPlayer
 var _movement_player: MovementAudio
@@ -166,14 +170,49 @@ func compare_haptic_rumble() -> bool:
 	return adapter.request_rumble(0.2, 0.2, _remaining)
 
 
+func update_juvenile_haptic(delta: float, spatial_sample: Dictionary, quality: StringName = &"") -> void:
+	if not is_instance_valid(adapter) or not adapter.has_method("request_juvenile_haptic"):
+		return
+	var gains := Vector2.ZERO
+	if _focused and quality != &"" and not spatial_sample.is_empty():
+		var scale := 1.0
+		match quality:
+			&"weak": scale = clampf(juvenile_heartbeat_gain, 0.0, 1.0)
+			&"strong": scale = clampf(strong_juvenile_heartbeat_gain, 0.0, 2.0)
+		gains = Vector2(spatial_sample.haptic_left, spatial_sample.haptic_right) * scale
+	if gains == Vector2.ZERO:
+		if _juvenile_haptic_quality != &"":
+			adapter.request_juvenile_haptic(Vector2.ZERO, &"")
+		_juvenile_haptic_quality = &""
+		_juvenile_haptic_elapsed = 0.0
+		return
+	_juvenile_haptic_elapsed += delta
+	if quality != _juvenile_haptic_quality or _juvenile_haptic_elapsed >= water_feedback.context_interval:
+		_juvenile_haptic_quality = quality if adapter.request_juvenile_haptic(gains, quality) else &""
+		_juvenile_haptic_elapsed = 0.0
+
+
 func attack_triggered(strength: String) -> bool:
 	# Trigger recoil starts on accepted windup, including misses, never on held input.
 	if not _focused:
 		return false
-	var has_adapter := is_instance_valid(adapter)
+	_play_water_impact_feedback()
+	if not is_instance_valid(adapter):
+		return false
+	# Alarm priority can suppress recoil, but never prevent the wall dropping.
+	var gain := 0.0 if _remaining > 0.0 and _priority > 3 else rumble_gain
+	return adapter.request_attack_trigger(strength == "strong", gain)
+
+
+func splash_released(_position: Vector3) -> void:
+	if _focused:
+		_play_water_impact_feedback()
+
+
+func _play_water_impact_feedback() -> void:
 	var speaker_gain := audio_gain if attack_on_controller else 0.0
 	var haptic_requested := false
-	if has_adapter and adapter.has_method("request_attack_haptic"):
+	if is_instance_valid(adapter) and adapter.has_method("request_attack_haptic"):
 		haptic_requested = adapter.request_attack_haptic(speaker_gain) if speaker_gain > 0.0 else adapter.request_attack_haptic()
 	if haptic_requested:
 		water_feedback.reset()
@@ -181,11 +220,6 @@ func attack_triggered(strength: String) -> bool:
 		_play_attack_sound()
 	elif _attack_player != null:
 		_attack_player.stop()
-	if not has_adapter:
-		return false
-	# Alarm priority can suppress recoil, but never prevent the wall dropping.
-	var gain := 0.0 if _remaining > 0.0 and _priority > 3 else rumble_gain
-	return adapter.request_attack_trigger(strength == "strong", gain)
 
 
 func _play_attack_sound() -> void:
@@ -205,6 +239,8 @@ func stop(keep_attack_feedback: bool = false) -> void:
 	water_feedback.reset()
 	if is_instance_valid(adapter) and not (keep_attack_feedback and _attack_haptic_playing()):
 		adapter.stop_feedback(keep_attack_feedback)
+		_juvenile_haptic_quality = &""
+		_juvenile_haptic_elapsed = 0.0
 	if _player != null:
 		_player.stop()
 	if not keep_attack_feedback and _attack_player != null:
@@ -254,6 +290,8 @@ func _notification(what: int) -> void:
 		stop()
 	elif what == NOTIFICATION_APPLICATION_FOCUS_IN:
 		_focused = true
+	elif what == NOTIFICATION_PAUSED:
+		update_juvenile_haptic(0.0, {})
 
 
 func _exit_tree() -> void:
