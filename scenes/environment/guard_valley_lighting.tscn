@@ -1,0 +1,53 @@
+[gd_scene format=3]
+
+[node name="LocalDaylight" type="Node3D"]
+
+[node name="NestCanopyGap" type="SpotLight3D" parent="."]
+position = Vector3(5, 12, -1.0)
+rotation = Vector3(-0.76, 1.78, 0)
+light_color = Color(0.67, 0.86, 1, 1)
+light_energy = 3.2
+light_specular = 0.50
+spot_range = 25.0
+spot_attenuation = 0.95
+spot_angle = 39.0
+shadow_enabled = true
+
+[node name="RootChannelGap" type="SpotLight3D" parent="."]
+position = Vector3(-18.9, 8.3, -9.2)
+rotation = Vector3(-0.84, 1.12, 0)
+light_color = Color(0.55, 0.82, 1, 1)
+light_energy = 2.85
+light_specular = 0.50
+spot_range = 18.0
+spot_attenuation = 1.12
+spot_angle = 32.0
+
+[node name="OpenWaterLastLight" type="SpotLight3D" parent="."]
+position = Vector3(44.7, 13.4, -27.2)
+rotation = Vector3(-0.37, 1.68, 0)
+light_color = Color(1, 0.75, 0.42, 1)
+light_energy = 4.2
+light_specular = 0.65
+spot_range = 27.0
+spot_attenuation = 1.12
+spot_angle = 31.0
+
+[node name="WestSunsetGap" type="SpotLight3D" parent="."]
+position = Vector3(16.0, 8.1, -62.0)
+rotation = Vector3(-0.30, -2.67, 0)
+light_color = Color(1, 0.68, 0.42, 1)
+light_energy = 4.15
+light_specular = 0.68
+spot_range = 31.0
+spot_attenuation = 1.18
+spot_angle = 29.0
+shadow_enabled = true
+
+[node name="LastLightOnCrownTips" type="OmniLight3D" parent="."]
+position = Vector3(36.9, 15.4, -24.4)
+light_color = Color(1, 0.68, 0.39, 1)
+light_energy = 1.37
+light_specular = 0.45
+omni_range = 8.7
+omni_attenuation = 1.7

@@ -1,0 +1,76 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/opening/art/whitewood_shoal.gd" id="1_dressing"]
+[ext_resource type="PackedScene" path="res://scenes/environment/opening_flooded_valley.tscn" id="2_forest"]
+[ext_resource type="PackedScene" path="res://assets/environment/opening_v01/whitewood/dead_tree_trunk_02_1k.gltf" id="3_log"]
+[ext_resource type="ShaderMaterial" path="res://scenes/environment/valley_mud.tres" id="5_mud"]
+[ext_resource type="PackedScene" path="res://assets/environment/flooded_valley/shoal_aprons.glb" id="6_aprons"]
+[ext_resource type="Shader" path="res://scenes/opening/art/whitewood_bark.gdshader" id="7_wood"]
+[ext_resource type="Texture2D" path="res://assets/environment/opening_v01/whitewood/textures/dead_tree_trunk_02_diff_1k.jpg" id="11_bark_color"]
+[ext_resource type="Texture2D" path="res://assets/environment/opening_v01/whitewood/textures/dead_tree_trunk_02_nor_gl_1k.jpg" id="12_bark_normal"]
+[ext_resource type="Texture2D" path="res://assets/environment/opening_v01/whitewood/textures/dead_tree_trunk_02_arm_1k.jpg" id="13_bark_arm"]
+
+[sub_resource type="ShaderMaterial" id="Whitewood"]
+shader = ExtResource("7_wood")
+shader_parameter/bark_color = ExtResource("11_bark_color")
+shader_parameter/bark_normal = ExtResource("12_bark_normal")
+shader_parameter/bark_arm = ExtResource("13_bark_arm")
+
+[node name="WhitewoodShoalArt" type="Node3D"]
+script = ExtResource("1_dressing")
+mud = ExtResource("5_mud")
+whitewood = SubResource("Whitewood")
+
+[node name="Forest" parent="." instance=ExtResource("2_forest")]
+
+[node name="ShoalAprons" parent="." instance=ExtResource("6_aprons")]
+
+[node name="Whitewood" parent="." instance=ExtResource("3_log")]
+position = Vector3(0, -0.085, 0)
+rotation = Vector3(0, -1.5707963, 0.13)
+scale = Vector3(1.09, 0.64, 0.71)
+
+[node name="WhitewoodFork" parent="." instance=ExtResource("3_log")]
+position = Vector3(0, -0.06, 0)
+rotation = Vector3(0, 1.5707963, -0.045)
+scale = Vector3(0.365, 0.31, 0.28)
+
+[node name="Lighting" type="Node3D" parent="."]
+
+[node name="ShoalSkylight" type="OmniLight3D" parent="Lighting"]
+position = Vector3(0.42, 3.8, 26.8)
+light_color = Color(0.66, 0.83, 1, 1)
+light_energy = 1.72
+light_specular = 0.45
+omni_range = 9.2
+omni_attenuation = 1.4
+
+[node name="WhitewoodSkylight" type="SpotLight3D" parent="Lighting"]
+position = Vector3(2.0, 6.2, 14.3)
+rotation = Vector3(-0.74, 0.86, 0)
+light_color = Color(0.70, 0.86, 1, 1)
+light_energy = 2.55
+light_specular = 0.8
+shadow_enabled = true
+spot_range = 16.0
+spot_attenuation = 1.20
+spot_angle = 48.0
+
+[node name="WestBankSidelight" type="OmniLight3D" parent="Lighting"]
+position = Vector3(-9.25, 3.2, 18.3)
+light_color = Color(0.96, 0.71, 0.50, 1)
+light_energy = 1.75
+light_specular = 0.40
+omni_range = 8.4
+omni_attenuation = 1.4
+
+[node name="UpstreamSunGap" type="SpotLight3D" parent="Lighting"]
+position = Vector3(-10.5, 4.8, -0.8)
+rotation = Vector3(-0.39, -2.68, 0)
+light_color = Color(1, 0.74, 0.48, 1)
+light_energy = 2.45
+light_specular = 0.67
+spot_range = 22.0
+spot_attenuation = 1.18
+spot_angle = 27.0
+shadow_enabled = true

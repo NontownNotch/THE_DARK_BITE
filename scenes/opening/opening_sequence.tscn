@@ -10,6 +10,8 @@
 [ext_resource type="PackedScene" path="res://scenes/guard_loop/main_guard.tscn" id="8_guard"]
 [ext_resource type="Script" path="res://scripts/opening/opening_downstream.gd" id="9_downstream"]
 [ext_resource type="Script" path="res://scripts/opening/opening_river_visuals.gd" id="10_river_visuals"]
+[ext_resource type="PackedScene" path="res://scenes/opening/art/whitewood_shoal.tscn" id="11_shoal_art"]
+[ext_resource type="Environment" path="res://scenes/environment/valley_dusk.tres" id="12_dusk"]
 
 [sub_resource type="BoxShape3D" id="TeguHurtbox"]
 size = Vector3(0.59, 0.37, 1.57)
@@ -22,6 +24,15 @@ script = ExtResource("2_sequence")
 
 [node name="InputGateway" parent="Bay" index="9"]
 opening_reveals = true
+
+[node name="Camera" parent="Bay" index="10"]
+environment = ExtResource("12_dusk")
+
+[node name="Sun" parent="Bay"]
+light_color = Color(0.62, 0.81, 0.98, 1)
+light_energy = 0.96
+shadow_enabled = true
+directional_shadow_max_distance = 56.0
 
 [node name="Mother" parent="Bay"]
 position = Vector3(0.65, 0.18, 32.05)
@@ -237,6 +248,7 @@ rotation = Vector3(0, 3.1415927, 0)
 
 [node name="RiverVisuals" type="Node3D" parent="Downstream"]
 script = ExtResource("10_river_visuals")
+show_blockout_reeds = false
 bank_sections = PackedVector4Array(-18, -7, 3, 0.56, -15, -7.5, 3.55, 0.58, -11, -7.65, 3.95, 0.63, -7, -7, 4, 0.68, -3.5, -5.55, 3.93, 0.68, -1, -4.25, 3.84, 0.64, 0, -3.97, 3.82, 0.62, 1.5, -4.25, 3.77, 0.65, 3.6, -4.8, 4.22, 0.78, 6.5, -5.65, 5.5, 0.72, 9.8, -6.85, 7.3, -0.65, 13, -9.2, 10.55, -0.92, 17, -12, 14.5, -1.10)
 bank_trees = {
 "Horizon_02_0_0": Vector3(11.8, -3.7, 0.6),
@@ -250,6 +262,8 @@ bank_trees = {
 "Horizon_03_0_0": Vector3(-9.7, -2.4, 0.64),
 "Horizon_03_1_1": Vector3(-12.7, -6.2, 0.54)
 }
+
+[node name="WhitewoodShoalArt" parent="." instance=ExtResource("11_shoal_art")]
 
 [editable path="Bay"]
 [editable path="Bay/Props"]

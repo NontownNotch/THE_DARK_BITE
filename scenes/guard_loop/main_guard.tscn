@@ -23,6 +23,9 @@
 [ext_resource type="Script" path="res://scripts/guard_loop/guard_tegu_pack.gd" id="22_tegu"]
 [ext_resource type="Script" path="res://scripts/guard_loop/guard_jaguar.gd" id="23_jaguar"]
 [ext_resource type="Script" path="res://scripts/guard_loop/guard_encounter_clock.gd" id="24_clock"]
+[ext_resource type="PackedScene" path="res://scenes/environment/guard_flooded_valley.tscn" id="25_valley"]
+[ext_resource type="Environment" path="res://scenes/environment/valley_dusk.tres" id="26_dusk"]
+[ext_resource type="PackedScene" path="res://scenes/environment/guard_valley_lighting.tscn" id="27_lighting"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_ground"]
 albedo_color = Color(0.035, 0.12, 0.18, 1)
@@ -103,10 +106,14 @@ position = Vector3(0, 0.35, 2.3)
 [node name="MainCamera" type="Camera3D" parent="." unique_id=1786342611]
 transform = Transform3D(1, 0, 0, 0, 0.8525245, 0.52268726, 0, -0.52268726, 0.8525245, 0, 25.657455, 19.761581)
 current = true
+environment = ExtResource("26_dusk")
 
 [node name="Sun" type="DirectionalLight3D" parent="." unique_id=805261609]
 transform = Transform3D(0.90044713, 0.31202516, -0.3030434, 0, 0.6967067, 0.7173561, 0.43496552, -0.64594126, 0.6273476, 0, 0, 0)
-light_energy = 1.6
+light_color = Color(0.62, 0.81, 0.98, 1)
+light_energy = 0.96
+shadow_enabled = true
+directional_shadow_max_distance = 56.0
 
 [node name="DebugOverlay" type="CanvasLayer" parent="." unique_id=896033820]
 script = ExtResource("1_debug_overlay")
@@ -117,6 +124,10 @@ script = ExtResource("18_objective")
 initial_text = "平静守护 · 在幼体附近观察水面和岸边。"
 
 [node name="TerrainRoot" parent="." unique_id=1063259464 instance=ExtResource("6_terrain")]
+
+[node name="FloodedValleyArt" parent="TerrainRoot" instance=ExtResource("25_valley")]
+
+[node name="LocalDaylight" parent="TerrainRoot" instance=ExtResource("27_lighting")]
 
 [node name="GameplayZones" parent="." unique_id=1967795729 instance=ExtResource("7_zones")]
 
@@ -176,3 +187,5 @@ script = ExtResource("16_bite")
 
 [node name="FeedbackManager" type="Node" parent="."]
 script = ExtResource("17_feedback")
+
+[editable path="TerrainRoot"]

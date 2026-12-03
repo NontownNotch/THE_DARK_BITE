@@ -8,6 +8,7 @@ extends Node3D
 @export var bank_trees: Dictionary
 @export var downstream_bank_color := Color("#2b4641")
 @export var downstream_bed_color := Color("#203c48")
+@export var show_blockout_reeds := true
 
 const FOREST_PATH := "Dressing/S00C/DistantForest_VisualOnly"
 
@@ -149,9 +150,11 @@ func _crest_at(distance: float) -> float:
 
 
 func _plant_inlet(props: Node3D, seam: Vector3) -> void:
-	var reed := props.get_node("MouthReed1") as MeshInstance3D
 	for outlet in ["OutletLeft", "OutletRight"]:
 		props.get_node(outlet).hide()
+	if not show_blockout_reeds:
+		return
+	var reed := props.get_node("MouthReed1") as MeshInstance3D
 	for index in range(2, bank_sections.size() - 2, 2):
 		var section := bank_sections[index]
 		for side in [-1.0, 1.0]:
