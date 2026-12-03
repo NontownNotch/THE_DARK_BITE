@@ -1,5 +1,10 @@
 extends Node3D
-## V01 dressing for the opening's live Bay and connected water.
+## Dressing for the opening's Bay and the continuous river mouth.
+
+const Bark := preload("res://scenes/environment/valley_bark.tres")
+const RiverbankShell := preload("res://scenes/environment/riverbank_shell.gd")
+const RiverbankDetails := preload("res://scenes/environment/riverbank_details.gd")
+const ReturnCaveSkin := preload("res://scenes/opening/art/return_cave_skin.gd")
 
 @export var mud: ShaderMaterial
 @export var whitewood: ShaderMaterial
@@ -7,47 +12,86 @@ var water: ShaderMaterial
 
 
 func _ready() -> void:
-	for mesh: MeshInstance3D in $ShoalAprons.find_children("*", "MeshInstance3D", true, false):
-		mesh.material_override = mud
-
 	get_parent().ready.connect(_dress_opening, CONNECT_ONE_SHOT)
 
 
 func _dress_opening() -> void:
 	var opening := get_parent()
+	# The joined bed and water exist by the time the opening's ready signal fires.
+	var river = opening.get_node("Downstream/RiverVisuals")
+	var surface := river.get_node("ConnectedWater") as MeshInstance3D
+	var level := opening.get_node("Bay/Water/Surface").global_position.y as float
+	var soil := mud.duplicate() as ShaderMaterial
+	soil.set_shader_parameter("waterline_y", level)
+	var bark := Bark.duplicate() as ShaderMaterial
+	bark.set_shader_parameter("waterline_y", level)
+	var bleached := whitewood.duplicate() as ShaderMaterial
+	bleached.set_shader_parameter("waterline_y", level)
+
+	for mesh: MeshInstance3D in $ShoalAprons.find_children("*", "MeshInstance3D", true, false):
+		mesh.material_override = soil
 	var props := opening.get_node("Bay/Props")
-	_replace_wood(props.get_node("Whitewood"), $Whitewood)
-	_replace_wood(props.get_node("WhitewoodFork"), $WhitewoodFork)
+	_replace_wood(props.get_node("Whitewood"), $Whitewood, bleached)
+	_replace_wood(props.get_node("WhitewoodFork"), $WhitewoodFork, bleached)
 	for prop: Node in props.get_children():
 		if prop is MeshInstance3D and String(prop.name).contains("Reed"):
 			prop.hide()
 
 	var terrain := opening.get_node("Bay/Terrain")
-	for bank in ["WestBank", "EastBank", "NorthwestBank", "JaguarShelf", "MudBank", "MudRidge"]:
-		_coat_ground(terrain.get_node(bank), 0.0)
-	_coat_ground(terrain.get_node("ShallowBed"), 0.66, true)
-	_coat_ground(terrain.get_node("DeepBed"), 0.92)
-	_coat_ground(terrain.get_node("RefugeBed"), 0.76)
+	var bank := RiverbankShell.new(to_local(Vector3(0.0, level, 0.0)).y, _bank_character)
+	bank.add_polygon(terrain.get_node("WestBank"), self, true)
+	bank.add_polygon(terrain.get_node("EastBank"), self, true)
+	for part in ["NorthwestBank", "JaguarShelf", "RefugeBed"]:
+		bank.add_polygon(terrain.get_node(part), self)
+	bank.finish(self, "OpeningRiverbanks", soil)
+	ReturnCaveSkin.mount(self, terrain.get_node("MudBank"), terrain.get_node("MudRidge"), soil)
+	_coat_ground(terrain.get_node("ShallowBed"), soil, 0.66, true)
+	_coat_ground(terrain.get_node("DeepBed"), soil, 0.92)
+	_dress_shore(bank, river, soil, bark)
 
-	# The joined mesh is built by the opening before its ready signal.
 	var valley := opening.get_node("GuardReach/TerrainRoot/FloodedValleyArt")
 	water = valley.make_river_water()
-	var surface := opening.get_node("Downstream/RiverVisuals/ConnectedWater") as MeshInstance3D
 	surface.material_override = water
-	var banks := opening.get_node("Downstream/RiverVisuals/ConnectedBanks") as MeshInstance3D
-	banks.material_override = mud
+	var banks := river.get_node("ConnectedBanks") as MeshInstance3D
+	banks.material_override = soil
 
 
-func _replace_wood(anchor: MeshInstance3D, replacement: Node3D) -> void:
+func _bank_character(point: Vector3) -> Vector3:
+	var reach := Vector2(point.x, point.z)
+	var jaguar := 1.0 - smoothstep(2.0, 7.0, reach.distance_to(Vector2(4.9, 30.7)))
+	var refuge := 1.0 - smoothstep(3.0, 11.0, reach.distance_to(Vector2(-10.6, 65.3)))
+	var cave := 1.0 - smoothstep(3.0, 14.0, reach.distance_to(Vector2(18.0, 50.6)))
+	return Vector3(0.57 + 0.53 * refuge - 0.29 * cave, 0.10 + 0.69 * jaguar + 0.19 * cave,
+		0.16 + 0.28 * jaguar + 0.17 * cave)
+
+
+func _dress_shore(bank, river, soil: Material, bark: Material) -> void:
+	var details := RiverbankDetails.new()
+	var jaguar: Transform3D = bank.edge_near(Vector3(3.85, 0.57, 31.4))
+	details.root_lip(jaguar, 3.35, 0.19, 0.57, 10)
+	details.root_lip(bank.edge_near(Vector3(4.52, 0.57, 34.2)), 1.82, 0.11, 0.55, 6)
+	details.root_lip(bank.edge_near(Vector3(-4.80, 0.55, 11.7)), 1.74, 0.12, 0.41, 5)
+	details.root_lip(bank.edge_near(Vector3(18.59, 0.55, 53.8)), 1.83, 0.10, 0.44, 6)
+	var refuge: Transform3D = bank.edge_near(Vector3(-11.0, 0.55, 64.5))
+	details.root_lip(refuge, 2.35, 0.136, 0.46, 6)
+	details.backwater(refuge, 1.24, 738)
+	details.backwater(refuge.translated_local(Vector3(1.65, 0.0, 0.0)), 0.64, 310)
+	for side in [-1, 1]:
+		var edge: Transform3D = global_transform.affine_inverse() * river.bank_ledge(side, 5 if side < 0 else 7)
+		details.root_lip(edge, 1.48, 0.095, 0.27, 4)
+		details.driftwood(edge, 1.32)
+	details.mount(self, soil, bark)
+
+
+func _replace_wood(anchor: MeshInstance3D, replacement: Node3D, material: Material) -> void:
 	replacement.global_transform = anchor.global_transform * replacement.transform
 	for part: MeshInstance3D in replacement.find_children("*", "MeshInstance3D", true, false):
-		part.material_override = whitewood
+		part.material_override = material
 	anchor.hide()
 
 
-func _coat_ground(ground: CSGPolygon3D, bed_mix: float, hide_proxy := false) -> void:
-	var coating := mud.duplicate() as ShaderMaterial
-	coating.set_shader_parameter("outside_color", (ground.material as StandardMaterial3D).albedo_color)
+func _coat_ground(ground: CSGPolygon3D, soil: ShaderMaterial, bed_mix: float, hide_proxy := false) -> void:
+	var coating := soil.duplicate() as ShaderMaterial
 	coating.set_shader_parameter("bed_mix", bed_mix)
 	coating.set_shader_parameter("hide_proxy", hide_proxy)
 	ground.material_override = coating

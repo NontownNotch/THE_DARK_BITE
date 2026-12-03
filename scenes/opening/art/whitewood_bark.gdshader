@@ -1,28 +1,35 @@
 shader_type spatial;
 render_mode diffuse_lambert_wrap;
 
-uniform sampler2D bark_color : source_color, filter_linear_mipmap_anisotropic;
-uniform sampler2D bark_normal : hint_normal, filter_linear_mipmap_anisotropic;
-uniform sampler2D bark_arm : filter_linear_mipmap_anisotropic;
+uniform sampler2D bark_color : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D bark_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D bark_arm : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform vec4 dry_bark : source_color = vec4(0.78, 0.79, 0.70, 1.0);
 uniform vec4 wet_bark : source_color = vec4(0.25, 0.30, 0.27, 1.0);
+uniform float waterline_y = 0.0;
+uniform bool whitewood = true;
 
-varying float bark_height;
+varying vec3 bark_position;
 
 void vertex() {
-	bark_height = (MODEL_MATRIX * vec4(VERTEX, 1.0)).y;
+	bark_position = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 
 void fragment() {
 	vec3 scan = texture(bark_color, UV).rgb;
 	vec3 arm = texture(bark_arm, UV).rgb;
-	float dry = smoothstep(0.01, 0.34, bark_height + (arm.r - 0.65) * 0.17);
-	vec3 bleached = mix(scan, dry_bark.rgb * (0.52 + dot(scan, vec3(0.29))), 0.65);
-	ALBEDO = mix(scan * 0.43 + wet_bark.rgb * 0.47, bleached, dry);
-	EMISSION = ALBEDO * mix(0.17, 0.30, dry);
+	float height = bark_position.y - waterline_y;
+	float high_mark = 0.37 + 0.048 * sin(bark_position.x * 0.73 + bark_position.z * 0.58);
+	float dry = smoothstep(-0.025, high_mark + 0.18, height + (arm.r - 0.65) * 0.14);
+	float stain = 1.0 - smoothstep(0.044, 0.112, abs(height - high_mark));
+	vec3 upper = whitewood
+		? mix(scan, dry_bark.rgb * (0.52 + dot(scan, vec3(0.29))), 0.65)
+		: scan * COLOR.rgb;
+	ALBEDO = mix(upper * 0.51 + wet_bark.rgb * 0.14, upper, dry) * (1.0 - stain * 0.20);
+	EMISSION = ALBEDO * (whitewood ? 0.24 : 0.12);
 	AO = arm.r;
-	ROUGHNESS = mix(0.32, 0.69, dry) * mix(0.74, 1.0, arm.g);
-	SPECULAR = mix(0.60, 0.32, dry);
+	ROUGHNESS = mix(0.34, 0.74, dry) * mix(0.81, 1.0, arm.g);
+	SPECULAR = mix(0.46, 0.29, dry);
 	NORMAL_MAP = texture(bark_normal, UV).xyz;
 	NORMAL_MAP_DEPTH = 0.70;
 }

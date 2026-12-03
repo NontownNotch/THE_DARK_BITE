@@ -6,6 +6,9 @@ const Bark := preload("res://scenes/environment/valley_bark.tres")
 const Mud := preload("res://scenes/environment/valley_mud.tres")
 const LeafShader := preload("res://scenes/environment/valley_leaf.gdshader")
 const WaterShader := preload("res://scenes/opening/art/shoal_water.gdshader")
+const RiverbankShell := preload("res://scenes/environment/riverbank_shell.gd")
+const RiverbankDetails := preload("res://scenes/environment/riverbank_details.gd")
+const SilhouetteTree := preload("res://assets/environment/flooded_valley/silhouette_tree.glb")
 
 @export var dress_guard := false
 @export var dusk_gap := Vector2(35.0, -24.0)
@@ -13,6 +16,13 @@ const WaterShader := preload("res://scenes/opening/art/shoal_water.gdshader")
 
 
 func _ready() -> void:
+	var water_path := "../Water/FloodWater_NoCollision" if dress_guard else "../../Bay/Water/Surface"
+	var water_plane := get_node_or_null(water_path) as Node3D
+	var level := water_plane.global_position.y if water_plane != null else 0.0
+	var bark := Bark.duplicate() as ShaderMaterial
+	bark.set_shader_parameter("waterline_y", level)
+	var mud := Mud.duplicate() as ShaderMaterial
+	mud.set_shader_parameter("waterline_y", level)
 	var leaf := ShaderMaterial.new()
 	leaf.shader = LeafShader
 	var palmate := leaf.duplicate() as ShaderMaterial
@@ -28,7 +38,7 @@ func _ready() -> void:
 	for part: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
 		match part.name:
 			&"Bark":
-				part.material_override = Bark
+				part.material_override = bark
 			&"Foliage":
 				part.material_override = leaf
 			&"SilverLeaves":
@@ -39,11 +49,11 @@ func _ready() -> void:
 				part.material_override = pad
 				part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			&"Mud":
-				part.material_override = Mud
+				part.material_override = mud
 		if rear_bank.is_ancestor_of(part):
 			part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if dress_guard and not Engine.is_editor_hint():
-		_dress_guard_terrain()
+		_dress_guard_terrain(mud, bark, leaf)
 
 
 func make_river_water() -> ShaderMaterial:
@@ -58,21 +68,28 @@ func make_river_water() -> ShaderMaterial:
 	return water
 
 
-func _dress_guard_terrain() -> void:
+func _dress_guard_terrain(soil: ShaderMaterial, bark: ShaderMaterial, leaf: ShaderMaterial) -> void:
 	var terrain := get_parent()
 	var shell := terrain.get_node("Dressing/S00C")
 	# The original crowns still supply the authored camera obstruction proxies.
 	shell.get_node("FloodForest").hide()
 	shell.get_node("DistantForest_VisualOnly").hide()
-	for leaf: MeshInstance3D in terrain.get_node("Dressing").find_children(
+	terrain.get_node("Dressing/S03Cover").hide()
+	for floating_leaf: MeshInstance3D in terrain.get_node("Dressing").find_children(
 			"*FloatingLeaf*", "MeshInstance3D", true, false):
-		leaf.hide()
+		floating_leaf.hide()
 
 	var plane := terrain.get_node("Water/FloodWater_NoCollision") as MeshInstance3D
-	var soil := Mud.duplicate() as ShaderMaterial
-	soil.set_shader_parameter("waterline_y", plane.global_position.y)
-	for group in ["Banks", "Islands", "RootChannels", "Boundary", "Dressing/S00C/Escarpment"]:
-		_coat(terrain.get_node(group), soil)
+	var riverbank := RiverbankShell.new(to_local(plane.global_position).y, _bank_character)
+	for group in ["Banks", "Islands", "RootChannels", "Boundary"]:
+		riverbank.add_guard_surfaces(terrain.get_node(group), self, -1.8)
+	riverbank.finish(self, "GuardRiverbanks", soil)
+	var rim := RiverbankShell.new(riverbank.waterline, _bank_character, true)
+	rim.add_guard_surfaces(shell.get_node("Escarpment"), self, -2.5)
+	rim.finish(self, "ForestedEscarpment", soil)
+	_break_rim_silhouette(rim, bark, leaf)
+	_add_silt_bed(plane, soil)
+	_dress_guard_shore(riverbank, shell.get_node("WetlandDetail"), soil, bark)
 	for proxies in ["Roots", "Logs"]:
 		for body: StaticBody3D in terrain.get_node(proxies).get_children():
 			body.get_node("Trunk").hide()
@@ -80,6 +97,85 @@ func _dress_guard_terrain() -> void:
 	terrain.get_node("../Ground").hide()
 
 
-func _coat(branch: Node, soil: ShaderMaterial) -> void:
-	for surface: MeshInstance3D in branch.find_children("*", "MeshInstance3D", true, false):
-		surface.material_override = soil
+func _break_rim_silhouette(rim: RiverbankShell, bark: Material, leaf: Material) -> void:
+	# The south rim is seen end-on across D. Place crowns only where its original land remains.
+	var grove := get_node("FarForest")
+	for i in range(-10, 11):
+		var foot := Vector3(i * 3.24 + sin(float(i) * 1.43) * 0.88, 0.0, 0.0)
+		for depth in range(11, 21):
+			foot.z = depth + 0.52 * cos(float(i) * 0.93)
+			foot.y = rim.cap_height(foot)
+			if foot.y >= 3.0:
+				break
+		if foot.y < 3.0:
+			continue
+		var tree := SilhouetteTree.instantiate() as Node3D
+		grove.add_child(tree)
+		tree.position = grove.to_local(to_global(foot))
+		tree.rotation.y = i * 2.40
+		var spread := 0.55 + 0.14 * sin(float(i) * 1.07 + 0.58)
+		tree.scale = Vector3(spread, spread * (0.93 + 0.24 * cos(float(i) * 0.67)), spread)
+		for part: MeshInstance3D in tree.find_children("*", "MeshInstance3D", true, false):
+			part.material_override = bark if part.name == &"Bark" else leaf
+			part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+func _bank_character(point: Vector3) -> Vector3:
+	var reach := Vector2(point.x, point.z)
+	var nest := reach.distance_to(Vector2(-0.5, 4.0))
+	var refuge := reach.distance_to(Vector2(-29.0, -0.8))
+	var deposit := 1.0 - smoothstep(4.0, 13.5, minf(nest, refuge))
+	var wide := smoothstep(8.0, 28.0, point.x) * smoothstep(-37.0, -20.0, point.z)
+	var root_channel := (1.0 - smoothstep(-14.0, -6.0, point.x)) * smoothstep(-42.0, -29.0, point.z)
+	var scour := (1.0 - smoothstep(3.0, 9.0,
+		reach.distance_to(Vector2(25.0, -44.7)))) * 0.82
+	scour += (1.0 - smoothstep(2.0, 9.0, reach.distance_to(Vector2(-13.2, -47.8)))) * 0.59
+	var deposition := 0.46 + 0.75 * wide + 0.47 * deposit - 0.27 * root_channel
+	return Vector3(deposition, 0.09 + 0.22 * root_channel + scour, 0.16 + 0.29 * scour)
+
+
+func _add_silt_bed(water_plane: MeshInstance3D, soil: Material) -> void:
+	var river_bounds := water_plane.get_aabb()
+	var bed := MeshInstance3D.new()
+	bed.name = &"FloodplainSiltBed"
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(river_bounds.size.x, river_bounds.size.z)
+	bed.mesh = plane
+	bed.material_override = soil
+	bed.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(bed)
+	bed.position = to_local(water_plane.global_position)
+	bed.position.y = -1.798
+
+
+func _dress_guard_shore(bank: RiverbankShell, wetland: Node3D, soil: Material, bark: Material) -> void:
+	var details := RiverbankDetails.new()
+	for body: StaticBody3D in wetland.find_children("*", "StaticBody3D", false, false):
+		var blockout := body.get_node("VisibleSolid") as MeshInstance3D
+		if not blockout.mesh is CylinderMesh:
+			blockout.material_override = soil
+			continue
+		var cylinder := blockout.mesh as CylinderMesh
+		details.fallen_timber(global_transform.affine_inverse() * blockout.global_transform,
+			cylinder.height, maxf(cylinder.bottom_radius, cylinder.top_radius))
+		blockout.hide()
+	var nest: Transform3D = bank.edge_near(Vector3(-5.8, 0.25, 4.2))
+	var refuge: Transform3D = bank.edge_near(Vector3(-29.9, 0.25, 0.7))
+	details.root_lip(nest, 1.55, 0.12, 0.28, 4)
+	details.root_lip(refuge, 1.95, 0.13, 0.25, 4)
+	details.backwater(nest, 0.58, 112, bank.cap_height)
+	details.backwater(refuge.translated_local(Vector3(0.66, 0.0, 0.0)), 0.91, 902, bank.cap_height)
+	for guide: Vector3 in [Vector3(-23.9, 0.25, -14.2), Vector3(-25.4, 0.25, -18.8)]:
+		var slot: Transform3D = bank.edge_near(guide)
+		details.root_lip(slot, 1.4, 0.115, 0.45, 6)
+		details.litter(slot.translated_local(Vector3(0.05, 0.0, -0.27)), 0.57, 48)
+	var lee: Transform3D = bank.edge_near(Vector3(-8.0, 0.25, -31.5))
+	details.driftwood(lee, 1.65)
+	details.branch_imprint(lee)
+	details.litter(lee.translated_local(Vector3(0.27, 0.0, -0.45)), 0.8, 285)
+	details.root_plate($D_LogJunction/WindthrownRootPlate.transform)
+	details.root_plate($D_LogJunction/ForkedSubmergedLog.transform)
+	details.root_lip(bank.edge_near(Vector3(-10.9, 0.25, -46.4)), 2.35, 0.13, 0.61, 7)
+	details.root_lip(bank.edge_near(Vector3(21.1, 0.25, -44.1)), 3.15, 0.19, 0.54, 9)
+	details.root_lip(bank.edge_near(Vector3(23.6, 0.25, -41.9)), 1.60, 0.10, 0.49, 6)
+	details.mount(self, soil, bark)

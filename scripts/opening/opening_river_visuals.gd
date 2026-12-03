@@ -11,6 +11,9 @@ extends Node3D
 @export var show_blockout_reeds := true
 
 const FOREST_PATH := "Dressing/S00C/DistantForest_VisualOnly"
+const BANK_COLUMNS := 12
+
+var _bank_contour := PackedVector3Array()
 
 
 func arrange_forest(terrain: Node3D, seam: Vector3) -> void:
@@ -128,16 +131,30 @@ func _build_banks(opening_bounds: AABB, seam: Vector3, bank_color: Color, bed_co
 	material.vertex_color_is_srgb = true
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	const COLUMNS := 12
+	_bank_contour = points
 	for row in bank_sections.size() - 1:
-		for column in COLUMNS - 1:
-			var upper := row * COLUMNS + column
-			var lower := upper + COLUMNS
+		for column in BANK_COLUMNS - 1:
+			var upper := row * BANK_COLUMNS + column
+			var lower := upper + BANK_COLUMNS
 			for index in [upper, upper + 1, lower, upper + 1, lower + 1, lower]:
 				surface.set_color(colors[index])
 				surface.add_vertex(to_local(points[index]))
 	surface.generate_normals()
 	return _add_mesh("ConnectedBanks", surface, material)
+
+
+func bank_ledge(side: int, row: int) -> Transform3D:
+	# The dressing follows the same section used by the visible mesh and its collider.
+	var column := 2 if side < 0 else 9
+	var point := _bank_contour[row * BANK_COLUMNS + column]
+	var along := (_bank_contour[(row + 1) * BANK_COLUMNS + column]
+		- _bank_contour[(row - 1) * BANK_COLUMNS + column])
+	var across := _bank_contour[row * BANK_COLUMNS + column - side] - point
+	var out := Vector3(across.x, 0.0, across.z).normalized()
+	var up := along.cross(across).normalized()
+	if up.y < 0.0:
+		up = -up
+	return Transform3D(Basis(up.cross(out).normalized(), up, out).orthonormalized(), point)
 
 
 func _crest_at(distance: float) -> float:

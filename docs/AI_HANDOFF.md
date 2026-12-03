@@ -2,10 +2,10 @@
 
 ## 给设计者
 
-V01 已复查低位树木越过水线的问题。开场 F6 看白木两侧的板根和根托，独立守护 F6 进 B 根渠，看低枝是否避开水道。[验收单](environment_art/ACCEPTANCE.md)
+V02 补修已替换回程洞方口、守护远岸直壁与旧倒木。开场 F6 到第八幕沿回程洞穿行，独立守护 F6 到 D 区回望远岸。[试玩单](environment_art/ACCEPTANCE.md)
 
 ## 给 Agent
 
-低位木质网格按岸线采样，校正两布景的 51 棵树及白木根托。抽样覆盖水面上方约 2.25 m，独立守护、开场与嵌入守护共 660 个实例未检出越界。原树脚支撑检查仍通过。
-Godot 4.7.2 导入、双入口 20 帧及取帧 38/38。人工观感 UNVERIFIED。[本轮验证](../logs/agent_workflow/environment_art/v01_overhang_fix/verification.txt)
-下一轮 V02 检查 C 露出的岛坎切面与沉积接边。[提示词](environment_art/PROMPTS.md) · [原 G09 等待办](../logs/agent_workflow/environment_art/v01/handoff_before.md)
+回程洞沿原 CSG 生成拱形岸壳，旧遮蔽物理仍在。Godot 4.7.2 双入口各 20 帧，洞顶、航路和河口等定向 44/44，键盘全流程 48/48。
+人工画质、目标机 1080p60 与实体设备 UNVERIFIED。[本轮对照](../logs/agent_workflow/environment_art/v02_blockout/verification.txt) · [原 V02](../logs/agent_workflow/environment_art/v02/verification.txt)
+下一轮 V03 森林。[提示词](environment_art/PROMPTS.md) · [原 G09 等待办](../logs/agent_workflow/environment_art/v01/handoff_before.md)

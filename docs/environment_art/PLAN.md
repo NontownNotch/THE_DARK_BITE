@@ -104,6 +104,12 @@
 | 高岸的木棉式板根、高干与横展上层冠幅 | `emergent_kapok.glb`。少量立在高岸和 C 远岸，将原有中层树线抬高几处。[Kew 木棉资料](https://powo.science.kew.org/taxon/1166232-2) |
 | 水缘粗茎箭叶芋 *Montrichardia linifera* 与背水浮叶 *Victoria amazonica* | `aninga.glb` 贴潮泥分丛，`victoria_pads.glb` 放在 G 和开场避难湾边。根渠与主河口留出连续水面。[亚马逊水缘调查](https://www.scielo.br/scielo.php?pid=S0044-59672010000400013&script=sci_arttext) · [Kew 亚马逊王莲资料](https://powo.science.kew.org/taxon/urn%3Alsid%3Aipni.org%3Anames%3A605776-1/general-information) |
 
+### V02 岸床与湿线实装
+
+- 守护复用原三角面与实体岸缘，在 TerrainRoot 本地重建可见泥坡。A/G 的根后积水由低泥唇兜住，B 的根槽更窄，C 的岛坎向沉积坡过渡，D 的倒木根盘附有泥团和背流枝痕，E/F 依各自岸向展开冲蚀唇。两条支路、外围崖线和高岸使用同一套泥层材质。
+- 开场利用裁切后的原多边形构造岸皮，沿用布尔洞体。河口两侧的根脚从 ConnectedBanks 的同一断面定位，原网格继续作为 RiverMouthTerrain 的碰撞来源。浅底、干泥、湿膜和树皮涨水痕均按实际世界高度取样。
+- 底色使用程序化褐泥、粉砂与矿物颗粒。微表面沿用 V01 登记的泥地法线、ARM 和白木扫描。几何根须、泥盘、叶屑和静水面为本轮自制。[命令及取帧索引](../../logs/agent_workflow/environment_art/v02/verification.txt)
+
 ### 各轮共用交付约定
 
 设计文档、提示词、验收和交接均用「给设计者」「给 Agent」两个标题。前者写操作、可见变化和需要设计者判断的地方；后者写接线、资源、实际命令、退出码和证据。一次一项，不改 UI，不增驱动或依赖。保留键盘、母体局部自主决策、解除威胁后条件满足时返航的完整循环。只改表现，避免另建世界时钟、威胁判定或物理水流。每轮按仓库要求完成小范围导入和启动检查；实窗画质、目标机帧率或硬件未测均写 UNVERIFIED。
