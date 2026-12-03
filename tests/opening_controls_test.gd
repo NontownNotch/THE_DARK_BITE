@@ -124,9 +124,109 @@ func _run() -> void:
 	var event := InputEventKey.new()
 	event.physical_keycode = KEY_E
 	_check(not InputMap.action_has_event("intent_quick_turn", event), "opening key binding does not leak to Main")
+	await _test_shore_contact_recovery()
 
 	print("OPENING_CONTROLS_TEST: %d checks, %d failures" % [checks, failures])
 	quit(0 if failures == 0 else 1)
+
+
+func _test_shore_contact_recovery() -> void:
+	var opening = load("res://scenes/opening/opening_sequence.tscn").instantiate()
+	root.add_child(opening)
+	opening.set_physics_process(false)
+	opening.downstream.guard.set_physics_process(false)
+	await _frames(18)
+	var mother = opening.mother
+	var motor = mother._motor
+	_check(motor._water_probe == null, "the opening uses its opening swim policy before departure")
+	var cases := [
+		["opening bay", Vector3(1.7, -0.0825, 5.0), 270.0],
+		["connected riverbed", Vector3(-8.67193, -0.0825, 115.2281), 45.0],
+		["guard pool", Vector3(-13.97523, -0.0825, 128.8752), 135.0],
+	]
+	for index in cases.size():
+		if index == 1:
+			opening.begin_downstream_departure()
+			await _frames(3)
+			_check(motor._water_probe != null and motor.avoidance.swim_only
+				and not opening.downstream.guard.opening_completed,
+				"physical swimming starts at departure before the guard flow begins")
+			_test_join_channel(opening)
+			_test_join_slopes(opening)
+		var start: Vector3 = cases[index][1]
+		motor.reset_main_at(Transform3D(Basis(Vector3.UP, deg_to_rad(cases[index][2])), start))
+		var wet := true
+		var continued := false
+		var consecutive := 0
+		for frame in 420:
+			var previous: Transform3D = mother.global_transform
+			mother.advance({"source": "keyboard", "turn": 0.0, "side": 0, "forward": 1.0}, 1.0 / 60.0)
+			var current: Transform3D = mother.global_transform
+			wet = wet and opening._allows_water_move(previous, current)
+			var moved := (current.origin - previous.origin).slide(Vector3.UP).length() > 0.025
+			consecutive = consecutive + 1 if moved and motor.avoidance._blocked_travel == 0.0 else 0
+			if consecutive >= 12 and (current.origin - start).slide(Vector3.UP).length() > 0.75:
+				continued = true
+				print("Shore recovery %s resumed by tick %d" % [cases[index][0], frame + 1])
+				break
+		var finish: Vector3 = mother.global_position
+		_check(wet and continued and (finish - start).slide(Vector3.UP).length() > 0.75,
+			"%s resumes swimming after pressing into the shore" % cases[index][0])
+		for frame in 8:
+			mother.advance({"source": "keyboard", "turn": 0.0, "side": 0, "forward": 0.0}, 1.0 / 60.0)
+		_check((mother.global_position - finish).slide(Vector3.UP).length() < 0.001,
+			"%s stops horizontal travel after releasing W" % cases[index][0])
+	opening.downstream.reset()
+	_check(motor._water_probe == null and not motor.avoidance.swim_only
+		and opening.downstream._outlet.collision_layer != 0, "opening reset restores the initial swim policy and closes the outlet")
+	opening.queue_free()
+	await process_frame
+
+
+func _test_join_channel(opening) -> void:
+	var mother = opening.mother
+	var seam: float = opening.downstream._seam_z
+	for route in [
+		["west bank", Vector3(-7.0, -0.0825, -7.0), 180.0, 13.0],
+		["east bank", Vector3(-2.3, -0.0825, -7.0), 180.0, 13.0],
+		["diagonal from the opening", Vector3(-6.35, -0.0825, -3.0), 168.0, 13.0],
+		["upstream from the guard pool", Vector3(-7.3, -0.0825, 7.0), -8.0, -9.0],
+	]:
+		var start: Vector3 = route[1] + Vector3.BACK * seam
+		mother._motor.reset_main_at(Transform3D(Basis(Vector3.UP, deg_to_rad(route[2])), start))
+		var crossed := false
+		for frame in 420:
+			mother.advance({"source": "keyboard", "turn": 0.0, "side": 0, "forward": 1.0}, 1.0 / 60.0)
+			var z: float = mother.global_position.z - seam
+			crossed = z >= route[3] if route[3] > 0.0 else z <= route[3]
+			if crossed:
+				break
+		_check(crossed, "%s lane crosses the joined river without manual correction" % route[0])
+
+
+func _test_join_slopes(opening) -> void:
+	var mother = opening.mother
+	var motor = mother._motor
+	var seam: float = opening.downstream._seam_z
+	var center: float = opening.downstream._origin.global_position.x
+	for offset in [-4.0, 1.5]:
+		for side in [-1.0, 1.0]:
+			var start := Vector3(center + side * 1.8, -0.0825, seam + offset)
+			motor.reset_main_at(Transform3D(Basis(Vector3.UP, PI + deg_to_rad(50.0) * side), start))
+			motor.avoidance._avoid_side = 1.0
+			for frame in 110:
+				mother.advance({"source": "keyboard", "turn": 0.0, "side": 0, "forward": 1.0}, 1.0 / 60.0)
+			var finish := Vector3(center, 0.0, seam + 13.0)
+			var reached := false
+			for frame in 420:
+				var direction: Vector3 = finish - mother.global_position
+				var yaw := atan2(-direction.x, -direction.z)
+				var turn := clampf(-angle_difference(mother.rotation.y, yaw) * 1.4, -1.0, 1.0)
+				mother.advance({"source": "keyboard", "turn": turn, "side": int(signf(turn)), "forward": 1.0}, 1.0 / 60.0)
+				if mother.global_position.z >= finish.z:
+					reached = true
+					break
+			_check(reached, "returns to the channel after swimming obliquely into the bank at %sm, side %s" % [offset, side])
 
 
 func _debug_controls() -> void:

@@ -1,6 +1,8 @@
 extends Node
 ## Each approach to the refuge uses the opening jaguar's resolver for one juvenile strike.
 
+const Alarm = preload("res://scripts/guard_loop/guard_alarm.gd")
+
 class JuvenileContact extends Node3D:
 	signal struck
 	var active_in_level := false
@@ -17,7 +19,9 @@ var _target: MeshInstance3D
 var _contact := JuvenileContact.new()
 var _wait_remaining := 0.0
 var _finished := false
-var _pressure_id := 0
+var _alarm_id := 0
+var _alarm_active := false
+var _alarm_range_live := false
 var _landed := false
 var pouncing := false
 var accepted_hits := 0
@@ -31,13 +35,14 @@ func bind(opening, jaguar) -> void:
 
 
 func reset() -> void:
+	clear_alarm()
 	restart_pressure()
-	_pressure_id = 0
+	_alarm_id = 0
+	_alarm_range_live = false
 	accepted_hits = 0
 
 
 func restart_pressure() -> void:
-	clear_alarm()
 	_target = null
 	_wait_remaining = 0.0
 	_finished = false
@@ -79,35 +84,66 @@ func interrupt() -> void:
 	_finished = _landed
 
 
+func start_alarm() -> void:
+	_set_alarm(true)
+
+
 func clear_alarm() -> void:
-	if _target != null:
-		_report_alarm(false)
-		_target.get_node("JuvenileVisual").show_alarm(false)
+	_set_alarm(false)
+
+
+func update_alarm_range(withdrawing: bool) -> void:
+	var group: Array[MeshInstance3D] = _opening.rescue.regrouped_juveniles()
+	var center := Vector3.ZERO
+	for juvenile in group:
+		center += juvenile.global_position
+	center /= group.size()
+	var radius: float = _opening.downstream.guard.tegu_pack.danger_radius()
+	var inside: bool = (_jaguar.global_position - center).slide(Vector3.UP).length() <= radius
+	# Keep the opening warning during the initial approach. Once the leopard
+	# enters the circle, or begins its retreat, the guard boundary takes over.
+	_alarm_range_live = _alarm_range_live or inside or withdrawing
+	if _alarm_range_live:
+		_set_alarm(inside)
 
 
 func _begin_wait() -> void:
+	_target = _nearest_juvenile()
+	if _target == null:
+		return
+	_wait_remaining = maxf(0.0, _jaguar.routine.observe_seconds.x)
+
+
+func is_preparing_attack() -> bool:
+	return _wait_remaining > 0.0 and not _finished and not _jaguar.senses.target_confirmed \
+		and _jaguar.senses.visual_interference <= 0.0 and _jaguar.senses.reason != "visual_interference"
+
+
+func _nearest_juvenile() -> MeshInstance3D:
+	var caller: MeshInstance3D
 	var nearest := INF
 	for juvenile: MeshInstance3D in _opening.rescue.regrouped_juveniles():
 		var distance: float = juvenile.global_position.distance_squared_to(_jaguar.global_position)
 		if juvenile.visible and distance < nearest:
 			nearest = distance
-			_target = juvenile
-	if _target == null:
+			caller = juvenile
+	return caller
+
+
+func _set_alarm(active: bool) -> void:
+	if _alarm_active == active:
 		return
-	_pressure_id += 1
-	_wait_remaining = maxf(0.0, _jaguar.routine.observe_seconds.x)
-	_target.get_node("JuvenileVisual").show_alarm(true)
-	_report_alarm(true)
+	_alarm_active = active
+	_alarm_id += 1
+	var group: Array[MeshInstance3D] = _opening.rescue.regrouped_juveniles()
+	for index in group.size():
+		var juvenile := group[index]
+		var event_id := StringName("refuge/jaguar/%d/%d" % [_alarm_id, index])
+		_opening.report_juvenile_danger(_opening.flow.ticket(), event_id, juvenile, _jaguar,
+			juvenile.global_position, active, "湾里的幼体群", 0.0, Alarm.JAGUAR, false)
 
 
 func _on_struck() -> void:
 	_landed = true
 	accepted_hits += 1
-	_target.get_node("JuvenileVisual").reset_display(true)
-
-
-func _report_alarm(active: bool) -> void:
-	var edge := "danger" if active else "clear"
-	var event_id := StringName("refuge/jaguar_%s/%d" % [edge, _pressure_id])
-	_opening.report_juvenile_danger(_opening.flow.ticket(), event_id, _target, _jaguar,
-		_target.global_position, active, "湾里的幼体")
+	_target.get_node("JuvenileVisual").reset_display(_alarm_active)

@@ -14,6 +14,7 @@ const Rig = preload("res://assets/models/animals/tegu/tegu_p10.rig.tres")
 var spawn_generation := 0
 var active_in_level := false
 var accepted_attack_id := 0
+var dead := false
 var _spawn: Transform3D
 var _combat
 var _mother: Node3D
@@ -40,6 +41,7 @@ func reset_encounter() -> void:
 	global_transform = _spawn
 	active_in_level = false
 	accepted_attack_id = 0
+	dead = false
 	_recoil_remaining = 0.0
 	visible = true
 	_play(&"idle")
@@ -52,6 +54,7 @@ func receive_attack(data: Dictionary) -> bool:
 		return false
 	accepted_attack_id = data.attack_id
 	active_in_level = false
+	dead = true
 	_recoil_remaining = recoil_seconds
 	_play(&"hurt_L")
 	return true
@@ -68,14 +71,24 @@ func swim_to(destination: Vector3, focus: Vector3, delta: float) -> bool:
 
 
 func retreat(destination: Vector3, delta: float, swimming := false) -> bool:
-	if _recoil_remaining > 0.0:
-		_recoil_remaining -= delta
-		if layers == 0 and _loader.player.current_animation == &"hurt_L":
-			# Play the short existing recoil through the full hold before the swim.
-			_sample(delta * _loader.player.current_animation_length / recoil_seconds)
-		return false
 	var speed := swim_retreat_speed_mps if swimming else retreat_speed_mps
 	return _move(destination, speed, &"swim_fast" if swimming else &"burst", delta)
+
+
+func advance_death(delta: float) -> void:
+	if not dead:
+		return
+	if _recoil_remaining > 0.0:
+		var recoil_step := minf(delta, _recoil_remaining)
+		_recoil_remaining -= recoil_step
+		if layers == 0 and _loader.player.current_animation == &"hurt_L":
+			_sample(recoil_step * _loader.player.current_animation_length / recoil_seconds)
+		if _recoil_remaining > 0.0:
+			return
+		delta -= recoil_step
+	if layers == 0 and _loader.has_clip(&"death") and _loader.player.assigned_animation != &"death":
+		_play(&"death")
+	_sample(delta)
 
 
 func hold(delta: float) -> void:

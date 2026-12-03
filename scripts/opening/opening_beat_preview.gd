@@ -56,4 +56,3 @@ static func _move_group_to_refuge(juveniles: Array[MeshInstance3D], refuge: Vect
 	offset.y = 0.0
 	for juvenile in juveniles:
 		juvenile.global_position += offset
-		juvenile.get_node("JuvenileVisual").show_alarm(false)

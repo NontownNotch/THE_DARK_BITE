@@ -7,6 +7,9 @@
 [ext_resource type="Script" path="res://scripts/opening/opening_counter.gd" id="5_counter"]
 [ext_resource type="Script" path="res://scripts/opening/opening_escort.gd" id="6_escort"]
 [ext_resource type="Script" path="res://scripts/opening/opening_ambush.gd" id="7_ambush"]
+[ext_resource type="PackedScene" path="res://scenes/guard_loop/main_guard.tscn" id="8_guard"]
+[ext_resource type="Script" path="res://scripts/opening/opening_downstream.gd" id="9_downstream"]
+[ext_resource type="Script" path="res://scripts/opening/opening_river_visuals.gd" id="10_river_visuals"]
 
 [sub_resource type="BoxShape3D" id="TeguHurtbox"]
 size = Vector3(0.59, 0.37, 1.57)
@@ -98,6 +101,30 @@ position = Vector3(-9.6, 0.735, 20.2)
 
 [node name="Regroup" type="Marker3D" parent="WhitewoodRescue"]
 position = Vector3(0.6, 0.2, 25.8)
+
+[node name="FlankRoutes" type="Node3D" parent="WhitewoodRescue"]
+
+[node name="East" type="Node3D" parent="WhitewoodRescue/FlankRoutes"]
+
+[node name="Start" type="Marker3D" parent="WhitewoodRescue/FlankRoutes/East"]
+position = Vector3(7, 0.735, 11.3)
+
+[node name="Bank" type="Marker3D" parent="WhitewoodRescue/FlankRoutes/East"]
+position = Vector3(3.7, 0.735, 11.3)
+
+[node name="WaterEntry" type="Marker3D" parent="WhitewoodRescue/FlankRoutes/East"]
+position = Vector3(3.05, 0.19, 11.3)
+
+[node name="Pressure" type="Marker3D" parent="WhitewoodRescue/FlankRoutes/East"]
+position = Vector3(1.05, 0.19, 12.25)
+
+[node name="Upstream" type="Node3D" parent="WhitewoodRescue/FlankRoutes"]
+
+[node name="Start" type="Marker3D" parent="WhitewoodRescue/FlankRoutes/Upstream"]
+position = Vector3(-1.55, 0.19, 1.4)
+
+[node name="Pressure" type="Marker3D" parent="WhitewoodRescue/FlankRoutes/Upstream"]
+position = Vector3(-1.15, 0.19, 8.75)
 
 [node name="JaguarCounter" type="Node3D" parent="."]
 script = ExtResource("5_counter")
@@ -197,6 +224,32 @@ collision_mask = 0
 
 [node name="Shape" type="CollisionShape3D" parent="DownstreamGate"]
 shape = SubResource("DownstreamBoundary")
+
+[node name="Downstream" type="Node3D" parent="."]
+script = ExtResource("9_downstream")
+guard_scene = ExtResource("8_guard")
+opening_inlet = Rect2(-4, 7, 8.35, 8.001)
+shore_openings = Array[NodePath]([NodePath("TerrainRoot/Boundary/Shore_12_05_207"), NodePath("TerrainRoot/Boundary/Shore_12_06_208"), NodePath("TerrainRoot/Boundary/Shore_12_07_209"), NodePath("TerrainRoot/Boundary/Shore_12_08_210"), NodePath("TerrainRoot/Boundary/Shore_12_09_211"), NodePath("TerrainRoot/Boundary/Shore_12_10_212"), NodePath("TerrainRoot/Dressing/S00C/Escarpment/Rim_01"), NodePath("TerrainRoot/Dressing/S00C/Escarpment/Rim_02"), NodePath("TerrainRoot/Dressing/S00C/Escarpment/Rim_03")])
+
+[node name="GuardTerrainOrigin" type="Marker3D" parent="Downstream"]
+position = Vector3(-4.5, 0.135, 121.7)
+rotation = Vector3(0, 3.1415927, 0)
+
+[node name="RiverVisuals" type="Node3D" parent="Downstream"]
+script = ExtResource("10_river_visuals")
+bank_sections = PackedVector4Array(-18, -7, 3, 0.56, -15, -7.5, 3.55, 0.58, -11, -7.65, 3.95, 0.63, -7, -7, 4, 0.68, -3.5, -5.55, 3.93, 0.68, -1, -4.25, 3.84, 0.64, 0, -3.97, 3.82, 0.62, 1.5, -4.25, 3.77, 0.65, 3.6, -4.8, 4.22, 0.78, 6.5, -5.65, 5.5, 0.72, 9.8, -6.85, 7.3, -0.65, 13, -9.2, 10.55, -0.92, 17, -12, 14.5, -1.10)
+bank_trees = {
+"Horizon_02_0_0": Vector3(11.8, -3.7, 0.6),
+"Horizon_02_0_1": Vector3(7.3, -8, 0.42),
+"Horizon_02_0_2": Vector3(9.2, -0.9, 0.62),
+"Horizon_02_0_3": Vector3(6.1, -3.2, 0.51),
+"Horizon_02_0_4": Vector3(-10.3, -14.9, 0.27),
+"Horizon_02_1_0": Vector3(17.3, -10.2, 0.48),
+"Horizon_02_1_3": Vector3(9, -12.4, 0.35),
+"Horizon_02_1_4": Vector3(-8.9, -9.1, 0.42),
+"Horizon_03_0_0": Vector3(-9.7, -2.4, 0.64),
+"Horizon_03_1_1": Vector3(-12.7, -6.2, 0.54)
+}
 
 [editable path="Bay"]
 [editable path="Bay/Props"]

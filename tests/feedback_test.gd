@@ -114,10 +114,25 @@ func _run() -> void:
 	_check(probe.pulses.size() == count, "unfocused semantic events cannot restart hardware")
 	manager._notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
 	_check(probe.pulses.size() == count, "focus return does not replay old output")
+	_check(manager.emit_event("return_home") and probe.pulses.size() == count + 1
+		and not manager._player.playing, "return begins with its normal rumble and no tone")
+	manager._process(1.0)
+	_check(manager.emit_event("jaguar_lost_target") and manager._player.playing,
+		"the jaguar event can still use the shared tone profile")
+	manager._process(1.0)
+	var guard_audio: Array[StringName] = []
+	var guard_haptics: Array[StringName] = []
+	manager.guard_audio_requested.connect(func(event, _quality): guard_audio.append(event))
+	manager.guard_haptic_requested.connect(func(event, _quality): guard_haptics.append(event))
+	manager.report_guard_event(&"forced_return", &"guard")
+	manager.report_guard_event(&"reunion", &"gentle")
+	_check(guard_audio == [&"reunion"] and guard_haptics == [&"forced_return", &"reunion"],
+		"guard return suppresses only the return audio request")
 	manager.emit_event("attack_strong")
 	probe.connected = false
 	manager._process(1.0)
-	_check(manager.emit_event("return_home") and manager.history[0].contains("no rumble request"), "disconnect mid-pulse degrades safely to audio/UI")
+	_check(manager.emit_event("return_home") and manager.history[0].contains("no audio or rumble request")
+		and not manager._player.playing, "a disconnected adapter leaves a silent return event")
 	_check(not manager.emit_event("unknown") and not manager.emit_event("attack_weak", NAN), "invalid events rejected")
 	manager.reset()
 	_check(manager.history.is_empty() and not manager._player.playing, "reset clears output and history")
@@ -151,7 +166,7 @@ func _run() -> void:
 	manager._process(1.0)
 	game.state = game.State.RETURN
 	game._update_feedback(0.1, game.mother.position)
-	_check("return_home" in events, "RETURN transition emits home cue")
+	_check("return_home" in events and not manager._player.playing, "RETURN reports the transition without a tone")
 	manager._process(1.0)
 	game._update_feedback(1.0, game.mother.position - Vector3(1, 0, 0))
 	_check("water_ripple" in events, "actual displacement emits bounded ripple")

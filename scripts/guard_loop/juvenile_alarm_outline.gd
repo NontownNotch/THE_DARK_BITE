@@ -45,11 +45,13 @@ func bind(displays: Array[Node3D]) -> void:
 	set_alarm(false)
 
 
-func set_alarm(enabled: bool) -> void:
+func set_alarm(enabled: bool, indices: Array[int] = []) -> void:
 	visible = enabled
 	set_process(enabled)
-	for mask in _masks:
-		mask.render_target_update_mode = SubViewport.UPDATE_ALWAYS if enabled else SubViewport.UPDATE_DISABLED
+	for index in _masks.size():
+		var selected := indices.is_empty() or index in indices
+		_outlines[index].visible = selected
+		_masks[index].render_target_update_mode = SubViewport.UPDATE_ALWAYS if enabled and selected else SubViewport.UPDATE_DISABLED
 
 
 func _process(_delta: float) -> void:
@@ -58,6 +60,8 @@ func _process(_delta: float) -> void:
 		return
 	var drawing_size := Vector2i(get_viewport().get_visible_rect().size).max(Vector2i(2, 2))
 	for index in _masks.size():
+		if not _outlines[index].visible:
+			continue
 		var mask := _masks[index]
 		if mask.size != drawing_size:
 			mask.size = drawing_size

@@ -31,11 +31,23 @@ var _tegu_paused_total := 0.0
 func bind(round_root) -> void:
 	_guard = round_root
 	_rng.randomize()
+	_guard.alarm.alarm_ended.connect(_on_alarm_ended)
+	_guard.jaguar.sortie_succeeded.connect(_request_reset)
+
+
+func start_initial_countdowns() -> void:
+	if not _waits.is_empty():
+		return
 	var now: float = _guard.alarm.clock.call()
 	_select_wait(now)
 	_guard.jaguar.schedule_first_spawn(now)
-	_guard.alarm.alarm_ended.connect(_on_alarm_ended)
-	_guard.jaguar.sortie_succeeded.connect(_request_reset)
+
+
+func cancel_initial_countdowns() -> void:
+	_waits.clear()
+	_started_at = 0.0
+	_extra_wait = 0.0
+	_guard.jaguar.cancel_first_spawn()
 
 
 func advance() -> void:
@@ -91,7 +103,8 @@ func _tegu_time(now: float) -> float:
 
 
 func _on_alarm_ended(_species: StringName) -> void:
-	_reunion_reset_pending = true
+	if not _guard._is_directed():
+		_reunion_reset_pending = true
 
 
 func _request_reset() -> void:

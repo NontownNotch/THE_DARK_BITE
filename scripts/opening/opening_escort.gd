@@ -22,7 +22,7 @@ var _jaguar
 var _edge_id := 0
 var _group: Array[MeshInstance3D] = []
 var _progress_m := PackedFloat32Array()
-var _settled: Array[bool] = []
+var _guides := PackedVector3Array()
 var _finish_m := 0.0
 var _approach_curve: Curve3D
 var _approach_end_m := 0.0
@@ -75,7 +75,7 @@ func _update_cave_access(_ticket: Vector3i, _prompt: String) -> void:
 func reset() -> void:
 	_group.clear()
 	_progress_m.clear()
-	_settled.clear()
+	_guides.clear()
 	_departure_elapsed = 0.0
 	arrived_count = 0
 	at_bypass_controls = false
@@ -93,7 +93,6 @@ func stage_at_refuge() -> void:
 		var juvenile := group[index]
 		juvenile.global_position = _juvenile_point(slot, slot, index, group.size())
 		juvenile.position.y -= juvenile.get_aabb().size.y * 0.5
-		juvenile.get_node("JuvenileVisual").show_alarm(false)
 
 
 func steer(intent: Dictionary, delta: float, auto_to_bypass := false) -> Dictionary:
@@ -208,7 +207,7 @@ func _begin_swimming() -> void:
 		return _project(a.global_position) > _project(b.global_position))
 	for juvenile in _group:
 		_progress_m.append(_project(juvenile.global_position))
-		_settled.append(false)
+		_guides.append(juvenile.global_position)
 	var wider := _camera_profile
 	wider.x += camera_extra_arm_m
 	_opening.camera_rig.default_profile = wider
@@ -221,30 +220,28 @@ func _advance_group(delta: float) -> void:
 	for index in _group.size():
 		var formation: Vector2 = JUVENILE_FORMATION[index]
 		var setback := follow_gap_m * formation.x
-		if _settled[index] or _departure_elapsed < setback / swim_speed_mps:
+		if _departure_elapsed < setback / swim_speed_mps \
+				or _group[index].global_position.distance_to(_guides[index]) > follow_gap_m:
 			continue
 		var slot := _finish_m - setback
 		var underway := _docking_weight(_progress_m[index], slot)
 		var step := swim_speed_mps * lerpf(0.5, 1.0, underway) * delta
-		var juvenile := _group[index]
 		var join := _juvenile_point(_progress_m[index], slot, index, _group.size())
-		if juvenile.global_position.distance_to(join) <= step:
+		if _guides[index].distance_to(join) <= step:
 			_progress_m[index] = move_toward(_progress_m[index], slot, step)
 		var target := _juvenile_point(_progress_m[index], slot, index, _group.size())
-		var offset := target - juvenile.global_position
-		if not offset.slide(Vector3.UP).is_zero_approx():
-			juvenile.rotation.y = atan2(-offset.x, -offset.z)
-		juvenile.global_position = juvenile.global_position.move_toward(target, step)
-		if not is_equal_approx(_progress_m[index], slot) or not juvenile.global_position.is_equal_approx(target) or not _in_refuge(target):
-			continue
-		_settled[index] = true
-		arrived_count += 1
+		_guides[index] = _guides[index].move_toward(target, step)
+	_opening.opening_juveniles.advance_guided(_group, _guides, swim_speed_mps * delta, delta)
+	arrived_count = 0
+	for index in _group.size():
+		var slot: float = _finish_m - follow_gap_m * JUVENILE_FORMATION[index].x
+		if is_equal_approx(_progress_m[index], slot) and _in_refuge(_group[index].global_position):
+			arrived_count += 1
 	if arrived_count != _group.size() or not _in_refuge(_opening.mother.global_position):
 		return
 	if _opening.flow.report(_opening.flow.ticket(), &"all_juveniles_in_refuge", &"escort/physical_arrival"):
 		_opening.care_position = _refuge.global_position
 		for juvenile in _group:
-			juvenile.get_node("JuvenileVisual").show_alarm(false)
 			juvenile.position.y -= juvenile.get_aabb().size.y * 0.5
 		_opening.camera_rig.default_profile = _camera_profile
 

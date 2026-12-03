@@ -1,6 +1,6 @@
 # 声音、震动与环境触觉
 
-开场警报用幼体身边的水纹定位，屏幕右上角用字母 **A** 占位。同一次遇险可播放短鸣并发出手柄提示。静音时仍能看到字母和水纹。给豹听见的线索由玩法单独决定，换短鸣音轨时照常使用已有警报与救援流程。
+开场复用守护警报的描边、弱强叫声和方向心跳。声源随正在报警的幼体移动，多只报警时取其中心。安静的幼体保持平时游姿，白木和避难湾的单只呼救另有水纹和右上角 **A**。解警停止叫声和心跳，豹能听到的线索仍由遭遇逻辑发出。
 
 第 8 幕母鳄每次被豹实际咬中，按来袭侧缩身并短暂显示「母鳄被咬中」。短声与手柄震动沿用现有咬击配置和警报优先级。窗口听感及手柄震动待验。[受击试玩](../../../docs/opening/PLAYTEST.md#o07-绕后与活体退场)
 
@@ -31,11 +31,13 @@
 
 ## 当前反馈规则
 
-守护中的活豹会间歇发出低吼。每次随机选择一只在场豹与一段叫声，播放期间声音跟随该豹的位置。叫声使用独立声部。其他生物的警报生效时停止豹叫（含准备扑咬声），解除后普通叫声重新随机计时。
+母鳄开始自主返航时，返航事件只提供状态和触觉反馈。
 
-豹在橙色巢区警戒圈内准备扑幼体或母鳄时，用另一段低吼替换普通叫声。每次准备播放一次，若转入扑咬则让低吼自然收尾。取消准备、离圈或回合中断时停止。
+开场和守护中的活豹会间歇发出低吼。每次随机选择一只在场豹与一段叫声，播放期间声音跟随该豹的位置。叫声使用独立声部。其他生物的警报生效时停止豹叫（含准备扑咬声），解除后普通叫声重新随机计时。
 
-守护中有活豹在场且母鳄停稳时，偶尔从一只豹的当前位置听见断枝或水中脚步，同时按相同方位感到手柄的短震。母鳄移动、转身，进入警报或团聚时结束提示。
+豹在橙色巢区警戒圈内准备扑幼体或母鳄时，用另一段低吼替换普通叫声。每次准备播放一次，若转入扑咬则让低吼自然收尾。取消准备、离圈或回合中断时停止。开场正面反击前和避难湾内等待扑咬时也使用准备声。
+
+开场或守护中有活豹在场且母鳄停稳时，偶尔从一只豹的当前位置听见断枝或水中脚步，手柄收到同方位的短震请求。母鳄移动、转身或进入警报、团聚时结束提示。教学暂停、重开和豹离场会清理等待与反馈。
 
 警报解除后，母鳄靠近幼体且团聚成功时，DualSense 从幼体群实时中心感到轻柔的布料触觉。近身环游或迟到的团聚靠拢期间循环播放。离开幼体、团聚阶段结束或再次报警时停止。
 
@@ -125,7 +127,7 @@ flowchart LR
 | <a id="par-feedback-profile-return_home-duration"></a>**PAR-FEEDBACK-PROFILE-RETURN_HOME-DURATION**<br>return_home事件：持续时间<br>语义反馈事件叶项；总倍率/请求强度/优先级门控后才发出，不是设备体感实测 | 0.25 → 0.25 | UNVERIFIED | s<br>UNKNOWN | ↑专用数值须结合使用分支/公式分析，不推断统一效果。<br>↓同上；修改前核对依赖。 | UNKNOWN / IMPLEMENTED |
 | <a id="par-feedback-profile-return_home-priority"></a>**PAR-FEEDBACK-PROFILE-RETURN_HOME-PRIORITY**<br>return_home事件：优先级<br>语义反馈事件叶项；总倍率/请求强度/优先级门控后才发出，不是设备体感实测 | 2 → 2 | UNVERIFIED | 序位<br>UNKNOWN | ↑专用数值须结合使用分支/公式分析，不推断统一效果。<br>↓同上；修改前核对依赖。 | UNKNOWN / IMPLEMENTED |
 | <a id="par-feedback-profile-return_home-strong_motor"></a>**PAR-FEEDBACK-PROFILE-RETURN_HOME-STRONG_MOTOR**<br>return_home事件：强马达幅度<br>语义反馈事件叶项；总倍率/请求强度/优先级门控后才发出，不是设备体感实测 | 0.04 → 0.04 | UNVERIFIED | 归一化幅度<br>0…1（发送层限制，表本身无Inspector） | ↑专用数值须结合使用分支/公式分析，不推断统一效果。<br>↓同上；修改前核对依赖。 | UNKNOWN / IMPLEMENTED |
-| <a id="par-feedback-profile-return_home-tone_hz"></a>**PAR-FEEDBACK-PROFILE-RETURN_HOME-TONE_HZ**<br>return_home事件：程序音基频<br>语义反馈事件叶项；总倍率/请求强度/优先级门控后才发出，不是设备体感实测 | 620.0 → 620.0 | UNVERIFIED | Hz<br>UNKNOWN | ↑专用数值须结合使用分支/公式分析，不推断统一效果。<br>↓同上；修改前核对依赖。 | UNKNOWN / IMPLEMENTED |
+| <a id="par-feedback-profile-return_home-tone_hz"></a>**PAR-FEEDBACK-PROFILE-RETURN_HOME-TONE_HZ**<br>return_home配置：程序音基频<br>供复用 return_home 配置的豹事件生成程序音，母鳄自主返航关闭提示音 | 620.0 → 620.0 | UNVERIFIED | Hz<br>UNKNOWN | ↑专用数值须结合使用分支/公式分析，不推断统一效果。<br>↓同上；修改前核对依赖。 | UNKNOWN / IMPLEMENTED |
 | <a id="par-feedback-profile-return_home-weak_motor"></a>**PAR-FEEDBACK-PROFILE-RETURN_HOME-WEAK_MOTOR**<br>return_home事件：弱马达幅度<br>语义反馈事件叶项；总倍率/请求强度/优先级门控后才发出，不是设备体感实测 | 0.12 → 0.12 | UNVERIFIED | 归一化幅度<br>0…1（发送层限制，表本身无Inspector） | ↑专用数值须结合使用分支/公式分析，不推断统一效果。<br>↓同上；修改前核对依赖。 | UNKNOWN / IMPLEMENTED |
 | <a id="par-feedback-profile-threat_fade-duration"></a>**PAR-FEEDBACK-PROFILE-THREAT_FADE-DURATION**<br>threat_fade事件：持续时间<br>语义反馈事件叶项；总倍率/请求强度/优先级门控后才发出，不是设备体感实测 | 0.18 → 0.18 | UNVERIFIED | s<br>UNKNOWN | ↑专用数值须结合使用分支/公式分析，不推断统一效果。<br>↓同上；修改前核对依赖。 | UNKNOWN / IMPLEMENTED |
 | <a id="par-feedback-profile-threat_fade-priority"></a>**PAR-FEEDBACK-PROFILE-THREAT_FADE-PRIORITY**<br>threat_fade事件：优先级<br>语义反馈事件叶项；总倍率/请求强度/优先级门控后才发出，不是设备体感实测 | 2 → 2 | UNVERIFIED | 序位<br>UNKNOWN | ↑专用数值须结合使用分支/公式分析，不推断统一效果。<br>↓同上；修改前核对依赖。 | UNKNOWN / IMPLEMENTED |
@@ -401,15 +403,15 @@ flowchart LR
 
 先判断事件优先级，再将事件配置幅度乘请求强度和总倍率；低优先不无限叠加。
 
-计算顺序：played=focused AND (priority>=current_priority OR remaining<=0); rumble=profile_motor*clamp(strength,0,1)*rumble_gain; threat_fade用enemy_weight=strength、offspring_weight=1-strength; tone另乘audio_gain
+计算顺序：played=focused AND (priority>=current_priority OR remaining<=0); rumble=profile_motor*clamp(strength,0,1)*rumble_gain; threat_fade用enemy_weight=strength、offspring_weight=1-strength; tone_played=played AND play_audio AND event!=return_home AND audio_gain>0 AND player_ready；tone另乘audio_gain
 
 取整：浮点计算；未显式取整。限制：以表达式中的clamp/min/max及使用条件为准。条件：当前源码分支；动态场景结果不据此冒充实测。
 
-例子：强攻击弱马达 .50×1×.7=.35。母鳄受击沿用 attack_weak，在 strength=1 和默认倍率 .7 时，弱马达 .32×.7=.224，强马达 .24×.7=.168，时长 .14 s。请求受优先级控制，硬件体感 UNVERIFIED。
+例子：强攻击弱马达 .50×1×.7=.35。母鳄受击沿用 attack_weak，在 strength=1 和默认倍率 .7 时，弱马达 .32×.7=.224，强马达 .24×.7=.168，时长 .14 s。自主返航通过优先级门控后仍请求震动，程序音关闭。硬件体感 UNVERIFIED。
 
 输入参数ID：PAR-FEEDBACK-FEEDBACK_MANAGER-PROFILES、PAR-FEEDBACK-FEEDBACK_MANAGER-RUMBLE_GAIN、PAR-FEEDBACK-FEEDBACK_MANAGER-AUDIO_GAIN、PAR-FEEDBACK-PROFILE-OFFSPRING_WARNING-WEAK_MOTOR、PAR-FEEDBACK-PROFILE-OFFSPRING_WARNING-STRONG_MOTOR、PAR-FEEDBACK-PROFILE-OFFSPRING_WARNING-DURATION、PAR-FEEDBACK-PROFILE-OFFSPRING_WARNING-TONE_HZ、PAR-FEEDBACK-PROFILE-OFFSPRING_WARNING-PRIORITY、PAR-FEEDBACK-PROFILE-WATER_RIPPLE-WEAK_MOTOR、PAR-FEEDBACK-PROFILE-WATER_RIPPLE-STRONG_MOTOR、PAR-FEEDBACK-PROFILE-WATER_RIPPLE-DURATION、PAR-FEEDBACK-PROFILE-WATER_RIPPLE-TONE_HZ、PAR-FEEDBACK-PROFILE-WATER_RIPPLE-PRIORITY、PAR-FEEDBACK-PROFILE-ATTACK_WEAK-WEAK_MOTOR、PAR-FEEDBACK-PROFILE-ATTACK_WEAK-STRONG_MOTOR、PAR-FEEDBACK-PROFILE-ATTACK_WEAK-DURATION、PAR-FEEDBACK-PROFILE-ATTACK_WEAK-TONE_HZ、PAR-FEEDBACK-PROFILE-ATTACK_WEAK-PRIORITY、PAR-FEEDBACK-PROFILE-ATTACK_STRONG-WEAK_MOTOR、PAR-FEEDBACK-PROFILE-ATTACK_STRONG-STRONG_MOTOR、PAR-FEEDBACK-PROFILE-ATTACK_STRONG-DURATION、PAR-FEEDBACK-PROFILE-ATTACK_STRONG-TONE_HZ、PAR-FEEDBACK-PROFILE-ATTACK_STRONG-PRIORITY、PAR-FEEDBACK-PROFILE-THREAT_FADE-WEAK_MOTOR、PAR-FEEDBACK-PROFILE-THREAT_FADE-STRONG_MOTOR、PAR-FEEDBACK-PROFILE-THREAT_FADE-DURATION、PAR-FEEDBACK-PROFILE-THREAT_FADE-TONE_HZ、PAR-FEEDBACK-PROFILE-THREAT_FADE-PRIORITY、PAR-FEEDBACK-PROFILE-RETURN_HOME-WEAK_MOTOR、PAR-FEEDBACK-PROFILE-RETURN_HOME-STRONG_MOTOR、PAR-FEEDBACK-PROFILE-RETURN_HOME-DURATION、PAR-FEEDBACK-PROFILE-RETURN_HOME-TONE_HZ、PAR-FEEDBACK-PROFILE-RETURN_HOME-PRIORITY。输出是上述表达式的结果；不是另一个独立维护的配置值。
 
-代码来源：scripts/feedback/feedback_manager.gd:emit_event/_tone / scripts/opening/opening_ambush.gd / tests/opening_ambush_test.gd。公式状态：UNKNOWN；O07 无窗口定向回放验证两次受击各触发一次可播放反馈事件。实际听感和硬件体感 UNVERIFIED。其他分支按各自证据。。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
+代码来源：scripts/feedback/feedback_manager.gd:emit_event/_tone / scripts/opening/opening_ambush.gd / tests/opening_ambush_test.gd / tests/feedback_test.gd / tests/opening_reunion_test.gd。公式状态：UNKNOWN；O07 无窗口定向回放验证两次受击各触发一次可播放反馈事件。实际听感和硬件体感 UNVERIFIED。O28 无窗口验证自主返航和守护模式的返航音频门控。其他分支按各自证据。。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
 
 #### F-FEEDBACK-WATER — 速度驱动的水流与根系叠加
 
@@ -480,6 +482,48 @@ Jaguar confirmation/chase/search/lost target/splash/recovery/patrol alias existi
 输入参数ID：PAR-FEEDBACK-FEEDBACK_MANAGER-FADE_INTERVAL、PAR-FEEDBACK-FEEDBACK_MANAGER-WARNING_INTERVAL、PAR-FEEDBACK-PROFILE-WATER_RIPPLE-WEAK_MOTOR、PAR-FEEDBACK-PROFILE-WATER_RIPPLE-STRONG_MOTOR、PAR-FEEDBACK-PROFILE-WATER_RIPPLE-DURATION、PAR-FEEDBACK-PROFILE-WATER_RIPPLE-TONE_HZ、PAR-FEEDBACK-PROFILE-WATER_RIPPLE-PRIORITY、PAR-FEEDBACK-PROFILE-ATTACK_WEAK-WEAK_MOTOR、PAR-FEEDBACK-PROFILE-ATTACK_WEAK-STRONG_MOTOR、PAR-FEEDBACK-PROFILE-ATTACK_WEAK-DURATION、PAR-FEEDBACK-PROFILE-ATTACK_WEAK-TONE_HZ、PAR-FEEDBACK-PROFILE-ATTACK_WEAK-PRIORITY、PAR-FEEDBACK-PROFILE-ATTACK_STRONG-WEAK_MOTOR、PAR-FEEDBACK-PROFILE-ATTACK_STRONG-STRONG_MOTOR、PAR-FEEDBACK-PROFILE-ATTACK_STRONG-DURATION、PAR-FEEDBACK-PROFILE-ATTACK_STRONG-TONE_HZ、PAR-FEEDBACK-PROFILE-ATTACK_STRONG-PRIORITY、PAR-FEEDBACK-PROFILE-THREAT_FADE-WEAK_MOTOR、PAR-FEEDBACK-PROFILE-THREAT_FADE-STRONG_MOTOR、PAR-FEEDBACK-PROFILE-THREAT_FADE-DURATION、PAR-FEEDBACK-PROFILE-THREAT_FADE-TONE_HZ、PAR-FEEDBACK-PROFILE-THREAT_FADE-PRIORITY、PAR-FEEDBACK-PROFILE-RETURN_HOME-WEAK_MOTOR、PAR-FEEDBACK-PROFILE-RETURN_HOME-STRONG_MOTOR、PAR-FEEDBACK-PROFILE-RETURN_HOME-DURATION、PAR-FEEDBACK-PROFILE-RETURN_HOME-TONE_HZ、PAR-FEEDBACK-PROFILE-RETURN_HOME-PRIORITY。输出是上述表达式的结果；不是另一个独立维护的配置值。
 
 代码来源：scripts/level01/jaguar_integration.gd; scripts/feedback/feedback_manager.gd; tests/jaguar_integration_test.gd。公式状态：PROPOSED；Controlled weight transition and 51 existing feedback checks; real sound/haptics UNVERIFIED。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
+
+#### F-FEEDBACK-JAGUAR-CALL-TIMING — 美洲豹随机叫声间隔
+
+
+
+计算顺序：等待 = Uniform(max(0,min(x,y)),max(0,max(x,y)))，x/y 为 call_gap_seconds。
+
+取整：浮点秒，第一个达到截止的有效物理帧触发。。限制：普通低吼默认等待 10–14 秒。准备声与普通低吼共用一条声音通道。。条件：开场和守护共用发声路径。存在活豹，且没有其他动物的警报或教学暂停。。
+
+例子：低吼在 6.0 秒播完，抽到 12.0 秒，则下一声约在 18.0 秒开始。
+
+输入参数ID：PAR-FEEDBACK-JAGUAR-CALL-GAP-SECONDS、PAR-ENCOUNTERS-ENEMY-NEST_DANGER_RADIUS、PAR-ENCOUNTERS-GUARD-JAGUAR-JUVENILE-ATTACK-PAUSE-SECONDS。输出是上述表达式的结果；不是另一个独立维护的配置值。
+
+代码来源：scripts/feedback/jaguar_calls.gd / scripts/guard_loop/guard_loop.gd / scripts/guard_loop/guard_jaguar.gd / scripts/opening/opening_sequence.gd / scripts/opening/opening_counter.gd / scripts/opening/opening_refuge_threat.gd / logs/agent_workflow/o26_opening_jaguar_audio/summary.md。公式状态：PROPOSED；守护规则定向回归及开场活豹、准备声、中断与位置核对通过。耳机实听 UNVERIFIED。。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
+
+#### F-FEEDBACK-JAGUAR-TWIG-SYNC — 断枝和水步声音与一次性触觉对齐
+
+
+
+计算顺序：等待帧=max(0,round((Godot 距下次混音秒数+输出延迟秒数)×RATE)−手柄已排队帧)。每侧 PCM 叠加分量 = round(对应录音样本 × SpatialHearing 同侧系数 × TWIG_GAIN)。
+
+取整：Python round，中点到偶数。等待和偏移以 48 kHz 样本帧计。。限制：现有桥对传入延迟采用 MAX_SECONDS 边界。最终叠加按 PCM16 限幅。。条件：开场或守护的断枝、水步已启动，且 USB DualSense PCM 桥就绪。。
+
+例子：音频预计 50 帧后出声、手柄已排队 37 帧，额外等待 13 帧。录音样本 1000、同侧系数 0.5 时，混音前分量由 500 变为 1000。
+
+输入参数ID：PAR-FEEDBACK-HAPTIC_PCM-RATE、PAR-FEEDBACK-HAPTIC_PCM-MAX_SECONDS、PAR-FEEDBACK-HAPTIC_ENVIRONMENT-CONTROL_LEASE、PAR-FEEDBACK-SPATIAL-HALF-DISTANCE、PAR-FEEDBACK-JAGUAR-TWIG-GAP-SECONDS、PAR-FEEDBACK-JAGUAR-TWIG-HAPTIC-GAIN。输出是上述表达式的结果；不是另一个独立维护的配置值。
+
+代码来源：scripts/guard_loop/guard_loop.gd / scripts/feedback/feedback_manager.gd / scripts/input/dualsense_adapter.gd / bridge/haptic_bridge.py / bridge/haptic_juvenile_heartbeat.py。公式状态：PROPOSED；软件核对同一事件、空间系数、帧等待和单次 PCM。实机端到端同步 UNVERIFIED。 O26 在开场定向核对同位置的一次触觉请求及停止请求。。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
+
+#### F-FEEDBACK-JAGUAR-TWIG-TIMING — 停稳后的美洲豹断枝和水步声
+
+
+
+计算顺序：等待 = Uniform(max(0,min(x,y)),max(0,max(x,y)))，其中 x/y 为 jaguar_twig_gap_seconds。
+
+取整：浮点秒，首个达到截止的有效物理帧触发。。限制：默认等待 8–12 秒，当前段完成前不再触发。。条件：开场或守护有在场活豹，母鳄没有水平位移或转向，当前无警报或团聚。。
+
+例子：停稳后抽到 10 秒，连续满足条件满 10 秒时从一只在场豹的位置发声。
+
+输入参数ID：PAR-FEEDBACK-JAGUAR-TWIG-GAP-SECONDS。输出是上述表达式的结果；不是另一个独立维护的配置值。
+
+代码来源：scripts/guard_loop/guard_loop.gd / scripts/guard_loop/guard_sortie.gd / scripts/opening/opening_sequence.gd / tests/spatial_hearing_test.gd / logs/agent_workflow/o26_opening_jaguar_audio/summary.md。公式状态：PROPOSED；开场及守护定向检查已测。耳机听感、USB 体感 UNVERIFIED。。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
 
 ### 改数值之前
 

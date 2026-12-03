@@ -73,19 +73,55 @@
     "runtime_effective_value": "守护副本默认 10–14 秒。实际耳机听感 UNVERIFIED。",
     "scene_overrides": [],
     "runtime_assignments": [],
-    "formula_ids": ["F-FEEDBACK-JAGUAR-CALL-TIMING"],
+    "formula_ids": [
+        "F-FEEDBACK-JAGUAR-CALL-TIMING"
+    ],
     "calculation_dependencies": [],
-    "affected_modules": ["scripts/feedback/jaguar_calls.gd","scripts/guard_loop/guard_loop.gd"],
+    "affected_modules": [
+        "scripts/feedback/jaguar_calls.gd",
+        "scripts/guard_loop/guard_loop.gd",
+        "scripts/opening/opening_sequence.gd"
+    ],
     "history": [
-        {"date":"2026-12-02","git_commit":"5bf6014 + workspace","before":"N/A","after":"3–7 s","reason":"为独立豹叫设置随机等待。","approval":"PROPOSED"},
-        {"date":"2026-12-02","git_commit":"55aa694 + workspace","before":"3–7 s","after":"6–14 s","reason":"按用户指示将随机等待的两个端点都加倍。","approval":"CONFIRMED"},
-        {"date":"2026-12-02","git_commit":"55aa694 + workspace","before":"6–14 s","after":"10–14 s","reason":"采用用户指定的美洲豹随机叫声间隔。","approval":"CONFIRMED"}
+        {
+            "date": "2026-12-02",
+            "git_commit": "5bf6014 + workspace",
+            "before": "N/A",
+            "after": "3–7 s",
+            "reason": "为独立豹叫设置随机等待。",
+            "approval": "PROPOSED"
+        },
+        {
+            "date": "2026-12-02",
+            "git_commit": "55aa694 + workspace",
+            "before": "3–7 s",
+            "after": "6–14 s",
+            "reason": "按用户指示将随机等待的两个端点都加倍。",
+            "approval": "CONFIRMED"
+        },
+        {
+            "date": "2026-12-02",
+            "git_commit": "55aa694 + workspace",
+            "before": "6–14 s",
+            "after": "10–14 s",
+            "reason": "采用用户指定的美洲豹随机叫声间隔。",
+            "approval": "CONFIRMED"
+        },
+        {
+            "date": "2026-12-03",
+            "commit": "fafef95 + O26 workspace",
+            "before": "Vector2(10.0, 14.0)",
+            "after": "Vector2(10.0, 14.0)",
+            "reason": "共享现有参数到开场实际豹位和母鳄动作。",
+            "source": "logs/agent_workflow/o26_opening_jaguar_audio/summary.md"
+        }
     ],
     "git_commit": "55aa694 + workspace",
     "design_status": "CONFIRMED",
     "implementation_status": "IMPLEMENTED",
     "last_verified": "2026-12-02",
-    "verification_scope": "守护入口核对 10–14 秒等待、三段无放回、活豹位置和准备声优先。"
+    "verification_scope": "守护入口核对 10–14 秒等待、三段无放回、活豹位置和准备声优先。 O26 开场活豹开始共用 10–14 秒计时，使用相同叫声、准备声和停止门禁。",
+    "use_conditions": "开场及守护副本共用，不变更参数默认值。"
 },
 {
     "parameter_id": "PAR-FEEDBACK-JAGUAR-TWIG-HAPTIC-GAIN",
@@ -160,19 +196,57 @@
     "runtime_effective_value": "守护副本的断枝与水步共用 8–12 秒随机等待。耳机和手柄实机 UNVERIFIED。",
     "scene_overrides": [],
     "runtime_assignments": [],
-    "formula_ids": ["F-FEEDBACK-JAGUAR-TWIG-TIMING", "F-FEEDBACK-JAGUAR-TWIG-SYNC"],
+    "formula_ids": [
+        "F-FEEDBACK-JAGUAR-TWIG-TIMING",
+        "F-FEEDBACK-JAGUAR-TWIG-SYNC"
+    ],
     "calculation_dependencies": [],
-    "affected_modules": ["scripts/guard_loop/guard_loop.gd", "scripts/guard_loop/guard_sortie.gd", "scripts/feedback/spatial_hearing.gd"],
+    "affected_modules": [
+        "scripts/guard_loop/guard_loop.gd",
+        "scripts/guard_loop/guard_sortie.gd",
+        "scripts/feedback/spatial_hearing.gd",
+        "scripts/opening/opening_sequence.gd"
+    ],
     "history": [
-        {"date":"2026-12-02","git_commit":"5bf6014 + workspace","before":"N/A","after":"2.0–5.0 s","reason":"给守护停稳时的断枝声设置随机等待。","approval":"PROPOSED"},
-        {"date":"2026-12-02","git_commit":"55aa694 + workspace","before":"2–5 s","after":"4–10 s","reason":"按用户指示将水步和断枝共用等待的两个端点都加倍。","approval":"CONFIRMED"},
-        {"date":"2026-12-02","git_commit":"55aa694 + workspace","before":"4–10 s","after":"8–12 s","reason":"采用用户指定的水步和断枝共用间隔。","approval":"CONFIRMED"}
+        {
+            "date": "2026-12-02",
+            "git_commit": "5bf6014 + workspace",
+            "before": "N/A",
+            "after": "2.0–5.0 s",
+            "reason": "给守护停稳时的断枝声设置随机等待。",
+            "approval": "PROPOSED"
+        },
+        {
+            "date": "2026-12-02",
+            "git_commit": "55aa694 + workspace",
+            "before": "2–5 s",
+            "after": "4–10 s",
+            "reason": "按用户指示将水步和断枝共用等待的两个端点都加倍。",
+            "approval": "CONFIRMED"
+        },
+        {
+            "date": "2026-12-02",
+            "git_commit": "55aa694 + workspace",
+            "before": "4–10 s",
+            "after": "8–12 s",
+            "reason": "采用用户指定的水步和断枝共用间隔。",
+            "approval": "CONFIRMED"
+        },
+        {
+            "date": "2026-12-03",
+            "commit": "fafef95 + O26 workspace",
+            "before": "Vector2(8.0, 12.0)",
+            "after": "Vector2(8.0, 12.0)",
+            "reason": "共享现有参数到开场实际豹位和母鳄动作。",
+            "source": "logs/agent_workflow/o26_opening_jaguar_audio/summary.md"
+        }
     ],
     "git_commit": "55aa694 + workspace",
     "design_status": "CONFIRMED",
     "implementation_status": "IMPLEMENTED",
     "last_verified": "2026-12-02",
-    "verification_scope": "Godot 守护定向核对 8–12 秒等待、五组声音和触觉配对及移动、警报和团聚门禁。"
+    "verification_scope": "Godot 守护定向核对 8–12 秒等待、五组声音和触觉配对及移动、警报和团聚门禁。 O26 开场接入相同的静止计时、五组素材及对应触觉请求，设备 UNVERIFIED。",
+    "use_conditions": "开场及守护副本共用，不变更参数默认值。"
 },
 {
     "parameter_id": "PAR-FEEDBACK-REUNION-CALL-GAP-SECONDS",
@@ -192,15 +266,43 @@
     "runtime_effective_value": "守护入口使用脚本默认 1.0–2.5 s。耳机实听 UNVERIFIED。",
     "scene_overrides": [],
     "runtime_assignments": [],
-    "formula_ids": ["F-FEEDBACK-REUNION-CALL-TIMING"],
-    "calculation_dependencies": ["PAR-FLOW-GUARD-REUNION-RADIUS-M"],
-    "affected_modules": ["scripts/feedback/spatial_hearing.gd", "scripts/guard_loop/guard_loop.gd"],
-    "history": [{"date":"2026-12-02","git_commit":"5bf6014 + workspace","before":"N/A","after":"1.0–2.5 s","reason":"团聚短叫声需在轮次内带随机停顿。","approval":"PROPOSED"}],
-    "git_commit": "5bf6014 + workspace",
+    "formula_ids": [
+        "F-FEEDBACK-REUNION-CALL-TIMING",
+        "F-FLOW-OPENING-REUNION"
+    ],
+    "calculation_dependencies": [
+        "PAR-FLOW-GUARD-REUNION-RADIUS-M"
+    ],
+    "affected_modules": [
+        "scripts/feedback/spatial_hearing.gd",
+        "scripts/guard_loop/guard_loop.gd"
+    ],
+    "history": [
+        {
+            "date": "2026-12-02",
+            "git_commit": "5bf6014 + workspace",
+            "before": "N/A",
+            "after": "1.0–2.5 s",
+            "reason": "团聚短叫声需在轮次内带随机停顿。",
+            "approval": "PROPOSED"
+        },
+        {
+            "date": "2026-12-03",
+            "git_commit": "O19 workspace",
+            "before": "Vector2(1.0, 2.5)",
+            "after": "Vector2(1.0, 2.5)",
+            "reason": "开场团聚调用同一个短叫声调度，沿用组中心定位和原间隔。",
+            "approval": "原正式数值状态保留"
+        }
+    ],
+    "git_commit": "O19 workspace",
     "design_status": "PROPOSED",
     "implementation_status": "IMPLEMENTED",
-    "last_verified": "2026-12-02",
-    "verification_scope": "Godot 守护入口定向验证停顿、轮换、定位和新警报清除。"
+    "last_verified": "2026-12-03",
+    "verification_scope": "Godot 守护入口定向验证停顿、轮换、定位和新警报清除。 O19 无窗口：开场团聚调用同一个短叫声调度，沿用组中心定位和原间隔。实窗与设备 UNVERIFIED。",
+    "evidence_refs": [
+        "logs/agent_workflow/o19_opening_reunion/summary.md"
+    ]
 },
 {
     "parameter_id": "PAR-FEEDBACK-GUARD-REUNION-HAPTIC-GAIN",
@@ -221,18 +323,63 @@
     "runtime_effective_value": "团聚 PCM 分量经原空间权重平滑后乘 8。USB 实机体感 UNVERIFIED。",
     "scene_overrides": [],
     "runtime_assignments": [],
-    "formula_ids": ["F-FEEDBACK-JUVENILE-HEARTBEAT"],
-    "calculation_dependencies": ["PAR-FEEDBACK-SPATIAL-HALF-DISTANCE", "PAR-FEEDBACK-HAPTIC_ENVIRONMENT-RESPONSE"],
-    "affected_modules": ["bridge/haptic_juvenile_heartbeat.py"],
-    "use_sites": [{"file":"bridge/haptic_juvenile_heartbeat.py","property":"JuvenileHeartbeat.mix"}],
-    "history": [
-        {"date":"2026-12-02","git_commit":"5bf6014 + workspace","before":"隐含 1.0","after":"2.0","reason":"用户指定将团聚布料触觉增强至两倍。","approval":"CONFIRMED"},
-        {"date":"2026-12-02","git_commit":"5bf6014 + workspace","before":"2.0","after":"4.0","reason":"用户要求在当前增益上再翻倍。","approval":"CONFIRMED"},
-        {"date":"2026-12-02","git_commit":"5bf6014 + workspace","before":"4.0","after":"8.0","reason":"用户再次要求在当前增益上翻倍。","approval":"CONFIRMED"}
+    "formula_ids": [
+        "F-FEEDBACK-JUVENILE-HEARTBEAT",
+        "F-FLOW-OPENING-REUNION"
     ],
-    "git_commit": "5bf6014 + workspace",
-    "last_verified": "2026-12-02",
-    "verification_scope": "Python 逐样本核对方向权重、放大和声道隔离。USB 实机体感 UNVERIFIED。"
+    "calculation_dependencies": [
+        "PAR-FEEDBACK-SPATIAL-HALF-DISTANCE",
+        "PAR-FEEDBACK-HAPTIC_ENVIRONMENT-RESPONSE"
+    ],
+    "affected_modules": [
+        "bridge/haptic_juvenile_heartbeat.py"
+    ],
+    "use_sites": [
+        {
+            "file": "bridge/haptic_juvenile_heartbeat.py",
+            "property": "JuvenileHeartbeat.mix"
+        }
+    ],
+    "history": [
+        {
+            "date": "2026-12-02",
+            "git_commit": "5bf6014 + workspace",
+            "before": "隐含 1.0",
+            "after": "2.0",
+            "reason": "用户指定将团聚布料触觉增强至两倍。",
+            "approval": "CONFIRMED"
+        },
+        {
+            "date": "2026-12-02",
+            "git_commit": "5bf6014 + workspace",
+            "before": "2.0",
+            "after": "4.0",
+            "reason": "用户要求在当前增益上再翻倍。",
+            "approval": "CONFIRMED"
+        },
+        {
+            "date": "2026-12-02",
+            "git_commit": "5bf6014 + workspace",
+            "before": "4.0",
+            "after": "8.0",
+            "reason": "用户再次要求在当前增益上翻倍。",
+            "approval": "CONFIRMED"
+        },
+        {
+            "date": "2026-12-03",
+            "git_commit": "O19 workspace",
+            "before": "8.0",
+            "after": "8.0",
+            "reason": "开场复用 gentle 触觉命令，模拟输出测试通过。实际设备 UNVERIFIED。",
+            "approval": "原正式数值状态保留"
+        }
+    ],
+    "git_commit": "O19 workspace",
+    "last_verified": "2026-12-03",
+    "verification_scope": "Python 逐样本核对方向权重、放大和声道隔离。USB 实机体感 UNVERIFIED。 O19 无窗口：开场复用 gentle 触觉命令，模拟输出测试通过。实际设备 UNVERIFIED。实窗与设备 UNVERIFIED。",
+    "evidence_refs": [
+        "logs/agent_workflow/o19_opening_reunion/summary.md"
+    ]
 },
 {
     "parameter_id": "PAR-FEEDBACK-GUARD-JUVENILE-ALARM-AUDIO-GAIN-SCALE",
@@ -1960,7 +2107,7 @@
 {
     "parameter_id": "PAR-FLOW-OPENING-ESCORT-JUVENILE-FORMATION",
     "chinese_name": "开场护送幼体相对队形",
-    "purpose": "从领头到队尾给五只幼体配置各自的沿线后距和左右偏移，均以原跟随间距为基准。",
+    "purpose": "保留五条名义水路及调试落点。实际幼体由守护式个体游动调整，只在净空允许时跟随参考位置。",
     "script_or_resource_property": "JUVENILE_FORMATION",
     "source_line": 6,
     "data_type": "Vector2[]",
@@ -1987,7 +2134,7 @@
             -0.24
         ]
     ],
-    "runtime_effective_value": "缩短水道后五只顺利进湾，沿线停点 73.07–77.43 m，途中最宽约 2.31 m。画面观感 UNVERIFIED。",
+    "runtime_effective_value": "原数组保留为路线参考，不作为实时阵型或实际到达坐标。 实窗 UNVERIFIED。",
     "minimum": "UNKNOWN",
     "maximum": "UNKNOWN",
     "step": "N/A",
@@ -2030,11 +2177,12 @@
         "PAR-FLOW-OPENING-ESCORT-SWIM-SPEED-MPS"
     ],
     "scene_overrides": [],
-    "git_commit": "O06 workspace",
-    "last_verified": "2026-11-24",
+    "git_commit": "O15 workspace",
+    "last_verified": "2026-12-03",
     "data_source": "scripts/opening/opening_escort.gd",
     "evidence_refs": [
-        "logs/agent_workflow/o06_natural_formation/escort-final-engine.log"
+        "logs/agent_workflow/o06_natural_formation/escort-final-engine.log",
+        "logs/agent_workflow/o15_opening_shoal/summary.md"
     ],
     "history": [
         {
@@ -2064,19 +2212,38 @@
             ],
             "reason": "让五只幼体自然错开并各自进湾。",
             "approval": "PROPOSED"
+        },
+        {
+            "date": "2026-12-03",
+            "before": "缩短水道后五只顺利进湾，沿线停点 73.07–77.43 m，途中最宽约 2.31 m。画面观感 UNVERIFIED。",
+            "after": "原数组保留为路线参考，不作为实时阵型或实际到达坐标。 实窗 UNVERIFIED。",
+            "reason": "开场接入守护幼体群游，配置值沿用原有定义。",
+            "approval": "用户请求调整机制，现有正式数值状态保留"
+        }
+    ],
+    "use_sites": [
+        {
+            "file": "scripts/opening/opening_downstream.gd",
+            "line": 106,
+            "context": "O15 opening shared shoal"
+        },
+        {
+            "file": "scripts/opening/opening_juveniles.gd",
+            "line": 57,
+            "context": "O15 opening shared shoal"
         }
     ]
 },
 {
     "parameter_id": "PAR-FLOW-OPENING-ESCORT-FORMATION-WEAVE-RATIO",
     "chinese_name": "开场护送幼体横向摆幅",
-    "purpose": "沿路轻微调整每只幼体的横向位置，在各自停点前逐渐收起。",
+    "purpose": "名义水路横向变化，实际位移受个体泳动、地形和同伴净空影响。",
     "script_or_resource_property": "formation_weave_ratio",
     "source_line": 12,
     "data_type": "float",
     "unit": "跟随间距倍数",
     "default_value": "0.10",
-    "runtime_effective_value": "2.00 m 基准下最大单侧偏移量为 0.20 m。领头回放位移峰峰值约 0.40 m。画面观感 UNVERIFIED。",
+    "runtime_effective_value": "0.10，参考轨迹摆动与真实个体偏移分开。 实窗 UNVERIFIED。",
     "minimum": "0.0",
     "maximum": "0.25",
     "step": "0.01",
@@ -2097,11 +2264,12 @@
         "PAR-FLOW-OPENING-ESCORT-SWIM-SPEED-MPS"
     ],
     "scene_overrides": [],
-    "git_commit": "O06 workspace",
-    "last_verified": "2026-11-24",
+    "git_commit": "O15 workspace",
+    "last_verified": "2026-12-03",
     "data_source": "scripts/opening/opening_escort.gd",
     "evidence_refs": [
-        "logs/agent_workflow/o06_natural_formation/escort-final-engine.log"
+        "logs/agent_workflow/o06_natural_formation/escort-final-engine.log",
+        "logs/agent_workflow/o15_opening_shoal/summary.md"
     ],
     "history": [
         {
@@ -2110,6 +2278,20 @@
             "after": "0.10",
             "reason": "让五只幼体自然错开并各自进湾。",
             "approval": "PROPOSED"
+        },
+        {
+            "date": "2026-12-03",
+            "before": "2.00 m 基准下最大单侧偏移量为 0.20 m。领头回放位移峰峰值约 0.40 m。画面观感 UNVERIFIED。",
+            "after": "0.10，参考轨迹摆动与真实个体偏移分开。 实窗 UNVERIFIED。",
+            "reason": "开场接入守护幼体群游，配置值沿用原有定义。",
+            "approval": "用户请求调整机制，现有正式数值状态保留"
+        }
+    ],
+    "use_sites": [
+        {
+            "file": "scripts/opening/opening_escort.gd",
+            "line": 264,
+            "context": "O15 opening shared shoal"
         }
     ]
 },
@@ -2118,7 +2300,7 @@
     "chinese_name": "开场护送幼体游速",
     "system": "flow",
     "category": "H",
-    "purpose": "限制五只幼体沿湾内路线自主前进的速度。",
+    "purpose": "沿既有护送与下游水路推进参考位置及随路线行进的上限。",
     "file_path": "scripts/opening/opening_escort.gd",
     "node_path": "script",
     "source_line": 9,
@@ -2139,12 +2321,12 @@
     "official_design_value": "UNKNOWN",
     "design_status": "PROPOSED",
     "implementation_status": "IMPLEMENTED",
-    "runtime_effective_value": "开场护送目标游速 5.0 m/s。回放在豹追击母鳄时取一秒窗，领头幼体沿线约 4.92 m，五只均入湾。",
+    "runtime_effective_value": "5.0 m/s 的路线输送上限。个体横移另外沿用守护短游上限。 实窗 UNVERIFIED。",
     "minimum": "UNKNOWN",
     "maximum": "UNKNOWN",
     "range_scope": "无 Inspector 强制范围",
-    "git_commit": "00f5f9c6d5c17af5afc228ef874e2a2597d0aa6f + O06 workspace",
-    "last_verified": "2026-11-24",
+    "git_commit": "O15 workspace",
+    "last_verified": "2026-12-03",
     "data_source": "scripts/opening/opening_escort.gd",
     "use_sites": [
         {
@@ -2153,13 +2335,24 @@
             "property": "swim_speed_mps",
             "value": "5.0",
             "context": "来自脚本默认"
+        },
+        {
+            "file": "scripts/opening/opening_escort.gd",
+            "line": 234,
+            "context": "O15 opening shared shoal"
+        },
+        {
+            "file": "scripts/opening/opening_downstream.gd",
+            "line": 97,
+            "context": "O15 opening shared shoal"
         }
     ],
     "evidence_refs": [
         "logs/agent_workflow/o06_splash_escort/final-escort-engine.log",
         "logs/agent_workflow/o06_five_juveniles/escort-engine.log",
         "logs/agent_workflow/o06_juveniles_lead/escort-engine.log",
-        "logs/agent_workflow/o06_escort_pursuit/escort-acceptance-engine.log"
+        "logs/agent_workflow/o06_escort_pursuit/escort-acceptance-engine.log",
+        "logs/agent_workflow/o15_opening_shoal/summary.md"
     ],
     "history": [
         {
@@ -2176,6 +2369,13 @@
             "after": "5.0",
             "reason": "负责人要求加快幼体，先用 5.0 m/s 排演。",
             "approval": "提速 CONFIRMED，具体值 PROPOSED"
+        },
+        {
+            "date": "2026-12-03",
+            "before": "开场护送目标游速 5.0 m/s。回放在豹追击母鳄时取一秒窗，领头幼体沿线约 4.92 m，五只均入湾。",
+            "after": "5.0 m/s 的路线输送上限。个体横移另外沿用守护短游上限。 实窗 UNVERIFIED。",
+            "reason": "开场接入守护幼体群游，配置值沿用原有定义。",
+            "approval": "用户请求调整机制，现有正式数值状态保留"
         }
     ]
 },
@@ -2184,7 +2384,7 @@
     "chinese_name": "开场护送幼体间距目标",
     "system": "flow",
     "category": "H",
-    "purpose": "母鳄沿线转向的基础看前距离及幼体队形的换算基准。",
+    "purpose": "母鳄沿线看前距离、导向基准、个体跟进距离和守护入口实际到达范围。",
     "file_path": "scripts/opening/opening_escort.gd",
     "node_path": "script",
     "source_line": 10,
@@ -2206,12 +2406,12 @@
     "official_design_value": "UNKNOWN",
     "design_status": "PROPOSED",
     "implementation_status": "IMPLEMENTED",
-    "runtime_effective_value": "2.00 m 仍为基础看前距离与队形基准。护送正向引导叠加水平离线距离。三种起步回放两帧内朝下游移动。",
+    "runtime_effective_value": "仍为 2.0 m。个体偏移限于间距和身体半径较小值，河口允许实际队尾在线后一个原间距内。 实窗 UNVERIFIED。",
     "minimum": "UNKNOWN",
     "maximum": "UNKNOWN",
     "range_scope": "无 Inspector 强制范围",
-    "git_commit": "0149c6bc + O06 direct forward workspace",
-    "last_verified": "2026-11-25",
+    "git_commit": "O15 workspace",
+    "last_verified": "2026-12-03",
     "data_source": "scripts/opening/opening_escort.gd",
     "use_sites": [
         {
@@ -2220,6 +2420,16 @@
             "property": "follow_gap_m",
             "value": "2.0",
             "context": "来自脚本默认"
+        },
+        {
+            "file": "scripts/opening/opening_juveniles.gd",
+            "line": 72,
+            "context": "O15 opening shared shoal"
+        },
+        {
+            "file": "scripts/opening/opening_downstream.gd",
+            "line": 106,
+            "context": "O15 opening shared shoal"
         }
     ],
     "evidence_refs": [
@@ -2229,7 +2439,8 @@
         "logs/agent_workflow/o06_natural_formation/escort-final-engine.log",
         "logs/agent_workflow/o06_forward_start/escort-engine.log",
         "logs/agent_workflow/o06_mixed_escort/escort-engine.log",
-        "logs/agent_workflow/o06_direct_forward/escort-engine.log"
+        "logs/agent_workflow/o06_direct_forward/escort-engine.log",
+        "logs/agent_workflow/o15_opening_shoal/summary.md"
     ],
     "history": [
         {
@@ -2286,6 +2497,13 @@
             "after": "直接沿下游前进，护送正向看前距离为 2.00 m 加水平离线距离。",
             "reason": "去掉前进起步的独立靠线和倒游动作。",
             "approval": "直接向前由用户确认，2.00 m 仍为提案。"
+        },
+        {
+            "date": "2026-12-03",
+            "before": "2.00 m 仍为基础看前距离与队形基准。护送正向引导叠加水平离线距离。三种起步回放两帧内朝下游移动。",
+            "after": "仍为 2.0 m。个体偏移限于间距和身体半径较小值，河口允许实际队尾在线后一个原间距内。 实窗 UNVERIFIED。",
+            "reason": "开场接入守护幼体群游，配置值沿用原有定义。",
+            "approval": "用户请求调整机制，现有正式数值状态保留"
         }
     ]
 },
@@ -2374,11 +2592,12 @@
     "design_status": "PROPOSED",
     "implementation_status": "IMPLEMENTED",
     "runtime_effective_value": "原水段约 2.37→1.19 s，定向摄取位移帧验证；不含受击反应时间。",
-    "git_commit": "O04 workspace",
-    "last_verified": "2026-11-24",
+    "git_commit": "O20 workspace",
+    "last_verified": "2026-12-03",
     "data_source": "scripts/opening/opening_tegu.gd",
     "evidence_refs": [
-        "logs/agent_workflow/o04_shoal_hold/opening_rescue-engine.log"
+        "logs/agent_workflow/o04_shoal_hold/opening_rescue-engine.log",
+        "logs/agent_workflow/o20_whitewood_tegu_pack/summary.md"
     ],
     "history": [
         {
@@ -2387,65 +2606,82 @@
             "after": "6.0，独立水段",
             "reason": "保持路线，按要求将水中撤离时间减半",
             "approval": "时间比例 CONFIRMED；速度按路线推导"
+        },
+        {
+            "date": "2026-12-03",
+            "git_commit": "O20 workspace",
+            "before": "6.0",
+            "after": "6.0",
+            "reason": "东岸与上游侧翼退游段复用原撤离游速。",
+            "approval": "原正式数值状态保留"
         }
-    ]
+    ],
+    "verification_scope": "O20 东岸与上游侧翼退游段复用原撤离游速。 无窗口，实窗 UNVERIFIED。"
 },
 {
-    "parameter_id":  "PAR-ENCOUNTERS-OPENING-TEGU-SWIM-APPROACH-SPEED-MPS",
-    "chinese_name":  "开场蜥水中接近速度",
-    "system":  "encounters",
-    "category":  "H",
-    "purpose":  "确认入水后沿水面游向就位点并持续面向掉队幼体。",
-    "file_path":  "scripts/opening/opening_tegu.gd",
-    "node_path":  "OpeningSequence/Bay/Blocking/TeguEntrance",
-    "source_line":  11,
-    "script_or_resource_property":  "swim_approach_speed_mps",
-    "unit":  "m/s",
-    "default_value":  "2.9",
-    "current_implementation_value":  "2.9",
-    "formula_ids":  [
-                        "F-FLOW-OPENING-WHITEWOOD-RESCUE"
-                    ],
-    "calculation_dependencies":  [
-                                     "PAR-ENCOUNTERS-OPENING-RESCUE-TEGU-WAYPOINTS"
-                                 ],
-    "increase_effect":  "更快游到就位点",
-    "decrease_effect":  "水中接近持续更久",
-    "data_type":  "float",
-    "minimum":  "UNKNOWN",
-    "maximum":  "UNKNOWN",
-    "step":  "UNKNOWN",
-    "range_scope":  "UNKNOWN",
-    "scene_overrides":  [
-
-                        ],
-    "official_design_value":  "UNKNOWN",
-    "design_status":  "PROPOSED",
-    "implementation_status":  "IMPLEMENTED",
-    "runtime_effective_value":  "同一水段用时约减半，从 4.91 s 到 2.46 s；固定帧动作检查通过。",
-    "git_commit":  "O04 workspace",
-    "last_verified":  "2026-11-24",
-    "data_source":  "scripts/opening/opening_tegu.gd",
-    "evidence_refs":  [
-                          "logs/agent_workflow/o04_water_alarm/accept-opening_rescue-engine.log",
-                          "logs/agent_workflow/o04_shoal_hold/opening_rescue-engine.log"
-                      ],
-    "history":  [
-                    {
-                        "date":  "2026-11-24",
-                        "before":  "N/A",
-                        "after":  "1.45",
-                        "reason":  "确认入水后沿水面游向就位点并持续面向掉队幼体。",
-                        "approval":  "PROPOSED"
-                    },
-                    {
-                        "date":  "2026-11-24",
-                        "before":  "1.45",
-                        "after":  "2.9",
-                        "reason":  "保持路线，按要求将水中接近时间减半",
-                        "approval":  "时间比例 CONFIRMED；速度按路线推导"
-                    }
-                ]
+    "parameter_id": "PAR-ENCOUNTERS-OPENING-TEGU-SWIM-APPROACH-SPEED-MPS",
+    "chinese_name": "开场蜥水中接近速度",
+    "system": "encounters",
+    "category": "H",
+    "purpose": "确认入水后沿水面游向就位点并持续面向掉队幼体。",
+    "file_path": "scripts/opening/opening_tegu.gd",
+    "node_path": "OpeningSequence/Bay/Blocking/TeguEntrance",
+    "source_line": 11,
+    "script_or_resource_property": "swim_approach_speed_mps",
+    "unit": "m/s",
+    "default_value": "2.9",
+    "current_implementation_value": "2.9",
+    "formula_ids": [
+        "F-FLOW-OPENING-WHITEWOOD-RESCUE"
+    ],
+    "calculation_dependencies": [
+        "PAR-ENCOUNTERS-OPENING-RESCUE-TEGU-WAYPOINTS"
+    ],
+    "increase_effect": "更快游到就位点",
+    "decrease_effect": "水中接近持续更久",
+    "data_type": "float",
+    "minimum": "UNKNOWN",
+    "maximum": "UNKNOWN",
+    "step": "UNKNOWN",
+    "range_scope": "UNKNOWN",
+    "scene_overrides": [],
+    "official_design_value": "UNKNOWN",
+    "design_status": "PROPOSED",
+    "implementation_status": "IMPLEMENTED",
+    "runtime_effective_value": "同一水段用时约减半，从 4.91 s 到 2.46 s；固定帧动作检查通过。",
+    "git_commit": "O20 workspace",
+    "last_verified": "2026-12-03",
+    "data_source": "scripts/opening/opening_tegu.gd",
+    "evidence_refs": [
+        "logs/agent_workflow/o04_water_alarm/accept-opening_rescue-engine.log",
+        "logs/agent_workflow/o04_shoal_hold/opening_rescue-engine.log",
+        "logs/agent_workflow/o20_whitewood_tegu_pack/summary.md"
+    ],
+    "history": [
+        {
+            "date": "2026-11-24",
+            "before": "N/A",
+            "after": "1.45",
+            "reason": "确认入水后沿水面游向就位点并持续面向掉队幼体。",
+            "approval": "PROPOSED"
+        },
+        {
+            "date": "2026-11-24",
+            "before": "1.45",
+            "after": "2.9",
+            "reason": "保持路线，按要求将水中接近时间减半",
+            "approval": "时间比例 CONFIRMED；速度按路线推导"
+        },
+        {
+            "date": "2026-12-03",
+            "git_commit": "O20 workspace",
+            "before": "2.9",
+            "after": "2.9",
+            "reason": "东岸、上游侧翼复用原接近游速。",
+            "approval": "原正式数值状态保留"
+        }
+    ],
+    "verification_scope": "O20 东岸、上游侧翼复用原接近游速。 无窗口，实窗 UNVERIFIED。"
 },
 {
     "parameter_id": "PAR-FLOW-OPENING-RESCUE-BITE-GAP-M",
@@ -2956,68 +3192,74 @@
     ]
 },
 {
-    "parameter_id":  "PAR-FLOW-OPENING-RESCUE-ALARM-DISTANCE-M",
-    "chinese_name":  "白木蜥撤离警戒距离",
-    "system":  "flow",
-    "category":  "H",
-    "purpose":  "蜥抵达岸上出口后，确认距白木原警报位置的水平距离超出警戒范围。",
-    "file_path":  "scripts/opening/opening_rescue.gd",
-    "node_path":  "OpeningSequence/WhitewoodRescue",
-    "source_line":  12,
-    "script_or_resource_property":  "alarm_distance_m",
-    "unit":  "m",
-    "data_type":  "float",
-    "default_value":  "3.4",
-    "current_implementation_value":  "3.4",
-    "minimum":  "UNKNOWN",
-    "maximum":  "UNKNOWN",
-    "step":  "UNKNOWN",
-    "range_scope":  "UNKNOWN",
-    "scene_overrides":  [
-
-                        ],
-    "official_design_value":  "UNKNOWN",
-    "design_status":  "PROPOSED",
-    "implementation_status":  "IMPLEMENTED",
-    "runtime_effective_value":  "掉队幼体提前回到浅滩时警报仍保留，蜥确认离开白木后解除。",
-    "increase_effect":  "撤离后需离白木原警报点更远才解除",
-    "decrease_effect":  "撤离后较近处可解除",
-    "git_commit":  "56ed4b6 + O04 workspace",
-    "last_verified":  "2026-11-24",
-    "data_source":  "scripts/opening/opening_rescue.gd",
-    "evidence_refs":  [
-                          "logs/agent_workflow/o04_rescue/final-opening_rescue-engine.log",
-                          "logs/agent_workflow/o04_quick_regroup/rescue-engine.log"
-                      ],
-    "formula_ids":  [
-                        "F-FLOW-OPENING-WHITEWOOD-RESCUE"
-                    ],
-    "calculation_dependencies":  [
-
-                                 ],
-    "history":  [
-                    {
-                        "date":  "2026-11-22",
-                        "before":  "N/A",
-                        "after":  "3.4",
-                        "reason":  "蜥与掉队幼体的水平距离达到门槛后触发警报；实际退至岸上终点并超出同一范围才解除。",
-                        "approval":  "PROPOSED"
-                    },
-                    {
-                        "date":  "2026-11-24",
-                        "before":  "3.4，触发与解除",
-                        "after":  "3.4，仅解除",
-                        "reason":  "警报改由入水触发",
-                        "approval":  "PROPOSED"
-                    },
-                    {
-                        "date":  "2026-11-24",
-                        "before":  "3.4，从掉队幼体的当前位置量起",
-                        "after":  "3.4，从白木原警报位置量起",
-                        "reason":  "幼体先归队，仍按同一个白木警戒区域判定蜥是否撤离",
-                        "approval":  "PROPOSED"
-                    }
-                ]
+    "parameter_id": "PAR-FLOW-OPENING-RESCUE-ALARM-DISTANCE-M",
+    "chinese_name": "白木蜥撤离警戒距离",
+    "system": "flow",
+    "category": "H",
+    "purpose": "逐只核对两个幸存者的真实出口和离开原警报点的水平距离。",
+    "file_path": "scripts/opening/opening_rescue.gd",
+    "node_path": "OpeningSequence/WhitewoodRescue",
+    "source_line": 12,
+    "script_or_resource_property": "alarm_distance_m",
+    "unit": "m",
+    "data_type": "float",
+    "default_value": "3.4",
+    "current_implementation_value": "3.4",
+    "minimum": "UNKNOWN",
+    "maximum": "UNKNOWN",
+    "step": "UNKNOWN",
+    "range_scope": "UNKNOWN",
+    "scene_overrides": [],
+    "official_design_value": "UNKNOWN",
+    "design_status": "PROPOSED",
+    "implementation_status": "IMPLEMENTED",
+    "runtime_effective_value": "逐只核对两个幸存者的真实出口和离开原警报点的水平距离。 定向回放与实际窗口验收分列。",
+    "increase_effect": "撤离后需离白木原警报点更远才解除",
+    "decrease_effect": "撤离后较近处可解除",
+    "git_commit": "O20 workspace",
+    "last_verified": "2026-12-03",
+    "data_source": "scripts/opening/opening_rescue.gd",
+    "evidence_refs": [
+        "logs/agent_workflow/o04_rescue/final-opening_rescue-engine.log",
+        "logs/agent_workflow/o04_quick_regroup/rescue-engine.log",
+        "logs/agent_workflow/o20_whitewood_tegu_pack/summary.md"
+    ],
+    "formula_ids": [
+        "F-FLOW-OPENING-WHITEWOOD-RESCUE"
+    ],
+    "calculation_dependencies": [],
+    "history": [
+        {
+            "date": "2026-11-22",
+            "before": "N/A",
+            "after": "3.4",
+            "reason": "蜥与掉队幼体的水平距离达到门槛后触发警报；实际退至岸上终点并超出同一范围才解除。",
+            "approval": "PROPOSED"
+        },
+        {
+            "date": "2026-11-24",
+            "before": "3.4，触发与解除",
+            "after": "3.4，仅解除",
+            "reason": "警报改由入水触发",
+            "approval": "PROPOSED"
+        },
+        {
+            "date": "2026-11-24",
+            "before": "3.4，从掉队幼体的当前位置量起",
+            "after": "3.4，从白木原警报位置量起",
+            "reason": "幼体先归队，仍按同一个白木警戒区域判定蜥是否撤离",
+            "approval": "PROPOSED"
+        },
+        {
+            "date": "2026-12-03",
+            "git_commit": "O20 workspace",
+            "before": "3.4",
+            "after": "3.4",
+            "reason": "逐只核对两个幸存者的真实出口和离开原警报点的水平距离。",
+            "approval": "原正式数值状态保留"
+        }
+    ],
+    "verification_scope": "O20 逐只核对两个幸存者的真实出口和离开原警报点的水平距离。 无窗口，实窗 UNVERIFIED。"
 },
 {
     "parameter_id":  "PAR-FLOW-OPENING-RESCUE-ALARM-READ-SECONDS",
@@ -3174,13 +3416,16 @@
     "runtime_effective_value": "独立开场键盘场景回归覆盖行为；节奏和观感由设计者验收（UNVERIFIED）。",
     "increase_effect": "更快靠近幼体",
     "decrease_effect": "更晚靠近幼体",
-    "git_commit": "56ed4b6 + O04 workspace",
-    "last_verified": "2026-11-22",
+    "git_commit": "O20 workspace",
+    "last_verified": "2026-12-03",
     "data_source": "scripts/opening/opening_tegu.gd",
     "evidence_refs": [
-        "logs/agent_workflow/o04_rescue/final-opening_rescue-engine.log"
+        "logs/agent_workflow/o04_rescue/final-opening_rescue-engine.log",
+        "logs/agent_workflow/o20_whitewood_tegu_pack/summary.md"
     ],
-    "formula_ids": [],
+    "formula_ids": [
+        "F-FLOW-OPENING-WHITEWOOD-RESCUE"
+    ],
     "calculation_dependencies": [],
     "history": [
         {
@@ -3189,72 +3434,87 @@
             "after": "2.2",
             "reason": "仅白木救援，蜥从岸上朝浅水推进。",
             "approval": "PROPOSED"
+        },
+        {
+            "date": "2026-12-03",
+            "git_commit": "O20 workspace",
+            "before": "2.2",
+            "after": "2.2",
+            "reason": "东岸侧翼沿岸和入水时复用正面蜥的原陆速。",
+            "approval": "原正式数值状态保留"
         }
-    ]
+    ],
+    "verification_scope": "O20 东岸侧翼沿岸和入水时复用正面蜥的原陆速。 无窗口，实窗 UNVERIFIED。"
 },
 {
-    "parameter_id":  "PAR-ENCOUNTERS-OPENING-RESCUE-TEGU-RETREAT-SPEED-MPS",
-    "chinese_name":  "开场蜥撤离速度",
-    "system":  "encounters",
-    "category":  "H",
-    "purpose":  "开场蜥离开水面后的岸段撤离速度。水面撤退用独立速度。",
-    "file_path":  "scripts/opening/opening_tegu.gd",
-    "node_path":  "OpeningSequence/Bay/Blocking/TeguEntrance",
-    "source_line":  8,
-    "script_or_resource_property":  "retreat_speed_mps",
-    "unit":  "m/s",
-    "data_type":  "float",
-    "default_value":  "3.0",
-    "current_implementation_value":  "3.0",
-    "minimum":  "UNKNOWN",
-    "maximum":  "UNKNOWN",
-    "step":  "UNKNOWN",
-    "range_scope":  "UNKNOWN",
-    "scene_overrides":  [
-
-                        ],
-    "official_design_value":  "UNKNOWN",
-    "design_status":  "PROPOSED",
-    "implementation_status":  "IMPLEMENTED",
-    "runtime_effective_value":  "独立开场键盘场景回归覆盖行为；节奏和观感由设计者验收（UNVERIFIED）。",
-    "increase_effect":  "更快到达出口",
-    "decrease_effect":  "撤离画面持续更久",
-    "git_commit":  "56ed4b6 + O04 workspace",
-    "last_verified":  "2026-11-24",
-    "data_source":  "scripts/opening/opening_tegu.gd",
-    "evidence_refs":  [
-                          "logs/agent_workflow/o04_rescue/final-opening_rescue-engine.log",
-                          "logs/agent_workflow/o04_shoal_hold/opening_rescue-engine.log"
-                      ],
-    "formula_ids":  [
-
-                    ],
-    "calculation_dependencies":  [
-
-                                 ],
-    "history":  [
-                    {
-                        "date":  "2026-11-22",
-                        "before":  "N/A",
-                        "after":  "3.0",
-                        "reason":  "仅白木救援，蜥受击后沿岸撤离。",
-                        "approval":  "PROPOSED"
-                    },
-                    {
-                        "date":  "2026-11-24",
-                        "before":  "3.0 用于整条撤离路线",
-                        "after":  "3.0 仅岸段",
-                        "reason":  "水段缩时，保留岸段节奏",
-                        "approval":  "PROPOSED"
-                    }
-                ]
+    "parameter_id": "PAR-ENCOUNTERS-OPENING-RESCUE-TEGU-RETREAT-SPEED-MPS",
+    "chinese_name": "开场蜥撤离速度",
+    "system": "encounters",
+    "category": "H",
+    "purpose": "开场蜥离开水面后的岸段撤离速度。水面撤退用独立速度。",
+    "file_path": "scripts/opening/opening_tegu.gd",
+    "node_path": "OpeningSequence/Bay/Blocking/TeguEntrance",
+    "source_line": 8,
+    "script_or_resource_property": "retreat_speed_mps",
+    "unit": "m/s",
+    "data_type": "float",
+    "default_value": "3.0",
+    "current_implementation_value": "3.0",
+    "minimum": "UNKNOWN",
+    "maximum": "UNKNOWN",
+    "step": "UNKNOWN",
+    "range_scope": "UNKNOWN",
+    "scene_overrides": [],
+    "official_design_value": "UNKNOWN",
+    "design_status": "PROPOSED",
+    "implementation_status": "IMPLEMENTED",
+    "runtime_effective_value": "独立开场键盘场景回归覆盖行为；节奏和观感由设计者验收（UNVERIFIED）。",
+    "increase_effect": "更快到达出口",
+    "decrease_effect": "撤离画面持续更久",
+    "git_commit": "O20 workspace",
+    "last_verified": "2026-12-03",
+    "data_source": "scripts/opening/opening_tegu.gd",
+    "evidence_refs": [
+        "logs/agent_workflow/o04_rescue/final-opening_rescue-engine.log",
+        "logs/agent_workflow/o04_shoal_hold/opening_rescue-engine.log",
+        "logs/agent_workflow/o20_whitewood_tegu_pack/summary.md"
+    ],
+    "formula_ids": [
+        "F-FLOW-OPENING-WHITEWOOD-RESCUE"
+    ],
+    "calculation_dependencies": [],
+    "history": [
+        {
+            "date": "2026-11-22",
+            "before": "N/A",
+            "after": "3.0",
+            "reason": "仅白木救援，蜥受击后沿岸撤离。",
+            "approval": "PROPOSED"
+        },
+        {
+            "date": "2026-11-24",
+            "before": "3.0 用于整条撤离路线",
+            "after": "3.0 仅岸段",
+            "reason": "水段缩时，保留岸段节奏",
+            "approval": "PROPOSED"
+        },
+        {
+            "date": "2026-12-03",
+            "git_commit": "O20 workspace",
+            "before": "3.0",
+            "after": "3.0",
+            "reason": "东岸侧翼离开水面后用原陆上撤离速度返回岸边起点。",
+            "approval": "原正式数值状态保留"
+        }
+    ],
+    "verification_scope": "O20 东岸侧翼离开水面后用原陆上撤离速度返回岸边起点。 无窗口，实窗 UNVERIFIED。"
 },
 {
     "parameter_id": "PAR-ENCOUNTERS-OPENING-RESCUE-TEGU-RECOIL-SECONDS",
     "chinese_name": "开场蜥受击缩身时间",
     "system": "encounters",
     "category": "H",
-    "purpose": "生产命中受理后先播放缩身，再撤离。",
+    "purpose": "正面蜥在原有受击短动作结束后播放死亡动作。",
     "file_path": "scripts/opening/opening_tegu.gd",
     "node_path": "OpeningSequence/Bay/Blocking/TeguEntrance",
     "source_line": 9,
@@ -3271,16 +3531,19 @@
     "official_design_value": "UNKNOWN",
     "design_status": "PROPOSED",
     "implementation_status": "IMPLEMENTED",
-    "runtime_effective_value": "独立开场键盘场景回归覆盖行为；节奏和观感由设计者验收（UNVERIFIED）。",
+    "runtime_effective_value": "正面蜥在原有受击短动作结束后播放死亡动作。 定向回放与实际窗口验收分列。",
     "increase_effect": "受击姿态停留更久",
     "decrease_effect": "较快开始撤离",
-    "git_commit": "56ed4b6 + O04 workspace",
-    "last_verified": "2026-11-22",
+    "git_commit": "O20 workspace",
+    "last_verified": "2026-12-03",
     "data_source": "scripts/opening/opening_tegu.gd",
     "evidence_refs": [
-        "logs/agent_workflow/o04_rescue/final-opening_rescue-engine.log"
+        "logs/agent_workflow/o04_rescue/final-opening_rescue-engine.log",
+        "logs/agent_workflow/o20_whitewood_tegu_pack/summary.md"
     ],
-    "formula_ids": [],
+    "formula_ids": [
+        "F-FLOW-OPENING-WHITEWOOD-RESCUE"
+    ],
     "calculation_dependencies": [],
     "history": [
         {
@@ -3289,8 +3552,17 @@
             "after": "0.30",
             "reason": "生产命中受理后先播放缩身，再撤离。",
             "approval": "PROPOSED"
+        },
+        {
+            "date": "2026-12-03",
+            "git_commit": "O20 workspace",
+            "before": "0.30",
+            "after": "0.30",
+            "reason": "正面蜥在原有受击短动作结束后播放死亡动作。",
+            "approval": "原正式数值状态保留"
         }
-    ]
+    ],
+    "verification_scope": "O20 正面蜥在原有受击短动作结束后播放死亡动作。 无窗口，实窗 UNVERIFIED。"
 },
 {
     "parameter_id": "PAR-PRESENTATION-OPENING-RESCUE-TEGU-VISUAL-SCALE",
@@ -3437,67 +3709,175 @@
                 ]
 },
 {
-    "parameter_id":  "PAR-ENCOUNTERS-OPENING-RESCUE-TEGU-WAYPOINTS",
-    "chinese_name":  "白木蜥靠近与撤离点",
-    "system":  "encounters",
-    "category":  "H",
-    "purpose":  "陆上短走到岸边，确认入水后沿更长水路游向就位点并面向掉队幼体。沿入水路径撤离。",
-    "file_path":  "scenes/opening/opening_sequence.tscn",
-    "node_path":  "OpeningSequence/WhitewoodRescue",
-    "source_line":  81,
-    "script_or_resource_property":  "Spawn / Shore / WaterEntry / Threat / Exit positions",
-    "unit":  "m",
-    "data_type":  "Vector3[5]",
-    "default_value":  "Spawn (-7.55, 0.735, 20.2), Shore (-6.68, 0.735, 19.65), WaterEntry (-6.32, 0.19, 19.65), Threat (-3.65, 0.19, 13.05), Exit (-9.6, 0.735, 20.2)",
-    "current_implementation_value":  "Spawn (-7.55, 0.735, 20.2), Shore (-6.68, 0.735, 19.65), WaterEntry (-6.32, 0.19, 19.65), Threat (-3.65, 0.19, 13.05), Exit (-9.6, 0.735, 20.2)",
-    "minimum":  "UNKNOWN",
-    "maximum":  "UNKNOWN",
-    "step":  "UNKNOWN",
-    "range_scope":  "UNKNOWN",
-    "scene_overrides":  [
-
-                        ],
-    "official_design_value":  "UNKNOWN",
-    "design_status":  "PROPOSED",
-    "implementation_status":  "IMPLEMENTED",
-    "runtime_effective_value":  "独立开场键盘场景回归覆盖行为；节奏和观感由设计者验收（UNVERIFIED）。",
-    "increase_effect":  "按岸线与动作覆盖调整",
-    "decrease_effect":  "按岸线与动作覆盖调整",
-    "git_commit":  "56ed4b6 + O04 workspace",
-    "last_verified":  "2026-11-24",
-    "data_source":  "scenes/opening/opening_sequence.tscn",
-    "evidence_refs":  [
-                          "logs/agent_workflow/o04_rescue/final-opening_rescue-engine.log"
-                      ],
-    "formula_ids":  [
-                        "F-FLOW-OPENING-WHITEWOOD-RESCUE"
-                    ],
-    "calculation_dependencies":  [
-
-                                 ],
-    "history":  [
-                    {
-                        "date":  "2026-11-22",
-                        "before":  "N/A",
-                        "after":  "Shore (-6.6, 0.735, -12.4), Threat (-3.65, 0.19, -8.95), Exit (-9.6, 0.735, -18.3)",
-                        "reason":  "共享岸边过渡点，浅水等待，退回岸上终点。影响警戒半径与玩家咬击可达性。",
-                        "approval":  "PROPOSED"
-                    },
-                    {
-                        "date":  "2026-11-24",
-                        "before":  "Shore (-6.6, 0.735, -12.4), Threat (-3.65, 0.19, -8.95), Exit (-9.6, 0.735, -18.3)",
-                        "after":  "Shore (-7.6, 0.735, 9.6), Threat (-3.65, 0.19, 13.05), Exit (-9.6, 0.735, 3.7)",
-                        "reason":  "与白木段同步沿下游移动；过岸点对齐既有西岸",
-                        "approval":  "PROPOSED"
-                    },
-                    {
-                        "date":  "2026-11-24",
-                        "before":  "Shore (-7.6, 0.735, 9.6), Threat (-3.65, 0.19, 13.05), Exit (-9.6, 0.735, 3.7)",
-                        "after":  "Spawn (-7.55, 0.735, 20.2), Shore (-6.68, 0.735, 19.65), WaterEntry (-6.32, 0.19, 19.65), Threat (-3.65, 0.19, 13.05), Exit (-9.6, 0.735, 20.2)",
-                        "reason":  "陆上标记路段约 1.03 m，入水点到就位点约 7.12 m",
-                        "approval":  "PROPOSED"
-                    }
-                ]
+    "parameter_id": "PAR-ENCOUNTERS-OPENING-RESCUE-TEGU-WAYPOINTS",
+    "chinese_name": "白木蜥靠近与撤离点",
+    "system": "encounters",
+    "category": "H",
+    "purpose": "正面蜥沿原路线逼近，在原就位点受击死亡。旧 Exit 标记用于后续跳幕摆位。",
+    "file_path": "scenes/opening/opening_sequence.tscn",
+    "node_path": "OpeningSequence/WhitewoodRescue",
+    "source_line": 81,
+    "script_or_resource_property": "Spawn / Shore / WaterEntry / Threat / Exit positions",
+    "unit": "m",
+    "data_type": "Vector3[5]",
+    "default_value": "Spawn (-7.55, 0.735, 20.2), Shore (-6.68, 0.735, 19.65), WaterEntry (-6.32, 0.19, 19.65), Threat (-3.65, 0.19, 13.05), Exit (-9.6, 0.735, 20.2)",
+    "current_implementation_value": "Spawn (-7.55, 0.735, 20.2), Shore (-6.68, 0.735, 19.65), WaterEntry (-6.32, 0.19, 19.65), Threat (-3.65, 0.19, 13.05), Exit (-9.6, 0.735, 20.2)",
+    "minimum": "UNKNOWN",
+    "maximum": "UNKNOWN",
+    "step": "UNKNOWN",
+    "range_scope": "UNKNOWN",
+    "scene_overrides": [],
+    "official_design_value": "UNKNOWN",
+    "design_status": "PROPOSED",
+    "implementation_status": "IMPLEMENTED",
+    "runtime_effective_value": "正面蜥沿原路线逼近，在原就位点受击死亡。旧 Exit 标记用于后续跳幕摆位。 定向回放与实际窗口验收分列。",
+    "increase_effect": "按岸线与动作覆盖调整",
+    "decrease_effect": "按岸线与动作覆盖调整",
+    "git_commit": "O20 workspace",
+    "last_verified": "2026-12-03",
+    "data_source": "scenes/opening/opening_sequence.tscn",
+    "evidence_refs": [
+        "logs/agent_workflow/o04_rescue/final-opening_rescue-engine.log",
+        "logs/agent_workflow/o20_whitewood_tegu_pack/summary.md"
+    ],
+    "formula_ids": [
+        "F-FLOW-OPENING-WHITEWOOD-RESCUE"
+    ],
+    "calculation_dependencies": [],
+    "history": [
+        {
+            "date": "2026-11-22",
+            "before": "N/A",
+            "after": "Shore (-6.6, 0.735, -12.4), Threat (-3.65, 0.19, -8.95), Exit (-9.6, 0.735, -18.3)",
+            "reason": "共享岸边过渡点，浅水等待，退回岸上终点。影响警戒半径与玩家咬击可达性。",
+            "approval": "PROPOSED"
+        },
+        {
+            "date": "2026-11-24",
+            "before": "Shore (-6.6, 0.735, -12.4), Threat (-3.65, 0.19, -8.95), Exit (-9.6, 0.735, -18.3)",
+            "after": "Shore (-7.6, 0.735, 9.6), Threat (-3.65, 0.19, 13.05), Exit (-9.6, 0.735, 3.7)",
+            "reason": "与白木段同步沿下游移动；过岸点对齐既有西岸",
+            "approval": "PROPOSED"
+        },
+        {
+            "date": "2026-11-24",
+            "before": "Shore (-7.6, 0.735, 9.6), Threat (-3.65, 0.19, 13.05), Exit (-9.6, 0.735, 3.7)",
+            "after": "Spawn (-7.55, 0.735, 20.2), Shore (-6.68, 0.735, 19.65), WaterEntry (-6.32, 0.19, 19.65), Threat (-3.65, 0.19, 13.05), Exit (-9.6, 0.735, 20.2)",
+            "reason": "陆上标记路段约 1.03 m，入水点到就位点约 7.12 m",
+            "approval": "PROPOSED"
+        },
+        {
+            "date": "2026-12-03",
+            "git_commit": "O20 workspace",
+            "before": "Spawn (-7.55, 0.735, 20.2), Shore (-6.68, 0.735, 19.65), WaterEntry (-6.32, 0.19, 19.65), Threat (-3.65, 0.19, 13.05), Exit (-9.6, 0.735, 20.2)",
+            "after": "Spawn (-7.55, 0.735, 20.2), Shore (-6.68, 0.735, 19.65), WaterEntry (-6.32, 0.19, 19.65), Threat (-3.65, 0.19, 13.05), Exit (-9.6, 0.735, 20.2)",
+            "reason": "正面蜥沿原路线逼近，在原就位点受击死亡。旧 Exit 标记用于后续跳幕摆位。",
+            "approval": "原正式数值状态保留"
+        }
+    ],
+    "verification_scope": "O20 正面蜥沿原路线逼近，在原就位点受击死亡。旧 Exit 标记用于后续跳幕摆位。 无窗口，实窗 UNVERIFIED。"
+},
+{
+    "parameter_id": "PAR-ENCOUNTERS-OPENING-RESCUE-TEGU-EAST-ROUTE",
+    "chinese_name": "白木东岸泰加蜥侧翼路点",
+    "system": "encounters",
+    "category": "H",
+    "purpose": "侧翼实际逼近掉队幼体。正面蜥死亡后，逆序沿同一路线撤到起点。",
+    "file_path": "scenes/opening/opening_sequence.tscn",
+    "node_path": "OpeningSequence/WhitewoodRescue/FlankRoutes/East",
+    "source_line": 110,
+    "script_or_resource_property": "Marker3D child positions in scene order",
+    "unit": "m",
+    "data_type": "Vector3[4]",
+    "default_value": "Start (7, 0.735, 11.3), Bank (3.7, 0.735, 11.3), WaterEntry (3.05, 0.19, 11.3), Pressure (1.05, 0.19, 12.25)",
+    "current_implementation_value": "Start (7, 0.735, 11.3), Bank (3.7, 0.735, 11.3), WaterEntry (3.05, 0.19, 11.3), Pressure (1.05, 0.19, 12.25)",
+    "minimum": "UNKNOWN",
+    "maximum": "UNKNOWN",
+    "step": "UNKNOWN",
+    "range_scope": "就位在水域内，退出点超出原白木警报距离。",
+    "scene_overrides": [],
+    "official_design_value": "UNKNOWN",
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "runtime_effective_value": "湿段 25 个样本均可游。就位距警报点约 3.20 m，退到岸上起点时约 9.05 m。 实窗 UNVERIFIED。",
+    "increase_effect": "按岸线和相机观察重新验证通行。",
+    "decrease_effect": "按岸线和相机观察重新验证通行。",
+    "git_commit": "O20 workspace",
+    "last_verified": "2026-12-03",
+    "data_source": "scenes/opening/opening_sequence.tscn",
+    "evidence_refs": [
+        "logs/agent_workflow/o20_whitewood_tegu_pack/summary.md",
+        "logs/agent_workflow/o20_whitewood_tegu_pack/framing-checked.log"
+    ],
+    "formula_ids": [
+        "F-FLOW-OPENING-WHITEWOOD-RESCUE"
+    ],
+    "calculation_dependencies": [
+        "PAR-FLOW-OPENING-RESCUE-ALARM-DISTANCE-M",
+        "PAR-ENCOUNTERS-OPENING-TEGU-SWIM-APPROACH-SPEED-MPS",
+        "PAR-ENCOUNTERS-OPENING-TEGU-SWIM-RETREAT-SPEED-MPS"
+    ],
+    "history": [
+        {
+            "date": "2026-12-03",
+            "git_commit": "O20 workspace",
+            "before": "N/A",
+            "after": "Start (7, 0.735, 11.3), Bank (3.7, 0.735, 11.3), WaterEntry (3.05, 0.19, 11.3), Pressure (1.05, 0.19, 12.25)",
+            "reason": "增设独立方向的逼近和撤离路径",
+            "approval": "方向按用户需求，坐标为当前实现，正式值待确认"
+        }
+    ]
+},
+{
+    "parameter_id": "PAR-ENCOUNTERS-OPENING-RESCUE-TEGU-UPSTREAM-ROUTE",
+    "chinese_name": "白木上游泰加蜥侧翼路点",
+    "system": "encounters",
+    "category": "H",
+    "purpose": "侧翼实际逼近掉队幼体。正面蜥死亡后，逆序沿同一路线撤到起点。",
+    "file_path": "scenes/opening/opening_sequence.tscn",
+    "node_path": "OpeningSequence/WhitewoodRescue/FlankRoutes/Upstream",
+    "source_line": 124,
+    "script_or_resource_property": "Marker3D child positions in scene order",
+    "unit": "m",
+    "data_type": "Vector3[2]",
+    "default_value": "Start (-1.55, 0.19, 1.4), Pressure (-1.15, 0.19, 8.75)",
+    "current_implementation_value": "Start (-1.55, 0.19, 1.4), Pressure (-1.15, 0.19, 8.75)",
+    "minimum": "UNKNOWN",
+    "maximum": "UNKNOWN",
+    "step": "UNKNOWN",
+    "range_scope": "就位在水域内，退出点超出原白木警报距离。",
+    "scene_overrides": [],
+    "official_design_value": "UNKNOWN",
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "runtime_effective_value": "湿段 25 个样本均可游。就位距警报点约 2.85 m，退到上游起点时约 10.06 m。 实窗 UNVERIFIED。",
+    "increase_effect": "按岸线和相机观察重新验证通行。",
+    "decrease_effect": "按岸线和相机观察重新验证通行。",
+    "git_commit": "O20 workspace",
+    "last_verified": "2026-12-03",
+    "data_source": "scenes/opening/opening_sequence.tscn",
+    "evidence_refs": [
+        "logs/agent_workflow/o20_whitewood_tegu_pack/summary.md",
+        "logs/agent_workflow/o20_whitewood_tegu_pack/framing-checked.log"
+    ],
+    "formula_ids": [
+        "F-FLOW-OPENING-WHITEWOOD-RESCUE"
+    ],
+    "calculation_dependencies": [
+        "PAR-FLOW-OPENING-RESCUE-ALARM-DISTANCE-M",
+        "PAR-ENCOUNTERS-OPENING-TEGU-SWIM-APPROACH-SPEED-MPS",
+        "PAR-ENCOUNTERS-OPENING-TEGU-SWIM-RETREAT-SPEED-MPS"
+    ],
+    "history": [
+        {
+            "date": "2026-12-03",
+            "git_commit": "O20 workspace",
+            "before": "N/A",
+            "after": "Start (-1.55, 0.19, 1.4), Pressure (-1.15, 0.19, 8.75)",
+            "reason": "增设独立方向的逼近和撤离路径",
+            "approval": "方向按用户需求，坐标为当前实现，正式值待确认"
+        }
+    ]
 },
 {
     "parameter_id":  "PAR-FLOW-OPENING-RESCUE-JUVENILE-WAYPOINTS",
@@ -3615,6 +3995,106 @@
             "after": "Vector3(0.59, 0.37, 1.57)",
             "reason": "参考继承的新湾蜥尺寸，交给生产咬合扫掠，注册层沿用现有资源。",
             "approval": "PROPOSED"
+        }
+    ]
+},
+{
+    "parameter_id": "PAR-FLOW-OPENING-WHITEWOOD-QUIET-BEFORE-JAGUAR-SECONDS",
+    "chinese_name": "白木解警到豹现身间隔",
+    "system": "flow",
+    "category": "I",
+    "purpose": "弱警报实际结束且掉队幼体归队后，第 3 幕持续安静到豹现身。",
+    "file_path": "scripts/opening/opening_counter.gd",
+    "node_path": "script",
+    "source_line": 13,
+    "script_or_resource_property": "quiet_before_jaguar_seconds",
+    "unit": "s",
+    "data_type": "float",
+    "default_value": "2.0",
+    "current_implementation_value": "2.0",
+    "minimum": "0.0",
+    "maximum": "10.0",
+    "step": "0.1",
+    "range_scope": "Inspector 范围。运行时以实际物理帧累计到达门槛，负值等效为无等待。",
+    "scene_overrides": [],
+    "official_design_value": "UNKNOWN",
+    "proposed_design_value": "2.0",
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "runtime_effective_value": "默认 2.0 s。60 Hz 全流程弱警报结束到强警报开始相隔 123 帧，含归队和警报仲裁帧。 实窗与设备 UNVERIFIED。",
+    "increase_effect": "本段停留更长。",
+    "decrease_effect": "本段更早结束。",
+    "use_conditions": "白木的侧翼退出与幼体归队后。跳幕预览可略过前情。",
+    "git_commit": "O21 workspace",
+    "last_verified": "2026-12-03",
+    "data_source": "scripts/opening/opening_counter.gd",
+    "evidence_refs": [
+        "logs/agent_workflow/o21_whitewood_alarm_handoff/summary.md",
+        "logs/agent_workflow/o21_whitewood_alarm_handoff/full.log"
+    ],
+    "formula_ids": [
+        "F-FLOW-OPENING-WHITEWOOD-RESCUE",
+        "F-FLOW-OPENING-JAGUAR-COUNTER"
+    ],
+    "calculation_dependencies": [],
+    "history": [
+        {
+            "date": "2026-12-03",
+            "git_commit": "O21 workspace",
+            "before": "N/A",
+            "after": "2.0",
+            "reason": "弱警报实际结束且掉队幼体归队后，第 3 幕持续安静到豹现身。",
+            "approval": "阶段顺序按用户要求，确切时长为当前试玩值"
+        }
+    ]
+},
+{
+    "parameter_id": "PAR-FLOW-OPENING-JAGUAR-WARNING-LEAD-SECONDS",
+    "chinese_name": "开场强警报到快转提示间隔",
+    "system": "flow",
+    "category": "I",
+    "purpose": "豹可见且已成为实际强警报来源后，持续警报才暂停快转教学。",
+    "file_path": "scripts/opening/opening_counter.gd",
+    "node_path": "script",
+    "source_line": 14,
+    "script_or_resource_property": "jaguar_warning_lead_seconds",
+    "unit": "s",
+    "data_type": "float",
+    "default_value": "0.6",
+    "current_implementation_value": "0.6",
+    "minimum": "0.0",
+    "maximum": "5.0",
+    "step": "0.1",
+    "range_scope": "Inspector 范围。运行时以实际物理帧累计到达门槛，负值等效为无等待。",
+    "scene_overrides": [],
+    "official_design_value": "UNKNOWN",
+    "proposed_design_value": "0.6",
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "runtime_effective_value": "默认 0.6 s。60 Hz 全流程强警报先稳定播放 37 个未暂停的采样帧，随后快转暂停。 实窗与设备 UNVERIFIED。",
+    "increase_effect": "本段停留更长。",
+    "decrease_effect": "本段更早结束。",
+    "use_conditions": "第 3 幕宣布强警报后，等该既有警报真实生效。",
+    "git_commit": "O21 workspace",
+    "last_verified": "2026-12-03",
+    "data_source": "scripts/opening/opening_counter.gd",
+    "evidence_refs": [
+        "logs/agent_workflow/o21_whitewood_alarm_handoff/summary.md",
+        "logs/agent_workflow/o21_whitewood_alarm_handoff/full.log"
+    ],
+    "formula_ids": [
+        "F-FLOW-OPENING-WHITEWOOD-RESCUE",
+        "F-FLOW-OPENING-JAGUAR-COUNTER"
+    ],
+    "calculation_dependencies": [],
+    "history": [
+        {
+            "date": "2026-12-03",
+            "git_commit": "O21 workspace",
+            "before": "N/A",
+            "after": "0.6",
+            "reason": "豹可见且已成为实际强警报来源后，持续警报才暂停快转教学。",
+            "approval": "阶段顺序按用户要求，确切时长为当前试玩值"
         }
     ]
 },
@@ -5111,8 +5591,8 @@
         "node_path": "TeguLab",
         "script_or_resource_property": "native_clips",
         "source_line": 22,
-        "git_commit": "working tree P10",
-        "last_verified": "2026-11-18",
+        "git_commit": "O20 workspace",
+        "last_verified": "2026-12-03",
         "history": [
             {
                 "git_commit": "working tree",
@@ -5137,6 +5617,14 @@
                 "reason": "Enable the short lunge in the actual floating encounter.",
                 "before": "26 clips; only the ground short-lunge pose was mapped.",
                 "approval": "PROPOSED; formal UNKNOWN"
+            },
+            {
+                "date": "2026-12-03",
+                "git_commit": "O20 workspace",
+                "before": "27 native specs. P10.2 surface short lunge derives its neck and paddling pose from swim and gets timing from the existing AttackProfile. P10.1 retains four water locomotion poses.",
+                "after": "27 native specs. P10.2 surface short lunge derives its neck and paddling pose from swim and gets timing from the existing AttackProfile. P10.1 retains four water locomotion poses.",
+                "reason": "正面蜥被真实命中后复用 P10 death 片段，保留最后的死亡姿势。",
+                "approval": "原正式数值状态保留"
             }
         ],
         "design_status": "PROPOSED",
@@ -5147,15 +5635,19 @@
         "use_sites": [],
         "formula_ids": [
             "F-P10-TEGU-MOTION",
-            "F-P10-TEGU-SURFACE"
+            "F-P10-TEGU-SURFACE",
+            "F-FLOW-OPENING-WHITEWOOD-RESCUE"
         ],
         "increase_effect": "Depends on field",
         "decrease_effect": "Depends on field",
         "source_hashes": {},
-        "verification_scope": "P10 three-instance rig, animation, land/water patrol, obstacle and semantic fixture tests; visual validation UNVERIFIED.",
+        "verification_scope": "P10 three-instance rig, animation, land/water patrol, obstacle and semantic fixture tests; visual validation UNVERIFIED. O20 正面蜥被真实命中后复用 P10 death 片段，保留最后的死亡姿势。 无窗口，实窗 UNVERIFIED。",
         "evidence": [
             "logs/agent_workflow/p10/tegu_p10_test.log",
             "logs/agent_workflow/p10_1_water/tegu-final.log"
+        ],
+        "evidence_refs": [
+            "logs/agent_workflow/o20_whitewood_tegu_pack/summary.md"
         ]
     },
     {
@@ -35348,153 +35840,172 @@
         "decrease_effect":  "缩小对应范围；可能改变识别、退出证明或可达性。"
     },
     {
-        "parameter_id":  "PAR-ENCOUNTERS-ENEMY-NEST_DANGER_RADIUS",
-        "chinese_name":  "幼体危险圈半径",
-        "english_name":  "nest_danger_radius",
-        "system":  "encounters",
-        "category":  "E",
-        "purpose":  "配置并显示幼体危险圈半径。G04 用于蜥进圈警报与群撤，G05 用于豹逐只进出圈的强警报和首击去向。",
-        "official_design_value":  "UNKNOWN",
-        "current_implementation_value":  "16.0",
-        "runtime_effective_value":  [
-                                        {
-                                            "context":  "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/EnemyPlaceholder",
-                                            "value":  16.0,
-                                            "kind":  "export_after_ready"
-                                        },
-                                        {
-                                            "context":  "G04 main_guard.tscn 真实入场成员与橙圈",
-                                            "value":  16.0,
-                                            "kind":  "export_after_ready"
-                                        },
-                                        {
-                                            "context":  "G05 main_guard.tscn 真实豹进出橙圈",
-                                            "value":  16.0,
-                                            "kind":  "shared_runtime_radius"
-                                        }
-                                    ],
-        "unit":  "m（按当前世界坐标约定）",
-        "data_type":  "float",
-        "default_value":  "16.0",
-        "minimum":  "UNKNOWN",
-        "maximum":  "UNKNOWN",
-        "range_scope":  "UNKNOWN",
-        "step":  "N/A",
-        "formula":  "关联F-AI-RESOLVE；完整运算见FORMULAS.json及系统Design附录",
-        "calculation_dependencies":  [
-                                         "PAR-ENCOUNTERS-ENEMY-ABANDON_PRESSURE_SECONDS",
-                                         "PAR-ENCOUNTERS-ENEMY-ATTACK_PREPARE_SECONDS",
-                                         "PAR-ENCOUNTERS-ENEMY-MAX_APPROACH_ATTEMPTS",
-                                         "PAR-ENCOUNTERS-ENEMY-MAX_BLOCKED_ATTEMPTS",
-                                         "PAR-ENCOUNTERS-ENEMY-RESOLVED_SECONDS"
-                                     ],
-        "use_conditions":  "旧 Main 按 Enemy 行为分支使用。G04 和 G05 对步进后的水平距离与实时幼体群中心比较，门禁与报警由 GuardAlarm 仲裁。蜥群空场时保留同一半径。",
-        "affected_modules":  [
-                                 "scripts/behavior/enemy.gd",
-                                 "scripts/guard_loop/guard_tegu.gd",
-                                 "scripts/guard_loop/guard_tegu_pack.gd",
-                                 "scripts/guard_loop/guard_range_preview.gd",
-                                 "scripts/guard_loop/guard_jaguar.gd"
-                             ],
-        "data_source":  "var",
-        "file_path":  "scripts/behavior/enemy.gd",
-        "scene_name":  "N/A",
-        "node_path":  "script",
-        "script_or_resource_property":  "nest_danger_radius",
-        "source_line":  23,
-        "git_commit":  "296df9b2b67526bdf9a038cf0c8d9099790445b5",
-        "last_verified":  "2026-11-26",
-        "history":  [
-                        {
-                            "commit":  "10c94b960f4977a20a2a3411f0984a55b216a2af",
-                            "date":  "2026-11-04T16:27:59+08:00",
-                            "subject":  "feat: tegu",
-                            "path":  "scripts/behavior/enemy.gd",
-                            "symbol":  "nest_danger_radius",
-                            "operation":  "+",
-                            "expression":  "16.0"
-                        },
-                        {
-                            "date": "2026-11-26",
-                            "git_commit": "8996349 + G04 workspace",
-                            "before": "16.0",
-                            "after": "16.0",
-                            "reason": "G04 新增守护副本消费或验证范围。原默认和正式设计值沿用。",
-                            "approval": "原批准状态保留"
-                        },
-                        {
-                            "date": "2026-11-26",
-                            "git_commit": "8996349 + G04 warning entry workspace",
-                            "before": "16.0 m，出场即登记",
-                            "after": "16.0 m，实际进圈后登记",
-                            "reason": "按设计者要求修复圈外提前报警。继承 Enemy 声明，守护蜥模板无覆盖。",
-                            "approval": "进圈规则已确认，原数值批准状态保留"
-                        },
-                        {
-                            "date": "2026-12-02",
-                            "git_commit": "55aa694 + G05 alarm boundary workspace",
-                            "before": "16.0 m 用于橙圈和首击去向，强警报另用 19.0 m",
-                            "after": "16.0 m 同时用于强警报开始和解除",
-                            "reason": "修复豹在圈外提前报警和出圈后仍报警。",
-                            "approval": "沿用现有橙圈，原数值批准状态保留"
-                        }
-                    ],
-        "design_status":  "UNKNOWN",
-        "implementation_status":  "VERIFIED",
-        "notes":  [
-                      "@export",
-                      ""
-                  ],
-        "scene_overrides":  [
-
-                            ],
-        "runtime_assignments":  [
-
-                                ],
-        "use_sites":  [
-                          {
-                              "file":  "scripts/behavior/enemy.gd",
-                              "line":  366,
-                              "text":  "var outside := _nest_distance(offspring) \u003e nest_danger_radius",
-                              "binding":  "symbol-match candidate; object identity not assumed"
-                          },
-                          {
-                              "file":  "scripts/behavior/enemy.gd",
-                              "line":  382,
-                              "text":  "var danger := behavior != Behavior.HIT_REACT and not resolved and _nest_distance(offspring) \u003c= nest_danger_radius",
-                              "binding":  "symbol-match candidate; object identity not assumed"
-                          },
-                          {
-                              "file":  "scripts/guard_loop/guard_tegu_pack.gd",
-                              "line":  197,
-                              "text":  "(point - origin).slide(Vector3.UP).length_squared() <= member.nest_danger_radius * member.nest_danger_radius",
-                              "binding":  "GuardTegu 继承 Enemy 属性。origin 为实时幼体群中心，与警戒圈共用。"
-                          },
-                          {
-                              "file":  "scripts/guard_loop/guard_jaguar.gd",
-                              "line":  145,
-                              "text":  "if distance > guard.tegu_pack.danger_radius():",
-                              "binding":  "与范围预览读取同一巢区半径。"
-                          }
-                      ],
-        "formula_ids":  [
-                            "F-AI-RESOLVE",
-                            "F-G04-TEGU-CONTACT-AND-WITHDRAW",
-                            "F-G05-GUARD-JAGUAR",
-                            "F-G08-GUARD-PURSUIT-LIMIT"
-                        ],
-        "increase_effect":  "扩大对应查询/到达/影响范围；不同用途对难度可能相反，按公式判断。",
-        "decrease_effect":  "缩小对应范围；可能改变识别、退出证明或可达性。",
-        "verification_scope": "历史 G04 同入口进圈 7/7、范围 15/15。2026-12-02 G05 同入口边界夹具 10/10，覆盖巡游出圈、带伤撤离和双豹交接。实窗和设备 UNVERIFIED。",
+        "parameter_id": "PAR-ENCOUNTERS-ENEMY-NEST_DANGER_RADIUS",
+        "chinese_name": "幼体危险圈半径",
+        "english_name": "nest_danger_radius",
+        "system": "encounters",
+        "category": "E",
+        "purpose": "配置并显示幼体危险圈半径。G04 用于蜥进圈警报与群撤，G05 用于豹逐只进出圈的强警报和首击去向。 O17 第八幕整群警报复用同一半径。",
+        "official_design_value": "UNKNOWN",
+        "current_implementation_value": "16.0",
+        "runtime_effective_value": [
+            {
+                "context": "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/EnemyPlaceholder",
+                "value": 16,
+                "kind": "export_after_ready"
+            },
+            {
+                "context": "G04 main_guard.tscn 真实入场成员与橙圈",
+                "value": 16,
+                "kind": "export_after_ready"
+            },
+            {
+                "context": "G05 main_guard.tscn 真实豹进出橙圈",
+                "value": 16,
+                "kind": "shared_runtime_radius"
+            },
+            {
+                "context": "O17 opening_sequence.tscn 第八幕整群警报",
+                "value": 16,
+                "kind": "shared_runtime_radius"
+            }
+        ],
+        "unit": "m（按当前世界坐标约定）",
+        "data_type": "float",
+        "default_value": "16.0",
+        "minimum": "UNKNOWN",
+        "maximum": "UNKNOWN",
+        "range_scope": "UNKNOWN",
+        "step": "N/A",
+        "formula": "关联F-AI-RESOLVE；完整运算见FORMULAS.json及系统Design附录",
+        "calculation_dependencies": [
+            "PAR-ENCOUNTERS-ENEMY-ABANDON_PRESSURE_SECONDS",
+            "PAR-ENCOUNTERS-ENEMY-ATTACK_PREPARE_SECONDS",
+            "PAR-ENCOUNTERS-ENEMY-MAX_APPROACH_ATTEMPTS",
+            "PAR-ENCOUNTERS-ENEMY-MAX_BLOCKED_ATTEMPTS",
+            "PAR-ENCOUNTERS-ENEMY-RESOLVED_SECONDS"
+        ],
+        "use_conditions": "旧 Main 按 Enemy 行为分支使用。G04 和 G05 对步进后的水平距离与实时幼体群中心比较，门禁与报警由 GuardAlarm 仲裁。蜥群空场时保留同一半径。 第八幕保留开场预警，豹首次入圈或开始撤游后，按实时群中心水平距离判定。",
+        "affected_modules": [
+            "scripts/behavior/enemy.gd",
+            "scripts/guard_loop/guard_tegu.gd",
+            "scripts/guard_loop/guard_tegu_pack.gd",
+            "scripts/guard_loop/guard_range_preview.gd",
+            "scripts/guard_loop/guard_jaguar.gd",
+            "scripts/opening/opening_refuge_threat.gd"
+        ],
+        "data_source": "var",
+        "file_path": "scripts/behavior/enemy.gd",
+        "scene_name": "N/A",
+        "node_path": "script",
+        "script_or_resource_property": "nest_danger_radius",
+        "source_line": 23,
+        "git_commit": "O17 workspace",
+        "last_verified": "2026-12-03",
+        "history": [
+            {
+                "commit": "10c94b960f4977a20a2a3411f0984a55b216a2af",
+                "date": "2026-11-04T16:27:59+08:00",
+                "subject": "feat: tegu",
+                "path": "scripts/behavior/enemy.gd",
+                "symbol": "nest_danger_radius",
+                "operation": "+",
+                "expression": "16.0"
+            },
+            {
+                "date": "2026-11-26",
+                "git_commit": "8996349 + G04 workspace",
+                "before": "16.0",
+                "after": "16.0",
+                "reason": "G04 新增守护副本消费或验证范围。原默认和正式设计值沿用。",
+                "approval": "原批准状态保留"
+            },
+            {
+                "date": "2026-11-26",
+                "git_commit": "8996349 + G04 warning entry workspace",
+                "before": "16.0 m，出场即登记",
+                "after": "16.0 m，实际进圈后登记",
+                "reason": "按设计者要求修复圈外提前报警。继承 Enemy 声明，守护蜥模板无覆盖。",
+                "approval": "进圈规则已确认，原数值批准状态保留"
+            },
+            {
+                "date": "2026-12-02",
+                "git_commit": "55aa694 + G05 alarm boundary workspace",
+                "before": "16.0 m 用于橙圈和首击去向，强警报另用 19.0 m",
+                "after": "16.0 m 同时用于强警报开始和解除",
+                "reason": "修复豹在圈外提前报警和出圈后仍报警。",
+                "approval": "沿用现有橙圈，原数值批准状态保留"
+            },
+            {
+                "date": "2026-12-03",
+                "commit": "O17 workspace",
+                "before": "16.0 m，守护警报圈",
+                "after": "16.0 m，守护和第八幕警报共用",
+                "reason": "用户要求出圈解除整群警报，沿用现有半径",
+                "approval": "原正式数值状态保留"
+            }
+        ],
+        "design_status": "UNKNOWN",
+        "implementation_status": "VERIFIED",
+        "notes": [
+            "@export",
+            ""
+        ],
+        "scene_overrides": [],
+        "runtime_assignments": [],
+        "use_sites": [
+            {
+                "file": "scripts/behavior/enemy.gd",
+                "line": 366,
+                "text": "var outside := _nest_distance(offspring) > nest_danger_radius",
+                "binding": "symbol-match candidate; object identity not assumed"
+            },
+            {
+                "file": "scripts/behavior/enemy.gd",
+                "line": 382,
+                "text": "var danger := behavior != Behavior.HIT_REACT and not resolved and _nest_distance(offspring) <= nest_danger_radius",
+                "binding": "symbol-match candidate; object identity not assumed"
+            },
+            {
+                "file": "scripts/guard_loop/guard_tegu_pack.gd",
+                "line": 197,
+                "text": "(point - origin).slide(Vector3.UP).length_squared() <= member.nest_danger_radius * member.nest_danger_radius",
+                "binding": "GuardTegu 继承 Enemy 属性。origin 为实时幼体群中心，与警戒圈共用。"
+            },
+            {
+                "file": "scripts/guard_loop/guard_jaguar.gd",
+                "line": 145,
+                "text": "if distance > guard.tegu_pack.danger_radius():",
+                "binding": "与范围预览读取同一巢区半径。"
+            },
+            {
+                "file": "scripts/opening/opening_refuge_threat.gd",
+                "node": "RefugeThreat",
+                "property": "update_alarm_range"
+            }
+        ],
+        "formula_ids": [
+            "F-AI-RESOLVE",
+            "F-G04-TEGU-CONTACT-AND-WITHDRAW",
+            "F-G05-GUARD-JAGUAR",
+            "F-G08-GUARD-PURSUIT-LIMIT",
+            "F-FLOW-OPENING-AMBUSH"
+        ],
+        "increase_effect": "扩大对应查询/到达/影响范围；不同用途对难度可能相反，按公式判断。",
+        "decrease_effect": "缩小对应范围；可能改变识别、退出证明或可达性。",
+        "verification_scope": "历史 G04 同入口进圈 7/7、范围 15/15。2026-12-02 G05 同入口边界夹具 10/10，覆盖巡游出圈、带伤撤离和双豹交接。实窗和设备 UNVERIFIED。 O17 无窗口跑过真实撤游越界及圈内外事件。实窗与硬件 UNVERIFIED。",
         "guard_retreat_2026_11_26": {
-            "value":  16,
-            "source":  "GuardTeguPack.danger_radius() shares the visible B nest warning circle",
-            "use":  "首击豹 r 小于或等于该半径选择退远。此值沿用橙圈，未另批准数值",
-            "before":  "首击去向按主动意向",
-            "after":  "按现有巢区警戒边界",
-            "line":  388,
-            "evidence":  "logs/agent_workflow/g05_jaguar_retreat_by_ring/retreat-r2.txt"
-        }
+            "value": 16,
+            "source": "GuardTeguPack.danger_radius() shares the visible B nest warning circle",
+            "use": "首击豹 r 小于或等于该半径选择退远。此值沿用橙圈，未另批准数值",
+            "before": "首击去向按主动意向",
+            "after": "按现有巢区警戒边界",
+            "line": 388,
+            "evidence": "logs/agent_workflow/g05_jaguar_retreat_by_ring/retreat-r2.txt"
+        },
+        "evidence_refs": [
+            "logs/agent_workflow/o17_refuge_alarm/summary.md"
+        ]
     },
     {
         "parameter_id":  "PAR-ENCOUNTERS-ENEMY-RESOLVED_SECONDS",
@@ -40771,7 +41282,7 @@
     "calculation_dependencies":  [
 
                                  ],
-    "use_conditions":  "对应源码分支被调用时；原型启动Main及目标实例上下文见采样/引用",
+    "use_conditions":  "当前朝向通过该距离的扫掠后退出脱困。连续让位预算为本值与卡角让位距离中的较大者。 原实例数值见采样。",
     "affected_modules":  [
                              "scripts/behavior/mother.gd",
                              "scripts/animal/local_avoidance.gd",
@@ -40806,6 +41317,8 @@
     "design_status":  "UNKNOWN",
     "implementation_status":  "VERIFIED",
     "notes":  [
+                  "O31 复测开场湾、合场浅坡和主水潭三处脱困。数值沿用。完整岸线、实窗和设备 UNVERIFIED。",
+                  "O30 扩展使用范围，默认与场景值沿用。守护副本两处定向卡点恢复游动。合场仍有极贴岸样本受阻，重复搜索耗时下降。完整实窗与设备 UNVERIFIED。",
                   "@export",
                   "",
                   "2026-11-18 P05 direct inheritance consumes the same production export defaults; no second copied seed table. Native ground collision backend differs; no production code/scene edits."
@@ -40824,9 +41337,7 @@
                           "binding":  "symbol-match candidate; object identity not assumed"
                       }
                   ],
-    "formula_ids":  [
-
-                    ],
+    "formula_ids":  [ "F-MOVE-STEER" ],
     "increase_effect":  "对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。",
     "decrease_effect":  "同上，改变前检查关联模块和边界；不猜测未确认的设计效果。",
     "p05_main_strategy_evidence":  {
@@ -41412,7 +41923,7 @@
     "calculation_dependencies":  [
 
                                  ],
-    "use_conditions":  "对应源码分支被调用时；原型启动Main及目标实例上下文见采样/引用",
+    "use_conditions":  "原单次卡角让位距离。持续进退受阻的让位预算取本值与前瞻长度中的较大者。 原实例数值见采样。",
     "affected_modules":  [
                              "scripts/behavior/mother.gd",
                              "scripts/animal/local_avoidance.gd",
@@ -41447,6 +41958,8 @@
     "design_status":  "UNKNOWN",
     "implementation_status":  "VERIFIED",
     "notes":  [
+                  "O31 复测开场湾、合场浅坡和主水潭三处脱困。数值沿用。完整岸线、实窗和设备 UNVERIFIED。",
+                  "O30 扩展使用范围，默认与场景值沿用。守护副本两处定向卡点恢复游动。合场仍有极贴岸样本受阻，重复搜索耗时下降。完整实窗与设备 UNVERIFIED。",
                   "@export_range(0.05, 0.5, 0.01)",
                   "",
                   "2026-11-18 P05 direct inheritance consumes the same production export defaults; no second copied seed table. Native ground collision backend differs; no production code/scene edits."
@@ -41465,9 +41978,7 @@
                           "binding":  "symbol-match candidate; object identity not assumed"
                       }
                   ],
-    "formula_ids":  [
-
-                    ],
+    "formula_ids":  [ "F-MOVE-STEER" ],
     "increase_effect":  "扩大对应查询/到达/影响范围；不同用途对难度可能相反，按公式判断。",
     "decrease_effect":  "缩小对应范围；可能改变识别、退出证明或可达性。",
     "p05_main_strategy_evidence":  {
@@ -41510,7 +42021,7 @@
     "calculation_dependencies":  [
 
                                  ],
-    "use_conditions":  "对应源码分支被调用时；原型启动Main及目标实例上下文见采样/引用",
+    "use_conditions":  "限制卡角、连续让位和物理浮游坡面分离的每步速度。合场坡面分离从团聚后开放下游起生效。",
     "affected_modules":  [
                              "scripts/behavior/mother.gd",
                              "scripts/animal/local_avoidance.gd",
@@ -41545,6 +42056,9 @@
     "design_status":  "UNKNOWN",
     "implementation_status":  "VERIFIED",
     "notes":  [
+                  "O33 合场团聚开放水道时使用同一参数。斜贴岸回放 12/12；数值沿用。实窗和设备 UNVERIFIED。",
+                  "O31 复测开场湾、合场浅坡和主水潭三处脱困。数值沿用。完整岸线、实窗和设备 UNVERIFIED。",
+                  "O30 扩展使用范围，默认与场景值沿用。守护副本两处定向卡点恢复游动。合场仍有极贴岸样本受阻，重复搜索耗时下降。完整实窗与设备 UNVERIFIED。",
                   "@export_range(0.1, 1.5, 0.1)",
                   "",
                   "2026-11-18 P05 direct inheritance consumes the same production export defaults; no second copied seed table. Native ground collision backend differs; no production code/scene edits."
@@ -41563,9 +42077,7 @@
                           "binding":  "symbol-match candidate; object identity not assumed"
                       }
                   ],
-    "formula_ids":  [
-
-                    ],
+    "formula_ids":  [ "F-MOVE-STEER", "F-P14-MAIN-P07-BUOYANCY" ],
     "increase_effect":  "相应速度/变化率/幅度更高；须区分控制输入、角色速度和反馈幅度。",
     "decrease_effect":  "相应变化更慢/更弱；实际结果还受限幅、状态、碰撞约束。",
     "p05_main_strategy_evidence":  {
@@ -41608,7 +42120,7 @@
     "calculation_dependencies":  [
 
                                  ],
-    "use_conditions":  "对应源码分支被调用时；原型启动Main及目标实例上下文见采样/引用",
+    "use_conditions":  "物理坡面分离的上升分量须超过该余量，湿区允许的最高根部位置也扣除该余量。 原实例数值见采样。",
     "affected_modules":  [
                              "scripts/behavior/mother.gd",
                              "scripts/level01/camera_rig.gd",
@@ -41644,6 +42156,7 @@
     "design_status":  "UNKNOWN",
     "implementation_status":  "VERIFIED",
     "notes":  [
+                  "O31 复测开场湾、合场浅坡和主水潭三处脱困。数值沿用。完整岸线、实窗和设备 UNVERIFIED。",
                   "@export_range(0.001, 0.1, 0.001)",
                   "",
                   "affected_modules含同名词法候选；确认的跨模块计算以formula_ids/calculation_dependencies及已审计覆盖说明为准。",
@@ -57121,6 +57634,12 @@
                 "value": 5.13886,
                 "scope": "粗筛半径读数。实咬起手距离 4.28466 m。",
                 "source": "logs/agent_workflow/g04_tegu_bite/g04-range-engine.log"
+            },
+            {
+                "context": "O23 开场和守护副本母鳄",
+                "value": 5.79651701450348,
+                "scope": "白木母鳄粗筛实读。守护按实际目标包络另算，未生成目标时用默认 2.8 m。",
+                "source": "logs/agent_workflow/o23_mother_bite_reach/summary.md"
             }
         ],
         "unit": "m（按当前世界坐标约定）",
@@ -57271,6 +57790,14 @@
                 "after": "G04 正常个体粗筛约 5.13886 m",
                 "reason": "粗筛取原半径与吻偏移长度、扫掠半径、圆柱包络半对角及可选偏移之和的较大值。仍需真实扫掠。",
                 "approval": "复用现有 P 系列数值，无新增正式数值决定。"
+            },
+            {
+                "date": "2026-12-03",
+                "commit": "fafef95 + O23 workspace",
+                "before": "吻端偏移长度 + 球半径 + 目标余量",
+                "after": "宽扫掠包围半径 + 目标余量",
+                "reason": "场景粗筛继续覆盖真实接触。",
+                "status": "PROPOSED"
             }
         ],
         "design_status": "UNKNOWN",
@@ -57302,9 +57829,9 @@
         "runtime_assignments": [
             {
                 "file": "scripts/opening/opening_rescue.gd",
-                "line": 84,
+                "line": 87,
                 "text": "_opening.combat.attack_radius = maxf(_opening.combat.attack_radius, contact_range)",
-                "binding": "O04 的根节点粗筛半径覆盖吻端扫掠和蜥盒。实际接触仍由物理扫掠确认。"
+                "binding": "白木母鳄用宽扫掠包围半径加蜥受击盒半对角。"
             },
             {
                 "file": "scripts/guard_loop/guard_tegu.gd",
@@ -57316,6 +57843,12 @@
                 "file": "scripts/animal/main_mother_bite.gd",
                 "line": 156,
                 "binding": "粗筛取原半径与吻偏移长度、扫掠半径、圆柱包络半对角及可选偏移之和的较大值。仍需真实扫掠。"
+            },
+            {
+                "file": "scripts/animal/main_mother_bite.gd",
+                "line": 159,
+                "text": "settings.mouth_bound_radius_m() + half_bounds.length() + offset.length()",
+                "binding": "守护母鳄在注册目标时加入目标包络。"
             }
         ],
         "use_sites": [
@@ -76148,11 +76681,11 @@
     },
     {
         "parameter_id":  "PAR-FEEDBACK-PROFILE-RETURN_HOME-TONE_HZ",
-        "chinese_name":  "return_home事件：程序音基频",
+        "chinese_name":  "return_home配置：程序音基频",
         "english_name":  "PROFILES/return_home/tone_hz",
         "system":  "feedback",
         "category":  "I",
-        "purpose":  "语义反馈事件叶项；总倍率/请求强度/优先级门控后才发出，不是设备体感实测",
+        "purpose":  "供复用 return_home 配置的豹事件生成程序音，母鳄自主返航关闭提示音",
         "official_design_value":  "UNKNOWN",
         "current_implementation_value":  "620.0",
         "runtime_effective_value":  "UNVERIFIED",
@@ -76198,7 +76731,7 @@
                                          "PAR-FEEDBACK-PROFILE-WATER_RIPPLE-TONE_HZ",
                                          "PAR-FEEDBACK-PROFILE-WATER_RIPPLE-WEAK_MOTOR"
                                      ],
-        "use_conditions":  "以来源对象/调用分支为限",
+        "use_conditions":  "jaguar_lost_target 和 jaguar_patrol 复用此音高，受焦点、优先级和音频增益门控。return_home 只发语义和触觉。",
         "affected_modules":  [
                                  "scripts/feedback/feedback_manager.gd",
                                  "scripts/level01/jaguar_integration.gd",
@@ -76209,7 +76742,7 @@
         "scene_name":  "N/A",
         "node_path":  "curated/source-context",
         "script_or_resource_property":  "PROFILES/return_home/tone_hz",
-        "source_line":  "UNKNOWN（上下文定位见来源）",
+        "source_line":  "20（PROFILES），23–30（JAGUAR_PROFILES），84–113（emit_event）",
         "git_commit":  "296df9b2b67526bdf9a038cf0c8d9099790445b5",
         "last_verified":  "2026-11-15",
         "history":  [
@@ -76225,6 +76758,15 @@
                             "after":  "620.0",
                             "reason":  "Reuse existing values for semantic guardianship, return and attention; no balance or official design approval",
                             "status":  "Existing official/design status unchanged; runtime scope in j11_integration_runtime.json"
+                        },
+                        {
+                            "date":  "2026-12-03",
+                            "commit":  "WORKTREE",
+                            "task":  "O28",
+                            "before":  "620.0",
+                            "after":  "620.0",
+                            "reason":  "返航事件关闭提示音，豹事件仍复用配置。",
+                            "status":  "无窗口验证返航无提示音及 jaguar_lost_target 播放路径。实际频率和听感 UNVERIFIED，正式设计值仍 UNKNOWN。"
                         }
                     ],
         "design_status":  "UNKNOWN",
@@ -97758,7 +98300,7 @@
     "english_name":  "vertical_limit_mps",
     "system":  "world",
     "category":  "H",
-    "purpose":  "P07独立水陆实验；Resource为唯一运行入口，不覆盖生产AI许可或P05/P06参数。",
+    "purpose":  "P07 浮游竖向速度限幅。",
     "official_design_value":  "UNKNOWN",
     "current_implementation_value":  "1.5",
     "runtime_effective_value":  "默认值保持。Main P06 平面水线限速和可选 P07 浮力限速复用此项。",
@@ -97773,7 +98315,7 @@
     "calculation_dependencies":  [
 
                                  ],
-    "use_conditions":  "animal_water_lab.tscn only; explicit horizontal WaterVolume; three species proxies",
+    "use_conditions":  "独立水陆实验、启用物理浮游的 Main 与守护母鳄，以及团聚后开放下游的开场合场母鳄。",
     "affected_modules":  [
                              "scripts/animal/water_probe.gd",
                              "scripts/animal/water_motor.gd",
@@ -97818,6 +98360,7 @@
     "design_status":  "PROPOSED",
     "implementation_status":  "IMPLEMENTED",
     "notes":  [
+                  "O33 合场团聚开放水道时使用同一参数。斜贴岸回放 12/12；数值沿用。实窗和设备 UNVERIFIED。",
                   "P07.2 repaired logic and connected P06. Resource defaults and formal approval unchanged.",
                   "Prior failures remain in TASK_HISTORY and logs/agent_workflow/p07. Current evidence logs/agent_workflow/p07_2."
               ],
@@ -98474,7 +99017,7 @@
     "english_name":  "float_fraction",
     "system":  "world",
     "category":  "H",
-    "purpose":  "P07独立水陆实验；Resource为唯一运行入口，不覆盖生产AI许可或P05/P06参数。",
+    "purpose":  "浮游平衡高度使用的躯干浸没比例。",
     "official_design_value":  "UNKNOWN",
     "current_implementation_value":  "0.65",
     "runtime_effective_value":  "实现值保持。Main 平面与可选 P07 使用 -0.135 m 可见水面和 0.55 m 躯干高。P07 浮稳目标 -0.2175 m，实测占比接近 0.65。",
@@ -98489,7 +99032,7 @@
     "calculation_dependencies":  [
 
                                  ],
-    "use_conditions":  "显式水平 WaterVolume。G05 守护豹另以同一浮力平衡中心高度规划水路。",
+    "use_conditions":  "显式水平 WaterVolume。合场从团聚后开放下游起启用物理浮游。守护豹也使用同一浮力平衡中心高度规划水路。",
     "affected_modules":  [
                              "scripts/animal/water_probe.gd",
                              "scripts/animal/water_motor.gd",
@@ -98534,6 +99077,7 @@
     "design_status":  "PROPOSED",
     "implementation_status":  "IMPLEMENTED",
     "notes":  [
+                  "O33 合场团聚开放水道时使用同一参数。斜贴岸回放 12/12；数值沿用。实窗和设备 UNVERIFIED。",
                   "P07.2 repaired logic and connected P06. Resource defaults and formal approval unchanged.",
                   "Prior failures remain in TASK_HISTORY and logs/agent_workflow/p07. Current evidence logs/agent_workflow/p07_2."
               ],
@@ -100704,99 +101248,210 @@
     }
 },
 {
-    "parameter_id":  "PAR-ENCOUNTERS-P08-BITE-MOUTH_RADIUS_M",
-    "chinese_name":  "P08实验咬击 mouth_radius_m",
-    "english_name":  "mouth_radius_m",
-    "system":  "encounters",
-    "category":  "H",
-    "purpose":  "Independent P08 logic mouth sweep. Resource is sole runtime entry; no production migration.",
-    "official_design_value":  "UNKNOWN",
-    "current_implementation_value":  "0.4",
-    "runtime_effective_value": "UNVERIFIED numeric property dump; new defaults exercised in P08.4 86 behavior checks",
-    "unit":  "m",
-    "data_type":  "float",
-    "default_value":  "0.4",
-    "minimum":  "UNKNOWN",
-    "maximum":  "UNKNOWN",
-    "range_scope":  "Positive radius/rotation step and positive step budget required; experimental seeds, no Inspector clamp",
-    "step":  "N/A",
-    "formula":  "F-P08-BITE",
-    "calculation_dependencies":  [
-                                     "PAR-ENCOUNTERS-COMBAT_RESOLVER-WINDUP_SECONDS",
-                                     "PAR-ENCOUNTERS-COMBAT_RESOLVER-ACTIVE_SECONDS",
-                                     "PAR-ENCOUNTERS-COMBAT_RESOLVER-RECOVERY_SECONDS",
-                                     "PAR-ENCOUNTERS-COMBAT_RESOLVER-ATTACK_COOLDOWN",
-                                     "PAR-ENCOUNTERS-COMBAT_RESOLVER-ATTACK_RADIUS",
-                                     "PAR-ENCOUNTERS-COMBAT_RESOLVER-ARC_DEGREES",
-                                     "PAR-ENCOUNTERS-COMBAT_RESOLVER-OBSTACLE_MASK",
-                                     "PAR-ENCOUNTERS-COMBAT_RESOLVER-WEAK_STRENGTH",
-                                     "PAR-ENCOUNTERS-COMBAT_RESOLVER-STRONG_STRENGTH"
-                                 ],
-    "use_conditions":  "animal_bite_lab.tscn only; one legacy impact at original windup crossing",
-    "affected_modules":  [
-                             "scripts/animal/bite_settings.gd",
-                             "resources/animal/p08_bite_settings.tres",
-                             "scripts/animal/mouth_sweep.gd",
-                             "scripts/animal/bite_adapter.gd",
-                             "scripts/animal/bite_event_bridge.gd",
-                             "scripts/animal/bite_lab.gd",
-                             "scripts/animal/bite_target.gd",
-                             "scripts/level01/combat_resolver.gd",
-                             "tests/animal_bite_test.gd"
-                         ],
-    "data_source":  "GDScript Resource defaults; p08_bite_settings.tres has no numeric overrides",
-    "file_path":  "scripts/animal/bite_settings.gd",
-    "scene_name":  "animal_bite_lab.tscn",
-    "node_path":  "AnimalBiteLab/AnimalActor/CombatAdapter/settings",
-    "script_or_resource_property":  "mouth_radius_m",
-    "source_line":  4,
-    "git_commit":  "f1ef417 + P08 workspace",
-    "last_verified":  "2026-11-18",
-    "history":  [
-                    {
-                        "date":  "2026-11-18",
-                        "before":  "MISSING",
-                        "after":  "0.16",
-                        "reason":  "P08 opt-in contact sweep seed",
-                        "approval":  "PROPOSED; official UNKNOWN",
-                        "git_commit":  "f1ef417 + P08 workspace"
-                    },
-            {"date":"2026-11-18","before":"0.16","after":"0.16","reason":"P08.1 reuses P06 land/surface actions; one normal attack tier. No seed changes. Old production branch remains separate.","approval":"User confirms action/unified-tier intent only; existing numeric approval unchanged"},
-            {"date":"2026-11-18","before":"0.16","after":"0.6","reason":"P08.2 full-action continuous candidates; radius widened, front-sector assistance, actual Motor path; target geometry split/preserved","approval":"User approves expanded detection intent; exact new values PROPOSED, official UNKNOWN"},
-            {"date":"2026-11-18","before":"0.6","after":"0.55","reason":"User requested slightly smaller forward/side detection; three tolerance values reduced about8.3%, full action unchanged","approval":"User approves reduction intent; exact seeds PROPOSED; official UNKNOWN","git_commit":"P08.3 workspace, no commit"},
-            {"date":"2026-11-18","before":"0.55","after":"0.4","reason":"User requested further front/side/rear reduction; explicit .25m mouth-rear cap applies to both sector and sphere, full action unchanged","approval":"User approves reduction intent; exact seeds PROPOSED; official UNKNOWN","git_commit":"P08.4 workspace, no commit"}
-        ],
-    "design_status":  "PROPOSED",
-    "implementation_status":  "IMPLEMENTED",
-    "notes":  "Logic root-local mouth proxy; visual socket fit UNVERIFIED. Default and explicit overrides separate. No hardware output.",
-    "aliases":  [
-
-                ],
-    "scene_overrides":  [
-
-                        ],
-    "runtime_assignments":  [
-
-                            ],
+    "parameter_id": "PAR-ENCOUNTERS-P08-BITE-MOUTH_RADIUS_M",
+    "chinese_name": "母鳄吻端半径和前向余量",
+    "english_name": "mouth_radius_m",
+    "system": "encounters",
+    "category": "H",
+    "purpose": "P08 球形吻端半径。开场与守护使用该值控制加宽扫掠的向前余量、垂直半高与采样步距。",
+    "official_design_value": "UNKNOWN",
+    "current_implementation_value": "0.4 m 默认，0.65 m 开场和守护覆盖",
+    "runtime_effective_value": [
+        {
+            "context": "O23 开场和守护副本母鳄",
+            "value": 0.65,
+            "scope": "宽扫掠的前向余量和垂直半高。",
+            "source": "logs/agent_workflow/o23_mother_bite_reach/summary.md"
+        }
+    ],
+    "unit": "m",
+    "data_type": "float",
+    "default_value": "0.4",
+    "minimum": "UNKNOWN",
+    "maximum": "UNKNOWN",
+    "range_scope": "Positive radius/rotation step and positive step budget required; experimental seeds, no Inspector clamp",
+    "step": "N/A",
+    "formula": "F-P08-BITE",
+    "calculation_dependencies": [
+        "PAR-ENCOUNTERS-COMBAT_RESOLVER-WINDUP_SECONDS",
+        "PAR-ENCOUNTERS-COMBAT_RESOLVER-ACTIVE_SECONDS",
+        "PAR-ENCOUNTERS-COMBAT_RESOLVER-RECOVERY_SECONDS",
+        "PAR-ENCOUNTERS-COMBAT_RESOLVER-ATTACK_COOLDOWN",
+        "PAR-ENCOUNTERS-COMBAT_RESOLVER-ATTACK_RADIUS",
+        "PAR-ENCOUNTERS-COMBAT_RESOLVER-ARC_DEGREES",
+        "PAR-ENCOUNTERS-COMBAT_RESOLVER-OBSTACLE_MASK",
+        "PAR-ENCOUNTERS-COMBAT_RESOLVER-WEAK_STRENGTH",
+        "PAR-ENCOUNTERS-COMBAT_RESOLVER-STRONG_STRENGTH"
+    ],
+    "use_conditions": "独立 P08 与 Main 沿用默认。开场、接续守护和独立守护使用宽扫掠资源。",
+    "affected_modules": [
+        "scripts/animal/bite_settings.gd",
+        "resources/animal/p08_bite_settings.tres",
+        "scripts/animal/mouth_sweep.gd",
+        "scripts/animal/bite_adapter.gd",
+        "scripts/animal/bite_event_bridge.gd",
+        "scripts/animal/bite_lab.gd",
+        "scripts/animal/bite_target.gd",
+        "scripts/level01/combat_resolver.gd",
+        "tests/animal_bite_test.gd",
+        "resources/animal/guard_mother_bite_settings.tres",
+        "scripts/guard_loop/guard_loop.gd"
+    ],
+    "data_source": "BiteSettings 脚本默认，开场与守护使用 guard_mother_bite_settings.tres 覆盖。",
+    "file_path": "scripts/animal/bite_settings.gd",
+    "scene_name": "animal_bite_lab.tscn",
+    "node_path": "AnimalBiteLab/AnimalActor/CombatAdapter/settings",
+    "script_or_resource_property": "mouth_radius_m",
+    "source_line": 4,
+    "git_commit": "f1ef417 + P08 workspace",
+    "last_verified": "2026-12-03",
+    "history": [
+        {
+            "date": "2026-11-18",
+            "before": "MISSING",
+            "after": "0.16",
+            "reason": "P08 opt-in contact sweep seed",
+            "approval": "PROPOSED; official UNKNOWN",
+            "git_commit": "f1ef417 + P08 workspace"
+        },
+        {
+            "date": "2026-11-18",
+            "before": "0.16",
+            "after": "0.16",
+            "reason": "P08.1 reuses P06 land/surface actions; one normal attack tier. No seed changes. Old production branch remains separate.",
+            "approval": "User confirms action/unified-tier intent only; existing numeric approval unchanged"
+        },
+        {
+            "date": "2026-11-18",
+            "before": "0.16",
+            "after": "0.6",
+            "reason": "P08.2 full-action continuous candidates; radius widened, front-sector assistance, actual Motor path; target geometry split/preserved",
+            "approval": "User approves expanded detection intent; exact new values PROPOSED, official UNKNOWN"
+        },
+        {
+            "date": "2026-11-18",
+            "before": "0.6",
+            "after": "0.55",
+            "reason": "User requested slightly smaller forward/side detection; three tolerance values reduced about8.3%, full action unchanged",
+            "approval": "User approves reduction intent; exact seeds PROPOSED; official UNKNOWN",
+            "git_commit": "P08.3 workspace, no commit"
+        },
+        {
+            "date": "2026-11-18",
+            "before": "0.55",
+            "after": "0.4",
+            "reason": "User requested further front/side/rear reduction; explicit .25m mouth-rear cap applies to both sector and sphere, full action unchanged",
+            "approval": "User approves reduction intent; exact seeds PROPOSED; official UNKNOWN",
+            "git_commit": "P08.4 workspace, no commit"
+        },
+        {
+            "date": "2026-12-03",
+            "commit": "fafef95 + O23 workspace",
+            "before": 0.4,
+            "after": 0.65,
+            "reason": "宽扫掠的前向余量和垂直半高。",
+            "status": "PROPOSED"
+        }
+    ],
+    "design_status": "PROPOSED",
+    "implementation_status": "IMPLEMENTED",
+    "notes": "Logic root-local mouth proxy; visual socket fit UNVERIFIED. Default and explicit overrides separate. No hardware output.",
+    "aliases": [],
+    "scene_overrides": [
+        {
+            "file": "resources/animal/guard_mother_bite_settings.tres",
+            "line": 7,
+            "value": 0.65,
+            "scope": "开场与守护",
+            "property": "mouth_radius_m",
+            "design_status": "PROPOSED"
+        }
+    ],
+    "runtime_assignments": [
+        {
+            "file": "scripts/guard_loop/guard_loop.gd",
+            "line": 105,
+            "text": "bite.settings = mother_bite_settings",
+            "binding": "守护副本及嵌入开场共享资源，并各自拟合吻端偏移。"
+        }
+    ],
     "source_hashes": {
-    "scripts/animal/bite_settings.gd":  "d0c12f511515823eefd109c76c4f51917f148c8531f7b90b2a6a479dc4beed7b",
-    "scripts/animal/mouth_sweep.gd":  "7c36194ee425909c5a9ef0282222e1d722dc2d3211deeddd1d03846128226c67",
-    "scripts/animal/bite_adapter.gd":  "868ce59b26b58e7d6b26ead036670168aa5fbaec8e1dd8856ad60ccca659777c",
-    "scripts/animal/bite_lab.gd":  "0d460f00503549a1cfa3deaac1976670d480f129d6b4c7f174761b01ffed14df",
-    "scripts/animal/animal_motor.gd":  "cabb49e955e05504ee04c9a5586d3ec2f43ec231e27b388ccb6dd11b8d5a7433",
-    "scripts/level01/combat_resolver.gd":  "58b5e902579021d726e76b6a88e0d81e8c6401a784b9936f5cc21a8f38b5f2ff",
-    "tests/animal_bite_test.gd":  "c32242bc7a27e311c8795b0190af13a1633abbc4c59ff4639977dc329f372b3b",
-    "resources/animal/p08_bite_settings.tres":  "c07cd80dd1667c36c30c03f01a6f1275300d1fa61d44db7e38b1ffba3d058cca"
-},
-    "verification_scope": "P08.4 86/86 headless, import/startup12 exit0; 40deg assist + cover, explicit mouth-rear cap, full-action timing and water arc retained. Visual/feel/hardware UNVERIFIED.",
-    "formula_ids":  [
-                        "F-P08-BITE"
-                    ],
-        "p08_1_evidence": {"date":"2026-11-18","scope":"P08.1 55/55 and legacy Combat25/25; P06 land/surface actions, full land motion, normal strength, phase/resource equality and cancel tested; visual/hardware UNVERIFIED","source_hashes":{"scripts/animal/bite_adapter.gd":"ce0e5b07269c856348e0b2ed4f4994d9d7352b9faaf7492967b387f97d4bcc6e","scripts/animal/bite_lab.gd":"214df9992ec266df1441f46aa401eb7a6fafd919f13813785b6784e0f08afbd2","scripts/level01/combat_resolver.gd":"42991b266beb9df333fb704f706fcd60b67022757577a9de9c10c18cd500cf3a","tests/animal_bite_test.gd":"880f0d413c8cf752e208348338645d45016a0be63a87a748a7d62d331cfac522","resources/animal/p06_attack_profile.tres":"07be435b2cb41dee91f5ab3b7341e7f638244a24bdbd5efdfd8545a36a2866a7"},"design_intent":"User confirmed P06 actions only and no strong/weak selection","numeric_approval":"Existing resource values unchanged; official numeric values remain UNKNOWN"},
-        "p08_2_evidence": {"date":"2026-11-18","scope":"P08.2 headless82/82; full-action early/recovery/expiry, 55deg assist, actual target-direction cover, bounded angle/height/range, low-fps executed water arc vs endpoint chord, reset/one-result verified; Combat25/25. Visual/hardware UNVERIFIED.","source_hashes":{"scripts/animal/bite_settings.gd":"ed82570f7f2b6d546a6f76316342c938d14eac5ce1b8482d0723c90f4e6e4e91","resources/animal/p08_bite_settings.tres":"c07cd80dd1667c36c30c03f01a6f1275300d1fa61d44db7e38b1ffba3d058cca","scripts/animal/mouth_sweep.gd":"1ad5d5e24f7806ef0e07b21274ecf05af8d1ecbbfa984741605f1f974f72f46b","scripts/animal/bite_adapter.gd":"868ce59b26b58e7d6b26ead036670168aa5fbaec8e1dd8856ad60ccca659777c","scripts/animal/bite_event_bridge.gd":"840418943c61545f51dea451b8f57f0b75e50a55f5c81c36162efe2db30a8d11","scripts/animal/bite_lab.gd":"0d460f00503549a1cfa3deaac1976670d480f129d6b4c7f174761b01ffed14df","scripts/animal/bite_target.gd":"7190c61d409c1a61f844e57b1c0b0e816b48c7136c0988a3e1c0034b6cc42769","scripts/animal/animal_motor.gd":"cabb49e955e05504ee04c9a5586d3ec2f43ec231e27b388ccb6dd11b8d5a7433","scripts/level01/combat_resolver.gd":"58b5e902579021d726e76b6a88e0d81e8c6401a784b9936f5cc21a8f38b5f2ff","tests/animal_bite_test.gd":"559231dcf7e6be19ee3009a48fd07e21b86e683ffc93d810cd59034ad4725e4d","resources/animal/p06_attack_profile.tres":"07be435b2cb41dee91f5ab3b7341e7f638244a24bdbd5efdfd8545a36a2866a7"},"numeric_approval":"PROPOSED exact seeds; user confirms full-action/motion-domain/angle-tolerance intent, not exact numbers"},
-        "p08_3_evidence": {"scope":"P08.3 82/82 headless, import/startup12 exit0; 50deg assist + cover, full-action timing and water arc retained. Visual/feel/hardware UNVERIFIED.","source_hashes":{"scripts/animal/bite_settings.gd":"891f4e8ba534ca2accde2d6997088c39a174a64279ae0b63485063c86911d8fa","scripts/animal/mouth_sweep.gd":"1ad5d5e24f7806ef0e07b21274ecf05af8d1ecbbfa984741605f1f974f72f46b","scripts/animal/bite_adapter.gd":"868ce59b26b58e7d6b26ead036670168aa5fbaec8e1dd8856ad60ccca659777c","scripts/animal/bite_lab.gd":"0d460f00503549a1cfa3deaac1976670d480f129d6b4c7f174761b01ffed14df","scripts/animal/animal_motor.gd":"cabb49e955e05504ee04c9a5586d3ec2f43ec231e27b388ccb6dd11b8d5a7433","scripts/level01/combat_resolver.gd":"58b5e902579021d726e76b6a88e0d81e8c6401a784b9936f5cc21a8f38b5f2ff","tests/animal_bite_test.gd":"ef424273e47237340a6997df8044b010e9bd3ee25def4dade63629484fb4cb7a","resources/animal/p08_bite_settings.tres":"c07cd80dd1667c36c30c03f01a6f1275300d1fa61d44db7e38b1ffba3d058cca"}},
-        "p08_4_evidence": {"scope":"P08.4 86/86 headless, import/startup12 exit0; 40deg assist + cover, explicit mouth-rear cap, full-action timing and water arc retained. Visual/feel/hardware UNVERIFIED.","source_hashes":{"scripts/animal/bite_settings.gd":"d0c12f511515823eefd109c76c4f51917f148c8531f7b90b2a6a479dc4beed7b","scripts/animal/mouth_sweep.gd":"7c36194ee425909c5a9ef0282222e1d722dc2d3211deeddd1d03846128226c67","scripts/animal/bite_adapter.gd":"868ce59b26b58e7d6b26ead036670168aa5fbaec8e1dd8856ad60ccca659777c","scripts/animal/bite_lab.gd":"0d460f00503549a1cfa3deaac1976670d480f129d6b4c7f174761b01ffed14df","scripts/animal/animal_motor.gd":"cabb49e955e05504ee04c9a5586d3ec2f43ec231e27b388ccb6dd11b8d5a7433","scripts/level01/combat_resolver.gd":"58b5e902579021d726e76b6a88e0d81e8c6401a784b9936f5cc21a8f38b5f2ff","tests/animal_bite_test.gd":"c32242bc7a27e311c8795b0190af13a1633abbc4c59ff4639977dc329f372b3b","resources/animal/p08_bite_settings.tres":"c07cd80dd1667c36c30c03f01a6f1275300d1fa61d44db7e38b1ffba3d058cca"}}
+        "scripts/animal/bite_settings.gd": "ca68ee26f4c243d656ebc3c6058b2eeae07588821f5bb078aaf4f418ffc3ddf6",
+        "scripts/animal/mouth_sweep.gd": "0227b7ebbe95344b0943c14cd4d1b956a6748caffbfdeed94f6167b72d20f05a",
+        "scripts/animal/bite_adapter.gd": "868ce59b26b58e7d6b26ead036670168aa5fbaec8e1dd8856ad60ccca659777c",
+        "scripts/animal/bite_lab.gd": "0d460f00503549a1cfa3deaac1976670d480f129d6b4c7f174761b01ffed14df",
+        "scripts/animal/animal_motor.gd": "cabb49e955e05504ee04c9a5586d3ec2f43ec231e27b388ccb6dd11b8d5a7433",
+        "scripts/level01/combat_resolver.gd": "58b5e902579021d726e76b6a88e0d81e8c6401a784b9936f5cc21a8f38b5f2ff",
+        "tests/animal_bite_test.gd": "c32242bc7a27e311c8795b0190af13a1633abbc4c59ff4639977dc329f372b3b",
+        "resources/animal/p08_bite_settings.tres": "c07cd80dd1667c36c30c03f01a6f1275300d1fa61d44db7e38b1ffba3d058cca",
+        "resources/animal/guard_mother_bite_settings.tres": "e50cb73e8c092633ada9d19e88fe4927a8f96bb2ab051339201f52fbabf4a57c",
+        "scripts/guard_loop/guard_loop.gd": "d285abd84bc7fde37c0e4ac72913dd015563708cc813f8bb844a722803f441bf"
     },
+    "verification_scope": "Godot 4.7.2 60 Hz。两场景各三档游速、双向各采样 240 帧。两场景实际咬合的左右、前方、遮挡、侧向超界和背后定向 12/12。实窗和设备 UNVERIFIED。",
+    "formula_ids": [
+        "F-P08-BITE",
+        "F-G04-MOTHER-BITE-FIT",
+        "F-FLOW-OPENING-WHITEWOOD-RESCUE",
+        "F-FLOW-OPENING-JAGUAR-COUNTER"
+    ],
+    "p08_1_evidence": {
+        "date": "2026-11-18",
+        "scope": "P08.1 55/55 and legacy Combat25/25; P06 land/surface actions, full land motion, normal strength, phase/resource equality and cancel tested; visual/hardware UNVERIFIED",
+        "source_hashes": {
+            "scripts/animal/bite_adapter.gd": "ce0e5b07269c856348e0b2ed4f4994d9d7352b9faaf7492967b387f97d4bcc6e",
+            "scripts/animal/bite_lab.gd": "214df9992ec266df1441f46aa401eb7a6fafd919f13813785b6784e0f08afbd2",
+            "scripts/level01/combat_resolver.gd": "42991b266beb9df333fb704f706fcd60b67022757577a9de9c10c18cd500cf3a",
+            "tests/animal_bite_test.gd": "880f0d413c8cf752e208348338645d45016a0be63a87a748a7d62d331cfac522",
+            "resources/animal/p06_attack_profile.tres": "07be435b2cb41dee91f5ab3b7341e7f638244a24bdbd5efdfd8545a36a2866a7"
+        },
+        "design_intent": "User confirmed P06 actions only and no strong/weak selection",
+        "numeric_approval": "Existing resource values unchanged; official numeric values remain UNKNOWN"
+    },
+    "p08_2_evidence": {
+        "date": "2026-11-18",
+        "scope": "P08.2 headless82/82; full-action early/recovery/expiry, 55deg assist, actual target-direction cover, bounded angle/height/range, low-fps executed water arc vs endpoint chord, reset/one-result verified; Combat25/25. Visual/hardware UNVERIFIED.",
+        "source_hashes": {
+            "scripts/animal/bite_settings.gd": "ed82570f7f2b6d546a6f76316342c938d14eac5ce1b8482d0723c90f4e6e4e91",
+            "resources/animal/p08_bite_settings.tres": "c07cd80dd1667c36c30c03f01a6f1275300d1fa61d44db7e38b1ffba3d058cca",
+            "scripts/animal/mouth_sweep.gd": "1ad5d5e24f7806ef0e07b21274ecf05af8d1ecbbfa984741605f1f974f72f46b",
+            "scripts/animal/bite_adapter.gd": "868ce59b26b58e7d6b26ead036670168aa5fbaec8e1dd8856ad60ccca659777c",
+            "scripts/animal/bite_event_bridge.gd": "840418943c61545f51dea451b8f57f0b75e50a55f5c81c36162efe2db30a8d11",
+            "scripts/animal/bite_lab.gd": "0d460f00503549a1cfa3deaac1976670d480f129d6b4c7f174761b01ffed14df",
+            "scripts/animal/bite_target.gd": "7190c61d409c1a61f844e57b1c0b0e816b48c7136c0988a3e1c0034b6cc42769",
+            "scripts/animal/animal_motor.gd": "cabb49e955e05504ee04c9a5586d3ec2f43ec231e27b388ccb6dd11b8d5a7433",
+            "scripts/level01/combat_resolver.gd": "58b5e902579021d726e76b6a88e0d81e8c6401a784b9936f5cc21a8f38b5f2ff",
+            "tests/animal_bite_test.gd": "559231dcf7e6be19ee3009a48fd07e21b86e683ffc93d810cd59034ad4725e4d",
+            "resources/animal/p06_attack_profile.tres": "07be435b2cb41dee91f5ab3b7341e7f638244a24bdbd5efdfd8545a36a2866a7"
+        },
+        "numeric_approval": "PROPOSED exact seeds; user confirms full-action/motion-domain/angle-tolerance intent, not exact numbers"
+    },
+    "p08_3_evidence": {
+        "scope": "P08.3 82/82 headless, import/startup12 exit0; 50deg assist + cover, full-action timing and water arc retained. Visual/feel/hardware UNVERIFIED.",
+        "source_hashes": {
+            "scripts/animal/bite_settings.gd": "891f4e8ba534ca2accde2d6997088c39a174a64279ae0b63485063c86911d8fa",
+            "scripts/animal/mouth_sweep.gd": "1ad5d5e24f7806ef0e07b21274ecf05af8d1ecbbfa984741605f1f974f72f46b",
+            "scripts/animal/bite_adapter.gd": "868ce59b26b58e7d6b26ead036670168aa5fbaec8e1dd8856ad60ccca659777c",
+            "scripts/animal/bite_lab.gd": "0d460f00503549a1cfa3deaac1976670d480f129d6b4c7f174761b01ffed14df",
+            "scripts/animal/animal_motor.gd": "cabb49e955e05504ee04c9a5586d3ec2f43ec231e27b388ccb6dd11b8d5a7433",
+            "scripts/level01/combat_resolver.gd": "58b5e902579021d726e76b6a88e0d81e8c6401a784b9936f5cc21a8f38b5f2ff",
+            "tests/animal_bite_test.gd": "ef424273e47237340a6997df8044b010e9bd3ee25def4dade63629484fb4cb7a",
+            "resources/animal/p08_bite_settings.tres": "c07cd80dd1667c36c30c03f01a6f1275300d1fa61d44db7e38b1ffba3d058cca"
+        }
+    },
+    "p08_4_evidence": {
+        "scope": "P08.4 86/86 headless, import/startup12 exit0; 40deg assist + cover, explicit mouth-rear cap, full-action timing and water arc retained. Visual/feel/hardware UNVERIFIED.",
+        "source_hashes": {
+            "scripts/animal/bite_settings.gd": "d0c12f511515823eefd109c76c4f51917f148c8531f7b90b2a6a479dc4beed7b",
+            "scripts/animal/mouth_sweep.gd": "7c36194ee425909c5a9ef0282222e1d722dc2d3211deeddd1d03846128226c67",
+            "scripts/animal/bite_adapter.gd": "868ce59b26b58e7d6b26ead036670168aa5fbaec8e1dd8856ad60ccca659777c",
+            "scripts/animal/bite_lab.gd": "0d460f00503549a1cfa3deaac1976670d480f129d6b4c7f174761b01ffed14df",
+            "scripts/animal/animal_motor.gd": "cabb49e955e05504ee04c9a5586d3ec2f43ec231e27b388ccb6dd11b8d5a7433",
+            "scripts/level01/combat_resolver.gd": "58b5e902579021d726e76b6a88e0d81e8c6401a784b9936f5cc21a8f38b5f2ff",
+            "tests/animal_bite_test.gd": "c32242bc7a27e311c8795b0190af13a1633abbc4c59ff4639977dc329f372b3b",
+            "resources/animal/p08_bite_settings.tres": "c07cd80dd1667c36c30c03f01a6f1275300d1fa61d44db7e38b1ffba3d058cca"
+        }
+    }
+},
 {
     "parameter_id":  "PAR-ENCOUNTERS-P08-BITE-ROTATION_STEP_RAD",
     "chinese_name":  "P08实验咬击 rotation_step_rad",
@@ -101331,98 +101986,223 @@
                     ]
 },
 {
-    "parameter_id":  "PAR-ENCOUNTERS-P08-BITE-MOUTH_REAR_TOLERANCE_M",
-    "chinese_name":  "P08嘴部后缘容差",
-    "english_name":  "mouth_rear_tolerance_m",
-    "system":  "encounters",
-    "category":  "H",
-    "purpose":  "Limit target center rear projection from each sampled mouth in BOTH assistance and sphere sweeps.",
-    "official_design_value":  "UNKNOWN",
-    "current_implementation_value":  "0.25",
-    "runtime_effective_value":  "UNVERIFIED numeric property dump; new defaults exercised in P08.4 86 behavior checks",
-    "unit":  "m",
-    "data_type":  "float",
-    "default_value":  "0.25",
-    "minimum":  "UNKNOWN",
-    "maximum":  "UNKNOWN",
-    "range_scope":  "Nonnegative suggested, no runtime/Inspector clamp claimed. Uses horizontal normalized forward and each sampled mouth position.",
-    "step":  "N/A",
-    "formula":  "F-P08-BITE",
-    "calculation_dependencies":  [
-                                     "PAR-ENCOUNTERS-P08-BITE-MOUTH_OFFSET_M",
-                                     "PAR-ENCOUNTERS-P08-BITE-MOUTH_RADIUS_M",
-                                     "PAR-ENCOUNTERS-P08-BITE-ASSIST_RANGE_M",
-                                     "PAR-ENCOUNTERS-P08-BITE-ASSIST_ARC_DEGREES"
-                                 ],
-    "use_conditions":  "animal_bite_lab.tscn only; one legacy impact at original windup crossing",
-    "affected_modules":  [
-                             "scripts/animal/bite_settings.gd",
-                             "resources/animal/p08_bite_settings.tres",
-                             "scripts/animal/mouth_sweep.gd",
-                             "scripts/animal/bite_adapter.gd",
-                             "scripts/animal/bite_event_bridge.gd",
-                             "scripts/animal/bite_lab.gd",
-                             "scripts/animal/bite_target.gd",
-                             "scripts/level01/combat_resolver.gd",
-                             "tests/animal_bite_test.gd"
-                         ],
-    "data_source":  "GDScript Resource defaults; p08_bite_settings.tres has no numeric overrides",
-    "file_path":  "scripts/animal/bite_settings.gd",
-    "scene_name":  "animal_bite_lab.tscn",
-    "node_path":  "AnimalBiteLab/AnimalActor/CombatAdapter/settings",
-    "script_or_resource_property":  "mouth_rear_tolerance_m",
-    "source_line":  13,
-    "git_commit":  "f1ef417 + P08 workspace",
-    "last_verified":  "2026-11-18",
-    "history":  [
-                    {
-                        "date":  "2026-11-18",
-                        "before":  "MISSING (only root arc bounded the rear)",
-                        "after":  "0.25",
-                        "reason":  "User requested reduced rear detection; root-sector previously included a long region behind mouth",
-                        "approval":  "Exact seed PROPOSED; official UNKNOWN",
-                        "git_commit":  "P08.4 workspace, no commit"
-                    }
-                ],
-    "design_status":  "PROPOSED",
-    "implementation_status":  "IMPLEMENTED",
-    "notes":  "Center-point longitudinal bound, not a change to target dimensions; entire actually traversed action path remains eligible.",
-    "aliases":  [
-
-                ],
-    "scene_overrides":  [
-
-                        ],
-    "runtime_assignments":  [
-
-                            ],
-    "source_hashes":  {
-                          "scripts/animal/bite_settings.gd":  "d0c12f511515823eefd109c76c4f51917f148c8531f7b90b2a6a479dc4beed7b",
-                          "scripts/animal/mouth_sweep.gd":  "7c36194ee425909c5a9ef0282222e1d722dc2d3211deeddd1d03846128226c67",
-                          "scripts/animal/bite_adapter.gd":  "868ce59b26b58e7d6b26ead036670168aa5fbaec8e1dd8856ad60ccca659777c",
-                          "scripts/animal/bite_lab.gd":  "0d460f00503549a1cfa3deaac1976670d480f129d6b4c7f174761b01ffed14df",
-                          "scripts/animal/animal_motor.gd":  "cabb49e955e05504ee04c9a5586d3ec2f43ec231e27b388ccb6dd11b8d5a7433",
-                          "scripts/level01/combat_resolver.gd":  "58b5e902579021d726e76b6a88e0d81e8c6401a784b9936f5cc21a8f38b5f2ff",
-                          "tests/animal_bite_test.gd":  "c32242bc7a27e311c8795b0190af13a1633abbc4c59ff4639977dc329f372b3b",
-                          "resources/animal/p08_bite_settings.tres":  "c07cd80dd1667c36c30c03f01a6f1275300d1fa61d44db7e38b1ffba3d058cca"
-                      },
-    "verification_scope":  "P08.4 86/86 headless, import/startup12 exit0; 40deg assist + cover, explicit mouth-rear cap, full-action timing and water arc retained. Visual/feel/hardware UNVERIFIED.",
-    "formula_ids":  [
-                        "F-P08-BITE"
-                    ],
-    "p08_4_evidence":  {
-                           "scope":  "P08.4 86/86 headless, import/startup12 exit0; 40deg assist + cover, explicit mouth-rear cap, full-action timing and water arc retained. Visual/feel/hardware UNVERIFIED.",
-                           "source_hashes":  {
-                                                 "scripts/animal/bite_settings.gd":  "d0c12f511515823eefd109c76c4f51917f148c8531f7b90b2a6a479dc4beed7b",
-                                                 "scripts/animal/mouth_sweep.gd":  "7c36194ee425909c5a9ef0282222e1d722dc2d3211deeddd1d03846128226c67",
-                                                 "scripts/animal/bite_adapter.gd":  "868ce59b26b58e7d6b26ead036670168aa5fbaec8e1dd8856ad60ccca659777c",
-                                                 "scripts/animal/bite_lab.gd":  "0d460f00503549a1cfa3deaac1976670d480f129d6b4c7f174761b01ffed14df",
-                                                 "scripts/animal/animal_motor.gd":  "cabb49e955e05504ee04c9a5586d3ec2f43ec231e27b388ccb6dd11b8d5a7433",
-                                                 "scripts/level01/combat_resolver.gd":  "58b5e902579021d726e76b6a88e0d81e8c6401a784b9936f5cc21a8f38b5f2ff",
-                                                 "tests/animal_bite_test.gd":  "c32242bc7a27e311c8795b0190af13a1633abbc4c59ff4639977dc329f372b3b",
-                                                 "resources/animal/p08_bite_settings.tres":  "c07cd80dd1667c36c30c03f01a6f1275300d1fa61d44db7e38b1ffba3d058cca"
-                                             }
-                       }
+    "parameter_id": "PAR-ENCOUNTERS-P08-BITE-MOUTH_REAR_TOLERANCE_M",
+    "chinese_name": "母鳄吻端后缘容差",
+    "english_name": "mouth_rear_tolerance_m",
+    "system": "encounters",
+    "category": "H",
+    "purpose": "从采样吻端向身体收回的容差，在开场与守护也决定宽扫掠盒后缘。",
+    "official_design_value": "UNKNOWN",
+    "current_implementation_value": "0.25 m 默认，1.2 m 开场和守护覆盖",
+    "runtime_effective_value": [
+        {
+            "context": "O23 开场和守护副本母鳄",
+            "value": 1.2,
+            "scope": "宽扫掠从吻端向后延伸，覆盖转向时吻端回收。",
+            "source": "logs/agent_workflow/o23_mother_bite_reach/summary.md"
+        }
+    ],
+    "unit": "m",
+    "data_type": "float",
+    "default_value": "0.25",
+    "minimum": "UNKNOWN",
+    "maximum": "UNKNOWN",
+    "range_scope": "Nonnegative suggested, no runtime/Inspector clamp claimed. Uses horizontal normalized forward and each sampled mouth position.",
+    "step": "N/A",
+    "formula": "F-P08-BITE",
+    "calculation_dependencies": [
+        "PAR-ENCOUNTERS-P08-BITE-MOUTH_OFFSET_M",
+        "PAR-ENCOUNTERS-P08-BITE-MOUTH_RADIUS_M",
+        "PAR-ENCOUNTERS-P08-BITE-ASSIST_RANGE_M",
+        "PAR-ENCOUNTERS-P08-BITE-ASSIST_ARC_DEGREES"
+    ],
+    "use_conditions": "独立 P08 与 Main 沿用默认。开场、接续守护和独立守护使用宽扫掠资源。",
+    "affected_modules": [
+        "scripts/animal/bite_settings.gd",
+        "resources/animal/p08_bite_settings.tres",
+        "scripts/animal/mouth_sweep.gd",
+        "scripts/animal/bite_adapter.gd",
+        "scripts/animal/bite_event_bridge.gd",
+        "scripts/animal/bite_lab.gd",
+        "scripts/animal/bite_target.gd",
+        "scripts/level01/combat_resolver.gd",
+        "tests/animal_bite_test.gd",
+        "resources/animal/guard_mother_bite_settings.tres",
+        "scripts/guard_loop/guard_loop.gd"
+    ],
+    "data_source": "BiteSettings 脚本默认，开场与守护使用 guard_mother_bite_settings.tres 覆盖。",
+    "file_path": "scripts/animal/bite_settings.gd",
+    "scene_name": "animal_bite_lab.tscn",
+    "node_path": "AnimalBiteLab/AnimalActor/CombatAdapter/settings",
+    "script_or_resource_property": "mouth_rear_tolerance_m",
+    "source_line": 15,
+    "git_commit": "f1ef417 + P08 workspace",
+    "last_verified": "2026-12-03",
+    "history": [
+        {
+            "date": "2026-11-18",
+            "before": "MISSING (only root arc bounded the rear)",
+            "after": "0.25",
+            "reason": "User requested reduced rear detection; root-sector previously included a long region behind mouth",
+            "approval": "Exact seed PROPOSED; official UNKNOWN",
+            "git_commit": "P08.4 workspace, no commit"
+        },
+        {
+            "date": "2026-12-03",
+            "commit": "fafef95 + O23 workspace",
+            "before": 0.25,
+            "after": 1.2,
+            "reason": "宽扫掠从吻端向后延伸，覆盖转向时吻端回收。",
+            "status": "PROPOSED"
+        }
+    ],
+    "design_status": "PROPOSED",
+    "implementation_status": "IMPLEMENTED",
+    "notes": "Center-point longitudinal bound, not a change to target dimensions; entire actually traversed action path remains eligible.",
+    "aliases": [],
+    "scene_overrides": [
+        {
+            "file": "resources/animal/guard_mother_bite_settings.tres",
+            "line": 9,
+            "value": 1.2,
+            "scope": "开场与守护",
+            "property": "mouth_rear_tolerance_m",
+            "design_status": "PROPOSED"
+        }
+    ],
+    "runtime_assignments": [
+        {
+            "file": "scripts/guard_loop/guard_loop.gd",
+            "line": 105,
+            "text": "bite.settings = mother_bite_settings",
+            "binding": "守护副本及嵌入开场共享资源，并各自拟合吻端偏移。"
+        }
+    ],
+    "source_hashes": {
+        "scripts/animal/bite_settings.gd": "ca68ee26f4c243d656ebc3c6058b2eeae07588821f5bb078aaf4f418ffc3ddf6",
+        "scripts/animal/mouth_sweep.gd": "0227b7ebbe95344b0943c14cd4d1b956a6748caffbfdeed94f6167b72d20f05a",
+        "scripts/animal/bite_adapter.gd": "868ce59b26b58e7d6b26ead036670168aa5fbaec8e1dd8856ad60ccca659777c",
+        "scripts/animal/bite_lab.gd": "0d460f00503549a1cfa3deaac1976670d480f129d6b4c7f174761b01ffed14df",
+        "scripts/animal/animal_motor.gd": "cabb49e955e05504ee04c9a5586d3ec2f43ec231e27b388ccb6dd11b8d5a7433",
+        "scripts/level01/combat_resolver.gd": "58b5e902579021d726e76b6a88e0d81e8c6401a784b9936f5cc21a8f38b5f2ff",
+        "tests/animal_bite_test.gd": "c32242bc7a27e311c8795b0190af13a1633abbc4c59ff4639977dc329f372b3b",
+        "resources/animal/p08_bite_settings.tres": "c07cd80dd1667c36c30c03f01a6f1275300d1fa61d44db7e38b1ffba3d058cca",
+        "resources/animal/guard_mother_bite_settings.tres": "e50cb73e8c092633ada9d19e88fe4927a8f96bb2ab051339201f52fbabf4a57c",
+        "scripts/guard_loop/guard_loop.gd": "d285abd84bc7fde37c0e4ac72913dd015563708cc813f8bb844a722803f441bf"
+    },
+    "verification_scope": "Godot 4.7.2 60 Hz。两场景各三档游速、双向各采样 240 帧。两场景实际咬合的左右、前方、遮挡、侧向超界和背后定向 12/12。实窗和设备 UNVERIFIED。",
+    "formula_ids": [
+        "F-P08-BITE",
+        "F-G04-MOTHER-BITE-FIT",
+        "F-FLOW-OPENING-WHITEWOOD-RESCUE"
+    ],
+    "p08_4_evidence": {
+        "scope": "P08.4 86/86 headless, import/startup12 exit0; 40deg assist + cover, explicit mouth-rear cap, full-action timing and water arc retained. Visual/feel/hardware UNVERIFIED.",
+        "source_hashes": {
+            "scripts/animal/bite_settings.gd": "d0c12f511515823eefd109c76c4f51917f148c8531f7b90b2a6a479dc4beed7b",
+            "scripts/animal/mouth_sweep.gd": "7c36194ee425909c5a9ef0282222e1d722dc2d3211deeddd1d03846128226c67",
+            "scripts/animal/bite_adapter.gd": "868ce59b26b58e7d6b26ead036670168aa5fbaec8e1dd8856ad60ccca659777c",
+            "scripts/animal/bite_lab.gd": "0d460f00503549a1cfa3deaac1976670d480f129d6b4c7f174761b01ffed14df",
+            "scripts/animal/animal_motor.gd": "cabb49e955e05504ee04c9a5586d3ec2f43ec231e27b388ccb6dd11b8d5a7433",
+            "scripts/level01/combat_resolver.gd": "58b5e902579021d726e76b6a88e0d81e8c6401a784b9936f5cc21a8f38b5f2ff",
+            "tests/animal_bite_test.gd": "c32242bc7a27e311c8795b0190af13a1633abbc4c59ff4639977dc329f372b3b",
+            "resources/animal/p08_bite_settings.tres": "c07cd80dd1667c36c30c03f01a6f1275300d1fa61d44db7e38b1ffba3d058cca"
+        }
+    }
+},
+{
+    "parameter_id": "PAR-ENCOUNTERS-P08-BITE-MOUTH_HALF_WIDTH_M",
+    "chinese_name": "开场与守护母鳄咬击扫掠半宽",
+    "english_name": "mouth_half_width_m",
+    "system": "encounters",
+    "category": "H",
+    "purpose": "咬击左右覆盖超过游动吻端摆幅。",
+    "official_design_value": "UNKNOWN",
+    "current_implementation_value": "默认 0 m；开场及守护 2.45 m",
+    "runtime_effective_value": [
+        {
+            "context": "O23 开场和守护副本母鳄",
+            "value": 2.45,
+            "scope": "总宽 4.90 m，前向限制左右各 45°。",
+            "source": "logs/agent_workflow/o23_mother_bite_reach/summary.md"
+        }
+    ],
+    "unit": "m",
+    "data_type": "float",
+    "default_value": "0.0",
+    "minimum": "UNKNOWN",
+    "maximum": "UNKNOWN",
+    "range_scope": "大于 0 时构建宽扫掠盒，否则采用球形。",
+    "step": "N/A",
+    "formula": "F-G04-MOTHER-BITE-FIT",
+    "formula_ids": [
+        "F-G04-MOTHER-BITE-FIT",
+        "F-FLOW-OPENING-WHITEWOOD-RESCUE"
+    ],
+    "calculation_dependencies": [
+        "PAR-ENCOUNTERS-P08-BITE-MOUTH_RADIUS_M",
+        "PAR-ENCOUNTERS-P08-BITE-MOUTH_REAR_TOLERANCE_M",
+        "PAR-ENCOUNTERS-P08-BITE-MOUTH_OFFSET_M"
+    ],
+    "use_conditions": "开场和守护母鳄",
+    "file_path": "scripts/animal/bite_settings.gd",
+    "source_line": 6,
+    "scene_name": "opening_sequence.tscn / main_guard.tscn",
+    "node_path": "Guard/MotherBite/settings",
+    "script_or_resource_property": "mouth_half_width_m",
+    "data_source": "GDScript 资源默认及守护资源覆盖",
+    "affected_modules": [
+        "scripts/animal/bite_settings.gd",
+        "resources/animal/guard_mother_bite_settings.tres",
+        "scripts/animal/mouth_sweep.gd",
+        "scripts/guard_loop/guard_loop.gd",
+        "scripts/animal/main_mother_bite.gd",
+        "scripts/opening/opening_rescue.gd"
+    ],
+    "git_commit": "fafef95 + O23 workspace",
+    "last_verified": "2026-12-03",
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "aliases": [],
+    "scene_overrides": [
+        {
+            "file": "resources/animal/guard_mother_bite_settings.tres",
+            "line": 8,
+            "value": 2.45,
+            "scope": "开场与守护共享",
+            "property": "mouth_half_width_m",
+            "design_status": "PROPOSED"
+        }
+    ],
+    "runtime_assignments": [
+        {
+            "file": "scripts/guard_loop/guard_loop.gd",
+            "line": 105,
+            "text": "bite.settings = mother_bite_settings",
+            "binding": "守护副本及嵌入开场共享资源，并各自拟合吻端偏移。"
+        }
+    ],
+    "source_hashes": {
+        "resources/animal/guard_mother_bite_settings.tres": "e50cb73e8c092633ada9d19e88fe4927a8f96bb2ab051339201f52fbabf4a57c",
+        "scripts/animal/bite_settings.gd": "ca68ee26f4c243d656ebc3c6058b2eeae07588821f5bb078aaf4f418ffc3ddf6",
+        "scripts/animal/mouth_sweep.gd": "0227b7ebbe95344b0943c14cd4d1b956a6748caffbfdeed94f6167b72d20f05a",
+        "scripts/guard_loop/guard_loop.gd": "d285abd84bc7fde37c0e4ac72913dd015563708cc813f8bb844a722803f441bf",
+        "scripts/animal/main_mother_bite.gd": "f1959b5a8a2867b16350af6b99f06329022b7685d49670142a60093f7721ad27",
+        "scripts/opening/opening_rescue.gd": "3370f2e906f1c5b9d2756ea2b66b942eff7ddd731b22d62887b829554907fb85"
+    },
+    "verification_scope": "Godot 4.7.2 60 Hz。两场景各三档游速、双向各采样 240 帧。两场景实际咬合的左右、前方、遮挡、侧向超界和背后定向 12/12。实窗和设备 UNVERIFIED。",
+    "increase_effect": "扩宽两侧覆盖，仍按正面弧和遮挡结算。",
+    "decrease_effect": "缩窄两侧覆盖。",
+    "history": [
+        {
+            "date": "2026-12-03",
+            "commit": "fafef95 + O23 workspace",
+            "before": 0,
+            "after": 2.45,
+            "reason": "覆盖实际左右摆幅。",
+            "status": "PROPOSED"
+        }
+    ]
 },
 {
     "parameter_id": "PAR-PRESENTATION-MAIN-MOTHER-P06-VISUAL-SCALE",
@@ -103523,12 +104303,12 @@
     "english_name": "capture_distance_m",
     "system": "world",
     "category": "G",
-    "purpose": "水平位置离曲线超过此值时释放引导。",
+    "purpose": "局部洞口的横向捕获距离。第八幕整段同时计入一个前瞻距离，用于手动偏航后恢复引导。",
     "official_design_value": "UNKNOWN",
     "proposed_design_value": 1.2,
     "current_implementation_value": 1.2,
     "default_value": 1.2,
-    "runtime_effective_value": "开场正式母鳄键盘自动转入、穿洞、松开及重新进入通过。实体操控 UNVERIFIED。",
+    "runtime_effective_value": "局部 1.2 m；第八幕整段等于 1.2 + 0.85 = 2.05 m（静态推导）",
     "unit": "m",
     "data_type": "float",
     "minimum": "UNKNOWN",
@@ -103544,11 +104324,13 @@
         "PAR-WORLD-OPENING-BAY-CAVE-GUIDE-STEERING-GAIN",
         "PAR-WORLD-OPENING-BAY-CAVE-GUIDE-FORWARD-LIMIT"
     ],
-    "use_conditions": "仅 O02，前进并接近东侧入洞曲线。",
+    "use_conditions": "O02 局部洞口和第八幕绕后，实际移动仍受碰撞和水域检查。",
     "affected_modules": [
         "scripts/opening/return_cave_guide.gd",
         "scenes/opening/opening_bay.tscn",
-        "tests/opening_controls_test.gd"
+        "tests/opening_controls_test.gd",
+        "scripts/opening/opening_controls.gd",
+        "scripts/opening/opening_sequence.gd"
     ],
     "data_source": "Path3D 脚本导出值与 Godot 定向测试",
     "file_path": "scripts/opening/return_cave_guide.gd",
@@ -103557,7 +104339,7 @@
     "script_or_resource_property": "capture_distance_m",
     "source_line": 4,
     "git_commit": "a196e157 + O02 回程洞局部引导",
-    "last_verified": "2026-11-22",
+    "last_verified": "2026-12-03",
     "scene_overrides": [],
     "runtime_assignments": [],
     "use_sites": [],
@@ -103569,11 +104351,25 @@
             "after": 1.2,
             "reason": "水平位置离曲线超过此值时释放引导。",
             "approval": "引导参数提案"
+        },
+        {
+            "date": "2026-12-03",
+            "git_commit": "fafef95 + O24 workspace",
+            "before": 1.2,
+            "after": 1.2,
+            "reason": "局部洞口的横向捕获距离。第八幕整段同时计入一个前瞻距离，用于手动偏航后恢复引导。导出值沿用。",
+            "source": "logs/agent_workflow/o24_bypass_clearance/summary.md",
+            "approval_status": "局部修复，未批准新数值"
         }
     ],
     "design_status": "PROPOSED",
     "implementation_status": "VERIFIED",
-    "verification_scope": "开场正式母鳄键盘自动转入、穿洞、松开及重新进入通过。实体操控 UNVERIFIED。"
+    "verification_scope": "Godot 4.7.2。常规输入 7/7，强偏航和贴岸 3/7→7/7。原地形，实体输入及窗口 UNVERIFIED。",
+    "source_hashes": {
+        "scripts/opening/return_cave_guide.gd": "42f4a500a65681d981e16782ab1a967288710f533fe0f6ad244738bb77ca5893",
+        "scripts/opening/opening_controls.gd": "164a84ddd8bd63a45b0c2dd73b33d0832a0cc3ca7b56f9f1dd78c1550226f2ea",
+        "scripts/opening/opening_sequence.gd": "7bb8ec0a5cd093dfd82a9dfb9a7613b5a442c8237c7a19d9b0df1206dc877106"
+    }
 },
 {
     "parameter_id": "PAR-WORLD-OPENING-BAY-CAVE-GUIDE-LOOKAHEAD-M",
@@ -103581,12 +104377,12 @@
     "english_name": "lookahead_m",
     "system": "world",
     "category": "G",
-    "purpose": "取曲线前方的目标并估计后续弯角。",
+    "purpose": "决定曲线前瞻和第八幕重新捕获扩量。脱困目标后撤同一距离。",
     "official_design_value": "UNKNOWN",
     "proposed_design_value": 0.85,
     "current_implementation_value": 0.85,
     "default_value": 0.85,
-    "runtime_effective_value": "开场正式母鳄键盘自动转入、穿洞、松开及重新进入通过。实体操控 UNVERIFIED。",
+    "runtime_effective_value": "0.85 m 用于前瞻、整段捕获扩量及脱困后撤目标距离（静态推导）",
     "unit": "m",
     "data_type": "float",
     "minimum": "UNKNOWN",
@@ -103602,11 +104398,13 @@
         "PAR-WORLD-OPENING-BAY-CAVE-GUIDE-STEERING-GAIN",
         "PAR-WORLD-OPENING-BAY-CAVE-GUIDE-FORWARD-LIMIT"
     ],
-    "use_conditions": "仅 O02，前进并接近东侧入洞曲线。",
+    "use_conditions": "O02 局部洞口和第八幕绕后，实际移动仍受碰撞和水域检查。",
     "affected_modules": [
         "scripts/opening/return_cave_guide.gd",
         "scenes/opening/opening_bay.tscn",
-        "tests/opening_controls_test.gd"
+        "tests/opening_controls_test.gd",
+        "scripts/opening/opening_controls.gd",
+        "scripts/opening/opening_sequence.gd"
     ],
     "data_source": "Path3D 脚本导出值与 Godot 定向测试",
     "file_path": "scripts/opening/return_cave_guide.gd",
@@ -103615,7 +104413,7 @@
     "script_or_resource_property": "lookahead_m",
     "source_line": 5,
     "git_commit": "a196e157 + O02 回程洞局部引导",
-    "last_verified": "2026-11-22",
+    "last_verified": "2026-12-03",
     "scene_overrides": [],
     "runtime_assignments": [],
     "use_sites": [],
@@ -103627,11 +104425,25 @@
             "after": 0.85,
             "reason": "取曲线前方的目标并估计后续弯角。",
             "approval": "引导参数提案"
+        },
+        {
+            "date": "2026-12-03",
+            "git_commit": "fafef95 + O24 workspace",
+            "before": 0.85,
+            "after": 0.85,
+            "reason": "决定曲线前瞻和第八幕重新捕获扩量。脱困目标后撤同一距离。导出值沿用。",
+            "source": "logs/agent_workflow/o24_bypass_clearance/summary.md",
+            "approval_status": "局部修复，未批准新数值"
         }
     ],
     "design_status": "PROPOSED",
     "implementation_status": "VERIFIED",
-    "verification_scope": "开场正式母鳄键盘自动转入、穿洞、松开及重新进入通过。实体操控 UNVERIFIED。"
+    "verification_scope": "Godot 4.7.2。常规输入 7/7，强偏航和贴岸 3/7→7/7。原地形，实体输入及窗口 UNVERIFIED。",
+    "source_hashes": {
+        "scripts/opening/return_cave_guide.gd": "42f4a500a65681d981e16782ab1a967288710f533fe0f6ad244738bb77ca5893",
+        "scripts/opening/opening_controls.gd": "164a84ddd8bd63a45b0c2dd73b33d0832a0cc3ca7b56f9f1dd78c1550226f2ea",
+        "scripts/opening/opening_sequence.gd": "7bb8ec0a5cd093dfd82a9dfb9a7613b5a442c8237c7a19d9b0df1206dc877106"
+    }
 },
 {
     "parameter_id": "PAR-WORLD-OPENING-BAY-CAVE-GUIDE-STEERING-GAIN",
@@ -103697,12 +104509,12 @@
     "english_name": "forward_limit",
     "system": "world",
     "category": "G",
-    "purpose": "仅在完全降速的弯角，作为前进意向限幅。",
+    "purpose": "弯道前进上限的最低值。第八幕遇阻脱困时复用作后退意向大小。",
     "official_design_value": "UNKNOWN",
     "proposed_design_value": 0.3,
     "current_implementation_value": 0.3,
     "default_value": 0.3,
-    "runtime_effective_value": "开场正式母鳄键盘自动转入、穿洞、松开及重新进入通过。实体操控 UNVERIFIED。",
+    "runtime_effective_value": "弯道下限 +0.30；第八幕脱困请求 −0.30（静态推导）",
     "unit": "ratio",
     "data_type": "float",
     "minimum": 0,
@@ -103718,11 +104530,13 @@
         "PAR-WORLD-OPENING-BAY-CAVE-GUIDE-LOOKAHEAD-M",
         "PAR-WORLD-OPENING-BAY-CAVE-GUIDE-STEERING-GAIN"
     ],
-    "use_conditions": "仅 O02，前进并接近东侧入洞曲线。",
+    "use_conditions": "O02 局部洞口和第八幕绕后，实际移动仍受碰撞和水域检查。",
     "affected_modules": [
         "scripts/opening/return_cave_guide.gd",
         "scenes/opening/opening_bay.tscn",
-        "tests/opening_controls_test.gd"
+        "tests/opening_controls_test.gd",
+        "scripts/opening/opening_controls.gd",
+        "scripts/opening/opening_sequence.gd"
     ],
     "data_source": "Path3D 脚本导出值与 Godot 定向测试",
     "file_path": "scripts/opening/return_cave_guide.gd",
@@ -103731,7 +104545,7 @@
     "script_or_resource_property": "forward_limit",
     "source_line": 7,
     "git_commit": "a196e157 + O02 回程洞局部引导",
-    "last_verified": "2026-11-22",
+    "last_verified": "2026-12-03",
     "scene_overrides": [],
     "runtime_assignments": [],
     "use_sites": [],
@@ -103743,11 +104557,25 @@
             "after": 0.3,
             "reason": "仅在完全降速的弯角，作为前进意向限幅。",
             "approval": "引导参数提案"
+        },
+        {
+            "date": "2026-12-03",
+            "git_commit": "fafef95 + O24 workspace",
+            "before": 0.3,
+            "after": 0.3,
+            "reason": "弯道前进上限的最低值。第八幕遇阻脱困时复用作后退意向大小。导出值沿用。",
+            "source": "logs/agent_workflow/o24_bypass_clearance/summary.md",
+            "approval_status": "局部修复，未批准新数值"
         }
     ],
     "design_status": "PROPOSED",
     "implementation_status": "VERIFIED",
-    "verification_scope": "开场正式母鳄键盘自动转入、穿洞、松开及重新进入通过。实体操控 UNVERIFIED。"
+    "verification_scope": "Godot 4.7.2。常规输入 7/7，强偏航和贴岸 3/7→7/7。原地形，实体输入及窗口 UNVERIFIED。",
+    "source_hashes": {
+        "scripts/opening/return_cave_guide.gd": "42f4a500a65681d981e16782ab1a967288710f533fe0f6ad244738bb77ca5893",
+        "scripts/opening/opening_controls.gd": "164a84ddd8bd63a45b0c2dd73b33d0832a0cc3ca7b56f9f1dd78c1550226f2ea",
+        "scripts/opening/opening_sequence.gd": "7bb8ec0a5cd093dfd82a9dfb9a7613b5a442c8237c7a19d9b0df1206dc877106"
+    }
 },
 {
   "parameter_id":  "PAR-WORLD-OPENING-BAY-BYPASS-MUD-OUTLINE",
@@ -103978,7 +104806,8 @@
     "range_scope": "轮开始建母鳄接收器时有效上限至少为 1。",
     "step": "1",
     "formula_ids": [
-        "F-G02-GUARD-LIFE"
+        "F-G02-GUARD-LIFE",
+        "F-FLOW-OPENING-REUNION"
     ],
     "calculation_dependencies": [
         "PAR-FLOW-GUARD-LIFE-JUVENILE-MAX-HP",
@@ -103997,8 +104826,8 @@
     "node_path": "script",
     "script_or_resource_property": "mother_max_hp",
     "source_line": 8,
-    "git_commit": "eabf91f + G02 workspace",
-    "last_verified": "2026-11-25",
+    "git_commit": "O19 workspace",
+    "last_verified": "2026-12-03",
     "scene_overrides": [],
     "runtime_assignments": [],
     "use_sites": [
@@ -104006,6 +104835,10 @@
             "file": "scripts/guard_loop/guard_life.gd",
             "node": "GuardLife",
             "property": "bind"
+        },
+        {
+            "file": "scripts/guard_loop/guard_life.gd",
+            "context": "O19 shared reunion from opening"
         }
     ],
     "history": [
@@ -104016,17 +104849,30 @@
             "after": "9",
             "reason": "G02 个体生命与失败",
             "approval": "用户 G02 指定"
+        },
+        {
+            "date": "2026-12-03",
+            "git_commit": "O19 workspace",
+            "before": "9",
+            "after": "9",
+            "reason": "第八幕安全团聚通过 GuardLife 恢复到同一母鳄生命上限。",
+            "approval": "原正式数值状态保留"
         }
     ],
     "design_status": "CONFIRMED",
     "implementation_status": "VERIFIED",
-    "verification_scope": "Godot 4.7.2 同入口受控接触及重开。G04/G05 真实敌人、窗口和设备 UNVERIFIED。"
+    "verification_scope": "Godot 4.7.2 同入口受控接触及重开。G04/G05 真实敌人、窗口和设备 UNVERIFIED。 O19 无窗口：第八幕安全团聚通过 GuardLife 恢复到同一母鳄生命上限。实窗与设备 UNVERIFIED。",
+    "evidence_refs": [
+        "logs/agent_workflow/o19_opening_reunion/summary.md"
+    ]
 },
 {
     "parameter_id": "PAR-FLOW-GUARD-LIFE-JUVENILE-MAX-HP",
     "chinese_name": "守护副本幼体群满生命",
     "english_name": "juvenile_group_max_hp",
-    "migration_aliases": ["juvenile_max_hp"],
+    "migration_aliases": [
+        "juvenile_max_hp"
+    ],
     "system": "flow",
     "category": "combat",
     "purpose": "五只共享一条生命。任一幼体有效受击扣同一生命。",
@@ -104042,7 +104888,8 @@
     "range_scope": "轮开始建立一个群体生命对象，其上限至少为 1。",
     "step": "1",
     "formula_ids": [
-        "F-G02-GUARD-LIFE"
+        "F-G02-GUARD-LIFE",
+        "F-FLOW-OPENING-REUNION"
     ],
     "calculation_dependencies": [
         "PAR-FLOW-GUARD-LIFE-MOTHER-MAX-HP",
@@ -104061,8 +104908,8 @@
     "node_path": "script",
     "script_or_resource_property": "juvenile_group_max_hp",
     "source_line": 9,
-    "git_commit": "eabf91f + G02 五只共享生命",
-    "last_verified": "2026-11-25",
+    "git_commit": "O19 workspace",
+    "last_verified": "2026-12-03",
     "scene_overrides": [],
     "runtime_assignments": [],
     "use_sites": [
@@ -104070,6 +104917,10 @@
             "file": "scripts/guard_loop/guard_life.gd",
             "node": "GuardLife",
             "property": "bind"
+        },
+        {
+            "file": "scripts/guard_loop/guard_life.gd",
+            "context": "O19 shared reunion from opening"
         }
     ],
     "history": [
@@ -104088,11 +104939,22 @@
             "after": "五只共用 3",
             "reason": "用户要求按整群结算，保留固定的三次蜥咬试玩轨迹。",
             "approval": "群体计量已确认，满值 3 待确认"
+        },
+        {
+            "date": "2026-12-03",
+            "git_commit": "O19 workspace",
+            "before": "3",
+            "after": "3",
+            "reason": "第八幕安全团聚通过 GuardLife 恢复到同一幼体群生命上限。",
+            "approval": "原正式数值状态保留"
         }
     ],
     "design_status": "PROPOSED",
     "implementation_status": "VERIFIED",
-    "verification_scope": "Godot 4.7.2 同入口受控接触及重开。G04/G05 真实敌人、窗口和设备 UNVERIFIED。"
+    "verification_scope": "Godot 4.7.2 同入口受控接触及重开。G04/G05 真实敌人、窗口和设备 UNVERIFIED。 O19 无窗口：第八幕安全团聚通过 GuardLife 恢复到同一幼体群生命上限。实窗与设备 UNVERIFIED。",
+    "evidence_refs": [
+        "logs/agent_workflow/o19_opening_reunion/summary.md"
+    ]
 },
 {
     "parameter_id": "PAR-FLOW-GUARD-LIFE-JAGUAR-DAMAGE",
@@ -104241,7 +105103,7 @@
     "proposed_design_value": "0.42",
     "current_implementation_value": "0.42",
     "default_value": "0.42",
-    "runtime_effective_value": "当前速度不超过配置的 0.42 m/s，沿游动相位、转弯和停歇平滑变化。",
+    "runtime_effective_value": "独立守护和开场短距离个体游动复用同一设置。开场的沿路推进另用护送游速。 实窗 UNVERIFIED。",
     "data_type": "float",
     "unit": "m/s",
     "minimum": "0",
@@ -104267,8 +105129,8 @@
     "node_path": "script",
     "script_or_resource_property": "swim_speed_mps",
     "source_line": 8,
-    "git_commit": "eabf91f + G02 跨水域游荡",
-    "last_verified": "2026-11-25",
+    "git_commit": "O15 workspace",
+    "last_verified": "2026-12-03",
     "scene_overrides": [],
     "runtime_assignments": [],
     "use_sites": [
@@ -104276,6 +105138,16 @@
             "file": "scripts/guard_loop/juvenile_group.gd",
             "node": "JuvenileGroup",
             "property": "advance"
+        },
+        {
+            "file": "scripts/opening/opening_juveniles.gd",
+            "line": 175,
+            "context": "O15 opening shared shoal"
+        },
+        {
+            "file": "scripts/opening/opening_juveniles.gd",
+            "line": 240,
+            "context": "O15 opening shared shoal"
         }
     ],
     "history": [
@@ -104302,11 +105174,21 @@
             "after": "0.42 同时是运行上限",
             "reason": "用户要求游速有变化但不超过当前速度。",
             "approval": "上限沿用原值并获确认"
+        },
+        {
+            "date": "2026-12-03",
+            "before": "当前速度不超过配置的 0.42 m/s，沿游动相位、转弯和停歇平滑变化。",
+            "after": "独立守护和开场短距离个体游动复用同一设置。开场的沿路推进另用护送游速。 实窗 UNVERIFIED。",
+            "reason": "开场接入守护幼体群游，配置值沿用原有定义。",
+            "approval": "用户请求调整机制，现有正式数值状态保留"
         }
     ],
     "design_status": "PROPOSED",
     "implementation_status": "VERIFIED",
-    "verification_scope": "Godot 4.7.2 同入口移动、冻结、靠近。窗口观感和设备 UNVERIFIED。"
+    "verification_scope": "Godot 4.7.2 同入口移动、冻结、靠近。窗口观感和设备 UNVERIFIED。",
+    "evidence_refs": [
+        "logs/agent_workflow/o15_opening_shoal/summary.md"
+    ]
 },
 {
     "parameter_id": "PAR-FLOW-JUVENILE-GROUP-PATROL-OFFSET-M",
@@ -104622,7 +105504,7 @@
     "proposed_design_value": "0.32",
     "current_implementation_value": "0.32",
     "default_value": "0.32",
-    "runtime_effective_value": "三个种子定向回放核对低速起游和到点前减速。",
+    "runtime_effective_value": "开场短游和警报聚拢沿用守护既有加速度。 实窗 UNVERIFIED。",
     "data_type": "float",
     "unit": "m/s²",
     "minimum": "0",
@@ -104647,8 +105529,8 @@
     "node_path": "script",
     "script_or_resource_property": "swim_accel_mps2",
     "source_line": 9,
-    "git_commit": "eabf91f + G02 跨水域游荡",
-    "last_verified": "2026-11-25",
+    "git_commit": "O15 workspace",
+    "last_verified": "2026-12-03",
     "scene_overrides": [],
     "runtime_assignments": [],
     "use_sites": [
@@ -104656,6 +105538,11 @@
             "file": "scripts/guard_loop/juvenile_group.gd",
             "node": "JuvenileGroup",
             "property": "_swim"
+        },
+        {
+            "file": "scripts/opening/opening_juveniles.gd",
+            "line": 175,
+            "context": "O15 opening shared shoal"
         }
     ],
     "history": [
@@ -104666,11 +105553,21 @@
             "after": "0.32",
             "reason": "平静幼体缓起、缓停、短歇和有方向地游荡。",
             "approval": "PROPOSED，具体数值和窗口观感待确认"
+        },
+        {
+            "date": "2026-12-03",
+            "before": "三个种子定向回放核对低速起游和到点前减速。",
+            "after": "开场短游和警报聚拢沿用守护既有加速度。 实窗 UNVERIFIED。",
+            "reason": "开场接入守护幼体群游，配置值沿用原有定义。",
+            "approval": "用户请求调整机制，现有正式数值状态保留"
         }
     ],
     "design_status": "PROPOSED",
     "implementation_status": "VERIFIED",
-    "verification_scope": "三个种子定向回放核对低速起游和到点前减速。 窗口观感 UNVERIFIED。"
+    "verification_scope": "三个种子定向回放核对低速起游和到点前减速。 窗口观感 UNVERIFIED。",
+    "evidence_refs": [
+        "logs/agent_workflow/o15_opening_shoal/summary.md"
+    ]
 },
 {
     "parameter_id": "PAR-FLOW-JUVENILE-GROUP-TURN-SPEED-DEGREES",
@@ -104683,7 +105580,7 @@
     "proposed_design_value": "65.0",
     "current_implementation_value": "65.0",
     "default_value": "65.0",
-    "runtime_effective_value": "原群游转向和喘息环游面向共同使用每秒 65 度上限。",
+    "runtime_effective_value": "开场群游和白木回游复用守护转速。定向回放验证动作采样收到左右转向。 实窗 UNVERIFIED。",
     "data_type": "float",
     "unit": "°/s",
     "minimum": "0",
@@ -104709,8 +105606,8 @@
     "node_path": "script",
     "script_or_resource_property": "turn_speed_degrees_per_sec",
     "source_line": 10,
-    "git_commit": "eabf91f + G02 跨水域游荡",
-    "last_verified": "2026-11-26",
+    "git_commit": "O15 workspace",
+    "last_verified": "2026-12-03",
     "scene_overrides": [],
     "runtime_assignments": [],
     "use_sites": [
@@ -104723,6 +105620,16 @@
             "file": "scripts/guard_loop/juvenile_shoal.gd",
             "node": "JuvenileShoal",
             "property": "advance_respite_circle"
+        },
+        {
+            "file": "scripts/opening/opening_juveniles.gd",
+            "line": 97,
+            "context": "O15 opening shared shoal"
+        },
+        {
+            "file": "scripts/opening/opening_rescue.gd",
+            "line": 310,
+            "context": "O15 opening shared shoal"
         }
     ],
     "history": [
@@ -104741,12 +105648,22 @@
             "after": "65.0",
             "reason": "将既有转速沿用于环游时对母朝向。",
             "approval": "面向母体行为已确认，转速沿用试玩值。"
+        },
+        {
+            "date": "2026-12-03",
+            "before": "原群游转向和喘息环游面向共同使用每秒 65 度上限。",
+            "after": "开场群游和白木回游复用守护转速。定向回放验证动作采样收到左右转向。 实窗 UNVERIFIED。",
+            "reason": "开场接入守护幼体群游，配置值沿用原有定义。",
+            "approval": "用户请求调整机制，现有正式数值状态保留"
         }
     ],
     "design_status": "PROPOSED",
     "implementation_status": "VERIFIED",
     "verification_scope": "G02 三个种子逐帧核对转向上限。G03 正常入口逐帧验证环游中母体转身后的朝向上限。窗口观感 UNVERIFIED。",
-    "evidence_refs": ["logs/agent_workflow/g03_respite_facing/alarm-engine.log"]
+    "evidence_refs": [
+        "logs/agent_workflow/g03_respite_facing/alarm-engine.log",
+        "logs/agent_workflow/o15_opening_shoal/summary.md"
+    ]
 },
 {
     "parameter_id": "PAR-FLOW-JUVENILE-GROUP-WANDER-LEG-M",
@@ -104825,7 +105742,7 @@
     "proposed_design_value": "Vector2(1.5, 4.5)",
     "current_implementation_value": "Vector2(1.5, 4.5)",
     "default_value": "Vector2(1.5, 4.5)",
-    "runtime_effective_value": "全图回放在水路中途进入静止休息。",
+    "runtime_effective_value": "开场的个体停歇和警报聚拢后的休息沿用同一区间。 实窗 UNVERIFIED。",
     "data_type": "Vector2",
     "unit": "s",
     "minimum": "N/A",
@@ -104849,8 +105766,8 @@
     "node_path": "script",
     "script_or_resource_property": "pause_seconds",
     "source_line": 12,
-    "git_commit": "eabf91f + G02 跨水域游荡",
-    "last_verified": "2026-11-25",
+    "git_commit": "O18 workspace",
+    "last_verified": "2026-12-03",
     "scene_overrides": [],
     "runtime_assignments": [],
     "use_sites": [
@@ -104863,6 +105780,11 @@
             "file": "scripts/guard_loop/juvenile_shoal.gd",
             "node": "JuvenileShoal",
             "property": "_choose_activity"
+        },
+        {
+            "file": "scripts/opening/opening_juveniles.gd",
+            "line": 176,
+            "context": "O15 opening shared shoal"
         }
     ],
     "history": [
@@ -104881,11 +105803,39 @@
             "after": "引导中心和个体各自抽取 1.5 至 4.5 秒",
             "reason": "独立状态共享原区间。",
             "approval": "PROPOSED，具体取值和窗口观感待人工确认"
+        },
+        {
+            "date": "2026-12-03",
+            "before": "全图回放在水路中途进入静止休息。",
+            "after": "开场的个体停歇和警报聚拢后的休息沿用同一区间。 实窗 UNVERIFIED。",
+            "reason": "开场接入守护幼体群游，配置值沿用原有定义。",
+            "approval": "用户请求调整机制，现有正式数值状态保留"
+        },
+        {
+            "date": "2026-12-03",
+            "git_commit": "O16 workspace",
+            "before": "Vector2(1.5, 4.5)",
+            "after": "Vector2(1.5, 4.5)",
+            "reason": "正常停歇仍沿用原区间。仅有游动意向被中心校正抵消时，允许另一只作等量反向补位并检查净空。",
+            "approval": "修复运行表现，原正式数值状态保留"
+        },
+        {
+            "date": "2026-12-03",
+            "git_commit": "O18 workspace",
+            "before": "Vector2(1.5, 4.5)",
+            "after": "Vector2(1.5, 4.5)",
+            "reason": "首幕个体可停歇，另有两只幼体仍具可用探索目标时进入停歇。",
+            "approval": "原正式数值状态保留"
         }
     ],
     "design_status": "PROPOSED",
     "implementation_status": "VERIFIED",
-    "verification_scope": "多种子 60 Hz 回放实际休息约 1.52–4.47 秒，期间位置与朝向保持。 窗口观感 UNVERIFIED。"
+    "verification_scope": "多种子 60 Hz 回放实际休息约 1.52–4.47 秒，期间位置与朝向保持。 窗口观感 UNVERIFIED。 O16 无窗口回放：正常停歇仍沿用原区间。仅有游动意向被中心校正抵消时，允许另一只作等量反向补位并检查净空。实窗 UNVERIFIED。 O18 无窗口回放 首幕个体可停歇，另有两只幼体仍具可用探索目标时进入停歇。实窗 UNVERIFIED。",
+    "evidence_refs": [
+        "logs/agent_workflow/o15_opening_shoal/summary.md",
+        "logs/agent_workflow/o16_opening_swim/summary.md",
+        "logs/agent_workflow/o18_initial_shoal/summary.md"
+    ]
 },
 {
     "parameter_id": "PAR-FLOW-JUVENILE-GROUP-DIRECTION-SAMPLES",
@@ -104986,8 +105936,8 @@
     "node_path": "script",
     "script_or_resource_property": "SWIM_SPEED_LIMIT_MPS",
     "source_line": 6,
-    "git_commit": "eabf91f + G02 跨水域游荡",
-    "last_verified": "2026-11-25",
+    "git_commit": "O16 workspace",
+    "last_verified": "2026-12-03",
     "scene_overrides": [],
     "runtime_assignments": [],
     "use_sites": [
@@ -105005,11 +105955,22 @@
             "after": "0.42",
             "reason": "全图水域探索、弧线、变速与自然停歇。",
             "approval": "用户确认续用原速度的上限"
+        },
+        {
+            "date": "2026-12-03",
+            "git_commit": "O16 workspace",
+            "before": "0.42",
+            "after": "0.42",
+            "reason": "浅滩个体步长按既有速度上限裁剪。第七幕动画仍按该上限归一化，警报持续时护送划水不再被收势权重压低。",
+            "approval": "修复运行表现，原正式数值状态保留"
         }
     ],
     "design_status": "CONFIRMED",
     "implementation_status": "IMPLEMENTED",
-    "verification_scope": "Godot 4.7.2 定向证据见 logs/agent_workflow/g02_open_water/。窗口观感 UNVERIFIED。"
+    "verification_scope": "Godot 4.7.2 定向证据见 logs/agent_workflow/g02_open_water/。窗口观感 UNVERIFIED。 O16 无窗口回放：浅滩个体步长按既有速度上限裁剪。第七幕动画仍按该上限归一化，警报持续时护送划水不再被收势权重压低。实窗 UNVERIFIED。",
+    "evidence_refs": [
+        "logs/agent_workflow/o16_opening_swim/summary.md"
+    ]
 },
 {
     "parameter_id": "PAR-FLOW-JUVENILE-GROUP-SWIM-SECONDS",
@@ -105147,7 +106108,8 @@
     "step": "N/A",
     "formula_ids": [
         "F-G02-JUVENILE-GROUP-STEP",
-        "F-G03-GUARD-RESPITE-CIRCLE"
+        "F-G03-GUARD-RESPITE-CIRCLE",
+        "F-FLOW-OPENING-REUNION"
     ],
     "calculation_dependencies": [],
     "use_conditions": "幼体群游动或连通查询。",
@@ -105161,8 +106123,8 @@
     "node_path": "script",
     "script_or_resource_property": "pace_period_s",
     "source_line": 14,
-    "git_commit": "eabf91f + G02 跨水域游荡",
-    "last_verified": "2026-11-25",
+    "git_commit": "O19 workspace",
+    "last_verified": "2026-12-03",
     "scene_overrides": [],
     "runtime_assignments": [],
     "use_sites": [
@@ -105175,6 +106137,10 @@
             "file": "scripts/guard_loop/juvenile_shoal.gd",
             "node": "JuvenileShoal",
             "property": "advance_respite_circle"
+        },
+        {
+            "file": "scripts/guard_loop/juvenile_group.gd",
+            "context": "O19 shared reunion from opening"
         }
     ],
     "history": [
@@ -105193,12 +106159,23 @@
             "after": "7.5",
             "reason": "喘息环游的站位沿用现有节奏往复。",
             "approval": "双侧分布行为已确认，沿用节奏试玩值。"
+        },
+        {
+            "date": "2026-12-03",
+            "git_commit": "O19 workspace",
+            "before": "7.5",
+            "after": "7.5",
+            "reason": "开场安全团聚复用守护环游相位和原有周期。",
+            "approval": "原正式数值状态保留"
         }
     ],
     "design_status": "PROPOSED",
     "implementation_status": "IMPLEMENTED",
-    "verification_scope": "G02 定向证据见 logs/agent_workflow/g02_open_water/。G03 同入口通过双侧分布和弧线检查，按周期实测个体游动及窗口观感 UNVERIFIED。",
-    "evidence_refs": ["logs/agent_workflow/g03_respite_sides/alarm-final-engine.log"]
+    "verification_scope": "G02 定向证据见 logs/agent_workflow/g02_open_water/。G03 同入口通过双侧分布和弧线检查，按周期实测个体游动及窗口观感 UNVERIFIED。 O19 无窗口：开场安全团聚复用守护环游相位和原有周期。实窗与设备 UNVERIFIED。",
+    "evidence_refs": [
+        "logs/agent_workflow/g03_respite_sides/alarm-final-engine.log",
+        "logs/agent_workflow/o19_opening_reunion/summary.md"
+    ]
 },
 {
     "parameter_id": "PAR-FLOW-JUVENILE-GROUP-CURVE-DEGREES",
@@ -105277,7 +106254,8 @@
     "range_scope": "守护副本，适用条件和实际限幅见公式。",
     "step": "N/A",
     "formula_ids": [
-        "F-G02-JUVENILE-GROUP-STEP"
+        "F-G02-JUVENILE-GROUP-STEP",
+        "F-FLOW-OPENING-REUNION"
     ],
     "calculation_dependencies": [],
     "use_conditions": "幼体群游动或连通查询。",
@@ -105291,8 +106269,8 @@
     "node_path": "script",
     "script_or_resource_property": "corner_lookahead_m",
     "source_line": 16,
-    "git_commit": "eabf91f + G02 跨水域游荡",
-    "last_verified": "2026-11-25",
+    "git_commit": "O19 workspace",
+    "last_verified": "2026-12-03",
     "scene_overrides": [],
     "runtime_assignments": [],
     "use_sites": [
@@ -105300,6 +106278,10 @@
             "file": "scripts/guard_loop/juvenile_group.gd",
             "node": "JuvenileGroup",
             "property": "corner_lookahead_m"
+        },
+        {
+            "file": "scripts/guard_loop/juvenile_group.gd",
+            "context": "O19 shared reunion from opening"
         }
     ],
     "history": [
@@ -105310,11 +106292,22 @@
             "after": "0.70",
             "reason": "全图水域探索、弧线、变速与自然停歇。",
             "approval": "PROPOSED，节奏与观感待确认"
+        },
+        {
+            "date": "2026-12-03",
+            "git_commit": "O19 workspace",
+            "before": "0.70",
+            "after": "0.70",
+            "reason": "第八幕与第九幕的团聚环游复用原环游前视距离。",
+            "approval": "原正式数值状态保留"
         }
     ],
     "design_status": "PROPOSED",
     "implementation_status": "IMPLEMENTED",
-    "verification_scope": "Godot 4.7.2 定向证据见 logs/agent_workflow/g02_open_water/。窗口观感 UNVERIFIED。"
+    "verification_scope": "Godot 4.7.2 定向证据见 logs/agent_workflow/g02_open_water/。窗口观感 UNVERIFIED。 O19 无窗口：第八幕与第九幕的团聚环游复用原环游前视距离。实窗与设备 UNVERIFIED。",
+    "evidence_refs": [
+        "logs/agent_workflow/o19_opening_reunion/summary.md"
+    ]
 },
 {
     "parameter_id": "PAR-FLOW-JUVENILE-GROUP-WATER-CELL-SPACING-M",
@@ -105451,7 +106444,7 @@
     "proposed_design_value": "2.5",
     "current_implementation_value": "2.5",
     "default_value": "2.5",
-    "runtime_effective_value": "两次长回放中，距实际群中心最大约 2.499 m。",
+    "runtime_effective_value": "开场在原活动半径下保持原中心。沿路行进时动态覆盖最远个体水平偏移加原通行容差。 实窗 UNVERIFIED。",
     "data_type": "float",
     "unit": "m",
     "minimum": "0",
@@ -105476,8 +106469,8 @@
     "node_path": "script",
     "script_or_resource_property": "member_radius_m",
     "source_line": 17,
-    "git_commit": "eabf91f + G02 个体幼体",
-    "last_verified": "2026-11-25",
+    "git_commit": "O18 workspace",
+    "last_verified": "2026-12-03",
     "scene_overrides": [],
     "runtime_assignments": [],
     "use_sites": [
@@ -105485,6 +106478,16 @@
             "file": "scripts/guard_loop/juvenile_group.gd",
             "node": "JuvenileGroup",
             "property": "member_radius_m"
+        },
+        {
+            "file": "scripts/opening/opening_juveniles.gd",
+            "line": 92,
+            "context": "O15 opening shared shoal"
+        },
+        {
+            "file": "scripts/opening/opening_juveniles.gd",
+            "line": 130,
+            "context": "O15 opening shared shoal"
         }
     ],
     "history": [
@@ -105495,11 +106498,39 @@
             "after": "2.5",
             "reason": "为幼体提供独立状态、活动半径及窄道通过。",
             "approval": "PROPOSED，具体取值和窗口观感待人工确认"
+        },
+        {
+            "date": "2026-12-03",
+            "before": "两次长回放中，距实际群中心最大约 2.499 m。",
+            "after": "开场在原活动半径下保持原中心。沿路行进时动态覆盖最远个体水平偏移加原通行容差。 实窗 UNVERIFIED。",
+            "reason": "开场接入守护幼体群游，配置值沿用原有定义。",
+            "approval": "用户请求调整机制，现有正式数值状态保留"
+        },
+        {
+            "date": "2026-12-03",
+            "git_commit": "O16 workspace",
+            "before": "2.5",
+            "after": "2.5",
+            "reason": "第一幕原中心固定，三个种子下体位保持在既有活动半径内，水面边界检查通过。",
+            "approval": "修复运行表现，原正式数值状态保留"
+        },
+        {
+            "date": "2026-12-03",
+            "git_commit": "O18 workspace",
+            "before": "2.5",
+            "after": "2.5",
+            "reason": "首幕等键盘确认或姿势校准时，两类流程均以出生群中心和守护活动半径约束游动。",
+            "approval": "原正式数值状态保留"
         }
     ],
     "design_status": "PROPOSED",
     "implementation_status": "VERIFIED",
-    "verification_scope": "两次长回放中，距实际群中心最大约 2.499 m。 见 logs/agent_workflow/g02_free_shoal/。"
+    "verification_scope": "两次长回放中，距实际群中心最大约 2.499 m。 见 logs/agent_workflow/g02_free_shoal/。 O16 无窗口回放：第一幕原中心固定，三个种子下体位保持在既有活动半径内，水面边界检查通过。实窗 UNVERIFIED。 O18 无窗口回放 首幕等键盘确认或姿势校准时，两类流程均以出生群中心和守护活动半径约束游动。实窗 UNVERIFIED。",
+    "evidence_refs": [
+        "logs/agent_workflow/o15_opening_shoal/summary.md",
+        "logs/agent_workflow/o16_opening_swim/summary.md",
+        "logs/agent_workflow/o18_initial_shoal/summary.md"
+    ]
 },
 {
     "parameter_id": "PAR-FLOW-JUVENILE-GROUP-MEMBER-ACTIVITY-SECONDS",
@@ -105512,7 +106543,7 @@
     "proposed_design_value": "Vector2(3.0, 8.0)",
     "current_implementation_value": "Vector2(3.0, 8.0)",
     "default_value": "Vector2(3.0, 8.0)",
-    "runtime_effective_value": "两次长回放均观测到个体彻底停歇时，同伴仍在游。",
+    "runtime_effective_value": "开场的守护式个体探索和警报短游沿用同一活动时间。 实窗 UNVERIFIED。",
     "data_type": "Vector2",
     "unit": "s",
     "minimum": "N/A",
@@ -105537,8 +106568,8 @@
     "node_path": "script",
     "script_or_resource_property": "member_activity_seconds",
     "source_line": 18,
-    "git_commit": "eabf91f + G02 个体幼体",
-    "last_verified": "2026-11-25",
+    "git_commit": "O18 workspace",
+    "last_verified": "2026-12-03",
     "scene_overrides": [],
     "runtime_assignments": [],
     "use_sites": [
@@ -105546,6 +106577,11 @@
             "file": "scripts/guard_loop/juvenile_group.gd",
             "node": "JuvenileGroup",
             "property": "member_activity_seconds"
+        },
+        {
+            "file": "scripts/opening/opening_juveniles.gd",
+            "line": 176,
+            "context": "O15 opening shared shoal"
         }
     ],
     "history": [
@@ -105556,11 +106592,39 @@
             "after": "Vector2(3.0, 8.0)",
             "reason": "为幼体提供独立状态、活动半径及窄道通过。",
             "approval": "PROPOSED，具体取值和窗口观感待人工确认"
+        },
+        {
+            "date": "2026-12-03",
+            "before": "两次长回放均观测到个体彻底停歇时，同伴仍在游。",
+            "after": "开场的守护式个体探索和警报短游沿用同一活动时间。 实窗 UNVERIFIED。",
+            "reason": "开场接入守护幼体群游，配置值沿用原有定义。",
+            "approval": "用户请求调整机制，现有正式数值状态保留"
+        },
+        {
+            "date": "2026-12-03",
+            "git_commit": "O16 workspace",
+            "before": "Vector2(3.0, 8.0)",
+            "after": "Vector2(3.0, 8.0)",
+            "reason": "第一幕进浅滩即开始各自探索，每只活动时长沿用守护区间。",
+            "approval": "修复运行表现，原正式数值状态保留"
+        },
+        {
+            "date": "2026-12-03",
+            "git_commit": "O18 workspace",
+            "before": "Vector2(3.0, 8.0)",
+            "after": "Vector2(3.0, 8.0)",
+            "reason": "首幕达到探索目标可提前重新抽取活动，未达到时沿用原探索计时。",
+            "approval": "原正式数值状态保留"
         }
     ],
     "design_status": "PROPOSED",
     "implementation_status": "VERIFIED",
-    "verification_scope": "两次长回放均观测到个体彻底停歇时，同伴仍在游。 见 logs/agent_workflow/g02_free_shoal/。"
+    "verification_scope": "两次长回放均观测到个体彻底停歇时，同伴仍在游。 见 logs/agent_workflow/g02_free_shoal/。 O16 无窗口回放：第一幕进浅滩即开始各自探索，每只活动时长沿用守护区间。实窗 UNVERIFIED。 O18 无窗口回放 首幕达到探索目标可提前重新抽取活动，未达到时沿用原探索计时。实窗 UNVERIFIED。",
+    "evidence_refs": [
+        "logs/agent_workflow/o15_opening_shoal/summary.md",
+        "logs/agent_workflow/o16_opening_swim/summary.md",
+        "logs/agent_workflow/o18_initial_shoal/summary.md"
+    ]
 },
 {
     "parameter_id": "PAR-FLOW-JUVENILE-GROUP-PASSAGE-PROBE-M",
@@ -105667,8 +106731,8 @@
     "node_path": "script",
     "script_or_resource_property": "SOFT_LEASH_RATIO",
     "source_line": 6,
-    "git_commit": "eabf91f + G02 个体幼体",
-    "last_verified": "2026-11-25",
+    "git_commit": "O18 workspace",
+    "last_verified": "2026-12-03",
     "scene_overrides": [],
     "runtime_assignments": [],
     "use_sites": [
@@ -105686,11 +106750,22 @@
             "after": "0.80",
             "reason": "为幼体提供独立状态、活动半径及窄道通过。",
             "approval": "PROPOSED，具体取值和窗口观感待人工确认"
+        },
+        {
+            "date": "2026-12-03",
+            "git_commit": "O18 workspace",
+            "before": "0.80",
+            "after": "0.80",
+            "reason": "首幕目标重抽沿用守护探索软半径和越界回拢比例。",
+            "approval": "原正式数值状态保留"
         }
     ],
     "design_status": "PROPOSED",
     "implementation_status": "VERIFIED",
-    "verification_scope": "窗口观感 UNVERIFIED，两次长回放中个体变化和硬边界已核对。 见 logs/agent_workflow/g02_free_shoal/。"
+    "verification_scope": "窗口观感 UNVERIFIED，两次长回放中个体变化和硬边界已核对。 见 logs/agent_workflow/g02_free_shoal/。 O18 无窗口回放 首幕目标重抽沿用守护探索软半径和越界回拢比例。实窗 UNVERIFIED。",
+    "evidence_refs": [
+        "logs/agent_workflow/o18_initial_shoal/summary.md"
+    ]
 },
 {
     "parameter_id": "PAR-FLOW-JUVENILE-GROUP-PASSAGE-READY-M",
@@ -105698,12 +106773,12 @@
     "english_name": "PASSAGE_READY_M",
     "system": "flow",
     "category": "movement",
-    "purpose": "收拢后，所有幼体都接近临时通行位置才继续引导中心。",
+    "purpose": "收拢后，所有幼体都接近临时通行位置才继续引导中心。 首幕固定中心群游也采用同一到达容差。",
     "official_design_value": "UNKNOWN",
     "proposed_design_value": "0.08",
     "current_implementation_value": "0.08",
     "default_value": "0.08",
-    "runtime_effective_value": "两次长回放的窄道最长群中心停留约 6.4 秒，随后继续。",
+    "runtime_effective_value": "原通行容差也用于覆盖开场沿路个体实际半径，避免边缘个体长期阻止其他成员短游。 实窗 UNVERIFIED。",
     "data_type": "float",
     "unit": "m",
     "minimum": "0",
@@ -105728,8 +106803,8 @@
     "node_path": "script",
     "script_or_resource_property": "PASSAGE_READY_M",
     "source_line": 7,
-    "git_commit": "eabf91f + G02 个体幼体",
-    "last_verified": "2026-11-25",
+    "git_commit": "O18 workspace",
+    "last_verified": "2026-12-03",
     "scene_overrides": [],
     "runtime_assignments": [],
     "use_sites": [
@@ -105737,6 +106812,15 @@
             "file": "scripts/guard_loop/juvenile_shoal.gd",
             "node": "JuvenileShoal",
             "property": "PASSAGE_READY_M"
+        },
+        {
+            "file": "scripts/opening/opening_juveniles.gd",
+            "line": 95,
+            "context": "O15 opening shared shoal"
+        },
+        {
+            "file": "scripts/guard_loop/juvenile_shoal.gd",
+            "property": "_can_rest_around_center"
         }
     ],
     "history": [
@@ -105747,11 +106831,30 @@
             "after": "0.08",
             "reason": "为幼体提供独立状态、活动半径及窄道通过。",
             "approval": "PROPOSED，具体取值和窗口观感待人工确认"
+        },
+        {
+            "date": "2026-12-03",
+            "before": "两次长回放的窄道最长群中心停留约 6.4 秒，随后继续。",
+            "after": "原通行容差也用于覆盖开场沿路个体实际半径，避免边缘个体长期阻止其他成员短游。 实窗 UNVERIFIED。",
+            "reason": "开场接入守护幼体群游，配置值沿用原有定义。",
+            "approval": "用户请求调整机制，现有正式数值状态保留"
+        },
+        {
+            "date": "2026-12-03",
+            "git_commit": "O18 workspace",
+            "before": "0.08",
+            "after": "0.08",
+            "reason": "首幕固定群中心探索也用现有位置到达容差，达到容差后可更换目标。",
+            "approval": "原正式数值状态保留"
         }
     ],
     "design_status": "PROPOSED",
     "implementation_status": "VERIFIED",
-    "verification_scope": "两次长回放的窄道最长群中心停留约 6.4 秒，随后继续。 见 logs/agent_workflow/g02_free_shoal/。"
+    "verification_scope": "两次长回放的窄道最长群中心停留约 6.4 秒，随后继续。 见 logs/agent_workflow/g02_free_shoal/。 O18 无窗口回放 首幕固定群中心探索也用现有位置到达容差，达到容差后可更换目标。实窗 UNVERIFIED。",
+    "evidence_refs": [
+        "logs/agent_workflow/o15_opening_shoal/summary.md",
+        "logs/agent_workflow/o18_initial_shoal/summary.md"
+    ]
 },
 {
     "parameter_id": "PAR-FLOW-JUVENILE-GROUP-MEMBER-AVOID-TURNS",
@@ -105764,7 +106867,7 @@
     "proposed_design_value": "[0, π/4, −π/4, π/2, −π/2]",
     "current_implementation_value": "[0, π/4, −π/4, π/2, −π/2]",
     "default_value": "[0, π/4, −π/4, π/2, −π/2]",
-    "runtime_effective_value": "两次长回放同伴最小中心距约 1.030 m。",
+    "runtime_effective_value": "开场导向受阻时，复用守护的避让角度寻找能游通的步向。 实窗 UNVERIFIED。",
     "data_type": "Array[float]",
     "unit": "rad",
     "minimum": "N/A",
@@ -105789,8 +106892,8 @@
     "node_path": "script",
     "script_or_resource_property": "AVOID_TURNS",
     "source_line": 8,
-    "git_commit": "eabf91f + G02 个体幼体",
-    "last_verified": "2026-11-26",
+    "git_commit": "O15 workspace",
+    "last_verified": "2026-12-03",
     "scene_overrides": [],
     "runtime_assignments": [],
     "use_sites": [
@@ -105803,6 +106906,11 @@
             "file": "scripts/guard_loop/juvenile_shoal.gd",
             "node": "JuvenileShoal",
             "property": "_choose_activity"
+        },
+        {
+            "file": "scripts/opening/opening_juveniles.gd",
+            "line": 109,
+            "context": "O15 opening shared shoal"
         }
     ],
     "history": [
@@ -105821,11 +106929,21 @@
             "after": "角度不变，另用于选取静态可达的探索点",
             "reason": "岸边的探索点可能落在陆地或隔着障碍。",
             "approval": "既有设计，窗口观感 UNVERIFIED"
+        },
+        {
+            "date": "2026-12-03",
+            "before": "两次长回放同伴最小中心距约 1.030 m。",
+            "after": "开场导向受阻时，复用守护的避让角度寻找能游通的步向。 实窗 UNVERIFIED。",
+            "reason": "开场接入守护幼体群游，配置值沿用原有定义。",
+            "approval": "用户请求调整机制，现有正式数值状态保留"
         }
     ],
     "design_status": "PROPOSED",
     "implementation_status": "VERIFIED",
-    "verification_scope": "远端回放验证实际转向换位与水域约束。窗口观感 UNVERIFIED。见 logs/agent_workflow/g02_post_spawn/。"
+    "verification_scope": "远端回放验证实际转向换位与水域约束。窗口观感 UNVERIFIED。见 logs/agent_workflow/g02_post_spawn/。",
+    "evidence_refs": [
+        "logs/agent_workflow/o15_opening_shoal/summary.md"
+    ]
 },
 {
     "parameter_id": "PAR-PRESENTATION-GUARD-JUVENILE-WATERLINE-BLEND",
@@ -105918,8 +107036,8 @@
     "node_path": "script",
     "script_or_resource_property": "stroke_rate_hz",
     "source_line": 5,
-    "git_commit": "eabf91f + G02 幼体水中动作",
-    "last_verified": "2026-11-25",
+    "git_commit": "O16 workspace",
+    "last_verified": "2026-12-03",
     "scene_overrides": [],
     "runtime_assignments": [],
     "use_sites": [
@@ -105937,11 +107055,22 @@
             "after": "Vector2(0.68, 1.60)",
             "reason": "生产副本的水中幼体动作与人工观察。",
             "approval": "PROPOSED，水线与动作观感待人工确认"
+        },
+        {
+            "date": "2026-12-03",
+            "git_commit": "O16 workspace",
+            "before": "Vector2(0.68, 1.60)",
+            "after": "Vector2(0.68, 1.60)",
+            "reason": "第七幕用实际位移保持划水相位推进，警报仍控制受惊姿势。",
+            "approval": "修复运行表现，原正式数值状态保留"
         }
     ],
     "design_status": "PROPOSED",
     "implementation_status": "VERIFIED",
-    "verification_scope": "同入口真实位移推动尾骨连续变化，停下时摆幅收小。 本地证据见 logs/agent_workflow/g02_swim_visual/。"
+    "verification_scope": "同入口真实位移推动尾骨连续变化，停下时摆幅收小。 本地证据见 logs/agent_workflow/g02_swim_visual/。 O16 无窗口回放：第七幕用实际位移保持划水相位推进，警报仍控制受惊姿势。实窗 UNVERIFIED。",
+    "evidence_refs": [
+        "logs/agent_workflow/o16_opening_swim/summary.md"
+    ]
 },
 {
     "parameter_id": "PAR-PRESENTATION-GUARD-JUVENILE-TAIL-SWING-RAD",
@@ -105976,8 +107105,8 @@
     "node_path": "script",
     "script_or_resource_property": "tail_swing_rad",
     "source_line": 6,
-    "git_commit": "eabf91f + G02 幼体水中动作",
-    "last_verified": "2026-11-25",
+    "git_commit": "O16 workspace",
+    "last_verified": "2026-12-03",
     "scene_overrides": [],
     "runtime_assignments": [],
     "use_sites": [
@@ -105995,11 +107124,22 @@
             "after": "0.12",
             "reason": "生产副本的水中幼体动作与人工观察。",
             "approval": "PROPOSED，水线与动作观感待人工确认"
+        },
+        {
+            "date": "2026-12-03",
+            "git_commit": "O16 workspace",
+            "before": "0.12",
+            "after": "0.12",
+            "reason": "第七幕沿用尾摆系数。直游警报段五只尾端骨相对初始采样最大旋转差 0.236–0.261 rad。",
+            "approval": "修复运行表现，原正式数值状态保留"
         }
     ],
     "design_status": "PROPOSED",
     "implementation_status": "VERIFIED",
-    "verification_scope": "实际游动样本单帧尾骨间变化峰值约 0.02045 rad。 本地证据见 logs/agent_workflow/g02_swim_visual/。"
+    "verification_scope": "实际游动样本单帧尾骨间变化峰值约 0.02045 rad。 本地证据见 logs/agent_workflow/g02_swim_visual/。 O16 无窗口回放：第七幕沿用尾摆系数。直游警报段五只尾端骨相对初始采样最大旋转差 0.236–0.261 rad。实窗 UNVERIFIED。",
+    "evidence_refs": [
+        "logs/agent_workflow/o16_opening_swim/summary.md"
+    ]
 },
 {
     "parameter_id": "PAR-PRESENTATION-GUARD-JUVENILE-PADDLE-SWING-RAD",
@@ -106034,8 +107174,8 @@
     "node_path": "script",
     "script_or_resource_property": "paddle_swing_rad",
     "source_line": 7,
-    "git_commit": "eabf91f + G02 幼体水中动作",
-    "last_verified": "2026-11-25",
+    "git_commit": "O16 workspace",
+    "last_verified": "2026-12-03",
     "scene_overrides": [],
     "runtime_assignments": [],
     "use_sites": [
@@ -106053,11 +107193,22 @@
             "after": "0.16",
             "reason": "生产副本的水中幼体动作与人工观察。",
             "approval": "PROPOSED，水线与动作观感待人工确认"
+        },
+        {
+            "date": "2026-12-03",
+            "git_commit": "O16 workspace",
+            "before": "0.16",
+            "after": "0.16",
+            "reason": "第七幕在警报中共用正常划水强度和现有相位驱动，四肢摆幅配置未调。",
+            "approval": "修复运行表现，原正式数值状态保留"
         }
     ],
     "design_status": "PROPOSED",
     "implementation_status": "VERIFIED",
-    "verification_scope": "五只骨骼通道绑定通过，正式画面观感 UNVERIFIED。 本地证据见 logs/agent_workflow/g02_swim_visual/。"
+    "verification_scope": "五只骨骼通道绑定通过，正式画面观感 UNVERIFIED。 本地证据见 logs/agent_workflow/g02_swim_visual/。 O16 无窗口回放：第七幕在警报中共用正常划水强度和现有相位驱动，四肢摆幅配置未调。实窗 UNVERIFIED。",
+    "evidence_refs": [
+        "logs/agent_workflow/o16_opening_swim/summary.md"
+    ]
 },
 {
     "parameter_id": "PAR-PRESENTATION-GUARD-JUVENILE-STEERING-BEND-RAD",
@@ -107162,7 +108313,8 @@
     "step": "UNKNOWN",
     "formula_ids": [
         "F-G03-GUARD-RESPITE",
-        "F-G08-GUARD-PURSUIT-LIMIT"
+        "F-G08-GUARD-PURSUIT-LIMIT",
+        "F-FLOW-OPENING-REUNION"
     ],
     "calculation_dependencies": [
         "PAR-FLOW-GUARD-WEAK-RESPITE-SECONDS"
@@ -107178,8 +108330,8 @@
     "node_path": "script",
     "script_or_resource_property": "strong_respite_seconds",
     "source_line": 15,
-    "git_commit": "f4eccee + G03 workspace",
-    "last_verified": "2026-11-26",
+    "git_commit": "O19 workspace",
+    "last_verified": "2026-12-03",
     "scene_overrides": [],
     "runtime_assignments": [],
     "use_sites": [
@@ -107187,6 +108339,10 @@
             "file": "scripts/guard_loop/guard_alarm.gd",
             "node": "GuardAlarm",
             "property": "_physics_process"
+        },
+        {
+            "file": "scripts/guard_loop/guard_alarm.gd",
+            "context": "O19 shared reunion from opening"
         }
     ],
     "history": [
@@ -107198,13 +108354,39 @@
             "reason": "G03 增加解除后的共用门禁。",
             "approval": "用户 G03 指定"
         },
-        {"date":"2026-11-26","git_commit":"3e6ed068 + G08 workspace","before":"解除后 15 s","after":"越界前 15 s，越界后 0 s","reason":"G08 取消本局当前及未来喘息。","approval":"用户 G08 指定"},
-        {"date":"2026-12-02","git_commit":"55aa694 + G05 alarm boundary workspace","before":"最后一个旧来源移除后即开始","after":"当帧无同种来源接替才开始，15 s 不变","reason":"保持同帧进出圈时强警报连续。G05 边界夹具 10/10。","approval":"沿用已确认的喘息时长"}
+        {
+            "date": "2026-11-26",
+            "git_commit": "3e6ed068 + G08 workspace",
+            "before": "解除后 15 s",
+            "after": "越界前 15 s，越界后 0 s",
+            "reason": "G08 取消本局当前及未来喘息。",
+            "approval": "用户 G08 指定"
+        },
+        {
+            "date": "2026-12-02",
+            "git_commit": "55aa694 + G05 alarm boundary workspace",
+            "before": "最后一个旧来源移除后即开始",
+            "after": "当帧无同种来源接替才开始，15 s 不变",
+            "reason": "保持同帧进出圈时强警报连续。G05 边界夹具 10/10。",
+            "approval": "沿用已确认的喘息时长"
+        },
+        {
+            "date": "2026-12-03",
+            "git_commit": "O19 workspace",
+            "before": "15.0",
+            "after": "15.0",
+            "reason": "第八幕出圈时用于开场团聚效果期限。未会合仍保留结算机会，晚到安全靠近后可播放一个同长效果时段。",
+            "approval": "原正式数值状态保留"
+        }
     ],
     "design_status": "CONFIRMED",
     "implementation_status": "VERIFIED",
-    "verification_scope": "G03 同入口检查 14.99 s 和 15.00 s；G08 验证越界清当前强喘息并阻止后续强喘息。实窗和设备 UNVERIFIED。",
-    "evidence_refs": ["logs/agent_workflow/g03/alarm-final-engine.log", "logs/agent_workflow/g08/g08.txt"]
+    "verification_scope": "G03 同入口检查 14.99 s 和 15.00 s；G08 验证越界清当前强喘息并阻止后续强喘息。实窗和设备 UNVERIFIED。 O19 无窗口：第八幕出圈时用于开场团聚效果期限。未会合仍保留结算机会，晚到安全靠近后可播放一个同长效果时段。实窗与设备 UNVERIFIED。",
+    "evidence_refs": [
+        "logs/agent_workflow/g03/alarm-final-engine.log",
+        "logs/agent_workflow/g08/g08.txt",
+        "logs/agent_workflow/o19_opening_reunion/summary.md"
+    ]
 },
 {
     "parameter_id": "PAR-FLOW-GUARD-REUNION-RADIUS-M",
@@ -107228,7 +108410,8 @@
         "F-G03-GUARD-REUNION",
         "F-G03-GUARD-RESPITE-CIRCLE",
         "F-G07-GUARD-PURSUIT",
-        "F-FEEDBACK-JUVENILE-HEARTBEAT"
+        "F-FEEDBACK-JUVENILE-HEARTBEAT",
+        "F-FLOW-OPENING-REUNION"
     ],
     "calculation_dependencies": [
         "PAR-FLOW-GUARD-LIFE-MOTHER-MAX-HP",
@@ -107247,8 +108430,8 @@
     "node_path": "script",
     "script_or_resource_property": "reunion_radius_m",
     "source_line": 20,
-    "git_commit": "f4eccee + G03 workspace",
-    "last_verified": "2026-11-26",
+    "git_commit": "O19 workspace",
+    "last_verified": "2026-12-03",
     "scene_overrides": [],
     "runtime_assignments": [],
     "use_sites": [
@@ -107261,6 +108444,10 @@
             "file": "scripts/guard_loop/guard_loop.gd",
             "node": "守护副本",
             "property": "_physics_process"
+        },
+        {
+            "file": "scripts/guard_loop/guard_loop.gd",
+            "context": "O19 shared reunion from opening"
         }
     ],
     "history": [
@@ -107287,12 +108474,25 @@
             "after": "3.2",
             "reason": "复用于实时返航到达，团聚恢复接禁疗门禁。",
             "approval": "按 G07 机制复用，半径继续作为试玩值。"
+        },
+        {
+            "date": "2026-12-03",
+            "git_commit": "O19 workspace",
+            "before": "3.2",
+            "after": "3.2",
+            "reason": "第八幕解警后，复用实际母鳄到五只幼体实时均值的水平距离。",
+            "approval": "原正式数值状态保留"
         }
     ],
     "design_status": "PROPOSED",
     "implementation_status": "VERIFIED",
-    "verification_scope": "G03 同入口历史验证团聚和环游。G07 同入口验证移动目标到达、普通安全返回及禁疗到期后恢复。窗口观感和设备 UNVERIFIED。",
-    "evidence_refs": ["logs/agent_workflow/g03/alarm-final-engine.log", "logs/agent_workflow/g03_respite_orbit/alarm-final-engine.log", "logs/agent_workflow/g07/pursuit-second.txt"]
+    "verification_scope": "G03 同入口历史验证团聚和环游。G07 同入口验证移动目标到达、普通安全返回及禁疗到期后恢复。窗口观感和设备 UNVERIFIED。 O19 无窗口：第八幕解警后，复用实际母鳄到五只幼体实时均值的水平距离。实窗与设备 UNVERIFIED。",
+    "evidence_refs": [
+        "logs/agent_workflow/g03/alarm-final-engine.log",
+        "logs/agent_workflow/g03_respite_orbit/alarm-final-engine.log",
+        "logs/agent_workflow/g07/pursuit-second.txt",
+        "logs/agent_workflow/o19_opening_reunion/summary.md"
+    ]
 },
 {
     "parameter_id": "PAR-FLOW-JUVENILE-GROUP-ALARM-WANDER-M",
@@ -107305,7 +108505,7 @@
     "proposed_design_value": "0.15",
     "current_implementation_value": "0.15",
     "default_value": "0.15",
-    "runtime_effective_value": "以 0.15 m 限制本站位附近的水平短游，默认短游目标偏移 0.12 m。",
+    "runtime_effective_value": "守护和开场报警聚拢后沿用同一个体短游半径。强警报回放验证围绕原中心活动。 实窗 UNVERIFIED。",
     "data_type": "float",
     "unit": "m",
     "minimum": "0",
@@ -107342,8 +108542,8 @@
     "node_path": "script",
     "script_or_resource_property": "alarm_wander_radius_m",
     "source_line": 20,
-    "git_commit": "f4eccee + G03 workspace",
-    "last_verified": "2026-11-26",
+    "git_commit": "O15 workspace",
+    "last_verified": "2026-12-03",
     "scene_overrides": [],
     "runtime_assignments": [],
     "use_sites": [
@@ -107356,6 +108556,11 @@
             "file": "scripts/guard_loop/juvenile_shoal.gd",
             "node": "JuvenileShoal",
             "property": "_safe_step"
+        },
+        {
+            "file": "scripts/opening/opening_juveniles.gd",
+            "line": 166,
+            "context": "O15 opening shared shoal"
         }
     ],
     "history": [
@@ -107366,13 +108571,21 @@
             "after": "0.15",
             "reason": "为就地聚拢后的短游限定范围。",
             "approval": "行为已确认，距离为待试玩值。"
+        },
+        {
+            "date": "2026-12-03",
+            "before": "以 0.15 m 限制本站位附近的水平短游，默认短游目标偏移 0.12 m。",
+            "after": "守护和开场报警聚拢后沿用同一个体短游半径。强警报回放验证围绕原中心活动。 实窗 UNVERIFIED。",
+            "reason": "开场接入守护幼体群游，配置值沿用原有定义。",
+            "approval": "用户请求调整机制，现有正式数值状态保留"
         }
     ],
     "design_status": "PROPOSED",
     "implementation_status": "VERIFIED",
     "verification_scope": "正常入口弱强两轮逐只验转向和位移，短回放最大约 0.111 m，人工观感与真实敌人 UNVERIFIED。",
     "evidence_refs": [
-        "logs/agent_workflow/g03_freeze/alarm-final-engine.log"
+        "logs/agent_workflow/g03_freeze/alarm-final-engine.log",
+        "logs/agent_workflow/o15_opening_shoal/summary.md"
     ]
 },
 {
@@ -108794,7 +110007,7 @@
     "official_design_value": "30.0",
     "current_implementation_value": "30.0",
     "default_value": "30.0",
-    "runtime_effective_value": "守护副本默认基础时长 30.0 s，无场景覆盖。",
+    "runtime_effective_value": "基础等待 30.0 s，无场景覆盖。首轮留守倒数独立入口从开局计，同场入口从开场团聚完成计。",
     "data_type": "float",
     "unit": "s",
     "minimum": "0.0",
@@ -108828,6 +110041,14 @@
     ],
     "history": [
         {
+            "date": "2026-12-02",
+            "git_commit": "fafef95 + O10 guard systems workspace",
+            "before": "同场入口在母幼抵达守护水域时开始首轮留守倒数",
+            "after": "同场入口在开场团聚完成时开始首轮留守倒数，基础时长仍为 30.0 s",
+            "reason": "开场结束后开始计时，守护阶段到齐才实际刷新。",
+            "approval": "CONFIRMED"
+        },
+        {
             "date": "2026-11-26",
             "git_commit": "989bb020 + G06 workspace",
             "before": "N/A",
@@ -108846,9 +110067,10 @@
     ],
     "design_status": "CONFIRMED",
     "implementation_status": "VERIFIED",
-    "verification_scope": "Godot 4.7.2 正常入口验证 30 s 默认值、前一物理帧不刷、到时接纳一组及无刷点重试。实窗、人工观感、硬件 UNVERIFIED。",
+    "verification_scope": "Godot 4.7.2 独立入口验证 30 s 默认值、边界和重试。同场键盘回放验证团聚起算、到齐保留原截止点、自动生成完整一组及重开清除。实窗、人工观感、硬件 UNVERIFIED。",
     "evidence_refs": [
-        "logs/agent_workflow/g06_wait_tuning/sortie-verified-engine.log"
+        "logs/agent_workflow/g06_wait_tuning/sortie-verified-engine.log",
+        "logs/agent_workflow/o10_guard_systems/summary.md"
     ]
 },
 {
@@ -109058,7 +110280,7 @@
     "official_design_value": "30.0",
     "current_implementation_value": "30.0",
     "default_value": "30.0",
-    "runtime_effective_value": "默认从开局起 30–45 s 抵达首刷截止，无场景覆盖。刷点不可用时按原刷新间隔重试。",
+    "runtime_effective_value": "从独立入口开局或同场入口团聚完成起 30–45 s 抵达首刷截止，无场景覆盖。守护到齐后按原刷新门禁和间隔重试。",
     "data_type": "float",
     "unit": "s",
     "range_scope": "基础秒数直接参与截止时刻计算。",
@@ -109075,11 +110297,11 @@
     "scene_overrides": [],
     "runtime_assignments": [],
     "use_sites": [{"file": "scripts/guard_loop/guard_jaguar.gd", "node": "GuardJaguarEncounter", "property": "schedule_first_spawn"}],
-    "history": [{"date":"2026-12-02","git_commit":"55aa694 + G06 first natural jaguar workspace","before":"开局无自动首刷","after":"开局起 30.0 s 加一次 0–15 s 随机增量","reason":"用户要求首只 30–45 秒自然出场。","approval":"CONFIRMED"}],
+    "history": [{"date":"2026-12-02","git_commit":"fafef95 + O10 guard systems workspace","before":"同场入口在母幼抵达守护水域时起算","after":"同场入口从开场团聚完成起算，首刷时长不变","reason":"开场结束后开始计时，守护阶段到齐才实际刷新。","approval":"CONFIRMED"},{"date":"2026-12-02","git_commit":"55aa694 + G06 first natural jaguar workspace","before":"开局无自动首刷","after":"开局起 30.0 s 加一次 0–15 s 随机增量","reason":"用户要求首只 30–45 秒自然出场。","approval":"CONFIRMED"}],
     "design_status": "CONFIRMED",
     "implementation_status": "VERIFIED",
-    "verification_scope": "Godot 4.7.2 正常入口定向 26/26，实时时钟在开局 34.851 s 生成。验证起算、刷点重试、弱警报内远刷、手动先填不重刷及两种处置补位。实窗及设备 UNVERIFIED。",
-    "evidence_refs": ["logs/agent_workflow/g06_first_natural_jaguar/g06-final.txt", "logs/agent_workflow/g06_first_natural_jaguar/real-clock.txt"]
+    "verification_scope": "Godot 4.7.2 独立入口定向 26/26，实时时钟在开局 34.851 s 生成。同场定向回放验证团聚起算、到齐门禁、自动生成及重开。实窗及设备 UNVERIFIED。",
+    "evidence_refs": ["logs/agent_workflow/g06_first_natural_jaguar/g06-final.txt", "logs/agent_workflow/g06_first_natural_jaguar/real-clock.txt", "logs/agent_workflow/o10_guard_systems/summary.md"]
 },
 {
     "parameter_id": "PAR-ENCOUNTERS-GUARD-JAGUAR-DEFEAT-REPLACEMENT-SECONDS",
@@ -109501,5 +110723,231 @@
     "design_status": "CONFIRMED", "implementation_status": "VERIFIED", "last_verified": "2026-11-26",
     "verification_scope": "正常入口检查五个独立在场实例、15 次仍不解锁第六只、Y 满额拒绝及第五席普通远刷补位。实窗与设备 UNVERIFIED。",
     "evidence_refs": ["logs/agent_workflow/g08_stacking/g08-final.txt"]
+},
+{
+    "parameter_id": "PAR-WORLD-OPENING-RIVER-BANK-SECTIONS",
+    "chinese_name": "合场河口岸线横断面",
+    "english_name": "bank_sections",
+    "system": "world",
+    "category": "G",
+    "purpose": "每行给出接缝下游距、西岸水线相对 X、东岸水线相对 X 与岸顶相对水位高度。",
+    "official_design_value": "UNKNOWN",
+    "minimum": "UNKNOWN",
+    "maximum": "UNKNOWN",
+    "range_scope": "合场河口断面，其余地图沿用原数据。",
+    "step": "N/A",
+    "unit": "m",
+    "formula": "F-WORLD-OPENING-RIVER-JOIN",
+    "formula_ids": [
+        "F-WORLD-OPENING-RIVER-JOIN"
+    ],
+    "scene_name": "opening_sequence.tscn",
+    "node_path": "Downstream/RiverVisuals",
+    "git_commit": "fafef95 + O32 workspace",
+    "last_verified": "2026-12-03",
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "aliases": [],
+    "runtime_assignments": [],
+    "affected_modules": [
+        "scenes/opening/opening_sequence.tscn",
+        "scripts/opening/opening_river_visuals.gd",
+        "scripts/opening/opening_downstream.gd"
+    ],
+    "source_hashes": {
+        "scenes/opening/opening_sequence.tscn": "3a86cc6fd51d59d15ed79b8efa7ddd729e9a7fd465545735c1a29ce4484ddd7c",
+        "scripts/opening/opening_river_visuals.gd": "5710e4a83f0470c5b05e5e9381ae1f821713a0f978bc99eefc1ebed812285fe4",
+        "scripts/opening/opening_downstream.gd": "4b21856c1d26e38a3117298e9fa7a4901f880967e859ddef9623b45b07403b08"
+    },
+    "verification_scope": "合场实游直行、双侧斜入及逆游 12/12，旧断面床面 387 点与 4 条入场游线通过。已复拍固定镜头。完整实窗和设备 UNVERIFIED。",
+    "data_type": "PackedVector4Array",
+    "default_value": "代码仅声明，开场场景提供 13 个断面",
+    "current_implementation_value": "13 断面，接缝水线宽 7.79 m。下游 9.8 与 13 m 岸肩顶分别低于水面 0.65 与 0.92 m",
+    "runtime_effective_value": "接缝 Z≈106.70 m，断面覆盖 Z≈88.70…123.70 m。连接水道双向 12 条游线通过，原入场段 4 条通过。",
+    "calculation_dependencies": [
+        "PAR-WORLD-OPENING-BAY-WATER-SIZE",
+        "PAR-WORLD-OPENING-RIVER-BED-DEPTH-M",
+        "PAR-WORLD-OPENING-RIVER-INLET-BOUNDS"
+    ],
+    "use_conditions": "只用于开场中嵌入的守护地形接缝。",
+    "data_source": "场景断面数据及实测",
+    "file_path": "scenes/opening/opening_sequence.tscn",
+    "source_line": 240,
+    "script_or_resource_property": "bank_sections",
+    "scene_overrides": [
+        {
+            "file": "scenes/opening/opening_sequence.tscn",
+            "property": "bank_sections",
+            "value": "-18, -7, 3, 0.56, -15, -7.5, 3.55, 0.58, -11, -7.65, 3.95, 0.63, -7, -7, 4, 0.68, -3.5, -5.55, 3.93, 0.68, -1, -4.25, 3.84, 0.64, 0, -3.97, 3.82, 0.62, 1.5, -4.25, 3.77, 0.65, 3.6, -4.8, 4.22, 0.78, 6.5, -5.65, 5.5, 0.72, 9.8, -6.85, 7.3, -0.65, 13, -9.2, 10.55, -0.92, 17, -12, 14.5, -1.10",
+            "scope": "开场合场河口，按四元组记录"
+        }
+    ],
+    "increase_effect": "增大岸线间距会加宽该位置的河道；增大岸顶分量会抬升岸坡。",
+    "decrease_effect": "缩小岸线间距会收束河道；降低末端岸顶使其沉入水下。",
+    "history": [
+        {
+            "date": "2026-12-03",
+            "commit": "fafef95 + O27 workspace",
+            "before": "O13 10 段只供渲染，范围 −13…11.6 m",
+            "after": "O27 13 段与碰撞共用，范围 −18…17 m",
+            "reason": "覆盖原外缘断崖和无实体河床的断面。",
+            "status": "PROPOSED",
+            "source": "logs/agent_workflow/o27_natural_river_join/summary.md"
+        },
+        {
+            "date": "2026-12-03",
+            "commit": "fafef95 + O29 workspace",
+            "before": "9.8 m、13 m 处岸顶 +0.46 m、+0.10 m",
+            "after": "9.8 m、13 m 处岸顶 −0.65 m、−0.92 m",
+            "reason": "使嵌入主水潭的岸肩在支路前沉到母鳄可游深度。",
+            "status": "PROPOSED",
+            "source": "logs/agent_workflow/o29_guard_passages/summary.md"
+        },
+        {
+            "date": "2026-12-03",
+            "commit": "fafef95 + O32 workspace",
+            "before": "接缝水线 5.59 m；侧游触岸肩",
+            "after": "接缝水线 7.79 m；西岸下游提前展开",
+            "reason": "给斜入和贴岸的整身扫掠留出连续水下净空。",
+            "status": "PROPOSED",
+            "source": "logs/agent_workflow/o32_join_traversal/summary.md"
+        }
+    ]
+},
+{
+    "parameter_id": "PAR-WORLD-OPENING-RIVER-BED-DEPTH-M",
+    "chinese_name": "合场河口中段及下游床深",
+    "english_name": "bed_depth_m",
+    "system": "world",
+    "category": "G",
+    "purpose": "接缝中心和下游末端的河床深度。上游从原开场 DeepBed 高度起连续过渡。",
+    "official_design_value": "UNKNOWN",
+    "minimum": "UNKNOWN",
+    "maximum": "UNKNOWN",
+    "range_scope": "合场河口断面，其余地图沿用原数据。",
+    "step": "N/A",
+    "unit": "m",
+    "formula": "F-WORLD-OPENING-RIVER-JOIN",
+    "formula_ids": [
+        "F-WORLD-OPENING-RIVER-JOIN"
+    ],
+    "scene_name": "opening_sequence.tscn",
+    "node_path": "Downstream/RiverVisuals",
+    "git_commit": "fafef95 + O27 workspace",
+    "last_verified": "2026-12-03",
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "aliases": [],
+    "runtime_assignments": [],
+    "affected_modules": [
+        "scenes/opening/opening_sequence.tscn",
+        "scripts/opening/opening_river_visuals.gd",
+        "scripts/opening/opening_downstream.gd"
+    ],
+    "source_hashes": {
+        "scenes/opening/opening_sequence.tscn": "3a86cc6fd51d59d15ed79b8efa7ddd729e9a7fd465545735c1a29ce4484ddd7c",
+        "scripts/opening/opening_river_visuals.gd": "5710e4a83f0470c5b05e5e9381ae1f821713a0f978bc99eefc1ebed812285fe4",
+        "scripts/opening/opening_downstream.gd": "4b21856c1d26e38a3117298e9fa7a4901f880967e859ddef9623b45b07403b08"
+    },
+    "verification_scope": "O32 床面 387 点复测，床深实测约 −1.52045…−0.90000 m，原入场游线通过。完整实窗和设备 UNVERIFIED。",
+    "data_type": "Vector2",
+    "default_value": "(0.90, 1.55)",
+    "current_implementation_value": "(0.90, 1.55)",
+    "runtime_effective_value": "387 个水道实测点床面约 −1.5204…−0.9000 m；每 0.25 m 的相邻差最大约 0.01561 m。",
+    "calculation_dependencies": [
+        "PAR-WORLD-OPENING-RIVER-BANK-SECTIONS",
+        "PAR-WORLD-OPENING-BAY-DEEP-BED-Y"
+    ],
+    "use_conditions": "用同一网格生成可见河床和底面碰撞。",
+    "data_source": "脚本导出与 Godot 测量",
+    "file_path": "scripts/opening/opening_river_visuals.gd",
+    "source_line": 6,
+    "script_or_resource_property": "bed_depth_m",
+    "scene_overrides": [],
+    "increase_effect": "对应段落河床下沉。",
+    "decrease_effect": "对应段落水深变浅。",
+    "history": [
+        {
+            "date": "2026-12-03",
+            "commit": "fafef95 + O27 workspace",
+            "before": "原接缝下游连续断面无可采实体底面",
+            "after": "0.90 m 到 1.55 m",
+            "reason": "加入与渲染一致的实体河床。",
+            "status": "PROPOSED",
+            "source": "logs/agent_workflow/o27_natural_river_join/summary.md"
+        }
+    ]
+},
+{
+    "parameter_id": "PAR-WORLD-OPENING-RIVER-INLET-BOUNDS",
+    "chinese_name": "合场河口守护侧水域入口",
+    "english_name": "opening_inlet",
+    "system": "world",
+    "category": "G",
+    "purpose": "在守护地图局部坐标内，补足旧地图轮廓到连续河口水道之间的水域。",
+    "official_design_value": "UNKNOWN",
+    "default_value": "Rect2()；合场场景传入",
+    "current_implementation_value": "Rect2(-4, 7, 8.35, 8.001)",
+    "runtime_effective_value": "合场河口水域宽度与实游断面对齐。独立守护入口范围为空。",
+    "unit": "m",
+    "data_type": "Rect2",
+    "minimum": "UNKNOWN",
+    "maximum": "UNKNOWN",
+    "range_scope": "局部矩形左下坐标与尺寸。实体扫掠和水面检查继续限制可通过性。",
+    "step": "N/A",
+    "formula": "F-WORLD-OPENING-RIVER-JOIN",
+    "formula_ids": [
+        "F-WORLD-OPENING-RIVER-JOIN"
+    ],
+    "calculation_dependencies": [
+        "PAR-WORLD-OPENING-RIVER-BANK-SECTIONS"
+    ],
+    "data_source": "场景覆盖",
+    "file_path": "scenes/opening/opening_sequence.tscn",
+    "scene_name": "opening_sequence.tscn",
+    "node_path": "Downstream",
+    "script_or_resource_property": "opening_inlet",
+    "source_line": 231,
+    "git_commit": "fafef95 + O32 workspace",
+    "last_verified": "2026-12-03",
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "use_conditions": "prepare_embedded 前赋给 GuardMap.connected_inlet，和守护原轮廓取并集，之后检查水面与实体。",
+    "affected_modules": [
+        "scripts/opening/opening_downstream.gd",
+        "scripts/guard_loop/guard_map.gd"
+    ],
+    "scene_overrides": [
+        {
+            "file": "scenes/opening/opening_sequence.tscn",
+            "property": "opening_inlet",
+            "value": "Rect2(-4, 7, 8.35, 8.001)",
+            "scope": "开场合场 Downstream"
+        }
+    ],
+    "runtime_assignments": [
+        {
+            "file": "scripts/opening/opening_downstream.gd",
+            "line": 31,
+            "value": "GuardMap.connected_inlet = opening_inlet"
+        }
+    ],
+    "source_hashes": {
+        "scenes/opening/opening_sequence.tscn": "3a86cc6fd51d59d15ed79b8efa7ddd729e9a7fd465545735c1a29ce4484ddd7c"
+    },
+    "verification_scope": "合场实游直行、双侧斜入及逆游 12/12，旧断面床面 387 点与 4 条入场游线通过。已复拍固定镜头。完整实窗和设备 UNVERIFIED。",
+    "increase_effect": "扩大接缝可参与水域检查的范围，实体岸体仍挡住躯干。",
+    "decrease_effect": "收窄接缝水域，可能在实际水面内形成阻挡。",
+    "history": [
+        {
+            "date": "2026-12-03",
+            "commit": "fafef95 + O32 workspace",
+            "before": "Rect2(-2.7, 7, 5.4, 8.001)",
+            "after": "Rect2(-4, 7, 8.35, 8.001)",
+            "reason": "与放宽后的接缝岸线对齐。",
+            "status": "PROPOSED",
+            "source": "logs/agent_workflow/o32_join_traversal/summary.md"
+        }
+    ]
 }
 ]

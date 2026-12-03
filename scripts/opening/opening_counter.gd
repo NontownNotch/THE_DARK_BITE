@@ -2,12 +2,16 @@ extends Node3D
 ## Stages the bank approach and produces verified results for beats 3–5.
 
 const Jaguar = preload("res://scripts/opening/opening_jaguar.gd")
+const Alarm = preload("res://scripts/guard_loop/guard_alarm.gd")
+const Flow = preload("res://scripts/opening/opening_flow.gd")
 const NEUTRAL := {"source": "opening_recoil", "side": 0, "turn": 0.0, "forward": 0.0}
 const APPROACH_GATES := [&"jaguar_approached", &"jaguar_counter_hit"]
 
 enum Response { CLOSED, AVAILABLE, MOTHER_ATTACKING }
 
 @export var response_window_seconds := 2.0
+@export_range(0.0, 10.0, 0.1) var quiet_before_jaguar_seconds := 2.0
+@export_range(0.0, 5.0, 0.1) var jaguar_warning_lead_seconds := 0.6
 
 @onready var jaguar := Jaguar.new()
 @onready var _lookout: Marker3D = $"../Bay/Marks/JaguarBank"
@@ -20,6 +24,7 @@ var _flow
 var _mother
 var _counter_ticket := Vector3i.ZERO
 var _turn_yaw := NAN
+var _threat_elapsed := 0.0
 var _retry := false
 var _approached := false
 var _response := Response.CLOSED
@@ -47,6 +52,7 @@ func bind(opening) -> void:
 func reset() -> void:
 	_counter_ticket = Vector3i.ZERO
 	_turn_yaw = NAN
+	_threat_elapsed = 0.0
 	_retry = false
 	_approached = false
 	_response = Response.CLOSED
@@ -58,18 +64,57 @@ func stage_counter_preview(allow_approach: bool, in_water: bool) -> void:
 	if in_water:
 		jaguar.stage_at_launch()
 	_stage_group_and_jaguar()
+	if _flow.beat <= Flow.Beat.ESCORT:
+		report_shoal_alarm()
 	_retry = allow_approach
+
+
+func stage_second_threat_preview() -> void:
+	_reveal_shoal_threat()
+
+
+func _reveal_shoal_threat() -> void:
+	_stage_group_and_jaguar()
+	report_shoal_alarm()
+	_threat_elapsed = 0.0
+
+
+func _advance_shoal_warning(delta: float) -> void:
+	var alarm = _opening.downstream.guard.alarm
+	if not jaguar.visible:
+		if alarm.species != &"":
+			_threat_elapsed = 0.0
+			return
+		_threat_elapsed += delta
+		if _threat_elapsed >= quiet_before_jaguar_seconds or is_equal_approx(_threat_elapsed, quiet_before_jaguar_seconds):
+			_reveal_shoal_threat()
+		return
+	if alarm.species != Alarm.JAGUAR or not alarm.has_source(jaguar):
+		_threat_elapsed = 0.0
+		return
+	jaguar.inspect_bay(_group_center, delta)
+	_threat_elapsed += delta
+	if _threat_elapsed >= jaguar_warning_lead_seconds or is_equal_approx(_threat_elapsed, jaguar_warning_lead_seconds):
+		_flow.report(_flow.ticket(), &"jaguar_warning_presented", &"jaguar/shoal_warning")
 
 
 func _stage_group_and_jaguar() -> void:
 	jaguar.show()
 	jaguar.active_in_level = true
-	_group_center = _opening.rescue.alert_group_at(jaguar.global_position)
+	_group_center = _opening.rescue.face_group_at(jaguar.global_position)
 	jaguar.look_at(Vector3(_group_center.x, jaguar.global_position.y, _group_center.z))
 	if _opening._bite_available:
 		_opening.bite.register_target(jaguar, [jaguar.bite_area], "opening_jaguar", jaguar.spawn_generation)
 	else:
 		_opening._combat_targets.append(jaguar)
+
+
+func report_shoal_alarm() -> void:
+	var group: Array[MeshInstance3D] = _opening.rescue.regrouped_juveniles()
+	for index in group.size():
+		var juvenile := group[index]
+		_opening.report_juvenile_danger(_flow.ticket(), StringName("shoal/jaguar/%d" % index),
+			juvenile, jaguar, juvenile.global_position, true, "浅滩的幼体", 0.0, Alarm.JAGUAR, false)
 
 
 func steer(intent: Dictionary, delta: float) -> Dictionary:
@@ -133,6 +178,8 @@ func advance(intent: Dictionary, previous: Transform3D, delta: float, mother_att
 		# The action still advances and sweeps the mouth, but can't lunge past the approach stop.
 		_opening.bite._driver.motion.contact_stopped = true
 	match gate:
+		&"jaguar_warning_presented":
+			_advance_shoal_warning(delta)
 		&"turn_completed_facing_jaguar":
 			_track_turn(intent, previous)
 		&"jaguar_approached", &"jaguar_counter_hit":
@@ -151,8 +198,7 @@ func _track_turn(intent: Dictionary, previous: Transform3D) -> void:
 	var turned := absf(angle_difference(_turn_yaw, _mother.global_rotation.y))
 	_turn_yaw = NAN
 	if planner.motion_state == planner.Motion.QUICK_TURN and is_equal_approx(turned, PI) and _facing_jaguar():
-		if _flow.report(_flow.ticket(), &"turn_completed_facing_jaguar", &"jaguar/physical_turn_complete"):
-			_stage_group_and_jaguar()
+		_flow.report(_flow.ticket(), &"turn_completed_facing_jaguar", &"jaguar/physical_turn_complete")
 	elif planner.motion_state in [planner.Motion.BLOCKED, planner.Motion.QUICK_TURN]:
 		_flow.report(_flow.ticket(), &"turn_completed_facing_jaguar", _next_id("turn_retry"), false)
 
@@ -185,6 +231,10 @@ func _approach_or_counter(intent: Dictionary, previous: Vector3, delta: float, m
 	_response = Response.AVAILABLE
 	_response_seconds_left = maxf(0.0, response_window_seconds)
 	_advance_response(0.0, mother_attack_started)
+
+
+func is_preparing_attack() -> bool:
+	return _response != Response.CLOSED and jaguar.ready_to_pounce(_mother)
 
 
 func _advance_response(delta: float, mother_attack_started: bool) -> void:

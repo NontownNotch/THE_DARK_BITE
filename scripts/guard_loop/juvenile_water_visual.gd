@@ -41,6 +41,8 @@ var _steering := 0.0
 var _swim := 0.0
 var _turn := 0.0
 var _alarm_requested := false
+var _keep_swim_stroke := false
+var _travel_swim := 0.0
 var _fear := 0.0
 var _alarm_age := 0.0
 var _phase := 0.0
@@ -52,8 +54,12 @@ var _death_rotation: Vector3
 var _death_bones: Dictionary[int, Quaternion] = {}
 
 
-func begin_water_motion(water_y: float, speed_limit: float, turn_limit: float, phase: float) -> void:
-	if not _available:
+var _rest_transform: Transform3D
+
+
+func begin_water_motion(water_y: float, speed_limit: float, turn_limit: float, phase: float,
+		ease_in := false) -> void:
+	if not _available or _configured:
 		return
 	var skeleton: Skeleton3D = _loader.skeleton
 	var to_display := global_transform.affine_inverse() * skeleton.global_transform
@@ -75,6 +81,7 @@ func begin_water_motion(water_y: float, speed_limit: float, turn_limit: float, p
 	if not has_bounds:
 		_mesh_bounds = AABB(pelvis, Vector3.ZERO)
 	_scale_y = global_basis.y.length()
+	_rest_transform = transform
 	reset_travel_sample()
 	_speed_limit = speed_limit
 	_turn_limit = turn_limit
@@ -83,7 +90,21 @@ func begin_water_motion(water_y: float, speed_limit: float, turn_limit: float, p
 	_breath_time = phase / TAU
 	_fear_side = 1.0 if phase < PI else -1.0
 	_configured = true
-	_apply_height(1.0)
+	if not ease_in:
+		_apply_height(1.0)
+
+
+func end_water_motion() -> void:
+	if not _configured:
+		return
+	_configured = false
+	transform = _rest_transform
+	_swim = 0.0
+	_turn = 0.0
+	_fear = 0.0
+	_alarm_requested = false
+	_bottom_y = -INF
+	reset_display()
 
 
 func reset_travel_sample() -> void:
@@ -91,9 +112,11 @@ func reset_travel_sample() -> void:
 	_sampled_yaw = _anchor.global_rotation.y
 	_motion = 0.0
 	_steering = 0.0
+	_keep_swim_stroke = false
+	_travel_swim = 0.0
 
 
-func sample_water_motion(surface: Dictionary, frightened: bool, delta: float) -> void:
+func sample_water_motion(surface: Dictionary, frightened: bool, delta: float, keep_swim_stroke := false) -> void:
 	if not _configured or _death_age >= 0.0 or delta <= 0.0:
 		return
 	var point := _anchor.global_position
@@ -101,6 +124,7 @@ func sample_water_motion(surface: Dictionary, frightened: bool, delta: float) ->
 	var travel := (point - _sampled_position).slide(Vector3.UP).length()
 	_motion = clampf(travel / (delta * maxf(_speed_limit, 0.001)), 0.0, 1.0)
 	_steering = clampf(angle_difference(_sampled_yaw, yaw) / (delta * maxf(_turn_limit, 0.001)), -1.0, 1.0)
+	_keep_swim_stroke = keep_swim_stroke
 	_sampled_position = point
 	_sampled_yaw = yaw
 	if surface.get("medium") == &"water":
@@ -127,13 +151,14 @@ func _process(delta: float) -> void:
 	var weight := 1.0 - exp(-pose_response_per_sec * delta)
 	_swim = lerpf(_swim, _motion, weight)
 	_turn = lerpf(_turn, _steering, weight)
+	_travel_swim = lerpf(_travel_swim, _motion if _keep_swim_stroke else 0.0, weight)
 	var alarm_weight := 1.0 - (1.0 - weight) * (1.0 - weight) if _alarm_requested else weight
 	_fear = lerpf(_fear, float(_alarm_requested), alarm_weight)
 	_alarm_age += delta
 	_breath_time += delta
 	var shock_progress := clampf(_alarm_age / maxf(startle_seconds, 0.001), 0.0, 1.0)
 	var startle := sin(PI * shock_progress) if _alarm_requested else 0.0
-	var stroke := maxf(_swim, absf(_turn) * 0.38) * (1.0 - 0.82 * _fear)
+	var stroke := maxf(_travel_swim, maxf(_swim, absf(_turn) * 0.38) * (1.0 - 0.82 * _fear))
 	_phase = fposmod(_phase + TAU * lerpf(stroke_rate_hz.x, stroke_rate_hz.y, stroke) * delta, TAU)
 	var bend := _turn * steering_bend_rad
 	rotation.x = 0.015 * cos(_phase) * stroke + fear_pose_rad * (0.075 * _fear + 0.14 * startle)

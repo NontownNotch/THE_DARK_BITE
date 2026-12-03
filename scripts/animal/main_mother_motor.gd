@@ -95,6 +95,37 @@ func configure(actor: CharacterBody3D, profile: AnimalProfile) -> void:
 func bind_head_guard(display_scale: float) -> void:
 	avoidance.bind_head(display_scale)
 
+func enable_connected_swim() -> void:
+	if _water_probe != null:
+		return
+	var probe := body.get_node("WaterProbe")
+	probe.set_script(preload("res://scripts/animal/water_probe.gd"))
+	_water_probe = probe as AnimalWaterProbe
+	_water_probe.settings = WaterSettings
+	_water_probe.swim_only = true
+	_water_probe.commit_during_actor_tick = false
+	_water_probe.sample_center_m = body.get_node("BodyCollision").position
+	_water_probe.transition_to(&"SurfaceSwim")
+	_water_probe.water_weight = 1.0
+	_water_probe.ik_weight = 0.0
+	var driver = body.get_node("AnimationDriver")
+	driver.physical_water = _water_probe
+	body.state.locomotion = &"SurfaceSwim"
+	avoidance.swim_only = true
+
+
+func disable_connected_swim() -> void:
+	if _water_probe == null:
+		return
+	var driver = body.get_node("AnimationDriver")
+	driver.physical_water = null
+	var probe := _water_probe
+	_water_probe = null
+	probe.set_script(preload("res://scripts/animal/animal_port.gd"))
+	_water_vertical_speed_mps = 0.0
+	body.velocity.y = 0.0
+	avoidance.swim_only = false
+
 func toggle_collision_debug() -> bool:
 	if _body_debug == null:
 		var torso: CollisionShape3D = body.get_node("BodyCollision")
@@ -223,7 +254,8 @@ func advance(_actor: CharacterBody3D, intent: AnimalIntent, _profile: AnimalProf
 	body.global_transform = avoidance.global_transform
 	var in_place_turn: bool = avoidance.motion_state == avoidance.Motion.QUICK_TURN
 	if _water_probe != null:
-		_advance_physical_vertical(delta, in_place_turn)
+		if not _release_swim_overlap(delta):
+			_advance_physical_vertical(delta, in_place_turn)
 	elif use_p06:
 		var driver = body.get_node("AnimationDriver")
 		if driver.simulated_water == &"SurfaceSwim" and sample_surface_height.is_valid():
@@ -284,6 +316,35 @@ func _advance_physical_vertical(delta: float, in_place_turn := false) -> bool:
 		_water_vertical_speed_mps = 0.0
 	body.velocity.y = _water_vertical_speed_mps
 	return blocked
+
+
+func _release_swim_overlap(delta: float) -> bool:
+	if avoidance._blocked_travel == 0.0 or avoidance.motion_state != avoidance.Motion.BLOCKED:
+		return false
+	if not sample_surface_height.is_valid() or not motion_constraint.is_valid():
+		return false
+	var from := body.global_transform
+	var separation: Vector3 = avoidance._motion_contacts(from, Vector3.ZERO).get_travel()
+	if separation.y <= body.safe_margin:
+		return false
+	var clear_pose := from.translated(separation)
+	var wet_height := float(sample_surface_height.call()) + body.profile.body_size_m.y / 2.0 - body.safe_margin
+	if clear_pose.origin.y > wet_height or not motion_constraint.call(from, clear_pose):
+		return false
+	if not avoidance._probe(clear_pose, Vector3.ZERO).clear:
+		return false
+	# Use the solver's separation direction while still touching the flooded slope.
+	# Reject a partial step if it does not reduce the remaining separation.
+	var step := separation.limit_length(avoidance.corner_release_speed * delta)
+	var next := from.translated(step)
+	var remaining: Vector3 = avoidance._motion_contacts(next, Vector3.ZERO).get_travel()
+	if remaining.length_squared() >= separation.length_squared() or not motion_constraint.call(from, next):
+		return false
+	body.global_transform = next
+	_water_vertical_speed_mps = 0.0
+	body.velocity.y = 0.0
+	avoidance.motion_state = avoidance.Motion.AVOID
+	return true
 
 
 func _move_swim_vertical(step: float, in_place_turn: bool) -> bool:

@@ -6,7 +6,7 @@ const Opening = preload("res://scenes/opening/opening_sequence.tscn")
 const SEQUENCE := [
 	[&"calibration_ready", &"juvenile_danger_started"],
 	[&"tegu_approached", &"tegu_hit", &"tegu_withdrawn", &"juveniles_regrouped"],
-	[&"turn_completed_facing_jaguar"],
+	[&"jaguar_warning_presented", &"turn_completed_facing_jaguar"],
 	[&"jaguar_approached"],
 	[&"jaguar_counter_hit", &"mother_recovered_in_shallows"],
 	[&"jaguar_sight_disrupted"],
@@ -35,6 +35,7 @@ func _run() -> void:
 	await _test_opening()
 	await _test_alarm_skip()
 	await _test_beat_previews()
+	await _test_guard_preview()
 	print("O03 %d/%d passed" % [_checks - _failures, _checks])
 	quit(0 if _failures == 0 else 1)
 
@@ -255,9 +256,11 @@ func _test_beat_previews() -> void:
 		"beat 2 still requires actual movement before the bite lesson")
 	_key(KEY_E, true)
 	await _jump(3)
+	await _wait_for_gate(bay, &"turn_completed_facing_jaguar", 70)
+	await _frames(3)
 	_check(bay.flow.expected() == &"turn_completed_facing_jaguar" and paused and bay._forward_dim.visible
 		and bay._objective.text == "按下 L1 + R1 快速转身"
-		and not bay.counter.jaguar.visible and root.get_camera_3d() == bay.camera_rig.camera
+		and bay.counter.jaguar.visible and root.get_camera_3d() == bay.camera_rig.camera
 		and bay.alarm_cues._markers.is_empty() and not bay.rescue.tegu.visible,
 		"jumping from the bite pause opens the quick-turn pause and a held E cannot start it")
 	_check(not bay.flow.report(rescue_scope, &"tegu_approached", &"preview/stale"), "a jump rejects the old run's results")
@@ -310,6 +313,57 @@ func _test_beat_previews() -> void:
 	_check(not bay._preview_active and bay.flow.expected() == &"calibration_ready", "R returns to the normal opening")
 	bay.queue_free()
 	await process_frame
+
+
+func _test_guard_preview() -> void:
+	for from_splash in [false, true]:
+		var bay = Opening.instantiate()
+		root.add_child(bay)
+		await _frames(6)
+		var guard = bay.downstream.guard
+		var group: Array[MeshInstance3D] = bay.rescue.regrouped_juveniles()
+		var mother = bay.mother
+		var motor = mother._motor
+		var scope: Vector3i = bay.flow.ticket()
+		await _tap(KEY_0)
+		_check(bay.flow.ticket() == scope and not guard.opening_completed, "0 without Shift leaves the opening in place")
+		if from_splash:
+			await _jump(6)
+			_check(paused and bay._tutorial == bay.Tutorial.SPLASH, "the splash tutorial is paused before Shift+0")
+		_key(KEY_0, true, true)
+		await _frames(3)
+		_key(KEY_0, false, true)
+		await _frames(6)
+		var arrival: Marker3D = guard.get_node("OpeningArrival")
+		_check(guard.opening_completed and bay.flow.beat == Flow.Beat.COMPLETE and not paused
+			and mother.global_position.distance_to(Vector3(arrival.global_position.x, mother.global_position.y,
+				arrival.global_position.z)) < 0.05,
+			"Shift+0 starts guard play at the existing arrival marker")
+		var all_in_guard_water: bool = group.size() == 5 and guard._juveniles.size() == group.size()
+		for index in group.size():
+			all_in_guard_water = all_in_guard_water and guard._juveniles[index] == group[index] \
+				and guard.map.can_swim_at(group[index].global_position)
+		_check(guard.mother == mother and guard.mother._motor == motor and all_in_guard_water
+			and root.get_camera_3d() == bay.camera_rig.camera and guard.can_spawn(),
+			"the same mother, camera and five juveniles are ready in the guard reach")
+		var now: float = guard.alarm.clock.call()
+		var deadline: float = guard.encounter_clock._deadline()
+		_check(deadline > now and guard.jaguar._replacement_at > now
+			and guard.tegu_pack.members.is_empty() and guard.jaguar.live_actors().is_empty(),
+			"the guard spawn countdowns start fresh")
+		var guard_scope: Vector3i = bay.flow.ticket()
+		_key(KEY_0, true, true)
+		await _frames(3)
+		_key(KEY_0, false, true)
+		_check(guard_scope == bay.flow.ticket() and deadline == guard.encounter_clock._deadline(),
+			"repeating Shift+0 during guard play leaves its state intact")
+		var position: Vector3 = mother.global_position
+		_key(KEY_W, true)
+		await _frames(18)
+		_key(KEY_W, false)
+		_check(mother.global_position.z > position.z + 0.25, "guard movement works immediately after the shortcut")
+		bay.queue_free()
+		await process_frame
 
 
 func _wait_for_gate(bay, gate: StringName, frames: int) -> void:

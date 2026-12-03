@@ -62,6 +62,16 @@ func _run() -> void:
 	manager._priority = 4
 	manager.update_environment(.1, 4.5, 4.5, roots)
 	check(probe.commands.size() == count, "alarm priority blocks environment")
+	manager.reset()
+	manager.use_movement_audio(preload("res://assets/audio/Output 1-2.wav"))
+	manager.water_feedback.movement_loop = true
+	manager.update_environment(.1, 4.5, 4.5, open)
+	check(probe.commands.back().movement > 0 and manager._movement_player.playing, "the shared movement loop starts both outputs")
+	stops_before = probe.stops
+	manager._notification(Node.NOTIFICATION_PAUSED)
+	check(probe.commands.back().movement == 0 and not manager.water_feedback.is_active()
+		and not manager._movement_player.playing and probe.stops == stops_before,
+		"pause releases the movement layer without stopping unrelated output")
 	var game = load("res://scenes/main.tscn").instantiate()
 	game.get_node("InputGateway").pose.port = 0
 	root.add_child(game)

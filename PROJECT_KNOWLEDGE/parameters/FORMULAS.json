@@ -4,45 +4,68 @@
     "system": "feedback",
     "title": "美洲豹随机叫声间隔",
     "expression": "等待 = Uniform(max(0,min(x,y)),max(0,max(x,y)))，x/y 为 call_gap_seconds。",
-    "operations": ["有活豹时为首声抽取等待。播放时更新发声豹的位置。普通叫声每轮三段无放回，播完一轮才重新装填。", "豹进入圈内准备攻击时立即抢占普通叫声，同一次准备只播放一次。若成功转入扑咬则允许录音自然结束。取消准备、离圈或回合中断时清除。", "其他生物的警报生效时停止豹叫并清除等待。警报解除后普通叫声重新抽取等待。"],
+    "operations": [
+        "有活豹时为首声抽取等待。播放时更新发声豹的位置。普通叫声每轮三段无放回，播完一轮才重新装填。",
+        "豹进入圈内准备攻击时立即抢占普通叫声，同一次准备只播放一次。若成功转入扑咬则允许录音自然结束。取消准备、离圈或回合中断时清除。",
+        "其他生物的警报生效时停止豹叫并清除等待。警报解除后普通叫声重新抽取等待。",
+        "开场以可见且在场的脚本豹为声源。正面反击准备和避难湾停驻、持续的蓄力均可触发准备声。"
+    ],
     "rounding": "浮点秒，第一个达到截止的有效物理帧触发。",
     "limits": "普通低吼默认等待 10–14 秒。准备声与普通低吼共用一条声音通道。",
-    "use_conditions": "守护副本有在场活豹且游戏接受处理，当前无警报或警报由美洲豹引发。",
+    "use_conditions": "开场和守护共用发声路径。存在活豹，且没有其他动物的警报或教学暂停。",
     "example": "低吼在 6.0 秒播完，抽到 12.0 秒，则下一声约在 18.0 秒开始。",
-    "sources": "scripts/feedback/jaguar_calls.gd / scripts/guard_loop/guard_loop.gd / scripts/guard_loop/guard_jaguar.gd",
-    "parameter_ids": ["PAR-FEEDBACK-JAGUAR-CALL-GAP-SECONDS", "PAR-ENCOUNTERS-ENEMY-NEST_DANGER_RADIUS", "PAR-ENCOUNTERS-GUARD-JAGUAR-JUVENILE-ATTACK-PAUSE-SECONDS"],
+    "sources": "scripts/feedback/jaguar_calls.gd / scripts/guard_loop/guard_loop.gd / scripts/guard_loop/guard_jaguar.gd / scripts/opening/opening_sequence.gd / scripts/opening/opening_counter.gd / scripts/opening/opening_refuge_threat.gd / logs/agent_workflow/o26_opening_jaguar_audio/summary.md",
+    "parameter_ids": [
+        "PAR-FEEDBACK-JAGUAR-CALL-GAP-SECONDS",
+        "PAR-ENCOUNTERS-ENEMY-NEST_DANGER_RADIUS",
+        "PAR-ENCOUNTERS-GUARD-JAGUAR-JUVENILE-ATTACK-PAUSE-SECONDS"
+    ],
     "design_status": "PROPOSED",
-    "runtime_status": "守护入口定向验证。耳机实听 UNVERIFIED。"
+    "runtime_status": "守护规则定向回归及开场活豹、准备声、中断与位置核对通过。耳机实听 UNVERIFIED。"
 },
 {
     "formula_id": "F-FEEDBACK-JAGUAR-TWIG-SYNC",
     "system": "feedback",
     "title": "断枝和水步声音与一次性触觉对齐",
     "expression": "等待帧=max(0,round((Godot 距下次混音秒数+输出延迟秒数)×RATE)−手柄已排队帧)。每侧 PCM 叠加分量 = round(对应录音样本 × SpatialHearing 同侧系数 × TWIG_GAIN)。",
-    "operations": ["声音启动时请求同一变体的一次触觉。音频与触觉各对使用相同的采样率和帧长。队列已超过估计等待时从首样尽快提交。每侧采用触发瞬间系数，播至录音末尾停止。已提交的块自然结束。"],
+    "operations": [
+        "声音启动时请求同一变体的一次触觉。音频与触觉各对使用相同的采样率和帧长。队列已超过估计等待时从首样尽快提交。每侧采用触发瞬间系数，播至录音末尾停止。已提交的块自然结束。"
+    ],
     "rounding": "Python round，中点到偶数。等待和偏移以 48 kHz 样本帧计。",
     "limits": "现有桥对传入延迟采用 MAX_SECONDS 边界。最终叠加按 PCM16 限幅。",
-    "use_conditions": "守护断枝或水步已启动，且 USB DualSense PCM 桥就绪。",
+    "use_conditions": "开场或守护的断枝、水步已启动，且 USB DualSense PCM 桥就绪。",
     "example": "音频预计 50 帧后出声、手柄已排队 37 帧，额外等待 13 帧。录音样本 1000、同侧系数 0.5 时，混音前分量由 500 变为 1000。",
     "sources": "scripts/guard_loop/guard_loop.gd / scripts/feedback/feedback_manager.gd / scripts/input/dualsense_adapter.gd / bridge/haptic_bridge.py / bridge/haptic_juvenile_heartbeat.py",
-    "parameter_ids": ["PAR-FEEDBACK-HAPTIC_PCM-RATE", "PAR-FEEDBACK-HAPTIC_PCM-MAX_SECONDS", "PAR-FEEDBACK-HAPTIC_ENVIRONMENT-CONTROL_LEASE", "PAR-FEEDBACK-SPATIAL-HALF-DISTANCE", "PAR-FEEDBACK-JAGUAR-TWIG-GAP-SECONDS", "PAR-FEEDBACK-JAGUAR-TWIG-HAPTIC-GAIN"],
+    "parameter_ids": [
+        "PAR-FEEDBACK-HAPTIC_PCM-RATE",
+        "PAR-FEEDBACK-HAPTIC_PCM-MAX_SECONDS",
+        "PAR-FEEDBACK-HAPTIC_ENVIRONMENT-CONTROL_LEASE",
+        "PAR-FEEDBACK-SPATIAL-HALF-DISTANCE",
+        "PAR-FEEDBACK-JAGUAR-TWIG-GAP-SECONDS",
+        "PAR-FEEDBACK-JAGUAR-TWIG-HAPTIC-GAIN"
+    ],
     "design_status": "PROPOSED",
-    "runtime_status": "软件核对同一事件、空间系数、帧等待和单次 PCM。实机端到端同步 UNVERIFIED。"
+    "runtime_status": "软件核对同一事件、空间系数、帧等待和单次 PCM。实机端到端同步 UNVERIFIED。 O26 在开场定向核对同位置的一次触觉请求及停止请求。"
 },
 {
     "formula_id": "F-FEEDBACK-JAGUAR-TWIG-TIMING",
     "system": "feedback",
     "title": "停稳后的美洲豹断枝和水步声",
     "expression": "等待 = Uniform(max(0,min(x,y)),max(0,max(x,y)))，其中 x/y 为 jaguar_twig_gap_seconds。",
-    "operations": ["帧末先确认守护生效、母鳄停稳、活豹在场、无警报且未团聚。第一次符合或前段播放完毕时抽取等待，随后按物理帧递减。到点随机取当前活豹与五组音效触觉之一，以豹的当前世界坐标播放一次。任一条件解除时清除等待和播放。"],
+    "operations": [
+        "帧末先确认当前流程可反馈、母鳄停稳、活豹在场、无警报且未团聚。第一次符合或前段播放完毕时抽取等待，随后按物理帧递减。到点随机取当前活豹与五组音效触觉之一，以豹的当前世界坐标播放一次。任一条件解除时清除等待和播放。",
+        "开场使用实际水平位移和朝向计算停稳。演出、教学暂停、输入中断和自主返航不积累计时。"
+    ],
     "rounding": "浮点秒，首个达到截止的有效物理帧触发。",
     "limits": "默认等待 8–12 秒，当前段完成前不再触发。",
-    "use_conditions": "守护副本，存在未退场活豹，母鳄没有水平位移或转向，当前无警报或团聚。",
+    "use_conditions": "开场或守护有在场活豹，母鳄没有水平位移或转向，当前无警报或团聚。",
     "example": "停稳后抽到 10 秒，连续满足条件满 10 秒时从一只在场豹的位置发声。",
-    "sources": "scripts/guard_loop/guard_loop.gd / scripts/guard_loop/guard_sortie.gd",
-    "parameter_ids": ["PAR-FEEDBACK-JAGUAR-TWIG-GAP-SECONDS"],
+    "sources": "scripts/guard_loop/guard_loop.gd / scripts/guard_loop/guard_sortie.gd / scripts/opening/opening_sequence.gd / tests/spatial_hearing_test.gd / logs/agent_workflow/o26_opening_jaguar_audio/summary.md",
+    "parameter_ids": [
+        "PAR-FEEDBACK-JAGUAR-TWIG-GAP-SECONDS"
+    ],
     "design_status": "PROPOSED",
-    "runtime_status": "定向检查已测，耳机实听 UNVERIFIED。"
+    "runtime_status": "开场及守护定向检查已测。耳机听感、USB 体感 UNVERIFIED。"
 },
 {
     "formula_id": "F-FEEDBACK-REUNION-CALL-TIMING",
@@ -158,19 +181,21 @@
     "formula_id": "F-FLOW-OPENING-REUNION",
     "system": "flow",
     "title": "开场返航和团聚",
-    "expression": "照料点 = (掉队幼体现址 + 同伴现址) / 2。平面距离 > 照料半径且无进行中的返航时，持续追逐撤游的豹，或豹已退场且尚未会合，均可请求返航。距离 ≤ 照料半径且母体在湾内时会合。",
+    "expression": "照料点 = (掉队幼体现址 + 同伴现址) / 2。平面距离 > 照料半径且无进行中的返航时，持续追逐撤游的豹，或豹已退场且尚未会合，均可请求返航。距离 ≤ 照料半径且母体在湾内时会合。 团聚效果使用五只幼体实时位置均值及守护团聚半径。",
     "operations": [
         "豹开始实际撤游或已经退场时，核对蜥停用、当前一轮五只幼体均可见且在避难湾水中。",
         "豹仍在水中撤游时，累计连续的有效追逐时长。要求实际水平位移非零、有前进意向、母体已收招、距照料点严格大于追逐门槛、位移沿远离照料点方向且与朝豹方向的单位向量点积达到对齐度。条件不成立、暂停或失焦时清零。",
         "用现有主水道、绕路、洞道和湾后岔口路点接入生产寻路。用真实水域检测和母体躯干扫掠检查连线，优先通行的直连，受阻时按现有路网寻路。",
         "远距调用生产返航，目标从世界坐标转换到母体父节点局部坐标。原返航速度、碰撞、转向、路点容差和停滞重算继续由生产模块执行。",
-        "母体在湾内且进入照料半径时记录本轮会合。会合后仍可由新追逐请求返航。每趟返航实际进入照料范围后清除请求并等待操作回中。幼体以护送游速靠拢，最多移动半个灰盒身长。豹实际退场且母幼此刻仍聚在湾内才结算一次。"
+        "母体在湾内且进入照料半径时记录本轮会合。启程前再次追豹仍可请求返航。退场前的自主返航到达照料范围后清除请求并等待操作回中。进入下游航程时保留当前的游动意向。幼体按警报、团聚或常态选择避难湾内的守护式群游。团聚完成后即可解锁带队。已安全团聚时，效果到期，或母鳄已结束效果并往下游游，都可先启程。豹实际退场后保留这次团聚并结算一次。",
+        "第八幕强警报解除后记一次待团聚。母鳄及五只幼体都在避难湾且母鳄到群中心的平面距离不超过守护团聚半径时，调用 GuardLife 回满共享生命，发一次 gentle，播放组中心定位的短叫声和布料触觉，幼体沿守护环游。",
+        "解警启动既有强警报喘息长度供效果使用。迟到时待结算保留，并在安全抵达后开始同长效果时段。离开团聚范围、时段到期或警报恢复时结束反馈。开场喘息允许已编排的威胁重新进圈。"
     ],
     "rounding": "m、m/s、s；距离取平面长度，按物理帧更新，无整米取整。",
-    "limits": "只在独立开场第 9 幕。原关的照料点、追逐门槛及结果保持原用法。",
-    "use_conditions": "豹实际开始上游撤游后，或 Shift+9 按已撤离状态排演。教学完成仍要求豹抵达出口且母幼实际会合。下游碰撞按 F-WORLD-OPENING-DOWNSTREAM-GATE 更新。",
-    "example": "豹开始撤游后，母鳄离幼体超过 8 m，持续 1.2 s 按前进且实际位移朝豹、远离幼体，才在退场结束前请求返回。豹岸排演目标约 (-5.51, 64.02) m，照料半径 3.2 m。原长返航回放剩余游程约 31.74 m，单帧最大平面步长约 0.06 m。",
-    "sources": "scripts/opening/opening_reunion.gd / scripts/opening/opening_sequence.gd / scripts/opening/opening_escort.gd / scripts/behavior/mother.gd / scripts/level01/waypoint_routes.gd / tests/opening_reunion_test.gd",
+    "limits": "只在开场避难湾生效。一次解警最多结算一次，报警和远处不结算。已完成教学后游离避难湾则结束效果。",
+    "use_conditions": "豹实际开始上游撤游后，或 Shift+9 按已撤离状态排演。实际团聚结束后开放连续水道。豹抵达出口且母幼已实际会合后结算开场并开始刷新倒数，母幼实际抵达守护水域后才允许刷新。下游碰撞按 F-WORLD-OPENING-DOWNSTREAM-GATE 更新。",
+    "example": "豹开始撤游后，母鳄离幼体超过 8 m，持续 1.2 s 按前进且实际位移朝豹、远离幼体，才在退场结束前请求返回。豹岸排演目标约 (-5.51, 64.02) m，照料半径 3.2 m。原长返航回放剩余游程约 31.74 m，单帧最大平面步长约 0.06 m。 当前配置下豹仍在上游撤游且已经出圈时，母鳄可在避难湾进入 3.2 m 群中心范围，生命 8/2 恢复至 9/3。",
+    "sources": "scripts/opening/opening_reunion.gd / scripts/opening/opening_sequence.gd / scripts/opening/opening_escort.gd / scripts/behavior/mother.gd / scripts/level01/waypoint_routes.gd / tests/opening_reunion_test.gd / scripts/opening/opening_juveniles.gd / logs/agent_workflow/o15_opening_shoal/summary.md / scripts/guard_loop/guard_loop.gd / scripts/guard_loop/guard_alarm.gd / scripts/guard_loop/guard_life.gd / scripts/guard_loop/juvenile_group.gd / logs/agent_workflow/o19_opening_reunion/summary.md / scripts/opening/opening_downstream.gd / tests/opening_ambush_test.gd / logs/agent_workflow/o22_reunion_departure/summary.md",
     "parameter_ids": [
         "PAR-FLOW-OPENING-REUNION-RADIUS-M",
         "PAR-FLOW-OPENING-WITHDRAWAL-PURSUIT-DISTANCE-M",
@@ -190,26 +215,35 @@
         "PAR-MOTHER-MOTHER-OBSTACLE_MASK",
         "PAR-MOTHER-MOTHER-RETURN_SPEED",
         "PAR-MOTHER-MOTHER-WAYPOINT_TOLERANCE",
-        "PAR-MOTHER-MOTHER-PATH_STALL_SECONDS"
+        "PAR-MOTHER-MOTHER-PATH_STALL_SECONDS",
+        "PAR-FLOW-GUARD-REUNION-RADIUS-M",
+        "PAR-FLOW-GUARD-STRONG-RESPITE-SECONDS",
+        "PAR-FLOW-GUARD-LIFE-MOTHER-MAX-HP",
+        "PAR-FLOW-GUARD-LIFE-JUVENILE-MAX-HP",
+        "PAR-FLOW-JUVENILE-GROUP-CORNER-LOOKAHEAD-M",
+        "PAR-FLOW-JUVENILE-GROUP-PACE-PERIOD-S",
+        "PAR-FEEDBACK-REUNION-CALL-GAP-SECONDS",
+        "PAR-FEEDBACK-GUARD-REUNION-HAPTIC-GAIN"
     ],
     "design_status": "PROPOSED",
-    "runtime_status": "Godot 4.7.2 无窗口键盘验证长途返航、持续追逐提前返航、松开取消累积、手动提前会合后再追逐返航和单次结束。单独数值边界、人工画面和硬件 UNVERIFIED。"
+    "runtime_status": "O15 无窗口回放验证长途返航、近距实到及单次结束。实窗与设备 UNVERIFIED。 O19 定向验证出圈后早到/迟到、健康恢复、环游、声音请求和模拟触觉、重新报警打断。O22 用可控时钟和键盘回放验证团聚结束即开放下游，豹未离场时原五只可跟队。豹实际离场后只结算一次。实窗及设备 UNVERIFIED。",
+    "explanation": "第八幕解警后，母鳄靠近湾内全部幼体便可触发守护团聚效果。团聚效果结束后立即可带队，持续游动意向保留。豹退场时结算已完成的团聚。"
 },
 {
     "formula_id": "F-WORLD-OPENING-DOWNSTREAM-GATE",
     "system": "world",
     "title": "独立开场下游封闭和岔路通行",
-    "expression": "空气墙碰撞范围 XZ = 位置 XZ ± 尺寸 XZ / 2。开放 = 本轮已开始实际撤游 或 教学已完成。",
+    "expression": "空气墙碰撞范围 XZ = 位置 XZ ± 尺寸 XZ / 2。岔口墙开放 = 本轮豹已开始实际撤游 或 带队游向下游已开放。河口墙在带队启程时开放。",
     "operations": [
         "在原绕后入口之后布置与两岸重叠的无模型静态碰撞体。横向覆盖水道，垂向底边进入水底。",
-        "空气墙复用原实体障碍层，沿用生产 Motor 的位置、攻击轨迹和扫掠。母鳄收招、豹取得上游路线并开始撤游时，同帧清空障碍层。直接跳到第 9 幕的排演在教学完成时清空。R 重来恢复原层。",
-        "用物理射线检查撤游前封闭、撤游首帧开放和退场后保持开放。用键盘验证绕后及仍撤游时能通过原拦挡位置。"
+        "空气墙复用原实体障碍层，沿用生产 Motor 的位置、攻击轨迹和扫掠。豹开始撤游时清空岔口墙。团聚后启用带队的同一次调用清空岔口墙和河口墙，后续物理帧仍保持开放。R 重来恢复两道墙原层。",
+        "用物理射线检查撤游前封闭和开始撤游时岔口开放。无撤游状态时另验带队启程同帧打开两道墙、母鳄实际通过并游入守护水域、重来时恢复。"
     ],
     "rounding": "坐标与尺寸为米，以场景浮点值运行，无取整。",
     "limits": "只作用于独立开场。撤游前玩家可在岔口转向。教学仍在豹实际离场且母幼团聚后完成。",
-    "use_conditions": "独立开场流程，尤其是第 8 幕解除左右教学后。",
+    "use_conditions": "开场第八幕绕后到团聚后带队，涵盖连续游向守护的河道。",
     "example": "X 范围为 −12.2 至 4.2 m，迎水面 Z = 77.75 − 1.1 / 2 = 77.2 m。原绕后入口 Z = 74.75 m，二者相距 2.45 m。",
-    "sources": "scenes/opening/opening_sequence.tscn / scenes/opening/opening_bay.tscn / scripts/opening/opening_sequence.gd / scripts/opening/opening_ambush.gd / tests/opening_ambush_test.gd",
+    "sources": "scenes/opening/opening_sequence.tscn / scenes/opening/opening_bay.tscn / scripts/opening/opening_sequence.gd / scripts/opening/opening_ambush.gd / tests/opening_ambush_test.gd / scripts/opening/opening_downstream.gd / logs/agent_workflow/o25_downstream_gate/summary.md",
     "parameter_ids": [
         "PAR-WORLD-OPENING-BAY-DOWNSTREAM-GATE-POSITION",
         "PAR-WORLD-OPENING-BAY-DOWNSTREAM-GATE-SIZE",
@@ -219,7 +253,7 @@
         "PAR-MOTHER-OPENING-P06-BODY-Z-BOUNDS-M"
     ],
     "design_status": "PROPOSED",
-    "runtime_status": "Godot 4.7.2 检查前进和咬合仍受撤游前拦挡、撤游首帧开放、实际键盘越过拦挡、退场后保持开放及 R 恢复。窗口人工试玩 UNVERIFIED。"
+    "runtime_status": "Godot 4.7.2 检查撤游前可拦挡、撤游首帧岔口开放、团聚后启程的两道墙同时解除并实际游过、重来重新封闭。窗口人工试玩 UNVERIFIED。"
 },
 {
     "formula_id": "F-PRESENTATION-OPENING-JUNCTION-LOOKBACK",
@@ -262,7 +296,7 @@
     "formula_id": "F-FLOW-OPENING-AMBUSH",
     "system": "flow",
     "title": "开场侧后咬合与活体撤出",
-    "expression": "合格 = CombatResolver 真实提交 ∧ 非连续确认 ∧ 非视觉干扰 ∧ dot(单位化XZ背向, 单位化XZ入射) ≥ cos(radians(clamp(总角, 0, 180) / 2)) − 原容差。撤离移动步长 ≤ 行进速度 × dt；出口取 Coast 首点的 X/Z，Y 取原水中浮姿高度。",
+    "expression": "合格 = CombatResolver 真实提交 ∧ 非连续确认 ∧ 非视觉干扰 ∧ dot(单位化XZ背向, 单位化XZ入射) ≥ cos(radians(clamp(总角, 0, 180) / 2)) − 原容差。撤离移动步长 ≤ 行进速度 × dt；出口取 Coast 首点的 X/Z，Y 取原水中浮姿高度。 警报半径沿用守护配置，r = length((豹实际位置 − 五只幼体平均位置).xz)。启用范围判定后，r <= 警报半径时整群报警，r > 警报半径时解除。",
     "operations": [
         "开场感知先逐帧处理视觉干扰和连续确认。命中时重新以当前母体姿态查视线，增量时间为 0，沿用现有失视边沿。",
         "路口教学解除后放行原甩水意向。请求和释放时检查真实水域，复用原前摇、冷却、豹眼距离、扇区及遮挡；命中后按原时长失视并中断未结算的扑咬。已结算伏击的豹继续原撤离。",
@@ -273,13 +307,14 @@
         "实际到湾后选择最近幼体。等待 = max(0, 原观察区间下限)，未确认母体时逐帧扣减，归零后用原范围、角度、遮挡和动作时钟扑咬。路过湾内时完整结算一次扑咬再继续。",
         "先更新真实母体视觉。确认后取消未结算的幼体扑咬并保留恢复、冷却与受击保护。正式遭遇按原距离、角度及重规划周期推进，用碰撞球校验水路，以原躯干接触提交扑咬，恢复后可再次攻击。",
         "失视累计达到 max(0, lost_sight_seconds)，且攻击流程结束后，锁定最后的目击点和时间。按 F-J07-SEARCH 从实际可达水域选搜索路点，搜索时长 clamp(search_seconds, 10, 18)。重新确认会恢复追击。超时恢复日常后，沿可达水路回湾，重新开始一次幼体等待与扑咬。",
-        "首口收招后，按 Coast 逆序找首个在当前位置上游且按原水路能到达的点。接续经过该点之前的所有原路点，全程以原浮姿高度、行进速度及碰撞步进游向上游。实际进入首点的现有位置容差才解除威胁。"
+        "首口收招后，按 Coast 逆序找首个在当前位置上游且按原水路能到达的点。接续经过该点之前的所有原路点，全程以原浮姿高度、行进速度及碰撞步进游向上游。实际进入首点的现有位置容差才上报实际离场。",
+        "第 8 幕开场先登记整群强警报。豹首次进入警报圈或开始撤游时启用逐帧范围判定。圈内全体沿用强警报，圈外一并取消登记，叫声和方向触觉以实时群中心定位。"
     ],
     "rounding": "距离 m，时间 s，角度从度换弧度，位置按浮点物理帧推进。",
-    "limits": "横向重合无侧后方向；侧后总角限在 [0,180]。考察实际受阻位移，未离场保持威胁。只在第 8 幕消费首次合格命中。",
+    "limits": "横向重合无侧后方向；侧后总角限在 [0,180]。考察实际受阻位移，出圈解除警报，实际离场推进剧情。只在第 8 幕消费首次合格命中。",
     "use_conditions": "独立开场的第 8 幕。旧关独立测试保留两次伏击及绕过。",
-    "example": "接近 1.2 × 0.7 = 0.84 m/s，60 Hz 步长上限约 0.014 m。键盘连续回放在母鳄出西口时，豹比洞口沿下游领先约 10.7 m。原观察区间 3–6 s，开场等待取 3 s。默认失视门槛 0.6 s，搜索时长 clamp(14 s, 10 s, 18 s) = 14 s。180° 的一半是 90°，正后方点积 1。下游目标 Z=75.7 m，空气墙迎水面 Z=77.2 m。3.0 m/s × 1/60 s = 0.05 m 的单帧撤离步长上限，沿既有水路抵达 X=0、Z=-8 m。",
-    "sources": "scripts/opening/opening_ambush.gd / scripts/opening/opening_jaguar_encounter.gd / scripts/opening/opening_refuge_threat.gd / scripts/opening/opening_escort.gd / scripts/opening/opening_jaguar.gd / scripts/level01/jaguar_encounter.gd / scripts/level01/jaguar_motion.gd / scripts/level01/jaguar_search.gd / scripts/level01/jaguar_stealth_health.gd / scripts/level01/jaguar_perception.gd / scripts/level01/combat_resolver.gd / scripts/level01/splash_escape.gd / scenes/opening/opening_sequence.tscn / scenes/opening/opening_bay.tscn / tests/opening_ambush_test.gd",
+    "example": "接近 1.2 × 0.7 = 0.84 m/s，60 Hz 步长上限约 0.014 m。键盘连续回放在母鳄出西口时，豹比洞口沿下游领先约 10.7 m。原观察区间 3–6 s，开场等待取 3 s。默认失视门槛 0.6 s，搜索时长 clamp(14 s, 10 s, 18 s) = 14 s。180° 的一半是 90°，正后方点积 1。下游目标 Z=75.7 m，空气墙迎水面 Z=77.2 m。3.0 m/s × 1/60 s = 0.05 m 的单帧撤离步长上限，沿既有水路抵达 X=0、Z=-8 m。 当前警报圈半径为 16 m，距离从 15.99 m 增至 16.02 m 时解除；豹继续游向上游终点。",
+    "sources": "scripts/opening/opening_ambush.gd / scripts/opening/opening_jaguar_encounter.gd / scripts/opening/opening_refuge_threat.gd / scripts/opening/opening_escort.gd / scripts/opening/opening_jaguar.gd / scripts/level01/jaguar_encounter.gd / scripts/level01/jaguar_motion.gd / scripts/level01/jaguar_search.gd / scripts/level01/jaguar_stealth_health.gd / scripts/level01/jaguar_perception.gd / scripts/level01/combat_resolver.gd / scripts/level01/splash_escape.gd / scenes/opening/opening_sequence.tscn / scenes/opening/opening_bay.tscn / tests/opening_ambush_test.gd / scripts/opening/opening_sequence.gd / scripts/guard_loop/guard_tegu_pack.gd / tests/opening_events_test.gd / logs/agent_workflow/o17_refuge_alarm/summary.md",
     "parameter_ids": [
         "PAR-WORLD-OPENING-BAY-AMBUSH-WATCH-POSITION",
         "PAR-WORLD-OPENING-BAY-AMBUSH-WATCH-YAW",
@@ -322,20 +357,23 @@
         "PAR-TERRITORY-JAGUAR_ROUTINE-TURN_SPEED",
         "PAR-TERRITORY-JAGUAR_ROUTINE-OBSERVE_SECONDS",
         "PAR-FLOW-OPENING-JAGUAR-LAUNCH-POSITION",
-        "PAR-WORLD-ANIMAL_LAB-PROFILE-BODY_SIZE_M"
+        "PAR-WORLD-ANIMAL_LAB-PROFILE-BODY_SIZE_M",
+        "PAR-ENCOUNTERS-ENEMY-NEST_DANGER_RADIUS"
     ],
     "design_status": "PROPOSED",
-    "runtime_status": "Godot 4.7.2 无窗口回放覆盖连续扑咬、最后目击点搜索、超时回湾扑咬及两处合法伏击后沿水路撤到上游首点。窗口观感与设备 UNVERIFIED。"
+    "runtime_status": "Godot 4.7.2 无窗口回放覆盖连续扑咬、最后目击点搜索、超时回湾扑咬及两处合法伏击后沿水路撤到上游首点。窗口观感与设备 UNVERIFIED。 O17 无窗口回放覆盖整群报警、边界解警与重新入圈。实窗与设备 UNVERIFIED。",
+    "explanation": "第 8 幕五只幼体发出强警报。豹第一次进圈或开始撤游后，按守护的橙圈边界开启或解除警报。实际离场依旧推进团聚。"
 },
 {
     "formula_id": "F-FLOW-OPENING-SPLASH-ESCORT",
     "system": "flow",
     "title": "开场甩水、母幼护送与入湾",
-    "expression": "湿地 = 正水深且水线与当前身体上方之间没有岸体。失视成立 = 生产甩水释放且 JaguarPerception 接受且 interference > 0，随后启动护送。幼体停点 = 终点 − gap × 个体后距比例，出发延时 = gap × 个体后距比例 / 游速。护送正向看前距离 = gap + 到路线最近点的水平距离。母体朝向进度 = min(母体进度 + 看前距离, 终点)，alignment = max(0, cos(朝向误差))。剩余距离 = 避难湾标记的沿线投影 − 母体进度。母体前进输出 = min(正向意向, clamp(剩余距离 / max(持续速度上限 × dt, 碰撞余量), 0, 1)) × alignment，后退输出 = 负向意向 × alignment。豹重新确认后追赶步长上限 = 潜行速度 × dt × max(0, 朝向对齐度)。",
+    "expression": "湿地 = 正水深且水线与当前身体上方之间没有岸体。失视成立 = 生产甩水释放且 JaguarPerception 接受且 interference > 0，随后启动护送。幼体参考路线终点 = 终点 − gap × 个体后距比例，出发延时 = gap × 个体后距比例 / 游速。护送正向看前距离 = gap + 到路线最近点的水平距离。母体朝向进度 = min(母体进度 + 看前距离, 终点)，alignment = max(0, cos(朝向误差))。剩余距离 = 避难湾标记的沿线投影 − 母体进度。母体前进输出 = min(正向意向, clamp(剩余距离 / max(持续速度上限 × dt, 碰撞余量), 0, 1)) × alignment，后退输出 = 负向意向 × alignment。豹重新确认后追赶步长上限 = 潜行速度 × dt × max(0, 朝向对齐度)。",
     "operations": [
         "生产 Q 或摇头意向接受后开始计冷却，等待原前摇并再次核对真实水域。使用全三维释放至豹眼距离、半角余弦及遮挡射线。确认豹失视才启动护送。",
         "偏头上限 = 豹视觉总角度 ÷ 4，以例行转速渐入/退出。视觉屏蔽随原感知时钟递减，回看甩水点并通过原连续确认时间恢复追踪。",
-        "浅滩四只加救回的一只组成原队伍，按初始投影从下游到上游排序。到点前权重 = smoothstep(0, max(gap, 碰撞余量), 剩余路线距离)。步长 = 游速 × lerp(0.5, 1, 权重) × dt。横向偏移 = gap × (个体侧偏比例 + 摆幅比例 × sin(2π × (进度 / 波长 + 索引 / 人数)) × 权重)。波长 = max(gap × (人数 + 1), 碰撞余量)。停止时摆动归零。",
+        "浅滩四只加救回的一只组成原队伍，按初始投影从下游到上游排序。到点前权重 = smoothstep(0, max(gap, 碰撞余量), 剩余路线距离)。参考路线步长 = 游速 × lerp(0.5, 1, 权重) × dt。横向偏移 = gap × (个体侧偏比例 + 摆幅比例 × sin(2π × (进度 / 波长 + 索引 / 人数)) × 权重)。波长 = max(gap × (人数 + 1), 碰撞余量)。参考路线到点时摆动归零。",
+        "上一帧个体相对各自参考位置的水平偏移限制在 min(gap, 个体半径) 后带入下一步。路线步长限速，参考路径离开实际个体超过 gap 时等待。参考步受阻时按守护避让角尝试。路线移动后用守护 Shoal 在实际群中心附近推进个体活动，报警时采用同一警报聚拢短游。",
         "护送前进时，将原看前距离加上水平方向的离线距离，使用沿线下游采样点从当前位置引导朝向。后退与回望期间接近绕后路口仍用原看前距离。",
         "沿线前进与后退均对准前方一点，锁定手动左右转向。前进限位取避难湾照料标记在路线上的投影，母幼可交错前进。移动、咬合和快转经生产 Motor 扫掠。母体和五只幼体到齐才转移照料点。镜头目标臂长 = 开场默认臂长 + 护送加长量。",
         "豹只在第 7 幕且恢复持续视觉确认后靠近母鳄。把豹的位置变换到母体局部并限幅到躯干盒，以躯干中高处的近侧作为接触点。进攻击半径且在攻击扇形内时请求原扑咬。实际命中继续核对当前视线、碰撞遮挡和原受击保护。原冷却结束后的再命中可再次致盲，取消尚未结算的扑咬。",
@@ -344,10 +382,10 @@
         "灰盒平面排演距离用浅滩、避难湾中心的 XZ 欧氏距离；实际泳程和停点用各场景曲线的烘焙弧长。"
     ],
     "rounding": "距离 m、角度换弧度、时间 s。逐物理帧检测过界与位置到达，无整米取整。",
-    "limits": "冷却和失视计时不低于零。护送期间前进终点是避难湾照料点，后退沿用负向意向与对齐度。豹在失视时停在原地，靠近后改走原扑咬时序。先到者在湾内等候。",
+    "limits": "实际五只都进湾且参考进度到达，母鳄也在湾内才交接。下游以母鳄实际进入、各幼体确在守护水中且投影达到入口尾段为准。下游最低投影 = 入口终点 − gap × (1 + 原尾部参考后距系数)。游速、失视和冷却沿用原限值。",
     "use_conditions": "独立开场第 6–7 幕及交接后的绕后入口接近段。",
-    "example": "浅滩到湾的中心距 = hypot(4.8, 34.2) ≈ 34.54 m。gap 2 m、游速 5 m/s 时五只停点沿线为 73.07–77.43 m。三条定向键盘回放按 W 后 12 帧向下游实际移动约 0.18–0.76 m。两种先后顺序均可完成入湾交接。躯干尺寸与余量给出约 1.84 m 的路口提前量。",
-    "sources": "scripts/opening/opening_escort.gd / scripts/opening/opening_rescue.gd / scripts/opening/opening_jaguar.gd / scripts/behavior/mother.gd / scripts/level01/combat_resolver.gd / scripts/level01/jaguar_mother_receiver.gd / scenes/opening/opening_bay.tscn / scripts/level01/splash_escape.gd / scripts/level01/jaguar_perception.gd / tests/opening_escort_test.gd",
+    "example": "浅滩到湾的中心距 = hypot(4.8, 34.2) ≈ 34.54 m。gap 2 m、游速 5 m/s 时五条参考终点沿线为 73.07–77.43 m。三条定向键盘回放按 W 后 12 帧向下游实际移动约 0.18–0.76 m。两种先后顺序均可完成入湾交接。躯干尺寸与余量给出约 1.84 m 的路口提前量。",
+    "sources": "scripts/opening/opening_escort.gd / scripts/opening/opening_rescue.gd / scripts/opening/opening_jaguar.gd / scripts/behavior/mother.gd / scripts/level01/combat_resolver.gd / scripts/level01/jaguar_mother_receiver.gd / scenes/opening/opening_bay.tscn / scripts/level01/splash_escape.gd / scripts/level01/jaguar_perception.gd / tests/opening_escort_test.gd / scripts/opening/opening_juveniles.gd / scripts/opening/opening_downstream.gd / scripts/guard_loop/juvenile_shoal.gd / logs/agent_workflow/o15_opening_shoal/summary.md",
     "parameter_ids": [
         "PAR-FLOW-OPENING-CALIBRATION-JUVENILE-COUNT",
         "PAR-FLOW-OPENING-ESCORT-SWIM-SPEED-MPS",
@@ -383,18 +421,28 @@
         "PAR-WORLD-OPENING-BAY-REFUGE-BED-Y",
         "PAR-WORLD-OPENING-BAY-REFUGE-POSITION",
         "PAR-WORLD-OPENING-BAY-BYPASS-ENTRY-POSITION",
-        "PAR-PRESENTATION-CAMERA_RIG-DEFAULT_PROFILE"
+        "PAR-PRESENTATION-CAMERA_RIG-DEFAULT_PROFILE",
+        "PAR-FLOW-JUVENILE-GROUP-SWIM-SPEED-MPS",
+        "PAR-FLOW-JUVENILE-GROUP-SWIM-ACCEL-MPS2",
+        "PAR-FLOW-JUVENILE-GROUP-TURN-SPEED-DEGREES",
+        "PAR-FLOW-JUVENILE-GROUP-MEMBER-RADIUS-M",
+        "PAR-FLOW-JUVENILE-GROUP-MEMBER-ACTIVITY-SECONDS",
+        "PAR-FLOW-JUVENILE-GROUP-PAUSE-SECONDS",
+        "PAR-FLOW-JUVENILE-GROUP-ALARM-WANDER-M",
+        "PAR-FLOW-JUVENILE-GROUP-PASSAGE-READY-M",
+        "PAR-FLOW-JUVENILE-GROUP-MEMBER-AVOID-TURNS"
     ],
     "design_status": "PROPOSED",
-    "runtime_status": "Godot 4.7.2 无窗口定向回放通过；编辑器观感和硬件 UNVERIFIED。"
+    "runtime_status": "O15 无窗口回放验证原护送与实际入场，避难湾强警报可独立转向和短游，实际群中心保持。实窗与设备 UNVERIFIED。"
 },
 {
     "formula_id": "F-FLOW-OPENING-JAGUAR-COUNTER",
     "system": "flow",
     "title": "浅水接近、双方停距与反扑恢复",
-    "expression": "mother_reach = min(resolver_radius, snout_offset + mouth_radius + jaguar_body_radius); jaguar_reach_to_root = jaguar_radius + torso_front; reach = min(mother_reach, jaguar_reach_to_root); stop_xz = sqrt(max(0, reach^2 - height_gap^2)); forward_cap = clamp((distance_xz - stop_xz + collision_margin) / max(max_speed * dt, collision_margin), 0, 1); water_root_y = surface_y + body_height * (0.5 - float_fraction); response_remaining_next = max(0, response_remaining - dt); water_bite_offset_y = 0; water_bite_xz = min(profile_water_end_xz, stalk_speed * travel_time); clip_time_at_contact = swim_bite.close; recoil_speed = torso_length / recovery",
+    "expression": "mother_reach = min(resolver_radius, snout_offset + mouth_radius + jaguar_body_radius); jaguar_reach_to_root = jaguar_radius + torso_front; reach = min(mother_reach, jaguar_reach_to_root); stop_xz = sqrt(max(0, reach^2 - height_gap^2)); forward_cap = clamp((distance_xz - stop_xz + collision_margin) / max(max_speed * dt, collision_margin), 0, 1); water_root_y = surface_y + body_height * (0.5 - float_fraction); response_remaining_next = max(0, response_remaining - dt); water_bite_offset_y = 0; water_bite_xz = min(profile_water_end_xz, stalk_speed * travel_time); clip_time_at_contact = swim_bite.close; recoil_speed = torso_length / recovery 白木解警到豹现身累计无报警 dt；强警报生效到快转累计实际报警 dt。",
     "operations": [
-        "生产快转完成半转且朝向豹岸后继续跟随。豹从岸边点移动到浅滩点上方，再落到用身体高度推导的浮姿位置。",
+        "第 3 幕先等 GuardAlarm 解除弱警报，再在无警报的物理帧累计安静时间。安静时间到期显示豹并登记五只幼体。GuardAlarm 确认该豹为强警报来源后累计提示时间，到期才暂停快转。",
+        "原岸边可见豹等待生产快转完成半转且朝向豹岸。接着豹从岸边点移动到浅滩点上方，再落到用身体高度推导的浮姿位置。",
         "前进意向提供水平目标朝向，速度按朝向余弦及双方较短的可达距离限幅。豹入水期间同时核算当前点和入水终点，取较小速度上限。母鳄咬合只执行原地扫掠。",
         "持续视觉确认、正向意向及实际接近俱全后，在双方攻击范围内启动先手窗口。原地等待时按物理帧减去经过的秒数。未出手则在归零后尝试反击；窗口内实际起招则改为等待母鳄的 Resolver 就绪且动作结束。已发现后的母鳄实际接触被拒绝。",
         "P09 水中轨迹投影到水平面，幅度以潜伏速度乘以扑行时间限幅。Resolver 在原接触时点核对母鳄躯干前缘的距离、正面扇形、遮挡和受击保护。水咬动画按接触前后两个时段重采样，闭颌标记对齐该实际接触时点。",
@@ -403,8 +451,8 @@
     "rounding": "距离以米计，时间以秒计。扇形总角度减半再从度换成弧度。逐物理帧跨过相应边界时结算，无整米取整。",
     "limits": "前进和扑行系数限幅 [0,1]。入水和恢复要求深度为正，且不超过参考深度加现有碰撞余量。",
     "use_conditions": "独立开场第 3–5 幕。旧关沿用原实例值和判定。",
-    "example": "母鳄吻端 3.5875 m + 扫掠半径 0.40 m + 豹碰撞半径 0.35 m = 4.3375 m。回放停点根距 4.3275 m，豹到母鳄躯干前缘 2.5787 m，属于豹的 2.80 m 范围。扑行 0.40 s × 1.2 m/s = 0.48 m，蓄力 0.25 s。侧退计划速度 1.60 m ÷ 0.45 s ≈ 3.56 m/s。O06 一条回放路线使用备用目标后，实际恢复点到豹眼由约 4.154 m 变为约 3.195 m，符合原射程 4.0 m。",
-    "sources": "scenes/opening/opening_sequence.tscn / scenes/opening/opening_bay.tscn / resources/animal/jaguar_p09_v1.tres / scripts/opening/opening_sequence.gd / scripts/opening/opening_counter.gd / scripts/opening/opening_jaguar.gd / scripts/animal/main_mother_motor.gd / tests/opening_rescue_test.gd / tests/opening_escort_test.gd",
+    "example": "母鳄吻端 3.5875 m + 扫掠半径 0.40 m + 豹碰撞半径 0.35 m = 4.3375 m。回放停点根距 4.3275 m，豹到母鳄躯干前缘 2.5787 m，属于豹的 2.80 m 范围。扑行 0.40 s × 1.2 m/s = 0.48 m，蓄力 0.25 s。侧退计划速度 1.60 m ÷ 0.45 s ≈ 3.56 m/s。O06 一条回放路线使用备用目标后，实际恢复点到豹眼由约 4.154 m 变为约 3.195 m，符合原射程 4.0 m。 O21 当前安静时长 2.0 s，强警报前置 0.6 s。 O23 吻端前向扩至 0.65 m，母鳄正前估距为 4.5875 m。实际停点仍取双方伸及距离的较小值。",
+    "sources": "scenes/opening/opening_sequence.tscn / scenes/opening/opening_bay.tscn / resources/animal/jaguar_p09_v1.tres / scripts/opening/opening_sequence.gd / scripts/opening/opening_counter.gd / scripts/opening/opening_jaguar.gd / scripts/animal/main_mother_motor.gd / tests/opening_rescue_test.gd / tests/opening_escort_test.gd / scripts/guard_loop/guard_alarm.gd / tests/opening_ambush_test.gd / logs/agent_workflow/o21_whitewood_alarm_handoff/summary.md / resources/animal/guard_mother_bite_settings.tres / logs/agent_workflow/o23_mother_bite_reach/summary.md",
     "parameter_ids": [
         "PAR-FLOW-OPENING-JAGUAR-LAUNCH-POSITION",
         "PAR-FLOW-OPENING-JAGUAR-SHORE-POSITION",
@@ -431,10 +479,13 @@
         "PAR-WORLD-P07-WATER-FLOAT_FRACTION",
         "PAR-PRESENTATION-P09-BITE_LOAD_METADATA",
         "PAR-PRESENTATION-P09-JAGUAR-ANIMATION-METADATA",
-        "PAR-WORLD-P09-POUNCE-PROFILE"
+        "PAR-WORLD-P09-POUNCE-PROFILE",
+        "PAR-FLOW-OPENING-WHITEWOOD-QUIET-BEFORE-JAGUAR-SECONDS",
+        "PAR-FLOW-OPENING-JAGUAR-WARNING-LEAD-SECONDS"
     ],
     "design_status": "PROPOSED",
-    "runtime_status": "60 Hz 开场回放实测水咬闭颌与接触对齐、未出手约 2 s 后直接反击。窗口内出手时，原定截止时点可以跨过，豹要等母鳄完成收招。实际前向接触被拒绝。人工画面与设备 UNVERIFIED。"
+    "runtime_status": "60 Hz 开场回放实测水咬闭颌与接触对齐、未出手约 2 s 后直接反击。窗口内出手时，原定截止时点可以跨过，豹要等母鳄完成收招。实际前向接触被拒绝。人工画面与设备 UNVERIFIED。 O21 60 Hz 全流程验证 123 帧弱警报结束到强警报间隔，以及 37 帧未暂停强警报。实窗和设备 UNVERIFIED。",
+    "explanation": "白木解警且幼体归队后先留出安静间隔。豹现身后产生强警报，实际报警持续达到提示时长后才暂停快转。"
 },
 {
     "formula_id": "F-FLOW-OPENING-WHITEWOOD-SHOAL-DISTANCE",
@@ -482,21 +533,21 @@
     "formula_id": "F-FLOW-OPENING-WHITEWOOD-RESCUE",
     "system": "flow",
     "title": "白木救援警戒、引导与撤离判定",
-    "expression": "approach_delay = max(0, push_seconds - (land_distance / land_speed + swim_distance / swim_speed) + physics_step); alarm: reached_water_entry && depth > 0 && no_bank_over_water; shot ends: arrived_at_threat_facing_straggler; exit: at_exit && d_xz(tegu, original_alarm_point) > alarm_distance; snout = -caiman_head_box.min_z * visual_scale; stop = max(torso_front, snout) + projected_near_edge(tegu_display_box union hurtbox) + bite_gap; teach: d_xz(mother, tegu) <= stop && facing_dot >= cos(turn_intent_threshold); forward_out = min(forward_in, sqrt(clamp((d_xz - stop) / waypoint_tolerance, 0, 1))) * max(cos(yaw_error), 0); opening_mouth_z = -snout; opening_resolver_radius = max(default_radius, length(opening_mouth_offset) + sphere_radius + length(hurtbox_size)/2); regroup_position_next = move_toward(juvenile_position, regroup_point, juvenile_swim_speed_mps * physics_step); hold_mother: confirmed_hit && attack_recovered; group_alarm_subtitle: tegu_withdrawn && juvenile_at_regroup",
+    "expression": "approach_delay = max(0, push_seconds - (land_distance / land_speed + swim_distance / swim_speed) + physics_step); alarm: reached_water_entry && depth > 0 && no_bank_over_water; shot ends: all three reach pressure marks; exit: each surviving flank is at its own exit and d_xz(flank, original_alarm_point) > alarm_distance; snout = -caiman_head_box.min_z * visual_scale; stop = max(torso_front, snout) + projected_near_edge(tegu_display_box union hurtbox) + bite_gap; teach: d_xz(mother, tegu) <= stop && facing_dot >= cos(turn_intent_threshold); forward_out = min(forward_in, sqrt(clamp((d_xz - stop) / waypoint_tolerance, 0, 1))) * max(cos(yaw_error), 0); opening_mouth_z = -snout; opening_resolver_radius = max(default_radius, opening_mouth_box_bound_radius + length(hurtbox_size)/2); regroup_position_next = move_toward(juvenile_position, regroup_point, juvenile_swim_speed_mps * physics_step); hold_mother: confirmed_hit && attack_recovered; quiet_start: both flanks exited, the juvenile regrouped, and GuardAlarm resolved empty",
     "operations": [
         "推镜与蜥的出场回调共用物理帧 Tween。按两段岸路总长和水路长度分别除以各自速度，得到预计行进秒数，再按其余镜头用时加一个物理帧安排出场。",
-        "检查蜥到达入水点、采到水深且水面上无岸体，再发危险边沿。蜥就位并面对幼体时交回镜头并暂停。收到 InputGateway 的有效正向意向后解除暂停。",
+        "正面蜥入水且水面上无岸体时发危险边沿，两侧蜥入水后加入同一个白木警报。三只在各自就位点面对掉队幼体时交回镜头。收到 InputGateway 的有效正向意向后解除暂停。",
         "接近时只消费正向意向。把两只动物的外缘换算到水平接近方向，用包络计算带空隙的停点。在停点前一个路点容差内减速，距离归一化、限幅再开平方。局部通行由生产 Motor 求解。",
         "面向泰加蜥并到达停距后暂停等待空格或双扳机。复用双扳机触发门槛、松开门槛和冷却，同一次输入启动生产咬合。Resolver 和动作时钟结束前锁定其余操作。",
         "P06 可用时为开场复制扫掠设置并拟合吻端，用扫掠半径和蜥盒半对角确定 Resolver 粗筛范围。接触仍要求实际扫掠、正面方向和无遮挡。",
-        "只有同一蜥的已受理命中才让幼体起游并启动蜥撤离。每个物理帧以配置游速（m/s）乘帧间隔（s）向会合点移动，末帧最多走完剩余距离（m）。",
-        "本次咬合命中并收招后暂停母鳄的游玩意向，幼体和蜥继续完成动作。蜥到出口并超出原警报范围，且幼体确实游到原浅滩，才显示幼体群警报字幕。"
+        "真实命中原咬合目标后，正面蜥失去受理资格，先播原短受击动作再播 P10 死亡片段。两侧蜥掉头沿进场路点逆序逃离，掉队幼体按原速度游回浅滩。",
+        "最后一侧翼实际离开后，解除白木弱警报。实际归队后进入第 3 幕，GuardAlarm 确认空闲才开始累计安静时长。"
     ],
     "rounding": "位置按每个物理帧平移，无整米取整。归队在到点的物理帧判定。贴近门槛包含等号，撤离必须超过门槛。",
     "limits": "转向与前进意向限幅。接近期间屏蔽手动转向、后退、咬合、快转和甩水。松开前进则停止水平移动。正式咬合阶段依原规则受理手动操作。",
-    "use_conditions": "独立开场第 1–2 幕。开场蜥保持可救援，Main 不使用这套判定。",
-    "example": "母鳄吻端 1.435×2.5 = 3.5875 m。蜥受击盒 0.59×0.37×1.57 m，吻端扫掠半径 0.4 m，根节点粗筛约 4.8463 m。停点中心水平距 4.4489 m，吻端包络至受击盒之间余 0.2378 m。约 14.59 m ÷ 8.0 m/s ≈ 1.824 s，60 Hz 下实测 110 帧（1.8333 s）。",
-    "sources": "scripts/core/input_gateway.gd / scripts/opening/opening_sequence.gd / scripts/opening/opening_rescue.gd / scripts/opening/opening_tegu.gd / scenes/opening/opening_sequence.tscn / tests/opening_rescue_test.gd",
+    "use_conditions": "独立开场第 1–2 幕白木群蜥遭遇。",
+    "example": "母鳄吻端 1.435×2.5 = 3.5875 m。蜥受击盒 0.59×0.37×1.57 m，吻端扫掠半径 0.4 m，根节点粗筛约 4.8463 m。停点中心水平距 4.4489 m，吻端包络至受击盒之间余 0.2378 m。约 14.59 m ÷ 8.0 m/s ≈ 1.824 s，60 Hz 下实测 110 帧（1.8333 s）。 东岸与上游两只就位时距白木警报点约 3.20 / 2.85 m，撤离至各自起点时约 9.05 / 10.06 m。 O21 当前安静时长 2.0 s，强警报前置 0.6 s。 O23 白木母鳄宽扫掠粗筛实读约 5.7965 m。",
+    "sources": "scripts/core/input_gateway.gd / scripts/opening/opening_sequence.gd / scripts/opening/opening_rescue.gd / scripts/opening/opening_tegu.gd / scenes/opening/opening_sequence.tscn / tests/opening_rescue_test.gd / scripts/opening/opening_tegu_flanks.gd / resources/animal/tegu_p10_v1.tres / logs/agent_workflow/o20_whitewood_tegu_pack/summary.md / scripts/guard_loop/guard_alarm.gd / tests/opening_ambush_test.gd / logs/agent_workflow/o21_whitewood_alarm_handoff/summary.md / resources/animal/guard_mother_bite_settings.tres / logs/agent_workflow/o23_mother_bite_reach/summary.md",
     "parameter_ids": [
         "PAR-FLOW-OPENING-RESCUE-ALARM-DISTANCE-M",
         "PAR-FLOW-OPENING-RESCUE-JUVENILE-SWIM-SPEED-MPS",
@@ -524,10 +575,20 @@
         "PAR-MOTHER-MOTHER-WAYPOINT_TOLERANCE",
         "PAR-INPUT-INPUT_GATEWAY-TRIGGER_PRESS",
         "PAR-INPUT-INPUT_GATEWAY-TRIGGER_RELEASE",
-        "PAR-INPUT-INPUT_GATEWAY-ATTACK_COOLDOWN"
+        "PAR-INPUT-INPUT_GATEWAY-ATTACK_COOLDOWN",
+        "PAR-ENCOUNTERS-OPENING-RESCUE-TEGU-RETREAT-SPEED-MPS",
+        "PAR-ENCOUNTERS-OPENING-RESCUE-TEGU-RECOIL-SECONDS",
+        "PAR-PRESENTATION-P10-TEGU-CLIP_METADATA",
+        "PAR-ENCOUNTERS-OPENING-RESCUE-TEGU-EAST-ROUTE",
+        "PAR-ENCOUNTERS-OPENING-RESCUE-TEGU-UPSTREAM-ROUTE",
+        "PAR-FLOW-OPENING-WHITEWOOD-QUIET-BEFORE-JAGUAR-SECONDS",
+        "PAR-FLOW-OPENING-JAGUAR-WARNING-LEAD-SECONDS",
+        "PAR-ENCOUNTERS-P08-BITE-MOUTH_HALF_WIDTH_M",
+        "PAR-ENCOUNTERS-P08-BITE-MOUTH_REAR_TOLERANCE_M"
     ],
     "design_status": "PROPOSED",
-    "runtime_status": "独立开场自动回放验证幼体在命中时起游，收招后母鳄位置固定。跟随镜头保持，蜥实际撤离且幼体归队后显示幼体群警报字幕。硬件和设计者验收 UNVERIFIED。"
+    "runtime_status": "独立开场自动回放验证幼体在命中时起游，收招后母鳄位置固定。O21 之前，蜥实际撤离且幼体归队后直接显示幼体群警报字幕。硬件和设计者验收 UNVERIFIED。 O20 键盘回放验证三个逼近方向、正面死亡、两只分别实际退出和最后一只门禁。实窗待验。 O21 60 Hz 全流程验证 123 帧弱警报结束到强警报间隔，以及 37 帧未暂停强警报。实窗和设备 UNVERIFIED。",
+    "explanation": "白木段由三只原型泰加蜥围近。镜头面向掉队幼体及三只就位点的平均位置。真实咬中正面蜥后，该蜥原地死亡，两侧蜥沿各自路线撤到出口。 最后一只侧翼撤远后解除弱警报，幼体归队后安排安静间隔。"
 },
 {
     "formula_id": "F-INPUT-HEAD-SHAKE-SPLASH",
@@ -1005,15 +1066,18 @@
         "system":  "mother",
         "title":  "角速度的建立与刹停",
         "explanation":  "角速度逐步接近目标，反向先刹到零。新方向接管普通移动时清除旧绕行，松开后用短前瞻接着转向已接纳的路线。",
-        "expression":  "rate_limit=turn_speed*lerp(stationary_turn_scale,moving_turn_scale,abs(forward)); target=-turn*rate_limit; reversing=yaw_rate*target\u003c0; response=brake if reversing or abs(target)\u003cabs(yaw_rate) else response; yaw_rate=move_toward(yaw_rate,0 if reversing else target,response*dt); turn_side=-sign(turn) if abs(turn)>turn_intent_threshold else 0; directed bypass requires angle_difference(body_yaw,candidate)*turn_side>0",
-        "sources":  "scripts/behavior/mother.gd:advance/_steer/_navigate/_find_bypass / tests/guard_tegu_test.gd:verify_native_shore",
+        "expression":  "rate_limit=turn_speed*lerp(stationary_turn_scale,moving_turn_scale,abs(forward)); target=-turn*rate_limit; reversing=yaw_rate*target\u003c0; response=brake if reversing or abs(target)\u003cabs(yaw_rate) else response; yaw_rate=move_toward(yaw_rate,0 if reversing else target,response*dt); turn_side=-sign(turn) if abs(turn)>turn_intent_threshold else 0; directed bypass requires angle_difference(body_yaw,candidate)*turn_side>0; recovery_turn_step=min(turn_speed*dt, pi-turn_used); recovery_shift=min(corner_release_speed*dt, max(look_ahead, corner_release_distance)-shift_used)",
+        "sources":  "scripts/behavior/mother.gd:advance/_steer/_navigate/_find_bypass / scripts/animal/main_mother_avoidance.gd:_release_advisory_contact / tests/guard_tegu_test.gd:verify_native_shore / tests/opening_controls_test.gd:_test_shore_contact_recovery",
         "parameter_ids":  [
                               "PAR-MOTHER-MOTHER-TURN_SPEED",
                               "PAR-MOTHER-MOTHER-STATIONARY_TURN_SCALE",
                               "PAR-MOTHER-MOTHER-MOVING_TURN_SCALE",
                               "PAR-MOTHER-MOTHER-STEERING_RESPONSE",
                               "PAR-MOTHER-MOTHER-STEERING_BRAKE",
-                              "PAR-MOTHER-MOTHER-TURN_INTENT_THRESHOLD"
+                              "PAR-MOTHER-MOTHER-TURN_INTENT_THRESHOLD",
+                              "PAR-MOTHER-MOTHER-LOOK_AHEAD",
+                              "PAR-MOTHER-MOTHER-CORNER_RELEASE_DISTANCE",
+                              "PAR-MOTHER-MOTHER-CORNER_RELEASE_SPEED"
                           ],
         "operations":  [
                            "rate_limit=turn_speed*lerp(stationary_turn_scale,moving_turn_scale,abs(forward))",
@@ -1023,7 +1087,9 @@
                            "yaw_rate=move_toward(yaw_rate,0 if reversing else target,response*dt)",
                            "普通运动检测方向进入或反转边沿，在该边沿清除旧绕行。",
                            "持续转向只接纳实际朝向的输入侧绕行，原形和转向后形状均需安全。",
-                           "松开时若已接纳绕行且仍在行进，将该绕行朝向作为暂定目标，角差大于 turn_speed*dt 时继续使用短前瞻与同侧筛选。对齐或同侧候选失效后恢复自主前瞻。"
+                           "松开时若已接纳绕行且仍在行进，将该绕行朝向作为暂定目标，角差大于 turn_speed*dt 时继续使用短前瞻与同侧筛选。对齐或同侧候选失效后恢复自主前瞻。",
+                           "普通进退遇阻且持续同一意向时，后续帧先在当前姿态测试前瞻，再测试有限原地转向及短距让位。让位方向一经扫掠通过就按同一世界方向继续，转向和恢复前进前仍在每帧检查。持续卡住时跳过完整角度搜索。",
+                           "碰撞和水域均须通过。吻部地形导向在常规小步不可行时可让位，躯干扫掠仍生效。松开输入、变更进退或接管方向退出脱困。"
                        ],
         "rounding":  "浮点计算；未显式取整",
         "limits":  "以表达式中的clamp/min/max及使用条件为准",
@@ -1031,7 +1097,7 @@
         "example":  "满移动时转速上限1rad/s；从静止按1.2rad/s²建立到上限理论约0.83s；刹1rad/s按1.8rad/s²约0.56s。",
         "version":  "CURRENT_IMPLEMENTATION",
         "design_status":  "UNKNOWN",
-        "runtime_status":  "守护副本左右镜像 7/7，西侧原地形松 A 后继续向左转且沿同侧水路通过一段。实窗与设备 UNVERIFIED"
+        "runtime_status":  "先前守护左右镜像 7/7。O30 守护副本两处定向卡点恢复游动。重复搜索耗时下降。O31 对原开场和合场三个余留卡点复测均恢复游动，松开后水平停止。完整实窗与设备 UNVERIFIED。"
     },
     {
         "formula_id":  "F-MOVE-RETURN",
@@ -1528,8 +1594,8 @@
         "system":  "feedback",
         "title":  "语义反馈优先级与总倍率",
         "explanation":  "先判断事件优先级，再将事件配置幅度乘请求强度和总倍率；低优先不无限叠加。",
-        "expression":  "played=focused AND (priority\u003e=current_priority OR remaining\u003c=0); rumble=profile_motor*clamp(strength,0,1)*rumble_gain; threat_fade用enemy_weight=strength、offspring_weight=1-strength; tone另乘audio_gain",
-        "sources":  "scripts/feedback/feedback_manager.gd:emit_event/_tone / scripts/opening/opening_ambush.gd / tests/opening_ambush_test.gd",
+        "expression":  "played=focused AND (priority\u003e=current_priority OR remaining\u003c=0); rumble=profile_motor*clamp(strength,0,1)*rumble_gain; threat_fade用enemy_weight=strength、offspring_weight=1-strength; tone_played=played AND play_audio AND event!=return_home AND audio_gain>0 AND player_ready；tone另乘audio_gain",
+        "sources":  "scripts/feedback/feedback_manager.gd:emit_event/_tone / scripts/opening/opening_ambush.gd / tests/opening_ambush_test.gd / tests/feedback_test.gd / tests/opening_reunion_test.gd",
         "parameter_ids":  [
                               "PAR-FEEDBACK-FEEDBACK_MANAGER-PROFILES",
                               "PAR-FEEDBACK-FEEDBACK_MANAGER-RUMBLE_GAIN",
@@ -1570,15 +1636,16 @@
                            "played=focused AND (priority\u003e=current_priority OR remaining\u003c=0)",
                            "rumble=profile_motor*clamp(strength,0,1)*rumble_gain",
                            "threat_fade用enemy_weight=strength、offspring_weight=1-strength",
+                           "return_home 静音。jaguar_lost_target 和 jaguar_patrol 仍可复用其音高。",
                            "tone另乘audio_gain"
                        ],
         "rounding":  "浮点计算；未显式取整",
         "limits":  "以表达式中的clamp/min/max及使用条件为准",
         "use_conditions":  "当前源码分支；动态场景结果不据此冒充实测",
-        "example":  "强攻击弱马达 .50×1×.7=.35。母鳄受击沿用 attack_weak，在 strength=1 和默认倍率 .7 时，弱马达 .32×.7=.224，强马达 .24×.7=.168，时长 .14 s。请求受优先级控制，硬件体感 UNVERIFIED。",
+        "example":  "强攻击弱马达 .50×1×.7=.35。母鳄受击沿用 attack_weak，在 strength=1 和默认倍率 .7 时，弱马达 .32×.7=.224，强马达 .24×.7=.168，时长 .14 s。自主返航通过优先级门控后仍请求震动，程序音关闭。硬件体感 UNVERIFIED。",
         "version":  "CURRENT_IMPLEMENTATION",
         "design_status":  "UNKNOWN",
-        "runtime_status":  "O07 无窗口定向回放验证两次受击各触发一次可播放反馈事件。实际听感和硬件体感 UNVERIFIED。其他分支按各自证据。"
+        "runtime_status":  "O07 无窗口定向回放验证两次受击各触发一次可播放反馈事件。实际听感和硬件体感 UNVERIFIED。O28 无窗口验证自主返航和守护模式的返航音频门控。其他分支按各自证据。"
     },
     {
         "formula_id":  "F-FEEDBACK-WATER",
@@ -3255,20 +3322,22 @@
     "system": "world",
     "title": "主关卡母体 P07 竖向浮力",
     "explanation": "生产物理母体从可见平面和实际躯干取三个浸没样本，湿润时进入浮游。Main Motor 在水平路径后求竖向浮力与碰撞。",
-    "expression": "goal=surface+height*(0.5-float_fraction); vy_next=clamp(vy+(spring*(goal-y)-vertical_damping*vy)*dt,-limit,limit); collision-sweep(vy_next*dt); validate executed XZ and a swept landing. For sideways or upward motion, derive landing Y by a downward torso sweep toward goal. Require landing_y<=surface+height/2-safe_margin and a clear stationary torso. Reject invalid action segments before recording contact geometry.",
-    "operations": ["沿实际碰撞盒中心偏移取三点，采样水面和实际浸没。", "从水面向下查询可游列。满足水域许可的水平候选进原绕障策略，迎坡和超出碰撞余量的斜面重叠按阻挡处理。", "沿用 P07 积分竖向速度，P06 动作优先。浮沉的干岸纠正回滚后只取实际竖向试扫。快转期间只应用竖向结果。", "动作或碰撞纠正产生水平或上升位移时，从实际位姿试扫到浮姿高度。命中时取该次试扫的实际竖向行程。最终躯干需浸水并有可游净空。被拒绝的动作落点不进入咬击路径。"],
+    "expression": "goal=surface+height*(0.5-float_fraction); vy_next=clamp(vy+(spring*(goal-y)-vertical_damping*vy)*dt,-limit,limit); collision-sweep(vy_next*dt); validate executed XZ and a swept landing. For sideways or upward motion, derive landing Y by a downward torso sweep toward goal. Require landing_y<=surface+height/2-safe_margin and a clear stationary torso. Reject invalid action segments before recording contact geometry. When blocked in swim, limit the physics separation vector to corner_release_speed*dt; require the corrected pose to be wet and clear, and the residual separation to decrease at the accepted step.",
+    "operations": ["沿实际碰撞盒中心偏移取三点，采样水面和实际浸没。", "从水面向下查询可游列。满足水域许可的水平候选进原绕障策略，迎坡和超出碰撞余量的斜面重叠按阻挡处理。", "沿用 P07 积分竖向速度，P06 动作优先。浮沉的干岸纠正回滚后只取实际竖向试扫。快转期间只应用竖向结果。", "动作或碰撞纠正产生水平或上升位移时，从实际位姿试扫到浮姿高度。命中时取该次试扫的实际竖向行程。最终躯干需浸水并有可游净空。被拒绝的动作落点不进入咬击路径。", "保持行进意向且贴坡停住时，只处理上浮分量超过碰撞余量的实体分离；整段目标需通过水位上限、水域与躯干净空。每帧分离量受让位速度限制，剩余需要分离的距离须缩短。"],
     "rounding": "米、秒及浮点；与 P07 实验场共享公式。",
     "limits": "生产物理母体仅选 SurfaceSwim 和 Airborne。独立 P07 与其他动物可继续使用通用陆地状态。",
-    "use_conditions": "守护副本及 Main 开启 use_mother_p07_water 或 use_mother_p13_pose。",
+    "use_conditions": "守护副本、合场从团聚后打开下游出口起，以及 Main 开启 use_mother_p07_water 或 use_mother_p13_pose。开场重置时卸下合场的临时浮游探针。",
     "example": "可见水面 -0.135 m，躯干高 0.55 m，浮游占比 0.65，目标高 -0.2175 m。浅棚接触能提前挡住下沉，仍采样 SurfaceSwim。",
-    "sources": ["scripts/animal/main_mother_motor.gd", "scripts/animal/animal_motor.gd", "scripts/animal/local_avoidance.gd", "scripts/animal/water_probe.gd", "scripts/animal/water_volume.gd", "scripts/animal/water_settings.gd", "scripts/animal/main_mother_bite.gd", "tests/main_mother_p07_water_test.gd", "tests/guard_tegu_test.gd"],
-    "parameter_ids": ["PAR-WORLD-P07-WATER-FLOAT_FRACTION", "PAR-WORLD-P07-WATER-SPRING_PER_S2", "PAR-WORLD-P07-WATER-VERTICAL_DAMPING_PER_S", "PAR-WORLD-P07-WATER-VERTICAL_LIMIT_MPS", "PAR-MOTHER-MAIN-P06-BODY-Z-BOUNDS-M", "PAR-WORLD-P07-WATER-BOTTOM_RANGE_M", "PAR-MOTHER-MOTHER-COLLISION_MARGIN", "PAR-WORLD-ANIMAL_LAB-PROFILE-MAX_SLOPE_RAD"],
+    "sources": ["scripts/animal/main_mother_motor.gd", "scripts/animal/animal_motor.gd", "scripts/animal/local_avoidance.gd", "scripts/animal/water_probe.gd", "scripts/animal/water_volume.gd", "scripts/animal/water_settings.gd", "scripts/animal/main_mother_bite.gd", "scripts/opening/opening_downstream.gd", "tests/main_mother_p07_water_test.gd", "tests/guard_tegu_test.gd", "tests/opening_controls_test.gd"],
+    "parameter_ids": ["PAR-WORLD-P07-WATER-FLOAT_FRACTION", "PAR-WORLD-P07-WATER-SPRING_PER_S2", "PAR-WORLD-P07-WATER-VERTICAL_DAMPING_PER_S", "PAR-WORLD-P07-WATER-VERTICAL_LIMIT_MPS", "PAR-MOTHER-MAIN-P06-BODY-Z-BOUNDS-M", "PAR-WORLD-P07-WATER-BOTTOM_RANGE_M", "PAR-MOTHER-MOTHER-COLLISION_MARGIN", "PAR-MOTHER-MOTHER-CORNER_RELEASE_SPEED", "PAR-WORLD-ANIMAL_LAB-PROFILE-MAX_SLOPE_RAD"],
     "design_status": "PROPOSED",
-    "runtime_status": "守护原地形回放 9/9。西侧已知悬空点落回可游位置，随后可倒游。定向岸边扑咬 56 次都回水。完整岸线、实窗和硬件 UNVERIFIED",
+    "runtime_status": "守护原地形回放 9/9。西侧已知悬空点落回可游位置，随后可倒游。定向岸边扑咬 56 次都回水。O31 复测合场河口浅坡。O33 守护激活前斜贴岸回放 12/12，开场控制 63/63。完整岸线、实窗和硬件 UNVERIFIED",
     "history": [
         {"date": "2026-11-26", "commit": "G01 workspace", "before": "母体移动从水面上方检查整列，西侧高处遮挡误作干岸", "after": "母体只从水面向下检查水面实体占据", "evidence": "logs/agent_workflow/g01_west_shallows/reentry.txt"},
         {"date": "2026-11-26", "commit": "d2b912a + shore commit workspace", "before": "碰撞横推可能绕过候选水域许可", "after": "浮沉和咬击结算复核实际落点，水域参数沿用", "evidence": "logs/agent_workflow/mother_shore_commit/shore-final.txt"},
-        {"date": "2026-11-28", "commit": "d2b912a + native shore workspace", "before": "俯视落点有水仍可在高处卡住", "after": "实际落点试扫并验证可游躯干净空", "evidence": "logs/agent_workflow/mother_real_shore/native-verified.txt"}
+        {"date": "2026-11-28", "commit": "d2b912a + native shore workspace", "before": "俯视落点有水仍可在高处卡住", "after": "实际落点试扫并验证可游躯干净空", "evidence": "logs/agent_workflow/mother_real_shore/native-verified.txt"},
+        {"date": "2026-12-03", "commit": "O31 workspace", "before": "浅坡重叠时，水平和转动小步均可能被拒", "after": "用逐帧受限的湿区实体分离恢复净空", "evidence": "logs/agent_workflow/o31_contact_escape/summary.md"},
+        {"date": "2026-12-03", "commit": "O33 workspace", "before": "幼体全部到达守护入口后启用物理浮游", "after": "团聚开放下游出口时启用，守护激活沿用同一探针", "evidence": "logs/agent_workflow/o33_join_bank_escape/summary.md"}
     ]
 },
 {
@@ -3588,24 +3657,27 @@
     "formula_id": "F-O02-CAVE-GUIDE",
     "system": "world",
     "title": "绕后与回程洞前瞻转向和随弯降速",
-    "explanation": "按曲线的最近弧长取前方目标，用相邻两个弦方向估计弯角，并按朝向误差修正前进。",
-    "expression": "target=sample(s+lookahead); turn=clamp(-yaw_error*gain,-1,1); slow=clamp(max(abs(yaw_error),bend)*gain,0,1); forward=min(user_forward,lerp(1,limit,slow))*max(0,cos(yaw_error))",
+    "explanation": "沿实际水道的曲线取前方目标。第八幕两种教学操作都登记路线，玩家在手动转向后可继续沿路线。",
+    "expression": "target=sample(s+lookahead); turn=clamp(-yaw_error*gain,-1,1); slow=clamp(max(abs(yaw_error),bend)*gain,0,1); forward=min(user_forward,lerp(1,limit,slow))*max(0,cos(yaw_error)); capture_bypass = capture_distance + lookahead; backed_up ⇔ horizontal_distance_from_contact >= lookahead; recover_after ⇔ blocked_time ≥ lookahead / max(nominal_swim_speed, lookahead / 1 s)",
     "operations": [
-        "第 8 幕用新前进意向从实际停点直连绕后首个内侧点。沿用已编辑的两处圆弧切线。其余中间点用入、出单位方向的平分向量，手柄长度取前瞻距离和较短邻段三分之一的较小值。绕后末点和回程洞起点合并。",
-        "先判前进、人工转向和曲线横距。",
+        "第八幕完成左右或前进教学时，从实到停点直连绕后首个内侧点。沿用两处已编辑圆弧切线。其余中间点按入、出方向单位向量的平分向量，手柄长度取前瞻与较短邻段三分之一的较小值。绕后末点与回程洞起点合并。",
+        "保持前进、无人工转向时获取最近点。局部洞口用捕获距离。整段绕后额外计入一个前瞻长度以容纳手动偏航。",
         "估计朝向误差与未来弯角，取较大值限制前进。",
+        "持续受阻后请求原有转弯速度上限量级的后撤，后撤距离达到一个前瞻长度后恢复原来的转向和降速逻辑。后撤通过生产 Motor，松键、人工转向或重开时取消。",
         "将意向交生产 Motor 和碰撞扫掠。第 8 幕引导到西口终点的碰撞余量范围才恢复普通前进；局部洞口引导仍按前瞻距离退出。"
     ],
     "rounding": "浮点弧度与米制。",
-    "limits": "保持前进才运行；松开暂停；主动转向优先。末点由实际物理位置判断。",
-    "use_conditions": "O02 东侧绕后到了回程洞曲线附近；O07 路口选择前进引导时沿整段绕后与回程洞。",
-    "example": "误差 0.3 rad 且未来弯角较小时，cap=0.475。满输入乘 cos(0.3) 得前进意向约 0.454。键盘由约 (-4.77, 72.92) m 从路口开始，经东侧绕行后从约 (-5.29, 45.73) m 回到主水道。",
+    "limits": "松开前进即停，手动转向优先。探测、后撤及再进弯均使用原母鳄碰撞和水域限制。",
+    "use_conditions": "局部洞口为 O02。第八幕结束左右教学后沿整段绕后及回程洞，护送封洞规则继续生效。",
+    "example": "误差 0.3 rad 且未来弯角较小时，cap=0.475。满输入乘 cos(0.3) 得前进意向约 0.454。键盘由约 (-4.77, 72.92) m 从路口开始，经东侧绕行后从约 (-5.29, 45.73) m 回到主水道。 第八幕有效捕获横距为 1.2 + 0.85 = 2.05 m，脱困后撤目标距离为 0.85 m。",
     "sources": [
         "scripts/opening/return_cave_guide.gd",
         "scripts/opening/opening_sequence.gd",
         "scenes/opening/opening_bay.tscn",
         "tests/opening_controls_test.gd",
-        "tests/opening_ambush_test.gd"
+        "tests/opening_ambush_test.gd",
+        "scripts/opening/opening_controls.gd",
+        "logs/agent_workflow/o24_bypass_clearance/summary.md"
     ],
     "parameter_ids": [
         "PAR-WORLD-OPENING-BAY-CAVE-GUIDE-CAPTURE-DISTANCE-M",
@@ -3615,10 +3687,12 @@
         "PAR-WORLD-OPENING-BAY-BYPASS-ROUTE-POINTS",
         "PAR-WORLD-OPENING-BAY-CAVE-ROUTE-POINTS",
         "PAR-MOTHER-MOTHER-COLLISION_MARGIN",
-        "PAR-MOTHER-MOTHER-TURN_INTENT_THRESHOLD"
+        "PAR-MOTHER-MOTHER-TURN_INTENT_THRESHOLD",
+        "PAR-MOTHER-MOTHER-MOVE_SPEED",
+        "PAR-MOTHER-MOTHER-FORWARD_SPEED_MULTIPLIER"
     ],
     "design_status": "PROPOSED",
-    "runtime_status": "Godot 4.7.2 开场连续回放仅按住 W 即从路口经整个绕后段和回程洞返回主水道。局部洞口引导有单独回归。人体输入实机 UNVERIFIED。"
+    "runtime_status": "O24 实际键盘常规绕后 7/7，强偏航与贴岸从 3/7 提升至 7/7。开场控制 46/46，实窗与实体输入 UNVERIFIED。"
 },
 {
     "formula_id": "F-G02-GUARD-LIFE",
@@ -3720,19 +3794,26 @@
         "跟游、探索和停歇独立计时。探索角度均匀采样，半径为有效半径 × 靠拢比例 × √Uniform(0,1)。以现有避让角度尝试旋转位移，逐个检查到目标的静态水域与地形净空，全部不通则跟游。停歇按原区间逐只取样并减速。",
         "每只移动检查水域、地形和同伴间距。个体步长不超过当前速度 × dt，速度使用既有 0.42 m/s 硬限制。",
         "预测净空为两只的身体半径之和加缓冲。前视距离取目标距离和预测净空乘前视系数的较小值。前方有同伴进入这段路线的净空时，按 asin(预测净空 / max(当前间距, 预测净空)) 求切线方向，距离过近时加外推分量，并记住绕行侧。实际位移仍按原间距复核。",
-        "通行探测半径 = max(各通行位置的水平偏移 + 对应身体半径)，高度取最大身体高度。从当前位置沿引导朝向检查通行包络，受阻或安全靠近时才收拢。匹配最小化平方移动距离与不可直达罚分之和，接近后再推进中心。"
+        "通行探测半径 = max(各通行位置的水平偏移 + 对应身体半径)，高度取最大身体高度。从当前位置沿引导朝向检查通行包络，受阻或安全靠近时才收拢。匹配最小化平方移动距离与不可直达罚分之和，接近后再推进中心。",
+        "首幕入浅滩时，各成员用相同探索采样并独立计时。开场定点群游将个体步长平衡到原群中心。位移被抵消，或分摊后受岸边和同伴约束阻挡时，尝试等量反向成对位移，复核水域、同伴净空与半径。护送继续围绕当时的群中心短游。",
+        "第一幕固定群中心时，个体活动在探索与停歇间选择。目标距实际水平位置不超过既有到达容差，或计时到期时重选。只有另两只在有效探索时间内且还有可达目标距离时才进入停歇，保留互相补位的机会。"
     ],
     "rounding": "以物理帧更新，米和秒用浮点数。",
-    "limits": "成员间中心距至少为两只的水平转身半径之和。警报冻结所有主体。",
-    "use_conditions": "守护副本幼体群。",
-    "example": "默认有效活动半径 2.5 m，靠拢门槛 2.0 m，当前地图通行探测半径约 2.353 m。窄道各成员距各自目标不超过 0.08 m 才放行引导中心。",
+    "limits": "个体遵守水域与同伴间距。开场初始已有重叠时，允许从当前间距向外分离。警报停止自由迁移并启动个体聚拢短游，开场护送继续执行原路线。",
+    "use_conditions": "守护副本幼体群及完整开场的定点群游、护送、过河和报警阶段。",
+    "example": "默认有效活动半径 2.5 m，靠拢门槛 2.0 m，当前地图通行探测半径约 2.353 m。窄道各成员距各自目标不超过 0.08 m 才放行引导中心。 第一幕只有一只提议向东移动时，可在净空允许的前提下让另一只向西等距移动，两只的位移和为零。 首幕现有到达容差为 0.08 m。某只到达目标时，其他有效探索成员不足两只，则继续抽取探索目标。",
     "sources": [
         "scripts/guard_loop/juvenile_group.gd",
         "scripts/guard_loop/juvenile_shoal.gd",
         "tests/guard_life_test.gd",
         "tests/guard_juvenile_peer_test.gd",
         "tests/guard_juvenile_roaming_test.gd",
-        "logs/agent_workflow/g02_post_spawn/"
+        "logs/agent_workflow/g02_post_spawn/",
+        "scripts/opening/opening_juveniles.gd",
+        "logs/agent_workflow/o15_opening_shoal/summary.md",
+        "tests/opening_juvenile_swim_test.gd",
+        "logs/agent_workflow/o16_opening_swim/summary.md",
+        "logs/agent_workflow/o18_initial_shoal/summary.md"
     ],
     "parameter_ids": [
         "PAR-FLOW-JUVENILE-GROUP-MEMBER-RADIUS-M",
@@ -3748,7 +3829,8 @@
         "PAR-FLOW-JUVENILE-GROUP-SWIM-SPEED-LIMIT-MPS"
     ],
     "design_status": "PROPOSED",
-    "runtime_status": "同入口两次 900 秒回放均在东侧水道和下游换位、交错停歇。两次 1200 秒回放通过窄道、净空、离群半径与游速检查。停歇同伴避让三项通过。窗口观感 UNVERIFIED。"
+    "runtime_status": "同入口两次 900 秒回放均在东侧水道和下游换位、交错停歇。两次 1200 秒回放通过窄道、净空、离群半径与游速检查。停歇同伴避让三项通过。窗口观感 UNVERIFIED。 O16 三种子各四只幼体前三秒移动约 0.16–0.96 m，群中心漂移小于 0.000004 m。 O18 无窗口覆盖未确认和姿势未就绪，20 秒内持续可见位移，群中心与原半径按定向用例复核。实窗观感 UNVERIFIED。",
+    "explanation": "首幕一出现，四只幼体便在固定群中心附近探索。等待 Enter 或校准时也继续短游。探索到达目标后重新选择活动，个体错开停歇。"
 },
 {
     "formula_id": "F-G02-JUVENILE-WATER-POSE",
@@ -3757,18 +3839,20 @@
     "expression": "水线局部高度 = lerp(骨盆高度, 头骨高度, 水线比例)。展示世界高度 = max(水底 − 网格最低点 × 展示比例, 水面 − 水线局部高度 × 展示比例 + 起伏 − 恐惧权重 × 下沉量)。",
     "operations": [
         "每物理帧采样实际水平位移与偏航变化，用实际时间和已有游速/转向上限做归一化，限制观测比例。",
-        "按 1 − exp(−响应 × dt) 混合速度和角速度。由活动强度在基础频率区间插值，分节尾波、交替四肢划水和连续侧倾施加在 P04 基础姿势上。",
+        "按 1 − exp(−响应 × dt) 混合速度和角速度。常规划水强度受防御姿势衰减。第七幕将相同响应下的实际护送速度与衰减后的强度取较大值，再决定频率、分节尾波、交替四肢划水和侧倾。结束护送后按同一响应收势。",
         "头颈侧摆为划水相位与静浮低频侧看的叠加，按恐惧反向衰减并带入实际转向。颈骨旋转带动头骨位置。",
         "警报开启以两倍响应混入持续防御姿势，另加 sin(π × clamp(过时 / 惊缩时长, 0, 1)) 的单次脉冲。保持警报时收肢、卷尾和沉低持续到解除。"
     ],
     "rounding": "米、秒和弧度以浮点计算。",
     "limits": "变更仅作用于模型及骨骼。视觉变量不驱动物理位姿、命中判定或生命。",
-    "use_conditions": "守护副本五只幼体的水中展示，冻结命令驱动受惊。",
-    "example": "当前比例 2.25，受惊层附加下沉为 0.066 m，水底夹紧优先。定向样本持续态含起伏差约下降 0.071 m，头骨仍在水面上。直游时吻端展示局部横向峰峰值约 0.057 m。",
+    "use_conditions": "守护和开场水中幼体。警报状态驱动防御姿势，第七幕护送同时保持划水。",
+    "example": "当前比例 2.25，受惊层附加下沉为 0.066 m，水底夹紧优先。定向样本持续态含起伏差约下降 0.071 m，头骨仍在水面上。直游时吻端展示局部横向峰峰值约 0.057 m。 受惊权重和游速采样均为 1 时，常规警戒划水强度为 0.18，稳定护送阶段的划水强度为 1。",
     "sources": [
         "scripts/guard_loop/juvenile_water_visual.gd",
         "scripts/guard_loop/guard_map.gd",
-        "logs/agent_workflow/g02_juvenile_expression/final-expression-engine.log"
+        "logs/agent_workflow/g02_juvenile_expression/final-expression-engine.log",
+        "tests/opening_juvenile_swim_test.gd",
+        "logs/agent_workflow/o16_opening_swim/summary.md"
     ],
     "parameter_ids": [
         "PAR-PRESENTATION-GUARD-JUVENILE-WATERLINE-BLEND",
@@ -3787,7 +3871,8 @@
         "PAR-FLOW-JUVENILE-GROUP-TURN-SPEED-DEGREES"
     ],
     "design_status": "PROPOSED",
-    "runtime_status": "Godot 4.7.2 正常入口 35 项通过，含直游头骨和吻端实际摆动、静浮侧看、即时惊缩与持续恐惧、收势和解冻。窗口观感 UNVERIFIED。"
+    "runtime_status": "Godot 4.7.2 正常入口 35 项通过，含直游头骨和吻端实际摆动、静浮侧看、即时惊缩与持续恐惧、收势和解冻。窗口观感 UNVERIFIED。 O16 第七幕五只持续警报时均测到实际尾骨摆动，窗口观感 UNVERIFIED。",
+    "explanation": "开场第七幕以护送速度维持划水，尾巴和四肢继续摆动。警报姿态、转向、水线及收势仍由同一水中动画处理。"
 },
 {
     "formula_id": "F-G02-GUARD-DEATH-POSE",
@@ -4196,17 +4281,18 @@
 {
     "formula_id": "F-G04-MOTHER-BITE-FIT",
     "system": "encounters",
-    "title": "守护副本母鳄吻端拟合与 P11 受击",
-    "expression": "吻端 Z = P11 母体头盒前缘 Z × 当前展示比例。粗筛半径 = max(原半径, 吻端偏移长度 + P08 扫掠半径 + 受击圆柱包络半对角 + 可选偏移长度)。",
+    "title": "开场和守护母鳄吻端拟合、咬击范围与受击",
+    "expression": "吻端 Z = P11 母体头盒前缘 Z × 当前展示比例。宽扫掠盒横向 ±half_width，高度 ±radius，局部 Z 范围 [mouth_z - radius, mouth_z + rear_tolerance]。粗筛半径 = max(默认半径, 吻端盒最远角距离 + 目标包络半对角 + 偏移长度)。",
     "operations": [
+        "每段沿碰撞解算后的实际动作轨迹推进定向宽扫掠盒。前向夹角左右各 45°，地形遮挡仍阻断候选。",
         "获准成员的实体持有受击区和 P14 核心。全动作扫掠、前向限制、障碍射线及单口单目标照常判定。",
         "有效接触经 CombatResolver 到受击成员与 P11 协调器。合法贴合由闭颌阶段及原 P11 时长结束，视觉偏移受原净空限制。",
         "已受理致死的蜥在等待或活动反应期间继续受击计时。释放后确认死亡，首杀由同组结算，接触语义由 FeedbackManager 报出。"
     ],
     "rounding": "米、秒，实际计算使用浮点数。",
     "limits": "粗筛半径用于排除候选。实际命中由动画根位移、方向、目标形状及遮挡决定。贴合要求同介质及净空。",
-    "use_conditions": "守护副本 P06 母体与真实 P10 蜥。",
-    "example": "展示比例 2.5 时吻端 Z = -3.5875 m，粗筛约 5.13886 m。种子 37 水面从 4.28466 m 起手有效命中，贴合和松口各一次。其他方位、陆地距离与窗口观感 UNVERIFIED。",
+    "use_conditions": "开场和守护母鳄。守护 P10 蜥的 P11 贴合按既有接触逻辑触发。",
+    "example": "展示比例 2.5 时吻端 Z = −3.5875 m。扫掠横向 ±2.45 m，纵向 −4.2375 至 −2.3875 m，高度 ±0.65 m。实测吻端最大偏侧 2.14 m、方向角 39.25°；白木粗筛实读约 5.7965 m。",
     "sources": [
         "scripts/animal/main_mother_bite.gd",
         "scripts/animal/main_bite_reactions.gd",
@@ -4214,7 +4300,13 @@
         "scripts/guard_loop/guard_tegu_pack.gd",
         "resources/animal/p11_collision_fit.tres",
         "resources/animal/p11_bite_reaction.tres",
-        "tests/guard_tegu_test.gd"
+        "tests/guard_tegu_test.gd",
+        "resources/animal/guard_mother_bite_settings.tres",
+        "scripts/guard_loop/guard_loop.gd",
+        "scripts/animal/bite_settings.gd",
+        "scripts/animal/mouth_sweep.gd",
+        "scripts/opening/opening_rescue.gd",
+        "logs/agent_workflow/o23_mother_bite_reach/summary.md"
     ],
     "parameter_ids": [
         "PAR-ENCOUNTERS-P08-BITE-MOUTH_OFFSET_M",
@@ -4228,10 +4320,12 @@
         "PAR-PRESENTATION-P11-BITE-REACTION-LIMP_ANGLE_RAD",
         "PAR-PRESENTATION-MAIN-MOTHER-P06-VISUAL-SCALE",
         "PAR-ENCOUNTERS-ENEMY-HIT_REACT_SECONDS",
-        "PAR-ENCOUNTERS-GUARD-TEGU-BODY-SIZE-M"
+        "PAR-ENCOUNTERS-GUARD-TEGU-BODY-SIZE-M",
+        "PAR-ENCOUNTERS-P08-BITE-MOUTH_HALF_WIDTH_M",
+        "PAR-ENCOUNTERS-P08-BITE-MOUTH_REAR_TOLERANCE_M"
     ],
     "design_status": "PROPOSED",
-    "runtime_status": "同入口 G04 两次 29/29。Main P14 近身接触 9/9。设备、实际窗口与守护陆地边界 UNVERIFIED。"
+    "runtime_status": "Godot 4.7.2 60 Hz。两场景各三档游速、双向各采样 240 帧。两场景实际咬合的左右、前方、遮挡、侧向超界和背后定向 12/12。实窗和设备 UNVERIFIED。"
 },
 {
     "formula_id": "F-G05-GUARD-JAGUAR",
@@ -4305,8 +4399,9 @@
     "formula_id": "F-G06-GUARD-ENCOUNTER-CLOCK",
     "system": "flow",
     "title": "守护副本刷蜥、首豹与豹补位",
-    "expression": "水平距离 r = |xz(母体实际位置 − 实时幼体群中心)|。蜥截止点 = 该情境在本轮第一次出现的单调时刻 + 基础时长（留守、出击离巢或普通离巢）+ 第一次抽取的额外等待。首豹截止点 = 本局开局单调时刻 + 首豹基础等待 + 一次随机附加等待。豹补位截止点 = 死亡或活体抵达出口的处置时刻 + 对应基础等待 + 一次随机附加等待。",
+    "expression": "水平距离 r = |xz(母体实际位置 − 实时幼体群中心)|。蜥截止点 = 该情境在本轮第一次出现的单调时刻 + 基础时长（留守、出击离巢或普通离巢）+ 第一次抽取的额外等待。首豹截止点 = 初始刷新起点 + 首豹基础等待 + 一次随机附加等待。豹补位截止点 = 死亡或活体抵达出口的处置时刻 + 对应基础等待 + 一次随机附加等待。",
     "operations": [
+        "初始刷新起点供首轮留守刷蜥与首豹共用。独立守护取开局单调时刻，同场入口取第九幕实际团聚完成的单调时刻。进入守护水域前禁止生成，带队耗时计入倒数。开场重来清除已有初始倒数。",
         "泰加蜥累计时间 = (暂停时刻，或未暂停时的当前单调时刻) − 已完成的暂停总时长。以该时间记录各情境起点、计算刷蜥和重试截止点、显示剩余时间。暂停期间禁止自动刷蜥。豹与警报喘息仍用真实单调时间。",
         "本帧警报仲裁后采样实际水平距离。离巢首帧按同一群中心比较母体实际步进的前后位置，离群水平距离平方须严格增加。普通离巢期间只要母体仍在界外，也可判定出击。两种情况都要求同一豹仍可感知。将本帧实际步进与从步进起点指向记录豹位的两个水平向量取无符号夹角，夹角不大于配置上限时锁定出击。角度配置转换为弧度后比较。静止或仅转身时没有实际水平步进。",
         "在自动刷出一组之前，回巢或在普通与出击之间变更时切换为对应情境的截止点。每种情境仅首次出现时从 0 到 max(0, 随机额外等待上限) 均匀抽取一次。重入使用该情境原起点和原抽取。已消费则保留本次离巢原名额。菜单读取所选截止点。",
@@ -4316,14 +4411,15 @@
     ],
     "rounding": "单调秒和水平米，抽取与判定不取整。菜单按一位小数显示。达到截止点的第一个合格物理帧执行。",
     "limits": "蜥普通离巢、留守、出击基础分别为 15、30、45 s，额外等待默认为 0–15 s。豹首刷基础 30 s，补位基础 45 s。两者额外等待均为 0–15 s。离巢边界严格大于。试玩出击夹角上限 120° 含等号。警报和喘息锁定期间停止刷蜥及豹的自动补位。首豹和 Y 允许在外围生成，实际进圈仍走原门禁。",
-    "use_conditions": "G06 守护正常入口，首豹与已处置名额的普通远刷。",
-    "example": "若 t=100 s 普通离巢抽到 6 s，截止为 t=121 s。t=110 s 首次出击又抽到 6 s，出击截止为 t=161 s。若 t=120 s 出击击杀且强警报解除，母体已在界外，改判普通离巢时沿用旧截止点，t=135 s 喘息结束时才重置。若此时抽到 6 s，新截止为 t=156 s。如果母体先回巢并在 t=126 s 实际游出、判为普通离巢，改为在 t=126 s 重置，抽到 6 s 则截止为 t=147 s。首豹若从 t=100 s 起抽到额外 5 s，首刷截止 t=135 s。若豹在 t=120 s 死亡且抽到额外 5 s，则补位截止 t=170 s。",
+    "use_conditions": "独立守护入口与九幕开场接续守护，首豹与已处置名额的普通远刷。",
+    "example": "若 t=100 s 普通离巢抽到 6 s，截止为 t=121 s。t=110 s 首次出击又抽到 6 s，出击截止为 t=161 s。若 t=120 s 出击击杀且强警报解除，母体已在界外，改判普通离巢时沿用旧截止点，t=135 s 喘息结束时才重置。若此时抽到 6 s，新截止为 t=156 s。如果母体先回巢并在 t=126 s 实际游出、判为普通离巢，改为在 t=126 s 重置，抽到 6 s 则截止为 t=147 s。若 t=100 s 完成开场团聚，留守蜥和首豹均抽到额外 5 s，则截止均为 t=135 s。队尾 t=141 s 抵达时才可按既有门禁执行。若豹在 t=120 s 死亡且抽到额外 5 s，则补位截止 t=170 s。",
     "sources": [
         "scripts/guard_loop/guard_encounter_clock.gd",
         "scripts/guard_loop/guard_jaguar.gd",
         "scripts/guard_loop/guard_sortie.gd",
         "scripts/guard_loop/guard_alarm.gd",
         "scripts/guard_loop/guard_tegu_pack.gd",
+        "scripts/opening/opening_downstream.gd",
         "tests/guard_sortie_clock_test.gd"
     ],
     "parameter_ids": [
@@ -4346,8 +4442,16 @@
         "PAR-ENCOUNTERS-GUARD-JAGUAR-SPAWN-MIN-RADIUS-M"
     ],
     "design_status": "PROPOSED",
-    "runtime_status": "历史守护正常入口 117/117。2026-12-02 Godot 4.7.2 同入口 26/26，验证首刷、原两种补位及 Y 优先填位。120° 等号、实窗和设备 UNVERIFIED。",
+    "runtime_status": "Godot 4.7.2 独立守护 117/117，同场完整键盘 37/37，刷新起点和入场门禁 5/5，通过两种自动首刷及重开。120° 等号、实窗和设备 UNVERIFIED。",
     "history": [
+        {
+            "date": "2026-12-02",
+            "commit": "fafef95 + O10 guard systems workspace",
+            "before": "同场入口在母幼抵达守护水域时起算",
+            "after": "同场入口在第九幕团聚完成时起算，母幼到齐后才允许生成",
+            "reason": "用户要求保留开场并在开场结束后开始计时。",
+            "approval": "CONFIRMED"
+        },
         {
             "date": "2026-12-02",
             "commit": "55aa694 + G06 first natural jaguar workspace",
@@ -4445,5 +4549,42 @@
             "approval": "重置时机 CONFIRMED，数值无调整。"
         }
     ]
+},
+{
+    "formula_id": "F-WORLD-OPENING-RIVER-JOIN",
+    "system": "world",
+    "title": "开场与守护河口连续岸坡和床面",
+    "explanation": "合场实例裁掉重叠的原湾尾段和守护外缘地形。以贴水断面的同一张三角网格生成岸坡、河床和碰撞。",
+    "expression": "seam_z = opening_water_z + opening_water_length / 2；row_z = seam_z + distance；west/east_x = mouth_x + row_offset；crest_y = surface_y + crest_offset；join_water = (guard_outline OR opening_inlet) AND guard_water_column；floor_y = lerp(lerp(upstream_bed_y + 0.02, surface_y − mid_depth, smoothstep(first_row, 0, distance)), surface_y − end_depth, smoothstep(2.3, last_row, distance))。",
+    "operations": [
+        "只在开场合场实例里裁短原两岸和湾床，换出守护侧外缘碰撞并隐藏旧平底板。",
+        "对每个断面依次连接干岸、斜坡、水线、浅滩和床面。按纵向渐变混合上下游颜色。下游岸肩在支路前随横断面下降到母鳄可游深度。颜色随沉入水下的岸顶过渡到环境底色。",
+        "可见网格生成同位置的三角面碰撞。加宽接缝两岸与下游西侧展开段。守护的入口区与原轮廓取并集，然后执行水面检查和躯干扫掠。",
+        "沿新岸线接续已有树木与芦苇，守护独立入口不做合场变换。"
+    ],
+    "rounding": "坐标、断面和床深采用浮点米。断面之间为共边三角面。",
+    "limits": "合场局部河口；母体与幼体仍沿原水道进入守护。",
+    "use_conditions": "开场已加载相邻的嵌入守护地图，独立守护未调用构建。",
+    "example": "开场水域止于 Z≈106.70 m。断面从 Z≈88.70 m 持续到 Z≈123.70 m。水线从 5.59 m 加宽至 7.79 m，守护侧的河口水域矩形宽 8.35 m。下游 9.8 与 13 m 断面的岸肩分别在水下 0.65 与 0.92 m。",
+    "sources": [
+        "scenes/opening/opening_sequence.tscn",
+        "scripts/opening/opening_river_visuals.gd",
+        "scripts/opening/opening_downstream.gd",
+        "logs/agent_workflow/o27_natural_river_join/summary.md",
+        "logs/agent_workflow/o29_guard_passages/summary.md",
+        "tests/opening_controls_test.gd",
+        "logs/agent_workflow/o32_join_traversal/summary.md"
+    ],
+    "parameter_ids": [
+        "PAR-WORLD-OPENING-RIVER-BANK-SECTIONS",
+        "PAR-WORLD-OPENING-RIVER-BED-DEPTH-M",
+        "PAR-WORLD-OPENING-RIVER-INLET-BOUNDS",
+        "PAR-WORLD-OPENING-BAY-WATER-SIZE",
+        "PAR-WORLD-OPENING-BAY-DEEP-BED-Y",
+        "PAR-WORLD-OPENING-BAY-WATER-BOTTOM-MASK",
+        "PAR-WORLD-OPENING-BAY-DOWNSTREAM-ROUTE-POINTS"
+    ],
+    "design_status": "PROPOSED",
+    "runtime_status": "O32 通过连接水道 12/12、床面 387 点、原入场 4/4 与开场控制 56/56。完整实窗和设备 UNVERIFIED。"
 }
 ]

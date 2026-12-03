@@ -33,7 +33,7 @@ var _checked: Dictionary = {}
 func setup(route_source: Node3D, area_source: Node3D, nest_position: Vector3) -> void:
 	routes = route_source
 	semantic_zones = area_source
-	terrain = routes.get_node("../../TerrainRoot")
+	terrain = routes._terrain
 	home = routes.anchor("F", "jaguar")
 	nest = nest_position
 	_corridors.clear()

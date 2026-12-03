@@ -86,6 +86,16 @@ func _quick_turn_clear(yaw: float) -> bool:
 		_head_step_clear(_head_pose(_pose(rotation.y, Vector3.ZERO)), _head_pose(_pose(yaw, Vector3.ZERO))))
 
 
+func _release_advisory_contact(yaw: float, shift: Vector3) -> bool:
+	# Only the terrain snout guide may yield during contact recovery.
+	if not _head_guard_enabled() or not (_head_body.collision_mask & obstacle_mask):
+		return false
+	var pose := _pose(yaw, Vector3.ZERO)
+	if water_route.is_valid() and not water_route.call(pose, pose.translated(shift)):
+		return false
+	return super._path_clear(yaw, shift, Vector3.ZERO, {})
+
+
 func _path_clear(yaw: float, motion: Vector3, offset: Vector3, touching: Dictionary) -> bool:
 	if water_route.is_valid():
 		var start := _pose(yaw, offset)

@@ -1,9 +1,9 @@
 extends Node3D
-## Composition root for the guard copy. The legacy director is exclusive to Main.
+## Guard composition for independent play or the river reached from the opening.
 
 signal objective_changed(id: String, description: String)
 
-const MotherMotor = preload("res://scripts/animal/main_mother_motor.gd")
+const MotherActions = preload("res://scripts/guard_loop/guard_mother_actions.gd")
 const JuvenileDisplay = preload("res://scenes/guard_loop/juvenile_water_visual.tscn")
 const GuardLife = preload("res://scripts/guard_loop/guard_life.gd")
 const JuvenileGroup = preload("res://scripts/guard_loop/juvenile_group.gd")
@@ -17,6 +17,7 @@ const EncounterClock = preload("res://scripts/guard_loop/guard_encounter_clock.g
 @export_range(0.1, 1.0, 0.01) var mother_p06_body_width_scale := 0.65
 @export var mother_p06_body_z_bounds_m := Vector2(-1.75, -0.15)
 @export var mother_p13_pose_settings: Resource = preload("res://resources/animal/p13_terrain_pose.tres")
+@export var mother_bite_settings: Resource = preload("res://resources/animal/guard_mother_bite_settings.tres")
 @export var reunion_radius_m := 3.2
 @export var pursuit_distance_m := 8.0
 @export var pursuit_seconds := 4.0
@@ -40,8 +41,8 @@ const JAGUAR_CUES: Array[AudioStreamWAV] = [
 	preload("res://assets/audio/guard/jaguar_water_step_04.wav"),
 ]
 
-@onready var gateway = $InputGateway
-@onready var mother = $MotherPlaceholder
+@onready var gateway = $InputGateway if _opening == null else _opening.gateway
+@onready var mother = $MotherPlaceholder if _opening == null else _opening.mother
 @onready var map = $GuardMap
 @onready var combat = $CombatResolver
 @onready var splash = $SplashEscape
@@ -56,6 +57,7 @@ const JAGUAR_CUES: Array[AudioStreamWAV] = [
 @onready var encounter_clock: EncounterClock = $GuardEncounterClock
 
 var sortie := preload("res://scripts/guard_loop/guard_sortie.gd").new()
+var mother_actions := MotherActions.new()
 var pursuit := preload("res://scripts/guard_loop/guard_pursuit.gd").new()
 var _juveniles: Array[Node3D] = []
 var _juvenile_displays: Array[Node3D] = []
@@ -73,15 +75,139 @@ var _jaguar_twig_wait := -1.0
 var _jaguar_twig_rng := RandomNumberGenerator.new()
 var spatial_hearing := preload("res://scripts/feedback/spatial_hearing.gd").new()
 var jaguar_calls := preload("res://scripts/feedback/jaguar_calls.gd").new()
+var opening_completed := false
+var _opening: Node3D
+var _camera_view: Dictionary
+var _opening_view: Dictionary
+var _playtest_menu: CanvasLayer
+var _directed_alarm_juveniles: Array[Node3D] = []
+
+
+func prepare_embedded(opening: Node3D) -> void:
+	_opening = opening
+	_camera_view = $CameraRig.level_view()
+	var standalone_gateway = $InputGateway
+	standalone_gateway.pose.free()
+	standalone_gateway.controller.free()
+	for node in [$InputGateway, $MotherPlaceholder, $MainCamera, $CameraRig, $Sun, $DebugOverlay]:
+		node.free()
+	for juvenile in $GuardMap.juvenile_anchors():
+		juvenile.free()
+	var unused_anchors: Array[NodePath] = []
+	$GuardMap.juvenile_paths = unused_anchors
+	$GameplayZones.mother_path = NodePath("../../Bay/Mother")
+	$GameplayZones.overlay_path = NodePath("../../DebugOverlay")
+	$ObjectiveUI.hide()
 
 
 func _ready() -> void:
-	mother._motor = MotherMotor.install(mother, true, mother_p06_body_width_scale, mother_p06_body_z_bounds_m, true)
 	map.install_water(mother.obstacle_mask)
-	mother._motor.restrict_to_water(map.allows_water_move)
-	splash.setup(mother, map, noise, [], _can_splash)
-	splash.splashed.connect(feedback.splash_released)
-	_bite_available = bite.bind_actor(mother, mother._motor, combat, splash, map.water_plane, mother_p06_visual_scale)
+	bite.settings = mother_bite_settings
+	mother_actions.combat = combat
+	mother_actions.bite = bite
+	mother_actions.splash = splash
+	mother_actions.noise = noise
+	mother_actions.feedback = feedback
+	if _opening == null:
+		mother_actions.bind(mother, gateway, map, map.water_plane, _can_splash, map.allows_water_move,
+			mother_p06_visual_scale, mother_p06_body_width_scale, mother_p06_body_z_bounds_m, true)
+	else:
+		mother_actions.bind(mother, gateway, null, _opening.get_node("Bay/Water/Surface"),
+			_opening._in_water, _opening._allows_water_move, _opening.mother_visual_scale,
+			_opening.mother_body_width_scale, _opening.mother_body_z_bounds_m, false)
+	_bite_available = mother_actions.bite_available
+	if _opening != null:
+		alarm.set_directed(true)
+	encounter_clock.bind(self)
+	_wire_runtime()
+	feedback.water_feedback.movement_loop = true
+	feedback.use_movement_audio(preload("res://assets/audio/Output 1-2.wav"))
+	if _opening == null:
+		_prepare_juvenile_displays(map.juvenile_anchors())
+		mother.reset_actor()
+		life.bind(mother, _juveniles)
+		_prepare_guard_encounters()
+		_enable_guard_encounters()
+		encounter_clock.start_initial_countdowns()
+	else:
+		$GameplayZones.set_process(false)
+		$GameplayZones.set_physics_process(false)
+		$GameplayZones.set_process_input(false)
+		_opening.camera_rig._create_canopy_proxies(_camera_view.foliage)
+
+
+func bind_directed_juveniles(group: Array[MeshInstance3D]) -> void:
+	var juveniles: Array[Node3D] = []
+	juveniles.assign(group)
+	_prepare_juvenile_displays(juveniles, true)
+	map.bind_juveniles(_juveniles)
+	life.bind(mother, _juveniles)
+	_prepare_guard_encounters()
+
+
+func begin_river() -> void:
+	_opening_view = _opening.camera_rig.level_view()
+	$ObjectiveUI._on_objective_changed("", "带幼体沿水道继续游。")
+	$ObjectiveUI.show()
+
+
+func reset_river() -> void:
+	if _opening_view.is_empty():
+		return
+	blend_river_view(0.0)
+	_opening_view.clear()
+	$ObjectiveUI.hide()
+
+
+func blend_river_view(weight: float) -> void:
+	_opening.camera_rig.blend_level_view(_opening_view, _camera_view, $GameplayZones, map.terrain, weight)
+
+
+func open_encounter_area(path: Curve3D) -> void:
+	alarm.set_directed(false)
+	clear_opening_reunion()
+	alarm.frame_resolved.disconnect(_advance_directed_alarm)
+	_outline.process_mode = Node.PROCESS_MODE_INHERIT
+	opening_completed = true
+	$ObjectiveUI._on_objective_changed("", "在幼体附近观察水面和岸边。")
+	$GameplayZones.set_process(true)
+	$GameplayZones.set_physics_process(true)
+	$GameplayZones.set_process_input(true)
+	gateway.use_guard_controls()
+	var routes = mother.routes
+	routes.debug_round = self
+	routes.configure_guard_graph(map.terrain)
+	routes.add_connected_channel(path)
+	mother._motor.enable_connected_swim()
+	mother._motor.restrict_to_water(_opening._allows_water_move)
+	splash.zones = map
+	splash.targets = []
+	if _bite_available:
+		bite.sweep.bindings.clear()
+	_enable_guard_encounters()
+
+
+func _wire_runtime() -> void:
+	spatial_hearing.name = "SpatialHearing"
+	spatial_hearing.listener = mother
+	feedback.add_child(spatial_hearing)
+	jaguar_calls.name = "JaguarCalls"
+	jaguar_calls.listener = mother
+	feedback.add_child(jaguar_calls)
+	gateway.reset_requested.connect(_dispatch_reset)
+	gateway.recalibration_requested.connect(_dispatch_interrupt)
+	gateway.motion_interrupted.connect(_dispatch_interrupt)
+	life.failed.connect(_on_guard_failed)
+	objective_changed.connect($ObjectiveUI._on_objective_changed)
+	alarm.alarm_started.connect(_on_alarm_started)
+	alarm.alarm_ended.connect(_on_alarm_ended)
+	if _opening != null:
+		alarm.frame_resolved.connect(_advance_directed_alarm)
+	alarm.frame_resolved.connect(_advance_reunion)
+	alarm.frame_resolved.connect(_advance_encounters)
+
+
+func _enable_guard_encounters() -> void:
 	if _bite_available:
 		# Combat sight rays must exclude the actual MotorBody, which is internal to the facade.
 		bite.legacy_attacker = bite.actor
@@ -91,46 +217,31 @@ func _ready() -> void:
 		bite_reactions.name = "BiteReactions"
 		add_child(bite_reactions)
 		bite_reactions.setup_guard(self)
-	feedback.adapter = gateway.controller
-	spatial_hearing.name = "SpatialHearing"
-	spatial_hearing.listener = mother
-	feedback.add_child(spatial_hearing)
-	jaguar_calls.name = "JaguarCalls"
-	jaguar_calls.listener = mother
-	feedback.add_child(jaguar_calls)
-	feedback.water_feedback.movement_loop = true
-	feedback.use_movement_audio(preload("res://assets/audio/Output 1-2.wav"))
-	gateway.reset_requested.connect(request_restart)
-	gateway.recalibration_requested.connect(_interrupt_motion)
-	gateway.motion_interrupted.connect(_interrupt_motion)
-	_juveniles = map.juvenile_anchors()
-	for index in _juveniles.size():
-		var display := JuvenileDisplay.instantiate()
-		_juveniles[index].add_child(display)
-		display.set_enabled(true, false)
-		display.begin_water_motion(map.water_plane.global_position.y, JuvenileGroup.SWIM_SPEED_LIMIT_MPS,
-			deg_to_rad(juvenile_group.turn_speed_degrees_per_sec), TAU * float(index) / _juveniles.size())
-		_juvenile_displays.append(display)
-	mother.reset_actor()
-	life.bind(mother, _juveniles)
-	life.failed.connect(_on_guard_failed)
-	juvenile_group.bind(map, mother, _juveniles, _mother_swim_clearance())
+	map.bind_juveniles(_juveniles)
+	juvenile_group.bind(map, mother, _juveniles, _mother_swim_clearance(), _opening != null)
+	if _playtest_menu != null:
+		_playtest_menu.show()
+		_playtest_menu.process_mode = Node.PROCESS_MODE_INHERIT
+		gateway.movement_noise_toggle_requested.connect(_toggle_movement_noise)
+
+
+func _prepare_guard_encounters() -> void:
+	# Prepare visuals during scene loading. Encounter updates still wait for arrival.
 	tegu_pack.bind(self)
 	jaguar.bind(self)
+	if _opening != null:
+		var loader = _opening.counter.jaguar.loader
+		if loader.player != null and loader.errors.is_empty() and loader.missing.is_empty():
+			jaguar.prepare_first_body(loader.player.get_animation_library(&""))
 	pursuit.bind(self)
 	sortie.bind(self)
 	sortie.sense_result.connect(_report_sensed_patrol)
-	encounter_clock.bind(self)
 	_outline.name = "JuvenileAlarmOutline"
+	if _opening != null:
+		_outline.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(_outline)
 	_outline.bind(_juvenile_displays)
-	alarm.alarm_started.connect(_on_alarm_started)
-	alarm.alarm_ended.connect(_on_alarm_ended)
-	alarm.frame_resolved.connect(_advance_reunion)
-	alarm.frame_resolved.connect(_advance_encounters)
-	objective_changed.connect($ObjectiveUI._on_objective_changed)
 	if OS.is_debug_build():
-		gateway.movement_noise_toggle_requested.connect(_toggle_movement_noise)
 		var ranges = preload("res://scripts/guard_loop/guard_range_preview.gd").new()
 		ranges.name = "GuardRangePreview"
 		ranges.bind(tegu_pack, jaguar, map.water_plane)
@@ -140,10 +251,31 @@ func _ready() -> void:
 		menu.restart_requested.connect(request_restart)
 		menu.collision_debug_requested.connect(func(): ranges.set_enabled(mother._motor.toggle_collision_debug()))
 		menu.movement_noise_toggle_requested.connect(_toggle_movement_noise)
+		menu.hide()
+		menu.process_mode = Node.PROCESS_MODE_DISABLED
+		_playtest_menu = menu
 		add_child(menu)
 
 
+func _prepare_juvenile_displays(juveniles: Array[Node3D], ease_in := false) -> void:
+	_juveniles = juveniles
+	for index in _juveniles.size():
+		var display := _juveniles[index].get_node_or_null("JuvenileVisual")
+		if display == null:
+			display = JuvenileDisplay.instantiate()
+			_juveniles[index].add_child(display)
+			display.set_enabled(true, false)
+		display.begin_water_motion(map.water_plane.global_position.y, JuvenileGroup.SWIM_SPEED_LIMIT_MPS,
+			deg_to_rad(juvenile_group.turn_speed_degrees_per_sec), TAU * float(index) / _juveniles.size(), ease_in)
+		_juvenile_displays.append(display)
+
+
 func _physics_process(delta: float) -> void:
+	if _is_directed():
+		_opening.advance_directed_frame(delta)
+		if not get_tree().paused:
+			_opening.rescue.advance(delta)
+		return
 	if not can_spawn():
 		_advance_mother_death(delta)
 		_sample_juvenile_water(delta)
@@ -156,27 +288,24 @@ func _physics_process(delta: float) -> void:
 	var interrupted: bool = intent.get("motion_paused", false) or intent.source == "unfocused"
 	var returning: bool = mother.returning
 	if returning:
-		mother.update_return_center(to_local(juvenile_group._center()))
-	var trigger_controls: bool = gateway.mode == "live_hardware" and not interrupted and not returning
-	feedback.update_attack_controls(trigger_controls, intent.get("attack_released", false))
+		mother.update_return_center(mother.get_parent_node_3d().to_local(juvenile_group._center()))
+	mother_actions.update_attack_controls(intent, not interrupted and not returning)
 	if interrupted and _bite_available:
 		bite.clear_water_request()
 	var before: Vector3 = mother.global_position
 	var yaw_before: float = mother.global_rotation.y
-	mother.advance(intent, delta)
+	mother_actions.advance_motion(intent, delta)
 	if returning and mother.return_path_reason.begins_with("path_unreachable:"):
 		mother.cancel_return()
 	var position_now: Vector3 = mother.global_position
-	var context: Dictionary = map.get_exposure_at(position_now)
-	var travel := position_now - before
-	feedback.update_environment(delta, Vector2(travel.x, travel.z).length() / maxf(delta, 0.001),
-		mother.continuous_speed_limit_mps(), context, not interrupted)
+	if _opening != null:
+		_opening.downstream.update_view()
+	var context := sample_swim_feedback(before, delta, not interrupted)
 	_update_juvenile_feedback(delta, interrupted, respite)
 	noise.sample(position_now, position_now.distance_to(before) / delta,
 		false, delta, context.noise_multiplier, mother.get_instance_id())
-	splash.advance(intent, delta, not interrupted and not returning and combat.stage == combat.Stage.READY)
+	mother_actions.advance_actions(intent, delta, not interrupted and not returning)
 	if _bite_available:
-		bite.advance_main(delta)
 		bite.sample_terrain(delta, interrupted)
 	for slot in jaguar.slots():
 		if can_spawn():
@@ -197,14 +326,13 @@ func _physics_process(delta: float) -> void:
 	var chained: String = mother.take_chained_attack()
 	if not chained.is_empty() or (_bite_available and bite.take_water_request()) \
 			or (intent.attack_pressed and not mother.is_dashing()):
-		var accepted: bool = bite.request_main() if _bite_available else combat.request_attack()
-		if accepted:
+		if mother_actions.request_attack():
 			pursuit.begin_attack(combat.attack_id)
 			feedback.attack_triggered("normal")
 	if not _bite_available:
 		var targets: Array = tegu_pack.members.duplicate()
 		targets.append_array(jaguar.live_actors())
-		combat.advance(delta, mother, targets)
+		mother_actions.resolve_fallback(delta, targets)
 
 
 func _start_forced_return() -> void:
@@ -215,39 +343,80 @@ func _start_forced_return() -> void:
 	else:
 		combat.reset()
 	sortie.finish_excursion()
-	mother.begin_return(to_local(juvenile_group._center()), reunion_radius_m)
+	mother.begin_return(mother.get_parent_node_3d().to_local(juvenile_group._center()), reunion_radius_m)
 	feedback.report_guard_event(&"forced_return", &"guard")
 
 
-func _sample_juvenile_water(delta: float) -> void:
+func sample_swim_feedback(before: Vector3, delta: float, allowed: bool) -> Dictionary:
+	var position_now: Vector3 = mother.global_position
+	var context: Dictionary = map.get_exposure_at(position_now)
+	var speed := (position_now - before).slide(Vector3.UP).length() / maxf(delta, 0.001)
+	feedback.update_environment(delta, speed, mother.continuous_speed_limit_mps(), context, allowed)
+	return context
+
+
+func reset_juvenile_samples() -> void:
+	for display in _juvenile_displays:
+		display.reset_travel_sample()
+
+
+func _sample_juvenile_water(delta: float, water_at := Callable()) -> void:
 	var frightened := life.active and juvenile_group.is_alarm_frozen()
+	var opening_shoal = _opening.opening_juveniles if _is_directed() else null
+	var escorting: bool = opening_shoal != null and opening_shoal.is_escorting()
 	for index in _juvenile_displays.size():
 		var display := _juvenile_displays[index]
 		if is_instance_valid(display):
-			var surface: Dictionary = map.surface_at(_juveniles[index].global_position)
-			display.sample_water_motion(surface, frightened, delta)
+			var juvenile := _juveniles[index]
+			var point := juvenile.global_position
+			var surface: Dictionary = water_at.call(point) if water_at.is_valid() else map.surface_at(point)
+			var shoal_alarm: bool = opening_shoal != null and opening_shoal.is_shoal_alarm_member(juvenile)
+			display.sample_water_motion(surface, frightened or shoal_alarm or juvenile in _directed_alarm_juveniles,
+				delta, escorting)
 
 
 func _advance_encounters() -> void:
 	var delta := get_physics_process_delta_time()
-	if can_spawn():
+	if not _is_directed() and can_spawn():
 		jaguar.try_special_spawn()
 		sortie.resolve()
 		encounter_clock.advance()
 	_update_jaguar_twig(delta)
-	if alarm.species != &"" and alarm.species != GuardAlarm.JAGUAR:
+	var actors := _audible_jaguars()
+	if actors.is_empty() or (alarm.species != &"" and alarm.species != GuardAlarm.JAGUAR):
 		jaguar_calls.stop_calls()
-	elif can_spawn():
-		var finish: bool = jaguar.can_finish_preparation_call(jaguar_calls.preparation_emitter(), jaguar_calls.preparation_committed)
-		jaguar_calls.update_calls(delta, jaguar.live_actors(), feedback.audio_gain, jaguar.attack_preparation_actor(), finish)
+		return
+	var preparing: Node3D
+	var finish := false
+	if _is_directed():
+		var actor = actors.front()
+		if alarm.has_source(actor):
+			var stage: int = actor.attack.stage
+			if stage == actor.attack.Stage.WINDUP or _opening.jaguar_is_preparing_attack():
+				preparing = actor
+			finish = jaguar_calls.preparation_emitter() == actor and (jaguar_calls.preparation_committed
+				or stage in [actor.attack.Stage.ACTIVE, actor.attack.Stage.RECOVERY])
+	else:
+		preparing = jaguar.attack_preparation_actor()
+		finish = jaguar.can_finish_preparation_call(jaguar_calls.preparation_emitter(), jaguar_calls.preparation_committed)
+	jaguar_calls.update_calls(delta, actors, feedback.audio_gain, preparing, finish)
+
+
+func _audible_jaguars() -> Array[Node3D]:
+	if not _is_directed():
+		return jaguar.live_actors() if can_spawn() else []
+	var actor = _opening.counter.jaguar
+	if life.active and not get_tree().paused and actor.active_in_level and actor.is_visible_in_tree():
+		return [actor]
+	return []
 
 
 func _update_jaguar_twig(delta: float) -> void:
-	if not can_spawn() or not sortie.is_still() or alarm.species != &"" \
+	if not sortie.is_still() or alarm.species != &"" \
 			or _reunion_haptic_active or _reunion_gathering:
 		_clear_jaguar_twig()
 		return
-	var actors: Array[Node3D] = jaguar.live_actors()
+	var actors := _audible_jaguars()
 	if actors.is_empty():
 		_clear_jaguar_twig()
 		return
@@ -273,6 +442,11 @@ func _clear_jaguar_twig() -> void:
 	feedback.stop_jaguar_twig_haptic()
 	if spatial_hearing.source == &"jaguar_twig":
 		spatial_hearing.clear_cue()
+
+
+func clear_jaguar_audio() -> void:
+	jaguar_calls.stop_calls()
+	_clear_jaguar_twig()
 
 
 func _report_sensed_patrol(candidate: Node3D) -> void:
@@ -304,7 +478,7 @@ func guard_status() -> Dictionary:
 
 ## The round gate. Tegu producers also need alarm.can_spawn_tegu().
 func can_spawn() -> bool:
-	return life.active and not _restart_pending
+	return (_opening == null or opening_completed) and life.active and not _restart_pending
 
 
 func toggle_fear_preview() -> void:
@@ -315,6 +489,10 @@ func toggle_fear_preview() -> void:
 
 func _on_alarm_started(species: StringName) -> void:
 	_clear_jaguar_twig()
+	if _is_directed():
+		clear_opening_reunion()
+		feedback.report_guard_event(&"alarm_started", _alarm_quality(species))
+		return
 	spatial_hearing.stop_reunion_calls()
 	_fear_preview = false
 	_reunion_gathering = false
@@ -327,6 +505,28 @@ func _on_alarm_started(species: StringName) -> void:
 	_outline.set_alarm(true)
 	_update_juvenile_alarm_audio(species, juvenile_group._center())
 	feedback.report_guard_event(&"alarm_started", _alarm_quality(species))
+
+
+func _advance_directed_alarm() -> void:
+	if not _is_directed() or alarm.species == &"":
+		return
+	var juveniles := alarm.directed_juveniles()
+	if juveniles != _directed_alarm_juveniles:
+		_directed_alarm_juveniles = juveniles
+		var indices: Array[int] = []
+		for index in _juveniles.size():
+			if _juveniles[index] in juveniles:
+				indices.append(index)
+		_outline.set_alarm(not indices.is_empty(), indices)
+	if juveniles.is_empty() or get_tree().paused:
+		return
+	var center := Vector3.ZERO
+	for juvenile in juveniles:
+		center += juvenile.global_position
+	center /= juveniles.size()
+	_update_juvenile_alarm_audio(alarm.species, center)
+	var delta := get_physics_process_delta_time()
+	feedback.update_juvenile_haptic(delta, spatial_hearing.locate(center), _alarm_quality(alarm.species))
 
 
 func _update_juvenile_alarm_audio(species: StringName, center: Vector3) -> void:
@@ -347,11 +547,9 @@ func _update_juvenile_feedback(delta: float, interrupted: bool, respite: bool) -
 	elif spatial_hearing.source == &"juvenile_alarm":
 		spatial_hearing.clear_cue()
 	if not interrupted and _reunion_haptic_active:
-		quality = &"gentle"
-		center = juvenile_group._center()
-		spatial_hearing.update_reunion_calls(delta, center, feedback.audio_gain)
-	else:
-		spatial_hearing.stop_reunion_calls()
+		_play_reunion_feedback(delta, juvenile_group._center())
+		return
+	spatial_hearing.stop_reunion_calls()
 	var sample := spatial_hearing.locate(center) if quality != &"" else {}
 	feedback.update_juvenile_haptic(delta, sample, quality)
 
@@ -360,13 +558,21 @@ func _on_alarm_ended(species: StringName) -> void:
 	feedback.update_juvenile_haptic(0.0, {})
 	if spatial_hearing.source == &"juvenile_alarm":
 		spatial_hearing.clear_cue()
-	_reunion_pending = true
-	juvenile_group.set_alarm_frozen(false)
+	_directed_alarm_juveniles.clear()
+	if _is_directed():
+		if species == GuardAlarm.JAGUAR and _opening.reunion.is_refuge_reunion_beat():
+			arm_opening_reunion()
+	else:
+		_reunion_pending = true
+		juvenile_group.set_alarm_frozen(false)
 	_outline.set_alarm(false)
 	feedback.report_guard_event(&"alarm_ended", _alarm_quality(species))
 
 
 func _advance_reunion() -> void:
+	if _is_directed():
+		_advance_opening_reunion()
+		return
 	if not can_spawn() or alarm.species != &"" or _fear_preview:
 		return
 	if _reunion_gathering and juvenile_group.is_gathered():
@@ -374,13 +580,65 @@ func _advance_reunion() -> void:
 		juvenile_group.set_safe_approach(false)
 	if not _reunion_pending or not juvenile_group.is_mother_near(reunion_radius_m):
 		return
-	if life.restore_for_reunion():
-		_reunion_pending = false
-		_reunion_haptic_active = true
+	if _restore_reunion_health():
 		if alarm.respite_remaining() <= 0.0:
 			_reunion_gathering = true
 			juvenile_group.set_safe_approach(true, minf(reunion_radius_m, juvenile_group.effective_member_radius()))
 		feedback.report_guard_event(&"reunion", &"gentle")
+
+
+func arm_opening_reunion() -> void:
+	_reunion_pending = true
+	alarm.start_respite(GuardAlarm.JAGUAR, alarm.clock.call())
+
+
+func clear_opening_reunion() -> void:
+	_reunion_pending = false
+	_stop_reunion_feedback()
+
+
+func is_opening_reuniting() -> bool:
+	return _reunion_haptic_active and alarm.species == &"" and alarm.respite_remaining() > 0.0
+
+
+func _advance_opening_reunion() -> void:
+	if not (_reunion_pending or _reunion_haptic_active) or get_tree().paused or alarm.species != &"":
+		return
+	var center: Vector3 = _opening.reunion.guard_reunion_center()
+	var nearby: bool = center.is_finite() and (mother.global_position - center).slide(Vector3.UP).length() <= reunion_radius_m
+	if not life.active or not nearby:
+		_stop_reunion_feedback()
+		return
+	if _reunion_pending and _restore_reunion_health():
+		_opening.reunion.record_guard_reunion()
+		# A later safe arrival also gets a bounded care window.
+		if alarm.respite_remaining() <= 0.0:
+			alarm.start_respite(GuardAlarm.JAGUAR, alarm.clock.call())
+		feedback.report_guard_event(&"reunion", &"gentle")
+	if is_opening_reuniting():
+		_play_reunion_feedback(get_physics_process_delta_time(), center)
+	else:
+		_stop_reunion_feedback()
+
+
+func _restore_reunion_health() -> bool:
+	if not life.restore_for_reunion():
+		return false
+	_reunion_pending = false
+	_reunion_haptic_active = true
+	return true
+
+
+func _play_reunion_feedback(delta: float, center: Vector3) -> void:
+	spatial_hearing.update_reunion_calls(delta, center, feedback.audio_gain)
+	feedback.update_juvenile_haptic(delta, spatial_hearing.locate(center), &"gentle")
+
+
+func _stop_reunion_feedback() -> void:
+	if _reunion_haptic_active:
+		feedback.update_juvenile_haptic(0.0, {})
+	_reunion_haptic_active = false
+	spatial_hearing.stop_reunion_calls()
 
 
 func _mother_swim_clearance() -> AABB:
@@ -439,6 +697,25 @@ func _toggle_movement_noise() -> void:
 	noise.movement_muted = not noise.movement_muted
 
 
+func _is_directed() -> bool:
+	return _opening != null and not opening_completed
+
+
+func _dispatch_reset() -> void:
+	if _is_directed():
+		_opening._reset_actions()
+	else:
+		request_restart()
+
+
+func _dispatch_interrupt() -> void:
+	if _is_directed():
+		clear_jaguar_audio()
+		_opening._interrupt_actions()
+	else:
+		_interrupt_motion()
+
+
 func request_restart() -> void:
 	if not _restart_pending:
 		_restart_pending = true
@@ -457,8 +734,7 @@ func _can_splash() -> bool:
 
 
 func _interrupt_motion() -> void:
-	jaguar_calls.stop_calls()
-	_clear_jaguar_twig()
+	clear_jaguar_audio()
 	spatial_hearing.clear_cue()
 	if bite_reactions != null:
 		bite_reactions.clear_main()

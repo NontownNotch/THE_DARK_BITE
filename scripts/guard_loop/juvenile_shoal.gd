@@ -23,6 +23,7 @@ class Member extends RefCounted:
 
 var members: Array[Member] = []
 var compact := false
+var recover_initial_spacing := false
 var _clearance := CylinderShape3D.new()
 var _slots: PackedVector3Array
 var _alarm_slots: PackedVector3Array
@@ -86,6 +87,11 @@ func end_alarm_gather() -> void:
 	freeze()
 	for member in members:
 		member.remaining = 0.0
+
+
+func shift_alarm_center(motion: Vector3) -> void:
+	for member in members:
+		member.alarm_home += motion
 
 
 func reset_respite_circle() -> void:
@@ -232,7 +238,7 @@ func allows_travel(center: Vector3, next: Vector3, radius: float) -> bool:
 
 
 func advance(center: Vector3, radius: float, cap: float, acceleration: float, turn: float,
-		activity_seconds: Vector2, pause_seconds: Vector2, delta: float) -> void:
+		activity_seconds: Vector2, pause_seconds: Vector2, delta: float, stationary_center := false) -> void:
 	for member in members:
 		var at := member.body.global_position
 		var relative := _flat(at - center)
@@ -246,30 +252,58 @@ func advance(center: Vector3, radius: float, cap: float, acceleration: float, tu
 				member.state = State.REGROUP
 				member.offset = relative.limit_length(radius * SOFT_LEASH_RATIO * 0.5)
 				member.remaining = 0.0
-			elif member.remaining <= 0.0:
-				_choose_activity(member, center, relative, radius, activity_seconds, pause_seconds)
+			elif member.remaining <= 0.0 or (stationary_center and member.state == State.EXPLORE
+					and relative.distance_to(member.offset) <= PASSAGE_READY_M):
+				_choose_activity(member, center, relative, radius, activity_seconds, pause_seconds, stationary_center)
 			if member.state != State.REST:
 				target = center + member.offset
 		_move(member, _flat(target - at), center, radius, cap, acceleration, turn, delta)
 
 
 func _choose_activity(member: Member, center: Vector3, relative: Vector3, radius: float,
-		activity_seconds: Vector2, pause_seconds: Vector2) -> void:
+		activity_seconds: Vector2, pause_seconds: Vector2, stationary_center: bool) -> void:
 	var soft_radius := radius * SOFT_LEASH_RATIO
-	member.state = _rng.randi_range(State.FOLLOW, State.REST)
+	var first_state := State.EXPLORE if stationary_center else State.FOLLOW
+	member.state = _rng.randi_range(first_state, State.REST)
+	if stationary_center and member.state == State.REST and not _can_rest_around_center(member, center):
+		member.state = State.EXPLORE
 	var timing := pause_seconds if member.state == State.REST else activity_seconds
 	member.remaining = _sample_seconds(timing)
 	member.offset = relative.limit_length(soft_radius)
 	if member.state == State.EXPLORE:
-		var heading := Vector3.FORWARD.rotated(Vector3.UP, _rng.randf_range(0.0, TAU))
-		var excursion := heading * sqrt(_rng.randf()) * soft_radius
-		var at := member.body.global_position
-		for angle in AVOID_TURNS:
-			var offset := excursion.rotated(Vector3.UP, angle)
-			if _map.can_swim_step(at, center + offset - at, Basis.IDENTITY, member.shape):
-				member.offset = offset
-				return
-		member.state = State.FOLLOW
+		_choose_exploration(member, center, soft_radius)
+
+
+func _can_rest_around_center(member: Member, center: Vector3) -> bool:
+	var exploring := 0
+	for other in members:
+		if other != member and other.state == State.EXPLORE and other.remaining > 0.0:
+			var relative := _flat(other.body.global_position - center)
+			if relative.distance_to(other.offset) > PASSAGE_READY_M:
+				exploring += 1
+	# Two available swimmers can balance their movement while the others rest.
+	return exploring >= 2
+
+
+func begin_exploring(center: Vector3, radius: float, activity_seconds: Vector2) -> void:
+	var soft_radius := radius * SOFT_LEASH_RATIO
+	for member in members:
+		member.state = State.EXPLORE
+		member.remaining = _sample_seconds(activity_seconds)
+		member.offset = _flat(member.body.global_position - center).limit_length(soft_radius)
+		_choose_exploration(member, center, soft_radius)
+
+
+func _choose_exploration(member: Member, center: Vector3, soft_radius: float) -> void:
+	var heading := Vector3.FORWARD.rotated(Vector3.UP, _rng.randf_range(0.0, TAU))
+	var excursion := heading * sqrt(_rng.randf()) * soft_radius
+	var at := member.body.global_position
+	for angle in AVOID_TURNS:
+		var offset := excursion.rotated(Vector3.UP, angle)
+		if _map.can_swim_step(at, center + offset - at, Basis.IDENTITY, member.shape):
+			member.offset = offset
+			return
+	member.state = State.FOLLOW
 
 
 func _move(member: Member, offset: Vector3, center: Vector3, radius: float, cap: float,
@@ -385,8 +419,13 @@ func _safe_step(member: Member, at: Vector3, motion: Vector3, center: Vector3, r
 		var point := target if other == member else other.body.global_position
 		if _flat(point - next_average).length() > radius:
 			return false
-		if other != member and _flat(point - target).length() < member.shape.radius + other.shape.radius:
-			return false
+		if other != member:
+			var minimum := member.shape.radius + other.shape.radius
+			if recover_initial_spacing:
+				minimum = minf(minimum, _flat(point - at).length())
+			var spacing := _flat(point - target).length()
+			if spacing < minimum and (not recover_initial_spacing or not is_equal_approx(spacing, minimum)):
+				return false
 	return _map.can_swim_step(at, motion, Basis.IDENTITY, member.shape)
 
 

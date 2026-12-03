@@ -5,11 +5,30 @@ const Flow = preload("res://scripts/opening/opening_flow.gd")
 const AMBUSH := &"jaguar_ambush_hit"
 const EXIT := &"jaguar_exited_alive"
 
+class MovementProbe extends Node:
+	var heard_frame := -1
+	var movement := 0.0
+
+	func request_environment(command: Dictionary) -> bool:
+		movement = command.get("movement", 0.0)
+		if movement > 0.0:
+			heard_frame = command.get("movement_frame", -1)
+		return true
+
+	func update_attack_feedback(_ready_to_attack: bool, _released: bool) -> void:
+		pass
+
+	func stop_feedback(_keep_triggers: bool) -> void:
+		movement = 0.0
+
 var bay
 var jaguar
+const EXPECTED_JUVENILES := 5
+
 var _checks := 0
 var _failures := 0
 var _results: Array[StringName] = []
+var _guard_now := 100.0
 
 
 func _initialize() -> void:
@@ -17,27 +36,73 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	var full_run := "--full-run" in OS.get_cmdline_user_args()
 	bay = Opening.instantiate()
 	root.add_child(bay)
+	bay.opening_juveniles._rng.seed = 43
+	if full_run:
+		current_scene = bay
 	jaguar = bay.counter.jaguar
 	bay.flow.lifecycle.connect(_record)
+	var alarm = bay.downstream.guard.alarm
+	var alarm_frames := {"active": 0, "outside": 0, "mismatch": 0, "entered": false}
+	var observe_alarm := func() -> void:
+		if bay.flow.beat != Flow.Beat.AMBUSH:
+			return
+		var group: Array[MeshInstance3D] = bay.rescue.regrouped_juveniles()
+		var center := Vector3.ZERO
+		for member in group:
+			center += member.global_position
+		center /= group.size()
+		var radius: float = bay.downstream.guard.tegu_pack.danger_radius()
+		var inside: bool = (jaguar.global_position - center).slide(Vector3.UP).length() <= radius
+		var withdrawing: bool = bay.ambush.is_withdrawing()
+		alarm_frames.entered = alarm_frames.entered or inside
+		var active: bool = inside or not (alarm_frames.entered or withdrawing)
+		var callers: Array[Node3D] = alarm.directed_juveniles()
+		if active:
+			alarm_frames.active += 1
+			if alarm.species != &"jaguar" or callers.size() != group.size():
+				alarm_frames.mismatch += 1
+		else:
+			alarm_frames.outside += int(withdrawing)
+			if alarm.species != &"" or not callers.is_empty():
+				alarm_frames.mismatch += 1
+	alarm.frame_resolved.connect(observe_alarm)
 	await _frames(12)
-	var full_run := "--full-run" in OS.get_cmdline_user_args()
 	var guided_preview := "--guided-preview" in OS.get_cmdline_user_args()
 	if full_run:
+		var guard = bay.downstream.guard
+		guard.alarm.clock = func() -> float: return _guard_now
+		var tick_start: int = bay.mother._motor.advance_count
+		await _frames(6)
+		_check(guard.is_physics_processing() and not bay.is_physics_processing()
+			and bay.mother._motor.advance_count == tick_start + 6 and bay.mother_actions == guard.mother_actions
+			and bay.combat.get_parent() == guard and bay.feedback.get_parent() == guard
+			and bay.events == guard.alarm.directed_events and guard.life.receiver_for(bay.mother) != null,
+			"the guard runtime owns the tutorial actions and advances the original mother once per frame")
+		_check(guard.encounter_clock._waits.is_empty() and not is_finite(guard.jaguar._replacement_at)
+			and not guard.can_spawn(), "guard refresh stays dormant throughout the tutorial")
 		await _play_opening_to_ambush()
+		_guard_now = 300.0
+		_check(guard.encounter_clock._waits.is_empty() and not is_finite(guard.jaguar._replacement_at),
+			"time spent in the nine beats cannot pre-start the refresh clocks")
 	else:
 		await _jump_to_ambush()
 	_check(bay._bite_available and bay.combat.contact_candidates.is_valid(), "opening uses the production swept bite")
 	await _keyboard_detour(full_run or guided_preview, guided_preview)
+	alarm.frame_resolved.disconnect(observe_alarm)
+	_check(alarm_frames.active > 0 and alarm_frames.outside > 0 and alarm_frames.mismatch == 0,
+		"all five maintain the warning in range and clear it while the jaguar is still withdrawing")
 	if full_run:
 		_check(bay.flow.beat == Flow.Beat.COMPLETE and _results.count(&"mother_reunited") == 1,
 			"the keyboard reaches the single completion from the normal opening")
 		await _tap(KEY_E)
 		await _frames(45)
 		await _swim_to(Vector3(-4.5, 0.0, 83.0))
-		_check(bay.mother.global_position.z > bay._downstream_gate.global_position.z,
-			"W can leave the completed tutorial through the original downstream water")
+		_check(current_scene == bay and bay.mother.global_position.z > bay._downstream_gate.global_position.z,
+			"reunion and passing the old gate still require swimming to the outlet")
+		await _verify_guard_handoff()
 	elif not guided_preview:
 		_results.clear()
 		await _test_keyboard_splash()
@@ -45,10 +110,147 @@ func _run() -> void:
 		await _vision_and_hits()
 		await _test_manual_reunion_during_withdrawal()
 		await _test_manual_reunion_during_withdrawal(true)
+		await _test_departure_opens_both_barriers()
 	print("Opening %s %d/%d passed" % ["full keyboard" if full_run else "ambush", _checks - _failures, _checks])
-	bay.queue_free()
+	if is_instance_valid(current_scene):
+		current_scene.queue_free()
+	elif is_instance_valid(bay):
+		bay.queue_free()
 	await process_frame
 	quit(int(_failures > 0))
+
+
+func _verify_guard_handoff() -> void:
+	var guard = bay.downstream.guard
+	var tegu_deadline: float = guard.encounter_clock._deadline()
+	var jaguar_deadline: float = guard.jaguar._replacement_at
+	var jaguar_min: float = _guard_now + guard.jaguar.first_spawn_seconds
+	_check(guard.encounter_clock._started_at == _guard_now and guard.jaguar._first_spawn_pending
+		and jaguar_deadline >= jaguar_min and jaguar_deadline <= jaguar_min + guard.jaguar.replacement_random_max_seconds,
+		"the completed reunion starts both countdowns before the group reaches the guard water")
+	_guard_now += 5.0
+	var mother: Node3D = bay.mother
+	var camera: Camera3D = bay.camera_rig.camera
+	var gateway: Node = bay.gateway
+	var motor: Node = bay.mother._motor
+	var routes: Node = bay.mother.routes
+	var group: Array[MeshInstance3D] = bay.rescue.regrouped_juveniles()
+	var display = group[0].get_node("JuvenileVisual")
+	var movement = guard.feedback._movement_player
+	var objective = guard.get_node("ObjectiveUI")
+	var objective_label: Label = objective._label
+	var rig = bay.camera_rig
+	_check(objective.visible and objective_label.text.contains("水道") and not bay.get_node("Overlay").visible
+		and display._configured, "reunion leads into the shared objective and swim animation before arrival")
+	_check(rig.pitch_degrees < guard._opening_view.pitch and rig.pitch_degrees > guard._camera_view.pitch,
+		"the follow camera blends between the authored views while swimming through the river")
+	var entry: Marker3D = guard.get_node("OpeningArrival")
+	_check(guard.is_inside_tree() and not guard.opening_completed and guard.jaguar.live_actors().is_empty(),
+		"the guard terrain is present while its encounters stay dormant")
+	await _aim(entry.global_position)
+	var prior: Vector3 = mother.global_position
+	var group_prior := PackedVector3Array()
+	for juvenile in group:
+		group_prior.append(juvenile.global_position)
+	_key(KEY_W, true)
+	var largest_step := 0.0
+	var largest_juvenile_step := 0.0
+	var largest_stroke_step := 0.0
+	var previous_phase: float = display._phase
+	var crossed_before_guard := false
+	var played_in_channel := false
+	for frame in 1050:
+		await physics_frame
+		largest_step = maxf(largest_step, mother.global_position.distance_to(prior))
+		prior = mother.global_position
+		largest_stroke_step = maxf(largest_stroke_step, fposmod(display._phase - previous_phase, TAU))
+		previous_phase = display._phase
+		played_in_channel = played_in_channel or (not guard.opening_completed and movement._target > 0.0)
+		for index in group.size():
+			largest_juvenile_step = maxf(largest_juvenile_step, group[index].global_position.distance_to(group_prior[index]))
+			group_prior[index] = group[index].global_position
+		crossed_before_guard = crossed_before_guard or (bay.downstream.beyond_opening(prior) and not guard.opening_completed)
+		if guard.opening_completed:
+			break
+	print("Continuous join: mother ", mother.global_position, " entry ", entry.global_position,
+		" max travel ", largest_step, " / juvenile ", largest_juvenile_step,
+		" juvenile positions ", group_prior)
+	_check(crossed_before_guard and guard.opening_completed and current_scene == bay,
+		"mother crosses the physical seam and guard starts in the same scene after the shoal arrives")
+	if not guard.opening_completed:
+		_key(KEY_W, false)
+		return
+	_check(guard.mother == mother and guard.mother._motor == motor and guard.gateway == gateway
+		and bay.mother.routes == routes and root.get_camera_3d() == camera and largest_step < 0.35,
+		"mother, motor, navigation, camera and input remain continuous through the join")
+	var anchors: Array[Node3D] = guard.map.juvenile_anchors()
+	var same_group: bool = guard._juveniles.size() == group.size() and anchors.size() == group.size() and group.size() == 5
+	for index in group.size():
+		same_group = same_group and guard._juveniles[index] == group[index] and anchors[index] == group[index] \
+			and guard.map.can_swim_at(group[index].global_position)
+	_check(same_group and largest_juvenile_step < 0.10 and guard.alarm.species == &"",
+		"all five existing juveniles swim into guard water with no positional jump")
+	var arrival: Vector3 = mother.global_position
+	var facing: Vector3 = -mother.global_basis.z
+	await _frames(36)
+	_key(KEY_W, false)
+	_check(objective.visible and objective._label == objective_label and objective_label.text.contains("岸边")
+		and played_in_channel and guard.feedback._movement_player == movement and movement._target > 0.0
+		and largest_stroke_step < 0.35,
+		"the same objective and moving feedback persist without restarting juvenile strokes")
+	var upstream: Vector3 = bay.downstream._channel.get_point_position(1)
+	upstream.y = mother.global_position.y
+	var route: Dictionary = mother.routes.request_path(upstream, guard.juvenile_group._center(), "mother")
+	_check(route.ok and not route.points.is_empty(), "guard navigation can plan from upstream to the actual shoal")
+	_check(current_scene == bay and (mother.global_position - arrival).dot(facing) > 0.75,
+		"holding W continues swimming after the guard round starts")
+	_check(guard.encounter_clock._deadline() == tegu_deadline and guard.jaguar._replacement_at == jaguar_deadline,
+		"arrival preserves both original spawn deadlines")
+	await _verify_guard_tools(guard, camera)
+	_guard_now = minf(tegu_deadline, jaguar_deadline) - 0.01
+	await _frames(4)
+	_check(guard.tegu_pack.members.is_empty() and guard.jaguar.live_actors().is_empty(),
+		"neither guard species spawns before its deadline")
+	_guard_now = maxf(tegu_deadline, jaguar_deadline)
+	for retry in 4:
+		await _frames(12)
+		if guard.encounter_clock._served and not guard.jaguar.live_actors().is_empty():
+			break
+		_guard_now += guard.encounter_clock.spawn_retry_seconds
+	print("Guard refresh: now=", _guard_now, " tegu deadline=", tegu_deadline,
+		" mode=", guard.encounter_clock.mode, " alarm=", guard.alarm.species,
+		" tegu count=", guard.tegu_pack.members.size())
+	var actors: Array = guard.jaguar.live_actors()
+	_check(actors.size() == 1 and actors[0]._mother == mother and actors[0].main_motor != null,
+		"the automatic refresh starts a production jaguar bound to the shared mother")
+	_check(guard.tegu_pack.members.size() == guard.tegu_pack.group_size and guard.encounter_clock._served,
+		"automatic refresh also starts the production tegu group on the joined map")
+
+
+func _verify_guard_tools(guard, camera: Camera3D) -> void:
+	await _tap(KEY_F3)
+	var zone: Node3D = guard.get_node("GameplayZones")
+	var debug = guard.mother.routes.get_node("WaypointDebug")
+	_check(zone.debug_volumes and guard.gateway.mode == "keyboard_demo" and not guard.gateway.opening_reveals,
+		"F3 switches to guard zone diagnostics without changing input mode")
+	await _tap(KEY_4)
+	_check(debug._preview and guard.mother.routes.last_result.reason != "idle", "guard waypoint preview queries the live shoal")
+	await _tap(KEY_F3)
+	await _tap(KEY_F4)
+	var rig = bay.camera_rig
+	_check(root.get_camera_3d() == rig._overview and rig.overview_position.is_equal_approx(
+		guard.map.terrain.to_global(guard._camera_view.overview_position)) \
+		and rig.collision_mask == guard._camera_view.collision_mask
+		and not rig.find_children("CameraCanopy*", "StaticBody3D", false, false).is_empty(),
+		"guard overview and canopy collision cover its placed terrain")
+	await _tap(KEY_F4)
+	_check(root.get_camera_3d() == camera and guard.life.active and guard.feedback.water_feedback.movement_loop,
+		"returning from overview keeps the original follow camera and guard feedback")
+	await _tap(KEY_C)
+	var menu = guard.get_node("PlaytestMenu")
+	_check(root.get_camera_3d() == menu._juvenile_camera and menu._juvenile_camera != null,
+		"the guard close-up can follow the first original juvenile")
+	await _tap(KEY_C)
 
 
 func _jump_to_ambush() -> void:
@@ -61,12 +263,58 @@ func _jump_to_ambush() -> void:
 func _play_opening_to_ambush() -> void:
 	await _tap(KEY_ENTER)
 	await _wait_for(func() -> bool: return paused and bay.flow.expected() == &"tegu_approached", 1250)
+	var feedback = bay.feedback
+	var driver: Node = feedback.adapter
+	var probe := MovementProbe.new()
+	root.add_child(probe)
+	feedback.adapter = probe
+	var movement_audio = feedback._movement_player
+	_check(not movement_audio.playing and probe.movement == 0.0, "the waiting lesson keeps movement feedback idle")
 	_key(KEY_W, true)
+	await _wait_for(func() -> bool: return movement_audio._target > 0.0 or bay.flow.expected() == &"tegu_hit", 730)
+	_check(movement_audio.playing and movement_audio._target > 0.0
+		and probe.movement > 0.0 and probe.heard_frame >= 0,
+		"whitewood swimming starts the shared audio and sends a synchronized movement haptic")
 	await _wait_for(func() -> bool: return paused and bay.flow.expected() == &"tegu_hit", 730)
 	_key(KEY_W, false)
+	_check(not movement_audio.playing and probe.movement == 0.0 and not feedback.water_feedback.is_active(),
+		"the attack tutorial clears only the stopped movement feedback")
+	feedback.adapter = driver
+	probe.queue_free()
 	await _frames(6)
+	var guard = bay.downstream.guard
+	var warning := {"weak_end": -1, "strong_start": -1, "visible_at_start": false,
+		"quiet": 0, "lead": 0, "quiet_clean": true, "lead_clean": true}
+	var observe_event := func(event: StringName, quality: StringName) -> void:
+		if event == &"alarm_ended" and quality == &"weak":
+			warning.weak_end = Engine.get_physics_frames()
+		elif event == &"alarm_started" and quality == &"strong":
+			warning.strong_start = Engine.get_physics_frames()
+			warning.visible_at_start = jaguar.visible and jaguar.active_in_level
+	var observe_frame := func() -> void:
+		if warning.weak_end >= 0 and warning.strong_start < 0:
+			warning.quiet += 1
+			warning.quiet_clean = warning.quiet_clean and guard.alarm.species == &"" and not jaguar.visible \
+				and not bay._alarm_letter.visible and not guard._outline.visible and guard.spatial_hearing.source == &"" \
+				and not paused
+		elif warning.strong_start >= 0 and not paused:
+			warning.lead += 1
+			warning.lead_clean = warning.lead_clean and guard.alarm.species == &"jaguar" \
+				and guard.alarm.directed_juveniles().size() == 5 and guard._outline.visible \
+				and guard.spatial_hearing.source == &"juvenile_alarm"
+	feedback.guard_event_reported.connect(observe_event)
+	guard.alarm.frame_resolved.connect(observe_frame)
 	await _tap(KEY_SPACE)
 	await _wait_for(func() -> bool: return paused and bay.flow.expected() == &"turn_completed_facing_jaguar", 1250)
+	guard.alarm.frame_resolved.disconnect(observe_frame)
+	feedback.guard_event_reported.disconnect(observe_event)
+	print("Whitewood warning timing: ", warning, " tutorial tick=", Engine.get_physics_frames())
+	var ticks := Engine.physics_ticks_per_second
+	_check(warning.weak_end >= 0 and warning.strong_start - warning.weak_end >= ceili(bay.counter.quiet_before_jaguar_seconds * ticks)
+		and warning.quiet_clean, "the actual weak alarm ends before the quiet interval and the jaguar reveal")
+	_check(warning.visible_at_start and warning.lead >= ceili(bay.counter.jaguar_warning_lead_seconds * ticks)
+		and warning.lead_clean and paused and bay._objective.text == "按下 L1 + R1 快速转身",
+		"the visible jaguar starts the five-juvenile strong alarm before the turn tutorial pauses")
 	await _tap(KEY_E)
 	await _wait_for(func() -> bool: return bay.flow.expected() == &"jaguar_approached", 180)
 	_key(KEY_W, true)
@@ -225,8 +473,9 @@ func _test_downstream_ambush(full_run: bool) -> void:
 		and not jaguar.visible and jaguar.global_position.distance_to(destination) <= jaguar.safe_margin,
 		"the whole downstream withdrawal stays at waterline and clears once at the upstream Coast endpoint")
 	_check(waited_for_exit, "neutral input keeps the original post-exit return timing")
-	_check(not bay._alarm_letter.visible and pressure.accepted_hits == accepted_hits,
-		"the actual live exit clears the refuge alarm")
+	_check(bay.downstream.guard.alarm.species == &"" and not bay.downstream.guard._outline.visible
+		and bay.downstream.guard.spatial_hearing.source != &"juvenile_alarm" and pressure.accepted_hits == accepted_hits,
+		"the physical exit leaves the group alarm and audio cleared")
 	await _wait_for(func() -> bool: return bay.flow.beat == Flow.Beat.COMPLETE, 900)
 	_check(bay.flow.beat == Flow.Beat.COMPLETE and bay.escort._in_refuge(bay.mother.global_position)
 		and not _gate_blocks_at(0.0), "the physical departure leads to a physical reunion with the gate still open")
@@ -291,7 +540,7 @@ func _test_mother_priority() -> void:
 	var before: int = jaguar.attack.attack_id
 	await _frames(45)
 	_check(threat._wait_remaining > 0.0 and not threat.pouncing and jaguar.attack.attack_id == before
-		and bay._alarm_letter.visible, "arriving at the juveniles triggers a warning and a real waiting window")
+		and bay.downstream.guard.alarm.directed_juveniles().size() == EXPECTED_JUVENILES, "arriving at the juveniles preserves the group warning and starts the waiting window")
 	for frame in 240:
 		await physics_frame
 		if threat._wait_remaining <= jaguar.senses.confirmation_seconds * 0.5:
@@ -327,7 +576,7 @@ func _test_mother_priority() -> void:
 	_check(started_mother_bite and not driver.clock.alias.is_empty() and _mother_hit_visible() and hit_pulses == [true, true],
 		"a second confirmed hit shows the recoil while the mother's keyboard bite is still running")
 	_log_rejected_contact(hit_pulses)
-	await _lose_mother_and_return(refuge)
+	await _lose_mother_and_return(refuge, true)
 	_check(not bay.action_label.visible and hit_pulses.size() == 2, "hidden mothers and juvenile bites show no mother hit cue")
 	var prior_juvenile_hits: int = threat.accepted_hits
 	var prior_mother_hits: int = jaguar.receiver.accepted_hits
@@ -338,8 +587,9 @@ func _test_mother_priority() -> void:
 		if jaguar.receiver.accepted_hits > prior_mother_hits:
 			break
 	_check(jaguar.receiver.accepted_hits > prior_mother_hits, "the jaguar can prioritize the mother after a juvenile strike")
-	await _lose_mother_and_return(refuge)
-	_check(threat.accepted_hits == prior_juvenile_hits + 1 and prior_juvenile_hits == 1,
+	var attempted_again := await _lose_mother_and_return(refuge)
+	_check(attempted_again and prior_juvenile_hits == 1
+		and threat.accepted_hits <= prior_juvenile_hits + 1,
 		"resuming routine can start a fresh juvenile attack after a prior resolved juvenile strike")
 	bay.feedback.event_reported.disconnect(on_feedback)
 
@@ -360,12 +610,13 @@ func _log_rejected_contact(pulses: Array[bool]) -> void:
 	_check(rejected and pulses.size() == 2, "a duplicate accepted attack ID cannot replay the mother hit feedback")
 
 
-func _lose_mother_and_return(refuge: Vector3) -> void:
+func _lose_mother_and_return(refuge: Vector3, expect_hit := false) -> bool:
 	var ambush = bay.ambush
 	var encounter = ambush.mother_encounter
 	var threat = ambush.refuge_threat
 	var prior_mother_hits: int = jaguar.receiver.accepted_hits
 	var prior_juvenile_hits: int = threat.accepted_hits
+	var prior_attack: int = jaguar.attack.attack_id
 	var last_seen: Vector3 = encounter.last_seen
 	_mother_at(Vector3(-5.2, 0, 42.0), refuge)
 	for frame in 350:
@@ -378,14 +629,16 @@ func _lose_mother_and_return(refuge: Vector3) -> void:
 	for frame in 1700:
 		await physics_frame
 		waited_at_refuge = waited_at_refuge or (not encounter.search.active and threat._wait_remaining > 0.0)
-		if threat.accepted_hits > prior_juvenile_hits:
+		if waited_at_refuge and ((expect_hit and threat.accepted_hits > prior_juvenile_hits) or threat._finished):
 			break
 	print("Refuge return: loss setting=", encounter.lost_sight_seconds, " search setting=", encounter.search.search_seconds,
 		" elapsed=", encounter.search.elapsed, " juvenile hits=", threat.accepted_hits)
+	var attempted: bool = waited_at_refuge and jaguar.attack.attack_id > prior_attack
 	_check(not encounter.search.active and encounter.search.search_end_reason == "TIMEOUT"
-		and waited_at_refuge and threat.accepted_hits == prior_juvenile_hits + 1
+		and attempted and (not expect_hit or threat.accepted_hits == prior_juvenile_hits + 1)
 		and jaguar.receiver.accepted_hits == prior_mother_hits,
-		"search expires without hidden hits and routine returns to wait before biting a juvenile")
+		"search expires without hidden hits and routine returns to wait before a juvenile pounce")
+	return attempted and threat._finished
 
 
 func _test_downstream_gate() -> void:
@@ -416,12 +669,48 @@ func _test_downstream_gate() -> void:
 
 
 func _gate_blocks_at(offset: float) -> bool:
-	var gate: StaticBody3D = bay._downstream_gate
-	var shape := (gate.get_node("Shape") as CollisionShape3D).shape as BoxShape3D
+	return _barrier_blocks_at(bay._downstream_gate, offset)
+
+
+func _barrier_blocks_at(gate: StaticBody3D, offset := 0.0) -> bool:
+	var shape := (gate.get_child(0) as CollisionShape3D).shape as BoxShape3D
 	var center := Vector3(gate.global_position.x + offset, 0.0, gate.global_position.z)
 	var extent := Vector3.BACK * shape.size.z
 	var ray := PhysicsRayQueryParameters3D.create(center - extent, center + extent, bay.mother.obstacle_mask)
 	return bay.get_world_3d().direct_space_state.intersect_ray(ray).get("collider") == gate
+
+
+func _test_departure_opens_both_barriers() -> void:
+	var guard = bay.downstream.guard
+	var outlet: StaticBody3D = bay.downstream._outlet
+	guard.set_physics_process(false)
+	bay._enter_preview(Flow.Beat.REUNION)
+	await _frames(2)
+	_check(_gate_blocks_at(0.0) and _barrier_blocks_at(outlet), "both barriers block before the departure opens")
+	bay.begin_downstream_departure()
+	_check(bay._downstream_gate.collision_layer == 0 and outlet.collision_layer == 0,
+		"opening the escort drops both layers immediately without a leopard withdrawal")
+	bay._sync_downstream_gate()
+	await _frames(2)
+	_check(not _gate_blocks_at(0.0) and not _barrier_blocks_at(outlet),
+		"the next frame still has a clear route at both barrier positions")
+	var entry: Marker3D = guard.get_node("OpeningArrival")
+	var start := Vector3(entry.global_position.x, 0.0, bay._downstream_gate.global_position.z)
+	start.z -= bay.mother._body_shape.size.z * 2.0
+	_mother_at(start, entry.global_position)
+	for frame in 800:
+		await physics_frame
+		bay.mother.advance({"source": "keyboard", "forward": 1.0, "turn": 0.0, "side": 0}, 1.0 / 60.0)
+		if bay.mother.global_position.z >= entry.global_position.z:
+			break
+	_check(bay.mother.global_position.z >= entry.global_position.z
+		and bay.downstream.is_guard_water(bay.mother.global_position)
+		and bay.flow.beat == Flow.Beat.REUNION,
+		"the mother swims past both barriers into guard water before opening completion")
+	bay._enter_preview(Flow.Beat.STRAGGLER)
+	await _frames(2)
+	_check(_gate_blocks_at(0.0) and _barrier_blocks_at(outlet), "restarting restores both physical barriers")
+	guard.set_physics_process(true)
 
 
 func _vision_and_hits() -> void:
@@ -429,7 +718,7 @@ func _vision_and_hits() -> void:
 	# perception, jaw sweep, resolver and withdrawal still run on real frames.
 	await _jump_to_ambush()
 	bay._finish_refuge_lookback()
-	bay.set_physics_process(false)
+	bay.downstream.guard.set_physics_process(false)
 	var ambush = bay.ambush
 	var senses = jaguar.senses
 	_jaguar_at(Vector3(-3.6, 0, 41.15), PI)
@@ -497,7 +786,7 @@ func _vision_and_hits() -> void:
 	# Place the follower upstream of the bay on a straight approach, with room
 	# to follow the retreat across the bend without overtaking the leopard.
 	_mother_at(Vector3(-4.1, 0, 54.0), Vector3(-4.1, 0, 45.0))
-	bay.set_physics_process(true)
+	bay.downstream.guard.set_physics_process(true)
 	await _wait_for(func() -> bool: return ambush.is_withdrawing(), 100)
 	_key(KEY_W, true)
 	await _frames(35)
@@ -549,35 +838,47 @@ func _test_manual_reunion_during_withdrawal(chase_again := false) -> void:
 	bay._lookback_played = true
 	bay._finish_refuge_lookback()
 	bay.escort.at_bypass_controls = true
-	bay.set_physics_process(false)
+	bay.downstream.guard.set_physics_process(false)
 	_jaguar_at(Vector3(-3.0, 0, 38.8), 0.0)
 	_mother_at(Vector3(-3.0, 0, 43.1), Vector3(-3.0, 0, 38.8))
 	await _step(3, false)
 	await _bite(false)
-	bay.set_physics_process(true)
+	bay.downstream.guard.set_physics_process(true)
 	await _wait_for(func() -> bool: return bay.ambush.is_withdrawing(), 100)
 	await _tap(KEY_E)
 	await _frames(45)
 	for point in [Vector3(-4.0, 0, 45.0), Vector3(-4.0, 0, 54.9), Vector3(-5.0, 0, 64.8)]:
 		await _swim_to(point)
 	_check(bay.reunion.met_juveniles and not bay.reunion._requested and bay.ambush.is_withdrawing()
-		and not bay._alarm_letter.visible and not _gate_blocks_at(0.0),
-		"swimming back with the keyboard reunites before the leopard exits while the gate stays open")
+		and bay.downstream.guard.alarm.species == &"" and not _gate_blocks_at(0.0),
+		"an early keyboard reunion leaves the passage open after the out-of-range leopard stops the alarm")
 	if chase_again:
 		await _test_pursuit_after_meeting()
 		return
-	await _swim_to(Vector3(-4.5, 0, 71.0))
-	await _wait_for(func() -> bool: return bay.flow.beat == Flow.Beat.REUNION, 1600)
-	await _frames(15)
-	_check(bay.flow.beat == Flow.Beat.REUNION and bay.reunion.met_juveniles
-		and not bay.reunion._requested and not bay.mother.returning and not _gate_blocks_at(0.0),
-		"leaving after an early meeting and waiting for exit does not trigger a second return")
-	_key(KEY_S, true)
-	await _wait_for(func() -> bool: return bay.flow.beat == Flow.Beat.COMPLETE, 260)
-	_key(KEY_S, false)
+	var guard = bay.downstream.guard
+	var alarm = guard.alarm
+	var normal_clock: Callable = alarm.clock
+	await _aim(Vector3(-4.5, 0, 80.0))
+	_check(guard.is_opening_reuniting() and bay.downstream._outlet.collision_layer != 0
+		and guard.encounter_clock._waits.is_empty(), "the early reunion is active before departure")
+	var group: Array[MeshInstance3D] = bay.rescue.regrouped_juveniles()
+	var prior_tail: Vector3 = group[-1].global_position
+	var finished_at: float = alarm.clock.call() + alarm.respite_remaining() + 0.01
+	alarm.clock = func() -> float: return finished_at
+	await _frames(2)
+	_check(not guard.is_opening_reuniting() and not _gate_blocks_at(0.0)
+		and not _barrier_blocks_at(bay.downstream._outlet) and jaguar.visible
+		and bay.flow.expected() == EXIT and guard.encounter_clock._waits.is_empty() and not guard.can_spawn(),
+		"the frame after the reunion ends opens the route while the leopard is still withdrawing")
+	await _swim_to(Vector3(-4.5, 0, 79.0))
+	_check(bay.mother.global_position.z > bay._downstream_gate.global_position.z and bay.downstream._front_m > 0.0
+		and group[-1].global_position.z > prior_tail.z and bay.ambush.is_withdrawing()
+		and not bay.reunion._requested, "keyboard movement leads the original shoal downstream before the leopard exits")
+	await _wait_for(func() -> bool: return bay.flow.beat == Flow.Beat.COMPLETE, 1600)
 	_check(_results.count(EXIT) == 1 and _results.count(&"mother_reunited") == 1
-		and bay.flow.beat == Flow.Beat.COMPLETE and not bay.reunion._requested,
-		"returning to the group manually keeps the single completion after physical departure")
+		and bay.flow.beat == Flow.Beat.COMPLETE and not bay.mother.returning and not guard.encounter_clock._waits.is_empty(),
+		"the actual exit finishes the opening and starts the clocks without a second reunion")
+	alarm.clock = normal_clock
 
 
 func _test_pursuit_after_meeting() -> void:

@@ -15,8 +15,10 @@ func collect(actor: Node3D, previous: Transform3D, current: Transform3D) -> Arra
 	if steps > settings.max_rotation_steps:
 		last_rejection = "rotation_budget_exceeded"
 		return contacts # Reject rather than silently skip untested rotation.
-	var shape := SphereShape3D.new()
-	shape.radius = settings.mouth_radius_m
+	var shape := _mouth_shape()
+	var volume_shift := Vector3.ZERO
+	if shape is BoxShape3D:
+		volume_shift.z = (settings.mouth_rear_tolerance_m - settings.mouth_radius_m) * 0.5
 	var own: Array[RID] = []
 	_exclude_tree(actor, own)
 	for binding in bindings:
@@ -65,7 +67,9 @@ func collect(actor: Node3D, previous: Transform3D, current: Transform3D) -> Arra
 				var end: Vector3 = b * settings.mouth_offset_m
 				var query := PhysicsShapeQueryParameters3D.new()
 				query.shape = shape
-				query.transform = Transform3D(Basis.IDENTITY, start)
+				var volume_start := start + a.basis * volume_shift
+				var volume_end := end + b.basis * volume_shift
+				query.transform = Transform3D(a.basis.orthonormalized(), volume_start)
 				query.collision_mask = settings.hurtbox_mask
 				query.collide_with_areas = true
 				query.collide_with_bodies = false
@@ -75,7 +79,7 @@ func collect(actor: Node3D, previous: Transform3D, current: Transform3D) -> Arra
 				for hit in space.intersect_shape(query):
 					if hit.collider == area:
 						overlapping = true
-				query.motion = end - start
+				query.motion = volume_end - volume_start
 				var fraction := 0.0 if overlapping else _cast_target(space, query, area)
 				if fraction < 1.0:
 					var pose := a.interpolate_with(b, fraction)
@@ -93,6 +97,16 @@ func collect(actor: Node3D, previous: Transform3D, current: Transform3D) -> Arra
 					contacts.append(contact)
 					break
 	return contacts
+
+func _mouth_shape() -> Shape3D:
+	if settings.mouth_half_width_m > 0.0:
+		var shape := BoxShape3D.new()
+		shape.size = Vector3(settings.mouth_half_width_m * 2.0, settings.mouth_radius_m * 2.0,
+			settings.mouth_radius_m + settings.mouth_rear_tolerance_m)
+		return shape
+	var shape := SphereShape3D.new()
+	shape.radius = settings.mouth_radius_m
+	return shape
 
 func _within_rear_limit(point: Vector3, pose: Transform3D) -> bool:
 	var mouth: Vector3 = pose * settings.mouth_offset_m

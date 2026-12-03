@@ -10,22 +10,60 @@ enum Disposition { CIRCLING, SAFE_RETREAT, LEFT_MAP, DEAD }
 
 const TEGU := &"tegu"
 const JAGUAR := &"jaguar"
+const DirectedEvents = preload("res://scripts/guard_loop/guard_alarm_events.gd")
 
 @export var weak_respite_seconds := 8.0
 @export var strong_respite_seconds := 15.0
 
 var clock := func() -> float: return Time.get_ticks_usec() / 1000000.0
+var directed_events := DirectedEvents.new()
 var species: StringName
 var _requests: Dictionary[int, Dictionary] = {}
 var _sources: Dictionary[int, WeakRef] = {}
 var _respite_until := 0.0
 var _respite_disabled := false
 var _active := true
+var _directed := false
 
 
 func _ready() -> void:
 	# Resolve after the default-priority behavior and combat producers.
 	process_physics_priority = 100
+
+
+func set_directed(enabled: bool) -> void:
+	if not enabled:
+		clear_directed_alarm()
+	_directed = enabled
+	process_mode = Node.PROCESS_MODE_ALWAYS if enabled else Node.PROCESS_MODE_INHERIT
+
+
+func clear_directed_alarm() -> void:
+	if not _directed:
+		return
+	directed_events.set_scope(Vector3i.ZERO, false)
+	_requests.clear()
+	_sources.clear()
+	if species != &"":
+		var ended := species
+		species = &""
+		alarm_ended.emit(ended)
+	_respite_until = 0.0
+
+
+func start_respite(kind: StringName, now: float) -> void:
+	if not _respite_disabled:
+		var duration := strong_respite_seconds if kind == JAGUAR else weak_respite_seconds
+		_respite_until = now + maxf(0.0, duration)
+
+
+func directed_juveniles() -> Array[Node3D]:
+	var juveniles: Array[Node3D] = []
+	for event in directed_events.active_dangers():
+		if (_present(event.juvenile) and _present(event.threat)
+				and has_source(event.threat) and event.juvenile not in juveniles):
+			juveniles.append(event.juvenile)
+	return juveniles
 
 
 func respite_remaining() -> float:
@@ -88,6 +126,8 @@ func stop_round() -> void:
 
 
 func _physics_process(_delta: float) -> void:
+	if _directed:
+		_refresh_directed_sources()
 	var now: float = clock.call()
 	for id in _sources.keys():
 		if not _present(_sources[id].get_ref()):
@@ -95,9 +135,8 @@ func _physics_process(_delta: float) -> void:
 	if species != &"" and _sources.is_empty() and not _has_replacement_source(now):
 		var ended := species
 		species = &""
-		var duration := strong_respite_seconds if ended == JAGUAR else weak_respite_seconds
-		if not _respite_disabled:
-			_respite_until = now + maxf(0.0, duration)
+		if not _directed:
+			start_respite(ended, now)
 		alarm_ended.emit(ended)
 	if not _active:
 		return
@@ -126,6 +165,19 @@ func _physics_process(_delta: float) -> void:
 		frame_resolved.emit()
 
 
+func _refresh_directed_sources() -> void:
+	var reported: Dictionary[int, bool] = {}
+	for event in directed_events.active_dangers():
+		if not _present(event.juvenile) or not _present(event.threat):
+			continue
+		reported[event.threat.get_instance_id()] = true
+		if not has_source(event.threat):
+			request_entry(event.threat, event.kind)
+	for id in _sources.keys():
+		if not reported.has(id):
+			_sources.erase(id)
+
+
 func _winner(batch: Dictionary, ids: Array, now: float) -> StringName:
 	for kind: StringName in [JAGUAR, TEGU]:
 		if not _allows_entry_at(kind, now):
@@ -147,9 +199,9 @@ func _has_replacement_source(now: float) -> bool:
 
 
 func _allows_entry_at(kind: StringName, now: float) -> bool:
-	return _active and kind in [TEGU, JAGUAR] and (_respite_disabled or now >= _respite_until) \
+	return _active and kind in [TEGU, JAGUAR] and (_directed or _respite_disabled or now >= _respite_until) \
 		and (species == &"" or species == kind)
 
 
-func _present(source: Node3D) -> bool:
-	return is_instance_valid(source) and source.is_inside_tree() and not source.is_queued_for_deletion()
+func _present(source: Variant) -> bool:
+	return is_instance_valid(source) and source is Node3D and source.is_inside_tree() and not source.is_queued_for_deletion()

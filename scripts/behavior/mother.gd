@@ -49,6 +49,10 @@ var _avoid_side: float = 1.0
 var _steering_side := 0.0
 var _finishing_detour := false
 var _corner_release_used: float = 0.0
+var _blocked_travel := 0.0
+var _recovery_side := 0.0
+var _recovery_turn := 0.0
+var _recovery_shift := Vector3.ZERO
 var routes: Node3D
 var return_path_reason: String = "idle"
 var _return_points := PackedVector3Array()
@@ -89,6 +93,7 @@ func reset_actor() -> void:
 	_steering_side = 0.0
 	_finishing_detour = false
 	_corner_release_used = 0.0
+	_clear_contact_recovery()
 	returning = false
 	_return_points.clear()
 	return_path_reason = "idle"
@@ -105,6 +110,7 @@ func clear_motion() -> void:
 	_yaw_rate = 0.0
 	_steering_side = 0.0
 	_finishing_detour = false
+	_clear_contact_recovery()
 	_burst.clear()
 	if _motor != null:
 		_motor.clear_main()
@@ -242,6 +248,7 @@ func advance(intent: Dictionary, delta: float) -> bool:
 		_avoid_heading = NAN
 		_avoid_side = turn_side
 		_finishing_detour = false
+		_clear_contact_recovery()
 	elif is_zero_approx(turn_side) and not is_zero_approx(_steering_side) and not is_nan(_avoid_heading):
 		# Finish the accepted detour instead of steering back to its old anchor.
 		_avoid_goal = _avoid_heading
@@ -280,6 +287,13 @@ func _steer(turn: float, forward: float, delta: float) -> void:
 
 
 func _navigate(desired_yaw: float, speed: float, delta: float, turn_side: float = 0.0) -> void:
+	var travel_sign := signf(speed)
+	if _blocked_travel != 0.0:
+		if _blocked_travel == travel_sign and not returning and not _at_branch:
+			if _recover_at_contact(delta, turn_side):
+				return
+			desired_yaw = rotation.y
+		_clear_contact_recovery()
 	if _finishing_detour:
 		var remaining := angle_difference(rotation.y, _avoid_goal) if not is_nan(_avoid_goal) else 0.0
 		_finishing_detour = not is_zero_approx(speed) and absf(remaining) > turn_speed * delta
@@ -354,10 +368,89 @@ func _navigate(desired_yaw: float, speed: float, delta: float, turn_side: float 
 	position += slide
 	if fraction < 1.0:
 		motion_state = Motion.AVOID if fraction > 0.0 or not slide.is_zero_approx() else Motion.BLOCKED
+		if motion_state == Motion.BLOCKED and not returning and not _at_branch:
+			_blocked_travel = travel_sign
+			_corner_release_used = 0.0
 	elif not motion.is_zero_approx() and motion_state == Motion.BLOCKED:
 		motion_state = Motion.AVOID
 	if not motion.is_zero_approx() and fraction >= 1.0 and _is_clear(rotation.y, direction * probe_distance):
 		_corner_release_used = 0.0
+
+
+func _clear_contact_recovery() -> void:
+	_blocked_travel = 0.0
+	_recovery_side = 0.0
+	_recovery_turn = 0.0
+	_recovery_shift = Vector3.ZERO
+
+
+func _recover_at_contact(delta: float, turn_side: float) -> bool:
+	var yaw := rotation.y
+	var heading := _heading(yaw) * _blocked_travel
+	if _is_clear(yaw, heading * look_ahead):
+		_avoid_goal = NAN
+		_avoid_heading = NAN
+		_finishing_detour = false
+		_corner_release_used = 0.0
+		return false
+	# Continue an accepted release stroke before trying to turn again.
+	var release_limit := maxf(look_ahead, corner_release_distance)
+	var step := minf(corner_release_speed * delta, release_limit - _corner_release_used)
+	if step > 0.0 and not _recovery_shift.is_zero_approx():
+		var shift := _recovery_shift * step
+		if _is_clear(yaw, shift) or _release_advisory_contact(yaw, shift):
+			_apply_contact_shift(_recovery_shift, step)
+			return true
+		_recovery_shift = Vector3.ZERO
+	# A distant candidate can be clear while the first turn at the wall is impossible.
+	# Check the next rotation directly, and keep the side once a turn starts.
+	var preferred := turn_side if not is_zero_approx(turn_side) else _avoid_side
+	var sides := [_recovery_side] if _recovery_side != 0.0 else [preferred, -preferred]
+	var turn_step := minf(turn_speed * delta, PI - _recovery_turn)
+	if turn_step > 0.0:
+		for side: float in sides:
+			if (is_zero_approx(turn_side) or side == turn_side) and _is_clear(yaw + turn_step * side, Vector3.ZERO):
+				rotation.y += turn_step * side
+				_recovery_side = side
+				_recovery_turn += turn_step
+				motion_state = Motion.AVOID
+				return true
+	if step > 0.0:
+		var diagonal := heading.cross(Vector3.UP) * preferred
+		var retreats := [-heading, (-heading + diagonal).normalized(), (-heading - diagonal).normalized(), diagonal, -diagonal]
+		for direction: Vector3 in retreats:
+			if _is_clear(yaw, direction * step):
+				_apply_contact_shift(direction, step)
+				return true
+		# The concrete motor can release an advisory shape while keeping the torso swept.
+		for direction: Vector3 in retreats:
+			if _release_advisory_contact(yaw, direction * step):
+				_apply_contact_shift(direction, step)
+				return true
+	if turn_step > 0.0:
+		for side: float in sides:
+			var next_yaw := yaw + turn_step * side
+			if (is_zero_approx(turn_side) or side == turn_side) and _release_advisory_contact(next_yaw, Vector3.ZERO):
+				rotation.y = next_yaw
+				_recovery_side = side
+				_recovery_turn += turn_step
+				motion_state = Motion.AVOID
+				return true
+	motion_state = Motion.BLOCKED
+	return true
+
+
+func _apply_contact_shift(direction: Vector3, step: float) -> void:
+	position += direction * step
+	_corner_release_used += step
+	_recovery_shift = direction
+	_recovery_side = 0.0
+	_recovery_turn = 0.0
+	motion_state = Motion.AVOID
+
+
+func _release_advisory_contact(_yaw: float, _shift: Vector3) -> bool:
+	return false
 
 
 func _release_corner(yaw: float, delta: float, travel_sign: float) -> bool:

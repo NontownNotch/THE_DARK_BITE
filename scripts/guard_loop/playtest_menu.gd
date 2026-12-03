@@ -54,7 +54,7 @@ func _ready() -> void:
 	column.add_child(_status)
 	var restart := Button.new()
 	restart.name = "RestartQuietGuard"
-	restart.text = "重开平静守护（固定开局）[R]"
+	restart.text = "从开场重来 [R]" if _guard._opening != null else "重开平静守护（固定开局）[R]"
 	restart.focus_mode = Control.FOCUS_NONE
 	restart.pressed.connect(restart_requested.emit)
 	column.add_child(restart)

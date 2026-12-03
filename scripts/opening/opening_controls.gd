@@ -1,7 +1,7 @@
 extends "res://scripts/opening/opening_bay.gd"
 ## One clock for the production mother and actions in the independent bay.
 
-const MotherMotor = preload("res://scripts/animal/main_mother_motor.gd")
+const MotherActions = preload("res://scripts/guard_loop/guard_mother_actions.gd")
 const MotherBite = preload("res://scripts/animal/main_mother_bite.gd")
 const Combat = preload("res://scripts/level01/combat_resolver.gd")
 const Splash = preload("res://scripts/level01/splash_escape.gd")
@@ -20,11 +20,12 @@ const Feedback = preload("res://scripts/feedback/feedback_manager.gd")
 @onready var controls: Label = $Overlay/Controls
 @onready var action_label: Label = $Overlay/Action
 
-var combat := Combat.new()
-var splash := Splash.new()
-var bite := MotherBite.new()
-var noise := NoiseEmitter.new()
-var feedback := Feedback.new()
+var mother_actions: MotherActions
+var combat: Combat
+var splash: Splash
+var bite: MotherBite
+var noise: NoiseEmitter
+var feedback: Feedback
 var _bite_available := false
 var _action_text := ""
 var _combat_targets: Array = []
@@ -33,28 +34,31 @@ var _combat_targets: Array = []
 func _ready() -> void:
 	_setup_bay()
 	cave_cue.reparent(mother, false)
-	feedback.adapter = gateway.controller
-	add_child(feedback)
-	add_child(noise)
-	add_child(combat)
-	add_child(splash)
-	splash.play_audio = false
-	splash.setup(mother, null, noise, [], _in_water)
+	mother_actions = _create_mother_actions()
+	combat = mother_actions.combat
+	splash = mother_actions.splash
+	bite = mother_actions.bite
+	noise = mother_actions.noise
+	feedback = mother_actions.feedback
 	combat.attack_resolved.connect(_bite_resolved)
 	splash.splashed.connect(_splash_released)
-
-	mother._motor = MotherMotor.install(mother, true, mother_body_width_scale, mother_body_z_bounds_m)
-	mother._motor.restrict_to_water(_allows_water_move)
-	add_child(bite)
-	_bite_available = bite.bind_actor(mother, mother._motor, combat, splash, $Bay/Water/Surface, mother_visual_scale)
+	_bite_available = mother_actions.bite_available
 	if not _bite_available:
 		push_warning("Opening P06 visual unavailable; using the production fallback attack.")
 		probe.reparent(mother, false)
 		probe.transform = Transform3D.IDENTITY
 		probe.show()
+
+
+func _create_mother_actions() -> MotherActions:
+	var actions := MotherActions.new()
+	actions.create_fixture_nodes(self)
+	actions.bind(mother, gateway, null, $Bay/Water/Surface, _in_water, _allows_water_move,
+		mother_visual_scale, mother_body_width_scale, mother_body_z_bounds_m, false)
 	gateway.reset_requested.connect(_reset_actions)
 	gateway.motion_interrupted.connect(_interrupt_actions)
 	gateway.recalibration_requested.connect(_interrupt_actions)
+	return actions
 
 
 func _physics_process(delta: float) -> void:
@@ -63,21 +67,17 @@ func _physics_process(delta: float) -> void:
 
 func _advance_controls(intent: Dictionary, delta: float, allow_cave_guide := true) -> void:
 	var enabled: bool = intent.source != "unfocused" and not intent.get("motion_paused", false)
-	feedback.update_attack_controls(enabled and gateway.mode == "live_hardware", intent.get("attack_released", false))
+	mother_actions.update_attack_controls(intent, enabled)
 	if allow_cave_guide:
-		intent = cave_guide.steer(mother, intent, mother.turn_intent_threshold)
+		intent = cave_guide.steer(mother, intent, delta)
 	else:
 		cave_guide.active = false
-	mother.advance(intent, delta)
-	splash.advance(intent, delta, enabled and combat.stage == combat.Stage.READY)
-	if _bite_available:
-		bite.advance_main(delta)
-	else:
-		combat.advance(delta, mother, _combat_targets, enabled)
+	mother_actions.advance_motion(intent, delta)
+	mother_actions.advance_actions(intent, delta, enabled)
+	mother_actions.resolve_fallback(delta, _combat_targets, enabled)
 
 	if enabled and intent.get("attack_pressed", false) and not splash.pending:
-		var accepted: bool = bite.request_main() if _bite_available else combat.request_attack("normal")
-		if accepted:
+		if mother_actions.request_attack("normal"):
 			_action_text = "咬合准备"
 			feedback.attack_triggered("normal")
 
@@ -139,29 +139,17 @@ func _bite_resolved(result: Dictionary) -> void:
 	feedback.emit_event("attack_weak" if result.hits > 0 else "water_ripple")
 
 
-func _splash_released(position: Vector3) -> void:
+func _splash_released(_position: Vector3) -> void:
 	_action_text = "水花甩出"
-	feedback.splash_released(position)
 
 
 func _interrupt_actions() -> void:
-	mother.clear_motion()
-	bite.clear_water_request()
-	combat.advance(0.0, mother, [], false)
-	splash.cancel_windup()
-	feedback.stop()
+	mother_actions.interrupt_directed_action()
 	_action_text = ""
 
 
 func _reset_actions() -> void:
-	mother.reset_actor()
-	if _bite_available:
-		bite.clear()
-	else:
-		combat.reset()
-	splash.reset()
-	noise.reset()
-	feedback.reset()
+	mother_actions.reset_mother()
 	camera_rig._snap()
 	_action_text = ""
 

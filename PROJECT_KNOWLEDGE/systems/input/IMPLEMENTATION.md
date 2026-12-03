@@ -1,5 +1,7 @@
 # 输入的技术实现
 
+开场调试快捷键 **Shift+0** 经 `InputGateway.guard_preview_requested` 请求守护试玩。开场延后处理信号，结束教学暂停，将母幼放到合场入口并走原守护激活路径。**Shift+1–9** 仍由跳幕信号处理。进入守护后，输入网关结束开场快捷键监听。
+
 2026-11-23 O04。开场用 InputGateway 的 `opening_calibration_status()` 等所选输入就绪。摄像头依据 PoseReceiver 接受的当前已校准姿态及回中，USB 依据 Adapter 当前中立采样。键盘模式由 Enter 确认，live 等待期间 Enter 不推进。模拟姿态与键盘检查通过，实体设备 UNVERIFIED。
 
 2026-11-24 O04。白木接近阶段使用 `read_intent(allow_camera_look, forward_only)` 的仅前进模式，键盘只读 W，摄像头只读俯仰的正向部分。该模式跳过扳机、肩键与快转边沿，丢弃摇头和镜头观察，回中仅检查前进通道。离开接近教学时重置输入边沿，等待玩家松开后执行下一次操作。

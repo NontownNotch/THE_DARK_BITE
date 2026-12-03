@@ -47,12 +47,7 @@ func update(delta: float, actual_speed: float, full_speed: float, context: Dicti
 		return false
 	_elapsed += maxf(delta, 0.0)
 	if actual_speed < minimum_speed:
-		if _active:
-			var silence := {"mode": "environment", "water": 0.0, "friction": 0.0}
-			if movement_loop:
-				silence = _movement_command(0.0, movement_frame)
-			adapter.request_environment(silence)
-		reset()
+		release(adapter, movement_frame)
 		return false
 	if not adapter.has_method("request_environment"):
 		return false
@@ -82,6 +77,15 @@ func _movement_command(speed: float, movement_frame: int) -> Dictionary:
 	if movement_frame >= 0:
 		command["movement_frame"] = movement_frame
 	return command
+
+
+func release(adapter: Node, movement_frame: int = -1) -> void:
+	if _active and is_instance_valid(adapter):
+		var silence := {"mode": "environment", "water": 0.0, "friction": 0.0}
+		if movement_loop:
+			silence = _movement_command(0.0, movement_frame)
+		adapter.request_environment(silence)
+	reset()
 
 
 func reset() -> void:

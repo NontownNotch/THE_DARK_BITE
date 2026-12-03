@@ -32,7 +32,7 @@ var _reported_confirmed := false
 
 func _ready() -> void:
 	_loop = get_parent()
-	_mother = _loop.get_node("MotherPlaceholder")
+	_mother = _loop.get_node("MotherPlaceholder") if guard_port == null else _loop.mother
 	motion.name = "JaguarMotion"
 	add_child(motion)
 	var nest: Vector3 = _loop.offspring if guard_port == null else guard_port.center()
@@ -77,9 +77,9 @@ func _ready() -> void:
 		global_position = guard_port.spawn_point
 		investigation.reset(_loop.noise.current_time())
 
-func install_main_motor(water: AnimalWaterSettings) -> void:
+func install_main_motor(water: AnimalWaterSettings, prepared_body: AnimalActor = null) -> void:
 	var motor = preload("res://scripts/animal/main_jaguar_motor.gd").new()
-	if not motor.install(self, water):
+	if not motor.install(self, water, prepared_body):
 		motor.free()
 		return
 	motion.queue_free()

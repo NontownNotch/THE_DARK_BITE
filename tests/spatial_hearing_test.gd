@@ -91,8 +91,88 @@ func run() -> void:
 	check_jaguar_preparation_call(guard)
 	guard.free()
 	check(AudioServer.bus_count == bus_count, "round disposal releases only its audio bus")
+	await check_opening_jaguar_audio()
 	print("spatial hearing: %s/%s" % [checks - failures, checks])
 	quit(1 if failures else 0)
+
+
+func check_opening_jaguar_audio() -> void:
+	const Flow = preload("res://scripts/opening/opening_flow.gd")
+	var opening = preload("res://scenes/opening/opening_sequence.tscn").instantiate()
+	opening.get_node("Bay/InputGateway").pose.port = 0
+	root.add_child(opening)
+	var guard = opening.downstream.guard
+	var alarm = guard.alarm
+	var calls = guard.jaguar_calls
+	var hearing = guard.spatial_hearing
+	var actor = opening.counter.jaguar
+	guard.set_physics_process(false)
+	alarm.set_physics_process(false)
+	calls._wait = 0.0
+	alarm._physics_process(0.0)
+	check(not calls.playing and not actor.visible, "the hidden scripted jaguar cannot emit a call")
+	opening._enter_preview(Flow.Beat.AMBUSH)
+	opening._lookback_played = true
+	opening.escort.at_bypass_controls = true
+	alarm._physics_process(0.0)
+	check(alarm.has_source(actor) and calls._wait > 9.9 and not guard.can_spawn(),
+		"the scripted jaguar begins the ordinary call wait without enabling the guard spawners")
+	calls._wait = 0.0
+	guard._advance_encounters()
+	check(calls.source == &"jaguar_call" and calls.playing and calls.sample == calls.locate(actor.global_position)
+		and hearing.source == &"juvenile_alarm", "a scripted roar is spatial and shares the frame with a jaguar alarm")
+	actor.global_position.x += 1.0
+	guard._advance_encounters()
+	check(calls._point == actor.global_position, "the opening roar follows the authored live actor")
+
+	var threat = opening.ambush.refuge_threat
+	threat._begin_wait()
+	guard._advance_encounters()
+	check(calls.source == &"jaguar_prepare" and calls.playing, "the scripted juvenile attack wait plays the shared prepared call")
+	threat._wait_remaining = 0.0
+	actor.attack.stage = actor.attack.Stage.ACTIVE
+	guard._advance_encounters()
+	check(calls.preparation_committed and calls.playing, "a scripted pounce lets the prepared audio finish")
+	actor.attack.stage = actor.attack.Stage.READY
+	alarm.species = &"tegu"
+	guard._advance_encounters()
+	check(not calls.playing and calls._wait < 0.0, "the opening tegu alarm interrupts any jaguar voice")
+
+	alarm.clear_directed_alarm()
+	guard.clear_opening_reunion()
+	actor.global_position = opening.mother.global_position + Vector3.RIGHT * 40.0
+	await physics_frame
+	opening.advance_directed_frame(1.0 / 60.0)
+	check(guard.sortie.is_still(), "the actual opening frame samples a stationary mother")
+	var probe := HapticProbe.new()
+	guard.add_child(probe)
+	guard.feedback.adapter = probe
+	guard._jaguar_twig_wait = 0.0
+	guard._advance_encounters()
+	check(hearing.source == &"jaguar_twig" and hearing.playing
+		and hearing.sample == hearing.locate(actor.global_position)
+		and not probe.qualities.is_empty() and probe.qualities.back() == &"twig",
+		"the opening plays a directional twig or water clip and requests the matching haptic")
+	Input.action_press("intent_right")
+	opening.advance_directed_frame(1.0 / 60.0)
+	Input.action_release("intent_right")
+	guard._advance_encounters()
+	check(not guard.sortie.is_still() and hearing.source != &"jaguar_twig"
+		and not probe.samples.is_empty() and probe.samples.back() == Vector2.ZERO,
+		"actual turning in the opening cancels the stationary sound and haptic")
+	for step in 12:
+		opening.advance_directed_frame(1.0 / 60.0)
+	guard._reunion_haptic_active = true
+	guard._update_jaguar_twig(12.0)
+	check(guard._jaguar_twig_wait < 0.0 and hearing.source != &"jaguar_twig",
+		"the opening reunion reserves the stationary cue channel")
+	guard.clear_opening_reunion()
+	actor.hide()
+	guard._advance_encounters()
+	check(not calls.playing and guard._jaguar_twig_wait < 0.0, "scripted departure stops both jaguar cues")
+	opening._enter_preview(Flow.Beat.STRAGGLER)
+	check(not calls.playing and hearing.source == &"", "reset clears scripted jaguar feedback")
+	opening.free()
 
 
 func check_alarm_audio(guard) -> void:

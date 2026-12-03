@@ -61,6 +61,7 @@ var _retreat_via_patrol := false
 var _destination := Vector3.INF
 var _repath := 0.0
 var _spawn_sampler := preload("res://scripts/guard_loop/guard_jaguar_spawn.gd").new()
+var _prepared_body: AnimalActor
 var _swim_hull := CylinderShape3D.new()
 var _peer_core: StaticBody3D
 
@@ -72,6 +73,10 @@ func bind(round_root) -> void:
 	_spawn_sampler.bind(guard.map, guard.mother.routes)
 	_swim_hull.radius = guard.mother.routes.jaguar_radius
 	_swim_hull.height = _swim_hull.radius * 2.0
+
+
+func prepare_first_body(clips: AnimationLibrary) -> void:
+	_prepared_body = preload("res://scripts/animal/main_jaguar_motor.gd").prepare_body(guard, WaterSettings, clips)
 
 
 func slots() -> Array:
@@ -214,6 +219,12 @@ func schedule_first_spawn(now: float) -> void:
 	_schedule_spawn(now, first_spawn_seconds)
 
 
+func cancel_first_spawn() -> void:
+	if _first_spawn_pending:
+		_first_spawn_pending = false
+		_replacement_at = INF
+
+
 func _schedule_spawn(now: float, delay_seconds: float) -> void:
 	var extra := _replacement_rng.randf_range(0.0, maxf(0.0, replacement_random_max_seconds))
 	_replacement_at = now + delay_seconds + extra
@@ -351,7 +362,8 @@ func _spawn(near_juveniles := false) -> void:
 	guard.add_child(actor)
 	var facing := (_destination - spawn_point).slide(Vector3.UP)
 	actor.rotation.y = atan2(-facing.x, -facing.z)
-	actor.install_main_motor(WaterSettings)
+	actor.install_main_motor(WaterSettings, _prepared_body)
+	_prepared_body = null
 	actor.territory.guard_swim_route = _swim_route
 	if actor.main_motor != null and not _swim_route(spawn_point, _destination).get("ok", false):
 		# The sampled local leg can lie above submerged terrain. Pick a regional route instead.

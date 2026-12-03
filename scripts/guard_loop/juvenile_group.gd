@@ -4,6 +4,7 @@ extends Node
 const WaterRoam = preload("res://scripts/guard_loop/juvenile_water_roam.gd")
 const Shoal = preload("res://scripts/guard_loop/juvenile_shoal.gd")
 const SWIM_SPEED_LIMIT_MPS := 0.42
+const ARRIVAL_GRAPH_CELLS_PER_TICK := 8
 
 @export var swim_speed_mps: float = SWIM_SPEED_LIMIT_MPS
 @export var swim_accel_mps2: float = 0.32
@@ -29,6 +30,7 @@ var _travel_center := Vector3.ZERO
 var _shoal := Shoal.new()
 var _rng := RandomNumberGenerator.new()
 var _roam := WaterRoam.new()
+var _preparing_roam := false
 var _route := PackedVector3Array()
 var _route_index := 0
 var _route_mother := Vector3.ZERO
@@ -46,7 +48,7 @@ var _respite_circle := false
 var _mother_clearance := AABB()
 
 
-func bind(map, mother: Node3D, juveniles: Array[Node3D], mother_clearance: AABB) -> void:
+func bind(map, mother: Node3D, juveniles: Array[Node3D], mother_clearance: AABB, prepare_roam := false) -> void:
 	_map = map
 	_mother = mother
 	_juveniles = juveniles
@@ -55,17 +57,31 @@ func bind(map, mother: Node3D, juveniles: Array[Node3D], mother_clearance: AABB)
 	_travel_center = _center()
 	if not juveniles.is_empty():
 		_yaw = juveniles[0].global_rotation.y
+	var positions := PackedVector3Array()
 	for juvenile in juveniles:
-		var offset := juvenile.global_position - _travel_center
+		positions.append(juvenile.global_position)
+	_set_formation(juveniles, positions, _travel_center)
+	_shoal.bind(map, juveniles, _shapes, _clearance_offsets, _rng)
+	_preparing_roam = prepare_roam and not positions.is_empty()
+	if _preparing_roam:
+		_roam.begin_graph(_travel_center)
+
+
+func _set_formation(juveniles: Array[Node3D], positions: PackedVector3Array, center: Vector3) -> void:
+	_clearance_offsets.clear()
+	_shapes.clear()
+	_minimum_member_radius = 0.0
+	for index in juveniles.size():
+		var offset := positions[index] - center
 		_clearance_offsets.append(offset)
 		_minimum_member_radius = maxf(_minimum_member_radius, offset.length())
+		var juvenile := juveniles[index]
 		var bounds := (juvenile as MeshInstance3D).get_aabb().size * juvenile.global_basis.get_scale()
 		# Keep enough clearance for the body to turn after entering a bend.
 		var shape := CylinderShape3D.new()
 		shape.radius = Vector2(bounds.x, bounds.z).length() * 0.5
 		shape.height = bounds.y
 		_shapes.append(shape)
-	_shoal.bind(map, juveniles, _shapes, _clearance_offsets, _rng)
 
 
 func set_alarm_frozen(frozen: bool, gather := false) -> void:
@@ -183,13 +199,19 @@ func advance(delta: float) -> void:
 				member_activity_seconds, pause_seconds, delta)
 		return
 	if _respite_circle:
-		var body_radius := Vector2(_mother_clearance.size.x, _mother_clearance.size.z).length() * 0.5
-		var pose := Transform3D(Basis(Vector3.UP, _mother.global_rotation.y), _circle_center())
-		_shoal.advance_respite_circle(pose, body_radius, maxf(0.0, corner_lookahead_m), pace_period_s,
-			_center(), radius, cap, acceleration, turn, delta)
+		advance_reunion_circle(_shoal, _mother, _mother_clearance, _center(), radius, delta)
 		return
 	_advance_route(delta)
 	_shoal.advance(_travel_center, radius, cap, acceleration, turn, member_activity_seconds, pause_seconds, delta)
+
+
+func advance_reunion_circle(shoal: Shoal, mother: Node3D, clearance: AABB,
+		center: Vector3, radius: float, delta: float) -> void:
+	var body_radius := Vector2(clearance.size.x, clearance.size.z).length() * 0.5
+	var pose := Transform3D(Basis(Vector3.UP, mother.global_rotation.y), mother.global_transform * clearance.get_center())
+	shoal.advance_respite_circle(pose, body_radius, maxf(0.0, corner_lookahead_m), pace_period_s,
+		center, radius, clampf(swim_speed_mps, 0.0, SWIM_SPEED_LIMIT_MPS),
+		maxf(0.0, swim_accel_mps2), deg_to_rad(maxf(0.0, turn_speed_degrees_per_sec)), delta)
 
 
 func effective_member_radius() -> float:
@@ -197,6 +219,11 @@ func effective_member_radius() -> float:
 
 
 func _advance_route(delta: float) -> void:
+	if _preparing_roam:
+		_roam.build_graph_step(_clear_between, ARRIVAL_GRAPH_CELLS_PER_TICK)
+		_preparing_roam = _roam.is_building()
+		if _preparing_roam:
+			return
 	var center := _travel_center
 	var acceleration := maxf(0.0, swim_accel_mps2)
 	var speed_limit := clampf(swim_speed_mps, 0.0, SWIM_SPEED_LIMIT_MPS)
@@ -303,7 +330,7 @@ func _clear_between(from: Vector3, to: Vector3) -> bool:
 	if motion.is_zero_approx():
 		return true
 	var facing := Basis.looking_at(motion)
-	for index in _juveniles.size():
+	for index in _clearance_offsets.size():
 		var at := from + _clearance_offsets[index]
 		if not _map.can_swim_step(at, Vector3.ZERO, facing, _shapes[index]):
 			return false

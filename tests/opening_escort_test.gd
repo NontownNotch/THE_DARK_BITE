@@ -110,15 +110,16 @@ func _run() -> void:
 		and _no_subtitles() and _all_juveniles_visible(), "W alone leads through the bends and care transfers once the mother joins all five")
 	_check(_cave_obstacle(false) == null and _cave_obstacle(true) == null,
 		"the physical cave reopens when the escape ends")
+	await physics_frame
 	_check(bay.care_position == escort._refuge.global_position and bay.camera_rig.default_profile == camera_at_shoal and escort._group.all(func(juvenile):
-		return escort._in_refuge(juvenile.global_position) and juvenile.get_node("JuvenileVisual")._loader.player.current_animation == &"idle"),
-		"care moves into the refuge and all five juveniles settle")
-	var clear_slots := true
+		return escort._in_refuge(juvenile.global_position) and juvenile.get_node("JuvenileVisual")._alarm_requested),
+		"care moves into the refuge and all five juveniles use the shared alarm pose")
+	var clear_positions := true
 	for index in escort._group.size():
 		var juvenile: MeshInstance3D = escort._group[index]
 		for other in range(index + 1, escort._group.size()):
-			clear_slots = clear_slots and juvenile.global_position.distance_to(escort._group[other].global_position) > juvenile.get_aabb().size.x
-	_check(clear_slots, "the five refuge slots keep the juvenile displays apart")
+			clear_positions = clear_positions and juvenile.global_position.distance_to(escort._group[other].global_position) > juvenile.get_aabb().size.x
+	_check(clear_positions, "the five juveniles have space between their bodies in the refuge")
 	await _test_bypass_approach()
 	await _test_lookback_skip()
 	for beat in [KEY_8, KEY_9]:
@@ -379,10 +380,9 @@ func _all_juveniles_visible() -> bool:
 func _test_formation() -> void:
 	await _tap(KEY_7, true)
 	var starts := PackedInt32Array()
-	var positions := PackedVector3Array()
-	for juvenile in escort._group:
+	var departure_guides: PackedVector3Array = escort._guides.duplicate()
+	for index in departure_guides.size():
 		starts.append(-1)
-		positions.append(juvenile.global_position)
 	var min_lead_offset := INF
 	var max_lead_offset := -INF
 	var widest := 0.0
@@ -391,7 +391,7 @@ func _test_formation() -> void:
 		var right := -INF
 		for index in escort._group.size():
 			var point: Vector3 = escort._group[index].global_position
-			if starts[index] < 0 and not point.is_equal_approx(positions[index]):
+			if starts[index] < 0 and not escort._guides[index].is_equal_approx(departure_guides[index]):
 				starts[index] = frame
 			if frame < 75:
 				continue
@@ -404,9 +404,9 @@ func _test_formation() -> void:
 				max_lead_offset = maxf(max_lead_offset, side_offset)
 		widest = maxf(widest, right - left)
 		await physics_frame
-	print("Escort formation: departure frames=", starts, " width=", widest, " lead weave=", max_lead_offset - min_lead_offset)
+	print("Escort formation: guide departure frames=", starts, " width=", widest, " lead weave=", max_lead_offset - min_lead_offset)
 	_check(starts[0] >= 0 and starts[EXPECTED_JUVENILES - 1] > starts[0] + Engine.physics_ticks_per_second * 0.25,
-		"the juveniles depart at visibly different times")
+		"the downstream guides start in the original staggered order")
 	_check(widest > escort.follow_gap_m * 0.75 and max_lead_offset - min_lead_offset > 0.1 and _all_juveniles_visible(),
 		"the five juveniles form a loose spread and weave within the water")
 

@@ -10,13 +10,17 @@ const NEIGHBORS: Array[Vector2i] = [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP,
 var _graph := AStar3D.new()
 var _visits: Dictionary[Vector2i, int] = {}
 var _last_area := Vector2i.MAX
-var _initialized := false
+var _cells: Array[Vector2i] = []
+var _ids: Dictionary[Vector2i, int] = {}
+var _cursor := 0
 
 
 func route_from(center: Vector3, mother: Vector3, clear_between: Callable,
 		rng: RandomNumberGenerator) -> PackedVector3Array:
-	if not _initialized:
-		_build(center, clear_between)
+	if _cells.is_empty():
+		begin_graph(center)
+	while is_building():
+		build_graph_step(clear_between, _cells.size())
 	var attachment := _attach(center, clear_between)
 	if attachment < 0:
 		return []
@@ -62,28 +66,38 @@ func _attach(center: Vector3, clear_between: Callable) -> int:
 	return best_id
 
 
-func _build(origin: Vector3, clear_between: Callable) -> void:
-	_initialized = true
+func begin_graph(origin: Vector3) -> void:
 	_graph.add_point(0, origin)
-	var ids: Dictionary[Vector2i, int] = {Vector2i.ZERO: 0}
-	var queue: Array[Vector2i] = [Vector2i.ZERO]
-	var cursor := 0
-	while cursor < queue.size():
-		var cell := queue[cursor]
-		var from := _graph.get_point_position(cursor)
+	_ids[Vector2i.ZERO] = 0
+	_cells.append(Vector2i.ZERO)
+
+
+func is_building() -> bool:
+	return _cursor < _cells.size()
+
+
+func build_graph_step(clear_between: Callable, cell_budget: int) -> void:
+	if _cursor >= _cells.size():
+		return
+	var origin := _graph.get_point_position(0)
+	for index in cell_budget:
+		if _cursor >= _cells.size():
+			break
+		var cell := _cells[_cursor]
+		var from := _graph.get_point_position(_cursor)
 		for direction in NEIGHBORS:
 			var neighbor := cell + direction
-			if ids.has(neighbor) and _graph.are_points_connected(cursor, ids[neighbor], false):
+			if _ids.has(neighbor) and _graph.are_points_connected(_cursor, _ids[neighbor], false):
 				continue
 			var to := origin + Vector3(neighbor.x, 0.0, neighbor.y) * CELL_SPACING_M
 			if not clear_between.call(from, to):
 				continue
-			if not ids.has(neighbor):
-				ids[neighbor] = queue.size()
-				_graph.add_point(queue.size(), to)
-				queue.append(neighbor)
-			_graph.connect_points(cursor, ids[neighbor], false)
-		cursor += 1
+			if not _ids.has(neighbor):
+				_ids[neighbor] = _cells.size()
+				_graph.add_point(_cells.size(), to)
+				_cells.append(neighbor)
+			_graph.connect_points(_cursor, _ids[neighbor], false)
+		_cursor += 1
 
 
 func _area(point: Vector3) -> Vector2i:

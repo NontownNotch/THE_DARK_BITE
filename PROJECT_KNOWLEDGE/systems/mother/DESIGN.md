@@ -2,7 +2,7 @@
 
 ## 给设计者 · 守护副本 G01
 
-用 W/S 表达进退，A/D 表达转向。按住 W 朝岸游，有可走的水路时母鳄会自己转向，沿岸游过去。浅滩上也保持游姿。贴岸按 E 可以原地转完半圈，碰到其他动物仍会受阻。Space 咬击，Q 在水中甩水。
+用 W/S 表达进退，A/D 表达转向。按住 W 朝岸游，有可走的水路时母鳄会自己转向，沿岸游过去。贴岸受阻时，保持进退意向会让母鳄小步转向，或沿能通行的方向持续让位，恢复后继续游。松开进退停止水平让位。浅滩上也保持游姿。贴岸按 E 可以原地转完半圈，碰到其他动物仍会受阻。Space 咬击，Q 在水中甩水。
 
 ## 给 Agent · 守护副本 G01
 
@@ -149,15 +149,15 @@ J11复用已有门槛，公式保持PROPOSED，未批准新的平衡数值。视
 
 角速度逐步接近目标，反向先刹到零。新方向接管普通移动时清除旧绕行，松开后用短前瞻接着转向已接纳的路线。
 
-计算顺序：rate_limit=turn_speed*lerp(stationary_turn_scale,moving_turn_scale,abs(forward)); target=-turn*rate_limit; reversing=yaw_rate*target<0; response=brake if reversing or abs(target)<abs(yaw_rate) else response; yaw_rate=move_toward(yaw_rate,0 if reversing else target,response*dt); turn_side=-sign(turn) if abs(turn)>turn_intent_threshold else 0; directed bypass requires angle_difference(body_yaw,candidate)*turn_side>0
+计算顺序：rate_limit=turn_speed*lerp(stationary_turn_scale,moving_turn_scale,abs(forward)); target=-turn*rate_limit; reversing=yaw_rate*target<0; response=brake if reversing or abs(target)<abs(yaw_rate) else response; yaw_rate=move_toward(yaw_rate,0 if reversing else target,response*dt); turn_side=-sign(turn) if abs(turn)>turn_intent_threshold else 0; directed bypass requires angle_difference(body_yaw,candidate)*turn_side>0; recovery_turn_step=min(turn_speed*dt, pi-turn_used); recovery_shift=min(corner_release_speed*dt, max(look_ahead, corner_release_distance)-shift_used)
 
 取整：浮点计算；未显式取整。限制：以表达式中的clamp/min/max及使用条件为准。条件：当前源码分支；动态场景结果不据此冒充实测。
 
 例子：满移动时转速上限1rad/s；从静止按1.2rad/s²建立到上限理论约0.83s；刹1rad/s按1.8rad/s²约0.56s。
 
-输入参数ID：PAR-MOTHER-MOTHER-TURN_SPEED、PAR-MOTHER-MOTHER-STATIONARY_TURN_SCALE、PAR-MOTHER-MOTHER-MOVING_TURN_SCALE、PAR-MOTHER-MOTHER-STEERING_RESPONSE、PAR-MOTHER-MOTHER-STEERING_BRAKE、PAR-MOTHER-MOTHER-TURN_INTENT_THRESHOLD。输出是上述表达式的结果；不是另一个独立维护的配置值。
+输入参数ID：PAR-MOTHER-MOTHER-TURN_SPEED、PAR-MOTHER-MOTHER-STATIONARY_TURN_SCALE、PAR-MOTHER-MOTHER-MOVING_TURN_SCALE、PAR-MOTHER-MOTHER-STEERING_RESPONSE、PAR-MOTHER-MOTHER-STEERING_BRAKE、PAR-MOTHER-MOTHER-TURN_INTENT_THRESHOLD、PAR-MOTHER-MOTHER-LOOK_AHEAD、PAR-MOTHER-MOTHER-CORNER_RELEASE_DISTANCE、PAR-MOTHER-MOTHER-CORNER_RELEASE_SPEED。输出是上述表达式的结果；不是另一个独立维护的配置值。
 
-代码来源：scripts/behavior/mother.gd:advance/_steer/_navigate/_find_bypass / tests/guard_tegu_test.gd:verify_native_shore。公式状态：UNKNOWN；守护副本左右镜像 7/7，西侧原地形松 A 后继续向左转且沿同侧水路通过一段。实窗与设备 UNVERIFIED。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
+代码来源：scripts/behavior/mother.gd:advance/_steer/_navigate/_find_bypass / scripts/animal/main_mother_avoidance.gd:_release_advisory_contact / tests/guard_tegu_test.gd:verify_native_shore / tests/opening_controls_test.gd:_test_shore_contact_recovery。公式状态：UNKNOWN；先前守护左右镜像 7/7。O30 守护副本两处定向卡点恢复游动。重复搜索耗时下降。O31 对原开场和合场三个余留卡点复测均恢复游动，松开后水平停止。完整实窗与设备 UNVERIFIED。。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
 
 #### F-MOVE-RETURN — 返航速度与安全门控
 

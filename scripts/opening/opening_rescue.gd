@@ -2,8 +2,9 @@ extends Node3D
 ## Physical producers for beats 1–2. Later beats listen to the opening flow.
 
 const Flow = preload("res://scripts/opening/opening_flow.gd")
-const JuvenileVisual = preload("res://scenes/level01/juvenile_visual.tscn")
+const JuvenileVisual = preload("res://scenes/guard_loop/juvenile_water_visual.tscn")
 const CollisionFit = preload("res://resources/animal/p11_collision_fit.tres")
+const TeguFlanks = preload("res://scripts/opening/opening_tegu_flanks.gd")
 
 signal tegu_positioned
 signal mother_positioned
@@ -30,7 +31,7 @@ var _dropout_visual
 var _companion_visual
 var _dropout_home: Transform3D
 var _approach := Approach.WAITING
-var _retreat_leg := 0
+var flanks := TeguFlanks.new()
 var _seen_attack_id := 0
 var _alarm_started := false
 var _regroup_speed_mps := 0.0
@@ -53,6 +54,7 @@ func bind(opening: Node3D) -> void:
 		add_child(juvenile)
 		_add_juvenile_visual(juvenile)
 		_shoal_juveniles.append(juvenile)
+	flanks.bind(self, $FlankRoutes, tegu, opening.combat, opening.mother)
 	tegu.bind(opening.combat, opening.mother)
 	opening._combat_targets = [tegu]
 	_bind_bite_geometry()
@@ -81,13 +83,14 @@ func _bind_bite_geometry() -> void:
 	bite.settings.mouth_offset_m.z = -snout_m
 	bite.sweep.settings = bite.settings
 	area.collision_layer = bite.settings.hurtbox_mask
-	var contact_range: float = bite.settings.mouth_offset_m.length() +		+ bite.settings.mouth_radius_m + hurtbox_bounds.size.length() * 0.5
+	var contact_range: float = bite.settings.mouth_bound_radius_m() + hurtbox_bounds.size.length() * 0.5
 	_opening.combat.attack_radius = maxf(_opening.combat.attack_radius, contact_range)
 
 
 func reset_encounter() -> void:
 	tegu.reset_encounter()
 	tegu.hide()
+	flanks.reset()
 	if _opening._bite_available:
 		var bite = _opening.bite
 		bite.sweep.bindings.clear()
@@ -97,7 +100,6 @@ func reset_encounter() -> void:
 	dropout.global_transform = _dropout_home
 	_face(dropout, _regroup.global_position - dropout.global_position)
 	_approach = Approach.WAITING
-	_retreat_leg = 0
 	_alarm_started = false
 	_regroup_speed_mps = 0.0
 	_seen_attack_id = _opening.combat.attack_id
@@ -111,15 +113,16 @@ func reset_encounter() -> void:
 func begin_whitewood() -> void:
 	_approach = Approach.LAND
 	tegu.show()
+	flanks.show_approach()
 
 
 func stage_rescue_preview() -> void:
 	_place_tegu_at_whitewood()
 	_approach = Approach.READY
 	_face(dropout, tegu.global_position - dropout.global_position)
-	_dropout_visual.show_alarm(true)
 	_alarm_started = _opening.report_juvenile_danger(_flow.ticket(), &"whitewood/alarm",
 		dropout, tegu, dropout.global_position, true, "白木旁的小家伙")
+	flanks.stage_at_pressure()
 	tegu_positioned.emit()
 
 
@@ -150,13 +153,23 @@ func whitewood_travel_seconds() -> float:
 	return land_distance / tegu.approach_speed_mps + swim_distance / tegu.swim_approach_speed_mps
 
 
+func whitewood_focus() -> Vector3:
+	var center := dropout.global_position + _threat.global_position
+	for flank in flanks.members:
+		center += flank.points[-1].global_position
+	return center / (2 + flanks.members.size())
+
+
 func playing_water_approach() -> bool:
 	return _alarm_started and _approach != Approach.READY
 
 
-func _physics_process(delta: float) -> void:
+func advance(delta: float) -> void:
+	tegu.advance_death(delta)
 	if _flow == null or _flow.beat > Flow.Beat.RESCUE or _flow.expected() == &"calibration_ready":
 		return
+	if not tegu.dead:
+		flanks.advance_approach(delta, _alarm_started)
 	if _flow.beat == Flow.Beat.STRAGGLER or _flow.expected() == &"tegu_approached":
 		_advance_approach(delta)
 	elif _flow.expected() == &"tegu_hit":
@@ -202,7 +215,7 @@ func _advance_approach(delta: float) -> void:
 		Approach.WATER:
 			var arrived: bool = tegu.swim_to(_threat.global_position, dropout.global_position, delta)
 			_alert_on_water_entry()
-			if arrived and _alarm_started:
+			if arrived and _alarm_started and flanks.is_ready():
 				_approach = Approach.READY
 				tegu_positioned.emit()
 				return
@@ -222,7 +235,6 @@ func _alert_on_water_entry() -> void:
 		dropout, tegu, dropout.global_position, true, "白木旁的小家伙")
 	if _alarm_started:
 		_face(dropout, tegu.global_position - dropout.global_position)
-		_dropout_visual.show_alarm(true)
 
 
 func _tegu_in_water() -> bool:
@@ -247,18 +259,19 @@ func _read_bite_result() -> void:
 	if not _flow.report(_flow.ticket(), &"tegu_hit", StringName("whitewood/bite/%d" % id), hit) or not hit:
 		return
 	_regroup_speed_mps = juvenile_swim_speed_mps
-	_dropout_visual.show_alarm(false)
+	flanks.begin_withdrawal()
+	report_tegu_alarm(tegu, &"whitewood/lead_killed", false)
 
 
 func _advance_retreat(delta: float) -> void:
-	var route: Array[Marker3D] = [water_entry, _shore, _exit]
-	if _retreat_leg < route.size() and tegu.retreat(route[_retreat_leg].global_position, delta, _retreat_leg == 0):
-		_retreat_leg += 1
-	var alarm_origin := _dropout_home.origin
-	if _retreat_leg == route.size() and (tegu.global_position - alarm_origin).slide(Vector3.UP).length() > alarm_distance_m:
-		_opening.report_juvenile_danger(_flow.ticket(), &"whitewood/alarm_clear",
-			dropout, tegu, alarm_origin, false, "白木旁的小家伙")
-		_report(&"tegu_withdrawn", &"whitewood/left_threat_zone")
+	if flanks.advance_withdrawal(delta, _dropout_home.origin, alarm_distance_m):
+		_report(&"tegu_withdrawn", &"whitewood/flanks_exited")
+
+
+func report_tegu_alarm(actor: Node3D, id: StringName, active: bool) -> bool:
+	var point := dropout.global_position if active else _dropout_home.origin
+	return _opening.report_juvenile_danger(_flow.ticket(), id, dropout, actor,
+		point, active, "白木旁的小家伙")
 
 
 func _within_bite_prompt() -> bool:
@@ -292,12 +305,11 @@ func regrouped_juveniles() -> Array[MeshInstance3D]:
 	return group
 
 
-func alert_group_at(point: Vector3) -> Vector3:
+func face_group_at(point: Vector3) -> Vector3:
 	var group := regrouped_juveniles()
 	var center := Vector3.ZERO
 	for juvenile in group:
 		_face(juvenile, point - juvenile.global_position)
-		juvenile.get_node("JuvenileVisual").show_alarm(true)
 		center += juvenile.global_position
 	return center / group.size()
 
@@ -311,7 +323,8 @@ func _swim_home(delta: float) -> bool:
 	var direction := destination - dropout.global_position
 	if direction.is_zero_approx():
 		return true
-	_face(dropout, direction)
+	var turn := deg_to_rad(float(_opening.downstream.guard.juvenile_group.turn_speed_degrees_per_sec)) * delta
+	dropout.rotation.y = rotate_toward(dropout.rotation.y, atan2(-direction.x, -direction.z), turn)
 	dropout.global_position = dropout.global_position.move_toward(destination, _regroup_speed_mps * delta)
 	return dropout.global_position.is_equal_approx(destination)
 

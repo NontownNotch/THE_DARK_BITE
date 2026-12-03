@@ -4,7 +4,7 @@
 
 `GuardJaguar.attack_preparation_actor()` 用地图橙色巢区圈和既有豹的准备状态，选出应播放准备声的豹。`JaguarCalls` 以 10287004 后半段抢占普通叫声，同一次准备只播放一次。转入扑咬时记下已出招，声音自然收尾。若准备提前取消或豹离圈则停止。准备声另补 4.9 dB，以匹配三段普通叫声的综合响度中位数。
 
-守护在警报仲裁与团聚更新后核对 `GuardSortie.is_still()` 和活豹列表。符合条件时，随机等待后用 SpatialHearing 在选中的在场豹位置播放一段断枝或水中脚步。声音实际启动的同一帧，FeedbackManager 经 DualSenseAdapter 发送匹配的 `twig` 触觉变体和该声源的左右系数。PCM 桥按 Godot 延迟估计减去手柄队列帧延后起点，从录音首样播一次。等待与两种输出在条件解除时清除。
+开场和守护在警报仲裁与团聚更新后核对 `GuardSortie.is_still()` 和活豹列表。开场从真实位移和转向更新停稳状态，并传入在场脚本豹；守护继续传入现有场上豹列表。符合条件时，随机等待后用 SpatialHearing 在选中的在场豹位置播放一段断枝或水中脚步。声音实际启动的同一帧，FeedbackManager 经 DualSenseAdapter 发送匹配的 `twig` 触觉变体和该声源的左右系数。PCM 桥按 Godot 延迟估计减去手柄队列帧延后起点，从录音首样播一次。等待与两种输出在条件解除时清除。
 
 团聚成功后，守护通过 `FeedbackManager.update_juvenile_haptic` 发送 `gentle` 和幼体群实时方位，继续使用既有触觉声部。门禁沿用团聚距离与喘息环游或迟到靠拢状态。离开后再次接近须有新的团聚确认。
 
@@ -35,7 +35,7 @@ J11：FeedbackManager.JAGUAR_PROFILES将确认/追击/失锁/搜索/水花/恢�
 - 状态对象：本系统当前原型的功能代码范围；三类文档一致，不以未验收代替代码缺口
 - 验证状态：源码/本地素材SHA核对；Python/实体硬件UNVERIFIED
 
-FeedbackManager为Node，emit_event按PROFILES处理offspring_warning、attack_weak/strong、water_ripple、threat_fade、return_home，生成运行时16kHz单声部程序音并调rumble/语义输出。WaterFeedback为Resource，实际水平速度和haptic_environment决定OpenWater水流与RootWater额外根系；不是以水道宽度/遮蔽代替材质。
+FeedbackManager 为 Node。emit_event 按 PROFILES 调度语义、震动和运行时 16 kHz 单声部程序音。return_home 只发语义和震动，豹事件可复用该配置的音高。report_guard_event 为 forced_return 发语义和触觉请求。WaterFeedback为Resource，实际水平速度和haptic_environment决定OpenWater水流与RootWater额外根系；不是以水道宽度/遮蔽代替材质。
 
 HapticTexture/Composer是Resource描述层，只生成纹理/混合/包络/左右输出命令。DualSenseAdapter持有DualSenseTriggers和PCM会话；主体验环境PCM使用--keep-triggers，实验台默认隔离扳机。
 
@@ -43,9 +43,9 @@ TriggerBridge以stdlib ctypes调用Windows SetupAPI/hid/kernel32，仅接受唯�
 
 PCM桥经WASAPI选唯一名称匹配音频端点，要求精确4ch48k PCM16/float32。声道 3/4 对应左右触觉，声道 2 仅在选择 DualSense 扬声器的咬击中承载音效。HapticEnvironment缓存录音、独立350ms控制租约、150ms平滑、120ms交叠循环；高优先打断，停止淡出，系统关闭立即清理。父heartbeat不能续旧环境命令。
 
-守护副本以实际水平位移除以物理帧时长得到移速，按母体连续游动满速归一化，经 `WaterFeedback` 发送 `environment/movement`。桥流式读取 `assets/haptics/raw/NOX_Footsteps_Water_Run_Loop_42spm_Soft_Long_CalmStream_120s-haptics-stereo.wav` 的 48 kHz 双声道 PCM16，播完 120 秒接回开头。平滑后的移速权重与现有环境增益只作用于振幅。限幅后的游动触觉 PCM 按 `MOVEMENT_OUTPUT_SCALE` 减半，声道 1/2 保持静音。停步淡出，咬击优先，继续移动时接续录音位置。公式 `F-FEEDBACK-GUARD-MOVEMENT`。
+完整开场、团聚后的河道和守护副本共用 GuardLoop 的游动采样。每个物理帧在母鳄移动完成后，以实际水平位移除以物理帧时长得到移速，按母体连续游动满速归一化，经 `WaterFeedback` 发送 `environment/movement`。桥流式读取 `assets/haptics/raw/NOX_Footsteps_Water_Run_Loop_42spm_Soft_Long_CalmStream_120s-haptics-stereo.wav` 的 48 kHz 双声道 PCM16，播完 120 秒接回开头。平滑后的移速权重与现有环境增益只作用于振幅。限幅后的游动触觉 PCM 按 `MOVEMENT_OUTPUT_SCALE` 减半，声道 1/2 保持静音。停步淡出，咬击优先，继续移动时接续录音位置。公式 `F-FEEDBACK-GUARD-MOVEMENT`。
 
-守护副本同时给 `MovementAudio` 传相同的实际移速权重。`assets/audio/Output 1-2.wav` 在游戏默认音频设备循环，音量为平滑后的权重乘既有 `audio_gain`，可与咬击音效并播。`movement_frame` 是补偿 Godot 混音和音频输出延迟后的录音帧号。桥结合 WASAPI 队列对齐下一批震动样本，连续播放时仅在偏差超过一个传输块才校正。起游和咬击结束后的第一次移速指令立即发出。停步淡出后保存音效位置，继续游动时接续。失焦、校准或重置立即停止。公式 `F-FEEDBACK-SWIM-AUDIO`、`F-FEEDBACK-SWIM-SYNC`。[Godot 音频同步方法](https://docs.godotengine.org/en/stable/tutorials/audio/sync_with_audio.html#using-the-sound-hardware-clock-to-sync)
+共用的 `MovementAudio` 接收相同的实际移速权重。`assets/audio/Output 1-2.wav` 在游戏默认音频设备循环，音量为平滑后的权重乘既有 `audio_gain`，可与咬击音效并播。`movement_frame` 是补偿 Godot 混音和音频输出延迟后的录音帧号。桥结合 WASAPI 队列对齐下一批震动样本，连续播放时仅在偏差超过一个传输块才校正。起游和咬击结束后的第一次移速指令立即发出。停步淡出后保存音效位置，继续游动时接续。失焦、校准或重置立即停止。教学暂停时立即停止游动音，并经 WaterFeedback 释放移动震动层。公式 `F-FEEDBACK-SWIM-AUDIO`、`F-FEEDBACK-SWIM-SYNC`。[Godot 音频同步方法](https://docs.godotengine.org/en/stable/tutorials/audio/sync_with_audio.html#using-the-sound-hardware-clock-to-sync)
 
 母体咬击获准蓄力，或守护、开场和 Main 收到 `SplashEscape.splashed` 后，FeedbackManager 经 DualSenseAdapter 发 `attack` 一次性指令。两者复用同一音效及音频输出选择，扳机回弹仍由咬击入口处理。PCM 桥直接读取 `assets/haptics/raw/Footsteps_Water_Jump_Big_02-haptics-stereo.wav`，保留 PCM16/48 kHz 左右样本并映射到触觉声道 3/4。首尾保留原样，末块补静音。正常播完后恢复环境触觉和普通震动，下次触发从头播放，失焦或重置停止。端点不可用时沿用既有反馈。
 

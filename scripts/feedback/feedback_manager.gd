@@ -72,7 +72,8 @@ func use_movement_audio(recording: AudioStreamWAV) -> void:
 ## G03 provides subscription points before any guard sound or haptic assets exist.
 func report_guard_event(event: StringName, quality: StringName) -> void:
 	guard_event_reported.emit(event, quality)
-	guard_audio_requested.emit(event, quality)
+	if event != &"forced_return":
+		guard_audio_requested.emit(event, quality)
 	guard_haptic_requested.emit(event, quality)
 
 
@@ -84,6 +85,8 @@ func emit_event(event: String, strength: float = 1.0, play_audio := true) -> boo
 	var profile_id: String = JAGUAR_PROFILES.get(event, event)
 	if not PROFILES.has(profile_id) or not is_finite(strength):
 		return false
+	# The return cue is silent. Jaguar events can still use the shared tone profile.
+	play_audio = play_audio and event != "return_home"
 	strength = clampf(strength, 0.0, 1.0)
 	var profile: Array = PROFILES[profile_id]
 	var played: bool = _focused and (int(profile[4]) >= _priority or _remaining <= 0.0)
@@ -307,6 +310,9 @@ func _notification(what: int) -> void:
 	elif what == NOTIFICATION_APPLICATION_FOCUS_IN:
 		_focused = true
 	elif what == NOTIFICATION_PAUSED:
+		if _movement_player != null:
+			_movement_player.stop_motion()
+			water_feedback.release(adapter)
 		stop_jaguar_twig_haptic()
 		update_juvenile_haptic(0.0, {})
 

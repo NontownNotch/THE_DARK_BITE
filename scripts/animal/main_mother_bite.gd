@@ -156,7 +156,7 @@ func add_guard_target(target: Node3D, geometry_owner: Node3D, shape: Shape3D,
 	if shape is CylinderShape3D:
 		half_bounds.y = shape.height * 0.5
 	resolver.attack_radius = maxf(resolver.attack_radius,
-		settings.mouth_offset_m.length() + settings.mouth_radius_m + half_bounds.length() + offset.length())
+		settings.mouth_bound_radius_m() + half_bounds.length() + offset.length())
 
 
 func fit_guard_mouth(display_scale: float) -> void:

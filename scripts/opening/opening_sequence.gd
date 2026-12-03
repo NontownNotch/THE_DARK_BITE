@@ -2,10 +2,12 @@ extends "res://scripts/opening/opening_controls.gd"
 ## Production opening entry. Encounter producers are installed with their own beats.
 
 const Flow = preload("res://scripts/opening/opening_flow.gd")
-const Events = preload("res://scripts/opening/opening_events.gd")
+const Events = preload("res://scripts/guard_loop/guard_alarm_events.gd")
+const GuardAlarm = preload("res://scripts/guard_loop/guard_alarm.gd")
 const AlarmCues = preload("res://scripts/opening/opening_alarm_cues.gd")
 const BeatPreview = preload("res://scripts/opening/opening_beat_preview.gd")
 const Reunion = preload("res://scripts/opening/opening_reunion.gd")
+const OpeningJuveniles = preload("res://scripts/opening/opening_juveniles.gd")
 const PAUSED_INTENT := {"source": "opening_hold", "motion_paused": true,
 	"side": 0, "turn": 0.0, "forward": 0.0, "attack_pressed": false}
 const TURN_ACTION_IDLE := {"source": "opening_turn", "side": 0, "turn": 0.0, "forward": 0.0}
@@ -14,7 +16,6 @@ const JAGUAR_DISCOVERY_SUBTITLE := "被美洲豹发现后，攻击无法对美�
 const SPLASH_SUBTITLE := "快速摇头以甩起水花致盲敌人"
 const LATERAL_SUBTITLE := "左右移动身体以向左右旋转"
 
-@export var juvenile_call: AudioStream
 @export_range(0.6, 1.0, 0.01) var rescue_body_screen_bottom := 0.76
 @export var alarm_push_seconds := 5.6
 @export var forward_dim_fade_seconds := 0.4
@@ -32,6 +33,7 @@ enum Tutorial { NONE, FORWARD, ATTACK, TURN, SPLASH, LATERAL }
 @onready var _lookback_clock: Timer = $Reveal/ShotTimer
 @onready var _downstream_gate: StaticBody3D = $DownstreamGate
 @onready var _downstream_closed_layer := _downstream_gate.collision_layer
+@onready var downstream = $Downstream
 @onready var _camera_ready_hold: Timer = $Reveal/CameraReadyHold
 @onready var _objective: Label = $Overlay/Objective
 @onready var _alarm_letter: Label = $Overlay/AlarmLetter
@@ -43,9 +45,10 @@ enum Tutorial { NONE, FORWARD, ATTACK, TURN, SPLASH, LATERAL }
 @onready var care_position: Vector3 = $WhitewoodRescue/Regroup.global_position
 
 var flow := Flow.new()
-var events := Events.new()
+var events: Events
 var alarm_cues := AlarmCues.new()
 var reunion := Reunion.new()
+var opening_juveniles := OpeningJuveniles.new()
 var _scope := Vector3i.ZERO
 var _rescue_frame: Camera3D
 var _alarm_push: Tween
@@ -62,7 +65,6 @@ var _turn_lesson_scope := Vector3i.ZERO
 var _splash_lesson_scope := Vector3i.ZERO
 var _pending_splash: Dictionary = {}
 var _splash_lesson_casting := false
-var _paused_gateway_input := false
 var _paused_gateway_unhandled := false
 var _paused_debug_input := false
 var _preview_active := false
@@ -75,6 +77,7 @@ var _lookback_position: Vector3
 
 func _ready() -> void:
 	super._ready()
+	set_physics_process(false)
 	camera_rig.body_screen_bottom = rescue_body_screen_bottom
 	$Bay/Routes.hide()
 	$Bay/Blocking/JaguarBank.hide()
@@ -86,13 +89,17 @@ func _ready() -> void:
 	escort.bind(self)
 	ambush.bind(self)
 	reunion.bind(self)
+	downstream.guard.bind_directed_juveniles(rescue.regrouped_juveniles())
+	add_child(opening_juveniles)
+	opening_juveniles.bind(self)
 	_stage_calibration()
-	_rescue_shot.look_at(rescue.dropout.global_position.lerp(rescue.water_entry.global_position, 0.4))
+	_rescue_shot.look_at(rescue.whitewood_focus())
 	_alarm_closeup = _rescue_shot.global_transform
 	_alarm_closeup.origin -= _alarm_closeup.basis.z * rescue.dropout.get_aabb().size.z
 	_alarm_closeup_fov = _rescue_shot.fov
 	gateway.reveal_skip_requested.connect(_opening_confirmed)
 	gateway.opening_beat_requested.connect(_jump_to_beat)
+	gateway.guard_preview_requested.connect(_enter_guard_preview, CONNECT_DEFERRED)
 	_camera_ready_hold.timeout.connect(_finish_calibration.bind(&"live"))
 	gateway.motion_interrupted.connect(_camera_ready_hold.stop)
 	gateway.recalibration_requested.connect(_camera_ready_hold.stop)
@@ -103,12 +110,18 @@ func _ready() -> void:
 	rescue.tegu_positioned.connect(_pause_for_forward)
 	rescue.mother_positioned.connect(_pause_for_attack)
 	add_child(alarm_cues)
-	alarm_cues.bind(events, feedback, $Bay/Water/Surface, _alarm_letter, juvenile_call)
+	alarm_cues.bind(events, $Bay/Water/Surface, _alarm_letter)
 	flow.restart()
 	_update_controls_hint()
 
 
-func _physics_process(delta: float) -> void:
+func _create_mother_actions() -> MotherActions:
+	downstream.bind(self)
+	events = downstream.guard.alarm.directed_events
+	return downstream.guard.mother_actions
+
+
+func advance_directed_frame(delta: float) -> void:
 	if flow.expected() == &"turn_completed_facing_jaguar" and not _attack_locked and _turn_lesson_scope != flow.ticket():
 		_turn_lesson_scope = flow.ticket()
 		gateway.require_fresh_opening_turn()
@@ -163,6 +176,7 @@ func _physics_process(delta: float) -> void:
 			_pause_for_attack()
 	_update_controls_hint()
 	if flow.beat == Flow.Beat.AMBUSH:
+		ambush.refuge_threat.update_alarm_range(ambush.is_withdrawing())
 		action_label.visible = not paused and not lookback and ambush.mother_hit_visible()
 		if action_label.visible:
 			action_label.text = "母鳄被咬中"
@@ -170,6 +184,23 @@ func _physics_process(delta: float) -> void:
 		map_signs.hide()
 		action_label.text = ""
 	$Bay/Routes.visible = map_signs.visible
+	var feedback_allowed: bool = intent.source != "unfocused" and not intent.get("motion_paused", false)
+	downstream.guard.sortie.observe_motion(previous.origin, previous.basis.get_euler().y,
+		not feedback_allowed or paused or lookback or mother.returning)
+	if not get_tree().paused:
+		downstream.guard.sample_swim_feedback(previous.origin, delta, feedback_allowed)
+	if downstream.departure_open():
+		downstream.advance(delta)
+	else:
+		opening_juveniles.advance(delta)
+		downstream.guard._sample_juvenile_water(delta, water.column_surface_at)
+
+
+func jaguar_is_preparing_attack() -> bool:
+	if flow.beat == Flow.Beat.COUNTER:
+		return counter.is_preparing_attack()
+	return flow.beat == Flow.Beat.AMBUSH and not ambush.has_started_withdrawal() \
+		and ambush.refuge_threat.is_preparing_attack()
 
 
 func _frame_contact(delta: float) -> void:
@@ -202,9 +233,17 @@ func _set_objective(text: String) -> void:
 
 
 func _in_water() -> bool:
+	if downstream.departure_open() and downstream.beyond_opening(mother.global_position):
+		return downstream.is_guard_water(mother.global_position)
 	if flow.beat in [Flow.Beat.SPLASH, Flow.Beat.ESCORT, Flow.Beat.AMBUSH, Flow.Beat.REUNION]:
 		return escort.wet_at(mother.global_position)
 	return super._in_water()
+
+
+func _allows_water_move(from: Transform3D, to: Transform3D) -> bool:
+	if downstream.departure_open() and downstream.beyond_opening(to.origin):
+		return (to.origin - from.origin).slide(Vector3.UP).is_zero_approx() or downstream.is_guard_water(to.origin)
+	return super._allows_water_move(from, to)
 
 
 func _read_gameplay_intent(allow_camera_look: bool) -> Dictionary:
@@ -231,7 +270,7 @@ func _read_gameplay_intent(allow_camera_look: bool) -> Dictionary:
 
 
 func _holding_after_rescue() -> bool:
-	return flow.expected() in [&"tegu_withdrawn", &"juveniles_regrouped"]
+	return flow.expected() in [&"tegu_withdrawn", &"juveniles_regrouped", &"jaguar_warning_presented"]
 
 
 func _unlock_attack() -> void:
@@ -261,14 +300,34 @@ func _enter_preview(index: int) -> void:
 	_clear_opening()
 	flow.restart(index)
 	BeatPreview.arrange(self, index)
-	if index == Flow.Beat.ESCORT:
+	if index == Flow.Beat.SECOND_THREAT:
+		counter.stage_second_threat_preview()
+	elif index == Flow.Beat.ESCORT:
 		escort.stage_preview()
 	elif index == Flow.Beat.AMBUSH:
 		care_position = $Bay/Marks/Refuge.global_position
+		ambush.refuge_threat.start_alarm()
+	elif index == Flow.Beat.REUNION:
+		downstream.guard.arm_opening_reunion()
+	opening_juveniles.reset()
 	_update_controls_hint()
 
 
+func _enter_guard_preview() -> void:
+	if downstream.guard.opening_completed:
+		return
+	_preview_active = true
+	_clear_opening()
+	flow.restart(Flow.Beat.COMPLETE)
+	downstream.stage_guard_preview()
+
+
 func _clear_opening() -> void:
+	$Overlay.show()
+	downstream.guard.clear_jaguar_audio()
+	downstream.guard.alarm.clear_directed_alarm()
+	downstream.guard.clear_opening_reunion()
+	downstream.reset()
 	_clear_tutorial_pause()
 	_finish_refuge_lookback()
 	_lookback_played = false
@@ -284,6 +343,7 @@ func _clear_opening() -> void:
 	counter.reset()
 	escort.reset()
 	ambush.reset()
+	opening_juveniles.reset()
 	care_position = $WhitewoodRescue/Regroup.global_position
 	_stage_calibration()
 
@@ -395,12 +455,12 @@ func _interrupt_actions() -> void:
 
 
 func _pause_for_tutorial(tutorial: Tutorial, prompt: String) -> void:
+	downstream.guard.clear_jaguar_audio()
 	_tutorial = tutorial
 	if tutorial in [Tutorial.SPLASH, Tutorial.LATERAL]:
-		_paused_gateway_input = gateway.is_processing_input()
 		_paused_gateway_unhandled = gateway.is_processing_unhandled_key_input()
 		_paused_debug_input = debug_overlay.is_processing_input()
-		gateway.set_process_input(false)
+		gateway.opening_beat_previews_blocked = true
 		gateway.set_process_unhandled_key_input(false)
 		debug_overlay.set_process_input(false)
 	_set_objective(prompt)
@@ -449,9 +509,9 @@ func _read_tutorial_input() -> void:
 				var forward: Dictionary = gateway.read_intent(false, true)
 				if float(forward.forward) <= 0.0:
 					return
-				cave_guide.start_bypass(mother.global_position, $Bay/Routes/MudBypass)
 			else:
 				_pending_turn = intent
+			cave_guide.start_bypass(mother.global_position, $Bay/Routes/MudBypass)
 			escort.at_bypass_controls = true
 	_release_tutorial_pause()
 	_fade_forward_dim(0.0)
@@ -482,7 +542,7 @@ func _release_tutorial_pause() -> void:
 	if _tutorial == Tutorial.NONE:
 		return
 	if _tutorial in [Tutorial.SPLASH, Tutorial.LATERAL]:
-		gateway.set_process_input(_paused_gateway_input)
+		gateway.opening_beat_previews_blocked = false
 		gateway.set_process_unhandled_key_input(_paused_gateway_unhandled)
 		debug_overlay.set_process_input(_paused_debug_input)
 	_tutorial = Tutorial.NONE
@@ -507,10 +567,10 @@ func _exit_tree() -> void:
 
 func report_juvenile_danger(ticket: Vector3i, event_id: StringName, juvenile: Node3D,
 		threat: Node3D, position: Vector3, active: bool, juvenile_label: String,
-		audible_radius := 0.0) -> bool:
+		audible_radius := 0.0, kind: StringName = GuardAlarm.TEGU, mark_location := true) -> bool:
 	if flow.beat == Flow.Beat.STRAGGLER and (flow.expected() != &"juvenile_danger_started" or ticket != flow.ticket()):
 		return false
-	if not events.report_danger(ticket, event_id, juvenile, threat, position, active, juvenile_label):
+	if not events.report_danger(ticket, event_id, juvenile, threat, position, active, juvenile_label, kind, mark_location):
 		return false
 	if active and is_finite(audible_radius) and audible_radius > 0.0:
 		noise.emit_offspring_warning(position, audible_radius, juvenile.get_instance_id(), flow.ticket(), event_id)
@@ -523,18 +583,47 @@ func _advance_from_danger(event: Dictionary) -> void:
 
 
 func _sync_downstream_gate() -> void:
-	var open: bool = ambush.has_started_withdrawal() or flow.beat == Flow.Beat.COMPLETE
+	var open: bool = ambush.has_started_withdrawal() or downstream.departure_open()
 	var layer := 0 if open else _downstream_closed_layer
 	if _downstream_gate.collision_layer != layer:
 		_downstream_gate.collision_layer = layer
 
 
+func begin_downstream_departure() -> void:
+	downstream.open_outlet()
+	_sync_downstream_gate()
+	$Overlay.hide()
+
+
+func open_encounter_area(channel: Curve3D) -> void:
+	set_process_unhandled_key_input(false)
+	$Bay/Routes.hide()
+	map_signs.hide()
+	debug_overlay.controls_hint = "W/S 进退 · A/D 转向 · Space 咬击 · Q 甩水 · R 重来\nF2 输入 · F3 区域 · F4 俯视 · V 姿势预览 · T 校准 · M 试玩菜单"
+	downstream.guard.open_encounter_area(channel)
+
+
+func _bite_resolved(result: Dictionary) -> void:
+	if not downstream.guard.opening_completed:
+		super._bite_resolved(result)
+
+
+func debug_text() -> String:
+	return downstream.guard.debug_text() if downstream.guard.opening_completed else super.debug_text()
+
+
 func _update_gate(scope: Vector3i, prompt: String) -> void:
 	_sync_downstream_gate()
+	if flow.beat == Flow.Beat.COMPLETE:
+		begin_downstream_departure()
+		downstream.guard.encounter_clock.start_initial_countdowns()
 	var carry_alarm := _scope.x == scope.x and _scope.y == Flow.Beat.STRAGGLER and scope.y == Flow.Beat.RESCUE
+	var carry_shoal_alarm := _scope.x == scope.x and _scope.y >= Flow.Beat.SECOND_THREAT \
+		and scope.y <= Flow.Beat.ESCORT and scope.y >= _scope.y
 	var carry_splash := _scope.x == scope.x and _scope.y == Flow.Beat.SPLASH and scope.y == Flow.Beat.ESCORT
 	var carry_swim := _scope.x == scope.x and _scope.y == Flow.Beat.ESCORT and scope.y == Flow.Beat.AMBUSH
 	var carry_return: bool = _scope.x == scope.x and _scope.y == Flow.Beat.AMBUSH and scope.y == Flow.Beat.REUNION and mother.returning
+	var carry_departure: bool = _scope.x == scope.x and downstream.departure_open()
 	var show_subtitles := flow.beat in [Flow.Beat.STRAGGLER, Flow.Beat.SECOND_THREAT]
 	_set_objective(prompt if show_subtitles else "")
 	action_label.visible = flow.beat == Flow.Beat.STRAGGLER
@@ -544,16 +633,18 @@ func _update_gate(scope: Vector3i, prompt: String) -> void:
 	if next_beat and noise.last_event.has("opening_ticket"):
 		noise.reset()
 	_scope = scope
-	# Let the ongoing bite carry from confirmed contact into the retreat beat.
-	if not next_beat and flow.beat in [Flow.Beat.RESCUE, Flow.Beat.AMBUSH]:
+	# Let the ongoing bite or warning carry into the next gate in the same beat.
+	if not next_beat and flow.beat in [Flow.Beat.RESCUE, Flow.Beat.SECOND_THREAT, Flow.Beat.AMBUSH]:
 		return
 	if not carry_alarm:
 		_frame_rescue(null)
 	# A bite on the same tick as arrival belongs to the response window.
-	if flow.expected() != &"jaguar_counter_hit" and not carry_splash and not carry_return:
+	if flow.expected() != &"jaguar_counter_hit" and not carry_splash and not carry_return and not carry_departure:
 		_interrupt_actions()
-	events.set_scope(Vector3i.ZERO if flow.beat == Flow.Beat.COMPLETE else scope, carry_alarm)
-	if flow.expected() != &"jaguar_counter_hit" and not carry_splash and not carry_swim and not carry_return:
+	events.set_scope(Vector3i.ZERO if flow.beat == Flow.Beat.COMPLETE else scope, carry_alarm or carry_shoal_alarm)
+	if carry_swim:
+		ambush.refuge_threat.start_alarm()
+	if flow.expected() != &"jaguar_counter_hit" and not carry_splash and not carry_swim and not carry_return and not carry_departure:
 		gateway.require_fresh_opening_intent()
 	camera_rig.set_process_unhandled_key_input(flow.beat != Flow.Beat.STRAGGLER
 		and flow.expected() != &"tegu_approached" and _rescue_frame == null and not _holding_after_rescue())
@@ -589,7 +680,7 @@ func _update_controls_hint() -> void:
 	controls.visible = not debug_overlay.visible
 	controls.text = "F2 摄像头 · F3 USB · T 校准 · R 重来"
 	if OS.is_debug_build():
-		controls.text += "\nShift+1–9 跳幕"
+		controls.text += "\nShift+1–9 跳幕 · Shift+0 守护副本"
 		if _preview_active and flow.beat < Flow.Beat.COMPLETE:
 			controls.text += " · 试玩第 %d 幕" % (flow.beat + 1)
 	match _tutorial:
@@ -616,13 +707,15 @@ func _update_controls_hint() -> void:
 		controls.text += "\n" + ambush.keyboard_hint()
 		if mother.returning:
 			controls.text += "\n母鳄正返回幼体身边"
+		elif downstream.guard.is_opening_reuniting():
+			controls.text += "\n轻柔团聚"
+			if ambush.is_withdrawing():
+				controls.text += " · 等待美洲豹离场"
 		elif reunion.met_juveniles:
 			controls.text += "\n已与幼体会合 · 等待美洲豹离场"
 	elif flow.beat == Flow.Beat.REUNION:
 		controls.text += "\n回到幼体身边 · W/S 前后 · A/D 转向" if reunion.met_juveniles \
 			else "\n松开操作 · 母鳄回到幼体身边"
-	elif flow.beat == Flow.Beat.COMPLETE:
-		controls.text += "\n已与幼体团聚 · 下游开放\nW/S 前后 · A/D 转向 · E 快转"
 	if flow.expected() != &"calibration_ready":
 		return
 	var live: bool = gateway.mode == "live_hardware"

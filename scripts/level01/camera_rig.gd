@@ -92,8 +92,25 @@ func _ready() -> void:
 	var gateway := get_node_or_null("../InputGateway")
 	if gateway != null:
 		gateway.camera_look_requested.connect(_receive_look)
-	_create_canopy_proxies()
+	_create_canopy_proxies(get_node_or_null(foliage_path))
 	_snap()
+
+
+func level_view() -> Dictionary:
+	return {"pitch": pitch_degrees, "profile": default_profile, "body_bottom": body_screen_bottom,
+		"collision_mask": collision_mask, "foliage": get_node_or_null(foliage_path),
+		"overview_position": overview_position, "overview_size": overview_size}
+
+
+func blend_level_view(from_view: Dictionary, to_view: Dictionary, area_zones: Node3D,
+		terrain: Node3D, weight: float) -> void:
+	zones = area_zones if weight > 0.0 else null
+	pitch_degrees = lerpf(from_view.pitch, to_view.pitch, weight)
+	default_profile = (from_view.profile as Vector3).lerp(to_view.profile, weight)
+	body_screen_bottom = lerpf(from_view.body_bottom, to_view.body_bottom, weight)
+	collision_mask = (from_view.collision_mask | to_view.collision_mask) if weight > 0.0 else from_view.collision_mask
+	overview_position = (from_view.overview_position as Vector3).lerp(terrain.to_global(to_view.overview_position), weight)
+	overview_size = lerpf(from_view.overview_size, to_view.overview_size, weight)
 
 
 func _attach_camera() -> void:
@@ -206,8 +223,7 @@ func _limit_view_yaw() -> void:
 	global_rotation.y = mother.global_rotation.y + clampf(offset, -_view_yaw_limit(), _view_yaw_limit())
 
 
-func _create_canopy_proxies() -> void:
-	var foliage := get_node_or_null(foliage_path)
+func _create_canopy_proxies(foliage: Node) -> void:
 	if foliage == null:
 		return
 	for mesh: MeshInstance3D in foliage.find_children("*Crown_VisualOnly", "MeshInstance3D", true, false):

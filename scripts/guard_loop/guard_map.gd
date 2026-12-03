@@ -10,7 +10,9 @@ extends Node3D
 
 var _outline: PackedVector2Array
 var _juvenile_starts: Array[Transform3D] = []
+var _round_juveniles: Array[Node3D] = []
 var _water: AnimalWaterVolume
+var connected_inlet := Rect2()
 
 
 func _ready() -> void:
@@ -26,9 +28,12 @@ func install_water(solid_mask: int) -> void:
 	_water.size_m = (water_plane.mesh as PlaneMesh).size
 	_water.bottom_mask = solid_mask
 	water_plane.add_child(_water)
+	_water.global_basis = Basis.IDENTITY
 
 
 func juvenile_anchors() -> Array[Node3D]:
+	if not _round_juveniles.is_empty():
+		return _round_juveniles.duplicate()
 	var anchors: Array[Node3D] = []
 	for path in juvenile_paths:
 		anchors.append(get_node(path) as Node3D)
@@ -39,6 +44,13 @@ func juvenile_starts() -> Array[Transform3D]:
 	return _juvenile_starts.duplicate()
 
 
+func bind_juveniles(juveniles: Array[Node3D]) -> void:
+	_round_juveniles.assign(juveniles)
+	_juvenile_starts.clear()
+	for juvenile in juveniles:
+		_juvenile_starts.append(juvenile.global_transform)
+
+
 func surface_at(point: Vector3) -> Dictionary:
 	if not contains_position(point):
 		return {}
@@ -47,12 +59,17 @@ func surface_at(point: Vector3) -> Dictionary:
 
 func contains_position(point: Vector3) -> bool:
 	var local := terrain.to_local(point)
-	return Geometry2D.is_point_in_polygon(Vector2(local.x, local.z), _outline)
+	var horizontal := Vector2(local.x, local.z)
+	return connected_inlet.has_point(horizontal) or Geometry2D.is_point_in_polygon(horizontal, _outline)
 
 
 func allows_water_move(from: Transform3D, to: Transform3D) -> bool:
 	var horizontal := (to.origin - from.origin).slide(Vector3.UP)
-	return horizontal.is_zero_approx() or (contains_position(to.origin) and _water.has_swim_column(to.origin))
+	return horizontal.is_zero_approx() or can_swim_at(to.origin)
+
+
+func can_swim_at(point: Vector3) -> bool:
+	return contains_position(point) and _water.has_swim_column(point)
 
 
 func sight_blocked(from: Vector3, to: Vector3, excluded: Array[RID] = []) -> bool:

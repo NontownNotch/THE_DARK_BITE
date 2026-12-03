@@ -63,6 +63,7 @@ func _run() -> void:
 	var new_distance := (whitewood - shoal).slide(Vector3.UP).length()
 	var mother_at_shoal: Vector3 = _bay.mother.global_position
 	var tegu_start: Vector3 = rescue.tegu.global_position
+	var flanks: Array = rescue.flanks.members
 	var jaguar = _bay.counter.jaguar
 	_check(_bay._bite_available, "uses the production P06 bite")
 	_check(_bay.bite.settings != SharedBiteSettings and SharedBiteSettings.mouth_offset_m == shared_mouth
@@ -86,19 +87,13 @@ func _run() -> void:
 		and not juveniles.has(rescue.dropout), "the fifth juvenile already exists beside whitewood during calibration")
 	await _frames(198)
 	var group_center := Vector3.ZERO
-	var waiting_in_shallows := true
 	for index in juveniles.size():
-		var juvenile := juveniles[index]
-		var position := juvenile.global_position
-		group_center += position / juveniles.size()
-		var toward_mother := (mother_at_shoal - position).slide(Vector3.UP).normalized()
-		waiting_in_shallows = (waiting_in_shallows and _in_shoal(position) and position == shoal_starts[index]
-			and (-juvenile.global_basis.z).dot(toward_mother) > 0.99)
+		group_center += juveniles[index].global_position / juveniles.size()
 	_check(root.get_camera_3d() == _bay.camera_rig.camera and _bay.mother.global_position == mother_at_shoal
 		and (-_bay.mother.global_basis.z).dot((group_center - mother_at_shoal).normalized()) > 0.9,
 		"normal follow view watches upstream juveniles from a stationary mother")
-	_check(waiting_in_shallows and _mother_fits_in_shoal(),
-		"mother fits the shoal and all four stay in place facing her")
+	_check(_group_stays_at_shoal(juveniles, shoal_starts) and _mother_fits_in_shoal(),
+		"mother fits the shoal and the four can move around their starting center")
 	_check(_bay.flow.expected() == &"calibration_ready" and not jaguar.visible and not rescue.tegu.visible
 		and _bay.alarm_cues._markers.is_empty() and not _bay._alarm_letter.visible, "waiting cannot start a shot or an alarm")
 	var follow_position: Vector3 = follow.global_position
@@ -121,6 +116,9 @@ func _run() -> void:
 	_check(root.get_camera_3d() == closeup and not closeup.global_transform.is_equal_approx(_bay._alarm_closeup)
 		and rescue.tegu.visible and rescue.tegu.global_position != tegu_start,
 		"at the original 2.8 seconds the push is still moving and the tegu is approaching")
+	_check(flanks.size() == 2 and flanks.all(func(flank):
+		return flank.actor.visible and not flank.actor.global_position.is_equal_approx(flank.points[0].global_position)),
+		"both flanks advance from other directions during the same opening shot")
 	_check(not rescue._tegu_in_water() and _bay.alarm_cues._markers.is_empty() and rescue.dropout.rotation.y == original_yaw,
 		"land approach creates neither an alarm nor a look-back")
 	await _wait_for(&"tegu_approached", 330)
@@ -152,6 +150,11 @@ func _run() -> void:
 	_check(root.get_camera_3d() == follow and tegu_facing.dot(toward_dropout) > 0.999
 		and rescue.tegu.global_position.is_equal_approx(rescue.get_node("Threat").global_position),
 		"the next shot begins on the same frame the tegu reaches its mark facing the juvenile")
+	_check(rescue.flanks.is_ready() and flanks.all(func(flank):
+		var point: Vector3 = flank.actor.global_position
+		return (point.is_equal_approx(flank.points[-1].global_position) and _bay.escort.wet_at(point)
+			and flank.alarmed and not flank.actor.active_in_level)),
+		"both flanks reach distinct water approaches and share the warning without intercepting the tutorial bite")
 	_check(paused and dim.visible and dim.size == root.get_visible_rect().size
 		and _bay._objective.visible and _bay._objective.text == "低头以前进" and _bay._objective.z_index > dim.z_index
 		and is_zero_approx(dim.self_modulate.a),
@@ -291,7 +294,8 @@ func _run() -> void:
 	await _wait_for(&"tegu_withdrawn", 170)
 	_check(_bay.flow.expected() == &"tegu_withdrawn" and _bay.combat.last_result.get("hits", 0) == 1
 		and rescue.tegu.accepted_attack_id == _bay.combat.last_result.get("attack_id")
-		and not jaguar.visible, "actual resolver hit is attributed to this tegu and starts its retreat")
+		and rescue.tegu.dead and not rescue.tegu.active_in_level and not jaguar.visible,
+		"the accepted tutorial bite kills the original tegu")
 	_check(_gap_to_hurtbox(rescue, false) > 0.0, "the bite makes contact without advancing the mother's torso into the tegu")
 	_check(not _bay._objective.visible and not _bay.action_label.visible,
 		"the hit and retreat do not display action captions")
@@ -303,7 +307,9 @@ func _run() -> void:
 	var held_after_bite := false
 	var held_in_place := true
 	var hold_pose := Transform3D.IDENTITY
-	var retreat_ticks := 0
+	var saw_first_exit := false
+	var waited_for_second_exit := true
+	var saw_death := false
 	var swim_ticks := 0
 	for frame in 360:
 		var juvenile_position: Vector3 = rescue.dropout.global_position
@@ -318,16 +324,23 @@ func _run() -> void:
 				hold_pose = _bay.mother.global_transform
 				_key(KEY_W, true)
 			held_in_place = held_in_place and _bay.mother.global_transform.is_equal_approx(hold_pose)
-		kept_follow = kept_follow and root.get_camera_3d() == follow and not jaguar.visible
+		var remaining := 0
+		for flank in flanks:
+			remaining += int(flank.actor.visible)
+		kept_follow = kept_follow and root.get_camera_3d() == follow and (remaining == 0 or not jaguar.visible)
+		if remaining == 1:
+			saw_first_exit = true
+			waited_for_second_exit = waited_for_second_exit and _bay.flow.expected() == &"tegu_withdrawn" \
+				and _bay.downstream.guard.alarm.species == &"tegu"
+		saw_death = saw_death or rescue.tegu._loader.player.assigned_animation == &"death"
 		if _bay.flow.expected() == &"turn_completed_facing_jaguar":
+			waited_for_second_exit = waited_for_second_exit and remaining == 0
 			break
 		waited_for_group_alarm = waited_for_group_alarm and not _bay._objective.visible
-		if rescue._retreat_leg == 0 and rescue.tegu.global_position.distance_to(bite_position) > 0.01:
-			retreat_ticks += 1
 		await physics_frame
-	var old_retreat_seconds: float = bite_position.distance_to(rescue.water_entry.global_position) / 3.0
-	_check(rescue._retreat_leg > 0 and absf(float(retreat_ticks) / Engine.physics_ticks_per_second
-		- old_retreat_seconds * 0.5) < 0.06, "the tegu covers the wet retreat leg in half the time")
+	_check(saw_death and rescue.tegu.global_position.is_equal_approx(bite_position),
+		"the original tegu plays its death clip and stays where it was bitten")
+	_check(saw_first_exit and waited_for_second_exit, "the first flank to leave cannot unlock quick turn")
 	var swim_seconds := float(swim_ticks) / Engine.physics_ticks_per_second
 	var expected_swim_seconds: float = dropout.distance_to(regroup_position) / rescue.juvenile_swim_speed_mps
 	_check(started_during_bite and arrived and absf(swim_seconds - expected_swim_seconds) < 0.04,
@@ -336,12 +349,16 @@ func _run() -> void:
 		swim_seconds, swim_ticks, rescue.juvenile_swim_speed_mps])
 	_check(held_after_bite and held_in_place, "W cannot move the mother between bite recovery and the group alarm")
 	_check(kept_follow and _bay.get_node_or_null("Reveal/Regroup") == null,
-		"attack, retreat and the group alarm keep the gameplay camera with the jaguar hidden")
-	_check(rescue._retreat_leg == 3 and _bay.alarm_cues._markers.is_empty() and not _bay._alarm_letter.visible,
-		"the tegu actually leaves and the first alarm clears")
+		"attack, retreat and both alarms keep the gameplay camera, with the jaguar hidden until the flanks leave")
+	_check(flanks.all(func(flank):
+		return (not flank.actor.visible and not flank.actor.dead and flank.next_point < 0
+			and flank.actor.global_position.is_equal_approx(flank.points[0].global_position)))
+		and _bay.alarm_cues._markers.is_empty() and not _bay._alarm_letter.visible,
+		"both survivors reach their own exits alive and the first alarm clears")
+	var regrouped_homes := shoal_starts.duplicate()
+	regrouped_homes.append(regroup_position)
 	_check(waited_for_group_alarm and _bay.flow.expected() == &"turn_completed_facing_jaguar"
-		and _group_stays_at_shoal(juveniles, shoal_starts)
-		and rescue.dropout.global_position.is_equal_approx(regroup_position),
+		and arrived and _group_stays_at_shoal(rescue.regrouped_juveniles(), regrouped_homes),
 		"the replacement alarm waits for the straggler to reach the shoal")
 	await _frames(3)
 	_check(paused and dim.visible and _bay._objective.visible and not _bay.action_label.visible
@@ -349,10 +366,12 @@ func _run() -> void:
 	await _test_jaguar_counter(hold_pose, follow, triggers)
 	await _tap(KEY_R)
 	_check(not jaguar.visible and rescue.dropout.global_position == dropout and rescue.dropout.get_instance_id() == dropout_id
-		and rescue.companion.global_position == shoal_starts[0]
+		and _group_stays_at_shoal(juveniles, shoal_starts)
 		and root.get_camera_3d() == _bay.camera_rig.camera and _bay.flow.expected() == &"calibration_ready"
 		and rescue.tegu.global_position.distance_to(tegu_start) < 0.4
-		and rescue.tegu.accepted_attack_id == 0 and _bay.alarm_cues._markers.is_empty(),
+		and not rescue.tegu.dead and rescue.tegu.accepted_attack_id == 0
+		and flanks.all(func(flank): return not flank.actor.visible and flank.next_point == 1 and not flank.alarmed)
+		and _bay.alarm_cues._markers.is_empty(),
 		"restart restores actors and clears the previous contact and alarm")
 	_check(_bay._objective.visible and _bay._objective.text == "面对摄像头，请勿移动身体或 DualSense",
 		"restart restores the calibration subtitle at the beginning")
@@ -426,7 +445,9 @@ func _test_jaguar_counter(rescue_pose: Transform3D, follow: Camera3D, triggers: 
 	var direct := "--direct-counter" in OS.get_cmdline_user_args()
 	_key(KEY_W, false)
 	_check(root.get_camera_3d() == follow and mother.global_transform.is_equal_approx(rescue_pose)
-		and not jaguar.visible and "W 前进" not in _bay.controls.text, "the rescue ends behind the mother with the leopard offstage")
+		and jaguar.visible and _bay.downstream.guard.alarm.species == &"jaguar" and "W 前进" not in _bay.controls.text,
+		"the strong alarm and visible jaguar are already present at the turn lesson")
+	var jaguar_before_turn: Vector3 = jaguar.global_position
 	_key(KEY_RIGHT, true)
 	_key(KEY_W, true)
 	for key in [KEY_S, KEY_A, KEY_D, KEY_Q, KEY_SPACE, KEY_F4]:
@@ -436,7 +457,7 @@ func _test_jaguar_counter(rescue_pose: Transform3D, follow: Camera3D, triggers: 
 	_key(KEY_RIGHT, false)
 	_key(KEY_W, false)
 	_check(_bay.flow.expected() == &"turn_completed_facing_jaguar" and mother.global_transform.is_equal_approx(rescue_pose)
-		and paused and root.get_camera_3d() == follow and not jaguar.visible
+		and paused and root.get_camera_3d() == follow and jaguar.global_position.is_equal_approx(jaguar_before_turn)
 		and is_equal_approx(_bay._forward_dim.self_modulate.a, 1.0),
 		"movement, bite, splash, camera, Enter and waiting leave the dimmed turn lesson paused")
 
@@ -475,13 +496,13 @@ func _test_jaguar_counter(rescue_pose: Transform3D, follow: Camera3D, triggers: 
 		_key(KEY_E, false)
 	await _frames(38)
 	_check(_bay.flow.expected() == &"turn_completed_facing_jaguar" and "再试一次" in _bay._objective.text
-		and not jaguar.visible, "a collision-stopped quick turn cannot reveal the leopard")
+		and jaguar.global_position.is_equal_approx(jaguar_before_turn), "a collision-stopped quick turn cannot start the leopard approach")
 	blocker.queue_free()
 	mother._motor.reset_main_at(rescue_pose)
 	await _frames(45)
 	await _tap(KEY_E)
-	_check(mother.motion_state == mother.Motion.QUICK_TURN and not jaguar.visible and root.get_camera_3d() == follow,
-		"the follow camera shows the mother turning before the leopard appears")
+	_check(mother.motion_state == mother.Motion.QUICK_TURN and jaguar.global_position.is_equal_approx(jaguar_before_turn)
+		and root.get_camera_3d() == follow, "the follow camera shows the turn before the leopard advances")
 	await _wait_for(&"jaguar_approached", 65)
 	var turned_pose: Transform3D = mother.global_transform
 	_check(is_equal_approx(absf(angle_difference(rescue_pose.basis.get_euler().y, mother.global_rotation.y)), PI)
@@ -654,10 +675,17 @@ func _uses_model_textures(model: Node3D) -> bool:
 
 
 func _group_stays_at_shoal(juveniles: Array[MeshInstance3D], starts: Array[Vector3]) -> bool:
+	var drift := Vector3.ZERO
+	var center := Vector3.ZERO
+	for point in starts:
+		center += point / starts.size()
+	var radius: float = _bay.downstream.guard.juvenile_group.member_radius_m
 	for index in juveniles.size():
-		if juveniles[index].global_position != starts[index]:
+		var point := juveniles[index].global_position
+		if not _bay.escort.wet_at(point) or (point - center).slide(Vector3.UP).length() > radius + 0.01:
 			return false
-	return true
+		drift += point - starts[index]
+	return (drift / starts.size()).length() < 0.01
 
 
 func _mother_fits_in_shoal() -> bool:

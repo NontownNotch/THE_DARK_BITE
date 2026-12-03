@@ -97,6 +97,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.478, 0.22, 3.914)
 material_override = SubResource("Mat_mother")
 mesh = SubResource("Mesh_hatchling")
 
+[node name="OpeningArrival" type="Marker3D" parent="."]
+position = Vector3(0, 0.35, 2.3)
+
 [node name="MainCamera" type="Camera3D" parent="." unique_id=1786342611]
 transform = Transform3D(1, 0, 0, 0, 0.8525245, 0.52268726, 0, -0.52268726, 0.8525245, 0, 25.657455, 19.761581)
 current = true

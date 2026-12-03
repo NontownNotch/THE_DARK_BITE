@@ -8,6 +8,7 @@ signal movement_noise_toggle_requested
 signal camera_look_requested(value: float, enabled: bool, pitch_value: float)
 signal reveal_skip_requested
 signal opening_beat_requested(index: int)
+signal guard_preview_requested
 
 const KEYBOARD_QUICK_TURN_KEY := KEY_E
 const KEY_BINDINGS := {
@@ -36,6 +37,7 @@ var mode := "keyboard_demo"
 var pose_enabled := true
 var note := "F2: live input; T: recalibrate only; R: reset + calibration"
 var source := "keyboard_demo"
+var opening_beat_previews_blocked := false
 var pose = PoseReceiver.new()
 var controller = Controller.new()
 var _armed := false
@@ -84,6 +86,13 @@ func _ready() -> void:
 	add_child(controller)
 	Input.joy_connection_changed.connect(_connection_changed)
 	set_live(start_live)
+
+
+func use_guard_controls() -> void:
+	opening_controls = false
+	opening_reveals = false
+	keyboard_quick_turn = true
+	set_process_input(false)
 
 
 func set_live(enabled: bool, use_pose: bool = true) -> void:
@@ -444,7 +453,10 @@ func _input(event: InputEvent) -> void:
 	if not event.shift_pressed or event.ctrl_pressed or event.meta_pressed or event.alt_pressed:
 		return
 	var key: int = event.physical_keycode if event.physical_keycode else event.keycode
-	if key >= KEY_1 and key <= KEY_9:
+	if key == KEY_0:
+		get_viewport().set_input_as_handled()
+		guard_preview_requested.emit()
+	elif not opening_beat_previews_blocked and key >= KEY_1 and key <= KEY_9:
 		get_viewport().set_input_as_handled()
 		opening_beat_requested.emit(key - KEY_1)
 

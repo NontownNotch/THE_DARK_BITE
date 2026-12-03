@@ -13,11 +13,12 @@ var _last: Dictionary = {}
 var _closure: int = 0
 var _preview: bool = false
 var _guard_preview := false
+var round_root: Node3D
 
 func _ready() -> void:
 	_routes = get_parent()
 	_mother = _routes.get_parent()
-	_game = _mother.get_parent()
+	_game = round_root if round_root != null else _mother.get_parent()
 	_zones = _game.get_node("GameplayZones")
 	_guard_preview = _game.has_method("juvenile_positions")
 	_routes.add_child(_line)
@@ -55,7 +56,7 @@ func _process(_delta: float) -> void:
 		mother_routes, str(_routes.disabled_routes), str(_last.get("ok",false)), _last.get("reason","idle"),
 		_mother.return_path_reason, next+1, points.size()]
 	if _guard_preview:
-		var overlay := _game.get_node("DebugOverlay") as CanvasLayer
+		var overlay := _zones.get_node(_zones.overlay_path) as CanvasLayer
 		var main_panel := overlay.get_node("StatusPanel") as Control
 		_status.position.y = main_panel.position.y + main_panel.size.y if overlay.visible else 180.0
 

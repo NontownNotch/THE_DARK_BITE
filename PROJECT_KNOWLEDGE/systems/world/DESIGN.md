@@ -183,10 +183,13 @@ flowchart LR
 
 | ID／名称／用途 | 默认 → 当前实现 | 运行时有效值 | 单位／范围 | 增大／减小 | 设计／实现状态 |
 |---|---|---|---|---|---|
-| <a id="par-world-opening-bay-cave-guide-capture-distance-m"></a>**PAR-WORLD-OPENING-BAY-CAVE-GUIDE-CAPTURE-DISTANCE-M**<br>洞口引导横向捕获距离<br>水平位置离曲线超过此值时释放引导。 | 1.2 → 1.2 | 开场正式母鳄键盘自动转入、穿洞、松开及重新进入通过。实体操控 UNVERIFIED。 | m<br>UNKNOWN | ↑UNKNOWN<br>↓UNKNOWN | PROPOSED / VERIFIED |
-| <a id="par-world-opening-bay-cave-guide-forward-limit"></a>**PAR-WORLD-OPENING-BAY-CAVE-GUIDE-FORWARD-LIMIT**<br>洞口急弯前进意向上限<br>仅在完全降速的弯角，作为前进意向限幅。 | 0.3 → 0.3 | 开场正式母鳄键盘自动转入、穿洞、松开及重新进入通过。实体操控 UNVERIFIED。 | ratio<br>0…1 | ↑UNKNOWN<br>↓UNKNOWN | PROPOSED / VERIFIED |
-| <a id="par-world-opening-bay-cave-guide-lookahead-m"></a>**PAR-WORLD-OPENING-BAY-CAVE-GUIDE-LOOKAHEAD-M**<br>洞口引导预瞄距离<br>取曲线前方的目标并估计后续弯角。 | 0.85 → 0.85 | 开场正式母鳄键盘自动转入、穿洞、松开及重新进入通过。实体操控 UNVERIFIED。 | m<br>UNKNOWN | ↑UNKNOWN<br>↓UNKNOWN | PROPOSED / VERIFIED |
+| <a id="par-world-opening-bay-cave-guide-capture-distance-m"></a>**PAR-WORLD-OPENING-BAY-CAVE-GUIDE-CAPTURE-DISTANCE-M**<br>洞口引导横向捕获距离<br>局部洞口的横向捕获距离。第八幕整段同时计入一个前瞻距离，用于手动偏航后恢复引导。 | 1.2 → 1.2 | 局部 1.2 m；第八幕整段等于 1.2 + 0.85 = 2.05 m（静态推导） | m<br>UNKNOWN | ↑UNKNOWN<br>↓UNKNOWN | PROPOSED / VERIFIED |
+| <a id="par-world-opening-bay-cave-guide-forward-limit"></a>**PAR-WORLD-OPENING-BAY-CAVE-GUIDE-FORWARD-LIMIT**<br>洞口急弯前进意向上限<br>弯道前进上限的最低值。第八幕遇阻脱困时复用作后退意向大小。 | 0.3 → 0.3 | 弯道下限 +0.30；第八幕脱困请求 −0.30（静态推导） | ratio<br>0…1 | ↑UNKNOWN<br>↓UNKNOWN | PROPOSED / VERIFIED |
+| <a id="par-world-opening-bay-cave-guide-lookahead-m"></a>**PAR-WORLD-OPENING-BAY-CAVE-GUIDE-LOOKAHEAD-M**<br>洞口引导预瞄距离<br>决定曲线前瞻和第八幕重新捕获扩量。脱困目标后撤同一距离。 | 0.85 → 0.85 | 0.85 m 用于前瞻、整段捕获扩量及脱困后撤目标距离（静态推导） | m<br>UNKNOWN | ↑UNKNOWN<br>↓UNKNOWN | PROPOSED / VERIFIED |
 | <a id="par-world-opening-bay-cave-guide-steering-gain"></a>**PAR-WORLD-OPENING-BAY-CAVE-GUIDE-STEERING-GAIN**<br>洞口引导航向增益<br>航向误差转为规范转向，同时参与转弯减速。 | 2.5 → 2.5 | 开场正式母鳄键盘自动转入、穿洞、松开及重新进入通过。实体操控 UNVERIFIED。 | 1/rad<br>UNKNOWN | ↑UNKNOWN<br>↓UNKNOWN | PROPOSED / VERIFIED |
+| <a id="par-world-opening-river-bank-sections"></a>**PAR-WORLD-OPENING-RIVER-BANK-SECTIONS**<br>合场河口岸线横断面<br>每行给出接缝下游距、西岸水线相对 X、东岸水线相对 X 与岸顶相对水位高度。 | 代码仅声明，开场场景提供 13 个断面 → 13 断面，接缝水线宽 7.79 m。下游 9.8 与 13 m 岸肩顶分别低于水面 0.65 与 0.92 m | 接缝 Z≈106.70 m，断面覆盖 Z≈88.70…123.70 m。连接水道双向 12 条游线通过，原入场段 4 条通过。 | m<br>UNKNOWN | ↑增大岸线间距会加宽该位置的河道；增大岸顶分量会抬升岸坡。<br>↓缩小岸线间距会收束河道；降低末端岸顶使其沉入水下。 | PROPOSED / VERIFIED |
+| <a id="par-world-opening-river-bed-depth-m"></a>**PAR-WORLD-OPENING-RIVER-BED-DEPTH-M**<br>合场河口中段及下游床深<br>接缝中心和下游末端的河床深度。上游从原开场 DeepBed 高度起连续过渡。 | (0.90, 1.55) → (0.90, 1.55) | 387 个水道实测点床面约 −1.5204…−0.9000 m；每 0.25 m 的相邻差最大约 0.01561 m。 | m<br>UNKNOWN | ↑对应段落河床下沉。<br>↓对应段落水深变浅。 | PROPOSED / VERIFIED |
+| <a id="par-world-opening-river-inlet-bounds"></a>**PAR-WORLD-OPENING-RIVER-INLET-BOUNDS**<br>合场河口守护侧水域入口<br>在守护地图局部坐标内，补足旧地图轮廓到连续河口水道之间的水域。 | Rect2()；合场场景传入 → Rect2(-4, 7, 8.35, 8.001) | 合场河口水域宽度与实游断面对齐。独立守护入口范围为空。 | m<br>UNKNOWN | ↑扩大接缝可参与水域检查的范围，实体岸体仍挡住躯干。<br>↓收窄接缝水域，可能在实际水面内形成阻挡。 | PROPOSED / VERIFIED |
 | <a id="par-world-waypoint_routes-clear_sample_step"></a>**PAR-WORLD-WAYPOINT_ROUTES-CLEAR_SAMPLE_STEP**<br>路径通行采样间距<br>路径细分段长上限，影响地面和碰撞查询密度 | 0.25 → 0.25 | UNVERIFIED | m<br>UNKNOWN | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / IMPLEMENTED |
 | <a id="par-world-waypoint_routes-query_margin"></a>**PAR-WORLD-WAYPOINT_ROUTES-QUERY_MARGIN**<br>路径球体查询边距<br>路径碰撞安全余量；与母体自己的查询边距是不同参数 | 0.015 → 0.015 | UNVERIFIED | m<br>UNKNOWN | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / IMPLEMENTED |
 
@@ -362,14 +365,14 @@ flowchart LR
 | <a id="par-world-p07-water-enter_s"></a>**PAR-WORLD-P07-WATER-ENTER_S**<br>P07 水陆 enter_s<br>P07独立水陆实验；Resource为唯一运行入口，不覆盖生产AI许可或P05/P06参数。 | 0.15 → 0.15 | Resource values unchanged; independently sampled defaults UNVERIFIED | s<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
 | <a id="par-world-p07-water-exit_fraction"></a>**PAR-WORLD-P07-WATER-EXIT_FRACTION**<br>P07 水陆 exit_fraction<br>P07独立水陆实验；Resource为唯一运行入口，不覆盖生产AI许可或P05/P06参数。 | 0.35 → 0.35 | Resource values unchanged; independently sampled defaults UNVERIFIED | ratio (0..1)<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
 | <a id="par-world-p07-water-exit_s"></a>**PAR-WORLD-P07-WATER-EXIT_S**<br>P07 水陆 exit_s<br>P07独立水陆实验；Resource为唯一运行入口，不覆盖生产AI许可或P05/P06参数。 | 0.20 → 0.20 | Resource values unchanged; independently sampled defaults UNVERIFIED | s<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
-| <a id="par-world-p07-water-float_fraction"></a>**PAR-WORLD-P07-WATER-FLOAT_FRACTION**<br>P07 水陆 float_fraction<br>P07独立水陆实验；Resource为唯一运行入口，不覆盖生产AI许可或P05/P06参数。 | 0.65 → 0.65 | 实现值保持。Main 平面与可选 P07 使用 -0.135 m 可见水面和 0.55 m 躯干高。P07 浮稳目标 -0.2175 m，实测占比接近 0.65。 | ratio (0..1)<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
+| <a id="par-world-p07-water-float_fraction"></a>**PAR-WORLD-P07-WATER-FLOAT_FRACTION**<br>P07 水陆 float_fraction<br>浮游平衡高度使用的躯干浸没比例。 | 0.65 → 0.65 | 实现值保持。Main 平面与可选 P07 使用 -0.135 m 可见水面和 0.55 m 躯干高。P07 浮稳目标 -0.2175 m，实测占比接近 0.65。 | ratio (0..1)<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
 | <a id="par-world-p07-water-lateral_damping_per_s"></a>**PAR-WORLD-P07-WATER-LATERAL_DAMPING_PER_S**<br>P07 水陆 lateral_damping_per_s<br>P07独立水陆实验；Resource为唯一运行入口，不覆盖生产AI许可或P05/P06参数。 | 4.0 → 4.0 | Resource values unchanged; independently sampled defaults UNVERIFIED | s^-1<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
 | <a id="par-world-p07-water-speed_mps"></a>**PAR-WORLD-P07-WATER-SPEED_MPS**<br>P07 水陆 speed_mps<br>P07独立水陆实验；Resource为唯一运行入口，不覆盖生产AI许可或P05/P06参数。 | 2.6 → 2.6 | Resource values unchanged; independently sampled defaults UNVERIFIED | m/s<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
 | <a id="par-world-p07-water-spring_per_s2"></a>**PAR-WORLD-P07-WATER-SPRING_PER_S2**<br>P07 水陆 spring_per_s2<br>P07独立水陆实验；Resource为唯一运行入口，不覆盖生产AI许可或P05/P06参数。 | 18.0 → 18.0 | 默认值保持，Main 可选 P07 试用使用同一设置，开场及跃咬后实测浮稳。 | s^-2<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
 | <a id="par-world-p07-water-turn_accel_radps2"></a>**PAR-WORLD-P07-WATER-TURN_ACCEL_RADPS2**<br>P07 水陆 turn_accel_radps2<br>P07独立水陆实验；Resource为唯一运行入口，不覆盖生产AI许可或P05/P06参数。 | 2.0 → 2.0 | Resource values unchanged; independently sampled defaults UNVERIFIED | rad/s²<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
 | <a id="par-world-p07-water-turn_speed_radps"></a>**PAR-WORLD-P07-WATER-TURN_SPEED_RADPS**<br>P07 水陆 turn_speed_radps<br>P07独立水陆实验；Resource为唯一运行入口，不覆盖生产AI许可或P05/P06参数。 | 0.8 → 0.8 | Resource values unchanged; independently sampled defaults UNVERIFIED | rad/s<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
 | <a id="par-world-p07-water-vertical_damping_per_s"></a>**PAR-WORLD-P07-WATER-VERTICAL_DAMPING_PER_S**<br>P07 水陆 vertical_damping_per_s<br>P07独立水陆实验；Resource为唯一运行入口，不覆盖生产AI许可或P05/P06参数。 | 8.0 → 8.0 | 默认值保持，Main 可选 P07 同源阻尼与 P06 动作接管通过定向运行。 | s^-1<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
-| <a id="par-world-p07-water-vertical_limit_mps"></a>**PAR-WORLD-P07-WATER-VERTICAL_LIMIT_MPS**<br>P07 水陆 vertical_limit_mps<br>P07独立水陆实验；Resource为唯一运行入口，不覆盖生产AI许可或P05/P06参数。 | 1.5 → 1.5 | 默认值保持。Main P06 平面水线限速和可选 P07 浮力限速复用此项。 | m/s<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
+| <a id="par-world-p07-water-vertical_limit_mps"></a>**PAR-WORLD-P07-WATER-VERTICAL_LIMIT_MPS**<br>P07 水陆 vertical_limit_mps<br>P07 浮游竖向速度限幅。 | 1.5 → 1.5 | 默认值保持。Main P06 平面水线限速和可选 P07 浮力限速复用此项。 | m/s<br>UNKNOWN | ↑按单位改变请求/几何/布局；无通用单调平衡结论<br>↓同上；不可据展示推导实际碰撞或正式设计 | PROPOSED / IMPLEMENTED |
 | <a id="par-world-p11-hull-caiman"></a>**PAR-WORLD-P11-HULL-CAIMAN**<br>P11 母鳄三段碰撞包络<br>UNKNOWN | Empty dictionary when the P11 resource is not assigned → 0.723×0.288×2.827 | Full compound envelope 0.723×0.288×2.827 m; component origins/sizes in source. | m (actor-local x/y/z)<br>… | ↑UNKNOWN<br>↓UNKNOWN | PROPOSED / IMPLEMENTED |
 | <a id="par-world-p11-hull-jaguar"></a>**PAR-WORLD-P11-HULL-JAGUAR**<br>P11 美洲豹三段碰撞包络<br>UNKNOWN | Empty dictionary when the P11 resource is not assigned → 0.346×0.702×1.418 | Full compound envelope 0.346×0.702×1.418 m; component origins/sizes in source. | m (actor-local x/y/z)<br>… | ↑UNKNOWN<br>↓UNKNOWN | PROPOSED / IMPLEMENTED |
 | <a id="par-world-p11-hull-tegu"></a>**PAR-WORLD-P11-HULL-TEGU**<br>P11 泰加蜥三段碰撞包络<br>UNKNOWN | Empty dictionary when the P11 resource is not assigned → 0.450×0.278×1.213 | Full compound envelope 0.450×0.278×1.213 m; component origins/sizes in source. | m (actor-local x/y/z)<br>… | ↑UNKNOWN<br>↓UNKNOWN | PROPOSED / IMPLEMENTED |
@@ -484,15 +487,15 @@ flowchart LR
 
 
 
-计算顺序：空气墙碰撞范围 XZ = 位置 XZ ± 尺寸 XZ / 2。开放 = 本轮已开始实际撤游 或 教学已完成。
+计算顺序：空气墙碰撞范围 XZ = 位置 XZ ± 尺寸 XZ / 2。岔口墙开放 = 本轮豹已开始实际撤游 或 带队游向下游已开放。河口墙在带队启程时开放。
 
-取整：坐标与尺寸为米，以场景浮点值运行，无取整。。限制：只作用于独立开场。撤游前玩家可在岔口转向。教学仍在豹实际离场且母幼团聚后完成。。条件：独立开场流程，尤其是第 8 幕解除左右教学后。。
+取整：坐标与尺寸为米，以场景浮点值运行，无取整。。限制：只作用于独立开场。撤游前玩家可在岔口转向。教学仍在豹实际离场且母幼团聚后完成。。条件：开场第八幕绕后到团聚后带队，涵盖连续游向守护的河道。。
 
 例子：X 范围为 −12.2 至 4.2 m，迎水面 Z = 77.75 − 1.1 / 2 = 77.2 m。原绕后入口 Z = 74.75 m，二者相距 2.45 m。
 
 输入参数ID：PAR-WORLD-OPENING-BAY-DOWNSTREAM-GATE-POSITION、PAR-WORLD-OPENING-BAY-DOWNSTREAM-GATE-SIZE、PAR-WORLD-OPENING-BAY-BYPASS-ENTRY-POSITION、PAR-WORLD-OPENING-BAY-BYPASS-BANK-OUTLINE、PAR-WORLD-OPENING-BAY-BYPASS-ROUTE-POINTS、PAR-MOTHER-OPENING-P06-BODY-Z-BOUNDS-M。输出是上述表达式的结果；不是另一个独立维护的配置值。
 
-代码来源：scenes/opening/opening_sequence.tscn / scenes/opening/opening_bay.tscn / scripts/opening/opening_sequence.gd / scripts/opening/opening_ambush.gd / tests/opening_ambush_test.gd。公式状态：PROPOSED；Godot 4.7.2 检查前进和咬合仍受撤游前拦挡、撤游首帧开放、实际键盘越过拦挡、退场后保持开放及 R 恢复。窗口人工试玩 UNVERIFIED。。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
+代码来源：scenes/opening/opening_sequence.tscn / scenes/opening/opening_bay.tscn / scripts/opening/opening_sequence.gd / scripts/opening/opening_ambush.gd / tests/opening_ambush_test.gd / scripts/opening/opening_downstream.gd / logs/agent_workflow/o25_downstream_gate/summary.md。公式状态：PROPOSED；Godot 4.7.2 检查撤游前可拦挡、撤游首帧岔口开放、团聚后启程的两道墙同时解除并实际游过、重来重新封闭。窗口人工试玩 UNVERIFIED。。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
 
 #### F-P11-PEER-COLLISION — 按模型拟合地形碰撞与动物核心
 
@@ -708,15 +711,15 @@ No copied steer/navigate/bypass/corner/burst algorithm: subclass inherits exact 
 
 生产物理母体从可见平面和实际躯干取三个浸没样本，湿润时进入浮游。Main Motor 在水平路径后求竖向浮力与碰撞。
 
-计算顺序：goal=surface+height*(0.5-float_fraction); vy_next=clamp(vy+(spring*(goal-y)-vertical_damping*vy)*dt,-limit,limit); collision-sweep(vy_next*dt); validate executed XZ and a swept landing. For sideways or upward motion, derive landing Y by a downward torso sweep toward goal. Require landing_y<=surface+height/2-safe_margin and a clear stationary torso. Reject invalid action segments before recording contact geometry.
+计算顺序：goal=surface+height*(0.5-float_fraction); vy_next=clamp(vy+(spring*(goal-y)-vertical_damping*vy)*dt,-limit,limit); collision-sweep(vy_next*dt); validate executed XZ and a swept landing. For sideways or upward motion, derive landing Y by a downward torso sweep toward goal. Require landing_y<=surface+height/2-safe_margin and a clear stationary torso. Reject invalid action segments before recording contact geometry. When blocked in swim, limit the physics separation vector to corner_release_speed*dt; require the corrected pose to be wet and clear, and the residual separation to decrease at the accepted step.
 
-取整：米、秒及浮点；与 P07 实验场共享公式。。限制：生产物理母体仅选 SurfaceSwim 和 Airborne。独立 P07 与其他动物可继续使用通用陆地状态。。条件：守护副本及 Main 开启 use_mother_p07_water 或 use_mother_p13_pose。。
+取整：米、秒及浮点；与 P07 实验场共享公式。。限制：生产物理母体仅选 SurfaceSwim 和 Airborne。独立 P07 与其他动物可继续使用通用陆地状态。。条件：守护副本、合场从团聚后打开下游出口起，以及 Main 开启 use_mother_p07_water 或 use_mother_p13_pose。开场重置时卸下合场的临时浮游探针。。
 
 例子：可见水面 -0.135 m，躯干高 0.55 m，浮游占比 0.65，目标高 -0.2175 m。浅棚接触能提前挡住下沉，仍采样 SurfaceSwim。
 
-输入参数ID：PAR-WORLD-P07-WATER-FLOAT_FRACTION、PAR-WORLD-P07-WATER-SPRING_PER_S2、PAR-WORLD-P07-WATER-VERTICAL_DAMPING_PER_S、PAR-WORLD-P07-WATER-VERTICAL_LIMIT_MPS、PAR-MOTHER-MAIN-P06-BODY-Z-BOUNDS-M、PAR-WORLD-P07-WATER-BOTTOM_RANGE_M、PAR-MOTHER-MOTHER-COLLISION_MARGIN、PAR-WORLD-ANIMAL_LAB-PROFILE-MAX_SLOPE_RAD。输出是上述表达式的结果；不是另一个独立维护的配置值。
+输入参数ID：PAR-WORLD-P07-WATER-FLOAT_FRACTION、PAR-WORLD-P07-WATER-SPRING_PER_S2、PAR-WORLD-P07-WATER-VERTICAL_DAMPING_PER_S、PAR-WORLD-P07-WATER-VERTICAL_LIMIT_MPS、PAR-MOTHER-MAIN-P06-BODY-Z-BOUNDS-M、PAR-WORLD-P07-WATER-BOTTOM_RANGE_M、PAR-MOTHER-MOTHER-COLLISION_MARGIN、PAR-MOTHER-MOTHER-CORNER_RELEASE_SPEED、PAR-WORLD-ANIMAL_LAB-PROFILE-MAX_SLOPE_RAD。输出是上述表达式的结果；不是另一个独立维护的配置值。
 
-代码来源：scripts/animal/main_mother_motor.gd scripts/animal/animal_motor.gd scripts/animal/local_avoidance.gd scripts/animal/water_probe.gd scripts/animal/water_volume.gd scripts/animal/water_settings.gd scripts/animal/main_mother_bite.gd tests/main_mother_p07_water_test.gd tests/guard_tegu_test.gd。公式状态：PROPOSED；守护原地形回放 9/9。西侧已知悬空点落回可游位置，随后可倒游。定向岸边扑咬 56 次都回水。完整岸线、实窗和硬件 UNVERIFIED。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
+代码来源：scripts/animal/main_mother_motor.gd scripts/animal/animal_motor.gd scripts/animal/local_avoidance.gd scripts/animal/water_probe.gd scripts/animal/water_volume.gd scripts/animal/water_settings.gd scripts/animal/main_mother_bite.gd scripts/opening/opening_downstream.gd tests/main_mother_p07_water_test.gd tests/guard_tegu_test.gd tests/opening_controls_test.gd。公式状态：PROPOSED；守护原地形回放 9/9。西侧已知悬空点落回可游位置，随后可倒游。定向岸边扑咬 56 次都回水。O31 复测合场河口浅坡。O33 守护激活前斜贴岸回放 12/12，开场控制 63/63。完整岸线、实窗和硬件 UNVERIFIED。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
 
 #### F-P07-BANK — P07 BANK 支撑浸没滞回与受碰撞约束求解
 
@@ -762,17 +765,31 @@ No copied steer/navigate/bypass/corner/burst algorithm: subclass inherits exact 
 
 #### F-O02-CAVE-GUIDE — 绕后与回程洞前瞻转向和随弯降速
 
-按曲线的最近弧长取前方目标，用相邻两个弦方向估计弯角，并按朝向误差修正前进。
+沿实际水道的曲线取前方目标。第八幕两种教学操作都登记路线，玩家在手动转向后可继续沿路线。
 
-计算顺序：target=sample(s+lookahead); turn=clamp(-yaw_error*gain,-1,1); slow=clamp(max(abs(yaw_error),bend)*gain,0,1); forward=min(user_forward,lerp(1,limit,slow))*max(0,cos(yaw_error))
+计算顺序：target=sample(s+lookahead); turn=clamp(-yaw_error*gain,-1,1); slow=clamp(max(abs(yaw_error),bend)*gain,0,1); forward=min(user_forward,lerp(1,limit,slow))*max(0,cos(yaw_error)); capture_bypass = capture_distance + lookahead; backed_up ⇔ horizontal_distance_from_contact >= lookahead; recover_after ⇔ blocked_time ≥ lookahead / max(nominal_swim_speed, lookahead / 1 s)
 
-取整：浮点弧度与米制。。限制：保持前进才运行；松开暂停；主动转向优先。末点由实际物理位置判断。。条件：O02 东侧绕后到了回程洞曲线附近；O07 路口选择前进引导时沿整段绕后与回程洞。。
+取整：浮点弧度与米制。。限制：松开前进即停，手动转向优先。探测、后撤及再进弯均使用原母鳄碰撞和水域限制。。条件：局部洞口为 O02。第八幕结束左右教学后沿整段绕后及回程洞，护送封洞规则继续生效。。
 
-例子：误差 0.3 rad 且未来弯角较小时，cap=0.475。满输入乘 cos(0.3) 得前进意向约 0.454。键盘由约 (-4.77, 72.92) m 从路口开始，经东侧绕行后从约 (-5.29, 45.73) m 回到主水道。
+例子：误差 0.3 rad 且未来弯角较小时，cap=0.475。满输入乘 cos(0.3) 得前进意向约 0.454。键盘由约 (-4.77, 72.92) m 从路口开始，经东侧绕行后从约 (-5.29, 45.73) m 回到主水道。 第八幕有效捕获横距为 1.2 + 0.85 = 2.05 m，脱困后撤目标距离为 0.85 m。
 
-输入参数ID：PAR-WORLD-OPENING-BAY-CAVE-GUIDE-CAPTURE-DISTANCE-M、PAR-WORLD-OPENING-BAY-CAVE-GUIDE-LOOKAHEAD-M、PAR-WORLD-OPENING-BAY-CAVE-GUIDE-STEERING-GAIN、PAR-WORLD-OPENING-BAY-CAVE-GUIDE-FORWARD-LIMIT、PAR-WORLD-OPENING-BAY-BYPASS-ROUTE-POINTS、PAR-WORLD-OPENING-BAY-CAVE-ROUTE-POINTS、PAR-MOTHER-MOTHER-COLLISION_MARGIN、PAR-MOTHER-MOTHER-TURN_INTENT_THRESHOLD。输出是上述表达式的结果；不是另一个独立维护的配置值。
+输入参数ID：PAR-WORLD-OPENING-BAY-CAVE-GUIDE-CAPTURE-DISTANCE-M、PAR-WORLD-OPENING-BAY-CAVE-GUIDE-LOOKAHEAD-M、PAR-WORLD-OPENING-BAY-CAVE-GUIDE-STEERING-GAIN、PAR-WORLD-OPENING-BAY-CAVE-GUIDE-FORWARD-LIMIT、PAR-WORLD-OPENING-BAY-BYPASS-ROUTE-POINTS、PAR-WORLD-OPENING-BAY-CAVE-ROUTE-POINTS、PAR-MOTHER-MOTHER-COLLISION_MARGIN、PAR-MOTHER-MOTHER-TURN_INTENT_THRESHOLD、PAR-MOTHER-MOTHER-MOVE_SPEED、PAR-MOTHER-MOTHER-FORWARD_SPEED_MULTIPLIER。输出是上述表达式的结果；不是另一个独立维护的配置值。
 
-代码来源：scripts/opening/return_cave_guide.gd scripts/opening/opening_sequence.gd scenes/opening/opening_bay.tscn tests/opening_controls_test.gd tests/opening_ambush_test.gd。公式状态：PROPOSED；Godot 4.7.2 开场连续回放仅按住 W 即从路口经整个绕后段和回程洞返回主水道。局部洞口引导有单独回归。人体输入实机 UNVERIFIED。。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
+代码来源：scripts/opening/return_cave_guide.gd scripts/opening/opening_sequence.gd scenes/opening/opening_bay.tscn tests/opening_controls_test.gd tests/opening_ambush_test.gd scripts/opening/opening_controls.gd logs/agent_workflow/o24_bypass_clearance/summary.md。公式状态：PROPOSED；O24 实际键盘常规绕后 7/7，强偏航与贴岸从 3/7 提升至 7/7。开场控制 46/46，实窗与实体输入 UNVERIFIED。。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
+
+#### F-WORLD-OPENING-RIVER-JOIN — 开场与守护河口连续岸坡和床面
+
+合场实例裁掉重叠的原湾尾段和守护外缘地形。以贴水断面的同一张三角网格生成岸坡、河床和碰撞。
+
+计算顺序：seam_z = opening_water_z + opening_water_length / 2；row_z = seam_z + distance；west/east_x = mouth_x + row_offset；crest_y = surface_y + crest_offset；join_water = (guard_outline OR opening_inlet) AND guard_water_column；floor_y = lerp(lerp(upstream_bed_y + 0.02, surface_y − mid_depth, smoothstep(first_row, 0, distance)), surface_y − end_depth, smoothstep(2.3, last_row, distance))。
+
+取整：坐标、断面和床深采用浮点米。断面之间为共边三角面。。限制：合场局部河口；母体与幼体仍沿原水道进入守护。。条件：开场已加载相邻的嵌入守护地图，独立守护未调用构建。。
+
+例子：开场水域止于 Z≈106.70 m。断面从 Z≈88.70 m 持续到 Z≈123.70 m。水线从 5.59 m 加宽至 7.79 m，守护侧的河口水域矩形宽 8.35 m。下游 9.8 与 13 m 断面的岸肩分别在水下 0.65 与 0.92 m。
+
+输入参数ID：PAR-WORLD-OPENING-RIVER-BANK-SECTIONS、PAR-WORLD-OPENING-RIVER-BED-DEPTH-M、PAR-WORLD-OPENING-RIVER-INLET-BOUNDS、PAR-WORLD-OPENING-BAY-WATER-SIZE、PAR-WORLD-OPENING-BAY-DEEP-BED-Y、PAR-WORLD-OPENING-BAY-WATER-BOTTOM-MASK、PAR-WORLD-OPENING-BAY-DOWNSTREAM-ROUTE-POINTS。输出是上述表达式的结果；不是另一个独立维护的配置值。
+
+代码来源：scenes/opening/opening_sequence.tscn scripts/opening/opening_river_visuals.gd scripts/opening/opening_downstream.gd logs/agent_workflow/o27_natural_river_join/summary.md logs/agent_workflow/o29_guard_passages/summary.md tests/opening_controls_test.gd logs/agent_workflow/o32_join_traversal/summary.md。公式状态：PROPOSED；O32 通过连接水道 12/12、床面 387 点、原入场 4/4 与开场控制 56/56。完整实窗和设备 UNVERIFIED。。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
 
 ### 改数值之前
 

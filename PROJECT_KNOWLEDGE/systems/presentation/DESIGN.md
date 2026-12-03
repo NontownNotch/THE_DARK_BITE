@@ -809,4 +809,19 @@ Motor 实际角速度决定方向、幅度和取样进度，陆地与水面沿�
 先从Parameter ID查询注册表的calculation_dependencies、formula_ids、scene_overrides、use_sites和runtime_assignments。后两项含词法候选，必须核对对象身份；确认覆盖链见注册表notes和[覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)。当前所属系统改变不重建Parameter ID；重命名要保留迁移别名。
 
 未确认：绝大多数正式设计值、未采样状态的动态最终值、真实摄像头/USB/音频体感。纯配置直接赋值的公式为N/A；未知上下限或历史为UNKNOWN，不能猜测。
+
+#### F-G02-JUVENILE-WATER-POSE — 幼体水线、游动骨姿与受惊混合
+
+开场第七幕以护送速度维持划水，尾巴和四肢继续摆动。警报姿态、转向、水线及收势仍由同一水中动画处理。
+
+计算顺序：水线局部高度 = lerp(骨盆高度, 头骨高度, 水线比例)。展示世界高度 = max(水底 − 网格最低点 × 展示比例, 水面 − 水线局部高度 × 展示比例 + 起伏 − 恐惧权重 × 下沉量)。
+
+取整：米、秒和弧度以浮点计算。。限制：变更仅作用于模型及骨骼。视觉变量不驱动物理位姿、命中判定或生命。。条件：守护和开场水中幼体。警报状态驱动防御姿势，第七幕护送同时保持划水。。
+
+例子：当前比例 2.25，受惊层附加下沉为 0.066 m，水底夹紧优先。定向样本持续态含起伏差约下降 0.071 m，头骨仍在水面上。直游时吻端展示局部横向峰峰值约 0.057 m。 受惊权重和游速采样均为 1 时，常规警戒划水强度为 0.18，稳定护送阶段的划水强度为 1。
+
+输入参数ID：PAR-PRESENTATION-GUARD-JUVENILE-WATERLINE-BLEND、PAR-PRESENTATION-GUARD-JUVENILE-STROKE-RATE-HZ、PAR-PRESENTATION-GUARD-JUVENILE-TAIL-SWING-RAD、PAR-PRESENTATION-GUARD-JUVENILE-PADDLE-SWING-RAD、PAR-PRESENTATION-GUARD-JUVENILE-STEERING-BEND-RAD、PAR-PRESENTATION-GUARD-JUVENILE-SURFACE-BOB-M、PAR-PRESENTATION-GUARD-JUVENILE-FEAR-DIP-M、PAR-PRESENTATION-GUARD-JUVENILE-POSE-RESPONSE-PER-SEC、PAR-PRESENTATION-GUARD-JUVENILE-HEAD-SWIM-SWAY-RAD、PAR-PRESENTATION-GUARD-JUVENILE-HEAD-SCAN-RAD、PAR-PRESENTATION-GUARD-JUVENILE-FEAR-POSE-RAD、PAR-PRESENTATION-GUARD-JUVENILE-STARTLE-SECONDS、PAR-FLOW-JUVENILE-GROUP-SWIM-SPEED-LIMIT-MPS、PAR-FLOW-JUVENILE-GROUP-TURN-SPEED-DEGREES。输出是上述表达式的结果；不是另一个独立维护的配置值。
+
+代码来源：scripts/guard_loop/juvenile_water_visual.gd scripts/guard_loop/guard_map.gd logs/agent_workflow/g02_juvenile_expression/final-expression-engine.log tests/opening_juvenile_swim_test.gd logs/agent_workflow/o16_opening_swim/summary.md。公式状态：PROPOSED；Godot 4.7.2 正常入口 35 项通过，含直游头骨和吻端实际摆动、静浮侧看、即时惊缩与持续恐惧、收势和解冻。窗口观感 UNVERIFIED。 O16 第七幕五只持续警报时均测到实际尾骨摆动，窗口观感 UNVERIFIED。。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
+
 <!-- PARAMETER_REGISTRY_GENERATED_END -->

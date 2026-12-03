@@ -14,6 +14,7 @@ var _points: Array[Vector3] = []
 var _links: Array = []
 var _keys: Dictionary = {}
 var _terrain: Node3D
+var debug_round: Node3D
 var _space: PhysicsDirectSpaceState3D
 var _shape: Shape3D
 var _shape_offset := Vector3.ZERO
@@ -43,9 +44,18 @@ func end_cylinder_batch() -> void:
 	_cylinder_clearance.clear()
 
 func _ready() -> void:
+	if _terrain == null:
+		_terrain = get_parent().get_parent().get_node("TerrainRoot")
+	configure_guard_graph(_terrain)
+
+
+func configure_guard_graph(terrain: Node3D) -> void:
 	set_as_top_level(true)
 	global_transform = Transform3D.IDENTITY
-	_terrain = get_parent().get_parent().get_node("TerrainRoot")
+	_terrain = terrain
+	_points.clear()
+	_links.clear()
+	_keys.clear()
 	for key in ["b", "c", "g", "e", "f", "ef", "b_branch", "c_branch", "b_cross"]:
 		_add_route(_terrain.get_meta("route_" + key), key)
 	_add_route(PackedVector2Array([Vector2(-2,-32), Vector2(1,-32), Vector2(3,-33)]), "d_join")
@@ -59,6 +69,8 @@ func _ready() -> void:
 	# A swept east-side water detour connects G without crossing the nest zone.
 	_add_route(PackedVector2Array([Vector2(-25.675,-17), Vector2(-25.075,-17), Vector2(-24.943823,-18.24585), Vector2(-25.543823,-18.24585)]), "jaguar_b_detour")
 	var debug := preload("res://scripts/level01/waypoint_debug.gd").new()
+	debug.name = "WaypointDebug"
+	debug.round_root = debug_round
 	add_child(debug)
 
 func _add_route(line: PackedVector2Array, tag: String) -> void:
@@ -75,13 +87,21 @@ func _add_route(line: PackedVector2Array, tag: String) -> void:
 			_links[id].append([previous, tag])
 		previous = id
 
+
+func add_connected_channel(path: Curve3D) -> void:
+	var line := PackedVector2Array()
+	for index in path.point_count:
+		var local := _terrain.to_local(path.get_point_position(index))
+		line.append(Vector2(local.x, local.z))
+	_add_route(line, "downstream")
+
 func anchor(zone: String, role: String = "mother") -> Vector3:
 	var names := {"A":"A_Nest", "D":"D_Reserved", "E":"E_WaterApproach", "F":"F_Rock" if role == "jaguar" else "F_Water", "G":"G_Shallow"}
 	if zone == "F" and role == "mother":
 		return _terrain.to_global(Vector3(20, 0.35, -44))
 	var point: Vector3 = _terrain.get_node("Landmarks/" + names[zone]).global_position
 	if zone == "F" and role == "jaguar":
-		point.x += 1.0 # Nominal landmark is inside a visible buttress; use its east shoulder.
+		point += _terrain.global_basis.x # Use the east shoulder beside the landmark.
 	point.y = get_parent().global_position.y if role == "mother" else _surface(point).y
 	return point
 

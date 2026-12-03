@@ -17,10 +17,11 @@ const BEATS := [
 	[
 		[&"tegu_approached", "靠近白木旁的危险。", "再接近一点。"],
 		[&"tegu_hit", "对准泰加蜥。", "靠近并对准泰加蜥，再试一次。"],
-		[&"tegu_withdrawn", "看泰加蜥退开。", ""],
+		[&"tegu_withdrawn", "等另外两只泰加蜥逃离。", ""],
 		[&"juveniles_regrouped", "等小家伙游回同伴身边。", ""],
 	],
 	[
+		[&"jaguar_warning_presented", "", ""],
 		[&"turn_completed_facing_jaguar", "（身后的幼体群发出警报）", "找一块能转身的水面，再试一次。"],
 	],
 	[
