@@ -129,11 +129,14 @@ func _preview_received(result: int, code: int, _headers: PackedStringArray, body
 
 
 func _refresh() -> void:
-	if not get_parent().is_node_ready() or not get_parent().has_method("debug_text"):
+	var scene := get_parent()
+	if not scene.is_node_ready() or not scene.has_method("debug_text"):
 		return
+	var mother_position: Vector3 = scene.mother.global_position
 	_label.text = (controls_hint + "\n"
-		+ get_parent().gateway.debug_text() + "\n"
-		+ get_parent().debug_text())
+		+ "母体坐标（世界，米）  X %.2f  Y %.2f  Z %.2f\n" % [mother_position.x, mother_position.y, mother_position.z]
+		+ scene.gateway.debug_text() + "\n"
+		+ scene.debug_text())
 
 
 func _input(event: InputEvent) -> void:

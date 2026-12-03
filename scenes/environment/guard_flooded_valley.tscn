@@ -18,12 +18,19 @@
 [ext_resource type="PackedScene" path="res://assets/environment/flooded_valley/emergent_kapok.glb" id="emergent_kapok"]
 [ext_resource type="PackedScene" path="res://assets/environment/flooded_valley/jauari_palm.glb" id="jauari_palm"]
 [ext_resource type="PackedScene" path="res://assets/environment/flooded_valley/victoria_pads.glb" id="victoria_pads"]
+[ext_resource type="PackedScene" path="res://assets/environment/opening_v01/broadleaf/calathea_orbifolia_01_1k.gltf" id="calathea"]
+[ext_resource type="PackedScene" path="res://assets/environment/opening_v01/whitewood/dead_tree_trunk_02_1k.gltf" id="scanned_timber"]
 
 [node name="FloodedValleyArt" type="Node3D"]
 script = ExtResource("1_art")
 dress_guard = true
 
 [node name="A_Nest" type="Node3D" parent="."]
+
+[node name="CalatheaUnderNestRoots" parent="A_Nest" instance=ExtResource("calathea")]
+position = Vector3(-9.87, 1.34, 8.35)
+rotation = Vector3(0, 0.78, 0)
+scale = Vector3(0.94, 0.94, 0.94)
 
 [node name="A_RightFloodAroid" parent="A_Nest" instance=ExtResource("aninga")]
 position = Vector3(7.83, -0.18, 3.46)
@@ -118,7 +125,7 @@ scale = Vector3(1.4637, 1.4637, 1.4637)
 [node name="WaterEdge_2" parent="A_Nest" instance=ExtResource("fern_brake")]
 position = Vector3(8, 0.559, 7)
 rotation = Vector3(0, -0.3037, 0)
-scale = Vector3(1.5257, 1.5257, 1.5257)
+scale = Vector3(1.18, 0.80, 1.17)
 
 [node name="WaterEdge_3" parent="A_Nest" instance=ExtResource("heliconia")]
 position = Vector3(-12, 0.388, 5)
@@ -173,12 +180,12 @@ rotation = Vector3(0, 1.8900, 0)
 scale = Vector3(0.8644, 0.8644, 0.8644)
 
 [node name="InnerRootWall" parent="B_RootChannel" instance=ExtResource("kapok")]
-position = Vector3(-22, 3.78689, -8.1)
+position = Vector3(-23.15, 0.31, -8.1)
 rotation = Vector3(0, 2.4500, 0)
-scale = Vector3(0.85, 0.85, 0.85)
+scale = Vector3(0.61, 1.06, 0.61)
 
 [node name="InnerRootWall_Fringe0" parent="B_RootChannel" instance=ExtResource("fern_brake")]
-position = Vector3(-22.8473, 5.315, -9.7015)
+position = Vector3(-23.65, 0.31, -8.52)
 rotation = Vector3(0, 2.4500, 0)
 scale = Vector3(0.8024, 0.8024, 0.8024)
 
@@ -272,17 +279,17 @@ scale = Vector3(0.7, 0.7, 0.7)
 [node name="C_SunGapPioneer" parent="C_OpenWater" instance=ExtResource("cecropia")]
 position = Vector3(30, 0.18, -20)
 rotation = Vector3(0, -1.1000, 0)
-scale = Vector3(0.87, 0.87, 0.87)
+scale = Vector3(0.69, 0.60, 0.69)
 
 [node name="C_RiverbankPalms" parent="C_OpenWater" instance=ExtResource("jauari_palm")]
 position = Vector3(35, 0.718, -26)
 rotation = Vector3(0, 0.1300, 0)
 scale = Vector3(1.11, 1.11, 1.11)
 
-[node name="NearLowBank" parent="C_OpenWater" instance=ExtResource("waterfig")]
+[node name="NearLowBank" parent="C_OpenWater" instance=ExtResource("young_flood_tree")]
 position = Vector3(10, 0.20367, -14.48)
 rotation = Vector3(0, 0.4908, 0)
-scale = Vector3(0.76, 0.76, 0.76)
+scale = Vector3(0.61, 0.52, 0.61)
 
 [node name="NearLowBank_Fringe0" parent="C_OpenWater" instance=ExtResource("fern_brake")]
 position = Vector3(10.5185, 0.18, -13.0298)
@@ -312,7 +319,7 @@ scale = Vector3(0.72, 0.72, 0.72)
 [node name="CrownSaddle" parent="C_OpenWater" instance=ExtResource("waterfig")]
 position = Vector3(33, 0.74985, -29.43)
 rotation = Vector3(0, 0.71168, 0)
-scale = Vector3(0.8, 0.8, 0.8)
+scale = Vector3(0.80, 0.62, 0.80)
 
 [node name="CrownSaddle_Fringe0" parent="C_OpenWater" instance=ExtResource("fern_brake")]
 position = Vector3(33.2516, 0.715, -29.0708)
@@ -327,7 +334,7 @@ scale = Vector3(0.7055, 0.7055, 0.7055)
 [node name="FarShoulder" parent="C_OpenWater" instance=ExtResource("kapok")]
 position = Vector3(27, 0.86064, -32)
 rotation = Vector3(0, 1.49168, 0)
-scale = Vector3(0.4732, 0.91, 0.4732)
+scale = Vector3(0.4732, 1.02, 0.4732)
 
 [node name="FarShoulder_Fringe0" parent="C_OpenWater" instance=ExtResource("fern_brake")]
 position = Vector3(26.4258, 1.068, -32.9382)
@@ -426,6 +433,11 @@ position = Vector3(-9, 0.34, -28)
 rotation = Vector3(0, -1.5708, 0)
 scale = Vector3(0.68, 1, 0.96)
 
+[node name="ScannedBreak" parent="D_LogJunction/WindthrownRootPlate" instance=ExtResource("scanned_timber")]
+position = Vector3(2.4, -0.08, -0.26)
+rotation = Vector3(0, 0.12, -0.105)
+scale = Vector3(0.98, 0.63, 0.62)
+
 [node name="ForkedSubmergedLog" parent="D_LogJunction" instance=ExtResource("upturned_tree")]
 position = Vector3(4, 0.37, -37.5)
 rotation = Vector3(0, 1.5708, 0)
@@ -486,7 +498,7 @@ scale = Vector3(0.9651, 0.9651, 0.9651)
 [node name="WaterEdge_1" parent="E_ErodedBank" instance=ExtResource("heliconia")]
 position = Vector3(-15, 0.403, -51)
 rotation = Vector3(0, -3.1387, 0)
-scale = Vector3(1.5753, 1.5753, 1.5753)
+scale = Vector3(0.88, 0.68, 0.88)
 
 [node name="WaterEdge_2" parent="E_ErodedBank" instance=ExtResource("fern_brake")]
 position = Vector3(-21, 0.766, -47)
@@ -567,6 +579,11 @@ scale = Vector3(1.5629, 1.5629, 1.5629)
 
 [node name="G_LeafRefuge" type="Node3D" parent="."]
 
+[node name="CalatheaOnRefugeBench" parent="G_LeafRefuge" instance=ExtResource("calathea")]
+position = Vector3(-30.69, 1.32, 4.56)
+rotation = Vector3(0, -0.48, 0)
+scale = Vector3(1.17, 1.17, 1.17)
+
 [node name="G_ShelteredVictoriaEast" parent="G_LeafRefuge" instance=ExtResource("victoria_pads")]
 position = Vector3(-24.75, -0.111, 1.12)
 rotation = Vector3(0, 2.0100, 0)
@@ -628,7 +645,7 @@ rotation = Vector3(0, -0.4652, 0)
 scale = Vector3(0.88, 0.88, 0.88)
 
 [node name="WaterEdge_1" parent="G_LeafRefuge" instance=ExtResource("heliconia")]
-position = Vector3(-31, 5.848, 1)
+position = Vector3(-33.1049, 0.1653, 1.7661)
 rotation = Vector3(0, 0.9201, 0)
 scale = Vector3(1.107, 1.107, 1.107)
 
@@ -658,7 +675,7 @@ rotation = Vector3(0, -1.5708, 0)
 scale = Vector3(2.6, 0.76, 1.23)
 
 [node name="DrownedSapling_3" parent="G_LeafRefuge" instance=ExtResource("young_flood_tree")]
-position = Vector3(-35.2, 0.56898, -1.15)
+position = Vector3(-33.42, -0.19, -0.68)
 rotation = Vector3(0, 7.82822, 0)
 scale = Vector3(0.69, 0.69, 0.69)
 
@@ -1217,7 +1234,7 @@ rotation = Vector3(0, 1.9461, 0)
 scale = Vector3(1.3671, 1.3671, 1.3671)
 
 [node name="BankTree_79" parent="BranchBanks_East" instance=ExtResource("canopy_tree")]
-position = Vector3(2.3788, 4.6356, -25.6891)
+position = Vector3(2.3788, 0.5275, -24.7391)
 rotation = Vector3(0, -2.8493, 0)
 scale = Vector3(1.2816, 0.9874, 1.0525)
 
@@ -1436,7 +1453,7 @@ scale = Vector3(1.6346, 1.0572, 1.535)
 [node name="Outer_0_1" parent="FarForest" instance=ExtResource("silhouette_tree")]
 position = Vector3(44.7193, 7.728, -17.6323)
 rotation = Vector3(0, 0.1795, 0)
-scale = Vector3(1.6913, 1.2732, 1.0997)
+scale = Vector3(1.62, 0.94, 1.29)
 
 [node name="Outer_0_2" parent="FarForest" instance=ExtResource("silhouette_tree")]
 position = Vector3(46.5015, 0.9, -11.6665)
@@ -1649,7 +1666,7 @@ rotation = Vector3(0, 2.7736, 0)
 scale = Vector3(1.1774, 1.3046, 1.2906)
 
 [node name="Outer_1_16" parent="FarForest" instance=ExtResource("emergent_kapok")]
-position = Vector3(-58.9088, 2.28, -12.471)
+position = Vector3(-58.9088, 1.6015, -12.471)
 rotation = Vector3(0, 2.9531, 0)
 scale = Vector3(0.74, 1.03, 0.69)
 

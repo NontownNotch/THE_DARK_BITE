@@ -16,8 +16,17 @@ void vertex() {
 }
 
 void fragment() {
+	// Live wood tubes unwrap across their diameter and along each branch axis.
+	// Break up the scan with finer longitudinal grain while retaining the original log UVs.
+	vec2 grain_uv = UV * vec2(3.7, 1.31) + vec2(0.37, 0.14);
 	vec3 scan = texture(bark_color, UV).rgb;
 	vec3 arm = texture(bark_arm, UV).rgb;
+	vec3 bark_n = texture(bark_normal, UV).xyz;
+	if (!whitewood) {
+		vec3 grain = texture(bark_color, grain_uv).rgb;
+		scan *= 0.76 + 0.60 * dot(grain, vec3(0.34, 0.38, 0.28));
+		bark_n = mix(bark_n, texture(bark_normal, grain_uv).xyz, 0.44);
+	}
 	float height = bark_position.y - waterline_y;
 	float high_mark = 0.37 + 0.048 * sin(bark_position.x * 0.73 + bark_position.z * 0.58);
 	float dry = smoothstep(-0.025, high_mark + 0.18, height + (arm.r - 0.65) * 0.14);
@@ -30,6 +39,6 @@ void fragment() {
 	AO = arm.r;
 	ROUGHNESS = mix(0.34, 0.74, dry) * mix(0.81, 1.0, arm.g);
 	SPECULAR = mix(0.46, 0.29, dry);
-	NORMAL_MAP = texture(bark_normal, UV).xyz;
+	NORMAL_MAP = bark_n;
 	NORMAL_MAP_DEPTH = 0.70;
 }

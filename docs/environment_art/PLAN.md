@@ -110,6 +110,16 @@
 - 开场利用裁切后的原多边形构造岸皮，沿用布尔洞体。河口两侧的根脚从 ConnectedBanks 的同一断面定位，原网格继续作为 RiverMouthTerrain 的碰撞来源。浅底、干泥、湿膜和树皮涨水痕均按实际世界高度取样。
 - 底色使用程序化褐泥、粉砂与矿物颗粒。微表面沿用 V01 登记的泥地法线、ARM 和白木扫描。几何根须、泥盘、叶屑和静水面为本轮自制。[命令及取帧索引](../../logs/agent_workflow/environment_art/v02/verification.txt)
 
+### V03 洪水林实装
+
+- A 的老巢树配低根叶，G 用避难湾根脚的阔叶围合浅水。B 和白木窄道沿用原树脚，在不同高度的主枝上接叶冠，攀藤贴干上行，悬藤从枝杈下垂。较高的附生叶有展开叶面，贴岸的长叶较窄。C 压低近岸幼株，对岸由高峰、矮肩和后方远冠相接。D 的风倒根盘和带扫描木芯的断枝下方留出透天的空隙。E 保留裸泥，F 让斜树和分叉切过已有侧光。开场回水湾、洞外及河口加贴岸芦苇。
+- 两个可编辑森林场景沿七区、两条支路和开场河段实例化。自制近景叶以折面、卷边和缺口直接构成轮廓，正面有蜡质高光，叶背带透色。远林复用带枝干的低模冠团，错开高度与进深，局部从真实叶枝过渡。守护冠层随 TerrainRoot 进合场，河口采用已留空的布位。相机继续读取原树冠代理。
+- D 使用库存的 Dead Tree Trunk 02，Calathea Orbifolia 01 用于 A、G 和白木背阴处，作者、许可和运行路径沿用 V01 素材表。木皮扫描按各枝干直径与长轴铺设。四张本机参考图用于布景，宽河附图按方案已记录的冠线关系落实。[首轮取帧及命令](../../logs/agent_workflow/environment_art/v03/verification.txt)
+
+叶片返工使用 Rico Cilliers、Rob Tuytel 的三组 Poly Haven CC0 扫描。Pachira Aquatica 01 的 2K 色图、裁切、法线与 ARM 用于近中景树叶、窄叶和外围冠团轮廓。Fern 02 的四种株型替换原林下蕨丛。Anthurium Botany 01 的阔叶整株通过 Blender MCP 贴合斜树的现有高枝。树干、布位和相机代理沿用原件，水道与河口继续使用已有入口。[Pachira](https://polyhaven.com/a/pachira_aquatica_01) · [Fern 02](https://polyhaven.com/a/fern_02) · [Anthurium](https://polyhaven.com/a/anthurium_botany_01) · [本轮取帧及验证](../../logs/agent_workflow/environment_art/v03_leaves/verification.txt)
+
+开场可见陆地从原岸外沿接向远处林地，再升到两侧与上游的山脊。山脊取主关卡原有的边界峰肩与凹口，沿开场河段展开。用原叶材布置外坡树林，河口两翼在合场处降低，保留中央通向守护的水路和天隙。[扩岸取帧及验证](../../logs/agent_workflow/environment_art/v03_opening_extension/verification.txt)
+
 ### 各轮共用交付约定
 
 设计文档、提示词、验收和交接均用「给设计者」「给 Agent」两个标题。前者写操作、可见变化和需要设计者判断的地方；后者写接线、资源、实际命令、退出码和证据。一次一项，不改 UI，不增驱动或依赖。保留键盘、母体局部自主决策、解除威胁后条件满足时返航的完整循环。只改表现，避免另建世界时钟、威胁判定或物理水流。每轮按仓库要求完成小范围导入和启动检查；实窗画质、目标机帧率或硬件未测均写 UNVERIFIED。

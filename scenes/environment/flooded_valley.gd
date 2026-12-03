@@ -5,6 +5,8 @@ extends Node3D
 const Bark := preload("res://scenes/environment/valley_bark.tres")
 const Mud := preload("res://scenes/environment/valley_mud.tres")
 const LeafShader := preload("res://scenes/environment/valley_leaf.gdshader")
+const ScannedLeaf := preload("res://scenes/environment/valley_scanned_leaf.tres")
+const CrownShader := preload("res://scenes/environment/valley_crown.gdshader")
 const WaterShader := preload("res://scenes/opening/art/shoal_water.gdshader")
 const RiverbankShell := preload("res://scenes/environment/riverbank_shell.gd")
 const RiverbankDetails := preload("res://scenes/environment/riverbank_details.gd")
@@ -27,6 +29,10 @@ func _ready() -> void:
 	leaf.shader = LeafShader
 	var palmate := leaf.duplicate() as ShaderMaterial
 	palmate.set_shader_parameter("palmate", true)
+	var close_leaf := leaf.duplicate() as ShaderMaterial
+	close_leaf.set_shader_parameter("waxy", true)
+	var crown := ShaderMaterial.new()
+	crown.shader = CrownShader
 	var stem := StandardMaterial3D.new()
 	stem.vertex_color_use_as_albedo = true
 	stem.roughness = 0.76
@@ -35,12 +41,22 @@ func _ready() -> void:
 	pad.roughness = 0.48
 	pad.metallic_specular = 0.34
 	var rear_bank := get_node("FarForest")
+	var fallen_log := get_node_or_null("D_LogJunction/WindthrownRootPlate/ScannedBreak")
+	var dead_bark := bark.duplicate() as ShaderMaterial
+	dead_bark.set_shader_parameter("whitewood", true)
+	var fern_finish: StandardMaterial3D
 	for part: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
 		match part.name:
-			&"Bark":
+			&"Bark", &"BranchBark":
 				part.material_override = bark
 			&"Foliage":
 				part.material_override = leaf
+			&"DetailedLeaves":
+				part.material_override = close_leaf
+			&"ScannedLeaves", &"ScannedLeafSprays", &"ScannedCanopyCards":
+				part.material_override = ScannedLeaf
+			&"CrownLobes":
+				part.material_override = crown
 			&"SilverLeaves":
 				part.material_override = palmate
 			&"PlantStem":
@@ -50,10 +66,17 @@ func _ready() -> void:
 				part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			&"Mud":
 				part.material_override = mud
+		if String(part.name).begins_with("fern_02_"):
+			if fern_finish == null:
+				fern_finish = part.get_active_material(0).duplicate() as StandardMaterial3D
+				fern_finish.albedo_color = Color(0.69, 0.72, 0.69)
+			part.material_override = fern_finish
 		if rear_bank.is_ancestor_of(part):
 			part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if fallen_log != null and fallen_log.is_ancestor_of(part):
+			part.material_override = dead_bark
 	if dress_guard and not Engine.is_editor_hint():
-		_dress_guard_terrain(mud, bark, leaf)
+		_dress_guard_terrain(mud, bark, crown)
 
 
 func make_river_water() -> ShaderMaterial:
@@ -68,7 +91,7 @@ func make_river_water() -> ShaderMaterial:
 	return water
 
 
-func _dress_guard_terrain(soil: ShaderMaterial, bark: ShaderMaterial, leaf: ShaderMaterial) -> void:
+func _dress_guard_terrain(soil: ShaderMaterial, bark: ShaderMaterial, crown: ShaderMaterial) -> void:
 	var terrain := get_parent()
 	var shell := terrain.get_node("Dressing/S00C")
 	# The original crowns still supply the authored camera obstruction proxies.
@@ -86,8 +109,8 @@ func _dress_guard_terrain(soil: ShaderMaterial, bark: ShaderMaterial, leaf: Shad
 	riverbank.finish(self, "GuardRiverbanks", soil)
 	var rim := RiverbankShell.new(riverbank.waterline, _bank_character, true)
 	rim.add_guard_surfaces(shell.get_node("Escarpment"), self, -2.5)
-	rim.finish(self, "ForestedEscarpment", soil)
-	_break_rim_silhouette(rim, bark, leaf)
+	rim.finish(self, "ForestedEscarpment", soil, riverbank.cap_height.bind(false))
+	_break_rim_silhouette(rim, bark, crown)
 	_add_silt_bed(plane, soil)
 	_dress_guard_shore(riverbank, shell.get_node("WetlandDetail"), soil, bark)
 	for proxies in ["Roots", "Logs"]:
@@ -97,7 +120,7 @@ func _dress_guard_terrain(soil: ShaderMaterial, bark: ShaderMaterial, leaf: Shad
 	terrain.get_node("../Ground").hide()
 
 
-func _break_rim_silhouette(rim: RiverbankShell, bark: Material, leaf: Material) -> void:
+func _break_rim_silhouette(rim: RiverbankShell, bark: Material, crown: Material) -> void:
 	# The south rim is seen end-on across D. Place crowns only where its original land remains.
 	var grove := get_node("FarForest")
 	for i in range(-10, 11):
@@ -116,7 +139,13 @@ func _break_rim_silhouette(rim: RiverbankShell, bark: Material, leaf: Material) 
 		var spread := 0.55 + 0.14 * sin(float(i) * 1.07 + 0.58)
 		tree.scale = Vector3(spread, spread * (0.93 + 0.24 * cos(float(i) * 0.67)), spread)
 		for part: MeshInstance3D in tree.find_children("*", "MeshInstance3D", true, false):
-			part.material_override = bark if part.name == &"Bark" else leaf
+			match part.name:
+				&"CrownLobes":
+					part.material_override = crown
+				&"ScannedCanopyCards":
+					part.material_override = ScannedLeaf
+				_:
+					part.material_override = bark
 			part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
@@ -163,18 +192,17 @@ func _dress_guard_shore(bank: RiverbankShell, wetland: Node3D, soil: Material, b
 	var refuge: Transform3D = bank.edge_near(Vector3(-29.9, 0.25, 0.7))
 	details.root_lip(nest, 1.55, 0.12, 0.28, 4)
 	details.root_lip(refuge, 1.95, 0.13, 0.25, 4)
-	details.backwater(nest, 0.58, 112, bank.cap_height)
-	details.backwater(refuge.translated_local(Vector3(0.66, 0.0, 0.0)), 0.91, 902, bank.cap_height)
+	var ground := bank.cap_height.bind(false)
+	details.backwater(nest, 0.58, 112, ground)
+	details.backwater(refuge.translated_local(Vector3(0.66, 0.0, 0.0)), 0.91, 902, ground)
 	for guide: Vector3 in [Vector3(-23.9, 0.25, -14.2), Vector3(-25.4, 0.25, -18.8)]:
 		var slot: Transform3D = bank.edge_near(guide)
 		details.root_lip(slot, 1.4, 0.115, 0.45, 6)
 		details.litter(slot.translated_local(Vector3(0.05, 0.0, -0.27)), 0.57, 48)
 	var lee: Transform3D = bank.edge_near(Vector3(-8.0, 0.25, -31.5))
 	details.driftwood(lee, 1.65)
-	details.branch_imprint(lee)
+	details.branch_imprint(lee, ground)
 	details.litter(lee.translated_local(Vector3(0.27, 0.0, -0.45)), 0.8, 285)
-	details.root_plate($D_LogJunction/WindthrownRootPlate.transform)
-	details.root_plate($D_LogJunction/ForkedSubmergedLog.transform)
 	details.root_lip(bank.edge_near(Vector3(-10.9, 0.25, -46.4)), 2.35, 0.13, 0.61, 7)
 	details.root_lip(bank.edge_near(Vector3(21.1, 0.25, -44.1)), 3.15, 0.19, 0.54, 9)
 	details.root_lip(bank.edge_near(Vector3(23.6, 0.25, -41.9)), 1.60, 0.10, 0.49, 6)

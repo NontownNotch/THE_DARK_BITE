@@ -8,6 +8,8 @@ const ReturnCaveSkin := preload("res://scenes/opening/art/return_cave_skin.gd")
 
 @export var mud: ShaderMaterial
 @export var whitewood: ShaderMaterial
+@export var embedded_tree_ground_y: Dictionary[String, float]
+@export var embedded_bank_placements: Dictionary[String, Vector3]
 var water: ShaderMaterial
 
 
@@ -28,8 +30,9 @@ func _dress_opening() -> void:
 	var bleached := whitewood.duplicate() as ShaderMaterial
 	bleached.set_shader_parameter("waterline_y", level)
 
-	for mesh: MeshInstance3D in $ShoalAprons.find_children("*", "MeshInstance3D", true, false):
-		mesh.material_override = soil
+	for dressing: Node3D in [$ShoalAprons, $OpeningOutskirts]:
+		for mesh: MeshInstance3D in dressing.find_children("*", "MeshInstance3D", true, false):
+			mesh.material_override = soil
 	var props := opening.get_node("Bay/Props")
 	_replace_wood(props.get_node("Whitewood"), $Whitewood, bleached)
 	_replace_wood(props.get_node("WhitewoodFork"), $WhitewoodFork, bleached)
@@ -54,6 +57,43 @@ func _dress_opening() -> void:
 	surface.material_override = water
 	var banks := river.get_node("ConnectedBanks") as MeshInstance3D
 	banks.material_override = soil
+	var guard_forest := valley.get_node("FarForest")
+	_trim_guard_skirt(guard_forest.get_node("LandBeyondFloodplain/Mud"),
+		(banks.global_transform * banks.get_aabb()).end.z)
+	for tree_name: String in embedded_tree_ground_y:
+		var tree := guard_forest.get_node_or_null(NodePath(tree_name)) as Node3D
+		if tree != null:
+			tree.position.y = embedded_tree_ground_y[tree_name]
+	for path: String in embedded_bank_placements:
+		var plant := valley.get_node_or_null(NodePath(path)) as Node3D
+		if plant != null:
+			plant.position = embedded_bank_placements[path]
+
+
+func _trim_guard_skirt(skirt: MeshInstance3D, river_end_z: float) -> void:
+	# The standalone guard backdrop wraps around its front. In the join the upstream
+	# arc would pass through the opening over the old east bank and the new shoulders.
+	var faces := skirt.mesh.get_faces()
+	var result := SurfaceTool.new()
+	result.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in range(0, faces.size(), 3):
+		var kept := PackedVector3Array()
+		var previous := faces[i + 2]
+		var previous_z := (skirt.global_transform * previous).z
+		for corner in range(i, i + 3):
+			var current := faces[corner]
+			var current_z := (skirt.global_transform * current).z
+			if (previous_z >= river_end_z) != (current_z >= river_end_z):
+				kept.append(previous.lerp(current, inverse_lerp(previous_z, current_z, river_end_z)))
+			if current_z >= river_end_z:
+				kept.append(current)
+			previous = current
+			previous_z = current_z
+		for j in range(1, kept.size() - 1):
+			for p: Vector3 in [kept[0], kept[j], kept[j + 1]]:
+				result.add_vertex(p)
+	result.generate_normals()
+	skirt.mesh = result.commit()
 
 
 func _bank_character(point: Vector3) -> Vector3:
@@ -77,7 +117,7 @@ func _dress_shore(bank, river, soil: Material, bark: Material) -> void:
 	details.backwater(refuge, 1.24, 738)
 	details.backwater(refuge.translated_local(Vector3(1.65, 0.0, 0.0)), 0.64, 310)
 	for side in [-1, 1]:
-		var edge: Transform3D = global_transform.affine_inverse() * river.bank_ledge(side, 5 if side < 0 else 7)
+		var edge: Transform3D = global_transform.affine_inverse() * river.bank_ledge(side, 5)
 		details.root_lip(edge, 1.48, 0.095, 0.27, 4)
 		details.driftwood(edge, 1.32)
 	details.mount(self, soil, bark)

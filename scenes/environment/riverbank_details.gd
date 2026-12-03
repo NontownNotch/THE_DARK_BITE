@@ -53,7 +53,7 @@ func fallen_timber(pose: Transform3D, length_m: float, radius: float) -> void:
 		_tube(pose, [middle, fork, tip], [radius * 0.35, radius * 0.23, radius * 0.06])
 
 
-func branch_imprint(edge: Transform3D) -> void:
+func branch_imprint(edge: Transform3D, ground: Callable) -> void:
 	# A silt ridge on each side of the compressed branch track.
 	var last := PackedVector3Array()
 	for index in 13:
@@ -67,66 +67,73 @@ func branch_imprint(edge: Transform3D) -> void:
 			edge * center,
 			edge * (center + Vector3(0.0, 0.042 * fold, width * 0.49)),
 			edge * (center + Vector3(0.0, 0.0, width))])
-		if not last.is_empty():
+		for j in points.size():
+			var point := points[j]
+			var height: float = ground.call(point)
+			if not is_finite(height):
+				points.clear()
+				break
+			point.y += height - edge.origin.y
+			points[j] = point
+		if not last.is_empty() and not points.is_empty():
 			for j in points.size() - 1:
 				_triangle(_silt, last[j], points[j], points[j + 1])
 				_triangle(_silt, last[j], points[j + 1], last[j + 1])
 		last = points
 
 
-func root_plate(pose: Transform3D) -> void:
-	# Soil retained between the existing root disk and the torn root tips.
-	var pivot := Vector3(3.71, 0.88, -0.11)
-	for index in 7:
-		var turn := index * 2.39996
-		var scatter := 0.15 + index * 0.13
-		var center := pivot + Vector3(-0.07, cos(turn) * scatter, sin(turn) * scatter)
-		var tip := center + Vector3(0.33 - 0.021 * index, 0.025, -0.015)
-		for side in 9:
-			var a := _clod_edge(center, index, side)
-			var b := _clod_edge(center, index, side + 1)
-			_triangle(_silt, pose * tip, pose * b, pose * a)
-
-
-func _clod_edge(center: Vector3, clod: int, side: int) -> Vector3:
-	var turn := TAU * float(side % 9) / 9.0
-	var radius := 0.28 + 0.075 * sin(3.0 * turn + clod) - 0.014 * clod
-	return center + Vector3(-0.1 + 0.09 * sin(turn * 2.0), radius * cos(turn), radius * sin(turn))
-
-
 func backwater(edge: Transform3D, size: float, seed_value: int, ground := Callable()) -> void:
-	var pool := edge.translated_local(Vector3(0.0, 0.0, -0.72 * size))
+	var inset := 1.02 if ground.is_valid() else 0.72
+	var pool := edge.translated_local(Vector3(0.0, 0.0, -inset * size))
 	var bed := pool.origin.y
 	if ground.is_valid():
-		bed = float(ground.call(pool.origin))
-		for index in RADIAL_STEPS:
-			var inner := _pool_edge(index, size)
-			bed = maxf(bed, float(ground.call(pool * inner)))
-			bed = maxf(bed, float(ground.call(pool * (inner * 0.56))))
+		bed = _puddle_bed(pool, size, ground)
+		if not is_finite(bed):
+			return
 	var fill := bed - pool.origin.y + 0.019
 	var center := Vector3.UP * fill
 	for index in RADIAL_STEPS:
 		var a := _pool_edge(index, size)
 		var b := _pool_edge(index + 1, size)
 		_triangle(_water, pool * center, pool * (a + center), pool * (b + center))
-		var high_a := a * 1.22 + Vector3.UP * (fill + 0.026 + 0.013 * sin(index * 1.47))
-		var high_b := b * 1.22 + Vector3.UP * (fill + 0.026 + 0.013 * sin((index + 1) % RADIAL_STEPS * 1.47))
+		var inner_a := pool * (a + center - Vector3.UP * 0.013)
+		var inner_b := pool * (b + center - Vector3.UP * 0.013)
+		var lip_a := 0.026 + 0.013 * sin(index * 1.47)
+		var lip_b := 0.026 + 0.013 * sin((index + 1) % RADIAL_STEPS * 1.47)
+		var high_a := pool * (a * 1.22 + Vector3.UP * (fill + lip_a))
+		var high_b := pool * (b * 1.22 + Vector3.UP * (fill + lip_b))
 		var outer_a := pool * (a * 1.58)
 		var outer_b := pool * (b * 1.58)
 		if ground.is_valid():
+			inner_a.y = ground.call(inner_a) + 0.006
+			inner_b.y = ground.call(inner_b) + 0.006
+			high_a.y = ground.call(high_a) + lip_a
+			high_b.y = ground.call(high_b) + lip_b
 			outer_a.y = ground.call(outer_a)
 			outer_b.y = ground.call(outer_b)
 		outer_a.y += 0.003
 		outer_b.y += 0.003
-		_triangle(_silt, pool * (a + center - Vector3.UP * 0.013), pool * high_a, pool * high_b)
-		_triangle(_silt, pool * (a + center - Vector3.UP * 0.013), pool * high_b,
-			pool * (b + center - Vector3.UP * 0.013))
-		_triangle(_silt, pool * high_a, outer_a, outer_b)
-		_triangle(_silt, pool * high_a, outer_b, pool * high_b)
+		_triangle(_silt, inner_a, high_a, high_b)
+		_triangle(_silt, inner_a, high_b, inner_b)
+		_triangle(_silt, high_a, outer_a, outer_b)
+		_triangle(_silt, high_a, outer_b, high_b)
 	var trapped := pool.translated_local(Vector3(0.39 * size, fill + 0.024, -0.45 * size))
 	litter(trapped, size, seed_value)
 	# A curled fragment breaks back out of the fine sediment at the berm.
 	_leaf(pool, Vector3(-0.28 * size, fill + 0.014, -0.50 * size), 0.82, 0.28 * size, LEAF_COLORS[1], 0.045)
+
+
+func _puddle_bed(pool: Transform3D, size: float, ground: Callable) -> float:
+	var bed: float = ground.call(pool.origin)
+	for index in RADIAL_STEPS:
+		var direction := _pool_edge(index, size)
+		for reach in [0.56, 1.0, 1.22, 1.58]:
+			var height: float = ground.call(pool * (direction * reach))
+			if not is_finite(height):
+				return -INF
+			if reach <= 1.0:
+				bed = minf(bed, height)
+	return bed
 
 
 func litter(edge: Transform3D, size: float, seed_value: int) -> void:

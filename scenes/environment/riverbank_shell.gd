@@ -13,6 +13,9 @@ var _inside: Dictionary = {}
 var _outward: Dictionary = {}
 var _hidden: Array[Node3D] = []
 var _cap_faces: PackedVector3Array
+var _cap_top := 0.0
+var _preserve_guard_outline := false
+var _rim_support: Callable
 
 
 func _init(level: float, bank_character: Callable, far_rim := false) -> void:
@@ -23,6 +26,7 @@ func _init(level: float, bank_character: Callable, far_rim := false) -> void:
 
 
 func add_guard_surfaces(branch: Node, space: Node3D, floor_y: float) -> void:
+	_preserve_guard_outline = true
 	for part: MeshInstance3D in branch.find_children("*", "MeshInstance3D", true, false):
 		if not part.visible:
 			continue
@@ -70,7 +74,8 @@ func add_polygon(part: CSGPolygon3D, space: Node3D, open_end := false) -> void:
 	_hidden.append(part)
 
 
-func finish(parent: Node3D, label: String, material: Material) -> void:
+func finish(parent: Node3D, label: String, material: Material, rim_support := Callable()) -> void:
+	_rim_support = rim_support
 	var faces := SurfaceTool.new()
 	faces.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for key: Vector4i in _walls.keys():
@@ -93,6 +98,7 @@ func finish(parent: Node3D, label: String, material: Material) -> void:
 	_cap.generate_normals()
 	var mesh := _cap.commit()
 	_cap_faces = mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	_cap_top = mesh.get_aabb().end.y
 	faces.commit(mesh)
 	var part := MeshInstance3D.new()
 	part.name = label
@@ -127,9 +133,9 @@ func edge_near(guide: Vector3) -> Transform3D:
 	return result
 
 
-func cap_height(point: Vector3) -> float:
+func cap_height(point: Vector3, fallback_to_point := true) -> float:
 	var highest := -INF
-	var start := point + Vector3.UP * 12.0
+	var start := Vector3(point.x, _cap_top + 1.0, point.z)
 	for i in range(0, _cap_faces.size(), 3):
 		var a := _cap_faces[i]
 		var b := _cap_faces[i + 1]
@@ -141,7 +147,7 @@ func cap_height(point: Vector3) -> float:
 		var hit: Variant = Geometry3D.ray_intersects_triangle(start, Vector3.DOWN, a, b, c)
 		if hit != null:
 			highest = maxf(highest, hit.y)
-	return highest if is_finite(highest) else point.y
+	return point.y if fallback_to_point and not is_finite(highest) else highest
 
 
 func _point_key(p: Vector3) -> Vector2i:
@@ -215,10 +221,15 @@ func _profile(crest: Vector3, outward: Vector3, bottom: float, top: float) -> Pa
 	var points := PackedVector3Array()
 	for i in rows.size():
 		var row := rows[i]
-		var point := Vector3(crest.x, row.y, crest.z) + outward * row.x
+		var point := Vector3(crest.x, row.y, crest.z)
 		if 0 < i and i < rows.size() - 1:
 			point.y += (style.z * sin(crest.x * 2.1 + crest.z * 1.58 + i * 1.72)
 				* minf(rows[i - 1].y - row.y, row.y - rows[i + 1].y))
+		var width := row.x
+		if _preserve_guard_outline:
+			# Keep exposed mud inside the authored edge. Feather the toe below water.
+			width = clampf(width, -0.08, maxf(0.0, width) * smoothstep(0.0, 0.36, waterline - point.y))
+		point += outward * width
 		points.append(point)
 	return points
 
@@ -227,6 +238,14 @@ func _terraced_rim(crest: Vector3, outward: Vector3, bottom: float, top: float) 
 	# Keep the rooted upper bank and wet foot in place. Break up the face between them.
 	var fold := sin(crest.x * 0.58 + crest.z * 0.44) + 0.40 * sin(crest.z * 1.09 - crest.x)
 	var shoulder := clampf((top - waterline) * 0.47, 0.48, 3.8) * (0.88 + 0.23 * fold)
+	if _rim_support.is_valid():
+		# A terrace can widen only onto the ground below it.
+		var halfway := float(_rim_support.call(crest + outward * shoulder * 0.5))
+		var edge := float(_rim_support.call(crest + outward * shoulder))
+		if halfway <= waterline:
+			shoulder = 0.0
+		elif edge <= waterline:
+			shoulder *= 0.5
 	var rows := PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.12, 0.22), Vector2(0.27, 0.48),
 		Vector2(0.38, 0.79), Vector2(0.53, 0.71), Vector2(0.65, 0.96), Vector2(0.84, 0.92), Vector2(1.0, 0.83)])
 	var points := PackedVector3Array()

@@ -12,11 +12,17 @@ extends Node3D
 
 const FOREST_PATH := "Dressing/S00C/DistantForest_VisualOnly"
 const BANK_COLUMNS := 12
+const MOUTH_SHOULDERS := preload("res://assets/environment/flooded_valley/river_mouth_shoulders.glb")
+const SHOULDER_END_M := 9.8
 
 var _bank_contour := PackedVector3Array()
 
 
 func arrange_forest(terrain: Node3D, seam: Vector3) -> void:
+	# The valley has its own inlet gap in terrain space. Its full grove is
+	# already carried by the terrain transform, including the forest behind it.
+	if terrain.has_node("FloodedValleyArt"):
+		return
 	var forest := terrain.get_node(FOREST_PATH) as Node3D
 	var forest_pose := forest.transform
 	var branch := forest.get_parent_node_3d()
@@ -131,16 +137,70 @@ func _build_banks(opening_bounds: AABB, seam: Vector3, bank_color: Color, bed_co
 	material.vertex_color_is_srgb = true
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var visible := SurfaceTool.new()
+	visible.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var upstream := Plane(Vector3.BACK, seam.z)
+	var downstream := Plane(Vector3.FORWARD, -(seam.z + SHOULDER_END_M))
+	var waterline := Plane(Vector3.UP, seam.y)
 	_bank_contour = points
 	for row in bank_sections.size() - 1:
 		for column in BANK_COLUMNS - 1:
 			var upper := row * BANK_COLUMNS + column
 			var lower := upper + BANK_COLUMNS
-			for index in [upper, upper + 1, lower, upper + 1, lower + 1, lower]:
-				surface.set_color(colors[index])
-				surface.add_vertex(to_local(points[index]))
-	surface.generate_normals()
-	return _add_mesh("ConnectedBanks", surface, material)
+			for triangle: Array in [[upper, upper + 1, lower], [upper + 1, lower + 1, lower]]:
+				var corners: Array = []
+				for index: int in triangle:
+					surface.add_vertex(to_local(points[index]))
+					corners.append([points[index], colors[index]])
+				# The sculpted shoulders replace the first downstream segment of the visual bed.
+				_draw_bank(visible, _clip_bank(corners, upstream))
+				_draw_bank(visible, _clip_bank(_clip_bank(corners, downstream), waterline))
+	visible.generate_normals()
+	var banks := _add_mesh("ConnectedBanks", visible, material) as ArrayMesh
+	_add_shoulder_surface(banks, material)
+	return surface.commit()
+
+
+func _add_shoulder_surface(banks: ArrayMesh, material: Material) -> void:
+	var model := MOUTH_SHOULDERS.instantiate()
+	var shoulders := model.get_node("RiverMouthShoulders") as MeshInstance3D
+	var arrays := shoulders.mesh.surface_get_arrays(0)
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var colors := PackedColorArray()
+	for i in vertices.size():
+		vertices[i] = to_local(shoulders.transform * vertices[i])
+		var depth := smoothstep(0.0, 1.0, -vertices[i].y)
+		colors.append(downstream_bank_color.lerp(downstream_bed_color, depth))
+	arrays[Mesh.ARRAY_VERTEX] = vertices
+	arrays[Mesh.ARRAY_COLOR] = colors
+	banks.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	banks.surface_set_material(banks.get_surface_count() - 1, material)
+	model.free()
+
+
+func _clip_bank(corners: Array, boundary: Plane) -> Array:
+	if corners.is_empty():
+		return []
+	var clipped: Array = []
+	var previous: Array = corners[-1]
+	var prior_distance := boundary.distance_to(previous[0])
+	for current: Array in corners:
+		var distance := boundary.distance_to(current[0])
+		if (prior_distance < 0.0 and distance > 0.0) or (prior_distance > 0.0 and distance < 0.0):
+			var t := inverse_lerp(prior_distance, distance, 0.0)
+			clipped.append([previous[0].lerp(current[0], t), previous[1].lerp(current[1], t)])
+		if distance <= 0.0:
+			clipped.append(current)
+		previous = current
+		prior_distance = distance
+	return clipped
+
+
+func _draw_bank(surface: SurfaceTool, corners: Array) -> void:
+	for i in range(1, corners.size() - 1):
+		for corner: Array in [corners[0], corners[i], corners[i + 1]]:
+			surface.set_color(corner[1])
+			surface.add_vertex(to_local(corner[0]))
 
 
 func bank_ledge(side: int, row: int) -> Transform3D:

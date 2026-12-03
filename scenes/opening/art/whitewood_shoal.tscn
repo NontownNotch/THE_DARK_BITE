@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://assets/environment/opening_v01/whitewood/dead_tree_trunk_02_1k.gltf" id="3_log"]
 [ext_resource type="ShaderMaterial" path="res://scenes/environment/valley_mud.tres" id="5_mud"]
 [ext_resource type="PackedScene" path="res://assets/environment/flooded_valley/shoal_aprons.glb" id="6_aprons"]
+[ext_resource type="PackedScene" path="res://assets/environment/flooded_valley/opening_outer_banks.glb" id="8_outskirts"]
 [ext_resource type="Shader" path="res://scenes/opening/art/whitewood_bark.gdshader" id="7_wood"]
 [ext_resource type="Texture2D" path="res://assets/environment/opening_v01/whitewood/textures/dead_tree_trunk_02_diff_1k.jpg" id="11_bark_color"]
 [ext_resource type="Texture2D" path="res://assets/environment/opening_v01/whitewood/textures/dead_tree_trunk_02_nor_gl_1k.jpg" id="12_bark_normal"]
@@ -20,10 +21,28 @@ shader_parameter/bark_arm = ExtResource("13_bark_arm")
 script = ExtResource("1_dressing")
 mud = ExtResource("5_mud")
 whitewood = SubResource("Whitewood")
+embedded_tree_ground_y = Dictionary[String, float]({
+"Outer_2_6": 1.08,
+"Outer_2_10": 0.7055,
+"Outer_2_11": 0.7332,
+"Outer_2_12": 1.8414
+})
+
+embedded_bank_placements = Dictionary[String, Vector3]({
+"A_Nest/NestButtress": Vector3(-11.41681, 1.45331, 7.80103),
+"A_Nest/NestButtress_Fringe2": Vector3(-9.9237, 1.0318, 7.67547),
+"A_Nest/BehindMother": Vector3(11.89012, 1.2695, 7.3236),
+"A_Nest/BehindMother_Fringe0": Vector3(14.06684, 2.45645, 9.63401),
+"BranchBanks_West/BankTree_130": Vector3(-21.9966, 2.54745, 9.45731),
+"BranchBanks_West/BankTree_131": Vector3(-17.87732, 1.5927, 7.78846),
+"FarForest/Outer_0_11": Vector3(-19.36239, 0.78357, 15.30919)
+})
 
 [node name="Forest" parent="." instance=ExtResource("2_forest")]
 
 [node name="ShoalAprons" parent="." instance=ExtResource("6_aprons")]
+
+[node name="OpeningOutskirts" parent="." instance=ExtResource("8_outskirts")]
 
 [node name="Whitewood" parent="." instance=ExtResource("3_log")]
 position = Vector3(0, -0.085, 0)

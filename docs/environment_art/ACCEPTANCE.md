@@ -33,7 +33,11 @@
 
 ## 给 Agent
 
-V01 河谷版和 V02 岸床已接入白木、守护七区、支路、边缘和合场接缝，人工观感待签收。V03–V08 待制作。F4 辅助定位，Shift+0 用于合场的守护预览。完整流程签收从首幕实际过河口。开场与守护操作细节见[开场试玩](../opening/PLAYTEST.md)和[守护试玩](../guard_loop/PLAYTEST.md)。
+V01 河谷版、V02 岸床和 V03 植被已接入白木、守护七区、支路、边缘和合场接缝，人工观感待签收。V04–V08 待制作。F4 辅助定位，Shift+0 用于合场的守护预览。完整流程签收从首幕实际过河口。开场与守护操作细节见[开场试玩](../opening/PLAYTEST.md)和[守护试玩](../guard_loop/PLAYTEST.md)。
+
+V03 沿用本表的植被行与核心游路检查。独立守护从 B 抬眼看高低两冠和悬藤，再到 C 看低近岸及对岸天隙。开场按 Shift+8 检查绕湾、穿洞与回望，再按 Shift+9 沿河口入潭转身。人工签收、目标机帧率和实体设备 **UNVERIFIED**。[布景取帧、命令和结果](../../logs/agent_workflow/environment_art/v03/verification.txt)
+
+叶片返工沿用 V03 试玩行。B 抬眼看枝叶正反面，开场 F6 后按 Enter，从白木推镜看右岸近叶和蕨丛。C 转身看远冠的叶缘与天隙。[同机前后对照](../../logs/agent_workflow/environment_art/v03_leaves/leaf-comparison.jpg)
 
 V02 在 Godot 4.7.2 导入，双入口各运行 20 帧。定向检查 36/36，开场键盘全流程 48/48，母鳄和五只幼体到齐。人工签收时先看豹岸悬根与避难湾根后积水，再贴合流口两岸驶过，检查潮线、干湿接边和近水根脚。[命令、取帧及未验项目](../../logs/agent_workflow/environment_art/v02/verification.txt)
 
