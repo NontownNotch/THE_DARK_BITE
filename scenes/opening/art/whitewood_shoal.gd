@@ -5,6 +5,7 @@ const Bark := preload("res://scenes/environment/valley_bark.tres")
 const RiverbankShell := preload("res://scenes/environment/riverbank_shell.gd")
 const RiverbankDetails := preload("res://scenes/environment/riverbank_details.gd")
 const ReturnCaveSkin := preload("res://scenes/opening/art/return_cave_skin.gd")
+const RiverWater := preload("res://scenes/environment/river_water.gd")
 
 @export var mud: ShaderMaterial
 @export var whitewood: ShaderMaterial
@@ -53,8 +54,8 @@ func _dress_opening() -> void:
 	_dress_shore(bank, river, soil, bark)
 
 	var valley := opening.get_node("GuardReach/TerrainRoot/FloodedValleyArt")
-	water = valley.make_river_water()
-	surface.material_override = water
+	var river_water = RiverWater.mount(surface, valley, opening.downstream.guard, opening, opening.downstream._seam_z)
+	water = river_water.material
 	var banks := river.get_node("ConnectedBanks") as MeshInstance3D
 	banks.material_override = soil
 	var guard_forest := valley.get_node("FarForest")

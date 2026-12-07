@@ -2,6 +2,7 @@ extends Node3D
 ## Local visual/audio only. Haptics remain exclusively in FeedbackManager.
 var _particles := CPUParticles3D.new()
 var _audio := AudioStreamPlayer3D.new()
+var render_release: Callable
 
 func _ready() -> void:
 	add_child(_particles)
@@ -30,7 +31,10 @@ func play(point: Vector3, forward: Vector3, with_audio := true) -> void:
 	global_position = point
 	if not forward.is_zero_approx():
 		look_at(point + forward)
-	_particles.restart()
+	if render_release.is_valid():
+		render_release.call(point, forward)
+	else:
+		_particles.restart()
 	if with_audio:
 		_audio.play()
 

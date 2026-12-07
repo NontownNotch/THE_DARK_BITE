@@ -7,7 +7,7 @@ const Mud := preload("res://scenes/environment/valley_mud.tres")
 const LeafShader := preload("res://scenes/environment/valley_leaf.gdshader")
 const ScannedLeaf := preload("res://scenes/environment/valley_scanned_leaf.tres")
 const CrownShader := preload("res://scenes/environment/valley_crown.gdshader")
-const WaterShader := preload("res://scenes/opening/art/shoal_water.gdshader")
+const RiverWater := preload("res://scenes/environment/river_water.gd")
 const RiverbankShell := preload("res://scenes/environment/riverbank_shell.gd")
 const RiverbankDetails := preload("res://scenes/environment/riverbank_details.gd")
 const SilhouetteTree := preload("res://assets/environment/flooded_valley/silhouette_tree.glb")
@@ -77,18 +77,9 @@ func _ready() -> void:
 			part.material_override = dead_bark
 	if dress_guard and not Engine.is_editor_hint():
 		_dress_guard_terrain(mud, bark, crown)
-
-
-func make_river_water() -> ShaderMaterial:
-	var water := ShaderMaterial.new()
-	water.shader = WaterShader
-	water.render_priority = -3
-	water.set_shader_parameter("ripple_fade_z", Vector2(500, 501))
-	var gap := to_global(Vector3(dusk_gap.x, 0.0, dusk_gap.y))
-	var sightline := global_basis * Vector3(dusk_direction.x, 0.0, dusk_direction.y)
-	water.set_shader_parameter("dusk_position", Vector2(gap.x, gap.z))
-	water.set_shader_parameter("dusk_axis", Vector2(sightline.x, sightline.z).normalized())
-	return water
+		var guard := get_parent().get_parent()
+		if guard._opening == null:
+			guard.ready.connect(func(): RiverWater.mount(water_plane, self, guard), CONNECT_ONE_SHOT)
 
 
 func _dress_guard_terrain(soil: ShaderMaterial, bark: ShaderMaterial, crown: ShaderMaterial) -> void:
@@ -116,7 +107,6 @@ func _dress_guard_terrain(soil: ShaderMaterial, bark: ShaderMaterial, crown: Sha
 	for proxies in ["Roots", "Logs"]:
 		for body: StaticBody3D in terrain.get_node(proxies).get_children():
 			body.get_node("Trunk").hide()
-	plane.material_override = make_river_water()
 	terrain.get_node("../Ground").hide()
 
 

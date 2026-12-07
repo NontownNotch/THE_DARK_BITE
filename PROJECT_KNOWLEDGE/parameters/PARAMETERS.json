@@ -4628,7 +4628,7 @@
     "file_path":  "scripts/level01/splash_escape_effects.gd",
     "node_path":  "SplashEscape/Effects",
     "scene_name":  "main + animal_terrain_pose_lab",
-    "source_line":  11,
+    "source_line":  12,
     "last_verified":  "2026-11-19",
     "git_commit":  "e1af7080a6ef7e824096216d5c7d45a9e316697e + splash workspace",
     "formula_ids":  [
@@ -4638,7 +4638,7 @@
 
                                  ],
     "data_source":  "scripts/level01/splash_escape_effects.gd",
-    "use_conditions":  "Shared SplashEscape phase. In Main for the static model and in P13 for the current skeletal caiman.",
+    "use_conditions":  "Shared SplashEscape pose recovery. Main and P13 also use the legacy spray. Guard and joined opening use separate V07 spray and retain this pose recovery duration.",
     "evidence_refs":  [
                           "logs/agent_workflow/p13_splash/j08.log",
                           "logs/agent_workflow/p13_splash/p13.log"
@@ -110947,6 +110947,238 @@
             "reason": "与放宽后的接缝岸线对齐。",
             "status": "PROPOSED",
             "source": "logs/agent_workflow/o32_join_traversal/summary.md"
+        }
+    ]
+},
+{
+    "parameter_id": "PAR-PRESENTATION-V07-SPLASH-Q-SCALE-M",
+    "chinese_name": "甩水水花尺度",
+    "system": "presentation",
+    "category": "V07",
+    "official_design_value": "UNKNOWN",
+    "design_status": "PROPOSED",
+    "implementation_status": "IMPLEMENTED",
+    "file_path": "scenes/environment/river_action_splash.gd",
+    "node_path": "script",
+    "scene_name": "main_guard + opening_sequence",
+    "source_line": 49,
+    "script_or_resource_property": "shake_size_m",
+    "default_value": "3.80",
+    "current_implementation_value": "3.80",
+    "unit": "m",
+    "data_type": "float",
+    "scene_overrides": [],
+    "calculation_dependencies": [],
+    "formula_ids": [
+        "F-V07-ACTION-SPLASH"
+    ],
+    "git_commit": "792a59c + V07 workspace",
+    "last_verified": "2026-12-07",
+    "runtime_effective_value": "3.80 m，定向动作取样；人工观感 UNVERIFIED",
+    "evidence_refs": [
+        "logs/agent_workflow/environment_art/v07_action_splash/verification.txt",
+        "logs/agent_workflow/environment_art/v07_volume_splash/verification.txt",
+        "logs/agent_workflow/environment_art/v07_splash_plumes/verification.txt",
+        "logs/agent_workflow/environment_art/v07_anchored_splash/verification.txt",
+        "logs/agent_workflow/environment_art/v07_body_splash/verification.txt"
+    ],
+    "history": [
+        {
+            "date": "2026-12-04",
+            "before": "N/A",
+            "after": "0.85",
+            "reason": "接入既有动作水花表现",
+            "approval": "PROPOSED"
+        },
+        {
+            "date": "2026-12-04",
+            "before": "0.85",
+            "after": "1.25",
+            "reason": "根据试玩反馈放大立体水滴群的范围",
+            "approval": "PROPOSED"
+        },
+        {
+            "date": "2026-12-04",
+            "before": "1.25",
+            "after": "2.10",
+            "reason": "根据试玩反馈加大起溅，加入封闭水团与不对称碎滴",
+            "approval": "PROPOSED"
+        },
+        {
+            "date": "2026-12-07",
+            "before": "2.10",
+            "after": "3.05",
+            "reason": "增加向后甩水的体量，使 Q 大于扑咬",
+            "approval": "PROPOSED"
+        },
+        {
+            "date": "2026-12-07",
+            "before": "3.05",
+            "after": "3.80",
+            "reason": "根据试玩反馈加大甩水范围，让肩侧、髋侧和尾后各自起溅",
+            "approval": "PROPOSED"
+        }
+    ]
+},
+{
+    "parameter_id": "PAR-PRESENTATION-V07-SPLASH-BITE-SCALE-M",
+    "chinese_name": "水中扑咬水花尺度",
+    "system": "presentation",
+    "category": "V07",
+    "official_design_value": "UNKNOWN",
+    "design_status": "PROPOSED",
+    "implementation_status": "IMPLEMENTED",
+    "file_path": "scenes/environment/river_action_splash.gd",
+    "node_path": "script",
+    "scene_name": "main_guard + opening_sequence",
+    "source_line": 50,
+    "script_or_resource_property": "bite_size_m",
+    "default_value": "1.60",
+    "current_implementation_value": "1.60",
+    "unit": "m",
+    "data_type": "float",
+    "scene_overrides": [],
+    "calculation_dependencies": [],
+    "formula_ids": [
+        "F-V07-ACTION-SPLASH"
+    ],
+    "git_commit": "792a59c + V07 workspace",
+    "last_verified": "2026-12-04",
+    "runtime_effective_value": "1.60 m，实装动作取样；人工观感 UNVERIFIED",
+    "evidence_refs": [
+        "logs/agent_workflow/environment_art/v07_action_splash/verification.txt",
+        "logs/agent_workflow/environment_art/v07_volume_splash/verification.txt",
+        "logs/agent_workflow/environment_art/v07_splash_plumes/verification.txt",
+        "logs/agent_workflow/environment_art/v07_anchored_splash/verification.txt"
+    ],
+    "history": [
+        {
+            "date": "2026-12-04",
+            "before": "N/A",
+            "after": "1.20",
+            "reason": "接入既有动作水花表现",
+            "approval": "PROPOSED"
+        },
+        {
+            "date": "2026-12-04",
+            "before": "1.20",
+            "after": "1.65",
+            "reason": "根据试玩反馈放大立体水滴群的范围",
+            "approval": "PROPOSED"
+        },
+        {
+            "date": "2026-12-04",
+            "before": "1.65",
+            "after": "2.65",
+            "reason": "根据试玩反馈加大起溅，加入封闭水团与不对称碎滴",
+            "approval": "PROPOSED"
+        },
+        {
+            "date": "2026-12-07",
+            "before": "2.65",
+            "after": "1.60",
+            "reason": "收近扑咬水花，区分甩水与吻端触水",
+            "approval": "PROPOSED"
+        }
+    ]
+},
+{
+    "parameter_id": "PAR-PRESENTATION-V07-SPLASH-LAND-SCALE-M",
+    "chinese_name": "入水水花尺度",
+    "system": "presentation",
+    "category": "V07",
+    "official_design_value": "UNKNOWN",
+    "design_status": "PROPOSED",
+    "implementation_status": "IMPLEMENTED",
+    "file_path": "scenes/environment/river_action_splash.gd",
+    "node_path": "script",
+    "scene_name": "main_guard + opening_sequence",
+    "source_line": 51,
+    "script_or_resource_property": "landing_size_m",
+    "default_value": "1.90",
+    "current_implementation_value": "1.90",
+    "unit": "m",
+    "data_type": "float",
+    "scene_overrides": [],
+    "calculation_dependencies": [],
+    "formula_ids": [
+        "F-V07-ACTION-SPLASH"
+    ],
+    "git_commit": "792a59c + V07 workspace",
+    "last_verified": "2026-12-04",
+    "runtime_effective_value": "1.90 m，实装动作取样；人工观感 UNVERIFIED",
+    "evidence_refs": [
+        "logs/agent_workflow/environment_art/v07_action_splash/verification.txt",
+        "logs/agent_workflow/environment_art/v07_volume_splash/verification.txt",
+        "logs/agent_workflow/environment_art/v07_splash_plumes/verification.txt",
+        "logs/agent_workflow/environment_art/v07_anchored_splash/verification.txt"
+    ],
+    "history": [
+        {
+            "date": "2026-12-04",
+            "before": "N/A",
+            "after": "1.40",
+            "reason": "接入既有动作水花表现",
+            "approval": "PROPOSED"
+        },
+        {
+            "date": "2026-12-04",
+            "before": "1.40",
+            "after": "1.88",
+            "reason": "根据试玩反馈放大立体水滴群的范围",
+            "approval": "PROPOSED"
+        },
+        {
+            "date": "2026-12-04",
+            "before": "1.88",
+            "after": "3.15",
+            "reason": "根据试玩反馈加大起溅，加入封闭水团与不对称碎滴",
+            "approval": "PROPOSED"
+        },
+        {
+            "date": "2026-12-07",
+            "before": "3.15",
+            "after": "1.90",
+            "reason": "收近入水水花，保留落点冲击",
+            "approval": "PROPOSED"
+        }
+    ]
+},
+{
+    "parameter_id": "PAR-PRESENTATION-V07-SPLASH-LAND-CONTACT-M",
+    "chinese_name": "入水水花躯干取样高度",
+    "system": "presentation",
+    "category": "V07",
+    "official_design_value": "UNKNOWN",
+    "design_status": "PROPOSED",
+    "implementation_status": "IMPLEMENTED",
+    "file_path": "scenes/environment/river_action_splash.gd",
+    "node_path": "script",
+    "scene_name": "main_guard + opening_sequence",
+    "source_line": 52,
+    "script_or_resource_property": "body_contact_height_m",
+    "default_value": "0.09",
+    "current_implementation_value": "0.09",
+    "unit": "m",
+    "data_type": "float",
+    "scene_overrides": [],
+    "calculation_dependencies": [],
+    "formula_ids": [
+        "F-V07-ACTION-SPLASH"
+    ],
+    "git_commit": "792a59c + V07 workspace",
+    "last_verified": "2026-12-04",
+    "runtime_effective_value": "0.09 m，现有动作定向验证；人工观感 UNVERIFIED",
+    "evidence_refs": [
+        "logs/agent_workflow/environment_art/v07_action_splash/verification.txt"
+    ],
+    "history": [
+        {
+            "date": "2026-12-04",
+            "before": "N/A",
+            "after": "0.09",
+            "reason": "接入既有动作水花表现",
+            "approval": "PROPOSED"
         }
     ]
 }

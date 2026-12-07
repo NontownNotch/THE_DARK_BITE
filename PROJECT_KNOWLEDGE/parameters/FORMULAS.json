@@ -4586,5 +4586,31 @@
     ],
     "design_status": "PROPOSED",
     "runtime_status": "O32 通过连接水道 12/12、床面 387 点、原入场 4/4 与开场控制 56/56。完整实窗和设备 UNVERIFIED。"
+},
+{
+    "formula_id": "F-V07-ACTION-SPLASH",
+    "system": "presentation",
+    "title": "动作水花尺度、弹道与入水采样",
+    "expression": "t = age − launch delay; xz(t) = origin_xz + v_xz × t / (1 + 1.65 s⁻¹ × t); y(t) = water_y + initial height + vy × t − 0.5 × 9.8 m/s² × t²; contact_y = water_y + body_contact_height_m",
+    "operations": [
+        "甩水正式释放、水中扑咬 active_start 和实际躯干向下越过取样高度分别发出水花。",
+        "Q 释放时采样肩部、髋部、尾尖和吻端的世界位置，水域查询通过后将来源固定于水线。肩、髋两侧短浪和尾后短浪错时起溅，吻端只放碎滴。扑咬和攻击回落都从吻端至颌部之间取最靠前的有效水点，普通落水取躯干触水点。",
+        "动作尺度的平方根乘到短浪变换、碎滴基础速度和尺寸。Q 的垂直初速另乘 1 − 0.19 × dot(来源的水平朝向, 身体的前向)。短浪边缘随高度和相位逐渐断开，细碎滴在短浪退去后继续飞散。",
+        "用 y(t) 回到水线的正根确定每滴回落时间。代表性回落点经水域查询后接入现有余波。",
+        "动作接触另驱动可见水面。Q 各低浪根部掀起侧向波沿，扑咬在嘴边形成前向凹槽和波沿，攻击回落形成由嘴边扩散的宽环。高度随时间衰减并按水深在浅岸收敛，物理标高保持原值。"
+    ],
+    "rounding": "浮点渲染。沿上一物理帧到当前物理帧的轨迹插值，核对实际躯干入水点。攻击回落以该事件计时，用当帧嘴部位置确定呈现波源。",
+    "limits": "仅处理呈现。最多四组，单段短浪持续 0.37 s。Q 至多 5 段短浪，近处 288 滴、远处 96 滴；扑咬和落水近处 3 段及 216 滴、远处 2 段及 72 滴。触发及余波位置通过现有水域查询。可见水面的动作来源上限为 24 个，单源持续 1.25 s。",
+    "use_conditions": "独立守护与开场合场的生产水面。",
+    "example": "独立守护水高约 −0.135 m，躯干下穿 −0.045 m 且落点为水时触发回落水花。水滴飞行 0.60 s 的水平位移约为同初速匀速位移的 50%。",
+    "sources": ["scenes/environment/river_action_splash.gd", "scenes/environment/river_splash_geometry.gd", "scenes/environment/action_splash_sheet.gdshader", "scenes/environment/river_water.gd", "scenes/opening/art/shoal_water.gdshader", "scripts/level01/splash_escape_effects.gd"],
+    "parameter_ids": [
+        "PAR-PRESENTATION-V07-SPLASH-Q-SCALE-M",
+        "PAR-PRESENTATION-V07-SPLASH-BITE-SCALE-M",
+        "PAR-PRESENTATION-V07-SPLASH-LAND-SCALE-M",
+        "PAR-PRESENTATION-V07-SPLASH-LAND-CONTACT-M"
+    ],
+    "design_status": "PROPOSED",
+    "runtime_status": "IMPLEMENTED_TARGETED_CHECKS"
 }
 ]

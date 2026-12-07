@@ -13,6 +13,7 @@ extends Node3D
 const FOREST_PATH := "Dressing/S00C/DistantForest_VisualOnly"
 const BANK_COLUMNS := 12
 const MOUTH_SHOULDERS := preload("res://assets/environment/flooded_valley/river_mouth_shoulders.glb")
+const RiverWater := preload("res://scenes/environment/river_water.gd")
 const SHOULDER_END_M := 9.8
 
 var _bank_contour := PackedVector3Array()
@@ -54,12 +55,15 @@ func build(opening_water: MeshInstance3D, guard_water: MeshInstance3D, opening_t
 		_trim_at_join(part, join_start)
 	var opening_bounds := opening_water.global_transform * opening_water.get_aabb()
 	var guard_bounds := guard_water.global_transform * guard_water.get_aabb()
-	# Use the same edge for both quads, in one draw, to keep transparency continuous.
-	var surface := SurfaceTool.new()
-	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	_add_water_quad(surface, opening_bounds, opening_bounds.position.z, seam.z, seam.y)
-	_add_water_quad(surface, guard_bounds, seam.z, guard_bounds.end.z, seam.y)
-	_add_mesh("ConnectedWater", surface, opening_water.get_active_material(0))
+	var surface := MeshInstance3D.new()
+	surface.name = &"ConnectedWater"
+	var grid := ArrayMesh.new()
+	_add_water_grid(grid, opening_bounds, guard_bounds, opening_bounds.position.z, seam.z, seam.y)
+	_add_water_grid(grid, guard_bounds, opening_bounds, seam.z, guard_bounds.end.z, seam.y)
+	surface.mesh = grid
+	surface.material_override = opening_water.get_active_material(0)
+	surface.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(surface)
 	opening_water.hide()
 	guard_water.hide()
 	var mesh := _build_banks(opening_bounds, seam, (bank.material as StandardMaterial3D).albedo_color,
@@ -88,14 +92,44 @@ func _trim_at_join(part: CSGPolygon3D, join: Vector3) -> void:
 	part.polygon = clipped
 
 
-func _add_water_quad(surface: SurfaceTool, bounds: AABB, start_z: float, end_z: float, height: float) -> void:
+func _add_water_grid(mesh: ArrayMesh, bounds: AABB, neighbor: AABB, start_z: float, end_z: float, height: float) -> void:
+	var step := RiverWater.SURFACE_GRID_M
 	var west := bounds.position.x
 	var east := bounds.end.x
-	surface.set_normal(Vector3.UP)
-	for world_point in [Vector3(west, height, start_z), Vector3(east, height, start_z),
-			Vector3(west, height, end_z), Vector3(east, height, start_z),
-			Vector3(east, height, end_z), Vector3(west, height, end_z)]:
-		surface.add_vertex(to_local(world_point))
+	# Both sides use the same vertices along their shared edge, including the narrower reach's ends.
+	var x := PackedFloat32Array([west, east])
+	for column in range(floori(west / step) + 1, ceili(east / step)):
+		x.append(column * step)
+	for edge in [neighbor.position.x, neighbor.end.x]:
+		if edge > west and edge < east and not x.has(edge):
+			x.append(edge)
+	x.sort()
+	var stride := x.size()
+	var rows := ceili((end_z - start_z) / step)
+	var vertices := PackedVector3Array()
+	var indices := PackedInt32Array()
+	vertices.resize(stride * (rows + 1))
+	indices.resize((stride - 1) * rows * 6)
+	var local := global_transform.affine_inverse()
+	var face := 0
+	for row in rows + 1:
+		var z := lerpf(start_z, end_z, float(row) / rows)
+		for column in stride:
+			var corner := row * stride + column
+			vertices[corner] = local * Vector3(x[column], height, z)
+			if row < rows and column < stride - 1:
+				indices[face] = corner
+				indices[face + 1] = corner + 1
+				indices[face + 2] = corner + stride
+				indices[face + 3] = corner + 1
+				indices[face + 4] = corner + stride + 1
+				indices[face + 5] = corner + stride
+				face += 6
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = vertices
+	arrays[Mesh.ARRAY_INDEX] = indices
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 
 
 func _build_banks(opening_bounds: AABB, seam: Vector3, bank_color: Color, bed_color: Color,
