@@ -8,6 +8,7 @@ uniform vec4 dry_bark : source_color = vec4(0.78, 0.79, 0.70, 1.0);
 uniform vec4 wet_bark : source_color = vec4(0.25, 0.30, 0.27, 1.0);
 uniform float waterline_y = 0.0;
 uniform bool whitewood = true;
+uniform float crevice_strength = 1.0;
 
 varying vec3 bark_position;
 
@@ -35,8 +36,9 @@ void fragment() {
 		? mix(scan, dry_bark.rgb * (0.52 + dot(scan, vec3(0.29))), 0.65)
 		: scan * COLOR.rgb;
 	ALBEDO = mix(upper * 0.51 + wet_bark.rgb * 0.14, upper, dry) * (1.0 - stain * 0.20);
-	EMISSION = ALBEDO * (whitewood ? 0.24 : 0.12);
-	AO = arm.r;
+	float exposure = pow(max(arm.r, 0.015), crevice_strength);
+	EMISSION = ALBEDO * exposure * (whitewood ? 0.15 : 0.10);
+	AO = exposure;
 	ROUGHNESS = mix(0.34, 0.74, dry) * mix(0.81, 1.0, arm.g);
 	SPECULAR = mix(0.46, 0.29, dry);
 	NORMAL_MAP = bark_n;

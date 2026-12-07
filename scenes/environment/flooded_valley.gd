@@ -14,7 +14,7 @@ const SilhouetteTree := preload("res://assets/environment/flooded_valley/silhoue
 
 @export var dress_guard := false
 @export var dusk_gap := Vector2(35.0, -24.0)
-@export var dusk_direction := Vector2(0.70, -0.71)
+@export var dusk_direction := Vector2(0.90, 0.44)
 
 
 func _ready() -> void:
@@ -44,11 +44,19 @@ func _ready() -> void:
 	var fallen_log := get_node_or_null("D_LogJunction/WindthrownRootPlate/ScannedBreak")
 	var dead_bark := bark.duplicate() as ShaderMaterial
 	dead_bark.set_shader_parameter("whitewood", true)
+	var channel_bark := bark.duplicate() as ShaderMaterial
+	channel_bark.set_shader_parameter("crevice_strength", 1.6)
+	dead_bark.set_shader_parameter("crevice_strength", 1.6)
+	var root_channel := get_node_or_null("B_RootChannel")
+	var log_junction := get_node_or_null("D_LogJunction")
 	var fern_finish: StandardMaterial3D
 	for part: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
 		match part.name:
 			&"Bark", &"BranchBark":
 				part.material_override = bark
+				if ((root_channel != null and root_channel.is_ancestor_of(part))
+						or (log_junction != null and log_junction.is_ancestor_of(part))):
+					part.material_override = channel_bark
 			&"Foliage":
 				part.material_override = leaf
 			&"DetailedLeaves":

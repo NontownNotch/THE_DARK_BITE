@@ -2,8 +2,8 @@
 
 ## 给设计者
 
-守护 F6 到 C 主潭按 Space。出手劈水和攻击回落的宽环都从嘴边扩散。开场 Shift+0 后可复看合场。实机观感待签收。[V07 试玩行](environment_art/ACCEPTANCE.md)
+D 区倒木旁持续按 W 的卡点已定位，自动绕行仍待修。开场河口两侧及西侧旧试玩路线已复查。用户遇到的原机点位 UNVERIFIED。[避障记录](../logs/agent_workflow/v02_shore_avoidance/verification.txt)
 
 ## 给 Agent
 
-`river_action_splash.gd` 用攻击当帧嘴部的有效水点统一短浪、起溅和波纹，实际躯干入水仍负责触发。Godot 4.7.2 导入及双入口退出 0，实窗 45/45、余波 6/6、参数校验 0 错误。1080p60、实体设备 UNVERIFIED。下一轮 V05 暮色。[验证与取帧](../logs/agent_workflow/environment_art/v07_bite_waterline/verification.txt)
+`mother.gd` 脱困和常规避障的扫掠距离在 D 区给出不同结果。两次试改后仍未持续离岸，已撤回。现有守护原岸 9/9、开场控制 63/63。下一步聚焦 D 点离岸后重复贴回的原因。[重开回归](../logs/agent_workflow/guard_preview_restart/verification.txt) · [天色回归](../logs/agent_workflow/environment_art/v05_warm_join/verification.txt)

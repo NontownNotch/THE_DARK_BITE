@@ -8,7 +8,9 @@ uniform vec2 guard_flow;
 uniform vec2 opening_flow = vec2(0.0, 1.0);
 uniform vec2 join_z;
 uniform vec2 side_gap;
+uniform vec2 nest_sun_gap;
 uniform vec2 side_direction;
+uniform vec2 opening_sun_gap;
 uniform bool joined = false;
 
 // xy world center, z signed age (live bow when negative), w strength.
@@ -30,8 +32,13 @@ uniform vec4 relief_bounds;
 uniform vec4 mud_tint : source_color = vec4(0.289, 0.232, 0.163, 1.0);
 uniform vec4 deep_tint : source_color = vec4(0.033, 0.096, 0.128, 1.0);
 uniform vec4 crown_tint : source_color = vec4(0.042, 0.087, 0.083, 1.0);
-uniform vec4 sky_tint : source_color = vec4(0.46, 0.66, 0.76, 1.0);
-uniform vec4 side_tint : source_color = vec4(0.48, 0.31, 0.18, 1.0);
+uniform vec4 sky_tint : source_color = vec4(0.51, 0.65, 0.79, 1.0);
+uniform vec4 side_tint : source_color = vec4(0.84, 0.58, 0.35, 1.0);
+uniform float sky_band = 0.74;
+uniform float sun_band = 0.0;
+uniform float nest_warmth = 0.0;
+uniform float band_width = 0.48;
+uniform float sun_height = 0.19438;
 uniform float shallow_absorption_per_m = 0.33;
 uniform float depth_absorption_per_m2 = 0.44;
 uniform float shallow_limit_m = 0.75;
@@ -41,6 +48,13 @@ uniform float absorption_transition_m = 0.20;
 varying vec3 surface_position;
 varying float surface_lift_m;
 varying vec2 surface_slope;
+
+float warm_bank_light(vec2 offset) {
+	vec2 across_light = vec2(-side_direction.y, side_direction.x);
+	vec2 band = vec2(dot(offset, side_direction) / 18.0,
+		dot(offset, across_light) / (5.5 * band_width));
+	return exp(-dot(band, band));
+}
 
 float ridge(float distance, float width) {
 	float phase = distance / width;
@@ -275,15 +289,19 @@ void fragment() {
 		(field_at(canopy_high + blur).g + field_at(canopy_high - blur).g) * 0.50);
 	silhouette = max(silhouette, mask.g * (0.48 + 0.30 * calm));
 	float sky_open = pow(1.0 - clamp(silhouette, 0.0, 1.0), 2.4);
-	float skylight = smoothstep(0.08, 0.35, mirror.y) * (1.0 - 0.62 * smoothstep(0.43, 0.94, mirror.y));
+	float skylight = smoothstep(0.06, 0.26, mirror.y) *
+		(1.0 - 0.77 * smoothstep(0.24 + 0.20 * band_width, 0.47 + 0.36 * band_width, mirror.y));
 	float shard = smoothstep(0.25, 0.93, broken_wave * 0.57 + fine_wave * 0.34 + long_wave * 0.18);
-	float silver = sky_open * (0.36 + skylight * (0.49 + 0.31 * shard * wind * gust));
+	float silver = sky_open * sky_band * (0.25 + skylight * (0.66 + 0.35 * shard * wind * gust));
 	vec3 reflected = mix(crown_tint.rgb, sky_tint.rgb, silver);
-	vec2 gap_offset = point - side_gap;
-	float bank_light = exp(-dot(gap_offset, gap_offset) * 0.005);
-	float side_reflection = pow(max(dot(normalize(vec3(side_direction.x, 0.21, side_direction.y)), mirror), 0.0),
-		mix(56.0, 18.0, roughness));
-	reflected = mix(reflected, side_tint.rgb, 0.60 * bank_light * side_reflection * sky_open);
+	if (sun_band > 0.0) {
+		float guard_light = mix(warm_bank_light(point - side_gap),
+			warm_bank_light(point - nest_sun_gap), nest_warmth);
+		float bank_light = mix(warm_bank_light(point - opening_sun_gap), guard_light, guard_mix);
+		float along_sun = max(dot(normalize(vec3(side_direction.x, sun_height, side_direction.y)), mirror), 0.0);
+		float side_reflection = pow(along_sun, mix(46.0, 16.0, roughness) / band_width);
+		reflected = mix(reflected, side_tint.rgb, sun_band * bank_light * side_reflection * sky_open);
+	}
 
 	float depth = 2.2 * mask.r;
 	float shallow_depth = min(depth, shallow_limit_m);
@@ -300,7 +318,7 @@ void fragment() {
 	float wake_shine = wake.z * mix(0.26, 0.82, sky_open) + abs(backwash) * 0.015;
 	float lifted_crest = smoothstep(0.040, 0.27, surface_lift_m);
 	wake_shine += lifted_crest * (0.06 + 0.16 * smoothstep(-0.36, 0.8, fine_wave * 0.6 + broken_wave * 0.4));
-	float sky_sheen = sky_open * fresnel * skylight * (0.07 + 0.18 * shard * wind * gust);
+	float sky_sheen = sky_open * sky_band * fresnel * skylight * (0.07 + 0.18 * shard * wind * gust);
 	// Blend the visible bed, water color and reflection with a single opacity.
 	float scatter = (1.0 - fresnel) * (1.0 - transmission);
 	float opacity = fresnel + scatter;

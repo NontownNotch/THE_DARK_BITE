@@ -21,8 +21,8 @@ void fragment() {
 	NORMAL_MAP = texture(leaf_normal, UV).rgb;
 	NORMAL_MAP_DEPTH = FRONT_FACING ? 0.50 : 0.29;
 	AO = mix(0.76, 1.0, arm.r);
-	ROUGHNESS = clamp(arm.g * 0.73 + (FRONT_FACING ? 0.21 : 0.35), 0.34, 0.83);
-	SPECULAR = FRONT_FACING ? 0.36 : 0.26;
-	BACKLIGHT = color * vec3(0.21, 0.44, 0.16);
-	EMISSION = pigment * vec3(0.08, 0.12, 0.13);
+	ROUGHNESS = clamp(arm.g * 0.73 + (FRONT_FACING ? 0.25 : 0.37), 0.39, 0.86);
+	SPECULAR = FRONT_FACING ? 0.32 : 0.23;
+	BACKLIGHT = color * vec3(0.13, 0.29, 0.10);
+	EMISSION = pigment * vec3(0.045, 0.072, 0.078);
 }

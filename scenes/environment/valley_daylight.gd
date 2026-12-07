@@ -1,0 +1,196 @@
+extends Node
+## Samples the authored water reaches to grade both production entries.
+
+const DUSK := Vector3(1, 0, 0)
+const AFTERGLOW := Vector3(0, 1, 0)
+const NIGHT := Vector3(0, 0, 1)
+const EDGE_M := 2.8
+
+# Profile order also matches each local lamp's daylight envelope.
+const PROFILES := [
+	{
+		"zenith": Color("#3d526b"), "horizon": Color("#d9a277"),
+		"ambient": Color("#91aec6"), "fill": 0.70,
+		"haze": Color("#596571"), "density": 0.0068, "exposure": 1.06,
+		"sun": Color("#ffab64"), "energy": 1.40, "elevation": 15.0, "halo": 7.5,
+		"water": Color("#879dab"), "silver": 0.92, "glow": 0.94, "width": 1.0,
+		"glint": Color("#f5944e"),
+	},
+	{
+		"zenith": Color("#294569"), "horizon": Color("#b47963"),
+		"ambient": Color("#85a7c8"), "fill": 0.68,
+		"haze": Color("#435b73"), "density": 0.0071, "exposure": 1.03,
+		"sun": Color("#f28e54"), "energy": 0.94, "elevation": 11.0, "halo": 4.0,
+		"water": Color("#7d9dbf"), "silver": 0.83, "glow": 0.47, "width": 0.63,
+		"glint": Color("#df8151"),
+	},
+	{
+		"zenith": Color("#1e3456"), "horizon": Color("#647e9e"),
+		"ambient": Color("#89a9c9"), "fill": 0.72,
+		"haze": Color("#354c65"), "density": 0.0076, "exposure": 1.0,
+		"sun": Color("#abc7e6"), "energy": 0.56, "elevation": 11.0, "halo": 0.7,
+		"water": Color("#83a6ca"), "silver": 0.74, "glow": 0.0, "width": 0.48,
+		"glint": Color("#df8151"),
+	},
+]
+
+var weights := Vector3.ZERO
+var _mother: Node3D
+var _opening: Node3D
+var _nest: CollisionShape3D
+var _guard_lights: Node3D
+var _zone_bounds: Array[CollisionShape3D] = []
+var _zone_profiles := PackedVector3Array()
+var _environment: Environment
+var _sky: ProceduralSkyMaterial
+var _sun: DirectionalLight3D
+var _toward_sun: Vector3
+var _water: ShaderMaterial
+var _lamps: Array[Light3D] = []
+var _lamp_energies := PackedFloat32Array()
+
+
+func bind(camera: Camera3D, sun: DirectionalLight3D, valley: Node3D, mother: Node3D,
+		zones: Node3D, guard_lights: Node3D, opening: Node3D) -> void:
+	# Share within this entry's cameras, including cuts, but never mutate the source resource.
+	_environment = camera.environment.duplicate()
+	_environment.sky = _environment.sky.duplicate()
+	_environment.sky.sky_material = _environment.sky.sky_material.duplicate()
+	_sky = _environment.sky.sky_material
+	camera.environment = _environment
+	_sun = sun
+	_mother = mother
+	_opening = opening
+	_guard_lights = guard_lights
+	var direction: Vector2 = valley.dusk_direction
+	_toward_sun = (valley.global_basis * Vector3(direction.x, 0.0, direction.y)).slide(Vector3.UP).normalized()
+	_register_lamps(guard_lights)
+	if opening != null:
+		for shot: Camera3D in [opening.get_node("Reveal/Rescue"), opening.get_node("Reveal/Jaguar")]:
+			shot.environment = _environment
+		_register_lamps(opening.get_node("WhitewoodShoalArt/Lighting"))
+	_register_zones(zones)
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_process(0.0)
+
+
+func bind_water(water: ShaderMaterial, opening: Node3D) -> void:
+	_water = water
+	if opening != null:
+		var gap: Vector3 = opening.get_node("Bay/Marks/Whitewood").global_position
+		_water.set_shader_parameter("opening_sun_gap", Vector2(gap.x, gap.z))
+	var nest_gap := _nest.global_position
+	_water.set_shader_parameter("nest_sun_gap", Vector2(nest_gap.x, nest_gap.z))
+	_apply_water()
+
+
+func _process(_delta: float) -> void:
+	if not is_instance_valid(_mother):
+		return
+	var next := weights_at(_mother.global_position)
+	if not next.is_equal_approx(weights):
+		weights = next
+		_apply()
+
+
+func weights_at(position: Vector3) -> Vector3:
+	var result := NIGHT
+	for i in _zone_bounds.size():
+		var bounds := _zone_bounds[i]
+		if bounds.disabled:
+			continue
+		var point := bounds.to_local(position).abs()
+		var half_size := (bounds.shape as BoxShape3D).size * 0.5
+		var margin := minf(half_size.x - point.x, half_size.z - point.z)
+		result = result.lerp(_zone_profiles[i], smoothstep(0.0, EDGE_M, margin))
+	result = _blend_forewater(result, position)
+	if _opening != null:
+		# Keep the inlet at dusk until the joining route is fully inside A.
+		var edge := (_nest.shape as BoxShape3D).size.z * 0.5
+		var nest_front := minf(_nest.to_global(Vector3(0, 0, -edge)).z,
+			_nest.to_global(Vector3(0, 0, edge)).z)
+		var dusk_end := maxf(_opening.downstream._seam_z, nest_front + EDGE_M)
+		result = result.lerp(DUSK, 1.0 - smoothstep(dusk_end, dusk_end + EDGE_M, position.z))
+	return result
+
+
+func _blend_forewater(base: Vector3, position: Vector3) -> Vector3:
+	# The navigable forewater extends beyond the gameplay boxes.
+	var point := _guard_lights.to_local(position)
+	var rect: Rect2 = _guard_lights.get_meta("warm_forewater")
+	var offset := Vector2(point.x, point.z)
+	var room := (offset - rect.position).min(rect.end - offset)
+	var coverage := smoothstep(-EDGE_M, 0.0, minf(room.x, room.y))
+	var span: Vector2 = _guard_lights.get_meta("afterglow_crossfade_x")
+	var afterglow := smoothstep(span.x, span.y, point.x)
+	return base.lerp(DUSK.lerp(AFTERGLOW, afterglow), coverage)
+
+
+func _register_zones(group: Node3D) -> void:
+	var zones := group.get_children().filter(func(zone): return zone.has_method("contains_point"))
+	# Overlay in authored priority order; a higher priority dark reach can cover C.
+	zones.sort_custom(func(a, b): return (a.zone_id > b.zone_id if a.zone_priority == b.zone_priority
+		else a.zone_priority < b.zone_priority))
+	for zone in zones:
+		var bounds := zone.get_node("CollisionShape3D") as CollisionShape3D
+		_zone_bounds.append(bounds)
+		match zone.zone_id:
+			"A":
+				_nest = bounds
+				_zone_profiles.append(DUSK)
+			"C":
+				_zone_profiles.append(AFTERGLOW)
+			_:
+				_zone_profiles.append(NIGHT)
+
+
+func _register_lamps(group: Node3D) -> void:
+	for lamp: Light3D in group.get_children():
+		if lamp.has_meta(&"daylight_envelope"):
+			_lamps.append(lamp)
+			_lamp_energies.append(lamp.light_energy)
+
+
+func _apply() -> void:
+	var horizon := _color("horizon")
+	_sky.sky_top_color = _color("zenith")
+	_sky.sky_horizon_color = horizon
+	_sky.ground_horizon_color = horizon
+	_sky.sun_angle_max = _number("halo")
+	_environment.ambient_light_color = _color("ambient")
+	_environment.ambient_light_energy = _number("fill")
+	_environment.fog_light_color = _color("haze")
+	_environment.fog_density = _number("density")
+	_environment.tonemap_exposure = _number("exposure")
+	_sun.light_color = _color("sun")
+	_sun.light_energy = _number("energy")
+	var elevation := deg_to_rad(_number("elevation"))
+	_sun.look_at(_sun.global_position - (_toward_sun * cos(elevation) + Vector3.UP * sin(elevation)))
+	for index in _lamps.size():
+		var envelope: Vector3 = _lamps[index].get_meta(&"daylight_envelope")
+		var energy := _lamp_energies[index] * envelope.dot(weights)
+		_lamps[index].light_energy = energy
+		_lamps[index].visible = energy > 0.0
+	if _water != null:
+		_apply_water()
+
+
+func _apply_water() -> void:
+	var glow := _number("glow")
+	var dusk_glow: float = PROFILES[0].glow * weights.x
+	_water.set_shader_parameter("sky_tint", _color("water"))
+	_water.set_shader_parameter("side_tint", _color("glint"))
+	_water.set_shader_parameter("sky_band", _number("silver"))
+	_water.set_shader_parameter("sun_band", glow)
+	_water.set_shader_parameter("nest_warmth", dusk_glow / glow if glow > 0.0 else 0.0)
+	_water.set_shader_parameter("band_width", _number("width"))
+	_water.set_shader_parameter("sun_height", tan(deg_to_rad(_number("elevation"))))
+
+
+func _number(key: String) -> float:
+	return Vector3(PROFILES[0][key], PROFILES[1][key], PROFILES[2][key]).dot(weights)
+
+
+func _color(key: String) -> Color:
+	return ((PROFILES[0][key] as Color) * weights.x + (PROFILES[1][key] as Color) * weights.y
+		+ (PROFILES[2][key] as Color) * weights.z)

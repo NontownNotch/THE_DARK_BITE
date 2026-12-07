@@ -12,6 +12,7 @@ const TeguPack = preload("res://scripts/guard_loop/guard_tegu_pack.gd")
 const BiteReactions = preload("res://scripts/animal/main_bite_reactions.gd")
 const AlarmOutline = preload("res://scripts/guard_loop/juvenile_alarm_outline.gd")
 const EncounterClock = preload("res://scripts/guard_loop/guard_encounter_clock.gd")
+const Daylight = preload("res://scenes/environment/valley_daylight.gd")
 
 @export var mother_p06_visual_scale := 2.5
 @export_range(0.1, 1.0, 0.01) var mother_p06_body_width_scale := 0.65
@@ -81,6 +82,7 @@ var _camera_view: Dictionary
 var _opening_view: Dictionary
 var _playtest_menu: CanvasLayer
 var _directed_alarm_juveniles: Array[Node3D] = []
+var daylight := Daylight.new()
 
 
 func prepare_embedded(opening: Node3D) -> void:
@@ -101,6 +103,12 @@ func prepare_embedded(opening: Node3D) -> void:
 
 
 func _ready() -> void:
+	daylight.name = "ValleyDaylight"
+	add_child(daylight)
+	var camera: Camera3D = $MainCamera if _opening == null else _opening.camera_rig.camera
+	var sun: DirectionalLight3D = $Sun if _opening == null else _opening.get_node("Bay/Sun")
+	daylight.bind(camera, sun, $TerrainRoot/FloodedValleyArt, mother, $GameplayZones,
+		$TerrainRoot/LocalDaylight, _opening)
 	map.install_water(mother.obstacle_mask)
 	bite.settings = mother_bite_settings
 	mother_actions.combat = combat
@@ -403,12 +411,13 @@ func _advance_encounters() -> void:
 
 
 func _audible_jaguars() -> Array[Node3D]:
+	var actors: Array[Node3D] = []
 	if not _is_directed():
-		return jaguar.live_actors() if can_spawn() else []
+		return jaguar.live_actors() if can_spawn() else actors
 	var actor = _opening.counter.jaguar
 	if life.active and not get_tree().paused and actor.active_in_level and actor.is_visible_in_tree():
-		return [actor]
-	return []
+		actors.append(actor)
+	return actors
 
 
 func _update_jaguar_twig(delta: float) -> void:

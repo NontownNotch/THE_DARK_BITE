@@ -113,7 +113,9 @@ transform = Transform3D(0.90044713, 0.31202516, -0.3030434, 0, 0.6967067, 0.7173
 light_color = Color(0.62, 0.81, 0.98, 1)
 light_energy = 0.96
 shadow_enabled = true
-directional_shadow_max_distance = 56.0
+directional_shadow_blend_splits = true
+directional_shadow_fade_start = 0.58
+directional_shadow_max_distance = 112.0
 
 [node name="DebugOverlay" type="CanvasLayer" parent="." unique_id=896033820]
 script = ExtResource("1_debug_overlay")

@@ -59,37 +59,53 @@ scale = Vector3(0.365, 0.31, 0.28)
 [node name="ShoalSkylight" type="OmniLight3D" parent="Lighting"]
 position = Vector3(0.42, 3.8, 26.8)
 light_color = Color(0.66, 0.83, 1, 1)
-light_energy = 1.72
+light_energy = 0.81
 light_specular = 0.45
 omni_range = 9.2
 omni_attenuation = 1.4
 
 [node name="WhitewoodSkylight" type="SpotLight3D" parent="Lighting"]
-position = Vector3(2.0, 6.2, 14.3)
-rotation = Vector3(-0.74, 0.86, 0)
-light_color = Color(0.70, 0.86, 1, 1)
-light_energy = 2.55
-light_specular = 0.8
-shadow_enabled = true
-spot_range = 16.0
-spot_attenuation = 1.20
+position = Vector3(-0.4, 1.8, 9.8)
+rotation = Vector3(-0.34, 1.46, 0)
+light_color = Color(0.67, 0.79, 0.95, 1)
+light_energy = 0.74
+light_specular = 0.38
+spot_range = 9.0
+spot_attenuation = 1.55
 spot_angle = 48.0
 
-[node name="WestBankSidelight" type="OmniLight3D" parent="Lighting"]
-position = Vector3(-9.25, 3.2, 18.3)
-light_color = Color(0.96, 0.71, 0.50, 1)
-light_energy = 1.75
-light_specular = 0.40
-omni_range = 8.4
-omni_attenuation = 1.4
+[node name="WhitewoodSunGap" type="SpotLight3D" parent="Lighting"]
+position = Vector3(-7.7, 2.9, 7.0)
+rotation = Vector3(-0.50, -2.13, 0)
+light_color = Color(1, 0.70, 0.43, 1)
+light_energy = 2.85
+light_specular = 0.37
+spot_range = 15.0
+spot_attenuation = 1.28
+spot_angle = 32.0
+shadow_enabled = true
+metadata/daylight_envelope = Vector3(1, 0.08, 0)
 
 [node name="UpstreamSunGap" type="SpotLight3D" parent="Lighting"]
-position = Vector3(-10.5, 4.8, -0.8)
-rotation = Vector3(-0.39, -2.68, 0)
-light_color = Color(1, 0.74, 0.48, 1)
-light_energy = 2.45
-light_specular = 0.67
+position = Vector3(-10.5, 4.8, -5.0)
+rotation = Vector3(-0.38, -2.02, 0)
+light_color = Color(1, 0.65, 0.39, 1)
+light_energy = 1.93
+light_specular = 0.48
 spot_range = 22.0
 spot_attenuation = 1.18
 spot_angle = 27.0
 shadow_enabled = true
+metadata/daylight_envelope = Vector3(1, 0.05, 0)
+
+[node name="RootPassHighLeaves" type="SpotLight3D" parent="Lighting"]
+position = Vector3(3.7, 12.4, 51.3)
+rotation = Vector3(-0.55, -2.03, 0)
+light_color = Color(1, 0.70, 0.46, 1)
+light_energy = 1.36
+light_specular = 0.26
+spot_range = 17.0
+spot_attenuation = 1.14
+spot_angle = 20.0
+shadow_enabled = true
+metadata/daylight_envelope = Vector3(0.68, 1, 0)
