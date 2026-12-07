@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode unshaded, cull_back, depth_draw_never, world_vertex_coords;
+render_mode ambient_light_disabled, specular_disabled, cull_back, depth_draw_never, world_vertex_coords;
 
 uniform sampler2D river_field : filter_linear, repeat_disable;
 uniform mat4 field_from_world;
@@ -48,6 +48,7 @@ uniform float absorption_transition_m = 0.20;
 varying vec3 surface_position;
 varying float surface_lift_m;
 varying vec2 surface_slope;
+varying float threat_shard;
 
 float warm_bank_light(vec2 offset) {
 	vec2 across_light = vec2(-side_direction.y, side_direction.x);
@@ -322,6 +323,18 @@ void fragment() {
 	// Blend the visible bed, water color and reflection with a single opacity.
 	float scatter = (1.0 - fresnel) * (1.0 - transmission);
 	float opacity = fresnel + scatter;
-	ALBEDO = (water * scatter + reflected * fresnel + (wake_shine + sky_sheen) * sky_tint.rgb) / opacity;
+	EMISSION = (water * scatter + reflected * fresnel + (wake_shine + sky_sheen) * sky_tint.rgb) / opacity;
+	NORMAL = normalize(mat3(VIEW_MATRIX) * normal);
+	threat_shard = mix(0.25, 1.0, shard) * (1.0 - 0.52 * clamp(mask.g, 0.0, 1.0));
+	ROUGHNESS = roughness;
 	ALPHA = opacity;
+}
+
+// Receiver layer 15 takes only the shadowed V06 lights. The V05 water remains in emission.
+void light() {
+	vec3 mirror = reflect(-VIEW, NORMAL);
+	float glint = pow(max(dot(mirror, LIGHT), 0.0), mix(66.0, 20.0, ROUGHNESS));
+	float grazing = mix(1.0, 0.34, max(dot(VIEW, NORMAL), 0.0));
+	float reflected_wash = mix(0.078, 0.122, threat_shard);
+	DIFFUSE_LIGHT += LIGHT_COLOR * (ATTENUATION * grazing * (reflected_wash + 0.43 * glint * threat_shard));
 }

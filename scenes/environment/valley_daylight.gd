@@ -5,6 +5,9 @@ const DUSK := Vector3(1, 0, 0)
 const AFTERGLOW := Vector3(0, 1, 0)
 const NIGHT := Vector3(0, 0, 1)
 const EDGE_M := 2.8
+const TRANSITION_SECONDS := 4.0
+const RESPONSE_RATE := 4.75 / TRANSITION_SECONDS # A held target reaches 95% in four seconds.
+const SETTLE_EPSILON := 0.002
 
 # Profile order also matches each local lamp's daylight envelope.
 const PROFILES := [
@@ -35,6 +38,8 @@ const PROFILES := [
 ]
 
 var weights := Vector3.ZERO
+var _smoothed_target := Vector3.ZERO
+var _spawn_generation := -1
 var _mother: Node3D
 var _opening: Node3D
 var _nest: CollisionShape3D
@@ -84,10 +89,26 @@ func bind_water(water: ShaderMaterial, opening: Node3D) -> void:
 	_apply_water()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if not is_instance_valid(_mother):
 		return
-	var next := weights_at(_mother.global_position)
+	var target := weights_at(_mother.global_position)
+	var motor = _mother._motor
+	var generation: int = motor.body.spawn_generation if motor != null else -1
+	var next := weights
+	if weights == Vector3.ZERO or generation != _spawn_generation:
+		_spawn_generation = generation
+		_smoothed_target = target
+		next = target
+	elif not get_tree().paused:
+		# Two damped stages keep the displayed rate continuous when the target reverses.
+		var time := RESPONSE_RATE * delta
+		var decay := exp(-time)
+		next = target.lerp(weights, decay) + (_smoothed_target - target) * (time * decay)
+		_smoothed_target = target.lerp(_smoothed_target, decay)
+		if next.distance_to(target) < SETTLE_EPSILON and _smoothed_target.distance_to(target) < SETTLE_EPSILON:
+			_smoothed_target = target
+			next = target
 	if not next.is_equal_approx(weights):
 		weights = next
 		_apply()

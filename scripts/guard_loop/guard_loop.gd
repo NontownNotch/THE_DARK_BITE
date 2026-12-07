@@ -83,6 +83,7 @@ var _opening_view: Dictionary
 var _playtest_menu: CanvasLayer
 var _directed_alarm_juveniles: Array[Node3D] = []
 var daylight := Daylight.new()
+var threat_light := preload("res://scenes/environment/valley_threat_light.gd").new()
 
 
 func prepare_embedded(opening: Node3D) -> void:
@@ -126,6 +127,8 @@ func _ready() -> void:
 	_bite_available = mother_actions.bite_available
 	if _opening != null:
 		alarm.set_directed(true)
+	add_child(threat_light)
+	threat_light.bind(self, _opening, sun, $GameplayZones, $TerrainRoot/LocalDaylight)
 	encounter_clock.bind(self)
 	_wire_runtime()
 	feedback.water_feedback.movement_loop = true

@@ -89,6 +89,16 @@ func has_source(source: Node3D) -> bool:
 	return _sources.has(source.get_instance_id())
 
 
+## Snapshot of the currently admitted sources, after entry arbitration.
+func active_sources() -> Array[Node3D]:
+	var sources: Array[Node3D] = []
+	for reference: WeakRef in _sources.values():
+		var source := reference.get_ref() as Node3D
+		if _present(source):
+			sources.append(source)
+	return sources
+
+
 ## Advisory per-step gate. A new crossing still needs a frame grant.
 func allows_entry(kind: StringName) -> bool:
 	return _allows_entry_at(kind, clock.call())

@@ -113,6 +113,7 @@ func _bind(surface: MeshInstance3D, valley, guard, opening, seam_z: float) -> vo
 	material.set_shader_parameter("side_direction", _xz(valley.global_basis *
 		Vector3(valley.dusk_direction.x, 0.0, valley.dusk_direction.y)).normalized())
 	guard.daylight.bind_water(material, opening)
+	surface.layers = guard.threat_light.RECEIVER_LAYER
 	if surface.mesh is PlaneMesh:
 		var grid: PlaneMesh = surface.mesh.duplicate()
 		grid.subdivide_width = ceili(grid.size.x / SURFACE_GRID_M) - 1

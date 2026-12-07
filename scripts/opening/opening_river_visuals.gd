@@ -14,6 +14,8 @@ const FOREST_PATH := "Dressing/S00C/DistantForest_VisualOnly"
 const BANK_COLUMNS := 12
 const MOUTH_SHOULDERS := preload("res://assets/environment/flooded_valley/river_mouth_shoulders.glb")
 const RiverWater := preload("res://scenes/environment/river_water.gd")
+const ThreatLight := preload("res://scenes/environment/valley_threat_light.gd")
+const BankLight := preload("res://scenes/opening/art/river_mouth_light.gdshader")
 const SHOULDER_END_M := 9.8
 
 var _bank_contour := PackedVector3Array()
@@ -165,10 +167,8 @@ func _build_banks(opening_bounds: AABB, seam: Vector3, bank_color: Color, bed_co
 		for swatch: Color in [dry, dry, dry.lerp(shelf, 0.16), shelf, shelf, wet,
 				wet, shelf, shelf, dry.lerp(shelf, 0.16), dry, dry]:
 			colors.append(swatch.lerp(backdrop, submerged))
-	var material := StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.vertex_color_use_as_albedo = true
-	material.vertex_color_is_srgb = true
+	var material := ShaderMaterial.new()
+	material.shader = BankLight
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var visible := SurfaceTool.new()
@@ -285,6 +285,7 @@ func _add_mesh(mesh_name: String, surface: SurfaceTool, material: Material) -> M
 	part.name = mesh_name
 	part.mesh = surface.commit()
 	part.material_override = material
-	part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	part.layers = ThreatLight.RECEIVER_LAYER
+	part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
 	add_child(part)
 	return part.mesh

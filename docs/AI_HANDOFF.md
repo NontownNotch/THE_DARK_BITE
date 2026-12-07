@@ -2,8 +2,10 @@
 
 ## 给设计者
 
-D 区倒木旁持续按 W 的卡点已定位，自动绕行仍待修。开场河口两侧及西侧旧试玩路线已复查。用户遇到的原机点位 UNVERIFIED。[避障记录](../logs/agent_workflow/v02_shore_avoidance/verification.txt)
+天色跨区缓变约四秒。守护 F6 后从 A 沿东岸到 C，在渐变中折返，再去 B 对照初夜。跳幕和重开直接显示落点天色。[试玩单](environment_art/ACCEPTANCE.md)
 
 ## 给 Agent
 
-`mother.gd` 脱困和常规避障的扫掠距离在 D 区给出不同结果。两次试改后仍未持续离岸，已撤回。现有守护原岸 9/9、开场控制 63/63。下一步聚焦 D 点离岸后重复贴回的原因。[重开回归](../logs/agent_workflow/guard_preview_restart/verification.txt) · [天色回归](../logs/agent_workflow/environment_art/v05_warm_join/verification.txt)
+`valley_daylight.gd` 同步缓变太阳、天空、雾、水面和灯光，四秒约达目标 95%。V06 威胁灯跨区五秒、单区滤镜三秒。完整游路观感、1080p60、设备 UNVERIFIED。[天色验证](../logs/agent_workflow/environment_art/v05_time_blend/verification.txt) · [威胁光验证](../logs/agent_workflow/environment_art/v06_crossfade/verification.txt)
+
+下一项 V08 待指派。D 区倒木旁贴岸仍为独立待办。[避障记录](../logs/agent_workflow/v02_shore_avoidance/verification.txt)

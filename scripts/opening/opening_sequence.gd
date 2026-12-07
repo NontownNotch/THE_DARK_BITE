@@ -326,6 +326,7 @@ func _clear_opening() -> void:
 	$Overlay.show()
 	downstream.guard.clear_jaguar_audio()
 	downstream.guard.alarm.clear_directed_alarm()
+	downstream.guard.threat_light.clear_filter()
 	downstream.guard.clear_opening_reunion()
 	downstream.reset()
 	_clear_tutorial_pause()
