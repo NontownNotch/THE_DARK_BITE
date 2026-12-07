@@ -1,6 +1,8 @@
 shader_type spatial;
 render_mode ambient_light_disabled, specular_disabled, cull_back, depth_draw_never, world_vertex_coords;
 
+#include "res://scenes/environment/valley_wind.gdshaderinc"
+
 uniform sampler2D river_field : filter_linear, repeat_disable;
 uniform mat4 field_from_world;
 uniform vec4 field_bounds;
@@ -256,19 +258,22 @@ void fragment() {
 	float calm = clamp(mask.a / 0.75, 0.0, 1.0);
 	float eddy = max(mask.a - 0.75, 0.0) * 4.0;
 	float wind = mask.b * (1.0 - 0.72 * calm);
-	float gust = 0.64 + 0.36 * sin(dot(point, vec2(0.09, -0.16)) - TIME * 0.53);
+	float gust = 0.30 + 0.70 * river_gust(point, weather_wind, TIME, 0.74);
+	vec2 wind_cross = vec2(-weather_wind.y, weather_wind.x);
+	vec2 wind_axes = vec2(dot(point, wind_cross), dot(point, weather_wind));
 	// Phase is evaluated in world space across the entire joined mesh.
-	float meander = sin(dot(point, vec2(-0.39, 0.23)) - TIME * 0.37);
-	float long_wave = sin(dot(point, vec2(0.41, 1.89)) - TIME * 1.11 + 0.67 * meander);
-	float broken_wave = sin(dot(point, vec2(-2.73, 6.41)) - TIME * 2.23 + 1.9 * long_wave);
-	float fine_wave = sin(dot(point, vec2(8.33, 17.15)) - TIME * 3.41 + 1.3 * broken_wave);
+	float meander = sin(dot(wind_axes, vec2(-0.39, 0.23)) - TIME * 0.37);
+	float long_wave = sin(dot(wind_axes, vec2(0.41, 1.89)) - TIME * 1.11 + 0.67 * meander);
+	float broken_wave = sin(dot(wind_axes, vec2(-2.73, 6.41)) - TIME * 2.23 + 1.9 * long_wave);
+	float fine_wave = sin(dot(wind_axes, vec2(8.33, 17.15)) - TIME * 3.41 + 1.3 * broken_wave);
 	vec2 drift_frequency = vec2(3.18, 2.02);
 	float drift_phase = dot(point, drift_frequency);
 	float upstream_drift = sin(drift_phase - TIME * 0.41 * dot(opening_flow, drift_frequency));
 	float guard_drift = sin(drift_phase - TIME * 0.41 * dot(guard_flow, drift_frequency));
 	float drift = mix(upstream_drift, guard_drift, guard_mix);
-	vec2 slopes = (vec2(0.14, 0.99) * long_wave * 0.065 +
+	vec2 wind_slopes = (vec2(0.14, 0.99) * long_wave * 0.065 +
 		vec2(-0.40, 0.92) * broken_wave * 0.032 + vec2(0.44, 0.90) * fine_wave * 0.012) * wind * gust;
+	vec2 slopes = wind_cross * wind_slopes.x + weather_wind * wind_slopes.y;
 	slopes += (flow * drift * 0.007 + cross_flow * meander * 0.003) * (1.0 - 0.86 * calm);
 	float backwash = eddy * sin(eddy * 27.0 - TIME * 3.8 + drift * 0.35);
 	slopes += cross_flow * backwash * 0.028;

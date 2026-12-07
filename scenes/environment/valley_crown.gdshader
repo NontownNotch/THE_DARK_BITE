@@ -1,6 +1,8 @@
 shader_type spatial;
 render_mode diffuse_lambert_wrap;
 
+#include "res://scenes/environment/valley_wind.gdshaderinc"
+
 varying vec3 lobe_position;
 
 float crown_noise(vec3 p) {
@@ -16,6 +18,8 @@ float crown_noise(vec3 p) {
 
 void vertex() {
 	lobe_position = VERTEX;
+	float crown = smoothstep(1.0, 12.0, VERTEX.y);
+	VERTEX += wind_displacement(VERTEX, MODEL_MATRIX, crown, crown, 0.035, 0.24, 0.0);
 }
 
 void fragment() {

@@ -1,6 +1,8 @@
 shader_type spatial;
 render_mode diffuse_lambert_wrap;
 
+#include "res://scenes/environment/valley_wind.gdshaderinc"
+
 uniform sampler2D bark_color : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D bark_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D bark_arm : filter_linear_mipmap_anisotropic, repeat_enable;
@@ -9,11 +11,17 @@ uniform vec4 wet_bark : source_color = vec4(0.25, 0.30, 0.27, 1.0);
 uniform float waterline_y = 0.0;
 uniform bool whitewood = true;
 uniform float crevice_strength = 1.0;
+uniform bool hanging_vines = false;
 
 varying vec3 bark_position;
 
 void vertex() {
 	bark_position = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	if (wind_exposure > 0.0) {
+		float branch = smoothstep(1.0, 12.0, VERTEX.y);
+		float vine_tip = hanging_vines ? UV2.x : 0.0;
+		VERTEX += wind_displacement(VERTEX, MODEL_MATRIX, branch, vine_tip, 0.28, 1.12, 0.0);
+	}
 }
 
 void fragment() {

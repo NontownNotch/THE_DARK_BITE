@@ -14,7 +14,7 @@ const PROFILES := [
 	{
 		"zenith": Color("#3d526b"), "horizon": Color("#d9a277"),
 		"ambient": Color("#91aec6"), "fill": 0.70,
-		"haze": Color("#596571"), "density": 0.0068, "exposure": 1.06,
+		"haze": Color("#536574"), "density": 0.0081, "exposure": 1.06,
 		"sun": Color("#ffab64"), "energy": 1.40, "elevation": 15.0, "halo": 7.5,
 		"water": Color("#879dab"), "silver": 0.92, "glow": 0.94, "width": 1.0,
 		"glint": Color("#f5944e"),
@@ -22,7 +22,7 @@ const PROFILES := [
 	{
 		"zenith": Color("#294569"), "horizon": Color("#b47963"),
 		"ambient": Color("#85a7c8"), "fill": 0.68,
-		"haze": Color("#435b73"), "density": 0.0071, "exposure": 1.03,
+		"haze": Color("#475e75"), "density": 0.0089, "exposure": 1.03,
 		"sun": Color("#f28e54"), "energy": 0.94, "elevation": 11.0, "halo": 4.0,
 		"water": Color("#7d9dbf"), "silver": 0.83, "glow": 0.47, "width": 0.63,
 		"glint": Color("#df8151"),
@@ -30,7 +30,7 @@ const PROFILES := [
 	{
 		"zenith": Color("#1e3456"), "horizon": Color("#647e9e"),
 		"ambient": Color("#89a9c9"), "fill": 0.72,
-		"haze": Color("#354c65"), "density": 0.0076, "exposure": 1.0,
+		"haze": Color("#3d5269"), "density": 0.0093, "exposure": 1.0,
 		"sun": Color("#abc7e6"), "energy": 0.56, "elevation": 11.0, "halo": 0.7,
 		"water": Color("#83a6ca"), "silver": 0.74, "glow": 0.0, "width": 0.48,
 		"glint": Color("#df8151"),
@@ -47,7 +47,7 @@ var _guard_lights: Node3D
 var _zone_bounds: Array[CollisionShape3D] = []
 var _zone_profiles := PackedVector3Array()
 var _environment: Environment
-var _sky: ProceduralSkyMaterial
+var _sky: ShaderMaterial
 var _sun: DirectionalLight3D
 var _toward_sun: Vector3
 var _water: ShaderMaterial
@@ -61,6 +61,10 @@ func bind(camera: Camera3D, sun: DirectionalLight3D, valley: Node3D, mother: Nod
 	_environment = camera.environment.duplicate()
 	_environment.sky = _environment.sky.duplicate()
 	_environment.sky.sky_material = _environment.sky.sky_material.duplicate()
+	var water_plane: Node3D = (opening.get_node("Bay/Water/Surface") if opening != null
+		else valley.get_node("../Water/FloodWater_NoCollision"))
+	_environment.fog_height = water_plane.global_position.y + 1.1
+	_environment.fog_height_density = 0.035
 	_sky = _environment.sky.sky_material
 	camera.environment = _environment
 	_sun = sun
@@ -173,11 +177,10 @@ func _register_lamps(group: Node3D) -> void:
 
 
 func _apply() -> void:
-	var horizon := _color("horizon")
-	_sky.sky_top_color = _color("zenith")
-	_sky.sky_horizon_color = horizon
-	_sky.ground_horizon_color = horizon
-	_sky.sun_angle_max = _number("halo")
+	_sky.set_shader_parameter("zenith_color", _color("zenith"))
+	_sky.set_shader_parameter("horizon_color", _color("horizon"))
+	_sky.set_shader_parameter("halo_degrees", _number("halo"))
+	_sky.set_shader_parameter("sun_glow", _number("glow"))
 	_environment.ambient_light_color = _color("ambient")
 	_environment.ambient_light_energy = _number("fill")
 	_environment.fog_light_color = _color("haze")
@@ -186,7 +189,10 @@ func _apply() -> void:
 	_sun.light_color = _color("sun")
 	_sun.light_energy = _number("energy")
 	var elevation := deg_to_rad(_number("elevation"))
-	_sun.look_at(_sun.global_position - (_toward_sun * cos(elevation) + Vector3.UP * sin(elevation)))
+	var sun_direction := _toward_sun * cos(elevation) + Vector3.UP * sin(elevation)
+	_sky.set_shader_parameter("sun_color", _sun.light_color)
+	_sky.set_shader_parameter("sun_direction", sun_direction)
+	_sun.look_at(_sun.global_position - sun_direction)
 	for index in _lamps.size():
 		var envelope: Vector3 = _lamps[index].get_meta(&"daylight_envelope")
 		var energy := _lamp_energies[index] * envelope.dot(weights)

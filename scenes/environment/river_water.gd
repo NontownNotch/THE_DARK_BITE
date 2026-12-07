@@ -3,6 +3,7 @@ extends Node
 
 const WATER := preload("res://scenes/opening/art/shoal_water.gdshader")
 const ActionSplash := preload("res://scenes/environment/river_action_splash.gd")
+const Weather := preload("res://scenes/environment/valley_weather.gd")
 const TEGU_RIG := preload("res://assets/models/animals/tegu/tegu_p10.rig.tres")
 const FIELD_DIR := "res://assets/environment/flooded_valley/"
 const GUARD_MASK := preload("res://assets/environment/flooded_valley/guard_water_field.res")
@@ -76,6 +77,7 @@ var _breaks: Array[SurfaceBreak] = []
 var _break_origins := PackedVector4Array()
 var _break_axes := PackedVector4Array()
 var _relief_bounds := Rect2()
+var _wind := Vector2.ZERO
 
 
 static func mount(surface: MeshInstance3D, valley: Node3D, guard, opening = null, seam_z := 0.0) -> Node:
@@ -87,6 +89,10 @@ static func mount(surface: MeshInstance3D, valley: Node3D, guard, opening = null
 	action_splash.name = "ActionSplash"
 	river.add_child(action_splash)
 	action_splash.bind(guard, river._level, river.is_water_at, river.add_impact_ripple, river.add_surface_break)
+	var weather := Weather.new()
+	weather.name = "ValleyWeather"
+	river.add_child(weather)
+	weather.bind(valley, opening, river._level, river._wind, river.is_water_at, river._add_drip_ripple)
 	return river
 
 
@@ -106,7 +112,9 @@ func _bind(surface: MeshInstance3D, valley, guard, opening, seam_z: float) -> vo
 		_bounds.size.x, _bounds.size.y))
 	material.set_shader_parameter("joined", opening != null)
 	material.set_shader_parameter("join_z", Vector2(seam_z - 8.0, seam_z + 10.0))
-	material.set_shader_parameter("guard_flow", _xz(valley.global_basis * GUARD_CURRENT).normalized())
+	_wind = _xz(valley.global_basis * GUARD_CURRENT).normalized()
+	material.set_shader_parameter("guard_flow", _wind)
+	material.set_shader_parameter("weather_wind", _wind)
 	if opening != null:
 		material.set_shader_parameter("opening_flow", _xz(opening.global_basis.z).normalized())
 	material.set_shader_parameter("side_gap", _xz(valley.to_global(Vector3(valley.dusk_gap.x, 0.0, valley.dusk_gap.y))))
@@ -306,6 +314,11 @@ func _lay_turn_arc(pivot: Vector2, arm: Vector2, yaw_step: float, width: float, 
 func add_impact_ripple(point: Vector3, direction: Vector3, width: float, strength: float) -> void:
 	if _history.size() < HISTORY_LIMIT:
 		_deposit_ripple(_xz(point), _xz(direction).normalized(), width, strength)
+
+
+func _add_drip_ripple(point: Vector3) -> void:
+	if _history.size() < HISTORY_LIMIT - ACTION_RIPPLE_RESERVE and is_water_at(point):
+		_deposit_ripple(_xz(point), _wind, 0.14, 0.034)
 
 
 func add_surface_break(point: Vector3, direction: Vector3, size: float, delay: float, kind: int) -> void:

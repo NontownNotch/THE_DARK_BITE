@@ -1,10 +1,17 @@
 shader_type spatial;
 render_mode cull_disabled, diffuse_lambert_wrap;
 
+#include "res://scenes/environment/valley_wind.gdshaderinc"
+
 uniform sampler2D leaf_color : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform sampler2D leaf_opacity : filter_linear_mipmap_anisotropic, repeat_disable;
 uniform sampler2D leaf_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform sampler2D leaf_arm : filter_linear_mipmap_anisotropic, repeat_disable;
+
+void vertex() {
+	float crown = smoothstep(1.0, 12.0, VERTEX.y);
+	VERTEX += wind_displacement(VERTEX, MODEL_MATRIX, crown, crown, 0.035, 0.24, 0.0);
+}
 
 void fragment() {
 	vec3 color = texture(leaf_color, UV).rgb;
