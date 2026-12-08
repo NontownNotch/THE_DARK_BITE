@@ -20,6 +20,8 @@ const Daylight = preload("res://scenes/environment/valley_daylight.gd")
 @export var mother_p13_pose_settings: Resource = preload("res://resources/animal/p13_terrain_pose.tres")
 @export var mother_bite_settings: Resource = preload("res://resources/animal/guard_mother_bite_settings.tres")
 @export var reunion_radius_m := 3.2
+@export var unguarded_juvenile_attack_radius_m := 8.0
+@export var unguarded_juvenile_attack_extra_seconds := 5.0
 @export var pursuit_distance_m := 8.0
 @export var pursuit_seconds := 4.0
 @export_range(0.0, 1.0, 0.01) var pursuit_alignment := 0.75
@@ -120,6 +122,8 @@ func _ready() -> void:
 	if _opening == null:
 		mother_actions.bind(mother, gateway, map, map.water_plane, _can_splash, map.allows_water_move,
 			mother_p06_visual_scale, mother_p06_body_width_scale, mother_p06_body_z_bounds_m, true)
+		mother._motor.use_chamfered_swim_torso()
+		$CameraRig.bind_attack_view(mother_actions.is_biting, mother_actions.attack_view_anchor())
 	else:
 		mother_actions.bind(mother, gateway, null, _opening.get_node("Bay/Water/Surface"),
 			_opening._in_water, _opening._allows_water_move, _opening.mother_visual_scale,
@@ -190,6 +194,7 @@ func open_encounter_area(path: Curve3D) -> void:
 	routes.configure_guard_graph(map.terrain)
 	routes.add_connected_channel(path)
 	mother._motor.enable_connected_swim()
+	mother._motor.use_chamfered_swim_torso()
 	mother._motor.restrict_to_water(_opening._allows_water_move)
 	splash.zones = map
 	splash.targets = []
@@ -491,6 +496,12 @@ func guard_status() -> Dictionary:
 ## The round gate. Tegu producers also need alarm.can_spawn_tegu().
 func can_spawn() -> bool:
 	return (_opening == null or opening_completed) and life.active and not _restart_pending
+
+
+func unguarded_juvenile_attack_delay() -> float:
+	if juvenile_group.is_mother_near(unguarded_juvenile_attack_radius_m):
+		return 0.0
+	return maxf(0.0, unguarded_juvenile_attack_extra_seconds)
 
 
 func toggle_fear_preview() -> void:

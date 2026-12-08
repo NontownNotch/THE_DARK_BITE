@@ -11,6 +11,7 @@ const RiverWater := preload("res://scenes/environment/river_water.gd")
 const RiverbankShell := preload("res://scenes/environment/riverbank_shell.gd")
 const RiverbankDetails := preload("res://scenes/environment/riverbank_details.gd")
 const SilhouetteTree := preload("res://assets/environment/flooded_valley/silhouette_tree.glb")
+const Finish := preload("res://scenes/environment/valley_forest_finish.gd")
 
 @export var dress_guard := false
 @export var dusk_gap := Vector2(35.0, -24.0)
@@ -38,8 +39,8 @@ func _ready() -> void:
 	stem.roughness = 0.76
 	var pad := stem.duplicate() as StandardMaterial3D
 	pad.cull_mode = BaseMaterial3D.CULL_DISABLED
-	pad.roughness = 0.48
-	pad.metallic_specular = 0.34
+	pad.roughness = 0.63
+	pad.metallic_specular = 0.21
 	var rear_bank := get_node("FarForest")
 	var fallen_log := get_node_or_null("D_LogJunction/WindthrownRootPlate/ScannedBreak")
 	var dead_bark := bark.duplicate() as ShaderMaterial
@@ -71,7 +72,7 @@ func _ready() -> void:
 				part.material_override = stem
 			&"WaterLeaves":
 				part.material_override = pad
-				part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				part.global_position.y -= 0.018
 			&"Mud":
 				part.material_override = mud
 		if String(part.name).begins_with("fern_02_"):
@@ -79,8 +80,7 @@ func _ready() -> void:
 				fern_finish = part.get_active_material(0).duplicate() as StandardMaterial3D
 				fern_finish.albedo_color = Color(0.69, 0.72, 0.69)
 			part.material_override = fern_finish
-		if rear_bank.is_ancestor_of(part):
-			part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		Finish.set_mesh_budget(part, rear_bank)
 		if fallen_log != null and fallen_log.is_ancestor_of(part):
 			part.material_override = dead_bark
 	if dress_guard and not Engine.is_editor_hint():
@@ -88,6 +88,10 @@ func _ready() -> void:
 		var guard := get_parent().get_parent()
 		if guard._opening == null:
 			guard.ready.connect(func(): RiverWater.mount(water_plane, self, guard), CONNECT_ONE_SHOT)
+	if not Engine.is_editor_hint():
+		Finish.hang_canopy_shadows(self, rear_bank)
+		# The join seats the trees and assigns their wind materials before batching.
+		Finish.batch_forest.call_deferred(self, rear_bank)
 
 
 func _dress_guard_terrain(soil: ShaderMaterial, bark: ShaderMaterial, crown: ShaderMaterial) -> void:
@@ -112,6 +116,7 @@ func _dress_guard_terrain(soil: ShaderMaterial, bark: ShaderMaterial, crown: Sha
 	_break_rim_silhouette(rim, bark, crown)
 	_add_silt_bed(plane, soil)
 	_dress_guard_shore(riverbank, shell.get_node("WetlandDetail"), soil, bark)
+	_finish_guard_shore(riverbank)
 	for proxies in ["Roots", "Logs"]:
 		for body: StaticBody3D in terrain.get_node(proxies).get_children():
 			body.get_node("Trunk").hide()
@@ -144,7 +149,25 @@ func _break_rim_silhouette(rim: RiverbankShell, bark: Material, crown: Material)
 					part.material_override = ScannedLeaf
 				_:
 					part.material_override = bark
-			part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			Finish.set_mesh_budget(part, grove)
+
+
+func _finish_guard_shore(bank: RiverbankShell) -> void:
+	for region: Node3D in get_children():
+		if not String(region.name).contains("_") or region.name == &"FarForest":
+			continue
+		Finish.seat_along_bank(region, self, bank)
+	Finish.plant_banks(self, bank, [
+		[Vector2(-9.2, 5.0), 0.73], [Vector2(6.8, 6.1), 0.85],
+		[Vector2(-24.2, -10.6), 1.27], [Vector2(-26.1, -14.3), 1.14],
+		[Vector2(-25.4, -20.7), 1.31], [Vector2(-23.2, -22.7), 1.0],
+		[Vector2(-32.9, -9.8), 1.15], [Vector2(-32.0, -4.5), 1.28],
+		[Vector2(34.4, -13.8), 0.89], [Vector2(36.7, -8.2), 1.06],
+		[Vector2(-7.5, -32.5), 0.77], [Vector2(-13.6, -39.7), 0.87],
+		[Vector2(-12.6, -46.0), 0.57], [Vector2(21.0, -42.9), 0.75],
+		[Vector2(9.2, -50.2), 0.79], [Vector2(2.5, -52.2), 1.0],
+		[Vector2(-28.3, 1.5), 0.92], [Vector2(-29.7, 3.3), 1.05],
+	])
 
 
 func _bank_character(point: Vector3) -> Vector3:

@@ -351,16 +351,23 @@ func _check_huddle_activity(center: Vector3) -> void:
 
 func _check_outlines(enabled: bool) -> void:
 	var outline = _guard.get_node("JuvenileAlarmOutline")
+	var forest := _guard.get_node("TerrainRoot/FloodedValleyArt") as Node3D
+	var forest_geometry := forest.find_children("*", "GeometryInstance3D", true, false)
 	_check(outline.visible == enabled and outline._masks.size() == 5, "one silhouette target per juvenile")
 	for index in 5:
-		var mode := SubViewport.UPDATE_ALWAYS if enabled else SubViewport.UPDATE_DISABLED
+		var mode := SubViewport.UPDATE_ALWAYS if outline._outlines[index].visible else SubViewport.UPDATE_DISABLED
 		var camera: Camera3D = outline._cameras[index]
 		var display: Node3D = _guard._juvenile_displays[index]
 		var meshes := display.find_children("*", "MeshInstance3D", true, false)
 		var skinned := meshes.any(func(mesh: MeshInstance3D):
 			return mesh.skin != null and (mesh.layers & camera.cull_mask) != 0)
-		_check(outline._masks[index].render_target_update_mode == mode and skinned,
+		_check(outline._masks[index].render_target_update_mode == mode and skinned
+			and bool(outline._selected[index]) == enabled,
 			"outline %d uses live skinned geometry and tracks alarm state" % index)
+		if enabled:
+			_check(not forest_geometry.any(func(part: GeometryInstance3D):
+				return (part.layers & camera.cull_mask) != 0),
+				"outline %d excludes forest geometry" % index)
 
 
 func _check_respite(expected: float) -> void:

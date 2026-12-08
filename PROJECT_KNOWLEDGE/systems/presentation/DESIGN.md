@@ -2,7 +2,9 @@
 
 ## 给设计者 · 守护副本
 
-镜头跟随母鳄，方向键可以看四周。按 M 看场上有哪些动物和目前的情境。母鳄和幼体群上方会同时显示血量，幼体群共用一条，随着五只幼体移动。重开回到母鳄的起点视角。
+镜头跟随母鳄，方向键可以看四周。守护副本的 B、G 区沿用常规跟随构图，遇障碍仍会缩臂。按 M 看场上有哪些动物和目前的情境。母鳄和幼体群上方会同时显示血量，幼体群共用一条，随着五只幼体移动。重开回到母鳄的起点视角。
+
+咬击时，开场和守护的跟随镜头平滑移到母鳄头后上方，沿她的朝向低角度看出去。机位留出靠前的背部，较宽的视野带入两侧环境。收招后镜头在近处停留片刻，再拉回。树根或洞顶阻挡近头取景时，镜头回到常规跟随。
 五只幼体头部露出水面，腹部、四肢和尾巴浸在水里。前游时尾波从尾根传到尾尖，四肢交替拨水，头和颈也会轻摆。停下会转头打量，转向时吻部和身体一同弯转。受惊先急缩，随后保持身子沉低、四肢收拢、尾巴弯曲。按 C 近看第一只，再按 C 回到原镜头。F7 切换受惊。致命一击后，母鳄倒下留在原处。若最后一击咬中幼体，被咬的那只侧倒、垂头、停止划水，其他幼体仍活着。重开恢复。
 
 遇险时，即使隔着石岸也能看到五只幼体各自的橙色外轮廓。危险解除后轮廓消失。试玩菜单用文字区分弱警报、强警报和轻柔团聚。
@@ -32,7 +34,7 @@ G03 的轮廓逐只跟随实际骨骼模型，隔离各自深度，危险解除�
 - **物种动作（P06、P09、P10、P14）**。母鳄轻转时小幅弯身，转得快时弯幅加大；静浮保留背尾摆放，主要抬吻端对齐水线。美洲豹在走、快走、跑和低身潜行之间切换，水中抬头划水。泰加蜥水面转弯时两侧划幅不同，先抬头警戒再短扑。主关卡可对比泰加蜥与幼体近似的头尾长度。
 - **地形和死亡（P13、P14）**。着地的脚尽量稳在支撑处，抬起来的脚保留原来的步态。胸与骨盆随坡轻微倾斜，入水或离地时渐退足部调整。启用组合表现时，豹和蜥在死亡动作末尾过渡到有限的自然下垂，水中可随浮力晃动。激水花时观察蓄势、压水和回姿三个阶段。
 - **镜头下怎样复核（P15）**。固定侧面观察直行、起停和转身，比较脚滑、尾根变形和水线；近拍闭颌、贴嘴、松口。已有坡面、水面及死亡重置实录可对照，逐镜头观感仍待验。
-- **独立浅湾跟随（O02）**。进入操作场景从母鳄身后看湾面，随移动和急转渐追朝向，岸边缩短镜头距离。F4 可切换俯视定位。跟随距离和俯角属于开场构图提案，实际画面由编辑器复核。
+- **独立浅湾跟随（O02）**。开场常规跟随与守护副本共用取景，从母鳄身后看湾面，随移动和急转渐追朝向，岸边缩短镜头距离。F4 可切换俯视定位。浅湾操作与完整开场隐藏场景内的地点文字和回程洞菱形，教学文字显示在屏幕界面。
 - **浅水甩水与护送（O06）**。豹偏头避开水花，随后回看甩水点。水面追赶时抬头划水，爪子留在水线下。五只幼体先后出发，在前方松散领路，进湾时逐只放慢并停稳。跟随镜头在护送时拉宽，交接照料后恢复平时的距离。
 - **白木救援（O04）**。首镜沿用普通跟随。母鳄和四只幼体同在豹岸浅滩。蜥在推镜途中出场，水中接近时与掉队幼体同框，警报用右上角字母和水纹。切回母鳄后渐暗暂停，显示「低头以前进」。母鳄停在蜥前时以同样方式暂停，显示「按下 L2 + R2 以攻击」。对应输入收起字幕并淡出暗层。命中时幼体起游，母鳄收招后留在原地。镜头继续跟随母鳄，蜥退开且幼体归队后，用居中的「（身后的幼体群发出警报）」占位。母鳄、幼体和蜥使用 Main 的模型与材质。
 - **教学暂停时的界面（O04）**。前进和咬合教学暂停时，母鳄、幼体和游玩镜头保持静止。界面继续刷新，摄像头预览仍更新，可分别用 F1 和 V 开关状态面板与预览。
@@ -303,10 +305,16 @@ Godot显示Python处理后的JPEG预览，不读取摄像头原始帧；预览�
 | <a id="par-presentation-animal_visual-model_tint"></a>**PAR-PRESENTATION-ANIMAL_VISUAL-MODEL_TINT**<br>动物展示着色<br>配置动物展示着色；适用对象与分支见来源、使用条件和关联公式。 | Color.WHITE → Color.WHITE | Main/MotherPlaceholder/VisualRoot=Color(0.5, 0.85, 1, 1); Main/EnemyPlaceholder/VisualRoot=Color(1, 0.42, 0.18, 1) | RGBA分量<br>UNKNOWN | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / OVERRIDDEN |
 | <a id="par-presentation-animal_visual-yaw_degrees"></a>**PAR-PRESENTATION-ANIMAL_VISUAL-YAW_DEGREES**<br>动物展示偏航角<br>配置动物展示偏航角；适用对象与分支见来源、使用条件和关联公式。 | 0.0 → 0.0 | Main/MotherPlaceholder/VisualRoot=180.0; Main/EnemyPlaceholder/VisualRoot=180.0 | degree<br>UNKNOWN | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / OVERRIDDEN |
 | <a id="par-presentation-camera_rig-anticipation_seconds"></a>**PAR-PRESENTATION-CAMERA_RIG-ANTICIPATION_SECONDS**<br>运动前瞻时间<br>配置运动前瞻时间；适用对象与分支见来源、使用条件和关联公式。 | 0.6 → 0.6 | Main/CameraRig=0.6 | s<br>0.0…1.5 | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / VERIFIED |
-| <a id="par-presentation-camera_rig-body_screen_bottom"></a>**PAR-PRESENTATION-CAMERA_RIG-BODY_SCREEN_BOTTOM**<br>母体屏幕底部比例<br>配置母体屏幕底部比例；适用对象与分支见来源、使用条件和关联公式。 | 0.96 → 0.96 | Main/CameraRig=0.96 | UNKNOWN<br>0.6…1.0 | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / VERIFIED |
+| <a id="par-presentation-camera_rig-attack_view_fov_degrees"></a>**PAR-PRESENTATION-CAMERA_RIG-ATTACK_VIEW_FOV_DEGREES**<br>咬击镜头目标视场角<br>跟随镜头进入咬击近景时扩宽画面。 | 82.0 → 82.0 | 三入口常规 75°，咬击满权重时 82°，拉回恢复 75°。实窗观感 UNVERIFIED。 | degree<br>50.0…100.0 | ↑咬击时纳入更宽的画面<br>↓收窄至常规视场角为止 | PROPOSED / VERIFIED |
+| <a id="par-presentation-camera_rig-attack_view_hold_seconds"></a>**PAR-PRESENTATION-CAMERA_RIG-ATTACK_VIEW_HOLD_SECONDS**<br>咬击镜头回镜前停留<br>咬击结束到开始拉回的停留时长。 | 0.4 → 0.4 | 三入口逐帧看到收招后先停留约 0.4 s，再拉回。遮挡或切到俯视会结束停留。实窗观感 UNVERIFIED。 | s<br>0.0…2.0 | ↑更晚开始拉回<br>↓更早开始拉回 | PROPOSED / VERIFIED |
+| <a id="par-presentation-camera_rig-attack_view_offset_m"></a>**PAR-PRESENTATION-CAMERA_RIG-ATTACK_VIEW_OFFSET_M**<br>咬击视角头后偏移<br>从头部拟合包络的顶部后缘上抬并后移镜头。 | Vector3(0.0, 0.65, 1.1) → Vector3(0.0, 0.65, 1.1) | 三入口满权重时镜头位于母鳄原点上方约 0.695 m、前方约 1.20 m。实窗观感 UNVERIFIED。 | m（母鳄局部 x/y/z）<br>UNKNOWN | ↑正 y 抬高，正 z 向后，正 x 向右<br>↓对应方向反向移动 | PROPOSED / VERIFIED |
+| <a id="par-presentation-camera_rig-attack_view_pitch_degrees"></a>**PAR-PRESENTATION-CAMERA_RIG-ATTACK_VIEW_PITCH_DEGREES**<br>咬击视角俯角<br>在攻击近头镜头中朝母鳄前方轻微向下看。 | 8.0 → 8.0 | 三入口满权重实际读数约 8.01°–8.02°向下。 实窗观感 UNVERIFIED。 | degree<br>0.0…25.0 | ↑朝水面更低<br>↓更接近水平 | PROPOSED / VERIFIED |
+| <a id="par-presentation-camera_rig-attack_view_return_seconds"></a>**PAR-PRESENTATION-CAMERA_RIG-ATTACK_VIEW_RETURN_SECONDS**<br>退出咬击视角时间<br>从开始拉回到恢复平常取景的过渡时长。 | 1.0 → 1.0 | 三入口从完整头后机位用 60 帧恢复常规臂长，采样频率为 60 Hz。实窗观感 UNVERIFIED。 | s<br>0.05…2.0 | ↑回归更慢<br>↓回归更快 | CONFIRMED：1.0 / VERIFIED |
+| <a id="par-presentation-camera_rig-attack_view_transition_seconds"></a>**PAR-PRESENTATION-CAMERA_RIG-ATTACK_VIEW_TRANSITION_SECONDS**<br>进入咬击视角时间<br>咬击开始后进入近头取景的过渡时长。 | 1.0 → 1.0 | 三入口在生产咬击结束前到达头后机位，咬合期间吻尖拟合点入画。实窗观感 UNVERIFIED。 | s<br>0.05…2.0 | ↑进入更慢<br>↓进入更快 | CONFIRMED：1.0 / VERIFIED |
+| <a id="par-presentation-camera_rig-body_screen_bottom"></a>**PAR-PRESENTATION-CAMERA_RIG-BODY_SCREEN_BOTTOM**<br>母体屏幕底部比例<br>配置母体屏幕底部比例；适用对象与分支见来源、使用条件和关联公式。 | 0.96 → 0.96 | 开场操作 / 完整开场 / 独立守护=0.96; Main/CameraRig=0.96 | UNKNOWN<br>0.6…1.0 | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / VERIFIED |
 | <a id="par-presentation-camera_rig-collision_margin"></a>**PAR-PRESENTATION-CAMERA_RIG-COLLISION_MARGIN**<br>碰撞查询安全边距<br>配置碰撞查询安全边距；适用对象与分支见来源、使用条件和关联公式。 | 0.12 → 0.12 | Main/CameraRig=0.12 | m（按当前世界坐标约定）<br>0.01…0.5 | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / VERIFIED |
 | <a id="par-presentation-camera_rig-collision_radius"></a>**PAR-PRESENTATION-CAMERA_RIG-COLLISION_RADIUS**<br>镜头扫掠球半径<br>配置镜头扫掠球半径；适用对象与分支见来源、使用条件和关联公式。 | 0.35 → 0.35 | Main/CameraRig=0.35 | m（按当前世界坐标约定）<br>0.1…1.0 | ↑扩大对应查询/到达/影响范围；不同用途对难度可能相反，按公式判断。<br>↓缩小对应范围；可能改变识别、退出证明或可达性。 | UNKNOWN / VERIFIED |
-| <a id="par-presentation-camera_rig-default_profile"></a>**PAR-PRESENTATION-CAMERA_RIG-DEFAULT_PROFILE**<br>默认镜头距离/俯角/前探<br>配置默认镜头距离/俯角/前探；适用对象与分支见来源、使用条件和关联公式。 | Vector3(4.2, 0.0, 1.2) → Vector3(4.2, 0.0, 1.2) | Main/CameraRig=Vector3(4.2, 0, 1.2); O02 独立浅湾键盘定向=Vector3(8.0, 0.0, 1.4); O06 独立开场护送游行=Vector3(11.0, 0.0, 1.4) | 混合/世界坐标；分量见源属性语义<br>UNKNOWN | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / VERIFIED |
+| <a id="par-presentation-camera_rig-default_profile"></a>**PAR-PRESENTATION-CAMERA_RIG-DEFAULT_PROFILE**<br>默认镜头距离/俯角/前探<br>配置默认镜头距离/俯角/前探；适用对象与分支见来源、使用条件和关联公式。 | Vector3(4.2, 0.0, 1.2) → Vector3(4.2, 0.0, 1.2) | 开场护送=Vector3(7.2, 0.0, 1.2); 开场操作 / 完整开场 / 独立守护=Vector3(4.2, 0.0, 1.2); Main/CameraRig=Vector3(4.2, 0, 1.2); 历史 O02 浅湾=Vector3(8.0, 0.0, 1.4); 历史 O06 护送=Vector3(11.0, 0.0, 1.4); 守护独立及接续预览=Vector3(4.2, 0.0, 1.2); 守护独立及接续预览=Vector3(4.2, 0.0, 1.2) | 混合/世界坐标；分量见源属性语义<br>UNKNOWN | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / VERIFIED |
 | <a id="par-presentation-camera_rig-extend_response"></a>**PAR-PRESENTATION-CAMERA_RIG-EXTEND_RESPONSE**<br>镜头伸臂响应系数<br>配置镜头伸臂响应系数；适用对象与分支见来源、使用条件和关联公式。 | 1.1 → 1.1 | Main/CameraRig=1.1 | UNKNOWN<br>0.1…10.0 | ↑相应速度/变化率/幅度更高；须区分控制输入、角色速度和反馈幅度。<br>↓相应变化更慢/更弱；实际结果还受限幅、状态、碰撞约束。 | UNKNOWN / VERIFIED |
 | <a id="par-presentation-camera_rig-focus_height"></a>**PAR-PRESENTATION-CAMERA_RIG-FOCUS_HEIGHT**<br>镜头焦点高度<br>配置镜头焦点高度；适用对象与分支见来源、使用条件和关联公式。 | 0.1 → 0.1 | Main/CameraRig=0.1 | m（按当前世界坐标约定）<br>0.05…3.0 | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / VERIFIED |
 | <a id="par-presentation-camera_rig-follow_response"></a>**PAR-PRESENTATION-CAMERA_RIG-FOLLOW_RESPONSE**<br>跟随响应系数<br>配置跟随响应系数；适用对象与分支见来源、使用条件和关联公式。 | 2.0 → 2.0 | Main/CameraRig=2.0 | UNKNOWN<br>0.1…20.0 | ↑相应速度/变化率/幅度更高；须区分控制输入、角色速度和反馈幅度。<br>↓相应变化更慢/更弱；实际结果还受限幅、状态、碰撞约束。 | UNKNOWN / VERIFIED |
@@ -331,7 +339,7 @@ Godot显示Python处理后的JPEG预览，不读取摄像头原始帧；预览�
 | <a id="par-presentation-camera_rig-narrow_body_crop"></a>**PAR-PRESENTATION-CAMERA_RIG-NARROW_BODY_CROP**<br>窄区后半身裁切比例<br>配置窄区后半身裁切比例；适用对象与分支见来源、使用条件和关联公式。 | 0.5 → 0.5 | Main/CameraRig=0.5 | UNKNOWN<br>0.0…0.8 | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / VERIFIED |
 | <a id="par-presentation-camera_rig-nest_profile"></a>**PAR-PRESENTATION-CAMERA_RIG-NEST_PROFILE**<br>巢区镜头距离/俯角/前探<br>配置巢区镜头距离/俯角/前探；适用对象与分支见来源、使用条件和关联公式。 | Vector3(4.0, 0.0, 1.0) → Vector3(4.0, 0.0, 1.0) | Main/CameraRig=Vector3(4, 0, 1) | 混合/世界坐标；分量见源属性语义<br>UNKNOWN | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / VERIFIED |
 | <a id="par-presentation-camera_rig-obstruction_reserve"></a>**PAR-PRESENTATION-CAMERA_RIG-OBSTRUCTION_RESERVE**<br>镜头障碍预留缩臂长度<br>配置镜头障碍预留缩臂长度；适用对象与分支见来源、使用条件和关联公式。 | 0.7 → 0.7 | Main/CameraRig=0.7 | UNKNOWN<br>0.0…2.0 | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / VERIFIED |
-| <a id="par-presentation-camera_rig-pitch_degrees"></a>**PAR-PRESENTATION-CAMERA_RIG-PITCH_DEGREES**<br>镜头基础俯角<br>配置镜头基础俯角；适用对象与分支见来源、使用条件和关联公式。 | 20.0 → 20.0 | Main/CameraRig=20.0 | degree<br>10.0…80.0 | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / VERIFIED |
+| <a id="par-presentation-camera_rig-pitch_degrees"></a>**PAR-PRESENTATION-CAMERA_RIG-PITCH_DEGREES**<br>镜头基础俯角<br>配置镜头基础俯角；适用对象与分支见来源、使用条件和关联公式。 | 20.0 → 20.0 | 开场操作 / 完整开场 / 独立守护=20; Main/CameraRig=20.0 | degree<br>10.0…80.0 | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / VERIFIED |
 | <a id="par-presentation-camera_rig-profile_response"></a>**PAR-PRESENTATION-CAMERA_RIG-PROFILE_RESPONSE**<br>区域镜头配置响应系数<br>配置区域镜头配置响应系数；适用对象与分支见来源、使用条件和关联公式。 | 1.4 → 1.4 | Main/CameraRig=1.4 | UNKNOWN<br>0.1…20.0 | ↑相应速度/变化率/幅度更高；须区分控制输入、角色速度和反馈幅度。<br>↓相应变化更慢/更弱；实际结果还受限幅、状态、碰撞约束。 | UNKNOWN / VERIFIED |
 | <a id="par-presentation-camera_rig-release_delay"></a>**PAR-PRESENTATION-CAMERA_RIG-RELEASE_DELAY**<br>离开遮挡后伸臂等待<br>配置离开遮挡后伸臂等待；适用对象与分支见来源、使用条件和关联公式。 | 0.3 → 0.3 | Main/CameraRig=0.3 | s<br>0.0…2.0 | ↑相应动作/更新更迟或更少；与其他阶段总时长同时约束。<br>↓更早/更频繁；不保证能绕过其他冷却或释放门槛。 | UNKNOWN / VERIFIED |
 | <a id="par-presentation-camera_rig-retract_response"></a>**PAR-PRESENTATION-CAMERA_RIG-RETRACT_RESPONSE**<br>镜头缩臂响应系数<br>配置镜头缩臂响应系数；适用对象与分支见来源、使用条件和关联公式。 | 4.0 → 4.0 | Main/CameraRig=4.0 | UNKNOWN<br>0.1…30.0 | ↑相应速度/变化率/幅度更高；须区分控制输入、角色速度和反馈幅度。<br>↓相应变化更慢/更弱；实际结果还受限幅、状态、碰撞约束。 | UNKNOWN / VERIFIED |
@@ -379,13 +387,13 @@ Godot显示Python处理后的JPEG预览，不读取摄像头原始帧；预览�
 | <a id="par-presentation-objective_ui-panel_bottom_margin"></a>**PAR-PRESENTATION-OBJECTIVE_UI-PANEL_BOTTOM_MARGIN**<br>目标面板下边距<br>配置目标面板下边距；适用对象与分支见来源、使用条件和关联公式。 | 104.0 → 104.0 | Main/ObjectiveUI=104.0 | UNKNOWN<br>UNKNOWN | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / VERIFIED |
 | <a id="par-presentation-objective_ui-panel_height"></a>**PAR-PRESENTATION-OBJECTIVE_UI-PANEL_HEIGHT**<br>目标面板高度<br>配置目标面板高度；适用对象与分支见来源、使用条件和关联公式。 | 80.0 → 80.0 | Main/ObjectiveUI=80.0 | m（按当前世界坐标约定）<br>UNKNOWN | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / VERIFIED |
 | <a id="par-presentation-opening-alarm-push-seconds"></a>**PAR-PRESENTATION-OPENING-ALARM-PUSH-SECONDS**<br>白木警报推镜时长<br>从实时跟随镜头推近幼体和蜥，蜥到位时即时交回跟随。 | 5.6 → 5.6 | 5.6 s。镜头先行，蜥的出场延迟由原路线和游速推导。完成推镜后仍在蜥就位同帧交回跟随。 | s<br>UNKNOWN | ↑推镜更慢<br>↓推镜更快 | PROPOSED / IMPLEMENTED |
-| <a id="par-presentation-opening-escort-camera-extra-arm-m"></a>**PAR-PRESENTATION-OPENING-ESCORT-CAMERA-EXTRA-ARM-M**<br>开场护送镜头加宽的目标臂长<br>五只幼体领路时，增加已有跟随镜头的目标臂长。 | 3.0 → 3.0 | 目标臂长 8.0 + 3.0 = 11.0 m；实际防碰撞收缩与视觉构图 UNVERIFIED。 | m<br>UNKNOWN | ↑UNKNOWN<br>↓UNKNOWN | PROPOSED / IMPLEMENTED |
+| <a id="par-presentation-opening-escort-camera-extra-arm-m"></a>**PAR-PRESENTATION-OPENING-ESCORT-CAMERA-EXTRA-ARM-M**<br>开场护送镜头加宽的目标臂长<br>五只幼体领路时，增加已有跟随镜头的目标臂长。 | 3.0 → 3.0 | 目标臂长 4.2 + 3.0 = 7.2 m；实际收缩和窗口构图 UNVERIFIED。 | m<br>UNKNOWN | ↑UNKNOWN<br>↓UNKNOWN | PROPOSED / IMPLEMENTED |
 | <a id="par-presentation-opening-forward-dim-fade-seconds"></a>**PAR-PRESENTATION-OPENING-FORWARD-DIM-FADE-SECONDS**<br>开场教学暗层渐变时长<br>前进和咬合教学暂停都使用同样的暗层渐入和渐出时长。 | 0.4 → 0.4 | 使用正弦缓动。切回或到位后先留一帧，再用 0.4 s 渐暗。对应操作立即恢复，暗层在 0.4 s 内退去。 | s<br>UNKNOWN | ↑渐变更慢<br>↓渐变更快 | PROPOSED / IMPLEMENTED |
 | <a id="par-presentation-opening-forward-dim-opacity"></a>**PAR-PRESENTATION-OPENING-FORWARD-DIM-OPACITY**<br>开场教学暗层不透明度<br>前进和咬合教学暂停时将整幅画面压暗，保留顶部教学字幕的原亮度。 | 0.55 → 0.55 | 切回母鳄暂停及母鳄到达咬合位暂停共用此峰值。恢复时从当前透明度淡出，重开或离场清理。 | normalized opacity<br>0.0…1.0 | ↑底图变暗<br>↓保留更多底图亮度 | PROPOSED / IMPLEMENTED |
 | <a id="par-presentation-opening-junction-lookback-blend-seconds"></a>**PAR-PRESENTATION-OPENING-JUNCTION-LOOKBACK-BLEND-SECONDS**<br>避难湾回望的单侧过渡时长<br>控制从跟随转向回望及回到跟随各自的过渡时长。 | 1.25 → 1.25 | 两侧各 1.25 s。回镜等实际到位，正常回放中的稳定取景会延长。窗口观感 UNVERIFIED。 | s<br>UNKNOWN | ↑UNKNOWN<br>↓UNKNOWN | PROPOSED / VERIFIED |
 | <a id="par-presentation-opening-junction-lookback-camera-offset"></a>**PAR-PRESENTATION-OPENING-JUNCTION-LOOKBACK-CAMERA-OFFSET**<br>避难湾回望取景偏移<br>从豹眼与回程洞口的中点向西抬高并退开布置取景位置。 | [-3.5,4.6,8] → [-3.5,4.6,8] | 提前到湾内回望后，回放仍确认豹和回程洞口进入取景，豹与镜头间无遮挡。 | m<br>UNKNOWN | ↑UNKNOWN<br>↓UNKNOWN | PROPOSED / VERIFIED |
 | <a id="par-presentation-opening-rescue-alarm-caption-pixel-size"></a>**PAR-PRESENTATION-OPENING-RESCUE-ALARM-CAPTION-PIXEL-SIZE**<br>白木警报字幕字像素尺寸<br>历史头顶字幕尺寸。当前用屏幕字母 A 和水纹。 | 0.009 → N/A，已停用 | 历史头顶字幕尺寸。当前用屏幕字母 A 和水纹。 | m/pixel<br>UNKNOWN | ↑世界空间字幕加大<br>↓世界空间字幕缩小 | DEPRECATED / NOT_IMPLEMENTED |
-| <a id="par-presentation-opening-rescue-body-screen-bottom"></a>**PAR-PRESENTATION-OPENING-RESCUE-BODY-SCREEN-BOTTOM**<br>白木救援母体取景下沿<br>独立开场就绪时覆盖跟随镜头的母体构图。 | 0.76 → 0.76 | 独立开场键盘场景回归覆盖行为；节奏和观感由设计者验收（UNVERIFIED）。 | normalized screen y<br>UNKNOWN | ↑母体排在更靠画面下边<br>↓角色与动作更靠画面中央 | PROPOSED / IMPLEMENTED |
+| <a id="par-presentation-opening-rescue-body-screen-bottom"></a>**PAR-PRESENTATION-OPENING-RESCUE-BODY-SCREEN-BOTTOM**<br>白木救援母体取景下沿<br>历史开场常规跟随取景下沿。开场现继承 CameraRig 的共用值。 | 0.76 → N/A，已停用 | 原覆盖不再运行，开场现读取共享下沿 0.96。 | normalized screen y<br>UNKNOWN | ↑母体排在更靠画面下边<br>↓角色与动作更靠画面中央 | DEPRECATED / NOT_IMPLEMENTED |
 | <a id="par-presentation-opening-rescue-tegu-visual-scale"></a>**PAR-PRESENTATION-OPENING-RESCUE-TEGU-VISUAL-SCALE**<br>白木蜥骨架展示倍率<br>沿用 Main 的当前展示量级。只缩放开场展示骨架。 | 1.3 → 1.3 | 独立开场键盘场景回归覆盖行为；节奏和观感由设计者验收（UNVERIFIED）。 | ratio<br>UNKNOWN | ↑画面中的蜥更大<br>↓画面中的蜥更小 | PROPOSED / IMPLEMENTED |
 
 ### 类别 J
@@ -582,15 +590,15 @@ Godot显示Python处理后的JPEG预览，不读取摄像头原始帧；预览�
 
 #### F-CAMERA-LIMIT — 观察角被实际镜头视场裁剪
 
-可观察偏角要扣掉镜头本身画面角宽，不一定能达到Inspector上限。
+可观察偏角要扣掉镜头本身画面角宽。咬击视场角渐变时也按实际投影裁剪。
 
 计算顺序：vertical_half=atan(1/projection.y.y); pitch_limit=max(0,mother_vertical_view/2-vertical_half); yaw_half=max over side=±1 of atan2(abs(ray.x),-ray.z), ray=pitch_basis*(1/projection.x.x,side/projection.y.y,-1); yaw_limit=max(0,mother_view/2-yaw_half); 手动yaw偏移限min(look_max,yaw_limit)；手动pitch先限look_pitch_max，再连同基础俯角按pitch_limit裁剪
 
 取整：先角度换算再限幅，具体横纵取决于实际视口。限制：以表达式中的clamp/min/max及使用条件为准。条件：需实际视口和镜头FOV；例子是说明，非固定当前FOV换算结果。
 
-例子：水平视域若为160°且投影边角算得半角60°，总朝向余量20°；它可能小于look_max=24°。垂直还要计入基础俯角，不能直接把总视域余量当上下手动偏角。
+例子：水平视域若为160°且投影边角算得半角60°，总朝向余量20°。垂直视域为140°时，镜头垂直视场角由75°加宽至82°，基础俯角与手动俯仰共同使用的余量由32.5°降为29°。
 
-输入参数ID：PAR-PRESENTATION-CAMERA_RIG-MOTHER_VIEW_DEGREES、PAR-PRESENTATION-CAMERA_RIG-MOTHER_VERTICAL_VIEW_DEGREES、PAR-PRESENTATION-CAMERA_RIG-LOOK_MAX_DEGREES、PAR-PRESENTATION-CAMERA_RIG-LOOK_PITCH_MAX_DEGREES、PAR-PRESENTATION-ENGINE-CAMERA_FOV。输出是上述表达式的结果；不是另一个独立维护的配置值。
+输入参数ID：PAR-PRESENTATION-CAMERA_RIG-MOTHER_VIEW_DEGREES、PAR-PRESENTATION-CAMERA_RIG-MOTHER_VERTICAL_VIEW_DEGREES、PAR-PRESENTATION-CAMERA_RIG-LOOK_MAX_DEGREES、PAR-PRESENTATION-CAMERA_RIG-LOOK_PITCH_MAX_DEGREES、PAR-PRESENTATION-ENGINE-CAMERA_FOV、PAR-PRESENTATION-CAMERA_RIG-ATTACK_VIEW_FOV_DEGREES。输出是上述表达式的结果；不是另一个独立维护的配置值。
 
 代码来源：scripts/level01/camera_rig.gd:_view_yaw_limit/_view_pitch_limit。公式状态：UNKNOWN；UNVERIFIED（除另列启动采样值外）。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
 
@@ -607,6 +615,20 @@ Godot显示Python处理后的JPEG预览，不读取摄像头原始帧；预览�
 输入参数ID：PAR-PRESENTATION-CAMERA_RIG-FOLLOW_RESPONSE、PAR-PRESENTATION-CAMERA_RIG-ROTATION_RESPONSE、PAR-PRESENTATION-CAMERA_RIG-PROFILE_RESPONSE、PAR-PRESENTATION-CAMERA_RIG-LOOK_PITCH_RESPONSE、PAR-PRESENTATION-CAMERA_RIG-LOOK_PITCH_DISPLAY_SPEED、PAR-PRESENTATION-CAMERA_RIG-LOOK_IDLE_SECONDS、PAR-PRESENTATION-CAMERA_RIG-LOOK_PITCH_CENTER_SPEED_DEGREES、PAR-PRESENTATION-CAMERA_RIG-MAX_PITCH_FRAME_SECONDS。输出是上述表达式的结果；不是另一个独立维护的配置值。
 
 代码来源：scripts/level01/camera_rig.gd:_physics_process/_advance_look/_process。公式状态：UNKNOWN；UNVERIFIED（除另列启动采样值外）。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
+
+#### F-CAMERA-ATTACK-VIEW — 母鳄咬击近头取景
+
+常规跟随相机读取既有咬击状态，以母鳄朝向呈现出招过程。
+
+计算顺序：local_mount = Vector3(0, head_AABB.end.y, head_AABB.end.z) × visual_scale + attack_view_offset_m；near = 跟随镜头当前启用且近头无障碍且 (咬击中或停留剩余 > 0)；p = move_toward(p, near, dt / max(过渡时长, 0.001 s))；w = smoothstep(0, 1, p)；pivot = lerp(常规安全候选, mother.to_global(local_mount), w)；目标臂长 = 常规目标臂长 × (1 − w)；FOV = lerp(常规FOV, max(常规FOV, attack_view_fov_degrees), w)。
+
+取整：m、s、度。逐物理帧推进权重，显示俯角按原弧度限制。。限制：0 ≤ p,w ≤ 1。镜头俯仰沿用视域包络；场景可用距离仍受障碍限制。。条件：浅湾操作、完整开场和守护中处于当前跟随镜头。开场接续守护复用同一镜头。。
+
+例子：模型倍率 2.5 时，头后参考点 z = −0.920 × 2.5 = −2.30 m，加上 1.10 m 后向偏移，咬击镜头局部目标为 (0, 0.695, −1.20) m，比原机位后移 0.40 m。满权重视场角 82°。推近及拉回各 1.00 s，咬击结束后停留约 0.40 s。
+
+输入参数ID：PAR-PRESENTATION-CAMERA_RIG-ATTACK_VIEW_OFFSET_M、PAR-PRESENTATION-CAMERA_RIG-ATTACK_VIEW_PITCH_DEGREES、PAR-PRESENTATION-CAMERA_RIG-ATTACK_VIEW_FOV_DEGREES、PAR-PRESENTATION-CAMERA_RIG-ATTACK_VIEW_TRANSITION_SECONDS、PAR-PRESENTATION-CAMERA_RIG-ATTACK_VIEW_RETURN_SECONDS、PAR-PRESENTATION-CAMERA_RIG-ATTACK_VIEW_HOLD_SECONDS、PAR-PRESENTATION-ENGINE-CAMERA_FOV、PAR-WORLD-P11-HULL-CAIMAN、PAR-PRESENTATION-OPENING-P06-VISUAL-SCALE、PAR-PRESENTATION-MAIN-MOTHER-P06-VISUAL-SCALE、PAR-PRESENTATION-CAMERA_RIG-COLLISION_RADIUS、PAR-PRESENTATION-CAMERA_RIG-COLLISION_MARGIN、PAR-WORLD-P06-ATTACK-MOTION。输出是上述表达式的结果；不是另一个独立维护的配置值。
+
+代码来源：scripts/level01/camera_rig.gd:_physics_process/_limit_view_pitch；scripts/guard_loop/guard_mother_actions.gd:is_biting/attack_view_anchor；resources/animal/p11_collision_fit.tres。公式状态：PROPOSED；三入口近头取景定向验证通过；实窗观感 UNVERIFIED。。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
 
 #### F-SCENE-COLLISION — 展示缩放不等于碰撞缩放
 

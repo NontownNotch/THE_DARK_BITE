@@ -45,12 +45,12 @@ embedded_bank_placements = Dictionary[String, Vector3]({
 [node name="OpeningOutskirts" parent="." instance=ExtResource("8_outskirts")]
 
 [node name="Whitewood" parent="." instance=ExtResource("3_log")]
-position = Vector3(0, -0.085, 0)
+position = Vector3(0, -0.135, 0)
 rotation = Vector3(0, -1.5707963, 0.13)
 scale = Vector3(1.09, 0.64, 0.71)
 
 [node name="WhitewoodFork" parent="." instance=ExtResource("3_log")]
-position = Vector3(0, -0.06, 0)
+position = Vector3(0, -0.102, 0)
 rotation = Vector3(0, 1.5707963, -0.045)
 scale = Vector3(0.365, 0.31, 0.28)
 

@@ -8,7 +8,9 @@ func configure(body: AnimalActor, animation, mother: Node3D, mother_visual: Node
 	configure_model(animation.loader.model, body.profile.animation_set.gait_metadata, mother, mother_visual)
 
 func configure_model(model: Node3D, metadata: Dictionary, mother: Node3D, mother_visual: Node3D) -> void:
-	_dry_y = model.position.y
+	configure_length(model, metadata, measure_mother_length(mother, mother_visual))
+
+static func measure_mother_length(mother: Node3D, mother_visual: Node3D) -> float:
 	var visible := AABB()
 	var sampled := false
 	var to_mother := mother.global_transform.affine_inverse()
@@ -17,14 +19,18 @@ func configure_model(model: Node3D, metadata: Dictionary, mother: Node3D, mother
 			var bounds: AABB = (to_mother * mesh.global_transform) * mesh.get_aabb()
 			visible = visible.merge(bounds) if sampled else bounds
 			sampled = true
+	return visible.size.z
+
+func configure_length(model: Node3D, metadata: Dictionary, reference_mother_length_m: float) -> void:
+	_dry_y = model.position.y
 	var report = JSON.parse_string(FileAccess.get_file_as_string("res://" + str(metadata.rig_report)))
-	if not sampled or visible.size.z <= 0.0 or not report is Dictionary:
+	if reference_mother_length_m <= 0.0 or not report is Dictionary:
 		return
 	var bounds: Array = report.diagnostic_samples[0].blender_xyz_bounds_m
 	var length := float(bounds[1][1]) - float(bounds[1][0])
 	if length <= 0.0:
 		return
-	mother_length_m = visible.size.z
+	mother_length_m = reference_mother_length_m
 	scale = mother_length_m * float(metadata.encounter_mother_length_ratio) / length
 	model.scale = Vector3.ONE * scale
 	_dry_y -= float(bounds[2][0]) * scale

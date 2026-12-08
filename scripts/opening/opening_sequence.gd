@@ -16,7 +16,6 @@ const JAGUAR_DISCOVERY_SUBTITLE := "被美洲豹发现后，攻击无法对美�
 const SPLASH_SUBTITLE := "快速摇头以甩起水花致盲敌人"
 const LATERAL_SUBTITLE := "左右移动身体以向左右旋转"
 
-@export_range(0.6, 1.0, 0.01) var rescue_body_screen_bottom := 0.76
 @export var alarm_push_seconds := 5.6
 @export var forward_dim_fade_seconds := 0.4
 @export var junction_lookback_blend_seconds := 1.25
@@ -78,10 +77,8 @@ var _lookback_position: Vector3
 func _ready() -> void:
 	super._ready()
 	set_physics_process(false)
-	camera_rig.body_screen_bottom = rescue_body_screen_bottom
 	$Bay/Routes.hide()
 	$Bay/Blocking/JaguarBank.hide()
-	$Bay/Signs/Jaguar.hide()
 	$Bay/Routes/JaguarRetreat.hide()
 	rescue.bind(self)
 	rescue.reset_encounter()
@@ -181,9 +178,8 @@ func advance_directed_frame(delta: float) -> void:
 		if action_label.visible:
 			action_label.text = "母鳄被咬中"
 	if paused or lookback:
-		map_signs.hide()
 		action_label.text = ""
-	$Bay/Routes.visible = map_signs.visible
+	$Bay/Routes.visible = not paused and not lookback and get_viewport().get_camera_3d() != camera_rig.camera
 	var feedback_allowed: bool = intent.source != "unfocused" and not intent.get("motion_paused", false)
 	downstream.guard.sortie.observe_motion(previous.origin, previous.basis.get_euler().y,
 		not feedback_allowed or paused or lookback or mother.returning)
@@ -214,6 +210,7 @@ func _frame_contact(delta: float) -> void:
 	if follow.current and (rescue_contact or counter_contact or flank_contact):
 		side = mother._body_shape.size.x
 	var offset := lerpf(follow.h_offset, side, 1.0 - exp(-camera_rig.follow_response * delta))
+	offset *= 1.0 - camera_rig.attack_view_weight
 	var origin := follow.global_position
 	var destination := origin + follow.global_basis.x * offset
 	follow.h_offset = offset * camera_rig._safe_fraction(origin, destination)
@@ -599,7 +596,6 @@ func begin_downstream_departure() -> void:
 func open_encounter_area(channel: Curve3D) -> void:
 	set_process_unhandled_key_input(false)
 	$Bay/Routes.hide()
-	map_signs.hide()
 	debug_overlay.controls_hint = "W/S 进退 · A/D 转向 · Space 咬击 · Q 甩水 · R 重来\nF2 输入 · F3 区域 · F4 俯视 · V 姿势预览 · T 校准 · M 试玩菜单"
 	downstream.guard.open_encounter_area(channel)
 

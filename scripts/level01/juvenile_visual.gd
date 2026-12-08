@@ -12,7 +12,7 @@ func _ready() -> void:
 	_legacy_layers = _anchor.layers
 	# The P04 rig has a ground origin. Align it to the legacy mesh's base.
 	position.y = _anchor.get_aabb().position.y
-	_available = _loader.build(self, animation_set) and _loader.has_clip(&"idle") and _loader.has_clip(&"alert")
+	_available = _loader.build(self, animation_set.resolved()) and _loader.has_clip(&"idle") and _loader.has_clip(&"alert")
 	if not _available:
 		push_error("Juvenile display requires the P04 idle and alert clips.")
 	set_enabled(false, false)

@@ -256,6 +256,9 @@ void fragment() {
 	vec2 flow = mix(opening_flow, guard_flow, guard_mix);
 	vec2 cross_flow = vec2(-flow.y, flow.x);
 	float calm = clamp(mask.a / 0.75, 0.0, 1.0);
+	vec2 nest_reach = (point - nest_sun_gap) / vec2(10.5, 7.0);
+	float nest_lee = (1.0 - smoothstep(0.24, 1.0, dot(nest_reach, nest_reach))) * guard_mix;
+	calm = mix(calm, 1.0, nest_lee * 0.86);
 	float eddy = max(mask.a - 0.75, 0.0) * 4.0;
 	float wind = mask.b * (1.0 - 0.72 * calm);
 	float gust = 0.30 + 0.70 * river_gust(point, weather_wind, TIME, 0.74);
@@ -265,7 +268,9 @@ void fragment() {
 	float meander = sin(dot(wind_axes, vec2(-0.39, 0.23)) - TIME * 0.37);
 	float long_wave = sin(dot(wind_axes, vec2(0.41, 1.89)) - TIME * 1.11 + 0.67 * meander);
 	float broken_wave = sin(dot(wind_axes, vec2(-2.73, 6.41)) - TIME * 2.23 + 1.9 * long_wave);
-	float fine_wave = sin(dot(wind_axes, vec2(8.33, 17.15)) - TIME * 3.41 + 1.3 * broken_wave);
+	float fine_phase = dot(wind_axes, vec2(8.33, 17.15));
+	float detail = 1.0 - smoothstep(0.55, 2.25, fwidth(fine_phase));
+	float fine_wave = sin(fine_phase - TIME * 3.41 + 1.3 * broken_wave) * detail;
 	vec2 drift_frequency = vec2(3.18, 2.02);
 	float drift_phase = dot(point, drift_frequency);
 	float upstream_drift = sin(drift_phase - TIME * 0.41 * dot(opening_flow, drift_frequency));
@@ -277,7 +282,10 @@ void fragment() {
 	slopes += (flow * drift * 0.007 + cross_flow * meander * 0.003) * (1.0 - 0.86 * calm);
 	float backwash = eddy * sin(eddy * 27.0 - TIME * 3.8 + drift * 0.35);
 	slopes += cross_flow * backwash * 0.028;
-	vec3 wake = animal_waves(point);
+	vec3 wake = vec3(0.0);
+	if (all(greaterThan(point, relief_bounds.xy)) && all(lessThan(point, relief_bounds.zw))) {
+		wake = animal_waves(point);
+	}
 	slopes += wake.xy;
 	slopes += surface_slope * 0.82;
 
@@ -298,7 +306,7 @@ void fragment() {
 	float skylight = smoothstep(0.06, 0.26, mirror.y) *
 		(1.0 - 0.77 * smoothstep(0.24 + 0.20 * band_width, 0.47 + 0.36 * band_width, mirror.y));
 	float shard = smoothstep(0.25, 0.93, broken_wave * 0.57 + fine_wave * 0.34 + long_wave * 0.18);
-	float silver = sky_open * sky_band * (0.25 + skylight * (0.66 + 0.35 * shard * wind * gust));
+	float silver = sky_open * sky_band * (0.21 + skylight * (0.62 + 0.18 * shard * wind * gust));
 	vec3 reflected = mix(crown_tint.rgb, sky_tint.rgb, silver);
 	if (sun_band > 0.0) {
 		float guard_light = mix(warm_bank_light(point - side_gap),
@@ -324,7 +332,7 @@ void fragment() {
 	float wake_shine = wake.z * mix(0.26, 0.82, sky_open) + abs(backwash) * 0.015;
 	float lifted_crest = smoothstep(0.040, 0.27, surface_lift_m);
 	wake_shine += lifted_crest * (0.06 + 0.16 * smoothstep(-0.36, 0.8, fine_wave * 0.6 + broken_wave * 0.4));
-	float sky_sheen = sky_open * sky_band * fresnel * skylight * (0.07 + 0.18 * shard * wind * gust);
+	float sky_sheen = sky_open * sky_band * fresnel * skylight * (0.055 + 0.09 * shard * wind * gust);
 	// Blend the visible bed, water color and reflection with a single opacity.
 	float scatter = (1.0 - fresnel) * (1.0 - transmission);
 	float opacity = fresnel + scatter;
@@ -338,8 +346,8 @@ void fragment() {
 // Receiver layer 15 takes only the shadowed V06 lights. The V05 water remains in emission.
 void light() {
 	vec3 mirror = reflect(-VIEW, NORMAL);
-	float glint = pow(max(dot(mirror, LIGHT), 0.0), mix(66.0, 20.0, ROUGHNESS));
+	float glint = pow(max(dot(mirror, LIGHT), 0.0), mix(40.0, 16.0, ROUGHNESS));
 	float grazing = mix(1.0, 0.34, max(dot(VIEW, NORMAL), 0.0));
 	float reflected_wash = mix(0.078, 0.122, threat_shard);
-	DIFFUSE_LIGHT += LIGHT_COLOR * (ATTENUATION * grazing * (reflected_wash + 0.43 * glint * threat_shard));
+	DIFFUSE_LIGHT += LIGHT_COLOR * (ATTENUATION * grazing * (reflected_wash + 0.25 * glint * threat_shard));
 }

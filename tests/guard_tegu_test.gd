@@ -59,6 +59,14 @@ func _run() -> void:
 		await verify_native_shore()
 		finish()
 		return
+	if "--guard-shore-detour" in args:
+		await verify_shore_detour()
+		finish()
+		return
+	if "--guard-log-release" in args:
+		await verify_log_release()
+		finish()
+		return
 	if "--g04-warning-entry" in args:
 		await verify_warning_entry()
 		finish()
@@ -69,6 +77,7 @@ func _run() -> void:
 		return
 	var pack = guard.tegu_pack
 	var near_fixture := ("--g04-near-fixture" in args or "--g04-reacquire" in args
+		or "--g04-front-confirm" in args or "--g04-rear-confirm" in args
 		or Array(args).any(func(arg: String) -> bool: return arg.begins_with("--g04-refuge")))
 	if near_fixture:
 		_use_near_spawn_fixture(pack)
@@ -89,12 +98,16 @@ func _run() -> void:
 		finish()
 		return
 	var front: Tegu = pack.members[0]
-	if "--g04-strike-interval" in OS.get_cmdline_user_args():
-		await verify_strike_interval(members[1])
+	if "--g04-strike-interval" in args or "--g04-strike-interval-near" in args:
+		await verify_strike_interval(members[1], "--g04-strike-interval-near" in args)
 		finish()
 		return
 	if "--g04-refuge" in OS.get_cmdline_user_args():
 		await verify_refuge(front)
+		finish()
+		return
+	if "--g04-refuge-intercept" in args:
+		await verify_refuge_intercept(front)
 		finish()
 		return
 	for side in [1, 2]:
@@ -104,6 +117,10 @@ func _run() -> void:
 			return
 	if "--g04-reacquire" in OS.get_cmdline_user_args():
 		await verify_reacquire(front)
+		finish()
+		return
+	if "--g04-front-confirm" in args or "--g04-rear-confirm" in args:
+		await verify_confirmed_side(front, "--g04-front-confirm" in args)
 		finish()
 		return
 	var front_escape := {}
@@ -240,8 +257,8 @@ func _run() -> void:
 		" peak_withdrawal_mps=", _peak_withdrawal, " peak_turn_radps=", _peak_escape_turn,
 		" actual_max_mps=", _peak_speed, " mother_limit_mps=", mother_limit, " peak_context=", _peak_speed_context)
 	print("ESCAPE DISTANCE ", front_escape, " actual_exit_distances=", exit_distances)
-	check(_peak_evasion > 0.0 and _peak_withdrawal > 0.0 and _peak_speed < mother_limit,
-		"real evasion and withdrawal movement stay strictly below the mother speed limit")
+	check(_peak_evasion > 0.0 and _peak_evasion < mother_limit and _peak_withdrawal > mother_limit,
+		"actual individual evasion stays below the mother speed and group withdrawal exceeds it")
 	check(pull_away_frame >= 0 and pull_away_frame <= 90, "threatened tegu opens half a meter within 1.5 seconds of evasion")
 	var two_meter_frames: int = front_escape.get("frames_to_two_meters", -1)
 	check(two_meter_frames >= 0 and two_meter_frames <= 2 * Engine.physics_ticks_per_second,
@@ -270,6 +287,7 @@ func verify_far_withdrawal() -> void:
 	aim_mother(center, 2.5, Vector3.FORWARD)
 	var mother: Vector3 = guard.mother.global_position
 	var previous := PackedVector3Array()
+	var peak_speeds := PackedFloat32Array([0.0, 0.0])
 	var initial_distance := PackedFloat32Array()
 	var exits := PackedFloat32Array([-1.0, -1.0])
 	var exit_from_juveniles := PackedFloat32Array([-1.0, -1.0])
@@ -308,6 +326,8 @@ func verify_far_withdrawal() -> void:
 			if not is_instance_valid(actor) or not actor.active_in_level:
 				continue
 			var position_now := actor.global_position
+			var speed := (position_now - previous[index]).slide(Vector3.UP).length() * Engine.physics_ticks_per_second
+			peak_speeds[index] = maxf(peak_speeds[index], speed)
 			if frame in [1, 120, 300, 900, 1800]:
 				print("TEGU PLAN frame=", frame, " pos=", position_now, " goal=", actor._escape_goal,
 					" remaining=", actor._path.size() - actor._index, " route=", actor.route_reason)
@@ -320,7 +340,10 @@ func verify_far_withdrawal() -> void:
 			previous[index] = position_now
 	for index in survivors.size():
 		print("TEGU FAR member=", index, " gain_frames=", first_gain[index], " stopped_frames=", longest_stop[index],
-			" exit_from_mother=", exits[index], " exit_from_young=", exit_from_juveniles[index], " last=", previous[index])
+			" exit_from_mother=", exits[index], " exit_from_young=", exit_from_juveniles[index], " last=", previous[index],
+			" peak_mps=", peak_speeds[index], " mother_mps=", guard.mother.continuous_speed_limit_mps())
+		check(peak_speeds[index] > guard.mother.continuous_speed_limit_mps(),
+			"actual group withdrawal exceeds the mother's sustained speed")
 		check(first_gain[index] >= 0 and first_gain[index] <= 4 * Engine.physics_ticks_per_second,
 			"first two meters away gained within four seconds")
 		check(longest_stop[index] <= 75, "withdrawal has no prolonged stationary gap after the initial turn")
@@ -588,6 +611,64 @@ func verify_fork_steering() -> void:
 		check(crossed, "mother clears the splitter through the requested open branch")
 
 
+func verify_shore_detour() -> void:
+	var motor = guard.mother._motor
+	var actor: AnimalActor = motor.body
+	var water: AnimalWaterVolume = guard.map._water
+	var y: float = motor._water_probe.settings.float_center_y(water.global_position.y, actor.profile.body_size_m.y)
+	var start := Vector3(-7.5, y, -31.0)
+	motor.reset_main_at(Transform3D(Basis(Vector3.UP, 2.5), start))
+	check(water.has_swim_column(start), "D west fallen trunk approach starts in the water")
+	guard.encounter_clock.cancel_initial_countdowns()
+	key(KEY_W, true)
+	var stayed_wet := true
+	var halfway := start
+	for frame in 360:
+		await physics_frame
+		stayed_wet = stayed_wet and water.has_swim_column(actor.global_position)
+		if frame == 179:
+			halfway = actor.global_position
+	key(KEY_W, false)
+	check(stayed_wet, "the D detour stays in the swimmable water")
+	check(actor.global_position.distance_to(start) > 6.0 and actor.global_position.distance_to(halfway) > 2.0,
+		"holding forward clears the D west fallen trunk and continues swimming")
+
+
+func verify_log_release() -> void:
+	var motor = guard.mother._motor
+	var actor: AnimalActor = motor.body
+	var water: AnimalWaterVolume = guard.map._water
+	var half_height := actor.profile.body_size_m.y * 0.5
+	var surface := water.global_position.y
+	var y: float = motor._water_probe.settings.float_center_y(surface, actor.profile.body_size_m.y)
+	var start := Vector3(-5.7, y, -29.0)
+	motor.reset_main_at(Transform3D(Basis(Vector3.UP, PI / 2.0), start))
+	guard.encounter_clock.cancel_initial_countdowns()
+	key(KEY_W, true)
+	var stayed_wet := true
+	for frame in 180:
+		await physics_frame
+		stayed_wet = stayed_wet and water.has_swim_column(actor.global_position) and actor.global_position.y >= surface - half_height
+	key(KEY_W, false)
+	check(stayed_wet, "trunk release stays in the swimmable column and within torso depth")
+	check(actor.global_position.distance_to(start) > 4.0, "holding forward passes the trapped pose by the west fallen trunk")
+
+	var trapped_yaw := 0.8874636888504
+	var trapped := Transform3D(Basis(Vector3.UP, trapped_yaw), Vector3(-7.452067, y, -29.57649))
+	motor.reset_main_at(trapped)
+	key(KEY_S, true)
+	await frames(60)
+	key(KEY_S, false)
+	check(actor.global_position.distance_to(trapped.origin) > 0.5 and water.has_swim_column(actor.global_position),
+		"reverse alone frees the mother from the recorded west trunk contact")
+	motor.reset_main_at(trapped)
+	key(KEY_D, true)
+	await frames(60)
+	key(KEY_D, false)
+	check(angle_difference(trapped_yaw, actor.global_rotation.y) < -0.1 and water.has_swim_column(actor.global_position),
+		"steering toward open water frees the mother from the recorded west trunk contact")
+
+
 func verify_native_shore() -> void:
 	var motor = guard.mother._motor
 	var actor: AnimalActor = motor.body
@@ -806,11 +887,20 @@ func _ring_matches_radius(ring: MeshInstance3D, radius: float) -> bool:
 		and absf(label.position.z) > radius and label.text.ends_with("%.1f m" % radius))
 
 
-func verify_strike_interval(member: Tegu) -> void:
+func verify_strike_interval(member: Tegu, mother_near: bool) -> void:
 	var pack = guard.tegu_pack
 	guard.life.tegu_damage = 0
 	guard.juvenile_group.set_alarm_frozen(true)
-	aim_mother(pack.center(), 18.0)
+	if mother_near:
+		var outward: Vector3 = (pack.center() - member.global_position).slide(Vector3.UP).normalized()
+		aim_mother(pack.center(), 7.8, outward)
+		var pose: Transform3D = guard.mother.global_transform
+		pose.basis = pose.basis.rotated(Vector3.UP, PI)
+		guard.mother._motor.reset_main_at(pose)
+	else:
+		aim_mother(pack.center(), 18.0)
+	check(guard.unguarded_juvenile_attack_delay() == (0.0 if mother_near else 5.0),
+		"live juvenile-group distance selects the expected repeat delay")
 	var preparation_frames: Array[int] = []
 	var lunge_frames: Array[int] = []
 	var windups: Array[int] = []
@@ -833,12 +923,12 @@ func verify_strike_interval(member: Tegu) -> void:
 		return
 	var first_windup := roundi(member.attack_prepare_seconds * Engine.physics_ticks_per_second)
 	check(absi(windups[0] - first_windup) <= 1, "first windup keeps the normal length")
-	var expected_interval := 4 * Engine.physics_ticks_per_second
+	var expected_interval := (4 if mother_near else 9) * Engine.physics_ticks_per_second
 	var lunge_interval := lunge_frames[1] - lunge_frames[0]
 	var contact_interval := contacts[1] - contacts[0]
 	check(lunge_interval >= expected_interval and lunge_interval <= expected_interval + 1
 		and contact_interval >= expected_interval and contact_interval <= expected_interval + 1,
-		"consecutive lunges and contacts are four seconds apart, within one physical tick")
+		"consecutive lunges and contacts use the selected interval within one physical tick")
 	print("STRIKE INTERVAL windups=", windups, " starts=", lunge_frames, " contacts=", contacts,
 		" interval_frames=", lunge_interval, " contact_interval_frames=", contact_interval)
 
@@ -920,6 +1010,45 @@ func _place_bank_mother(point: Vector3, toward: Vector3) -> void:
 	var direction := toward - point
 	pose.basis = Basis(Vector3.UP, atan2(-direction.x, -direction.z))
 	guard.mother._motor.reset_main_at(pose)
+
+
+func verify_refuge_intercept(front: Tegu) -> void:
+	guard.life.tegu_damage = 0
+	var center: Vector3 = guard.tegu_pack.center()
+	aim_mother(front.global_position, 2.1, (center - front.global_position).slide(Vector3.UP).normalized())
+	var heading := Vector3.ZERO
+	for frame in 240:
+		await physics_frame
+		if front.behavior == Tegu.Behavior.EVADE and front._index < front._path.size():
+			var route := (front._path[front._index] - front.global_position).slide(Vector3.UP).normalized()
+			var forward := (-front.global_basis.z).slide(Vector3.UP).normalized()
+			if forward.dot(route) > 0.35 and front._evade_replan_remaining > 0.2:
+				heading = route
+				break
+	check(not heading.is_zero_approx(), "real tegu is aiming along its first refuge route during cooldown")
+	if heading.is_zero_approx():
+		return
+	var previous_threat := front._evade_threat_position
+	aim_mother(front.global_position, 6.0, heading)
+	var sight_frame := -1
+	var replan_frame := -1
+	for frame in 60:
+		await physics_frame
+		if sight_frame < 0 and front.perception.visible_now and front.perception.target_confirmed:
+			sight_frame = frame
+		if front._evade_threat_position != previous_threat and front.behavior == Tegu.Behavior.EVADE:
+			replan_frame = frame
+			break
+	print("REFUGE INTERCEPT sight_frame=", sight_frame, " replan_frame=", replan_frame)
+	check(sight_frame >= 0, "tegu sees and confirms the mother on the old escape route")
+	check(replan_frame == sight_frame and replan_frame >= 0 and not front._path.is_empty(),
+		"confirmed interception changes the refuge on the same frame")
+	if replan_frame < 0:
+		return
+	var start_distance: float = front._nest_distance(guard.mother.global_position)
+	await frames(120)
+	check(front._nest_distance(guard.mother.global_position) > start_distance + 0.5,
+		"the reroute physically increases the distance to the mother")
 
 
 func verify_refuge(front: Tegu) -> void:
@@ -1047,6 +1176,26 @@ func verify_refuge_flank(member: Tegu, reveal_at_refuge: bool) -> void:
 	check(resumed, "flank member physically closes on juveniles after shelter")
 	if not resumed:
 		print(member.debug_text(), " position=", member.global_position, " refuge=", refuge, " path=", member._path)
+
+
+func verify_confirmed_side(front: Tegu, facing_mother: bool) -> void:
+	var center: Vector3 = guard.tegu_pack.center()
+	aim_mother(front.global_position, 7.0, (center - front.global_position).slide(Vector3.UP).normalized())
+	if not facing_mother:
+		var pose: Transform3D = guard.mother.global_transform
+		pose.basis = pose.basis.rotated(Vector3.UP, PI)
+		guard.mother._motor.reset_main_at(pose)
+	for frame in 90:
+		await physics_frame
+		if front.perception.visible_now and front.perception.target_confirmed:
+			var distance: float = (front.global_position - guard.mother.global_position).slide(Vector3.UP).length()
+			print("FIRST CONFIRM front=", facing_mother, " distance=", distance,
+				" behavior=", Tegu.Behavior.keys()[front.behavior])
+			check(distance > front.effective_block_distance, "first confirmation occurs outside the old close range")
+			check(front.behavior == (Tegu.Behavior.EVADE if facing_mother else Tegu.Behavior.APPROACH),
+				"confirmed front sight stops approach while confirmed rear sight permits it")
+			return
+	check(false, "tegu genuinely sees and confirms the mother")
 
 
 func verify_reacquire(front: Tegu) -> void:

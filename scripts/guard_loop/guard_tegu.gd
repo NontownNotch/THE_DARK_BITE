@@ -10,6 +10,7 @@ const Resolver = preload("res://scripts/level01/combat_resolver.gd")
 @export_range(1.0, 3.0) var sight_response_multiplier := 2.0
 @export_range(1.0, 4.0) var escape_motion_response_multiplier := 4.0
 @export_range(0.0, 0.99) var mother_speed_limit_ratio := 0.95
+@export var withdrawal_speed_multiplier := 1.2
 @export_range(1.0, 4.0) var evasion_motion_response_multiplier := 3.0
 
 var pack
@@ -19,7 +20,7 @@ var death_confirmed := false
 var bitten_while_withdrawing := false
 var _target: Node3D
 var _attack: Resolver
-var _attack_repeat_remaining := 0.0
+var _attack_repeat_elapsed := INF
 var _previous_flank := "none"
 var _has_evaded := false
 var _refuge_departure := Vector3.INF
@@ -28,6 +29,8 @@ var _guard_forward := Vector3.ZERO
 var _escape_goal := Vector3.INF
 var _escape_mother_position := Vector3.INF
 var _applied_motion_response := 1.0
+var _normal_speed_limit_mps := 0.0
+var _withdrawal_speed_limit_mps := 0.0
 var _bank_stall_s := 0.0
 var _bank_release_goal := Vector3.INF
 var _bank_release_sign := 0.0
@@ -41,11 +44,13 @@ func _ready() -> void:
 	_initialize_body()
 	perception.sight_gain *= sight_response_multiplier
 	perception.near_gain *= sight_response_multiplier
-	var speed_limit: float = _mother.continuous_speed_limit_mps() * clampf(mother_speed_limit_ratio, 0.0, 0.99)
-	wander_speed = minf(wander_speed, speed_limit)
-	approach_speed = minf(approach_speed, speed_limit)
-	flee_speed = minf(flee_speed, speed_limit)
-	install_body(Setup.MAIN_VISUAL_SCALE, 1.0, speed_limit, 0.0, pack.prepared_clips)
+	var mother_speed: float = _mother.continuous_speed_limit_mps()
+	_normal_speed_limit_mps = mother_speed * clampf(mother_speed_limit_ratio, 0.0, 0.99)
+	_withdrawal_speed_limit_mps = mother_speed * withdrawal_speed_multiplier
+	wander_speed = minf(wander_speed, _normal_speed_limit_mps)
+	approach_speed = minf(approach_speed, _normal_speed_limit_mps)
+	flee_speed = minf(flee_speed, _normal_speed_limit_mps)
+	install_body(Setup.MAIN_VISUAL_SCALE, 1.0, _normal_speed_limit_mps, 0.0, pack.prepared_clips)
 	if body != null:
 		var attack_adapter = body.get_node("CombatAdapter")
 		attack_adapter.use_distance_contacts(self, contact_radius_m, _strike_targets)
@@ -79,7 +84,7 @@ func step(delta: float) -> void:
 		return
 	if not active_in_level:
 		return
-	_attack_repeat_remaining = maxf(0.0, _attack_repeat_remaining - delta)
+	_attack_repeat_elapsed += delta
 	if behavior not in [Behavior.ATTACK_PREPARE, Behavior.ATTACK_NEST]:
 		_target = pack.nearest_juvenile(global_position)
 	var center: Vector3 = pack.center()
@@ -99,7 +104,7 @@ func step(delta: float) -> void:
 	if body == null:
 		if previous != Behavior.ATTACK_NEST and behavior == Behavior.ATTACK_NEST:
 			if _attack.request_attack():
-				_attack_repeat_remaining = maxf(0.0, attack_repeat_delay_seconds)
+				_attack_repeat_elapsed = 0.0
 		_attack.advance(delta, self, _strike_targets(), behavior == Behavior.ATTACK_NEST)
 	if behavior == Behavior.ATTACK_NEST and (_attack.stage == Resolver.Stage.READY or (body != null and not _lunging())):
 		behavior = Behavior.APPROACH
@@ -121,8 +126,6 @@ func advance(offspring: Vector3, delta: float) -> void:
 		_refuge_departure = Vector3.INF
 	_apply_escape_motion_response()
 	if behavior == Behavior.ATTACK_PREPARE and previous != behavior:
-		# Windup overlaps the interval between attacks.
-		attack_prepare_remaining = maxf(attack_prepare_remaining, _attack_repeat_remaining)
 		if body != null:
 			body.motor.stop(body)
 		else:
@@ -135,7 +138,7 @@ func advance(offspring: Vector3, delta: float) -> void:
 
 func _request_nest_lunge() -> bool:
 	if super._request_nest_lunge():
-		_attack_repeat_remaining = maxf(0.0, attack_repeat_delay_seconds)
+		_attack_repeat_elapsed = 0.0
 		return true
 	_enter_reposition()
 	return false
@@ -199,7 +202,7 @@ func _reacts_to_suspicion() -> bool:
 
 func reset_actor() -> void:
 	super.reset_actor()
-	_attack_repeat_remaining = 0.0
+	_attack_repeat_elapsed = INF
 	_has_evaded = false
 	_refuge_departure = Vector3.INF
 	_bank_stall_s = 0.0
@@ -209,19 +212,30 @@ func reset_actor() -> void:
 
 
 func _assess_risk(_delta: float) -> void:
+	var was_guarded := risk_level == Risk.HIGH
 	risk_level = Risk.LOW
 	if not perception.visible_now or not perception.target_confirmed:
 		return
 	_guard_origin = perception.last_seen_position
 	_guard_forward = -_mother.global_basis.z
-	var reapproaching := _has_evaded and behavior in [Behavior.REPOSITION, Behavior.APPROACH,
+	var approaching := behavior in [Behavior.REPOSITION, Behavior.APPROACH,
 		Behavior.ATTACK_PREPARE, Behavior.ATTACK_NEST]
 	var mother_followed := (behavior == Behavior.EVADE
 		and (_guard_origin - _evade_threat_position).slide(Vector3.UP).length() >= evade_threat_move_distance)
 	# Fresh evidence that the mother moved during this retreat can invalidate the refuge.
 	# A view of her old position alone should not keep the animal retreating indefinitely.
-	var distance_limit: float = INF if reapproaching or mother_followed else effective_block_distance
+	var distance_limit: float = INF if approaching or mother_followed else effective_block_distance
 	risk_level = Risk.HIGH if _inside_defended_sector(global_position, distance_limit) else Risk.LOW
+	if behavior != Behavior.EVADE or risk_level != Risk.HIGH or (was_guarded and not mother_followed):
+		return
+	var toward_mother := (_guard_origin - global_position).slide(Vector3.UP)
+	var intercepted := _index < _path.size() \
+		and (_path[_index] - global_position).slide(Vector3.UP).dot(toward_mother) > 0.0
+	# A newly confirmed interception supersedes the old route before this frame's movement.
+	if intercepted or _evade_arrived or _plan_failed or (mother_followed and not was_guarded):
+		_bank_release_goal = Vector3.INF
+		_bank_stall_s = 0.0
+		_begin_evade()
 
 
 func _inside_defended_sector(point: Vector3, distance_limit: float) -> bool:
@@ -243,6 +257,10 @@ func _should_retry_evasion() -> bool:
 func _can_prepare_attack(offspring: Vector3) -> bool:
 	return (global_position.distance_to(offspring) <= contact_radius_m
 		and pack.allows_warning_entry() and super._can_prepare_attack(offspring))
+
+
+func _can_commit_prepared_attack() -> bool:
+	return _attack_repeat_elapsed >= maxf(0.0, attack_repeat_delay_seconds) + pack.guard.unguarded_juvenile_attack_delay()
 
 
 func _begin_evade() -> void:
@@ -302,6 +320,8 @@ func _enter_reposition() -> void:
 
 func _walk(speed: float, delta: float) -> bool:
 	_apply_escape_motion_response()
+	if behavior == Behavior.FLEE and speed > 0.0:
+		speed = _withdrawal_speed_limit_mps
 	if _bank_release_goal.is_finite() and behavior in [Behavior.APPROACH, Behavior.EVADE, Behavior.FLEE]:
 		var remaining := (_bank_release_goal - body.global_position).dot(-body.global_basis.z) * _bank_release_sign
 		var maximum: float = body.motor.settings.speed_mps
@@ -382,6 +402,15 @@ func _replan_after_bank_release() -> void:
 
 
 func _apply_escape_motion_response() -> void:
+	if body != null:
+		var withdrawing := behavior == Behavior.FLEE
+		var motor = body.motor
+		var limit := _withdrawal_speed_limit_mps if withdrawing else _normal_speed_limit_mps
+		if motor.horizontal_speed_limit_mps != limit:
+			var motor_speed := limit if withdrawing else maxf(wander_speed, maxf(approach_speed, flee_speed))
+			motor.horizontal_speed_limit_mps = limit
+			motor.settings.speed_mps = motor_speed
+			motor.avoidance.move_speed = maxf(0.001, motor_speed)
 	var response := 1.0
 	if behavior == Behavior.EVADE or (behavior == Behavior.APPROACH and _refuge_departure.is_finite()):
 		response = maxf(1.0, evasion_motion_response_multiplier)
@@ -414,7 +443,15 @@ func _route_forward_scale(angle: float) -> float:
 		return aligned
 	var away := (global_position - _evade_threat_position).slide(Vector3.UP).normalized()
 	var forward := -body.global_basis.z
-	return maxf(0.0, minf(cos(angle), forward.dot(away)))
+	var route_alignment := cos(angle)
+	var away_alignment := forward.dot(away)
+	if body.state.locomotion == &"SurfaceSwim" and route_alignment < 0.0 and away_alignment < 0.0:
+		# Start backing away while turning. Leave the rest of the leg to normal forward steering.
+		var breakaway_left := waypoint_tolerance - _nest_distance(_path[0])
+		if breakaway_left > 0.0:
+			var reverse_scale := (wander_speed / flee_speed) * (breakaway_left / waypoint_tolerance)
+			return maxf(maxf(route_alignment, away_alignment), -reverse_scale)
+	return maxf(0.0, minf(route_alignment, away_alignment))
 
 
 func _permits_step(next: Vector3) -> bool:

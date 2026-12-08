@@ -142,8 +142,14 @@ func _verify_guard_handoff() -> void:
 	var rig = bay.camera_rig
 	_check(objective.visible and objective_label.text.contains("水道") and not bay.get_node("Overlay").visible
 		and display._configured, "reunion leads into the shared objective and swim animation before arrival")
-	_check(rig.pitch_degrees < guard._opening_view.pitch and rig.pitch_degrees > guard._camera_view.pitch,
-		"the follow camera blends between the authored views while swimming through the river")
+	var opening_profile: Vector3 = guard._opening_view.profile
+	_check(opening_profile.is_equal_approx(guard._camera_view.profile)
+		and rig.default_profile.is_equal_approx(opening_profile)
+		and is_equal_approx(rig.pitch_degrees, guard._opening_view.pitch)
+		and is_equal_approx(rig.pitch_degrees, guard._camera_view.pitch)
+		and is_equal_approx(rig.body_screen_bottom, guard._opening_view.body_bottom)
+		and is_equal_approx(rig.body_screen_bottom, guard._camera_view.body_bottom),
+		"the common follow framing stays consistent while swimming through the river")
 	var entry: Marker3D = guard.get_node("OpeningArrival")
 	_check(guard.is_inside_tree() and not guard.opening_completed and guard.jaguar.live_actors().is_empty(),
 		"the guard terrain is present while its encounters stay dormant")

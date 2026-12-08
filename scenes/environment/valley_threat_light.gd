@@ -7,6 +7,7 @@ const LEAVE_PER_SECOND := 1.7
 const BOUNDARY_HOLD_M := 1.5
 const ThreatCoat := preload("res://scenes/environment/valley_threat_coat.gd")
 const ThreatFilter := preload("res://scenes/environment/valley_threat_filter.gd")
+const ForestFinish := preload("res://scenes/environment/valley_forest_finish.gd")
 const THREAT_ORANGE := Color("#ff8737")
 const ORANGE_LIGHT_GAIN := 1.45
 const WEAK_FILTER := 0.115
@@ -127,6 +128,7 @@ func _add_area(label: String, aim: Vector3, profile: Vector4, gap: Light3D) -> v
 	spot.light_specular = 0.67
 	spot.light_energy = 0.0
 	spot.shadow_enabled = true
+	spot.shadow_caster_mask = ForestFinish.FOREST_SHADOW_LAYER
 	spot.shadow_bias = 0.035
 	spot.shadow_normal_bias = 0.24
 	spot.shadow_blur = 2.0

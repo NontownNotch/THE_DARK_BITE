@@ -2,6 +2,16 @@
 
 [ext_resource type="PackedScene" path="res://scenes/level01/juvenile_visual.tscn" id="1_visual"]
 [ext_resource type="Script" path="res://scripts/guard_loop/juvenile_water_visual.gd" id="2_water"]
+[ext_resource type="Script" path="res://scripts/animal/animation_set.gd" id="3_animation_set"]
+[ext_resource type="Resource" path="res://resources/animal/juvenile_p04_v1.tres" id="4_p04"]
+
+[sub_resource type="Resource" id="JuvenileRuntimeSet"]
+script = ExtResource("3_animation_set")
+base_set = ExtResource("4_p04")
+metadata_overrides = {
+"model": "assets/models/animals/rigged/juvenile_tripo_v2_runtime.glb"
+}
 
 [node name="JuvenileVisual" instance=ExtResource("1_visual")]
 script = ExtResource("2_water")
+animation_set = SubResource("JuvenileRuntimeSet")

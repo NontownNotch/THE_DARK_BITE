@@ -45,10 +45,15 @@ static func _mesh(bounds: AABB, footprints: Array[PackedVector2Array], heights: 
 			var lip := _signed_distance(footprints[1], p)
 			var cut := _signed_distance(footprints[2], p)
 			var lift := 0.09 * sin(p.x * 1.47 + p.y * 0.68) + 0.067 * sin(p.y * 2.38 - p.x)
+			# Break the exposed end face seen from downstream. The low cave cut retains its clearance.
+			var shoulder := smoothstep(66.8, 72.3, p.y) * smoothstep(-1.9, 3.4, p.x)
+			var fold := shoulder * (0.30 + 0.21 * sin(p.x * 1.39 + p.y * 0.43))
 			for y in count.y:
 				var index := x + z * count.x + y * stride
 				var h := bounds.position.y + STEP_M * y
-				samples[index] = _distance(h, wall, lip, cut, lift, heights)
+				var shelf := smoothstep(0.28, 2.5, h)
+				samples[index] = _distance(h, wall + fold * shelf, lip + fold, cut,
+					lift - 0.29 * shoulder, heights, shoulder)
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for y in count.y - 1:
@@ -81,10 +86,12 @@ static func _signed_distance(polygon: PackedVector2Array, p: Vector2) -> float:
 	return sqrt(best) * (-1.0 if Geometry2D.is_point_in_polygon(p, polygon) else 1.0)
 
 
-static func _distance(h: float, wall: float, lip: float, cut: float, lift: float, heights: Array[Vector2]) -> float:
+static func _distance(h: float, wall: float, lip: float, cut: float, lift: float,
+		heights: Array[Vector2], shoulder: float) -> float:
 	var alcoves := (0.11 + 0.11 * sin(h * 3.7 + lift * 9.0)) * smoothstep(0.0, 1.1, h)
-	var mud := _rounded_prism(wall + alcoves + lift * 0.90, h, heights[0], 0.38)
-	var crest := _rounded_prism(lip + lift * 0.8, h - lift, heights[1], 0.12)
+	var surface_levels := heights[0] - Vector2(0.0, 0.46 * shoulder)
+	var mud := _rounded_prism(wall + alcoves + lift * 0.90, h, surface_levels, 0.38 + 0.40 * shoulder)
+	var crest := _rounded_prism(lip + lift * 0.8, h - lift, heights[1], 0.12 + 0.23 * shoulder)
 	var ceiling := heights[2].y + 0.14 + 0.49 * smoothstep(0.06, 1.54, -cut)
 	var opening := _rounded_prism(cut - 0.11 + lift * 0.19, h, Vector2(heights[2].x, ceiling), 0.15)
 	return _smooth_max(-_smooth_max(-mud, -crest, 0.16), -opening, 0.19)

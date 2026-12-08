@@ -369,7 +369,7 @@ func advance(offspring: Vector3, delta: float) -> void:
 				attack_prepare_remaining = 0.0
 			else:
 				attack_prepare_remaining = maxf(0.0, attack_prepare_remaining - delta)
-				if attack_prepare_remaining <= 0.0:
+				if attack_prepare_remaining <= 0.0 and _can_commit_prepared_attack():
 					behavior = Behavior.ATTACK_NEST
 					offspring_attack_count += 1
 					enemy_attacked_offspring.emit()
@@ -474,6 +474,10 @@ func _can_prepare_attack(offspring: Vector3) -> bool:
 	var ray := PhysicsRayQueryParameters3D.create(global_position + perception.eye_offset,
 		Vector3(offspring.x, global_position.y, offspring.z) + perception.eye_offset, obstacle_mask)
 	return get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
+
+
+func _can_commit_prepared_attack() -> bool:
+	return true
 
 
 func _reacts_to_suspicion() -> bool:

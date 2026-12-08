@@ -8,6 +8,7 @@ const ActorScene = preload("res://scenes/level01/jaguar_actor.tscn")
 const Alarm = preload("res://scripts/guard_loop/guard_alarm.gd")
 const WaterSettings = preload("res://resources/animal/p07_water_settings.tres")
 const Fit = preload("res://resources/animal/p11_collision_fit.tres")
+const Display = preload("res://scripts/animal/jaguar_encounter_display.gd")
 const MAX_JAGUARS := 5
 const PLAYTEST_STATES := {
 	"GUARD_PATROL": "巡逻", "ROUTINE": "巡逻", "APPROACH_JUVENILES": "转向幼体",
@@ -29,6 +30,7 @@ const PLAYTEST_STATES := {
 @export var defeat_replacement_seconds := 45.0
 @export var live_exit_replacement_seconds := 45.0
 @export var replacement_random_max_seconds := 15.0
+@export var withdrawal_speed_multiplier := 1.2
 @export var patrol_paths: Array[NodePath] = []
 @export var exit_paths: Array[NodePath] = []
 
@@ -62,12 +64,21 @@ var _destination := Vector3.INF
 var _repath := 0.0
 var _spawn_sampler := preload("res://scripts/guard_loop/guard_jaguar_spawn.gd").new()
 var _prepared_body: AnimalActor
+var _mother_display_length_m := 0.0
 var _swim_hull := CylinderShape3D.new()
 var _peer_core: StaticBody3D
 
 
 func bind(round_root) -> void:
 	guard = round_root
+	if _slot_number == 1 and guard._bite_available:
+		# Use the initial pose before terrain and movement can change the measured extent.
+		if guard._opening == null:
+			_mother_display_length_m = Display.measure_mother_length(guard.mother, guard.bite._driver.loader.model)
+		else:
+			var opening_display = guard._opening.counter.jaguar._display
+			if opening_display != null:
+				_mother_display_length_m = opening_display.mother_length_m
 	_replacement_rng.randomize()
 	guard.alarm.entry_resolved.connect(_entry_resolved)
 	_spawn_sampler.bind(guard.map, guard.mother.routes)
@@ -122,6 +133,7 @@ func unlock_slots(capacity: int) -> void:
 		var slot = duplicate(DUPLICATE_SCRIPTS)
 		slot.name = "GuardJaguarExtraEncounter%d" % number
 		slot._slot_number = number
+		slot._mother_display_length_m = _mother_display_length_m
 		slot._near_spawn_pending = true
 		guard.add_child(slot)
 		slot.bind(guard)
@@ -385,6 +397,7 @@ func _spawn(near_juveniles := false) -> void:
 		if actor.main_motor == null:
 			guard.bite.add_guard_target(actor, actor, actor.motion._body)
 		else:
+			actor.main_motor.bind_display_length(_mother_display_length_m)
 			var body: AnimalActor = actor.main_motor.body
 			_peer_core = Fit.install_peer_core(body, guard.mother._motor.avoidance.peer_layer)
 			var torso: CollisionShape3D = body.get_node("BodyCollision")
@@ -535,7 +548,7 @@ func _pause_before_juvenile_attack(target: Node3D, delta: float) -> void:
 	var offset: Vector3 = (target.global_position - actor.global_position).slide(Vector3.UP)
 	if not offset.is_zero_approx():
 		actor.rotation.y = rotate_toward(actor.rotation.y, atan2(-offset.x, -offset.z), actor.routine.turn_speed * delta)
-	if _juvenile_pause_elapsed < juvenile_attack_pause_seconds:
+	if _juvenile_pause_elapsed < juvenile_attack_pause_seconds + guard.unguarded_juvenile_attack_delay():
 		return
 	if offset.is_zero_approx() or (-actor.global_basis.z).dot(offset.normalized()) >= cos(deg_to_rad(actor.attack.arc_degrees * 0.5)):
 		if actor.attack.request_attack("strong"):
@@ -695,6 +708,10 @@ func _report(result: int) -> void:
 	disposition_changed.emit(actor, result)
 
 
+func withdrawal_speed_mps() -> float:
+	return guard.mother.continuous_speed_limit_mps() * withdrawal_speed_multiplier
+
+
 func _move_to(point: Vector3, delta: float, state: String, moving_target := false) -> bool:
 	actor.encounter.state = state
 	var offset: Vector3 = (point - actor.global_position).slide(Vector3.UP)
@@ -707,7 +724,10 @@ func _move_to(point: Vector3, delta: float, state: String, moving_target := fals
 		var result := _guard_route(point)
 		actor.motion.points = result.points
 		actor.motion._index = 0
-	actor.routine.speed = move_toward(actor.routine.speed, actor.routine.travel_speed, actor.routine.acceleration * delta)
+	var target_speed: float = actor.routine.travel_speed
+	if state == "GUARD_WITHDRAW":
+		target_speed = withdrawal_speed_mps()
+	actor.routine.speed = move_toward(actor.routine.speed, target_speed, actor.routine.acceleration * delta)
 	return actor.motion.walk(actor.routine.speed, delta)
 
 

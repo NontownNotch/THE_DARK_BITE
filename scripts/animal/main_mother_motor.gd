@@ -4,6 +4,7 @@ extends AnimalMotor
 const IntentAdapter = preload("res://scripts/animal/intent_adapter.gd")
 const ActorScene = preload("res://scenes/tests/animal_actor.tscn")
 const WaterSettings = preload("res://resources/animal/p07_water_settings.tres")
+const SWIM_TORSO_CHAMFER_FRACTION := 0.75
 var body: AnimalActor
 var _facade
 var _spawn_transform: Transform3D
@@ -15,6 +16,7 @@ var sample_water: Callable
 var sample_surface_height: Callable
 var _body_debug: MeshInstance3D
 var _head_debug: MeshInstance3D
+var _swim_torso: CollisionShape3D
 var _water_probe: AnimalWaterProbe
 var _water_vertical_speed_mps := 0.0
 
@@ -95,6 +97,31 @@ func configure(actor: CharacterBody3D, profile: AnimalProfile) -> void:
 func bind_head_guard(display_scale: float) -> void:
 	avoidance.bind_head(display_scale)
 
+func use_chamfered_swim_torso() -> void:
+	var torso := body.get_node("BodyCollision") as CollisionShape3D
+	if _swim_torso == null:
+		# Keep the fitted box for water sampling and peer clearance.
+		var extent := (torso.shape as BoxShape3D).size * 0.5
+		var cut := minf(extent.x, extent.z) * SWIM_TORSO_CHAMFER_FRACTION
+		var points := PackedVector3Array()
+		for x: float in [-1.0, 1.0]:
+			for z: float in [-1.0, 1.0]:
+				points.append(Vector3(x * extent.x, -extent.y, z * extent.z))
+				points.append(Vector3(x * (extent.x - cut), extent.y, z * extent.z))
+				points.append(Vector3(x * extent.x, extent.y, z * (extent.z - cut)))
+		var hull := ConvexPolygonShape3D.new()
+		hull.points = points
+		_swim_torso = CollisionShape3D.new()
+		_swim_torso.name = "SwimTorsoCollision"
+		_swim_torso.shape = hull
+		_swim_torso.transform = torso.transform
+		_swim_torso.disabled = true
+		body.add_child(_swim_torso)
+	torso.disabled = true
+	_swim_torso.disabled = false
+	if _body_debug != null:
+		_body_debug.mesh = _swim_torso.shape.get_debug_mesh()
+
 func enable_connected_swim() -> void:
 	if _water_probe != null:
 		return
@@ -125,11 +152,18 @@ func disable_connected_swim() -> void:
 	_water_vertical_speed_mps = 0.0
 	body.velocity.y = 0.0
 	avoidance.swim_only = false
+	if _swim_torso != null:
+		var torso := body.get_node("BodyCollision") as CollisionShape3D
+		_swim_torso.disabled = true
+		torso.disabled = false
+		if _body_debug != null:
+			_body_debug.mesh = torso.shape.get_debug_mesh()
 
 func toggle_collision_debug() -> bool:
 	if _body_debug == null:
 		var torso: CollisionShape3D = body.get_node("BodyCollision")
-		_body_debug = _make_collision_preview(&"BodyCollisionPreview", torso.shape, Color.CYAN, torso)
+		var shape := _swim_torso.shape if _swim_torso != null and not _swim_torso.disabled else torso.shape
+		_body_debug = _make_collision_preview(&"BodyCollisionPreview", shape, Color.CYAN, torso)
 		_body_debug.hide()
 		if use_p06 and avoidance._head_body != null:
 			var head: CollisionShape3D = avoidance._head_body.get_child(0)
@@ -319,31 +353,61 @@ func _advance_physical_vertical(delta: float, in_place_turn := false) -> bool:
 
 
 func _release_swim_overlap(delta: float) -> bool:
-	if avoidance._blocked_travel == 0.0 or avoidance.motion_state != avoidance.Motion.BLOCKED:
+	var guard_swim := _swim_torso != null and not _swim_torso.disabled
+	var steering := guard_swim and not is_zero_approx(avoidance._steering_side)
+	if avoidance.motion_state != avoidance.Motion.BLOCKED or (avoidance._blocked_travel == 0.0 and not steering):
 		return false
 	if not sample_surface_height.is_valid() or not motion_constraint.is_valid():
 		return false
 	var from := body.global_transform
-	var separation: Vector3 = avoidance._motion_contacts(from, Vector3.ZERO).get_travel()
-	if separation.y <= body.safe_margin:
+	var contacts: PhysicsTestMotionResult3D = avoidance._motion_contacts(from, Vector3.ZERO)
+	var separation := contacts.get_travel()
+	var guarded_release := guard_swim and separation.y <= body.safe_margin
+	if separation.is_zero_approx() or (not guard_swim and separation.y <= body.safe_margin):
 		return false
 	var clear_pose := from.translated(separation)
-	var wet_height := float(sample_surface_height.call()) + body.profile.body_size_m.y / 2.0 - body.safe_margin
+	var surface := float(sample_surface_height.call())
+	var half_height := body.profile.body_size_m.y * 0.5
+	var wet_height := surface + half_height - body.safe_margin
 	if clear_pose.origin.y > wet_height or not motion_constraint.call(from, clear_pose):
 		return false
-	if not avoidance._probe(clear_pose, Vector3.ZERO).clear:
+	if not guarded_release and not avoidance._probe(clear_pose, Vector3.ZERO).clear:
 		return false
-	# Use the solver's separation direction while still touching the flooded slope.
-	# Reject a partial step if it does not reduce the remaining separation.
-	var step := separation.limit_length(avoidance.corner_release_speed * delta)
-	var next := from.translated(step)
-	var remaining: Vector3 = avoidance._motion_contacts(next, Vector3.ZERO).get_travel()
-	if remaining.length_squared() >= separation.length_squared() or not motion_constraint.call(from, next):
-		return false
-	body.global_transform = next
-	_water_vertical_speed_mps = 0.0
-	body.velocity.y = 0.0
-	avoidance.motion_state = avoidance.Motion.AVOID
+	# An overhang may require a small downward step before a turn or retreat can fit.
+	var max_step: float = avoidance.corner_release_speed * delta
+	var steps: Array[Vector3] = [separation.limit_length(max_step)]
+	if guarded_release and separation.length() < max_step:
+		# Clear the contact margin when the solver's first correction lands at the same edge.
+		steps.append(separation.normalized() * minf(max_step, separation.length() + body.safe_margin))
+	for step in steps:
+		if guarded_release and step.y < 0.0:
+			step.y = maxf(step.y, minf(0.0, surface - half_height - from.origin.y))
+		var next := from.translated(step)
+		if next.origin.y > wet_height or not motion_constraint.call(from, next):
+			continue
+		var remaining: PhysicsTestMotionResult3D = avoidance._motion_contacts(next, Vector3.ZERO)
+		if remaining.get_travel().length_squared() >= separation.length_squared():
+			continue
+		if guarded_release and not _retains_swim_contacts(contacts, remaining):
+			continue
+		body.global_transform = next
+		_water_vertical_speed_mps = 0.0
+		body.velocity.y = 0.0
+		avoidance.motion_state = avoidance.Motion.AVOID
+		return true
+	return false
+
+
+func _retains_swim_contacts(before: PhysicsTestMotionResult3D, after: PhysicsTestMotionResult3D) -> bool:
+	# Preserve clearance around other colliders and limit depth changes to the contact margin.
+	var depths := {}
+	for index in before.get_collision_count():
+		var rid := before.get_collider_rid(index)
+		depths[rid] = maxf(depths.get(rid, 0.0), before.get_collision_depth(index))
+	for index in after.get_collision_count():
+		var rid := after.get_collider_rid(index)
+		if not depths.has(rid) or after.get_collision_depth(index) > depths[rid] + body.safe_margin:
+			return false
 	return true
 
 

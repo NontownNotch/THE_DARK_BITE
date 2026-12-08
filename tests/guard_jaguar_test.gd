@@ -43,6 +43,8 @@ func run() -> void:
 	if "--g05-juvenile-pause" in args:
 		await verify_juvenile_pause()
 		print("G05 juvenile pause: %d/%d passed" % [checks - failures, checks])
+		unload_current_scene()
+		await process_frame
 		quit(int(failures > 0))
 		return
 	if "--g05-immediate-last-seen" in args:
@@ -68,6 +70,8 @@ func run() -> void:
 	if "--g05-retreat-ring" in args:
 		await verify_retreat_by_ring()
 		print("G05 retreat by ring: %d/%d passed" % [checks - failures, checks])
+		unload_current_scene()
+		await process_frame
 		quit(int(failures > 0))
 		return
 	if "--g05-alarm-boundary" in args:
@@ -372,14 +376,15 @@ func verify_juvenile_pause() -> void:
 	check(guard.jaguar.juvenile_attack_pause_seconds == 6.0, "a shorter override is clamped to six seconds")
 	check(await until(func(): return guard.alarm.has_source(jaguar), FAR_WARNING_FRAMES), "real leopard raises strong alarm")
 	place_mother(Vector3(33, guard.mother.global_position.y, 5), Vector3.ZERO)
+	check(guard.unguarded_juvenile_attack_delay() == 5.0, "a mother more than eight meters away adds five seconds")
 	var arrived := await until(func(): return jaguar.encounter.state == "PAUSE_BEFORE_JUVENILE_ATTACK", 1600)
 	check(arrived and juvenile_hp() == 3 and jaguar.attack.stage == jaguar.attack.Stage.READY,
 		"arrival at the juvenile starts a pause before the attack windup")
 	if not arrived:
 		return
-	await until(func(): return false, 359)
+	await until(func(): return false, 659)
 	check(jaguar.attack.stage == jaguar.attack.Stage.READY and juvenile_hp() == 3,
-		"an uninterrupted 359 frames cannot start an attack at 60 Hz")
+		"an uninterrupted 659 frames cannot start an unguarded attack at 60 Hz")
 	var target: Node3D = guard.jaguar._juvenile_pause_target
 	if not is_instance_valid(target):
 		check(false, "the leopard still has a pause target")
@@ -396,13 +401,13 @@ func verify_juvenile_pause() -> void:
 	if not returned:
 		return
 	var start_frame := Engine.get_physics_frames()
-	await until(func(): return false, 359)
+	await until(func(): return false, 659)
 	check(jaguar.attack.stage == jaguar.attack.Stage.READY and juvenile_hp() == 3,
-		"the interrupted time does not count toward the new six seconds")
+		"the interrupted time does not count toward the new eleven seconds")
 	var attacks := await until(func(): return jaguar.encounter.state == "ATTACK_JUVENILE", 90)
 	var pause_frames := Engine.get_physics_frames() - start_frame
 	print("G05 juvenile measured pause frames=", pause_frames, " seconds=", pause_frames * DT)
-	check(attacks and pause_frames >= 360 and juvenile_hp() == 3, "attack windup starts after six seconds without applying early damage")
+	check(attacks and pause_frames >= 660 and juvenile_hp() == 3, "attack windup starts after eleven seconds without applying early damage")
 	check(await until(func(): return not guard.life.active, 90) and juvenile_hp() == 0 and mother_hp() == 9,
 		"the real bite still resolves against the juvenile group")
 
@@ -687,7 +692,18 @@ func verify_retreat_by_ring() -> void:
 		check(impact.state == "GUARD_WITHDRAW" and impact.stagger == 0.0 and impact.retreat == expected,
 			"the first contact commits the position-based withdrawal immediately")
 		place_mother(Vector3(10, guard.mother.global_position.y, 7), Vector3.ZERO)
-		check(await until(func(): return events.size() == 1, 4500), "actual movement completes the withdrawal")
+		var sample := {"previous": jaguar.global_position, "peak_mps": 0.0}
+		var completed := await until(func():
+			if is_instance_valid(jaguar) and jaguar.encounter.state == "GUARD_WITHDRAW":
+				var position: Vector3 = jaguar.global_position
+				var step: Vector3 = position - sample.previous
+				sample.peak_mps = maxf(sample.peak_mps, step.slide(Vector3.UP).length() / DT)
+				sample.previous = position
+			return events.size() == 1, 4500)
+		check(completed, "actual movement completes the withdrawal")
+		var mother_speed: float = guard.mother.continuous_speed_limit_mps()
+		print("RETREAT speed inside=", inside, " peak_mps=", sample.peak_mps, " mother_mps=", mother_speed)
+		check(sample.peak_mps > mother_speed, "actual withdrawal exceeds the mother's sustained speed")
 		check(events == [[id, expected, true]], "one result is emitted for the original living ID")
 		print("RETREAT finished inside=", inside, " ", finished)
 		if inside:

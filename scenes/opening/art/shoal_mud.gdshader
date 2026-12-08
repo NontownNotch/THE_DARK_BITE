@@ -61,11 +61,15 @@ void fragment() {
 		+ texture(mud_arm, p.xz).rgb * weights.y
 		+ texture(mud_arm, p.xy).rgb * weights.z;
 	vec2 grit_uv = reach + face.xz * position_m.y;
-	float grit = noise_at(grit_uv * 16.0 + broad * 1.2);
-	float grain = noise_at(grit_uv * 56.0 + broken);
-	grain = mix(grain, 0.5, smoothstep(0.009, 0.05, length(fwidth(position_m))));
+	float footprint = length(fwidth(position_m));
+	float grit = mix(noise_at(grit_uv * 16.0 + broad * 1.2), 0.5, smoothstep(0.035, 0.13, footprint));
+	float grain = mix(noise_at(grit_uv * 56.0 + broken), 0.5, smoothstep(0.007, 0.034, footprint));
 	vec3 earth = mix(clay.rgb, mineral.rgb, smoothstep(0.12, 0.90, broad));
 	earth = mix(earth, silt.rgb * (0.77 + 0.34 * broad), sediment);
+	// Broken, cool growth on the bank backs follows the same world scale at the mouth.
+	float slope_growth = smoothstep(0.22, 0.62, height) * (1.0 - smoothstep(4.5, 8.5, height));
+	slope_growth *= smoothstep(0.28, 0.78, broad * 0.65 + broken * 0.35) * (0.60 + 0.40 * steep);
+	earth = mix(earth, earth * vec3(0.47, 0.72, 0.67), slope_growth * 0.78);
 	earth *= (0.72 + 0.22 * broken + 0.21 * grit + 0.14 * grain) * (1.0 - 0.20 * strata);
 	earth *= mix(0.70, 1.10, arm.r) * mix(1.0, 0.58, film) * (1.0 - stain * 0.18);
 
@@ -79,6 +83,6 @@ void fragment() {
 	AO = mix(1.0, arm.r, 0.30);
 	float sheen = film * smoothstep(-0.45, -0.035, height);
 	ROUGHNESS = clamp(mix(0.85, 0.38, sheen) + (arm.g - 0.63) * 0.28, 0.29, 0.96);
-	SPECULAR = mix(0.20, 0.41, sheen);
+	SPECULAR = mix(0.18, 0.33, sheen);
 	EMISSION = earth * mix(0.12, 0.20, sediment);
 }

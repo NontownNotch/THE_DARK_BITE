@@ -2531,12 +2531,12 @@
     "official_design_value": "UNKNOWN",
     "design_status": "PROPOSED",
     "implementation_status": "IMPLEMENTED",
-    "runtime_effective_value": "目标臂长 8.0 + 3.0 = 11.0 m；实际防碰撞收缩与视觉构图 UNVERIFIED。",
+    "runtime_effective_value": "目标臂长 4.2 + 3.0 = 7.2 m；实际收缩和窗口构图 UNVERIFIED。",
     "minimum": "UNKNOWN",
     "maximum": "UNKNOWN",
     "range_scope": "无 Inspector 强制范围",
     "git_commit": "00f5f9c6d5c17af5afc228ef874e2a2597d0aa6f + O06 workspace",
-    "last_verified": "2026-11-24",
+    "last_verified": "2026-12-08",
     "data_source": "scripts/opening/opening_escort.gd",
     "use_sites": [
         {
@@ -2552,6 +2552,7 @@
         "logs/agent_workflow/o06_five_juveniles/escort-engine.log"
     ],
     "history": [
+        {"date":"2026-12-08","git_commit":"WORKTREE@0754ae4","before":"8.0 + 3.0 = 11.0 m","after":"4.2 + 3.0 = 7.2 m","reason":"用户要求开场常规跟随与守护副本一致。","approval":"用户指定跟随视角对齐"},
         {
             "date": "2026-11-24",
             "before": "N/A（护送玩法未接入）",
@@ -3612,28 +3613,28 @@
     "chinese_name": "白木救援母体取景下沿",
     "system": "presentation",
     "category": "I",
-    "purpose": "独立开场就绪时覆盖跟随镜头的母体构图。",
+    "purpose": "历史开场常规跟随取景下沿。开场现继承 CameraRig 的共用值。",
     "file_path": "scripts/opening/opening_sequence.gd",
     "node_path": "OpeningSequence",
-    "source_line": 14,
+    "source_line": "N/A（原定义已停用）",
     "script_or_resource_property": "rescue_body_screen_bottom",
     "unit": "normalized screen y",
     "data_type": "float",
     "default_value": "0.76",
-    "current_implementation_value": "0.76",
+    "current_implementation_value": "N/A，已停用",
     "minimum": "UNKNOWN",
     "maximum": "UNKNOWN",
     "step": "UNKNOWN",
     "range_scope": "UNKNOWN",
     "scene_overrides": [],
     "official_design_value": "UNKNOWN",
-    "design_status": "PROPOSED",
-    "implementation_status": "IMPLEMENTED",
-    "runtime_effective_value": "独立开场键盘场景回归覆盖行为；节奏和观感由设计者验收（UNVERIFIED）。",
+    "design_status": "DEPRECATED",
+    "implementation_status": "NOT_IMPLEMENTED",
+    "runtime_effective_value": "原覆盖不再运行，开场现读取共享下沿 0.96。",
     "increase_effect": "母体排在更靠画面下边",
     "decrease_effect": "角色与动作更靠画面中央",
     "git_commit": "56ed4b6 + O04 workspace",
-    "last_verified": "2026-11-22",
+    "last_verified": "2026-12-08",
     "data_source": "scripts/opening/opening_sequence.gd",
     "evidence_refs": [
         "logs/agent_workflow/o04_rescue/final-opening_rescue-engine.log"
@@ -3643,6 +3644,7 @@
         "PAR-PRESENTATION-CAMERA_RIG-BODY_SCREEN_BOTTOM"
     ],
     "history": [
+        {"date":"2026-12-08","git_commit":"WORKTREE@0754ae4","before":"0.76","after":"停用开场覆盖，继承 CameraRig.body_screen_bottom","reason":"用户要求开场常规跟随与守护副本一致。","approval":"用户指定跟随视角对齐"},
         {
             "date": "2026-11-22",
             "before": "N/A",
@@ -6175,8 +6177,8 @@
     "category":  "J",
     "purpose":  "Uniform presentation size derived from actual visible mother length and v3 Jaguar reference bounds. Logical shape is independent.",
     "official_design_value":  "UNKNOWN",
-    "current_implementation_value":  "0.5 * 7.18930904015761 m / 1.4165270924568176 m = 2.53765320777893 on current map, giving 3.59465452007881 m",
-    "runtime_effective_value":  "P09 real-map lab measured 3.59465452007881 m visible Jaguar length. The O06 opening scale is about 2.5008. At the escort waterline the display correction was −0.683 m; sampled swimming paws stayed submerged and the head stayed above water.",
+    "current_implementation_value":  "P09 lab: 0.5 * 7.189309 m / 1.416527 m = 2.537653 (3.594655 m). Opening and guard: 0.5 * 7.084863 m / 1.416527 m = 2.500786 (3.542431 m at the reference pose).",
+    "runtime_effective_value":  "Opening and both guard entries use the initial mother reference length. Guard caches it before movement in the standalone scene and reuses the measured opening length when joined. The existing waterline correction uses the derived visual scale. Earlier escort sampling kept swimming paws submerged and the head above water.",
     "unit":  "dimensionless scale",
     "data_type":  "derived float",
     "default_value":  "1.0 fallback if a visible mother mesh or positive length is unavailable",
@@ -6189,11 +6191,13 @@
                                      "PAR-PRESENTATION-MAIN-MODEL_SCALE-78EEA70E5A",
                                      "PAR-PRESENTATION-P09-JAGUAR-RIG-GEOMETRY"
                                  ],
-    "use_conditions":  "P09 encounter lab, Main, and the independent opening's staged Jaguar.",
+    "use_conditions":  "P09 encounter lab, Main, staged opening Jaguar, and the standalone and joined guard Jaguars.",
     "affected_modules":  [
                              "scripts/animal/jaguar_encounter_lab.gd",
                              "scripts/animal/jaguar_encounter_display.gd",
                              "scripts/opening/opening_jaguar.gd",
+                             "scripts/animal/main_jaguar_motor.gd",
+                             "scripts/guard_loop/guard_jaguar.gd",
                              "scripts/animal/jaguar_hurt_regions.gd"
                          ],
     "data_source":  "P09 authorized procedural proposals; source rig measured; no numeric approval",
@@ -6203,7 +6207,7 @@
     "script_or_resource_property":  "jaguar_display_scale",
     "source_line":  85,
     "git_commit":  "working tree P09 continuation; no commit",
-    "last_verified":  "2026-11-18",
+    "last_verified":  "2026-12-08",
     "history":  [
                     {
                         "git_commit":  "working tree",
@@ -6244,6 +6248,14 @@
                         "after":  "The staged opening also uses the shared display waterline correction. The length ratio is unchanged.",
                         "reason":  "Keep the scaled swimming paws under the visible surface.",
                         "approval":  "Presentation bug fix; existing design status retained"
+                    },
+                    {
+                        "git_commit":  "working tree",
+                        "date":  "2026-12-08",
+                        "before":  "Guard used native 1.0 scale (1.416527 m). Opening used 2.500786 scale (3.542431 m).",
+                        "after":  "Both guard entries use the opening reference length and 2.500786 scale (3.542431 m).",
+                        "reason":  "Match guard Jaguar display size to the opening using the same initial reference pose.",
+                        "approval":  "User requested parity with the opening. Existing formal ratio status retained."
                     }
                 ],
     "design_status":  "PROPOSED",
@@ -6258,6 +6270,12 @@
                                     "node":  "JaguarEncounterLab",
                                     "file":  "scripts/animal/jaguar_encounter_lab.gd",
                                     "value":  "encounter_mother_length_ratio * visible_mother_local_z_length / jaguar_reference_blender_y_length"
+                                },
+                                {
+                                    "property":  "_mother_display_length_m",
+                                    "node":  "GuardJaguarEncounter",
+                                    "file":  "scripts/guard_loop/guard_jaguar.gd",
+                                    "value":  "Standalone initial mother mesh AABB or joined opening measurement. All slots use the same reference. JaguarEncounterDisplay applies the existing ratio and reference bounds."
                                 }
                             ],
     "use_sites":  [
@@ -6272,14 +6290,18 @@
                           "scenes/main.tscn":  "989ff2fd05aff8670e99e65476ecf33d7957b1cd5250d5928a351cdcbf859876",
                           "assets/models/animals/jaguar/p09/jaguar_native_review_v3.report.json":  "e21ba026062a50d0f117c5379376aec00e042035e2510c73f3cb4a89922bd1f9",
                           "resources/animal/jaguar_p09_v1.tres":  "4cbfe3b0f2ff4478cb2a7fb5b0e0d2f2149e75f6103ab7d8f2d068c0f2456792",
+                          "scripts/animal/jaguar_encounter_display.gd":  "a97a5980bcd97e7d1656fc9c138bbd7f7b1fdf34197db3854d017a9af022da04",
+                          "scripts/animal/main_jaguar_motor.gd":  "0c6e5bbfc68444e790fef1bbe166af267599305d47a594fb4c767058ae874b41",
+                          "scripts/guard_loop/guard_jaguar.gd":  "c9986321f9c52055f91d522fd237959a597715e4b6258b103efff908751de2bf",
                           "scripts/animal/jaguar_encounter_lab.gd":  "32ff219cff5f5639a742150271f6b7d9a451a235c409fb00ac0bf8719c43d61e"
                       },
-    "verification_scope":  "37 historical real-map checks. O06 now samples the authored swim pose against the water surface. Current Main P09 checks 30/30. Designer view UNVERIFIED.",
+    "verification_scope":  "Historical real-map and Main P09 checks retained. Godot 4.7.2 sampled opening, standalone guard, and prewarmed joined guard model scales and checked guard collision transforms. Guard range regression 13/13. Live visual review UNVERIFIED.",
     "evidence":  [
                      "logs/agent_workflow/p09_size_bite/summary.json",
                      "logs/agent_workflow/p09_half_head/summary.json",
                      "logs/agent_workflow/o04_main_models/opening_rescue-engine.log",
-                     "logs/agent_workflow/o06_jaguar_water_animation/escort-engine.log"
+                     "logs/agent_workflow/o06_jaguar_water_animation/escort-engine.log",
+                     "logs/agent_workflow/guard_jaguar_size_match/verification.txt"
                  ]
 },
 {
@@ -35259,7 +35281,8 @@
                 "approval": "行为修复，沿用原正式设计状态。",
                 "verification_scope": "守护副本种子 37 两处实际岸线通过。其他岸线和精确阈值 UNVERIFIED。",
                 "evidence": "logs/agent_workflow/g04_tegu_bank/bank-regression-engine.log"
-            }
+            },
+            {"date":"2026-12-09","git_commit":"0754ae4 + 守护蜥退避起步修复工作区","before":"1.6 m/s","after":"1.6 m/s","reason":"复用巡游速度限制水面倒游起步请求","approval":"行为修复，沿用原正式设计状态","verification_scope":"种子 37 开阔水域起步对照","evidence":"logs/agent_workflow/guard_tegu_evasion_stall/verification.txt"}
         ],
         "design_status":  "UNKNOWN",
         "implementation_status":  "VERIFIED",
@@ -35415,7 +35438,7 @@
                                         {
                                             "context": "G04_TEGu_ESCAPE_SEED37",
                                             "value": 4.25,
-                                            "scope": "撤离请求值。物理结果由路线、碰撞与水中水平预算决定。",
+                                            "scope": "历史撤离请求。当前为守护模板及个体退避基准，群撤使用基于母速的独立目标。",
                                             "source": "logs/agent_workflow/g04_tegu_escape/tuned-engine.log"
                                         }
                                     ],
@@ -35486,7 +35509,10 @@
                             "after": "G04 请求 4.25 m/s",
                             "reason": "守护蜥退避和撤离调优。保留原默认值。",
                             "approval": "具体数值 PROPOSED"
-                        }
+                        },
+                        {"date":"2026-12-09","git_commit":"0754ae4 + 守护撤离调速工作区","before":"守护群撤请求 4.25 m/s","after":"模板和个体退避基准为 4.25 m/s，群撤默认请求派生为 4.455 m/s","reason":"加快群撤","approval":"具体数值待试玩"},
+                        {"date":"2026-12-09","git_commit":"0754ae4 + 守护超母速工作区","before":"群撤目标由 flee_speed 派生","after":"群撤目标独立取母速 × 1.2，flee_speed 继续用于个体退避并为群撤提供正速度请求","reason":"按母速定义群撤速度","approval":"相对速度已确认，具体倍率待试玩"},
+                        {"date":"2026-12-09","git_commit":"0754ae4 + 守护蜥退避起步修复工作区","before":"个体退避请求用于前进","after":"相同退避请求也作为水面倒游倍率的归一化基准，倒游受巡游速度限制","reason":"允许转身时短暂倒游","approval":"行为修复，沿用原正式设计状态","verification_scope":"种子 37 开阔水域起步对照","evidence":"logs/agent_workflow/guard_tegu_evasion_stall/verification.txt"}
                     ],
         "design_status":  "UNKNOWN",
         "implementation_status":  "VERIFIED",
@@ -35507,8 +35533,8 @@
         "runtime_assignments":  [
             {
                 "file": "scripts/guard_loop/guard_tegu.gd",
-                "line": 36,
-                "binding": "守护副本运行时再与母体派生上限取较小值。"
+                "line": 52,
+                "binding": "初始化按常规上限裁剪。FLEE 收到正的行路请求时使用独立群撤目标。"
             }
         ],
         "use_sites":  [
@@ -36442,7 +36468,8 @@
                 "approval": "行为修复，沿用原正式设计状态。",
                 "verification_scope": "守护副本种子 37 两处实际岸线通过。其他岸线和精确阈值 UNVERIFIED。",
                 "evidence": "logs/agent_workflow/g04_tegu_bank/bank-regression-engine.log"
-            }
+            },
+            {"date":"2026-12-09","git_commit":"0754ae4 + 守护蜥退避起步修复工作区","before":"0.04 m","after":"0.04 m","reason":"复用路点容差限制水面倒游起步请求范围，实际位移仍受惯性影响","approval":"行为修复，沿用原正式设计状态","verification_scope":"种子 37 开阔水域起步对照","evidence":"logs/agent_workflow/guard_tegu_evasion_stall/verification.txt"}
         ],
         "design_status":  "UNKNOWN",
         "implementation_status":  "VERIFIED",
@@ -36873,7 +36900,8 @@
                 "approval": "行为修复，沿用原正式设计状态。",
                 "verification_scope": "守护副本种子 37 两处实际岸线通过。其他岸线和精确阈值 UNVERIFIED。",
                 "evidence": "logs/agent_workflow/g04_tegu_bank/bank-regression-engine.log"
-            }
+            },
+            {"date":"2026-12-09","git_commit":"0754ae4 + 守护蜥再遇母鳄退避工作区","before":"退避中重新确认母鳄也受普通重规划间隔约束","after":"普通重规划与脱岸仍用 1.0 s，确认再次受拦时可当帧重规划","reason":"避免继续向挡路母鳄游","approval":"沿用已有数值","evidence":"logs/agent_workflow/guard_tegu_refuge_reencounter/verification.txt"}
         ],
         "design_status":  "UNKNOWN",
         "implementation_status":  "VERIFIED",
@@ -36939,7 +36967,7 @@
         "calculation_dependencies":  [
 
                                      ],
-        "use_conditions":  "旧 Main 取既有威胁位置距离。G04 退避时先检查新确认的母体位置相对上次选路位置的水平位移，并沿用既有重规划门禁。",
+        "use_conditions":  "旧 Main 取既有威胁位置距离。G04 退避时检查当前确认的母体位置相对上次选路位置的水平位移。在持续视觉确认中，达到该阈值才可能对当前拦截立即换路。",
         "affected_modules":  [
                                  "scripts/behavior/enemy.gd",
                                  "scripts/guard_loop/guard_tegu.gd"
@@ -36969,7 +36997,8 @@
                             "after": "1.0 m，新增 G04 退避途中水平追近证据",
                             "reason": "本帧确认母体追到藏身路线时，改路可在近距阻断圈外发生。",
                             "approval": "行为修复，正式数值 UNKNOWN。"
-                        }
+                        },
+                        {"date":"2026-12-09","git_commit":"0754ae4 + 守护蜥再遇母鳄退避工作区","before":"确认新威胁位置后仍按普通冷却更新","after":"水平阈值 1.0 m 仍用于判定母鳄追来，确认新拦截可当帧换路","reason":"退避中重新遇到母鳄时响应更及时","approval":"沿用已有数值","evidence":"logs/agent_workflow/guard_tegu_refuge_reencounter/verification.txt"}
                     ],
         "design_status":  "UNKNOWN",
         "implementation_status":  "VERIFIED",
@@ -37333,7 +37362,8 @@
                 "after": "G04 首次、正在退避及路线净空继续使用 5.0 m，再接近时由当前视觉确认和可守方向判定。",
                 "reason": "修复已退避的蜥绕回再见母体不退避。默认参数及原批准保持。",
                 "approval": "沿用已有数值"
-            }
+            },
+            {"date":"2026-12-09","git_commit":"0754ae4 + 守护蜥正面初见修复工作区","before":"首次正面确认限制在 5 m","after":"接近、改路和备攻时按视觉确认及守向判定，5 m 仍用于路线净空及未重新受追的退避判定","reason":"正面首次确认后仍会接近幼体","approval":"沿用已有数值"}
         ],
         "design_status": "UNKNOWN",
         "implementation_status": "VERIFIED",
@@ -37346,8 +37376,8 @@
         "runtime_assignments": [
             {
                 "file": "scripts/guard_loop/guard_tegu.gd",
-                "line": 182,
-                "binding": "G04 首次、正在退避及路线净空继续使用 5.0 m，再接近时由当前视觉确认和可守方向判定。"
+                "line": 226,
+                "binding": "G04 路线净空和母鳄尚未追近时的退避判定仍用 5.0 m。接近期间首次和再次确认均只按当前视距及守向判定。"
             }
         ],
         "use_sites": [
@@ -53879,6 +53909,7 @@
         "official_design_value":  "UNKNOWN",
         "current_implementation_value":  "20.0",
         "runtime_effective_value":  [
+                                        {"context":"开场操作 / 完整开场 / 独立守护","value":20,"scope":"三入口启动后读取常规跟随目标，实窗观感 UNVERIFIED。","source":"logs/agent_workflow/opening_follow_match/verification.txt"},
                                         {
                                             "context":  "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/CameraRig",
                                             "value":  20.0,
@@ -53896,7 +53927,7 @@
         "calculation_dependencies":  [
 
                                      ],
-        "use_conditions":  "对应源码分支被调用时；原型启动Main及目标实例上下文见采样/引用",
+        "use_conditions":  "开场与守护共用基础俯角，区域构图与屏幕取景仍可调整实际俯仰。",
         "affected_modules":  [
                                  "scripts/level01/camera_rig.gd"
                              ],
@@ -53907,8 +53938,9 @@
         "script_or_resource_property":  "pitch_degrees",
         "source_line":  11,
         "git_commit":  "296df9b2b67526bdf9a038cf0c8d9099790445b5",
-        "last_verified":  "2026-11-15",
+        "last_verified":  "2026-12-08",
         "history":  [
+                        {"date":"2026-12-08","git_commit":"WORKTREE@0754ae4","before":"开场覆盖 28.0°","after":"开场继承 20.0°","reason":"用户要求开场常规跟随与守护副本一致。","approval":"用户指定跟随视角对齐"},
                         {
                             "commit":  "97cf206fafe0ea1e105feb2a6b6cdd712e2f8f2f",
                             "date":  "2026-11-04T20:07:34+08:00",
@@ -53951,24 +53983,14 @@
                       "@export_range(10.0, 80.0, 0.5)",
                       ""
                   ],
-        "scene_overrides":  [
-            {
-                "file": "scenes/opening/opening_controls.tscn",
-                "line": 40,
-                "node": "OpeningControls/Bay/CameraRig",
-                "property": "pitch_degrees",
-                "value": 28,
-                "scope": "从母鳄身后朝向水面，跟随构图待人工复核。",
-                "design_status": "PROPOSED"
-            }
-        ],
+        "scene_overrides":  [],
         "runtime_assignments":  [
 
                                 ],
         "use_sites":  [
                           {
                               "file":  "scripts/level01/camera_rig.gd",
-                              "line":  256,
+                              "line":  275,
                               "text":  "arm.rotation.x = -deg_to_rad(clampf(pitch_degrees + _profile.y, 10.0, 80.0))",
                               "binding":  "symbol-match candidate; object identity not assumed"
                           },
@@ -54265,23 +54287,27 @@
         "official_design_value":  "UNKNOWN",
         "current_implementation_value":  "Vector3(4.2, 0.0, 1.2)",
         "runtime_effective_value":  [
+                                        {"context":"开场护送","value":"Vector3(7.2, 0.0, 1.2)","scope":"既有 +3 米加宽及入湾还原通过定向回归。","source":"logs/agent_workflow/opening_follow_match/verification.txt"},
+                                        {"context":"开场操作 / 完整开场 / 独立守护","value":"Vector3(4.2, 0.0, 1.2)","scope":"三入口启动后读取常规跟随目标，实窗观感 UNVERIFIED。","source":"logs/agent_workflow/opening_follow_match/verification.txt"},
                                         {
                                             "context":  "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/CameraRig",
                                             "value":  "Vector3(4.2, 0, 1.2)",
                                             "kind":  "export_after_ready"
                                         },
                                         {
-                                            "context": "O02 独立浅湾键盘定向",
+                                            "context": "历史 O02 浅湾",
                                             "value": "Vector3(8.0, 0.0, 1.4)",
                                             "scope": "读取该配置并验证相机追踪实际位移和朝向。人工构图 UNVERIFIED。",
                                             "source": "tests/opening_controls_test.gd"
                                         },
                                         {
-                                            "context": "O06 独立开场护送游行",
+                                            "context": "历史 O06 护送",
                                             "value": "Vector3(11.0, 0.0, 1.4)",
                                             "scope": "跟随目标配置随入湾结算恢复为开场原配置。实画构图 UNVERIFIED。",
                                             "source": "tests/opening_escort_test.gd"
-                                        }
+                                        },
+                                        {"context":"守护独立及接续预览","value":"Vector3(4.2, 0.0, 1.2)","scope":"B 区中心选用目标构图，实测碰撞臂长 4.080 m。","source":"logs/agent_workflow/guard_b_camera/verification.txt"},
+                                        {"context":"守护独立及接续预览","value":"Vector3(4.2, 0.0, 1.2)","scope":"G 区中心选择默认构图，实测碰撞臂长 4.080 m。","source":"logs/agent_workflow/guard_g_camera/verification.txt"}
                                     ],
         "unit":  "混合/世界坐标；分量见源属性语义",
         "data_type":  "Vector3",
@@ -54294,7 +54320,7 @@
         "calculation_dependencies":  [
 
                                      ],
-        "use_conditions":  "对应源码分支被调用时；原型启动Main及目标实例上下文见采样/引用",
+        "use_conditions":  "开场与守护 B、G 正常跟随共用默认构图。开场护送按配置临时增加目标臂长。",
         "affected_modules":  [
                                  "scripts/level01/camera_rig.gd"
                              ],
@@ -54305,8 +54331,11 @@
         "script_or_resource_property":  "default_profile",
         "source_line":  16,
         "git_commit":  "296df9b2b67526bdf9a038cf0c8d9099790445b5",
-        "last_verified":  "2026-11-15",
+        "last_verified":  "2026-12-08",
         "history":  [
+                        {"date":"2026-12-08","git_commit":"WORKTREE@0754ae4","before":"开场 Vector3(8.0, 0.0, 1.4)","after":"开场继承 Vector3(4.2, 0.0, 1.2)","reason":"用户要求开场常规跟随与守护副本一致。","approval":"用户指定跟随视角对齐"},
+                        {"commit":"WORKTREE@0754ae4","date":"2026-12-08","from":"守护 B 选用暗渠构图，目标臂长 1.1 m","to":"守护 B 选用默认构图，目标臂长 4.2 m","reason":"用户要求取消守护 B 区贴近。原参数值与正式数值状态沿用。"},
+                        {"commit":"WORKTREE@0754ae4","date":"2026-12-08","from":"守护 G 选用暗渠构图，目标臂长 1.1 m","to":"守护 G 选用默认构图，目标臂长 4.2 m","reason":"用户要求取消守护 G 区贴近。原参数值与正式数值状态沿用。"},
                         {
                             "commit":  "97cf206fafe0ea1e105feb2a6b6cdd712e2f8f2f",
                             "date":  "2026-11-04T20:07:34+08:00",
@@ -54357,17 +54386,7 @@
                       "@export",
                       ""
                   ],
-        "scene_overrides":  [
-            {
-                "file": "scenes/opening/opening_controls.tscn",
-                "line": 41,
-                "node": "OpeningControls/Bay/CameraRig",
-                "property": "default_profile",
-                "value": "Vector3(8.0, 0.0, 1.4)",
-                "scope": "开场湾默认跟随取景，追踪距离与实际构图分别验证。",
-                "design_status": "PROPOSED"
-            }
-        ],
+        "scene_overrides":  [],
         "runtime_assignments":  [
             {
                 "file": "scripts/opening/opening_escort.gd",
@@ -54380,9 +54399,9 @@
         "use_sites":  [
                           {
                               "file":  "scripts/level01/camera_rig.gd",
-                              "line":  242,
+                              "line":  261,
                               "text":  "return default_profile",
-                              "binding":  "symbol-match candidate; object identity not assumed"
+                              "binding":  "camera_rig.gd local export"
                           }
                       ],
         "formula_ids":  [
@@ -54499,7 +54518,8 @@
                                             "context":  "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/CameraRig",
                                             "value":  "Vector3(1.1, 0, 0.2)",
                                             "kind":  "export_after_ready"
-                                        }
+                                        },
+                                        {"context":"守护独立及接续预览（G 改动前）","value":"Vector3(1.1, 0.0, 0.2)","scope":"G 区中心读到暗渠构图。","source":"logs/agent_workflow/guard_b_camera/verification.txt"}
                                     ],
         "unit":  "混合/世界坐标；分量见源属性语义",
         "data_type":  "Vector3",
@@ -54512,7 +54532,7 @@
         "calculation_dependencies":  [
 
                                      ],
-        "use_conditions":  "对应源码分支被调用时；原型启动Main及目标实例上下文见采样/引用",
+        "use_conditions":  "区域在 close_framing_zones 中时优先应用。守护场景的列表为空。",
         "affected_modules":  [
                                  "scripts/level01/camera_rig.gd"
                              ],
@@ -54523,8 +54543,10 @@
         "script_or_resource_property":  "root_profile",
         "source_line":  18,
         "git_commit":  "296df9b2b67526bdf9a038cf0c8d9099790445b5",
-        "last_verified":  "2026-11-15",
+        "last_verified":  "2026-12-08",
         "history":  [
+                        {"commit":"WORKTREE@0754ae4","date":"2026-12-08","from":"守护 B、G 选用暗渠构图","to":"守护仅 G 选用暗渠构图","reason":"用户要求取消守护 B 区贴近。原参数值与正式数值状态沿用。"},
+                        {"commit":"WORKTREE@0754ae4","date":"2026-12-08","from":"守护仅 G 选用暗渠构图","to":"守护近景区域列表为空","reason":"用户要求取消守护 G 区贴近。原参数值与正式数值状态沿用。"},
                         {
                             "commit":  "97cf206fafe0ea1e105feb2a6b6cdd712e2f8f2f",
                             "date":  "2026-11-04T20:07:34+08:00",
@@ -54568,9 +54590,9 @@
         "use_sites":  [
                           {
                               "file":  "scripts/level01/camera_rig.gd",
-                              "line":  234,
+                              "line":  253,
                               "text":  "return root_profile",
-                              "binding":  "symbol-match candidate; object identity not assumed"
+                              "binding":  "camera_rig.gd local export"
                           }
                       ],
         "formula_ids":  [
@@ -54875,7 +54897,9 @@
                                             "context":  "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/CameraRig",
                                             "value":  "Vector3(4.2, 0, 1.2)",
                                             "kind":  "export_after_ready"
-                                        }
+                                        },
+                                        {"context":"守护独立及接续预览","value":"Vector3(4.2, 0.0, 1.2)","scope":"B 区中心在返回状态下选用常规返回构图。返回路线未复测。","source":"logs/agent_workflow/guard_b_camera/verification.txt"},
+                                        {"context":"守护独立及接续预览","value":"Vector3(4.2, 0.0, 1.2)","scope":"G 区中心在返回状态下选用常规返回构图。返回路线未复测。","source":"logs/agent_workflow/guard_g_camera/verification.txt"}
                                     ],
         "unit":  "混合/世界坐标；分量见源属性语义",
         "data_type":  "Vector3",
@@ -54888,7 +54912,7 @@
         "calculation_dependencies":  [
 
                                      ],
-        "use_conditions":  "对应源码分支被调用时；原型启动Main及目标实例上下文见采样/引用",
+        "use_conditions":  "母体自主返回且未选用贴近构图时使用。守护 B、G 区走常规返回分支。",
         "affected_modules":  [
                                  "scripts/level01/camera_rig.gd"
                              ],
@@ -54899,8 +54923,10 @@
         "script_or_resource_property":  "return_profile",
         "source_line":  22,
         "git_commit":  "296df9b2b67526bdf9a038cf0c8d9099790445b5",
-        "last_verified":  "2026-11-15",
+        "last_verified":  "2026-12-08",
         "history":  [
+                        {"commit":"WORKTREE@0754ae4","date":"2026-12-08","from":"守护 B 自主返回时优先使用暗渠构图","to":"守护 B 自主返回时使用常规返回构图","reason":"用户要求取消守护 B 区贴近。原参数值与正式数值状态沿用。"},
+                        {"commit":"WORKTREE@0754ae4","date":"2026-12-08","from":"守护 G 自主返回时优先使用暗渠构图","to":"守护 G 自主返回时使用常规返回构图","reason":"用户要求取消守护 G 区贴近。原参数值与正式数值状态沿用。"},
                         {
                             "commit":  "97cf206fafe0ea1e105feb2a6b6cdd712e2f8f2f",
                             "date":  "2026-11-04T20:07:34+08:00",
@@ -54944,9 +54970,9 @@
         "use_sites":  [
                           {
                               "file":  "scripts/level01/camera_rig.gd",
-                              "line":  236,
+                              "line":  255,
                               "text":  "return return_profile",
-                              "binding":  "symbol-match candidate; object identity not assumed"
+                              "binding":  "camera_rig.gd local export"
                           }
                       ],
         "formula_ids":  [
@@ -54965,6 +54991,7 @@
         "official_design_value":  "UNKNOWN",
         "current_implementation_value":  "0.96",
         "runtime_effective_value":  [
+                                        {"context":"开场操作 / 完整开场 / 独立守护","value":0.96,"scope":"三入口启动后读取常规跟随目标，实窗观感 UNVERIFIED。","source":"logs/agent_workflow/opening_follow_match/verification.txt"},
                                         {
                                             "context":  "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/CameraRig",
                                             "value":  0.96,
@@ -54982,7 +55009,7 @@
         "calculation_dependencies":  [
 
                                      ],
-        "use_conditions":  "对应源码分支被调用时；原型启动Main及目标实例上下文见采样/引用",
+        "use_conditions":  "开场与守护共用母体取景基准，以归一化屏幕 y 表示。",
         "affected_modules":  [
                                  "scripts/level01/camera_rig.gd"
                              ],
@@ -54991,10 +55018,11 @@
         "scene_name":  "N/A",
         "node_path":  "script",
         "script_or_resource_property":  "body_screen_bottom",
-        "source_line":  25,
+        "source_line":  26,
         "git_commit":  "296df9b2b67526bdf9a038cf0c8d9099790445b5",
-        "last_verified":  "2026-11-15",
+        "last_verified":  "2026-12-08",
         "history":  [
+                        {"date":"2026-12-08","git_commit":"WORKTREE@0754ae4","before":"开场流程覆盖 0.76","after":"开场继承 0.96","reason":"用户要求开场常规跟随与守护副本一致。","approval":"用户指定跟随视角对齐"},
                         {
                             "commit":  "236d9b052d6bd5401a15639719d87d4cc442d234",
                             "date":  "2026-11-04T21:02:11+08:00",
@@ -55020,7 +55048,7 @@
         "use_sites":  [
                           {
                               "file":  "scripts/level01/camera_rig.gd",
-                              "line":  137,
+                              "line":  157,
                               "text":  "var screen_angle := atan((1.0 - 2.0 * body_screen_bottom) / vertical_scale)",
                               "binding":  "symbol-match candidate; object identity not assumed"
                           }
@@ -55045,7 +55073,9 @@
                                             "context":  "MAIN_INTRO_KEYBOARD_ISOLATED:/root/Main/CameraRig",
                                             "value":  0.5,
                                             "kind":  "export_after_ready"
-                                        }
+                                        },
+                                        {"context":"守护独立及接续预览","value":0,"scope":"B 区独立取样为 0。从 G 进入 B 后逐帧趋近 0。","source":"logs/agent_workflow/guard_b_camera/verification.txt"},
+                                        {"context":"守护独立及接续预览","value":0,"scope":"G 区中心正常跟随时实测裁切为 0。","source":"logs/agent_workflow/guard_g_camera/verification.txt"}
                                     ],
         "unit":  "UNKNOWN",
         "data_type":  "float",
@@ -55058,7 +55088,7 @@
         "calculation_dependencies":  [
 
                                      ],
-        "use_conditions":  "对应源码分支被调用时；原型启动Main及目标实例上下文见采样/引用",
+        "use_conditions":  "贴近构图区域使用 narrow_body_crop 作为平滑目标。守护 B、G 区目标均为 0。",
         "affected_modules":  [
                                  "scripts/level01/camera_rig.gd"
                              ],
@@ -55067,10 +55097,12 @@
         "scene_name":  "N/A",
         "node_path":  "script",
         "script_or_resource_property":  "narrow_body_crop",
-        "source_line":  26,
+        "source_line":  27,
         "git_commit":  "296df9b2b67526bdf9a038cf0c8d9099790445b5",
-        "last_verified":  "2026-11-15",
+        "last_verified":  "2026-12-08",
         "history":  [
+                        {"commit":"WORKTREE@0754ae4","date":"2026-12-08","from":"守护 B、G 的裁切目标均为 0.5","to":"守护 B 的裁切目标为 0，G 为 0.5","reason":"用户要求取消守护 B 区贴近。原参数值与正式数值状态沿用。"},
+                        {"commit":"WORKTREE@0754ae4","date":"2026-12-08","from":"守护 G 裁切目标为 0.5","to":"守护 G 裁切目标为 0","reason":"用户要求取消守护 G 区贴近。原参数值与正式数值状态沿用。"},
                         {
                             "commit":  "236d9b052d6bd5401a15639719d87d4cc442d234",
                             "date":  "2026-11-04T21:02:11+08:00",
@@ -55096,9 +55128,9 @@
         "use_sites":  [
                           {
                               "file":  "scripts/level01/camera_rig.gd",
-                              "line":  130,
-                              "text":  "_body_crop = lerpf(_body_crop, narrow_body_crop if profile_id in [\"B\", \"G\"] else 0.0, 1.0 - exp(-profile_response * delta))",
-                              "binding":  "symbol-match candidate; object identity not assumed"
+                              "line":  150,
+                              "text":  "_body_crop = lerpf(_body_crop, narrow_body_crop if profile_id in close_framing_zones else 0.0, 1.0 - exp(-profile_response * delta))",
+                              "binding":  "camera_rig.gd local export"
                           }
                       ],
         "formula_ids":  [
@@ -102264,7 +102296,7 @@
     "range_scope": "Inspector 编辑范围；运行代码未另行钳位。",
     "step": "0.01",
     "formula": "F-P14-MOTHER-BODY-WIDTH",
-    "formula_ids": ["F-P14-MOTHER-BODY-WIDTH"],
+    "formula_ids": ["F-P14-MOTHER-BODY-WIDTH", "F-GUARD-SWIM-TORSO-CHAMFER"],
     "calculation_dependencies": ["PAR-PRESENTATION-MAIN-SIZE-2D12A37312"],
     "increase_effect": "身体左右阻挡范围加宽",
     "decrease_effect": "身体左右阻挡范围收窄",
@@ -102289,6 +102321,36 @@
     "use_sites": [{"file": "scripts/guard_loop/guard_loop.gd", "property": "mother_p06_body_width_scale", "detail": "G01 默认 0.65，无场景覆盖。"}]
 },
 {
+    "parameter_id": "PAR-MOTHER-GUARD-SWIM-TORSO-CHAMFER-FRACTION",
+    "chinese_name": "守护游泳躯干上角削边比例",
+    "english_name": "SWIM_TORSO_CHAMFER_FRACTION",
+    "system": "mother",
+    "category": "H",
+    "purpose": "从拟合躯干盒派生守护水下碰撞形状，使上角沿倒木或岸边转向时有净空。",
+    "official_design_value": "UNKNOWN",
+    "current_implementation_value": "0.75",
+    "runtime_effective_value": "守护独立入口由拟合尺寸静态推导上边削角 0.39 m，外接范围 1.04 × 0.55 × 1.60 m，局部 Z 中心 -0.95 m。",
+    "unit": "ratio",
+    "data_type": "float",
+    "default_value": "0.75",
+    "formula": "F-GUARD-SWIM-TORSO-CHAMFER",
+    "formula_ids": ["F-GUARD-SWIM-TORSO-CHAMFER", "F-P14-MAIN-P07-BUOYANCY"],
+    "calculation_dependencies": ["PAR-MOTHER-MAIN-P06-BODY-WIDTH-SCALE", "PAR-MOTHER-MAIN-P06-BODY-Z-BOUNDS-M"],
+    "use_conditions": "独立守护启动或连场开启守护遭遇时使用凸包，连场重置恢复原躯干盒。",
+    "affected_modules": ["scripts/animal/main_mother_motor.gd", "scripts/guard_loop/guard_loop.gd"],
+    "data_source": "守护副本倒木与岸线碰撞回归",
+    "file_path": "scripts/animal/main_mother_motor.gd",
+    "node_path": "script",
+    "script_or_resource_property": "SWIM_TORSO_CHAMFER_FRACTION",
+    "source_line": 7,
+    "git_commit": "0754ae4 + 2026-12-08 workspace",
+    "last_verified": "2026-12-08",
+    "history": [{"date": "2026-12-08", "before": "矩形躯干盒", "after": "上边削角比例 0.75", "reason": "守护中矩形躯干上角在倒木岸线狭缝触发持续卡滞", "approval": "正式比例未确认", "git_commit": "0754ae4 + 2026-12-08 workspace"}],
+    "design_status": "UNKNOWN",
+    "implementation_status": "IMPLEMENTED",
+    "verification_scope": "D 区真实物理帧回归 4/4，A–G 60 条无持续停滞，实图岸边 9/9。外接范围及削角为源码推导，实窗观感和硬件 UNVERIFIED。"
+},
+{
     "parameter_id": "PAR-MOTHER-MAIN-P06-BODY-Z-BOUNDS-M",
     "chinese_name": "Main P06 母鳄躯干盒前后边界",
     "english_name": "mother_p06_body_z_bounds_m",
@@ -102306,7 +102368,7 @@
     "range_scope": "坐标可交换。两值相等时沿用无偏移的原长度。",
     "step": "N/A",
     "formula": "F-P14-MOTHER-BODY-DEPTH",
-    "formula_ids": ["F-P14-MOTHER-BODY-DEPTH", "F-P14-MAIN-P07-BUOYANCY"],
+    "formula_ids": ["F-P14-MOTHER-BODY-DEPTH", "F-P14-MAIN-P07-BUOYANCY", "F-GUARD-SWIM-TORSO-CHAMFER"],
     "calculation_dependencies": ["PAR-PRESENTATION-MAIN-SIZE-2D12A37312"],
     "increase_effect": "所改边界朝尾侧移动",
     "decrease_effect": "所改边界朝吻侧移动",
@@ -108429,7 +108491,7 @@
     "scene_name": "main_guard.tscn",
     "node_path": "script",
     "script_or_resource_property": "reunion_radius_m",
-    "source_line": 20,
+    "source_line": 22,
     "git_commit": "O19 workspace",
     "last_verified": "2026-12-03",
     "scene_overrides": [],
@@ -109160,7 +109222,7 @@
     "proposed_design_value": "60.0",
     "current_implementation_value": "60.0",
     "default_value": "60.0",
-    "runtime_effective_value": "同一轮定向回放朝前者退避、盲区者继续接近。",
+    "runtime_effective_value": "60° 半角。初见测试中，距母鳄约 6.89 m 的正面视认触发退避，背面视认仍可接近。",
     "data_type": "float",
     "unit": "°",
     "minimum": "1",
@@ -109189,8 +109251,8 @@
     "runtime_assignments": [
         {
             "file": "scripts/guard_loop/guard_tegu.gd",
-            "line": 183,
-            "binding": "再次接近仍查同一方向阈值，约 7.04 m 的正面重逢触发退避，背向不触发。"
+            "line": 230,
+            "binding": "首次与再次确认时共用守向半角。约 6.89 m 的正面首次确认触发退避，母鳄背向时仍可接近。"
         }
     ],
     "use_sites": [
@@ -109220,9 +109282,10 @@
     ],
     "design_status": "PROPOSED",
     "implementation_status": "IMPLEMENTED",
-    "verification_scope": "同一轮定向回放朝前者退避、盲区者继续接近。",
+    "verification_scope": "守护种子 37，首次正面与背面确认各定向回放，藏身后再发现及遮挡回归。实窗与设备 UNVERIFIED。",
     "evidence_refs": [
-        "logs/agent_workflow/g04/g04-body-engine.log"
+        "logs/agent_workflow/g04/g04-body-engine.log",
+        "logs/agent_workflow/guard_tegu_front_sight/verification.txt"
     ]
 },
 {
@@ -109288,6 +109351,83 @@
     ]
 },
 {
+    "parameter_id": "PAR-ENCOUNTERS-GUARD-UNGUARDED-JUVENILE-ATTACK-RADIUS-M",
+    "chinese_name": "守护幼体攻击附加等待距离阈值",
+    "english_name": "unguarded_juvenile_attack_radius_m",
+    "system": "encounters",
+    "category": "behavior_contact",
+    "purpose": "定义母鳄何时离幼体群足够远，使敌人针对幼体的攻击追加等待。",
+    "official_design_value": "8.0",
+    "current_implementation_value": "8.0",
+    "default_value": "8.0",
+    "runtime_effective_value": "按母鳄至实时幼体群中心的水平距离判断。距离 ≤ 8 m 时附加 0 s，距离 > 8 m 时附加 5 s。",
+    "data_type": "float",
+    "unit": "m",
+    "minimum": "N/A",
+    "maximum": "N/A",
+    "range_scope": "导出标量，按实际值比较。",
+    "step": "N/A",
+    "formula_ids": ["F-G04-TEGU-CONTACT-AND-WITHDRAW", "F-G05-GUARD-JAGUAR"],
+    "calculation_dependencies": [],
+    "use_conditions": "守护流程，逐次提交幼体攻击前比较。",
+    "affected_modules": ["scripts/guard_loop/guard_loop.gd", "scripts/guard_loop/guard_tegu.gd", "scripts/guard_loop/guard_jaguar.gd"],
+    "data_source": "2026-12-09 用户指定母鳄距离幼体群中心超过 8 m 时划为额外等待。",
+    "file_path": "scripts/guard_loop/guard_loop.gd",
+    "scene_name": "main_guard.tscn",
+    "node_path": "守护副本",
+    "script_or_resource_property": "unguarded_juvenile_attack_radius_m",
+    "source_line": 23,
+    "git_commit": "0754ae4 + 守护幼体攻击延时阈值工作区",
+    "last_verified": "2026-12-09",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "history": [{"date":"2026-12-09","git_commit":"0754ae4 + 守护幼体攻击延时阈值工作区","before":"共用团聚半径 3.2 m","after":"专用阈值 8 m","reason":"用户调整离群攻击条件","approval":"8 m CONFIRMED"}],
+    "design_status": "CONFIRMED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "守护入口实测 7.99、8.00、8.01 m 边界，并回归两种敌人的幼体攻击。实窗与设备 UNVERIFIED。",
+    "evidence_refs": ["logs/agent_workflow/guard_unguarded_attack_8m/verification.txt"]
+},
+{
+    "parameter_id": "PAR-ENCOUNTERS-GUARD-UNGUARDED-JUVENILE-ATTACK-EXTRA-SECONDS",
+    "chinese_name": "守护幼体离群附加攻击等待",
+    "english_name": "unguarded_juvenile_attack_extra_seconds",
+    "system": "encounters",
+    "category": "behavior_contact",
+    "purpose": "母鳄超过攻击延时阈值时，延长泰加蜥连续短扑最短间隔，以及美洲豹每次扑幼体前的连续停顿。",
+    "official_design_value": "5.0",
+    "current_implementation_value": "5.0",
+    "default_value": "5.0",
+    "runtime_effective_value": "母鳄距幼体群中心 ≤ 8 m 时附加 0 s，> 8 m 时默认附加 5 s。默认总值为泰加蜥连续短扑 9 s、美洲豹扑前停顿 11 s。",
+    "data_type": "float",
+    "unit": "s",
+    "minimum": "0.0",
+    "maximum": "N/A",
+    "range_scope": "使用时裁剪负值至 0 s。",
+    "step": "N/A",
+    "formula_ids": ["F-G04-TEGU-CONTACT-AND-WITHDRAW", "F-G05-GUARD-JAGUAR"],
+    "calculation_dependencies": ["PAR-ENCOUNTERS-GUARD-UNGUARDED-JUVENILE-ATTACK-RADIUS-M"],
+    "use_conditions": "守护流程，逐次提交幼体攻击前按母鳄与实时幼体群中心的水平距离判断。",
+    "affected_modules": ["scripts/guard_loop/guard_loop.gd", "scripts/guard_loop/guard_tegu.gd", "scripts/guard_loop/guard_jaguar.gd"],
+    "data_source": "2026-12-09 用户要求母鳄不在幼体身边时两种敌人的攻击间隔多 5 秒。",
+    "file_path": "scripts/guard_loop/guard_loop.gd",
+    "scene_name": "main_guard.tscn",
+    "node_path": "守护副本",
+    "script_or_resource_property": "unguarded_juvenile_attack_extra_seconds",
+    "source_line": 24,
+    "git_commit": "0754ae4 + 守护幼体攻击延时阈值工作区",
+    "last_verified": "2026-12-09",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "history": [
+        {"date":"2026-12-09","git_commit":"0754ae4 + 守护离群攻击间隔工作区","before":0.0,"after":5.0,"reason":"母鳄离开幼体时延长干预窗口","approval":"用户指定增量 5 s"},
+        {"date":"2026-12-09","git_commit":"0754ae4 + 守护幼体攻击延时阈值工作区","before":"超过 3.2 m 时附加 5 s","after":"超过 8 m 时附加 5 s","reason":"调整距离阈值","approval":"用户指定 8 m"}
+    ],
+    "design_status": "CONFIRMED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "守护入口泰加蜥近远均完成两次短扑，美洲豹离群 660 帧，遮挡及确认母鳄中断回归。实窗与设备 UNVERIFIED。",
+    "evidence_refs": ["logs/agent_workflow/guard_unguarded_attack_interval/verification.txt", "logs/agent_workflow/guard_unguarded_attack_8m/verification.txt"]
+},
+{
     "parameter_id": "PAR-ENCOUNTERS-GUARD-TEGU-ATTACK-REPEAT-DELAY-SECONDS",
     "chinese_name": "守护蜥连续两扑最短间隔",
     "english_name": "attack_repeat_delay_seconds",
@@ -109297,20 +109437,21 @@
     "official_design_value": "4.0",
     "current_implementation_value": "4.0",
     "default_value": "4.0",
-    "runtime_effective_value": "守护副本脚本默认 4.0 s。种子 37 两次短扑开始及命中间隔均实测 241 个物理帧，约 4.02 s。",
+    "runtime_effective_value": "基值 4.0 s。种子 37 母鳄距幼体群中心 ≤ 8 m 时短扑及命中间隔为 241 帧，> 8 m 时均为 540 帧。",
     "data_type": "float",
     "unit": "s",
     "minimum": "0.0",
     "maximum": "N/A",
-    "range_scope": "写入计时剩余时按运行时下限裁剪。",
+    "range_scope": "核对短扑提交条件时按运行时下限裁剪。",
     "step": "N/A",
     "formula_ids": [
         "F-G04-TEGU-CONTACT-AND-WITHDRAW"
     ],
     "calculation_dependencies": [
-        "PAR-ENCOUNTERS-ENEMY-ATTACK_PREPARE_SECONDS"
+        "PAR-ENCOUNTERS-ENEMY-ATTACK_PREPARE_SECONDS",
+        "PAR-ENCOUNTERS-GUARD-UNGUARDED-JUVENILE-ATTACK-EXTRA-SECONDS"
     ],
-    "use_conditions": "G04 同一成员成功开始短扑时计时，下次备攻时取既有准备时间和剩余间隔的较大值。首次和重开从零起。",
+    "use_conditions": "同一成员成功开始短扑时重置经过时间。下次备攻与间隔可并行，提交攻击时按实时母鳄位置核对，首次短扑只需完成原备攻。",
     "affected_modules": [
         "scripts/guard_loop/guard_tegu.gd",
         "tests/guard_tegu_test.gd"
@@ -109341,15 +109482,17 @@
             "after": "4.0 s 连续攻击起点最短间隔",
             "reason": "按设计者确认的目标调整两次短扑之间的总间隔。",
             "approval": "4.0 s CONFIRMED"
-        }
+        },
+        {"date":"2026-12-09","git_commit":"0754ae4 + 守护离群攻击间隔工作区","before":"基础间隔 4 s","after":"基础 4 s，离群时 9 s","reason":"按下一次短扑提交时的实时距离增加间隔","approval":"用户指定 5 s 增量"}
     ],
     "design_status": "CONFIRMED",
     "implementation_status": "IMPLEMENTED",
-    "verification_scope": "正常守护入口两次真实有效短扑。首轮备攻 121 帧，短扑开始和命中间隔均 241 帧。实窗和设备 UNVERIFIED。",
+    "verification_scope": "正常守护入口两次真实短扑。首次备攻近远均为 121 帧，短扑开始和实际命中间隔近 241 帧、离群 540 帧。实窗和设备 UNVERIFIED。",
     "evidence_refs": [
         "logs/agent_workflow/g04_tegu_attack_interval/baseline-engine.log",
         "logs/agent_workflow/g04_tegu_attack_interval/interval-engine.log",
-        "logs/agent_workflow/g04_tegu_attack_four_seconds/interval-engine.log"
+        "logs/agent_workflow/g04_tegu_attack_four_seconds/interval-engine.log",
+        "logs/agent_workflow/guard_unguarded_attack_interval/verification.txt"
     ]
 },
 {
@@ -109575,7 +109718,7 @@
     "proposed_design_value": "2.0",
     "current_implementation_value": "2.0",
     "default_value": "2.0",
-    "runtime_effective_value": "正常入口种子 37：从设置对峙位置起，第 32 帧变为第 18 帧进入退避。其它对峙方位与窗口观感 UNVERIFIED。",
+    "runtime_effective_value": "守护模板覆盖 3.0，脚本默认 2.0。种子 37 正面对峙从首次可见到进入退避 19→13 帧。",
     "data_type": "float",
     "unit": "倍率",
     "minimum": "1.0",
@@ -109592,15 +109735,15 @@
         "scripts/animal/tegu_motor.gd",
         "tests/guard_tegu_test.gd"
     ],
-    "data_source": "用户要求更快发现和撤离、最高速度低于母体。具体倍率待试玩。",
+    "data_source": "2026-12-09 用户要求加快看到母体时的个体退避反应，具体视觉倍率待试玩。",
     "file_path": "scripts/guard_loop/guard_tegu.gd",
     "scene_name": "main_guard.tscn",
     "node_path": "script",
     "script_or_resource_property": "sight_response_multiplier",
-    "source_line": 9,
-    "git_commit": "8996349 + G04 responsive Tegu workspace",
-    "last_verified": "2026-11-26",
-    "scene_overrides": [],
+    "source_line": 10,
+    "git_commit": "0754ae4 + 守护蜥视见退避调速工作区",
+    "last_verified": "2026-12-09",
+    "scene_overrides": [{"value":3.0,"file":"scenes/guard_loop/guard_tegu.tscn","line":12,"node":"GuardTegu","property":"sight_response_multiplier","scope":"仅守护副本蜥模板","design_status":"PROPOSED"}],
     "runtime_assignments": [],
     "history": [
         {
@@ -109610,13 +109753,15 @@
             "after": "2.0",
             "reason": "G04 逃离响应调优",
             "approval": "行为与严格速度约束已确认，数值 PROPOSED"
-        }
+        },
+        {"date":"2026-12-09","git_commit":"0754ae4 + 守护蜥视见退避调速工作区","before":"守护实例 2.0","after":"守护模板覆盖 3.0","reason":"缩短真实目视到个体退避的等待","approval":"具体数值待试玩"}
     ],
     "design_status": "PROPOSED",
     "implementation_status": "IMPLEMENTED",
-    "verification_scope": "正常入口种子 37：从设置对峙位置起，第 32 帧变为第 18 帧进入退避。其它对峙方位与窗口观感 UNVERIFIED。",
+    "verification_scope": "种子 37 正面对峙，首次可见至退避 19→13 帧，至拉开 0.5 m 为 99→77 帧。藏身后再发现夹具 9/9。其他地形与窗口观感 UNVERIFIED。",
     "evidence_refs": [
-        "logs/agent_workflow/g04_tegu_escape/tuned-engine.log"
+        "logs/agent_workflow/g04_tegu_escape/tuned-engine.log",
+        "logs/agent_workflow/guard_tegu_sight_response/verification.txt"
     ]
 },
 {
@@ -109697,7 +109842,7 @@
     "english_name": "mother_speed_limit_ratio",
     "system": "encounters",
     "category": "escape",
-    "purpose": "出生时用母体持续速度计算水平上限，裁剪巡游、接近、撤离请求和短扑水平步长。",
+    "purpose": "出生时用母体持续速度计算常规水平上限，裁剪巡游、接近、个体退避请求和短扑水平步长。群撤速度由母体持续速度及独立倍率计算。",
     "official_design_value": "UNKNOWN",
     "proposed_design_value": "0.95",
     "current_implementation_value": "0.95",
@@ -109737,7 +109882,9 @@
             "after": "0.95",
             "reason": "G04 逃离响应调优",
             "approval": "行为与严格速度约束已确认，数值 PROPOSED"
-        }
+        },
+        {"date":"2026-12-09","git_commit":"0754ae4 + 守护撤离调速工作区","before":"0.95 同时限制群撤","after":"0.95 仍为常规上限比例和群撤派生基值","reason":"加快群撤，同时保留常规行为的预算","approval":"具体数值待试玩"},
+        {"date":"2026-12-09","git_commit":"0754ae4 + 守护超母速工作区","before":"0.95 参与群撤限速","after":"0.95 用于常规限速，群撤使用独立母速倍率","reason":"群撤需高于母体持续速度","approval":"相对速度已确认，具体倍率待试玩"}
     ],
     "design_status": "PROPOSED",
     "implementation_status": "IMPLEMENTED",
@@ -109745,6 +109892,88 @@
     "evidence_refs": [
         "logs/agent_workflow/g04_tegu_escape/tuned-engine.log"
     ]
+},
+{
+    "parameter_id": "PAR-ENCOUNTERS-GUARD-TEGU-WITHDRAWAL-SPEED-MULTIPLIER",
+    "chinese_name": "守护泰加蜥群撤速度倍率",
+    "english_name": "withdrawal_speed_multiplier",
+    "system": "encounters",
+    "category": "escape",
+    "purpose": "将母体持续速度换算为首杀后 FLEE 的行路目标和实体水平预算。",
+    "official_design_value": "UNKNOWN",
+    "proposed_design_value": 1.2,
+    "current_implementation_value": 1.2,
+    "default_value": 1.2,
+    "runtime_effective_value": "母体持续速度 4.5 m/s 时，群撤目标与水平上限为 5.4 m/s。种子 37 两只的实测水平峰值均约 5.40 m/s。",
+    "data_type": "float",
+    "unit": "倍率",
+    "minimum": "N/A",
+    "maximum": "N/A",
+    "range_scope": "倍率可在 Inspector 设定。群撤以派生速度限制实际 Motor 水平步长。",
+    "step": "N/A",
+    "formula_ids": ["F-G04-TEGU-ESCAPE-RESPONSE"],
+    "calculation_dependencies": ["PAR-MOTHER-MOTHER-MOVE_SPEED", "PAR-MOTHER-MOTHER-FORWARD_SPEED_MULTIPLIER"],
+    "use_conditions": "守护场景活体泰加蜥群撤。",
+    "affected_modules": ["scripts/guard_loop/guard_tegu.gd", "scripts/animal/tegu_ai_port.gd", "scripts/animal/tegu_motor.gd"],
+    "data_source": "2026-12-09 用户要求撤离速度高于母体，倍率为试玩值。",
+    "file_path": "scripts/guard_loop/guard_tegu.gd",
+    "scene_name": "guard_tegu.tscn",
+    "node_path": "GuardTegu",
+    "script_or_resource_property": "withdrawal_speed_multiplier",
+    "source_line": 13,
+    "git_commit": "0754ae4 + 守护超母速工作区",
+    "last_verified": "2026-12-09",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "history": [
+        {"date":"2026-12-09","git_commit":"0754ae4 + 守护撤离调速工作区","before":"等效倍率 1.0","after":1.1,"reason":"加快群撤","approval":"具体数值待试玩"},
+        {"date":"2026-12-09","git_commit":"0754ae4 + 守护超母速工作区","before":"原请求倍率 1.1，默认上限 4.455 m/s","after":"母体持续速度倍率 1.2，默认 5.4 m/s","reason":"群撤须高于母体持续速度","approval":"相对速度已确认，具体倍率待试玩"}
+    ],
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "种子 37 两只蜥群撤水中逐帧测量且均完成离场。陆地、实窗和设备 UNVERIFIED。",
+    "evidence_refs": ["logs/agent_workflow/guard_withdrawal_speed/verification.txt", "logs/agent_workflow/guard_withdrawal_above_mother/verification.txt"]
+},
+{
+    "parameter_id": "PAR-ENCOUNTERS-GUARD-JAGUAR-WITHDRAWAL-SPEED-MULTIPLIER",
+    "chinese_name": "守护美洲豹撤离速度倍率",
+    "english_name": "withdrawal_speed_multiplier",
+    "system": "encounters",
+    "category": "escape",
+    "purpose": "将母体持续速度换算为 GUARD_WITHDRAW 的路线目标及实体水陆速度预算。",
+    "official_design_value": "UNKNOWN",
+    "proposed_design_value": 1.2,
+    "current_implementation_value": 1.2,
+    "default_value": 1.2,
+    "runtime_effective_value": "母体持续速度 4.5 m/s 时，路线目标和实体水陆预算为 5.4 m/s。圈内、圈外撤离水中水平峰值分别为 5.39、5.40 m/s。",
+    "data_type": "float",
+    "unit": "倍率",
+    "minimum": "N/A",
+    "maximum": "N/A",
+    "range_scope": "倍率可在 Inspector 设定。实体步进继续受原路径、转向与扫掠裁决。",
+    "step": "N/A",
+    "formula_ids": ["F-G05-GUARD-JAGUAR"],
+    "calculation_dependencies": ["PAR-MOTHER-MOTHER-MOVE_SPEED", "PAR-MOTHER-MOTHER-FORWARD_SPEED_MULTIPLIER", "PAR-TERRITORY-JAGUAR_ROUTINE-ACCELERATION", "PAR-WORLD-P07-WATER-LATERAL_DAMPING_PER_S", "PAR-WORLD-P07-WATER-ACCELERATION_MPS2", "PAR-WORLD-P07-WATER-TURN_SPEED_RADPS", "PAR-WORLD-P07-WATER-TURN_ACCEL_RADPS2"],
+    "use_conditions": "守护场景首次有效受击后的两种撤离。",
+    "affected_modules": ["scripts/guard_loop/guard_jaguar.gd", "scripts/animal/main_jaguar_motor.gd", "scripts/animal/jaguar_motion_adapter.gd"],
+    "data_source": "2026-12-09 用户要求撤离速度高于母体，倍率为试玩值。",
+    "file_path": "scripts/guard_loop/guard_jaguar.gd",
+    "scene_name": "main_guard.tscn",
+    "node_path": "GuardJaguarEncounter",
+    "script_or_resource_property": "withdrawal_speed_multiplier",
+    "source_line": 33,
+    "git_commit": "0754ae4 + 守护超母速工作区",
+    "last_verified": "2026-12-09",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "history": [
+        {"date":"2026-12-09","git_commit":"0754ae4 + 守护撤离调速工作区","before":"等效倍率 1.0","after":1.5,"reason":"加快守护美洲豹撤离","approval":"具体数值待试玩"},
+        {"date":"2026-12-09","git_commit":"0754ae4 + 守护超母速工作区","before":"原移动预算倍率 1.5，水中默认 2.1 m/s","after":"母体持续速度倍率 1.2，水陆默认 5.4 m/s","reason":"撤离须高于母体持续速度","approval":"相对速度已确认，具体倍率待试玩"}
+    ],
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "无头守护场景实测圈内和圈外两条水路均提速且完成撤离。陆地、实窗和设备 UNVERIFIED。",
+    "evidence_refs": ["logs/agent_workflow/guard_withdrawal_speed/verification.txt", "logs/agent_workflow/guard_withdrawal_above_mother/verification.txt"]
 },
 {
     "parameter_id": "PAR-ENCOUNTERS-GUARD-TEGU-EVASION-MOTION-RESPONSE-MULTIPLIER",
@@ -109781,14 +110010,14 @@
     "scene_name": "main_guard.tscn",
     "node_path": "script",
     "script_or_resource_property": "evasion_motion_response_multiplier",
-    "source_line": 12,
+    "source_line": 14,
     "git_commit": "8996349 + G04 breakaway workspace",
     "last_verified": "2026-11-26",
     "scene_overrides": [
         {
             "value": 4,
             "file": "scenes/guard_loop/guard_tegu.tscn",
-            "line": 12,
+            "line": 13,
             "node": "GuardTegu",
             "property": "evasion_motion_response_multiplier",
             "scope": "仅守护副本蜥模板",
@@ -109969,33 +110198,34 @@
     "official_design_value": "6.0",
     "current_implementation_value": "6.0",
     "default_value": "6.0",
-    "runtime_effective_value": "守护副本默认 6.0 s，设置值下限 6.0 s。60 Hz 同入口实测 361 帧（约 6.02 s）后开始原扑咬前摇。",
+    "runtime_effective_value": "守护副本默认 6.0 s，设置值下限 6.0 s，母鳄距幼体群中心超过 8 m 时停顿要求为 11.0 s。",
     "data_type": "float",
     "unit": "s",
     "minimum": "6.0",
     "maximum": "N/A",
     "range_scope": "导出设置器在运行时将较短设置裁剪至 6.0 s。",
     "formula_ids": ["F-G05-GUARD-JAGUAR"],
-    "calculation_dependencies": ["PAR-ENCOUNTERS-JAGUAR-ATTACK_RANGE", "PAR-ENCOUNTERS-JAGUAR-ATTACK_WINDUP"],
+    "calculation_dependencies": ["PAR-ENCOUNTERS-JAGUAR-ATTACK_RANGE", "PAR-ENCOUNTERS-JAGUAR-ATTACK_WINDUP", "PAR-ENCOUNTERS-GUARD-UNGUARDED-JUVENILE-ATTACK-EXTRA-SECONDS"],
     "affected_modules": ["scripts/guard_loop/guard_jaguar.gd", "scripts/level01/combat_resolver.gd", "tests/guard_jaguar_test.gd"],
     "data_source": "用户指定美洲豹抵达幼体身边后停顿至少六秒才攻击幼体。",
     "file_path": "scripts/guard_loop/guard_jaguar.gd",
     "scene_name": "main_guard.tscn",
     "node_path": "script",
     "script_or_resource_property": "juvenile_attack_pause_seconds",
-    "source_line": 13,
+    "source_line": 26,
     "git_commit": "1f29de2 + G05 juvenile pause workspace",
     "last_verified": "2026-11-26",
     "scene_overrides": [],
     "runtime_assignments": [{"file": "scripts/guard_loop/guard_jaguar.gd", "node": "GuardJaguarEncounter", "property": "setter clamps the value to at least 6.0 s"}],
     "use_sites": [{"file": "scripts/guard_loop/guard_jaguar.gd", "node": "GuardJaguarEncounter", "property": "_pause_before_juvenile_attack before request_attack"}],
     "history": [
-        {"date": "2026-11-26", "git_commit": "1f29de2 + G05 juvenile pause workspace", "before": "0.0", "after": "6.0", "reason": "在原扑咬前摇之前加独立抵达停顿。", "approval": "6.0 s 最短停顿 CONFIRMED"}
+        {"date": "2026-11-26", "git_commit": "1f29de2 + G05 juvenile pause workspace", "before": "0.0", "after": "6.0", "reason": "在原扑咬前摇之前加独立抵达停顿。", "approval": "6.0 s 最短停顿 CONFIRMED"},
+        {"date":"2026-12-09","git_commit":"0754ae4 + 守护离群攻击间隔工作区","before":"基础停顿 6 s","after":"基础 6 s，离群时 11 s","reason":"按提交扑咬前摇时的实时距离追加停顿","approval":"用户指定 5 s 增量"}
     ],
     "design_status": "CONFIRMED",
     "implementation_status": "VERIFIED",
-    "verification_scope": "同入口实测默认值、较短设置的运行时裁剪、六秒边界、遮挡后重计时及实际幼体命中。实窗、设备和未执行分支 UNVERIFIED。",
-    "evidence_refs": ["logs/agent_workflow/g05_juvenile_pause/pause-engine.log"]
+    "verification_scope": "同入口实测基础默认值和下限、离群停顿 660 帧、遮挡重计时、实际幼体命中及母鳄确认中断。实窗与设备 UNVERIFIED。",
+    "evidence_refs": ["logs/agent_workflow/g05_juvenile_pause/pause-engine.log", "logs/agent_workflow/guard_unguarded_attack_interval/verification.txt"]
 },
 {
     "parameter_id": "PAR-FLOW-GUARD-STAY-WAIT-SECONDS",
@@ -111178,6 +111408,388 @@
             "before": "N/A",
             "after": "0.09",
             "reason": "接入既有动作水花表现",
+            "approval": "PROPOSED"
+        }
+    ]
+},
+{
+    "parameter_id": "PAR-PRESENTATION-CAMERA_RIG-ATTACK_VIEW_OFFSET_M",
+    "chinese_name": "咬击视角头后偏移",
+    "english_name": "attack_view_offset_m",
+    "system": "presentation",
+    "category": "I",
+    "purpose": "从头部拟合包络的顶部后缘上抬并后移镜头。",
+    "official_design_value": "UNKNOWN",
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "default_value": "Vector3(0.0, 0.65, 1.1)",
+    "current_implementation_value": "Vector3(0.0, 0.65, 1.1)",
+    "runtime_effective_value": "三入口满权重时镜头位于母鳄原点上方约 0.695 m、前方约 1.20 m。实窗观感 UNVERIFIED。",
+    "unit": "m（母鳄局部 x/y/z）",
+    "data_type": "Vector3",
+    "minimum": "UNKNOWN",
+    "maximum": "UNKNOWN",
+    "step": "N/A",
+    "range_scope": "三分量为局部偏移，沿用既有碰撞查询。",
+    "use_conditions": "常规跟随相机当前使用，咬击进入、保持或退出时。",
+    "formula_ids": [
+        "F-CAMERA-ATTACK-VIEW"
+    ],
+    "calculation_dependencies": [
+        "PAR-WORLD-P11-HULL-CAIMAN",
+        "PAR-PRESENTATION-OPENING-P06-VISUAL-SCALE",
+        "PAR-PRESENTATION-MAIN-MOTHER-P06-VISUAL-SCALE"
+    ],
+    "affected_modules": [
+        "scripts/level01/camera_rig.gd",
+        "scripts/guard_loop/guard_mother_actions.gd",
+        "scripts/guard_loop/guard_loop.gd",
+        "scripts/opening/opening_controls.gd",
+        "scripts/opening/opening_sequence.gd"
+    ],
+    "data_source": "CameraRig export",
+    "file_path": "scripts/level01/camera_rig.gd",
+    "node_path": "script",
+    "script_or_resource_property": "attack_view_offset_m",
+    "source_line": 26,
+    "scene_overrides": [],
+    "git_commit": "WORKTREE@0754ae4",
+    "last_verified": "2026-12-09",
+    "increase_effect": "正 y 抬高，正 z 向后，正 x 向右",
+    "decrease_effect": "对应方向反向移动",
+    "evidence_refs": [
+        "logs/agent_workflow/mother_bite_view/verification.txt"
+    ],
+    "history": [
+        {
+            "date": "2026-12-09",
+            "before": "N/A",
+            "after": "Vector3(0.0, 0.65, 0.15)",
+            "reason": "用户要求咬击时使用近头向前的第三人称；数值为实现提案。",
+            "approval": "PROPOSED"
+        },
+        {
+            "date": "2026-12-09",
+            "commit": "WORKTREE@0754ae4",
+            "before": "Vector3(0.0, 0.65, 0.15)",
+            "after": "Vector3(0.0, 0.65, 0.7)",
+            "reason": "用户要求咬击机位靠后，沿局部 z 轴后移 0.55 m。",
+            "approval": "PROPOSED",
+            "evidence": "logs/agent_workflow/mother_bite_view_wider/verification.txt"
+        },
+        {
+            "date": "2026-12-09",
+            "commit": "WORKTREE@0754ae4",
+            "before": "Vector3(0.0, 0.65, 0.7)",
+            "after": "Vector3(0.0, 0.65, 1.1)",
+            "reason": "用户要求机位继续靠后，局部 z 再增加 0.40 m。",
+            "approval": "PROPOSED",
+            "evidence": "logs/agent_workflow/mother_bite_view_rear/verification.txt"
+        }
+    ]
+},
+{
+    "parameter_id": "PAR-PRESENTATION-CAMERA_RIG-ATTACK_VIEW_PITCH_DEGREES",
+    "chinese_name": "咬击视角俯角",
+    "english_name": "attack_view_pitch_degrees",
+    "system": "presentation",
+    "category": "I",
+    "purpose": "在攻击近头镜头中朝母鳄前方轻微向下看。",
+    "official_design_value": "UNKNOWN",
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "default_value": "8.0",
+    "current_implementation_value": "8.0",
+    "runtime_effective_value": "三入口满权重实际读数约 8.01°–8.02°向下。 实窗观感 UNVERIFIED。",
+    "unit": "degree",
+    "data_type": "float",
+    "minimum": "0.0",
+    "maximum": "25.0",
+    "step": "0.5",
+    "range_scope": "Inspector 编辑提示。实际俯仰受原视域包络限幅。",
+    "use_conditions": "常规跟随相机当前使用，咬击进入、保持或退出时。",
+    "formula_ids": [
+        "F-CAMERA-ATTACK-VIEW"
+    ],
+    "calculation_dependencies": [],
+    "affected_modules": [
+        "scripts/level01/camera_rig.gd",
+        "scripts/guard_loop/guard_mother_actions.gd",
+        "scripts/guard_loop/guard_loop.gd",
+        "scripts/opening/opening_controls.gd",
+        "scripts/opening/opening_sequence.gd"
+    ],
+    "data_source": "CameraRig export",
+    "file_path": "scripts/level01/camera_rig.gd",
+    "node_path": "script",
+    "script_or_resource_property": "attack_view_pitch_degrees",
+    "source_line": 27,
+    "scene_overrides": [],
+    "git_commit": "WORKTREE@0754ae4",
+    "last_verified": "2026-12-09",
+    "increase_effect": "朝水面更低",
+    "decrease_effect": "更接近水平",
+    "evidence_refs": [
+        "logs/agent_workflow/mother_bite_view/verification.txt"
+    ],
+    "history": [
+        {
+            "date": "2026-12-09",
+            "before": "N/A",
+            "after": "8.0",
+            "reason": "用户要求咬击时使用近头向前的第三人称；数值为实现提案。",
+            "approval": "PROPOSED"
+        }
+    ]
+},
+{
+    "parameter_id": "PAR-PRESENTATION-CAMERA_RIG-ATTACK_VIEW_TRANSITION_SECONDS",
+    "chinese_name": "进入咬击视角时间",
+    "english_name": "attack_view_transition_seconds",
+    "system": "presentation",
+    "category": "I",
+    "purpose": "咬击开始后进入近头取景的过渡时长。",
+    "official_design_value": "1.0",
+    "design_status": "CONFIRMED",
+    "implementation_status": "VERIFIED",
+    "default_value": "1.0",
+    "current_implementation_value": "1.0",
+    "runtime_effective_value": "三入口在生产咬击结束前到达头后机位，咬合期间吻尖拟合点入画。实窗观感 UNVERIFIED。",
+    "unit": "s",
+    "data_type": "float",
+    "minimum": "0.05",
+    "maximum": "2.0",
+    "step": "0.01",
+    "range_scope": "Inspector 编辑提示。过渡时长计算的运行下限为 0.001 s。",
+    "use_conditions": "常规跟随相机当前使用，咬击进入、保持或退出时。",
+    "formula_ids": [
+        "F-CAMERA-ATTACK-VIEW"
+    ],
+    "calculation_dependencies": [
+        "PAR-WORLD-P06-ATTACK-MOTION"
+    ],
+    "affected_modules": [
+        "scripts/level01/camera_rig.gd",
+        "scripts/guard_loop/guard_mother_actions.gd",
+        "scripts/guard_loop/guard_loop.gd",
+        "scripts/opening/opening_controls.gd",
+        "scripts/opening/opening_sequence.gd"
+    ],
+    "data_source": "CameraRig export",
+    "file_path": "scripts/level01/camera_rig.gd",
+    "node_path": "script",
+    "script_or_resource_property": "attack_view_transition_seconds",
+    "source_line": 28,
+    "scene_overrides": [],
+    "git_commit": "WORKTREE@0754ae4",
+    "last_verified": "2026-12-09",
+    "increase_effect": "进入更慢",
+    "decrease_effect": "进入更快",
+    "evidence_refs": [
+        "logs/agent_workflow/mother_bite_view/verification.txt"
+    ],
+    "history": [
+        {
+            "date": "2026-12-09",
+            "before": "N/A",
+            "after": "0.24",
+            "reason": "用户要求咬击时使用近头向前的第三人称；数值为实现提案。",
+            "approval": "PROPOSED"
+        },
+        {
+            "date": "2026-12-09",
+            "commit": "WORKTREE@0754ae4",
+            "before": "0.24",
+            "after": "0.42",
+            "reason": "用户要求减慢推近。咬合窗口内达到近头取景。",
+            "approval": "PROPOSED",
+            "evidence": "logs/agent_workflow/mother_bite_view_slower/verification.txt"
+        },
+        {
+            "date": "2026-12-09",
+            "commit": "WORKTREE@0754ae4",
+            "before": "0.42",
+            "after": "1.5",
+            "reason": "用户指定推近和拉回均为 1.5 s。Inspector 范围上限从 1.0 s 扩为 2.0 s。",
+            "approval": "CONFIRMED",
+            "evidence": "logs/agent_workflow/mother_bite_view_1p5/verification.txt"
+        },
+        {
+            "date": "2026-12-09",
+            "commit": "WORKTREE@0754ae4",
+            "before": "1.5",
+            "after": "1.0",
+            "reason": "用户指定推近和拉回各 1 s，拉回启动延后。",
+            "approval": "CONFIRMED",
+            "evidence": "logs/agent_workflow/mother_bite_view_hold/verification.txt"
+        }
+    ]
+},
+{
+    "parameter_id": "PAR-PRESENTATION-CAMERA_RIG-ATTACK_VIEW_RETURN_SECONDS",
+    "chinese_name": "退出咬击视角时间",
+    "english_name": "attack_view_return_seconds",
+    "system": "presentation",
+    "category": "I",
+    "purpose": "从开始拉回到恢复平常取景的过渡时长。",
+    "official_design_value": "1.0",
+    "design_status": "CONFIRMED",
+    "implementation_status": "VERIFIED",
+    "default_value": "1.0",
+    "current_implementation_value": "1.0",
+    "runtime_effective_value": "三入口从完整头后机位用 60 帧恢复常规臂长，采样频率为 60 Hz。实窗观感 UNVERIFIED。",
+    "unit": "s",
+    "data_type": "float",
+    "minimum": "0.05",
+    "maximum": "2.0",
+    "step": "0.01",
+    "range_scope": "Inspector 编辑提示。过渡时长计算的运行下限为 0.001 s。",
+    "use_conditions": "常规跟随相机当前使用，咬击进入、保持或退出时。",
+    "formula_ids": [
+        "F-CAMERA-ATTACK-VIEW"
+    ],
+    "calculation_dependencies": [],
+    "affected_modules": [
+        "scripts/level01/camera_rig.gd",
+        "scripts/guard_loop/guard_mother_actions.gd",
+        "scripts/guard_loop/guard_loop.gd",
+        "scripts/opening/opening_controls.gd",
+        "scripts/opening/opening_sequence.gd"
+    ],
+    "data_source": "CameraRig export",
+    "file_path": "scripts/level01/camera_rig.gd",
+    "node_path": "script",
+    "script_or_resource_property": "attack_view_return_seconds",
+    "source_line": 29,
+    "scene_overrides": [],
+    "git_commit": "WORKTREE@0754ae4",
+    "last_verified": "2026-12-09",
+    "increase_effect": "回归更慢",
+    "decrease_effect": "回归更快",
+    "evidence_refs": [
+        "logs/agent_workflow/mother_bite_view/verification.txt"
+    ],
+    "history": [
+        {
+            "date": "2026-12-09",
+            "before": "N/A",
+            "after": "0.45",
+            "reason": "用户要求咬击时使用近头向前的第三人称；数值为实现提案。",
+            "approval": "PROPOSED"
+        },
+        {
+            "date": "2026-12-09",
+            "commit": "WORKTREE@0754ae4",
+            "before": "0.45",
+            "after": "0.9",
+            "reason": "用户要求减慢拉回。",
+            "approval": "PROPOSED",
+            "evidence": "logs/agent_workflow/mother_bite_view_slower/verification.txt"
+        },
+        {
+            "date": "2026-12-09",
+            "commit": "WORKTREE@0754ae4",
+            "before": "0.9",
+            "after": "1.5",
+            "reason": "用户指定推近和拉回均为 1.5 s。Inspector 范围上限从 1.0 s 扩为 2.0 s。",
+            "approval": "CONFIRMED",
+            "evidence": "logs/agent_workflow/mother_bite_view_1p5/verification.txt"
+        },
+        {
+            "date": "2026-12-09",
+            "commit": "WORKTREE@0754ae4",
+            "before": "1.5",
+            "after": "1.0",
+            "reason": "用户指定完整拉回 1 s，新增停留时长独立控制何时开始拉回。",
+            "approval": "CONFIRMED",
+            "evidence": "logs/agent_workflow/mother_bite_view_hold/verification.txt"
+        }
+    ]
+},
+{
+    "parameter_id": "PAR-PRESENTATION-CAMERA_RIG-ATTACK_VIEW_HOLD_SECONDS",
+    "chinese_name": "咬击镜头回镜前停留",
+    "english_name": "attack_view_hold_seconds",
+    "system": "presentation",
+    "category": "I",
+    "purpose": "咬击结束到开始拉回的停留时长。",
+    "official_design_value": "UNKNOWN",
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "default_value": "0.4",
+    "current_implementation_value": "0.4",
+    "runtime_effective_value": "三入口逐帧看到收招后先停留约 0.4 s，再拉回。遮挡或切到俯视会结束停留。实窗观感 UNVERIFIED。",
+    "unit": "s",
+    "data_type": "float",
+    "minimum": "0.0",
+    "maximum": "2.0",
+    "step": "0.01",
+    "range_scope": "Inspector 编辑提示。运行时将负值视为 0。",
+    "use_conditions": "跟随相机当前启用，咬击已进入近头取景，且镜头路径无障碍。",
+    "formula_ids": ["F-CAMERA-ATTACK-VIEW"],
+    "calculation_dependencies": [],
+    "affected_modules": ["scripts/level01/camera_rig.gd"],
+    "data_source": "CameraRig export",
+    "file_path": "scripts/level01/camera_rig.gd",
+    "node_path": "script",
+    "script_or_resource_property": "attack_view_hold_seconds",
+    "source_line": 30,
+    "scene_overrides": [],
+    "git_commit": "WORKTREE@0754ae4",
+    "last_verified": "2026-12-09",
+    "increase_effect": "更晚开始拉回",
+    "decrease_effect": "更早开始拉回",
+    "evidence_refs": ["logs/agent_workflow/mother_bite_view_hold/verification.txt"],
+    "history": [
+        {
+            "date": "2026-12-09",
+            "before": "N/A",
+            "after": "0.4",
+            "reason": "用户要求延后开始拉回，具体时长为实现提案。",
+            "approval": "PROPOSED"
+        }
+    ]
+},
+{
+    "parameter_id": "PAR-PRESENTATION-CAMERA_RIG-ATTACK_VIEW_FOV_DEGREES",
+    "chinese_name": "咬击镜头目标视场角",
+    "english_name": "attack_view_fov_degrees",
+    "system": "presentation",
+    "category": "I",
+    "purpose": "跟随镜头进入咬击近景时扩宽画面。",
+    "official_design_value": "UNKNOWN",
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "default_value": "82.0",
+    "current_implementation_value": "82.0",
+    "runtime_effective_value": "三入口常规 75°，咬击满权重时 82°，拉回恢复 75°。实窗观感 UNVERIFIED。",
+    "unit": "degree",
+    "data_type": "float",
+    "minimum": "50.0",
+    "maximum": "100.0",
+    "step": "0.5",
+    "range_scope": "Inspector 编辑提示。咬击目标取常规镜头与输入值的较大者。",
+    "use_conditions": "咬击镜头随近景权重插值。观察包络按当前投影计算。",
+    "formula_ids": ["F-CAMERA-ATTACK-VIEW", "F-CAMERA-LIMIT"],
+    "calculation_dependencies": ["PAR-PRESENTATION-ENGINE-CAMERA_FOV"],
+    "affected_modules": ["scripts/level01/camera_rig.gd"],
+    "data_source": "CameraRig export",
+    "file_path": "scripts/level01/camera_rig.gd",
+    "node_path": "script",
+    "script_or_resource_property": "attack_view_fov_degrees",
+    "source_line": 31,
+    "scene_overrides": [],
+    "git_commit": "WORKTREE@0754ae4",
+    "last_verified": "2026-12-09",
+    "increase_effect": "咬击时纳入更宽的画面",
+    "decrease_effect": "收窄至常规视场角为止",
+    "evidence_refs": ["logs/agent_workflow/mother_bite_view_wider/verification.txt"],
+    "history": [
+        {
+            "date": "2026-12-09",
+            "before": "咬击沿用 75° 常规视场",
+            "after": "82.0",
+            "reason": "用户要求咬击镜头更宽阔，具体角度为实现提案。",
             "approval": "PROPOSED"
         }
     ]

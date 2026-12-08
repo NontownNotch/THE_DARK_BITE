@@ -21,13 +21,12 @@ void fragment() {
 #if CURRENT_RENDERER == RENDERER_COMPATIBILITY
 	ndc.z = ndc.z * 2.0 - 1.0;
 #endif
-	mat4 world_from_clip = INV_VIEW_MATRIX * INV_PROJECTION_MATRIX;
-	vec4 hit = world_from_clip * vec4(ndc, 1.0);
-	vec3 point = hit.xyz / hit.w;
+	vec4 hit = INV_PROJECTION_MATRIX * vec4(ndc, 1.0);
+	vec3 point = (INV_VIEW_MATRIX * vec4(hit.xyz / hit.w, 1.0)).xyz;
 	if (point.y < waterline_y) {
 		// Transparent water leaves the bed in the depth texture. Use the water hit.
-		vec4 near_hit = world_from_clip * vec4(ndc.xy, 1.0, 1.0);
-		vec3 near_point = near_hit.xyz / near_hit.w;
+		vec4 near_hit = INV_PROJECTION_MATRIX * vec4(ndc.xy, 1.0, 1.0);
+		vec3 near_point = (INV_VIEW_MATRIX * vec4(near_hit.xyz / near_hit.w, 1.0)).xyz;
 		if (near_point.y > waterline_y) {
 			float fraction = (near_point.y - waterline_y) / (near_point.y - point.y);
 			point = mix(near_point, point, fraction);

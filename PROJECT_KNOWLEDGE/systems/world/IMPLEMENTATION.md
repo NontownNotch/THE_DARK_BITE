@@ -10,6 +10,8 @@ P14 Main 近身同行阻挡由当前躯干盒以 P11 比例派生，保留局部
 
 开启 `use_mother_p07_water` 后，可见水面挂一个同面积的 WaterVolume。WaterProbe 以实际偏移躯干盒取三点，判深水、支撑和浮游。Main Motor 使用 P07 岸线预检、同一组资源值与岸线速度求解，再扫掠吻部。支撑稳定且足下脱离水后完成上岸。倒退上岸夹具通过，正向被吻部净空检查中止。实图岸线待验。
 
+独立守护和连场守护遭遇通过 `MainMotherMotor.use_chamfered_swim_torso()` 启用上角削边凸包。原拟合躯干盒提供水面抽样和同行净空，连场重置恢复该盒的实际碰撞。行进或转向被卡住时，Motor 可以沿实体分离向量小步侧移或下沉。两种分离步幅共用原让位速度上限，下沉以躯干顶部抵达水面为限。每步复核可游水域、残余分离量与已有接触深度。几何与接触条件见 `F-GUARD-SWIM-TORSO-CHAMFER` 与 `F-P14-MAIN-P07-BUOYANCY`。
+
 ## P09共享Motor与原AI权限端口（2026-11-18）
 
 AnimalMotor新增实例`motion_constraint:Callable`，默认空保持旧路径。只有当前AI适配器绑定时检查普通提议位姿、每个动作子段；不许可则停步或取消。`JaguarMotionAdapter.bind(real_actor, ai_proxy, routes=null, nest=ZERO, allowed=Callable())`：真实路线必须绑定原`Territory.allowed`，缺许可时拒绝；经原routes.request_path和in_bounds验证，绕行成本不等于允许当前直走。原地图/禁水/路线阈值不改。空routes仅用于显式平地fixture，不代表生产许可。

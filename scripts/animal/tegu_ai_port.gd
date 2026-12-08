@@ -194,7 +194,7 @@ func _walk(speed: float, dt: float) -> bool:
 			_turn_to(yaw, dt)
 			var angle := absf(angle_difference(body.global_rotation.y, yaw))
 			var forward_scale := _route_forward_scale(angle)
-			if forward_scale > 0.0:
+			if not is_zero_approx(forward_scale):
 				var full_speed: float = body.motor.avoidance.move_speed
 				var braking := body.profile.braking_mps2
 				var remaining := offset.length()

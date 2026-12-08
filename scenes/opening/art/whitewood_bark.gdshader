@@ -47,8 +47,8 @@ void fragment() {
 	float exposure = pow(max(arm.r, 0.015), crevice_strength);
 	EMISSION = ALBEDO * exposure * (whitewood ? 0.15 : 0.10);
 	AO = exposure;
-	ROUGHNESS = mix(0.34, 0.74, dry) * mix(0.81, 1.0, arm.g);
-	SPECULAR = mix(0.46, 0.29, dry);
+	ROUGHNESS = mix(0.45, 0.74, dry) * mix(0.87, 1.0, arm.g);
+	SPECULAR = mix(0.34, 0.24, dry);
 	NORMAL_MAP = bark_n;
 	NORMAL_MAP_DEPTH = 0.70;
 }

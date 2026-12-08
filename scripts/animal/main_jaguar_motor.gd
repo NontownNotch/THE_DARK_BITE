@@ -6,6 +6,9 @@ const LabProfiles = preload("res://resources/animal/lab_config.tres")
 var _tick := 0
 var _driver
 var _opening_goal: Variant
+var _swim_speed_mps := 0.0
+var _land_move_speed_mps := 0.0
+var _water_defaults: AnimalWaterSettings
 var display = preload("res://scripts/animal/jaguar_encounter_display.gd").new()
 
 static func _make_body(water: AnimalWaterSettings) -> AnimalActor:
@@ -81,6 +84,9 @@ func install(ai, water: AnimalWaterSettings, prepared_body: AnimalActor = null) 
 		native_body.queue_free()
 		return false
 	bind(native_body, ai, ai.motion.routes, ai.motion.nest, ai.territory.allowed)
+	_swim_speed_mps = native_body.motor.settings.speed_mps
+	_land_move_speed_mps = native_body.motor.avoidance.move_speed
+	_water_defaults = water
 	return true
 
 func reset_body() -> void:
@@ -98,9 +104,27 @@ func start_opening_patrol(ai) -> void:
 func start_step(ai) -> void:
 	begin_ai_tick()
 	crouch_requested = ai.encounter.state == "STALK_MOTHER" or ai.routine.state == "STALK"
+	if ai.guard_port != null:
+		var swim_speed := _swim_speed_mps
+		var land_move_speed := _land_move_speed_mps
+		if ai.encounter.state == "GUARD_WITHDRAW":
+			swim_speed = ai.guard_port.withdrawal_speed_mps()
+			land_move_speed = swim_speed / body.motor.avoidance.forward_speed_multiplier
+		var pace := swim_speed / _swim_speed_mps
+		var water: AnimalWaterSettings = body.motor.settings
+		water.speed_mps = swim_speed
+		# Match the faster swim to tighter turns and braking at route points.
+		water.turn_speed_radps = _water_defaults.turn_speed_radps * pace
+		water.lateral_damping_per_s = _water_defaults.lateral_damping_per_s * pace
+		water.turn_accel_radps2 = _water_defaults.turn_accel_radps2 * pace * pace
+		water.acceleration_mps2 = _water_defaults.acceleration_mps2 * pace * pace
+		body.motor.avoidance.move_speed = land_move_speed
 
 func bind_display(mother: Node3D, visual: Node3D) -> void:
 	display.configure(body, _driver, mother, visual)
+
+func bind_display_length(mother_length_m: float) -> void:
+	display.configure_length(_driver.loader.model, body.profile.animation_set.gait_metadata, mother_length_m)
 
 func navigation_point(point: Vector3) -> Vector3:
 	# Old territory routes expect their own terrain height, even when only

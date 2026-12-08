@@ -14,7 +14,6 @@ const Feedback = preload("res://scripts/feedback/feedback_manager.gd")
 
 @onready var mother = $Bay/Mother
 @onready var camera_rig = $Bay/CameraRig
-@onready var map_signs: Node3D = $Bay/Signs
 @onready var debug_overlay: CanvasLayer = $DebugOverlay
 @onready var cave_guide = $Bay/Routes/CaveReturn
 @onready var controls: Label = $Overlay/Controls
@@ -33,9 +32,11 @@ var _combat_targets: Array = []
 
 func _ready() -> void:
 	_setup_bay()
+	# Cave cue visibility reports overhead cover to the opening encounter.
 	cave_cue.reparent(mother, false)
 	mother_actions = _create_mother_actions()
 	combat = mother_actions.combat
+	camera_rig.bind_attack_view(mother_actions.is_biting, mother_actions.attack_view_anchor())
 	splash = mother_actions.splash
 	bite = mother_actions.bite
 	noise = mother_actions.noise
@@ -90,7 +91,6 @@ func _advance_controls(intent: Dictionary, delta: float, allow_cave_guide := tru
 			_action_text = "甩水还在恢复"
 	_update_bay_readouts(mother, mother.obstacle_mask)
 	_update_prompt(enabled)
-	map_signs.visible = get_viewport().get_camera_3d() != camera_rig.camera
 
 
 func _in_water() -> bool:

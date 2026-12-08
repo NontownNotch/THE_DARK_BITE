@@ -17,6 +17,9 @@ script = ExtResource("2_controls")
 visible = false
 collision_mask = 0
 
+[node name="CaveCue" parent="Bay/MotherProbe" index="5"]
+text = ""
+
 [node name="InputGateway" parent="Bay" index="9"]
 opening_controls = true
 pose_mother_path = NodePath("../Mother")
@@ -42,8 +45,6 @@ mother_path = NodePath("../Mother")
 camera_path = NodePath("../Camera")
 zones_path = NodePath("")
 foliage_path = NodePath("")
-pitch_degrees = 28.0
-default_profile = Vector3(8.0, 0.0, 1.4)
 collision_mask = 1
 overview_position = Vector3(7, 54, 50)
 overview_size = 160.0

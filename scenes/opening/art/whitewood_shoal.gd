@@ -6,6 +6,7 @@ const RiverbankShell := preload("res://scenes/environment/riverbank_shell.gd")
 const RiverbankDetails := preload("res://scenes/environment/riverbank_details.gd")
 const ReturnCaveSkin := preload("res://scenes/opening/art/return_cave_skin.gd")
 const RiverWater := preload("res://scenes/environment/river_water.gd")
+const Finish := preload("res://scenes/environment/valley_forest_finish.gd")
 
 @export var mud: ShaderMaterial
 @export var whitewood: ShaderMaterial
@@ -48,6 +49,14 @@ func _dress_opening() -> void:
 	for part in ["NorthwestBank", "JaguarShelf", "RefugeBed"]:
 		bank.add_polygon(terrain.get_node(part), self)
 	bank.finish(self, "OpeningRiverbanks", soil)
+	for region: Node3D in [$Forest/WhitewoodGrove, $Forest/JaguarShelf, $Forest/BackwaterAndReturn]:
+		Finish.seat_along_bank(region, self, bank)
+	Finish.plant_banks(self, bank, [
+		[Vector2(-5.6, 9.5), 1.13], [Vector2(4.9, 15.4), 0.91],
+		[Vector2(-5.0, 20.8), 1.12], [Vector2(3.75, 32.6), 0.82],
+		[Vector2(17.1, 51.7), 0.88], [Vector2(-11.2, 63.5), 1.08],
+		[Vector2(-13.8, 81.0), 0.98], [Vector2(3.9, 91.0), 0.71],
+	])
 	ReturnCaveSkin.mount(self, terrain.get_node("MudBank"), terrain.get_node("MudRidge"), soil)
 	_coat_ground(terrain.get_node("ShallowBed"), soil, 0.66, true)
 	_coat_ground(terrain.get_node("DeepBed"), soil, 0.92)
@@ -121,6 +130,9 @@ func _dress_shore(bank, river, soil: Material, bark: Material) -> void:
 		var edge: Transform3D = global_transform.affine_inverse() * river.bank_ledge(side, 5)
 		details.root_lip(edge, 1.48, 0.095, 0.27, 4)
 		details.driftwood(edge, 1.32)
+		var wet_ledge: Transform3D = global_transform.affine_inverse() * river.bank_ledge(side, 8)
+		details.root_lip(wet_ledge, 1.68, 0.11, 0.36, 4)
+		details.litter(wet_ledge.translated_local(Vector3(0.28 * side, 0.01, -0.20)), 0.53, 90 + side)
 	details.mount(self, soil, bark)
 
 

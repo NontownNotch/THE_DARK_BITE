@@ -9,6 +9,7 @@ layers = 0
 script = ExtResource("1")
 flee_speed = 4.25
 evade_distance = 14.0
+sight_response_multiplier = 3.0
 evasion_motion_response_multiplier = 4.0
 
 [node name="VisualRoot" type="Node3D" parent="."]

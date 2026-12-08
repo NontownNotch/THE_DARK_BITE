@@ -40,7 +40,7 @@ P09新起停与转向由Blender MCP重烘至AnimationSet。角位移按原地或
 
 当前P09豹展示倍率2.537653，长3.594655m。AnimationSet集中定义半长倍率与+0.38 rad抬颈角，Blender MCP由原骨架重烘四个v3水面动作。EncounterBite遮罩保留neck_01的水面姿态。静浮口部挂点高出实测水面0.082445m，水中实际咬击回归仍在水面上。下方等长数据是历史。
 
-P09关卡实例的展示倍率是母鳄局部Z可见网格包络除以v3豹原参考报告Blender Y包络。当前7.189309m / 1.416527m，倍率5.075306。展示根在陆地补偿足底，浮游按现有浮力比保留显示水线。EncounterBite使用原bite轨道和RigMap胸颈头颌遮罩，原Resolver前摇与命中后时序分别映射到咬合标记前后。命中、失效与重置仍由原逻辑负责，视觉层无伤害副作用。35项关卡含实际水中闭颌/一次受击测试通过。
+P09 关卡实例的展示倍率是母鳄局部 Z 可见包络的一半，除以 v3 豹参考姿势的 Blender Y 包络。实验场倍率约 2.537653。守护独立入口在母鳄初始姿态取样，开场接续入口复用开场取样。守护各生成槽位通过 `MainJaguarMotor.bind_display_length()` 共用该参考，当前两个入口的倍率都是 2.500786。展示根在陆地补偿足底，浮游按原浮力比校正显示水线。EncounterBite 使用原 bite 轨道和 RigMap 胸颈头颌遮罩，原 Resolver 前摇与命中后时序分别映射到咬合标记前后。35 项历史关卡检查涵盖水中闭颌和单次受击。
 
 P09游泳v2由Blender MCP使用同一原骨架烘焙四片。原泳片陆地支撑与站立足朝向改为连续推水/回收和足部俯仰。实际平面速度和转弯速度折算到共用划水相位，直游和转向取同一相位，静浮使用独立放松姿态。AnimationSet一次切换关卡、动作实验与P07入口。830项动作及77项水陆回归通过，人工视觉待验。
 
@@ -165,6 +165,12 @@ Blender已安装并实测：`C:/Program Files/Blender Foundation/Blender 5.3/ble
 - 验证状态：无显示启动；视觉/镜头体感/真实预览UNVERIFIED
 
 CameraRig普通Node3D读取Mother、区域与camera_look_requested；_ready将MainCamera重挂至SpringArm3D。跟随、惯性、区域构图、碰撞缩臂与视域包络在现有脚本。相机不读敌人位置、不改变感知证据。
+
+`CameraRig.close_framing_zones` 定义使用贴近构图和身体裁切的区域。`main_guard.tscn` 使用空列表。`level_view()` 将配置交给开场接续入口，`blend_level_view()` 随守护区域启用该配置，回到开场时恢复开场配置。守护 B、G 区平时进入默认分支，自主返回时进入常规返回分支。
+
+`opening_controls.tscn` 和完整开场均从 `CameraRig` 继承常规跟随臂长、基础俯角和母体取景下沿。开场沿用本地岸体碰撞层。`opening_escort.gd` 在护送期间增加目标臂长，交接后恢复常规跟随。
+
+开场和独立守护将 `GuardMotherActions.is_biting()` 与头部包络参考点绑定给 `CameraRig.bind_attack_view()`。镜头沿用现有弹簧臂、球扫和视域限制，跟随母鳄局部头后位置。咬击视场角随近景权重与原镜头视场角插值，观察角按当前投影限幅。有效咬击逐帧刷新停留计时，动作结束后开始倒计时。遮挡、切换镜头或重置会清空停留。开场咬击镜头渐入时，接触取景的侧偏同步收回。
 
 Adapter输出规范yaw/pitch观察；pitch须约30°/s、0.18s、12°同向确认，15°/s停止；键盘箭头无此确认。CameraRig两轴独立等待1.8s再回中，100ms无新输入走失效处理；画面俯仰另有显示平滑/限速，游戏视域不是生物学实测。
 

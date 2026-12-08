@@ -7,6 +7,7 @@ const Combat = preload("res://scripts/level01/combat_resolver.gd")
 const Splash = preload("res://scripts/level01/splash_escape.gd")
 const NoiseEmitter = preload("res://scripts/level01/noise_emitter.gd")
 const Feedback = preload("res://scripts/feedback/feedback_manager.gd")
+const CollisionFit = preload("res://resources/animal/p11_collision_fit.tres")
 
 var mother
 var gateway
@@ -63,6 +64,21 @@ func resolve_fallback(delta: float, targets: Array, enabled := true) -> void:
 
 func request_attack(grade := "weak") -> bool:
 	return bite.request_main() if bite_available else combat.request_attack(grade)
+
+
+func is_biting() -> bool:
+	if not bite_available:
+		return combat.stage != combat.Stage.READY
+	var profile := bite.attack_profile
+	return bite._driver.clock.alias in [profile.action_id, profile.water_action_id]
+
+
+func attack_view_anchor() -> Vector3:
+	if bite_available:
+		var head: AABB = CollisionFit.hulls[&"caiman"][1]
+		return Vector3(0.0, head.end.y, head.end.z) * bite._driver.visual_scale
+	var bounds: AABB = mother.get_aabb()
+	return Vector3(0.0, bounds.end.y, bounds.position.z)
 
 
 func reset_mother() -> void:

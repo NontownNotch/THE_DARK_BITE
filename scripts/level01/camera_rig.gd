@@ -20,6 +20,15 @@ const MAX_PITCH_FRAME_SECONDS := 0.05
 @export var junction_profile := Vector3(4.0, 2.0, 1.0)
 @export var search_profile := Vector3(4.3, 0.0, 1.2)
 @export var return_profile := Vector3(4.2, 0.0, 1.2)
+@export var close_framing_zones: Array[String] = ["B", "G"]
+@export_group("Attack view")
+## Local offset from the top rear edge of the head in metres.
+@export var attack_view_offset_m := Vector3(0.0, 0.65, 1.1)
+@export_range(0.0, 25.0, 0.5) var attack_view_pitch_degrees := 8.0
+@export_range(0.05, 2.0, 0.01) var attack_view_transition_seconds := 1.0
+@export_range(0.05, 2.0, 0.01) var attack_view_return_seconds := 1.0
+@export_range(0.0, 2.0, 0.01) var attack_view_hold_seconds := 0.4
+@export_range(50.0, 100.0, 0.5) var attack_view_fov_degrees := 82.0
 @export_group("Body framing")
 ## Normalized screen Y; 1.0 is the bottom edge. Narrow crop hides the rear half.
 @export_range(0.6, 1.0, 0.01) var body_screen_bottom := 0.96
@@ -62,6 +71,11 @@ const MAX_PITCH_FRAME_SECONDS := 0.05
 @export_range(20.0, 250.0, 1.0) var overview_size := 125.0
 
 var profile_id := "DEFAULT"
+var attack_view_weight := 0.0
+var _attack_progress := 0.0
+var _attack_hold_remaining := 0.0
+var _attack_active: Callable
+var _attack_anchor := Vector3.ZERO
 var _profile := Vector3.ZERO
 var _last_mother := Vector3.ZERO
 var _blocked_for := 0.0
@@ -79,6 +93,7 @@ var _look_idle := Vector2.ZERO
 var _look_received_ms := -1000
 @onready var mother: Node3D = get_node(mother_path)
 @onready var camera: Camera3D = get_node(camera_path)
+@onready var _follow_fov := camera.fov
 @onready var zones: Node3D = get_node(zones_path) if not zones_path.is_empty() else null
 @onready var arm: SpringArm3D = $SpringArm3D
 
@@ -98,13 +113,20 @@ func _ready() -> void:
 
 func level_view() -> Dictionary:
 	return {"pitch": pitch_degrees, "profile": default_profile, "body_bottom": body_screen_bottom,
+		"close_framing_zones": close_framing_zones,
 		"collision_mask": collision_mask, "foliage": get_node_or_null(foliage_path),
 		"overview_position": overview_position, "overview_size": overview_size}
+
+
+func bind_attack_view(active: Callable, head_anchor: Vector3) -> void:
+	_attack_active = active
+	_attack_anchor = head_anchor
 
 
 func blend_level_view(from_view: Dictionary, to_view: Dictionary, area_zones: Node3D,
 		terrain: Node3D, weight: float) -> void:
 	zones = area_zones if weight > 0.0 else null
+	close_framing_zones = to_view.close_framing_zones if weight > 0.0 else from_view.close_framing_zones
 	pitch_degrees = lerpf(from_view.pitch, to_view.pitch, weight)
 	default_profile = (from_view.profile as Vector3).lerp(to_view.profile, weight)
 	body_screen_bottom = lerpf(from_view.body_bottom, to_view.body_bottom, weight)
@@ -144,7 +166,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 func _process(delta: float) -> void:
 	if camera.get_parent() != arm or not mother is MeshInstance3D:
 		return
-	_body_crop = lerpf(_body_crop, narrow_body_crop if profile_id in ["B", "G"] else 0.0, 1.0 - exp(-profile_response * delta))
+	_body_crop = lerpf(_body_crop, narrow_body_crop if profile_id in close_framing_zones else 0.0, 1.0 - exp(-profile_response * delta))
 	var bounds := (mother as MeshInstance3D).get_aabb()
 	var anchor := mother.to_global(Vector3(bounds.get_center().x, bounds.position.y, bounds.end.z - bounds.size.z * _body_crop))
 	var local := arm.global_basis.inverse() * (anchor - camera.global_position)
@@ -204,7 +226,8 @@ func _limit_view_pitch(delta: float) -> void:
 	var eased := lerp_angle(_display_pitch, target, 1.0 - exp(-look_pitch_response * dt))
 	_display_pitch = move_toward(_display_pitch, eased, deg_to_rad(look_pitch_display_speed) * dt)
 	_display_pitch = clampf(_display_pitch, -limit, limit)
-	camera.rotation.x = _display_pitch - arm.rotation.x
+	var pitch := lerp_angle(_display_pitch, -deg_to_rad(attack_view_pitch_degrees), attack_view_weight)
+	camera.rotation.x = clampf(pitch, -limit, limit) - arm.rotation.x
 
 
 func _view_yaw_limit() -> float:
@@ -245,7 +268,7 @@ func _select_profile() -> Vector3:
 	var zone: String = zones.get_exposure_at(mother.global_position).zone_id if zones != null else ""
 	profile_id = "RETURN" if mother.get("returning") == true else zone
 	# Narrow/covered geometry takes priority over return framing for safe passage.
-	if zone in ["B", "G"]:
+	if zone in close_framing_zones:
 		profile_id = zone
 		return root_profile
 	if profile_id == "RETURN":
@@ -259,6 +282,11 @@ func _select_profile() -> Vector3:
 
 
 func _snap() -> void:
+	_attack_progress = 0.0
+	_attack_hold_remaining = 0.0
+	attack_view_weight = 0.0
+	if _attack_active.is_valid():
+		camera.fov = _follow_fov
 	_look_offset = 0.0
 	_look = 0.0
 	_look_pitch_offset = 0.0
@@ -290,11 +318,29 @@ func _physics_process(delta: float) -> void:
 	_advance_look(delta, velocity)
 	global_rotation.y = lerp_angle(global_rotation.y, mother.global_rotation.y + _look_offset, 1.0 - exp(-rotation_response * delta))
 	arm.rotation.x = lerp_angle(arm.rotation.x, -deg_to_rad(clampf(pitch_degrees + _profile.y, 10.0, 80.0)), 1.0 - exp(-profile_response * delta))
-	_limit_view_yaw()
 	_sphere.radius = maxf(collision_radius, camera.near * 1.5)
 	arm.collision_mask = collision_mask
 	arm.margin = collision_margin
 	var focus := mother.global_position + Vector3.UP * focus_height
+	var attack_focus := mother.to_global(_attack_anchor + attack_view_offset_m)
+	var attack_view_bound := _attack_active.is_valid()
+	var bite_active := attack_view_bound and bool(_attack_active.call())
+	var attack_view := camera.current and (bite_active or _attack_hold_remaining > 0.0) \
+		and _safe_fraction(focus, attack_focus) >= 1.0
+	if not attack_view:
+		_attack_hold_remaining = 0.0
+	elif bite_active:
+		_attack_hold_remaining = maxf(0.0, attack_view_hold_seconds)
+	else:
+		_attack_hold_remaining = maxf(0.0, _attack_hold_remaining - delta)
+	var returning_from_attack := not attack_view and _attack_progress > 0.0
+	var transition := attack_view_transition_seconds if attack_view else attack_view_return_seconds
+	_attack_progress = move_toward(_attack_progress, float(attack_view), delta / maxf(transition, 0.001))
+	attack_view_weight = smoothstep(0.0, 1.0, _attack_progress)
+	if attack_view_bound:
+		camera.fov = lerpf(_follow_fov, maxf(_follow_fov, attack_view_fov_degrees), attack_view_weight)
+	global_rotation.y = lerp_angle(global_rotation.y, mother.global_rotation.y, attack_view_weight)
+	_limit_view_yaw()
 	var forward := -mother.global_basis.z.normalized()
 	# A short collision arm cannot support the same lead as an open-water view.
 	var available := minf(arm.spring_length, arm.get_hit_length()) if _arm_sampled else arm.spring_length
@@ -302,9 +348,10 @@ func _physics_process(delta: float) -> void:
 	var desired := focus + forward * lead
 	desired = global_position.lerp(desired, 1.0 - exp(-follow_response * delta))
 	desired = focus + (desired - focus).limit_length(available * lag_distance_ratio)
+	desired = desired.lerp(attack_focus, attack_view_weight)
 	# Never let look-ahead or follow lag move the pivot through a root/bank.
 	global_position = focus.lerp(desired, _safe_fraction(focus, desired))
-	var distance := maxf(0.0, _profile.x)
+	var distance := maxf(0.0, _profile.x) * (1.0 - attack_view_weight)
 	var end := arm.global_position + arm.global_basis.z * distance
 	var fraction := _safe_fraction(arm.global_position, end)
 	# Also test the mother-to-camera diagonal: the forward pivot alone can miss logs.
@@ -328,7 +375,11 @@ func _physics_process(delta: float) -> void:
 	var response := retract_response if target < arm.spring_length else extend_response
 	# Resume from the engine's resolved distance after any last-moment safety hit.
 	var current := minf(arm.spring_length, arm.get_hit_length()) if _arm_sampled else arm.spring_length
-	arm.spring_length = minf(safe_length, lerpf(current, target, 1.0 - exp(-response * delta)))
+	var length := lerpf(current, target, 1.0 - exp(-response * delta))
+	# In open water the attack blend already eases the arm back.
+	if returning_from_attack and _blocked_for <= 0.0:
+		length = target
+	arm.spring_length = minf(safe_length, length)
 	_arm_sampled = true
 	# Safety clamp may retract immediately on sudden contact; extension always eases.
 

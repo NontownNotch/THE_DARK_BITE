@@ -8,6 +8,8 @@ const EDGE_M := 2.8
 const TRANSITION_SECONDS := 4.0
 const RESPONSE_RATE := 4.75 / TRANSITION_SECONDS # A held target reaches 95% in four seconds.
 const SETTLE_EPSILON := 0.002
+const OPENING_MESH_LOD_THRESHOLD := 5.0
+const ForestFinish := preload("res://scenes/environment/valley_forest_finish.gd")
 
 # Profile order also matches each local lamp's daylight envelope.
 const PROFILES := [
@@ -39,9 +41,10 @@ const PROFILES := [
 
 var weights := Vector3.ZERO
 var _smoothed_target := Vector3.ZERO
+var _last_target := Vector3.ZERO
 var _spawn_generation := -1
 var _mother: Node3D
-var _opening: Node3D
+var _inlet_dusk_end_z := -INF
 var _nest: CollisionShape3D
 var _guard_lights: Node3D
 var _zone_bounds: Array[CollisionShape3D] = []
@@ -53,6 +56,8 @@ var _toward_sun: Vector3
 var _water: ShaderMaterial
 var _lamps: Array[Light3D] = []
 var _lamp_energies := PackedFloat32Array()
+var _lod_viewport: Viewport
+var _previous_mesh_lod_threshold := 1.0
 
 
 func bind(camera: Camera3D, sun: DirectionalLight3D, valley: Node3D, mother: Node3D,
@@ -67,20 +72,37 @@ func bind(camera: Camera3D, sun: DirectionalLight3D, valley: Node3D, mother: Nod
 	_environment.fog_height_density = 0.035
 	_sky = _environment.sky.sky_material
 	camera.environment = _environment
+	if opening != null:
+		_lod_viewport = camera.get_viewport()
+		_previous_mesh_lod_threshold = _lod_viewport.mesh_lod_threshold
+		_lod_viewport.mesh_lod_threshold = OPENING_MESH_LOD_THRESHOLD
 	_sun = sun
+	_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	_sun.directional_shadow_max_distance = 36.0
+	_sun.directional_shadow_fade_start = 0.67
+	_sun.shadow_caster_mask = ForestFinish.FOREST_SHADOW_LAYER
 	_mother = mother
-	_opening = opening
 	_guard_lights = guard_lights
 	var direction: Vector2 = valley.dusk_direction
 	_toward_sun = (valley.global_basis * Vector3(direction.x, 0.0, direction.y)).slide(Vector3.UP).normalized()
 	_register_lamps(guard_lights)
+	_register_zones(zones)
 	if opening != null:
 		for shot: Camera3D in [opening.get_node("Reveal/Rescue"), opening.get_node("Reveal/Jaguar")]:
 			shot.environment = _environment
 		_register_lamps(opening.get_node("WhitewoodShoalArt/Lighting"))
-	_register_zones(zones)
+		# Carry the opening sunset into the wet front of A using the authored shoreline.
+		var edge := (_nest.shape as BoxShape3D).size.z * 0.5
+		var nest_front := minf(_nest.to_global(Vector3(0, 0, -edge)).z,
+			_nest.to_global(Vector3(0, 0, edge)).z)
+		_inlet_dusk_end_z = maxf(opening.downstream._seam_z, nest_front + EDGE_M)
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_process(0.0)
+
+
+func _exit_tree() -> void:
+	if is_instance_valid(_lod_viewport) and _lod_viewport.mesh_lod_threshold == OPENING_MESH_LOD_THRESHOLD:
+		_lod_viewport.mesh_lod_threshold = _previous_mesh_lod_threshold
 
 
 func bind_water(water: ShaderMaterial, opening: Node3D) -> void:
@@ -99,12 +121,14 @@ func _process(delta: float) -> void:
 	var target := weights_at(_mother.global_position)
 	var motor = _mother._motor
 	var generation: int = motor.body.spawn_generation if motor != null else -1
+	var reset_into_new_grade := generation != _spawn_generation and not target.is_equal_approx(_last_target)
+	_spawn_generation = generation
+	_last_target = target
 	var next := weights
-	if weights == Vector3.ZERO or generation != _spawn_generation:
-		_spawn_generation = generation
+	if weights == Vector3.ZERO or reset_into_new_grade:
 		_smoothed_target = target
 		next = target
-	elif not get_tree().paused:
+	else:
 		# Two damped stages keep the displayed rate continuous when the target reverses.
 		var time := RESPONSE_RATE * delta
 		var decay := exp(-time)
@@ -122,20 +146,13 @@ func weights_at(position: Vector3) -> Vector3:
 	var result := NIGHT
 	for i in _zone_bounds.size():
 		var bounds := _zone_bounds[i]
-		if bounds.disabled:
-			continue
 		var point := bounds.to_local(position).abs()
 		var half_size := (bounds.shape as BoxShape3D).size * 0.5
 		var margin := minf(half_size.x - point.x, half_size.z - point.z)
 		result = result.lerp(_zone_profiles[i], smoothstep(0.0, EDGE_M, margin))
 	result = _blend_forewater(result, position)
-	if _opening != null:
-		# Keep the inlet at dusk until the joining route is fully inside A.
-		var edge := (_nest.shape as BoxShape3D).size.z * 0.5
-		var nest_front := minf(_nest.to_global(Vector3(0, 0, -edge)).z,
-			_nest.to_global(Vector3(0, 0, edge)).z)
-		var dusk_end := maxf(_opening.downstream._seam_z, nest_front + EDGE_M)
-		result = result.lerp(DUSK, 1.0 - smoothstep(dusk_end, dusk_end + EDGE_M, position.z))
+	if is_finite(_inlet_dusk_end_z):
+		result = result.lerp(DUSK, 1.0 - smoothstep(_inlet_dusk_end_z, _inlet_dusk_end_z + EDGE_M, position.z))
 	return result
 
 
@@ -158,6 +175,8 @@ func _register_zones(group: Node3D) -> void:
 		else a.zone_priority < b.zone_priority))
 	for zone in zones:
 		var bounds := zone.get_node("CollisionShape3D") as CollisionShape3D
+		if bounds.disabled:
+			continue
 		_zone_bounds.append(bounds)
 		match zone.zone_id:
 			"A":
@@ -171,6 +190,8 @@ func _register_zones(group: Node3D) -> void:
 
 func _register_lamps(group: Node3D) -> void:
 	for lamp: Light3D in group.get_children():
+		if lamp.shadow_enabled:
+			lamp.shadow_caster_mask = ForestFinish.FOREST_SHADOW_LAYER
 		if lamp.has_meta(&"daylight_envelope"):
 			_lamps.append(lamp)
 			_lamp_energies.append(lamp.light_energy)
