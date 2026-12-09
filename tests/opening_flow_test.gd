@@ -94,16 +94,19 @@ func _test_opening() -> void:
 	var follow: Camera3D = bay.camera_rig.camera
 	var presses := [KEY_W, KEY_E, KEY_SPACE, KEY_Q, KEY_RIGHT]
 	var calibration_scope: Vector3i = bay.flow.ticket()
+	var zone_debug: CanvasLayer = bay.downstream.guard.get_node("GameplayZones/ZoneDebug")
 	_check(root.get_camera_3d() == follow and bay._objective.text == "面对摄像头，请勿移动身体或 DualSense"
 		and bay._objective.visible and not bay.controls.visible and not bay.depth_label.visible
-		and not bay.action_label.visible, "calibration shows the centered subtitle and hides the corner text")
+		and not bay.action_label.visible and not zone_debug.visible,
+		"calibration shows the centered subtitle and hides the corner text, including guard zone diagnostics")
 	await _tap(KEY_F1)
 	_check(bay.controls.visible and "Enter 键盘开始" in bay.controls.text
-		and bay.depth_label.visible and bay.action_label.visible and bay._objective.visible,
-		"F1 reveals the corner text and the keyboard start prompt during calibration")
+		and bay.depth_label.visible and bay.action_label.visible and bay._objective.visible and not zone_debug.visible,
+		"F1 shows opening readouts while inactive guard diagnostics remain hidden")
 	await _tap(KEY_F1)
 	_check(not bay.controls.visible and not bay.depth_label.visible and not bay.action_label.visible
-		and bay._objective.visible, "F1 hides the corner text again and retains the calibration subtitle")
+		and not zone_debug.visible and bay._objective.visible,
+		"F1 hides all corner text again and retains the calibration subtitle")
 	for key in presses:
 		_key(key, true)
 	await _frames(180)

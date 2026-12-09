@@ -176,7 +176,7 @@ Adapter输出规范yaw/pitch观察；pitch须约30°/s、0.18s、12°同向确�
 
 AnimalVisual为@tool Node3D，导出model_scene/scale/height/yaw/tint，展示独立于Mother/Enemy碰撞。鳄GLB3节点无skin/动画；蜥蜴110节点/1skin/3动画，但脚本禁用AnimationPlayer。没有生产AnimationTree/动作状态绑定。
 
-`DebugOverlay` 的 `visibility_changed` 同步驱动开场读数、`ObjectiveUI` 和守护试玩菜单。接续守护绑定开场的开关。教学字幕和 Main 的 `intro`、`learn` 提示按教学流程显示。独立 `PosePreview` 图层在 F1 开启且 V 预览启用时用 `HTTPRequest` 拉取 `127.0.0.1:5056/preview.jpg`，再将衍生 JPEG 解码为纹理。F1 隐藏时取消请求并清除画面，保留 V 的开关状态。
+`DebugOverlay` 的 `visibility_changed` 同步驱动开场读数、`ObjectiveUI` 和守护试玩菜单。接续守护绑定开场的开关。完整开场字幕与 Main 的 `intro`、`learn` 提示均在顶部居中，Main 的非教学目标可用 F1 在底部查看。独立 `PosePreview` 图层在 F1 开启且 V 预览启用时用 `HTTPRequest` 拉取 `127.0.0.1:5056/preview.jpg`，再将衍生 JPEG 解码为纹理。F1 隐藏时取消请求并清除画面，保留 V 的开关状态。
 
 HapticLab的运行时UI在独立场景，详见feedback；无正式Outcome画面。F3/F4/开发快捷可改变调试状态，测试时须说明使用情况。
 

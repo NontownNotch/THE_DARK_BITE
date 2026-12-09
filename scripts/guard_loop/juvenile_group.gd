@@ -354,7 +354,11 @@ func _horizontal_offset(from: Vector3, to: Vector3) -> Vector3:
 
 
 func _center() -> Vector3:
+	return center_of(_juveniles)
+
+
+static func center_of(juveniles: Array[Node3D]) -> Vector3:
 	var sum := Vector3.ZERO
-	for juvenile in _juveniles:
+	for juvenile in juveniles:
 		sum += juvenile.global_position
-	return sum / maxi(1, _juveniles.size())
+	return sum / maxi(1, juveniles.size())

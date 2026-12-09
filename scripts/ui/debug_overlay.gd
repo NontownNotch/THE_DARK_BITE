@@ -60,6 +60,11 @@ func _fit_status_width() -> void:
 	_label.custom_minimum_size.x = get_viewport().get_visible_rect().size.x * status_width_ratio
 
 
+func set_top_clearance(pixels: float) -> void:
+	var panel: Control = $StatusPanel
+	panel.position.y = maxf(panel_offset.y, pixels)
+
+
 func _create_preview() -> void:
 	# Draw the preview above the status panel while preserving its V preference.
 	_preview_layer = CanvasLayer.new()

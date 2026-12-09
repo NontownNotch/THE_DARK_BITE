@@ -83,6 +83,7 @@ var _opening: Node3D
 var _camera_view: Dictionary
 var _opening_view: Dictionary
 var _playtest_menu: CanvasLayer
+var _mother_health_bar := preload("res://scripts/ui/mother_health_bar.gd").new()
 var _directed_alarm_juveniles: Array[Node3D] = []
 var daylight := Daylight.new()
 var threat_light := preload("res://scenes/environment/valley_threat_light.gd").new()
@@ -138,12 +139,15 @@ func _ready() -> void:
 	feedback.water_feedback.movement_loop = true
 	feedback.use_movement_audio(preload("res://assets/audio/Output 1-2.wav"))
 	$ObjectiveUI.bind_visibility(_opening.debug_overlay if _opening != null else $DebugOverlay)
+	_mother_health_bar.name = "MotherHealthBar"
+	add_child(_mother_health_bar)
 	if _opening == null:
 		_prepare_juvenile_displays(map.juvenile_anchors())
 		mother.reset_actor()
-		life.bind(mother, _juveniles)
+		_bind_life()
 		_prepare_guard_encounters()
 		_enable_guard_encounters()
+		_mother_health_bar.set_active(true)
 		encounter_clock.start_initial_countdowns()
 	else:
 		$GameplayZones.set_process(false)
@@ -157,14 +161,31 @@ func bind_directed_juveniles(group: Array[MeshInstance3D]) -> void:
 	juveniles.assign(group)
 	_prepare_juvenile_displays(juveniles, true)
 	map.bind_juveniles(_juveniles)
-	life.bind(mother, _juveniles)
+	_bind_life()
 	_prepare_guard_encounters()
+
+
+func _bind_life() -> void:
+	life.bind(mother, _juveniles)
+	var debug_overlay = _opening.debug_overlay if _opening != null else $DebugOverlay
+	_mother_health_bar.bind(life.receiver_for(mother).health, debug_overlay, _show_mother_health)
+
+
+func _show_mother_health() -> bool:
+	if alarm.species == &"":
+		return false
+	var radius := tegu_pack.danger_radius()
+	if radius <= 0.0 or _juveniles.is_empty():
+		return false
+	var offset: Vector3 = mother.global_position - JuvenileGroup.center_of(_juveniles)
+	return offset.slide(Vector3.UP).length_squared() <= radius * radius
 
 
 func begin_river() -> void:
 	_opening_view = _opening.camera_rig.level_view()
 	$ObjectiveUI._on_objective_changed("", "带幼体沿水道继续游。")
 	$ObjectiveUI.show()
+	_mother_health_bar.set_active(true)
 
 
 func reset_river() -> void:
@@ -173,6 +194,7 @@ func reset_river() -> void:
 	blend_river_view(0.0)
 	_opening_view.clear()
 	$ObjectiveUI.hide()
+	_mother_health_bar.set_active(false)
 
 
 func blend_river_view(weight: float) -> void:

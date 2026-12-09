@@ -136,6 +136,7 @@ noise_multiplier = 0.6
 shape = SubResource("Shape_G")
 
 [node name="ZoneDebug" type="CanvasLayer" parent="."]
+visible = false
 layer = 10
 
 [node name="Status" type="Label" parent="ZoneDebug"]
