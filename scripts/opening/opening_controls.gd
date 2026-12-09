@@ -18,6 +18,8 @@ const Feedback = preload("res://scripts/feedback/feedback_manager.gd")
 @onready var cave_guide = $Bay/Routes/CaveReturn
 @onready var controls: Label = $Overlay/Controls
 @onready var action_label: Label = $Overlay/Action
+@onready var _controls_top := controls.position.y
+@onready var _status_panel: Control = $DebugOverlay/StatusPanel
 
 var mother_actions: MotherActions
 var combat: Combat
@@ -27,6 +29,7 @@ var noise: NoiseEmitter
 var feedback: Feedback
 var _bite_available := false
 var _action_text := ""
+var _action_readout_requested := true
 var _combat_targets: Array = []
 
 
@@ -49,6 +52,9 @@ func _ready() -> void:
 		probe.reparent(mother, false)
 		probe.transform = Transform3D.IDENTITY
 		probe.show()
+	debug_overlay.visibility_changed.connect(_sync_ui_visibility)
+	_status_panel.resized.connect(_position_controls)
+	_sync_ui_visibility()
 
 
 func _create_mother_actions() -> MotherActions:
@@ -120,10 +126,9 @@ func _update_prompt(enabled: bool) -> void:
 			actions += "\nL1+R1 快转 · L2+R2 咬合"
 		elif gateway.pose_enabled:
 			mode_hint = "摄像头"
-	var prompt := "%s\n%s\n%s\nF2 摄像头 · F3 USB · T 校准 · R 重来\nF1 参数 · V 摄像头预览" % [mode_hint, movement, actions]
+	var prompt := "%s\n%s\n%s\nF2 摄像头 · F3 USB · T 校准 · R 重来\nF1 界面 · V 摄像头预览" % [mode_hint, movement, actions]
 	if controls.text != prompt:
 		controls.text = prompt
-	controls.visible = not debug_overlay.visible
 	if not enabled:
 		action_label.text = "回到窗口后，松开按键让操作恢复"
 	elif mother.motion_state == mother.Motion.QUICK_TURN:
@@ -132,6 +137,21 @@ func _update_prompt(enabled: bool) -> void:
 		action_label.text = "沿水道游入回程洞"
 	else:
 		action_label.text = _action_text
+
+
+func _sync_ui_visibility() -> void:
+	depth_label.visible = debug_overlay.visible
+	action_label.visible = debug_overlay.visible and _action_readout_requested
+	_update_controls_hint()
+	_position_controls()
+
+
+func _position_controls() -> void:
+	controls.position.y = _status_panel.get_rect().end.y + 8.0 if debug_overlay.visible else _controls_top
+
+
+func _update_controls_hint() -> void:
+	controls.visible = debug_overlay.visible
 
 
 func _bite_resolved(result: Dictionary) -> void:

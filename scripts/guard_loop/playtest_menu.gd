@@ -125,6 +125,7 @@ func _ready() -> void:
 	if not juveniles.is_empty():
 		var bounds := (juveniles.front() as MeshInstance3D).get_aabb()
 		_juvenile_health_lift = bounds.end.y + bounds.size.y
+	visibility_changed.connect(_update_health_labels)
 
 
 func _make_health_label(parent: Node3D, label_name: StringName) -> Label3D:
@@ -175,8 +176,9 @@ func _process(_delta: float) -> void:
 
 
 func _update_health_labels() -> void:
-	_mother_health_label.visible = _panel.visible
-	if not _panel.visible:
+	var showing := visible and _panel.visible
+	_mother_health_label.visible = showing
+	if not showing:
 		_juvenile_health_label.hide()
 		return
 	_mother_health_label.text = _guard.life.receiver_for(_guard.mother).health.health_text()

@@ -95,7 +95,15 @@ func _test_opening() -> void:
 	var presses := [KEY_W, KEY_E, KEY_SPACE, KEY_Q, KEY_RIGHT]
 	var calibration_scope: Vector3i = bay.flow.ticket()
 	_check(root.get_camera_3d() == follow and bay._objective.text == "面对摄像头，请勿移动身体或 DualSense"
-		and "Enter 键盘开始" in bay.controls.text, "waiting uses the gameplay camera and the requested calibration subtitle")
+		and bay._objective.visible and not bay.controls.visible and not bay.depth_label.visible
+		and not bay.action_label.visible, "calibration shows the centered subtitle and hides the corner text")
+	await _tap(KEY_F1)
+	_check(bay.controls.visible and "Enter 键盘开始" in bay.controls.text
+		and bay.depth_label.visible and bay.action_label.visible and bay._objective.visible,
+		"F1 reveals the corner text and the keyboard start prompt during calibration")
+	await _tap(KEY_F1)
+	_check(not bay.controls.visible and not bay.depth_label.visible and not bay.action_label.visible
+		and bay._objective.visible, "F1 hides the corner text again and retains the calibration subtitle")
 	for key in presses:
 		_key(key, true)
 	await _frames(180)
@@ -164,7 +172,7 @@ func _test_alarm_skip() -> void:
 	_key(KEY_W, true)
 	await _frames(360)
 	_check(paused and bay.mother.global_position == start and root.get_camera_3d() == bay.camera_rig.camera
-		and bay.flow.expected() == &"tegu_approached" and bay._alarm_letter.visible
+		and bay.flow.expected() == &"tegu_approached" and not bay._alarm_letter.visible
 		and bay.alarm_cues._markers.size() == 1,
 		"the skipped shot still produces the warning and requires fresh W at handoff")
 	_key(KEY_W, false)
@@ -243,7 +251,7 @@ func _test_beat_previews() -> void:
 	await _frames(6)
 	var startup: Vector3i = bay.flow.ticket()
 	await _tap(KEY_4)
-	_check(bay.flow.ticket() == startup and "Shift+1–9" in bay.controls.text, "digits alone do not jump")
+	_check(bay.flow.ticket() == startup and bay.controls.text == "Enter 键盘开始", "digits alone do not jump and the keyboard start stays visible")
 	await _jump(2)
 	var rescue_scope: Vector3i = bay.flow.ticket()
 	_check(rescue_scope == Vector3i(startup.x + 1, Flow.Beat.RESCUE, 0) and paused

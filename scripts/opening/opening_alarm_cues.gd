@@ -4,14 +4,18 @@ extends Node3D
 var _events
 var _water: Node3D
 var _letter: Label
+var _overlay: CanvasLayer
 var _ring := TorusMesh.new()
 var _markers: Dictionary[int, Dictionary] = {}
 
 
-func bind(events: RefCounted, water: Node3D, letter: Label) -> void:
+func bind(events: RefCounted, water: Node3D, letter: Label, overlay: CanvasLayer) -> void:
 	_events = events
 	_water = water
 	_letter = letter
+	_overlay = overlay
+	_overlay.visibility_changed.connect(_update_letter)
+	_update_letter()
 	var material := StandardMaterial3D.new()
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	material.albedo_color = Color("#ff9d60")
@@ -30,7 +34,7 @@ func _show_alarm(event: Dictionary) -> void:
 		if not _markers.has(juvenile_id):
 			_markers[juvenile_id] = {"marker": _make_marker(event), "threats": {}}
 		_markers[juvenile_id].threats[event.pair] = true
-		_letter.show()
+		_update_letter()
 		return
 	if not _markers.has(juvenile_id):
 		return
@@ -39,7 +43,7 @@ func _show_alarm(event: Dictionary) -> void:
 	if row.threats.is_empty():
 		_remove_marker(row.marker)
 		_markers.erase(juvenile_id)
-		_letter.visible = not _markers.is_empty()
+	_update_letter()
 
 
 func _make_marker(event: Dictionary) -> Node3D:
@@ -60,7 +64,11 @@ func _change_scope(keep_danger: bool) -> void:
 	for row in _markers.values():
 		_remove_marker(row.marker)
 	_markers.clear()
-	_letter.hide()
+	_update_letter()
+
+
+func _update_letter() -> void:
+	_letter.visible = _overlay.visible and not _markers.is_empty()
 
 
 func _remove_marker(marker: Node3D) -> void:

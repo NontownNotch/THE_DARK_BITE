@@ -1,0 +1,170 @@
+[gd_resource type="Theme" load_steps=15 format=3]
+
+[sub_resource type="SystemFont" id="System_Chinese"]
+font_names = PackedStringArray("Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC")
+
+[sub_resource type="SystemFont" id="System_Heading"]
+font_names = PackedStringArray("Bahnschrift", "Microsoft YaHei UI", "Segoe UI")
+font_weight = 700
+font_stretch = 75
+
+[sub_resource type="FontVariation" id="Font_Heading"]
+base_font = SubResource("System_Heading")
+fallbacks = Array[Font]([SubResource("System_Chinese")])
+spacing_glyph = 1
+
+[sub_resource type="SystemFont" id="System_Body"]
+font_names = PackedStringArray("Segoe UI", "Microsoft YaHei UI", "Segoe UI")
+font_weight = 500
+font_stretch = 100
+
+[sub_resource type="FontVariation" id="Font_Body"]
+base_font = SubResource("System_Body")
+fallbacks = Array[Font]([SubResource("System_Chinese")])
+spacing_glyph = 0
+
+[sub_resource type="SystemFont" id="System_Data"]
+font_names = PackedStringArray("Consolas", "Microsoft YaHei UI", "Segoe UI")
+font_weight = 400
+font_stretch = 100
+
+[sub_resource type="FontVariation" id="Font_Data"]
+base_font = SubResource("System_Data")
+fallbacks = Array[Font]([SubResource("System_Chinese")])
+spacing_glyph = 1
+
+[sub_resource type="SystemFont" id="System_Section"]
+font_names = PackedStringArray("Bahnschrift", "Microsoft YaHei UI", "Segoe UI")
+font_weight = 600
+font_stretch = 87
+
+[sub_resource type="FontVariation" id="Font_Section"]
+base_font = SubResource("System_Section")
+fallbacks = Array[Font]([SubResource("System_Chinese")])
+spacing_glyph = 0
+
+[sub_resource type="StyleBoxFlat" id="Style_Normal"]
+content_margin_left = 14.0
+content_margin_top = 7.0
+content_margin_right = 14.0
+content_margin_bottom = 7.0
+bg_color = Color(0.06275, 0.13725, 0.17255, 1)
+draw_center = true
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.19608, 0.49020, 0.59608, 1)
+
+[sub_resource type="StyleBoxFlat" id="Style_Hover"]
+content_margin_left = 14.0
+content_margin_top = 7.0
+content_margin_right = 14.0
+content_margin_bottom = 7.0
+bg_color = Color(0.08627, 0.20392, 0.25490, 1)
+draw_center = true
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.47059, 0.70980, 0.77647, 1)
+
+[sub_resource type="StyleBoxFlat" id="Style_Pressed"]
+content_margin_left = 14.0
+content_margin_top = 7.0
+content_margin_right = 14.0
+content_margin_bottom = 7.0
+bg_color = Color(0.10196, 0.21569, 0.23137, 1)
+draw_center = true
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.47059, 0.85098, 0.67451, 1)
+
+[sub_resource type="StyleBoxFlat" id="Style_Disabled"]
+content_margin_left = 14.0
+content_margin_top = 7.0
+content_margin_right = 14.0
+content_margin_bottom = 7.0
+bg_color = Color(0.04314, 0.09020, 0.11373, 1)
+draw_center = true
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.14510, 0.27451, 0.32549, 1)
+
+[sub_resource type="StyleBoxFlat" id="Style_Focus"]
+content_margin_left = 14.0
+content_margin_top = 7.0
+content_margin_right = 14.0
+content_margin_bottom = 7.0
+bg_color = Color(0.03922, 0.07843, 0.10196, 1)
+draw_center = false
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.64706, 0.86275, 0.90196, 1)
+
+[resource]
+default_font = SubResource("Font_Body")
+default_font_size = 19
+Instrument/colors/background = Color(0.03922, 0.07843, 0.10196, 1)
+Instrument/colors/panel = Color(0.05098, 0.12157, 0.15294, 1)
+Instrument/colors/frame = Color(0.19608, 0.49020, 0.59608, 1)
+Instrument/colors/ink = Color(0.64706, 0.86275, 0.90196, 1)
+Instrument/colors/signal = Color(0.47059, 0.85098, 0.67451, 1)
+Instrument/colors/danger = Color(0.95686, 0.60392, 0.19608, 1)
+Instrument/colors/muted = Color(0.45098, 0.58824, 0.63137, 1)
+InstrumentTitle/base_type = &"Label"
+InstrumentTitle/colors/font_color = Color(0.84314, 0.95686, 0.96471, 1)
+InstrumentTitle/constants/line_spacing = 3
+InstrumentTitle/font_sizes/font_size = 60
+InstrumentTitle/fonts/font = SubResource("Font_Heading")
+InstrumentSection/base_type = &"Label"
+InstrumentSection/colors/font_color = Color(0.64706, 0.86275, 0.90196, 1)
+InstrumentSection/constants/line_spacing = 3
+InstrumentSection/font_sizes/font_size = 25
+InstrumentSection/fonts/font = SubResource("Font_Section")
+InstrumentLabel/base_type = &"Label"
+InstrumentLabel/colors/font_color = Color(0.64706, 0.86275, 0.90196, 1)
+InstrumentLabel/constants/line_spacing = 3
+InstrumentLabel/font_sizes/font_size = 18
+InstrumentLabel/fonts/font = SubResource("Font_Body")
+InstrumentData/base_type = &"Label"
+InstrumentData/colors/font_color = Color(0.64706, 0.86275, 0.90196, 1)
+InstrumentData/constants/line_spacing = 3
+InstrumentData/font_sizes/font_size = 18
+InstrumentData/fonts/font = SubResource("Font_Data")
+InstrumentMicro/base_type = &"Label"
+InstrumentMicro/colors/font_color = Color(0.55294, 0.70980, 0.76078, 1)
+InstrumentMicro/constants/line_spacing = 3
+InstrumentMicro/font_sizes/font_size = 15
+InstrumentMicro/fonts/font = SubResource("Font_Data")
+InstrumentStatus/base_type = &"Label"
+InstrumentStatus/colors/font_color = Color(0.47059, 0.85098, 0.67451, 1)
+InstrumentStatus/constants/line_spacing = 3
+InstrumentStatus/font_sizes/font_size = 16
+InstrumentStatus/fonts/font = SubResource("Font_Body")
+InstrumentMuted/base_type = &"Label"
+InstrumentMuted/colors/font_color = Color(0.55294, 0.70980, 0.76078, 1)
+InstrumentMuted/constants/line_spacing = 3
+InstrumentMuted/font_sizes/font_size = 16
+InstrumentMuted/fonts/font = SubResource("Font_Body")
+Label/colors/font_color = Color(0.64706, 0.86275, 0.90196, 1)
+AnalogButton/base_type = &"Button"
+AnalogButton/fonts/font = SubResource("Font_Body")
+AnalogButton/font_sizes/font_size = 17
+AnalogButton/colors/font_color = Color(0.64706, 0.86275, 0.90196, 1)
+AnalogButton/colors/font_hover_color = Color(0.84314, 0.95686, 0.96471, 1)
+AnalogButton/colors/font_pressed_color = Color(0.81961, 0.95686, 0.86667, 1)
+AnalogButton/colors/font_focus_color = Color(0.84314, 0.95686, 0.96471, 1)
+AnalogButton/colors/font_disabled_color = Color(0.45098, 0.58824, 0.63137, 1)
+AnalogButton/styles/normal = SubResource("Style_Normal")
+AnalogButton/styles/hover = SubResource("Style_Hover")
+AnalogButton/styles/pressed = SubResource("Style_Pressed")
+AnalogButton/styles/hover_pressed = SubResource("Style_Pressed")
+AnalogButton/styles/disabled = SubResource("Style_Disabled")
+AnalogButton/styles/focus = SubResource("Style_Focus")

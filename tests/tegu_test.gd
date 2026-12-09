@@ -274,7 +274,7 @@ func run() -> void:
 	key.keycode = KEY_F1
 	key.pressed = true
 	overlay._input(key)
-	check(not overlay.visible, "F1 retains original visibility owner")
+	check(overlay.visible, "F1 shows the original panel from the hidden startup state")
 	game.free()
 	OS.delay_msec(150)
 	print("TEGU_TEST: %d checks / %d failures" % [checks, failures])

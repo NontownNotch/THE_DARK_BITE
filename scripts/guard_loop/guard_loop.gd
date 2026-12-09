@@ -137,6 +137,7 @@ func _ready() -> void:
 	_wire_runtime()
 	feedback.water_feedback.movement_loop = true
 	feedback.use_movement_audio(preload("res://assets/audio/Output 1-2.wav"))
+	$ObjectiveUI.bind_visibility(_opening.debug_overlay if _opening != null else $DebugOverlay)
 	if _opening == null:
 		_prepare_juvenile_displays(map.juvenile_anchors())
 		mother.reset_actor()
@@ -236,7 +237,10 @@ func _enable_guard_encounters() -> void:
 	map.bind_juveniles(_juveniles)
 	juvenile_group.bind(map, mother, _juveniles, _mother_swim_clearance(), _opening != null)
 	if _playtest_menu != null:
-		_playtest_menu.show()
+		var overlay: CanvasLayer = _opening.debug_overlay if _opening != null else $DebugOverlay
+		var sync := func(): _playtest_menu.visible = overlay.visible
+		overlay.visibility_changed.connect(sync)
+		sync.call()
 		_playtest_menu.process_mode = Node.PROCESS_MODE_INHERIT
 		gateway.movement_noise_toggle_requested.connect(_toggle_movement_noise)
 

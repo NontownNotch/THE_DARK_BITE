@@ -40,8 +40,15 @@ func _run() -> void:
 	var marker: Node3D = cues._markers.get(juvenile.get_instance_id(), {}).get("marker")
 	_check(marker != null and marker.visible and marker.global_position == point
 		and marker.get_child_count() == 1 and marker.get_child(0) is MeshInstance3D
-		and bay._alarm_letter.visible and bay._alarm_letter.text == "A"
-		and not cues._markers.has(other.get_instance_id()), "the HUD letter and ripple appear without overhead text")
+		and not bay._alarm_letter.visible and bay._alarm_letter.text == "A"
+		and not cues._markers.has(other.get_instance_id()), "the ripple appears with the HUD letter hidden")
+	var toggle_ui := InputEventKey.new()
+	toggle_ui.pressed = true
+	toggle_ui.keycode = KEY_F1
+	bay.debug_overlay._input(toggle_ui)
+	_check(bay._alarm_letter.visible, "F1 reveals the active alarm letter")
+	bay.debug_overlay._input(toggle_ui)
+	_check(not bay._alarm_letter.visible and marker.visible, "F1 hides the letter while the world alarm stays active")
 	_check(not _danger.is_empty() and _danger[0].juvenile == juvenile and _danger[0].threat == threat
 		and _danger[0].position == point and _danger[0].is_read_only(), "one immutable event includes juvenile, threat and origin")
 	await round_alarm.frame_resolved

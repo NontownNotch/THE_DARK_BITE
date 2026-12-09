@@ -112,6 +112,11 @@ func _preview_test() -> void:
 	overlay.process_mode = Node.PROCESS_MODE_ALWAYS
 	host.add_child(overlay)
 	paused = true
+	var event := InputEventKey.new()
+	event.pressed = true
+	event.keycode = KEY_F1
+	_check(not overlay.visible and not overlay._preview_panel.visible, "the preview starts behind the F1 switch")
+	overlay._input(event)
 	var image := Image.create(16, 12, false, Image.FORMAT_RGB8)
 	image.fill(Color.DARK_CYAN)
 	var jpeg := image.save_jpg_to_buffer()
@@ -135,15 +140,16 @@ func _preview_test() -> void:
 		peer.disconnect_from_host()
 	server.stop()
 	overlay.set_process(false)
-	var event := InputEventKey.new()
-	event.pressed = true
 	for key in [KEY_F3, KEY_F4]:
 		event.keycode = key
 		overlay._input(event)
 		_check(host.gateway.pose.preview_enabled, "existing F3/F4 do not toggle preview")
 	event.keycode = KEY_F1
 	overlay._input(event)
-	_check(not overlay.visible and overlay._preview_panel.visible, "F1 leaves sibling preview visible")
+	_check(not overlay.visible and not overlay._preview_panel.visible and overlay._preview_image.texture == null,
+		"F1 hides the preview and clears the previous image")
+	overlay._input(event)
+	_check(overlay.visible and overlay._preview_panel.visible, "F1 restores the enabled preview")
 	event.keycode = KEY_V
 	event.echo = true
 	overlay._input(event)

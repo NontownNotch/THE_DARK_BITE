@@ -145,10 +145,10 @@ func run() -> void:
 	key.pressed = true
 	game.get_node("DebugOverlay")._input(key)
 	await process_frame
-	check(not zones.get_node("ZoneDebug").visible, "existing F1 hides semantic debug")
+	check(zones.get_node("ZoneDebug").visible, "F1 shows semantic debug")
 	game.get_node("DebugOverlay")._input(key)
 	await process_frame
-	check(zones.get_node("ZoneDebug").visible, "existing F1 shows semantic debug")
+	check(not zones.get_node("ZoneDebug").visible, "F1 hides semantic debug again")
 	check("current_zone: A" in zones.get_node("ZoneDebug/Status").text, "current zone is displayed")
 	game.free()
 	print("ZONES_TEST: %d checks / %d failures" % [checks, failures])

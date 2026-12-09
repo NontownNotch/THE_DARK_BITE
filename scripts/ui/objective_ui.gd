@@ -3,6 +3,9 @@ extends CanvasLayer
 
 var director: Node
 var _label := Label.new()
+var _panel: PanelContainer
+var _overlay: CanvasLayer
+var _tutorial := false
 @export_multiline var initial_text := ""
 @export var panel_bottom_margin: float = 104.0
 @export var panel_height: float = 80.0
@@ -11,6 +14,7 @@ var _label := Label.new()
 func _ready() -> void:
 	layer = 9
 	var panel := PanelContainer.new()
+	_panel = panel
 	panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	panel.offset_left = 16
 	# Reserve the existing S01/S03 diagnostic strip at the bottom.
@@ -31,7 +35,19 @@ func _ready() -> void:
 		_on_objective_changed("", initial_text)
 
 
+func bind_visibility(overlay: CanvasLayer) -> void:
+	_overlay = overlay
+	_overlay.visibility_changed.connect(_sync_visibility)
+	_sync_visibility()
+
+
+func _sync_visibility() -> void:
+	_panel.visible = _tutorial or _overlay == null or _overlay.visible
+
+
 func _on_objective_changed(id: String, text: String) -> void:
+	_tutorial = id in ["intro", "learn"]
+	_sync_visibility()
 	_label.text = text
 	_label.add_theme_color_override("font_color", Color(1.0, 0.4, 0.2)
 		if id in ["warning", "approach", "observe_threat"] else Color(0.45, 0.9, 0.95))

@@ -103,6 +103,15 @@ func _ready() -> void:
 	objective_ui.name = "ObjectiveUI"
 	objective_ui.director = director
 	add_child(objective_ui)
+	var overlay: CanvasLayer = $DebugOverlay
+	objective_ui.bind_visibility(overlay)
+	# The alert's local visibility still supplies the director and the juvenile cues.
+	var warning_display := Node3D.new()
+	warning_display.name = "WarningDisplay"
+	add_child(warning_display)
+	warning.reparent(warning_display, false)
+	warning_display.visible = overlay.visible
+	overlay.visibility_changed.connect(func(): warning_display.visible = overlay.visible)
 	feedback.name = "FeedbackManager"
 	feedback.adapter = gateway.controller
 	feedback.water_feedback = water_haptics

@@ -65,7 +65,6 @@ var _splash_lesson_scope := Vector3i.ZERO
 var _pending_splash: Dictionary = {}
 var _splash_lesson_casting := false
 var _paused_gateway_unhandled := false
-var _paused_debug_input := false
 var _preview_active := false
 var _lookback_played := false
 var _auto_to_bypass := false
@@ -107,7 +106,7 @@ func _ready() -> void:
 	rescue.tegu_positioned.connect(_pause_for_forward)
 	rescue.mother_positioned.connect(_pause_for_attack)
 	add_child(alarm_cues)
-	alarm_cues.bind(events, $Bay/Water/Surface, _alarm_letter)
+	alarm_cues.bind(events, $Bay/Water/Surface, _alarm_letter, debug_overlay)
 	flow.restart()
 	_update_controls_hint()
 
@@ -174,8 +173,9 @@ func advance_directed_frame(delta: float) -> void:
 	_update_controls_hint()
 	if flow.beat == Flow.Beat.AMBUSH:
 		ambush.refuge_threat.update_alarm_range(ambush.is_withdrawing())
-		action_label.visible = not paused and not lookback and ambush.mother_hit_visible()
-		if action_label.visible:
+		_action_readout_requested = not paused and not lookback and ambush.mother_hit_visible()
+		action_label.visible = debug_overlay.visible and _action_readout_requested
+		if _action_readout_requested:
 			action_label.text = "母鳄被咬中"
 	if paused or lookback:
 		action_label.text = ""
@@ -457,10 +457,9 @@ func _pause_for_tutorial(tutorial: Tutorial, prompt: String) -> void:
 	_tutorial = tutorial
 	if tutorial in [Tutorial.SPLASH, Tutorial.LATERAL]:
 		_paused_gateway_unhandled = gateway.is_processing_unhandled_key_input()
-		_paused_debug_input = debug_overlay.is_processing_input()
 		gateway.opening_beat_previews_blocked = true
 		gateway.set_process_unhandled_key_input(false)
-		debug_overlay.set_process_input(false)
+		debug_overlay.preview_input_blocked = true
 	_set_objective(prompt)
 	_update_controls_hint()
 	if not _forward_dim.visible:
@@ -542,7 +541,7 @@ func _release_tutorial_pause() -> void:
 	if _tutorial in [Tutorial.SPLASH, Tutorial.LATERAL]:
 		gateway.opening_beat_previews_blocked = false
 		gateway.set_process_unhandled_key_input(_paused_gateway_unhandled)
-		debug_overlay.set_process_input(_paused_debug_input)
+		debug_overlay.preview_input_blocked = false
 	_tutorial = Tutorial.NONE
 	var tree := get_tree()
 	tree.physics_frame.disconnect(_read_tutorial_input)
@@ -596,7 +595,7 @@ func begin_downstream_departure() -> void:
 func open_encounter_area(channel: Curve3D) -> void:
 	set_process_unhandled_key_input(false)
 	$Bay/Routes.hide()
-	debug_overlay.controls_hint = "W/S 进退 · A/D 转向 · Space 咬击 · Q 甩水 · R 重来\nF2 输入 · F3 区域 · F4 俯视 · V 姿势预览 · T 校准 · M 试玩菜单"
+	debug_overlay.controls_hint = "W/S 进退 · A/D 转向 · Space 咬击 · Q 甩水 · R 重来\nF1 界面 · F2 输入 · F3 区域 · F4 俯视 · V 姿势预览 · T 校准 · M 试玩菜单"
 	downstream.guard.open_encounter_area(channel)
 
 
@@ -623,7 +622,8 @@ func _update_gate(scope: Vector3i, prompt: String) -> void:
 	var carry_departure: bool = _scope.x == scope.x and downstream.departure_open()
 	var show_subtitles := flow.beat in [Flow.Beat.STRAGGLER, Flow.Beat.SECOND_THREAT]
 	_set_objective(prompt if show_subtitles else "")
-	action_label.visible = flow.beat == Flow.Beat.STRAGGLER
+	_action_readout_requested = flow.beat == Flow.Beat.STRAGGLER
+	_sync_ui_visibility()
 	if _scope == scope: # A retry updates the prompt while the same gate stays active.
 		return
 	var next_beat := Vector2i(_scope.x, _scope.y) != Vector2i(scope.x, scope.y)
@@ -664,27 +664,32 @@ func _frame_rescue(shot: Camera3D) -> void:
 
 
 func _update_controls_hint() -> void:
+	super._update_controls_hint()
 	if _tutorial == Tutorial.SPLASH:
-		controls.show()
 		controls.text = "Q 甩水"
 		return
 	if _tutorial == Tutorial.LATERAL:
-		controls.show()
 		controls.text = "W 沿绕后水道 · A/D 左右旋转"
 		if gateway.mode == "live_hardware" and gateway.pose_enabled:
 			controls.text += " · 低头前进"
 		return
-	controls.visible = not debug_overlay.visible
+	var calibration := flow.expected() == &"calibration_ready"
+	var start_hint := _calibration_hint() if calibration else ""
+	var lesson_hint := ""
+	match _tutorial:
+		Tutorial.FORWARD: lesson_hint = "W 前进"
+		Tutorial.ATTACK: lesson_hint = "Space 攻击"
+		Tutorial.TURN: lesson_hint = "E 快转"
+	if not debug_overlay.visible and (not lesson_hint.is_empty() or calibration):
+		controls.text = lesson_hint if not lesson_hint.is_empty() else start_hint
+		return
 	controls.text = "F2 摄像头 · F3 USB · T 校准 · R 重来"
 	if OS.is_debug_build():
 		controls.text += "\nShift+1–9 跳幕 · Shift+0 守护副本"
 		if _preview_active and flow.beat < Flow.Beat.COMPLETE:
 			controls.text += " · 试玩第 %d 幕" % (flow.beat + 1)
-	match _tutorial:
-		Tutorial.FORWARD:
-			controls.text += "\nW 前进"
-		Tutorial.ATTACK:
-			controls.text += "\nSpace 攻击"
+	if not lesson_hint.is_empty() and _tutorial != Tutorial.TURN:
+		controls.text += "\n" + lesson_hint
 	match flow.expected():
 		&"turn_completed_facing_jaguar":
 			controls.text += "\nE 快转" + (" · L1+R1 快转" if gateway.controller.connected() else "")
@@ -713,15 +718,16 @@ func _update_controls_hint() -> void:
 	elif flow.beat == Flow.Beat.REUNION:
 		controls.text += "\n回到幼体身边 · W/S 前后 · A/D 转向" if reunion.met_juveniles \
 			else "\n松开操作 · 母鳄回到幼体身边"
-	if flow.expected() != &"calibration_ready":
-		return
-	var live: bool = gateway.mode == "live_hardware"
-	if not live:
-		controls.text += "\nEnter 键盘开始"
-	elif gateway.opening_calibration_status() == &"no_usb":
-		controls.text += "\nUSB 手柄未就绪 · F3 返回键盘"
-	else:
-		controls.text += "\n%s 返回键盘" % ("F2" if gateway.pose_enabled else "F3")
+	if calibration:
+		controls.text += "\n" + start_hint
+
+
+func _calibration_hint() -> String:
+	if gateway.mode != "live_hardware":
+		return "Enter 键盘开始"
+	if gateway.opening_calibration_status() == &"no_usb":
+		return "USB 手柄未就绪 · F3 返回键盘"
+	return "%s 返回键盘" % ("F2" if gateway.pose_enabled else "F3")
 
 
 func _trace_flow(action: StringName, scope: Vector3i, detail: StringName) -> void:

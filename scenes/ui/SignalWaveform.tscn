@@ -1,0 +1,24 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Theme" path="res://resources/ui/DarkBiteTheme.tres" id="1"]
+[ext_resource type="Script" path="res://scripts/ui/signal_waveform.gd" id="2"]
+[ext_resource type="Material" path="res://resources/ui/local_crt.tres" id="3"]
+
+[node name="SignalWaveform" type="Control"]
+custom_minimum_size = Vector2(120, 64)
+offset_right = 340.0
+offset_bottom = 150.0
+mouse_filter = 2
+theme = ExtResource("1")
+script = ExtResource("2")
+state = 1
+crt_material = ExtResource("3")
+
+[node name="Glass" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2

@@ -27,21 +27,28 @@ func _run() -> void:
 	var care_at_shoal: Vector3 = bay.care_position
 	var camera_at_shoal: Vector3 = bay.camera_rig.default_profile
 	_check(bay.flow.beat == Flow.Beat.SPLASH and escort.wet_at(shallow_pose.origin) and paused
-		and bay._objective.visible and bay._objective.text == "快速摇头以甩起水花致盲敌人" and bay.controls.text == "Q 甩水",
+		and bay._objective.visible and bay._objective.text == "快速摇头以甩起水花致盲敌人"
+		and not bay.controls.visible,
 		"beat 6 pauses in shallow water with the splash lesson and rejects a held Q")
 	_check(_all_juveniles_visible(), "all five original juvenile displays are visible during the splash lesson")
 	var ticket: Vector3i = bay.flow.ticket()
 	var camera_pose: Transform3D = bay.camera_rig.camera.global_transform
 	var preview_on: bool = bay.gateway.pose.preview_enabled
 	var start_clock: float = bay.noise.current_time()
-	for key in [KEY_W, KEY_S, KEY_A, KEY_D, KEY_E, KEY_SPACE, KEY_RIGHT, KEY_F1, KEY_F2, KEY_F3, KEY_F4, KEY_T, KEY_R, KEY_V, KEY_ENTER]:
+	await _tap(KEY_F1)
+	_check(paused and bay.debug_overlay.visible and bay._objective.visible
+		and bay.controls.visible and bay.controls.text == "Q 甩水",
+		"F1 reveals UI without interrupting the splash lesson")
+	await _tap(KEY_F1)
+	for key in [KEY_W, KEY_S, KEY_A, KEY_D, KEY_E, KEY_SPACE, KEY_RIGHT, KEY_F2, KEY_F3, KEY_F4, KEY_T, KEY_R, KEY_V, KEY_ENTER]:
 		await _tap(key)
 	await _tap(KEY_8, true)
 	_check(paused and bay.flow.ticket() == ticket and bay.gateway.mode == "keyboard_demo" and not bay.debug_overlay.visible
+		and not bay.controls.visible
 		and bay.gateway.pose.preview_enabled == preview_on and bay.mother.global_transform.is_equal_approx(shallow_pose)
 		and bay.camera_rig.camera.global_transform.is_equal_approx(camera_pose) and bay.noise.current_time() == start_clock
 		and bay.combat.attack_id == 0 and root.get_camera_3d() == bay.camera_rig.camera,
-		"movement, attacks, camera, debug, mode, reset and skip are locked during the pause")
+		"movement, attacks, camera, preview, mode, reset and skip are locked during the pause")
 	_key(KEY_Q, false)
 	await _frames(3)
 	bay.splash._effects.play(shallow_pose.origin, -shallow_pose.basis.z)
@@ -256,9 +263,15 @@ func _test_bypass_approach() -> void:
 	_check(bay.mother.global_position.distance_to(stop) < 0.05 and bay.flow.ticket() == scope
 		and bay.care_position == escort._refuge.global_position and paused
 		and bay._objective.text == "左右移动身体以向左右旋转" and bay._objective.visible and bay._forward_dim.visible
+		and not bay.controls.visible
 		and bay._forward_dim.self_modulate.a > 0.99
 		and escort._group.all(func(juvenile): return escort._in_refuge(juvenile.global_position)),
 		"the follow camera pauses and dims at the original stop with the requested subtitle")
+	await _tap(KEY_F1)
+	_check(paused and bay.debug_overlay.visible and bay._objective.visible
+		and bay.controls.visible and "A/D" in bay.controls.text,
+		"F1 reveals UI without interrupting the lateral lesson")
+	await _tap(KEY_F1)
 	var start_pose: Transform3D = bay.mother.global_transform
 	var attack_id: int = bay.combat.attack_id
 	for key in [KEY_S, KEY_SPACE, KEY_E, KEY_Q, KEY_ENTER, KEY_R, KEY_T, KEY_F2, KEY_F3, KEY_F4]:

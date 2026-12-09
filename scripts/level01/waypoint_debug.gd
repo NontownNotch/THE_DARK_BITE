@@ -36,17 +36,18 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	var enabled: bool = OS.is_debug_build() and _zones.debug_volumes
-	_panel.visible = enabled
+	var overlay := _zones.get_node_or_null(_zones.overlay_path) as CanvasLayer
+	_panel.visible = enabled and (overlay == null or overlay.visible)
 	_line.visible = enabled
-	_target.visible = enabled
 	if not enabled:
+		_target.hide()
 		return
 	if _last != _routes.last_result:
 		_last = _routes.last_result.duplicate()
 		_draw()
 	var points: PackedVector3Array = _last.get("points", PackedVector3Array())
 	var next: int = mini(_mother._return_index, points.size()-1) if _mother.returning and not _preview else points.size()-1
-	_target.visible = next >= 0
+	_target.visible = _panel.visible and next >= 0
 	_target.text = "target %d/%d" % [next+1, points.size()]
 	if next >= 0:
 		_target.global_position = points[next] + Vector3.UP*1.5
@@ -55,8 +56,7 @@ func _process(_delta: float) -> void:
 		+ "0: normal / close B+G exit / close C / isolate A | closures: %s\nreturn_path_ok=%s | %s\n%s | waypoint %d/%d") % [
 		mother_routes, str(_routes.disabled_routes), str(_last.get("ok",false)), _last.get("reason","idle"),
 		_mother.return_path_reason, next+1, points.size()]
-	if _guard_preview:
-		var overlay := _zones.get_node(_zones.overlay_path) as CanvasLayer
+	if _guard_preview and overlay != null:
 		var main_panel := overlay.get_node("StatusPanel") as Control
 		_status.position.y = main_panel.position.y + main_panel.size.y if overlay.visible else 180.0
 

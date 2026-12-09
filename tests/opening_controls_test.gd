@@ -233,12 +233,16 @@ func _test_join_slopes(opening) -> void:
 
 func _debug_controls() -> void:
 	var overlay = bay.get_node("DebugOverlay")
-	_check(not overlay.visible, "opening starts with the parameter panel hidden")
+	_check(not overlay.visible and not bay.controls.visible and not bay.depth_label.visible
+		and not bay.action_label.visible, "opening starts with its readouts hidden")
 	await _tap(KEY_F1)
 	var status: String = overlay._label.text
-	_check(overlay.visible and not bay.controls.visible and "咬合 READY" in status
+	_check(overlay.visible and bay.controls.visible and bay.depth_label.visible and bay.action_label.visible
+		and "咬合 READY" in status
 		and "速度" in status and "splash cooldown" in status,
 		"F1 shows live opening parameters")
+	_check(bay.controls.position.y >= bay._status_panel.get_rect().end.y,
+		"opening controls sit below the parameter panel")
 	var motor = bay.mother._motor
 	await _tap(KEY_B)
 	_check(motor._body_debug.visible and motor._head_debug.visible, "B shows production torso and snout collision previews")
@@ -249,8 +253,10 @@ func _debug_controls() -> void:
 	await _frames(3)
 	_check(overlay._preview_panel.visible, "camera mode in the opening exposes the shared preview panel")
 	await _tap(KEY_F1)
-	_check(not overlay.visible and bay.controls.visible and overlay._preview_panel.visible,
-		"F1 restores controls and leaves the preview visible")
+	_check(not overlay.visible and not bay.controls.visible and not overlay._preview_panel.visible,
+		"F1 hides controls and the camera preview together")
+	await _tap(KEY_F1)
+	_check(overlay._preview_panel.visible, "F1 restores the enabled preview")
 	await _tap(KEY_V)
 	_check(not overlay._preview_panel.visible, "V hides the preview")
 	await _tap(KEY_V)

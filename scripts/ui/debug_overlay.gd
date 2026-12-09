@@ -1,5 +1,5 @@
 extends CanvasLayer
-## Observes the loop; F1 only changes panel visibility.
+## Observes the loop and owns the F1 visibility switch.
 
 @export var mode_status: String = "BASELINE"
 @export var state_status: String = "GUARD (placeholder)"
@@ -10,8 +10,9 @@ extends CanvasLayer
 @export_range(0.0, 1.0) var status_width_ratio := 0.0
 @export_multiline var controls_hint := (
 	"W/S: forward/back | A/D: gradual turn | Space: attack\n"
-	+ "F1: panel | V: camera preview | live: Pose left/right + pitch forward/back + L2/R2 attack")
+	+ "F1: UI | V: camera preview | live: Pose left/right + pitch forward/back + L2/R2 attack")
 
+var preview_input_blocked := false
 var _label: Label
 var _preview_layer: CanvasLayer
 var _preview_panel: PanelContainer
@@ -26,6 +27,7 @@ var _preview_frame_ms := -1
 
 func _ready() -> void:
 	layer = 10
+	hide()
 	var panel := PanelContainer.new()
 	panel.name = "StatusPanel"
 	panel.position = panel_offset
@@ -42,7 +44,7 @@ func _ready() -> void:
 	_label = label
 	label.name = "StatusLabel"
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	label.text = "F1: toggle debug panel\nmode: %s\nstate: %s\npose: %s\ncontroller: %s\nfeedback: %s" % [
+	label.text = "F1: toggle UI\nmode: %s\nstate: %s\npose: %s\ncontroller: %s\nfeedback: %s" % [
 		mode_status, state_status, pose_status, controller_status, feedback_status
 	]
 	margin.add_child(label)
@@ -51,6 +53,7 @@ func _ready() -> void:
 		get_viewport().size_changed.connect(_fit_status_width)
 		_fit_status_width()
 	_create_preview()
+	visibility_changed.connect(_refresh_preview.bind(0.0))
 
 
 func _fit_status_width() -> void:
@@ -58,7 +61,7 @@ func _fit_status_width() -> void:
 
 
 func _create_preview() -> void:
-	# A sibling layer keeps V independent of the F1 debug visibility.
+	# Draw the preview above the status panel while preserving its V preference.
 	_preview_layer = CanvasLayer.new()
 	_preview_layer.name = "PosePreview"
 	_preview_layer.layer = 11
@@ -97,7 +100,7 @@ func _refresh_preview(delta: float) -> void:
 		return
 	var gateway = get_parent().gateway
 	var pose = gateway.pose
-	_preview_panel.visible = pose.preview_enabled and gateway.mode == "live_hardware" and gateway.pose_enabled
+	_preview_panel.visible = visible and pose.preview_enabled and gateway.mode == "live_hardware" and gateway.pose_enabled
 	if not _preview_panel.visible or pose.bridge_pid != _preview_pid:
 		_preview_http.cancel_request()
 		_preview_waiting = false
@@ -144,7 +147,7 @@ func _input(event: InputEvent) -> void:
 		if event.pressed and not event.echo and event.keycode == KEY_F1:
 			visible = not visible
 			get_viewport().set_input_as_handled()
-		elif event.pressed and not event.echo and event.keycode == KEY_V:
+		elif event.pressed and not event.echo and event.keycode == KEY_V and not preview_input_blocked:
 			var gateway = get_parent().get("gateway")
 			if gateway != null:
 				gateway.pose.preview_enabled = not gateway.pose.preview_enabled

@@ -8,7 +8,7 @@
 
 ### 给 Agent
 
-`PlaytestMenu` 随 M 菜单同时显示两块 `Label3D`。母鳄标签挂在母体下，幼体群标签跟随实际位置的均值，文本从 `GuardLife.juvenile_group_health_text()` 读取共享生命。试玩菜单同时保留两条血量。
+F1 界面开启且 M 菜单展开时，`PlaytestMenu` 显示两块 `Label3D`。母鳄标签挂在母体下，幼体群标签跟随实际位置的均值，文本从 `GuardLife.juvenile_group_health_text()` 读取共享生命。
 
 `GuardLoop` 每物理帧给五只 `juvenile_water_visual.gd` 传递水面、水底和既有冻结状态。P04 基础姿势上叠加实际位移、偏航和独立头颈侧看，两节颈骨带动头骨位置。恐惧边沿推进独立脉冲，持续量控制缩颈、肘膝弯曲、尾卷和下沉。水线取骨盆到头的标定点，底面夹紧用模型最低点。F7 调用 `set_alarm_frozen`，C 进入近镜，再按回到先前镜头。失败事件携带致命接触对象。母体的死亡时钟由副本推进，复用 P06 Driver 与 P04 死亡片段，暂停 Motor 和水面校正。幼体 `play_death()` 捕获当前展示骨姿，停止游动与警戒动画，侧翻与下沉受水底约束。末姿保持到重载。窗口观感和真实敌人警报 UNVERIFIED。
 
@@ -176,7 +176,7 @@ Adapter输出规范yaw/pitch观察；pitch须约30°/s、0.18s、12°同向确�
 
 AnimalVisual为@tool Node3D，导出model_scene/scale/height/yaw/tint，展示独立于Mother/Enemy碰撞。鳄GLB3节点无skin/动画；蜥蜴110节点/1skin/3动画，但脚本禁用AnimationPlayer。没有生产AnimationTree/动作状态绑定。
 
-ObjectiveUI运行时Control只订阅Director.objective_changed。DebugOverlay生成F1文本与独立PosePreview CanvasLayer，HTTPRequest拉取127.0.0.1:5056/preview.jpg，用Image解码衍生JPEG成纹理。预览与调试面板独立隐藏，不参与输入就绪判定。
+`DebugOverlay` 的 `visibility_changed` 同步驱动开场读数、`ObjectiveUI` 和守护试玩菜单。接续守护绑定开场的开关。教学字幕和 Main 的 `intro`、`learn` 提示按教学流程显示。独立 `PosePreview` 图层在 F1 开启且 V 预览启用时用 `HTTPRequest` 拉取 `127.0.0.1:5056/preview.jpg`，再将衍生 JPEG 解码为纹理。F1 隐藏时取消请求并清除画面，保留 V 的开关状态。
 
 HapticLab的运行时UI在独立场景，详见feedback；无正式Outcome画面。F3/F4/开发快捷可改变调试状态，测试时须说明使用情况。
 

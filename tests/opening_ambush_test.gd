@@ -140,8 +140,16 @@ func _verify_guard_handoff() -> void:
 	var objective = guard.get_node("ObjectiveUI")
 	var objective_label: Label = objective._label
 	var rig = bay.camera_rig
-	_check(objective.visible and objective_label.text.contains("水道") and not bay.get_node("Overlay").visible
-		and display._configured, "reunion leads into the shared objective and swim animation before arrival")
+	_check(objective.visible and not objective._panel.visible and objective_label.text.contains("水道")
+		and not bay.get_node("Overlay").visible and display._configured,
+		"reunion stages the shared objective and swim animation before arrival with the UI hidden")
+	var toggle_ui := InputEventKey.new()
+	toggle_ui.pressed = true
+	toggle_ui.keycode = KEY_F1
+	bay.debug_overlay._input(toggle_ui)
+	_check(objective._panel.visible, "the opening F1 switch reveals the embedded guard objective")
+	bay.debug_overlay._input(toggle_ui)
+	_check(not objective._panel.visible, "the opening F1 switch hides the embedded guard objective")
 	var opening_profile: Vector3 = guard._opening_view.profile
 	_check(opening_profile.is_equal_approx(guard._camera_view.profile)
 		and rig.default_profile.is_equal_approx(opening_profile)
