@@ -32,6 +32,7 @@ config/interaction.json          调试参数/阶段阈值（如确需）
 - **给 Agent**　`quick_turn_pressed` 的硬件入口由 DualSenseAdapter 读取 L1/R1，InputGateway 识别双按的单次边沿，双释放后重武装。独立开场沿用 `opening_controls`，守护副本用 `keyboard_quick_turn` 启用同一 E 键边沿。校准、失焦、模式切换及断线清武装，断线用 `motion_interrupted` 取消动作。历史 pitch_flick 不转发，`dash_pressed` 关闭。
 - `GuardLoop` 从开场首帧调度母鳄动作与遭遇，持续持有战斗、反馈、幼体和 `GuardAlarm` 的幕次报告。`OpeningFlow` 提供原九幕的意向限制、遭遇标记和镜头编排。`COMPLETE` 开河口并安排首刷，`CameraRig` 随河程混合构图。加载时准备隐藏的守护演员和界面，开场幼体沿原路线推进，局部位移由守护 Shoal 计算。母幼实际到齐后按实时队形分帧构建群游水路，同时启用守护遭遇和区域诊断，同一航线服务沿用下游水路。开场重置会复原表现、群游状态和倒数。独立守护从自己的回合开局起算。
 - 开场遭遇用幕次票据登记幼体、威胁类型及解除事件。白木以原受击盒受理正面咬合，两个侧翼各自登记和解除弱警报。开场的撤离门禁等待两个实际出口。`GuardAlarm` 在物理帧汇总同一威胁的呼救，用既有来源仲裁驱动描边、叫声和 `FeedbackManager` 方向触觉。避难湾解警后，GuardLoop 按母鳄到实时群中心的距离结算一次 GuardLife 恢复，并沿用团聚叫声、方向触觉和 Shoal 环游。剧情归队、离场和刷新的门禁由原开场流程处理。
+- 开场豹的母体接触门禁向同一 `GuardLife` 提交已确认命中。母体血条从开场启用，读取该生命池和警报，带队进入守护时保留同一实例与动画。开场母体归零锁住流程，按 R 重载；健康状态下重来重置生命，解析器的攻击编号继续递增。
 - `mother_burst.gd`只持有限距离突进/180°快速转身与攻击缓存；Mother提供现有形状扫掠，转身额外分段查中间姿态，不改普通导航。RETURN优先清除短动作。突进期间缓存攻击档位，完成后由`take_chained_attack()`一次性取走，GameLoop仍调用既有CombatResolver，不绕过阶段/前摇/距离/冷却；校准、失焦、失联、重置清掉缓存。
 - `GameLoop` 状态：`GUARD`, `ALERT`, `APPROACH`, `DISENGAGE`, `RETURN`, 可加 `ATTACK_RECOVERY` 短暂子状态。状态变更只在一个控制器里判断。
 - `Mother` 开阔地 A/D 为渐进转向，W/S 沿实际朝向进退；中立停止追加转向，松开进退不自主移动、不追踪敌人。移动子状态为 `MANUAL/BRANCH/AVOID/BLOCKED/RETURN`，碰撞安全优先于所有移动，RETURN 优先于玩家意向。

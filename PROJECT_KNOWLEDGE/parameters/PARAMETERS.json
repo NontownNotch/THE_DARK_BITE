@@ -2722,7 +2722,7 @@
     "chinese_name": "开场教学暗层不透明度",
     "system": "presentation",
     "category": "I",
-    "purpose": "前进和咬合教学暂停时将整幅画面压暗，保留顶部教学字幕的原亮度。",
+    "purpose": "前进和咬合教学暂停时将整幅画面压暗，保留教学字幕的原亮度。",
     "file_path": "scenes/opening/opening_sequence.tscn",
     "node_path": "OpeningSequence/Overlay/ForwardDim",
     "source_line": 152,
@@ -111790,6 +111790,460 @@
             "before": "咬击沿用 75° 常规视场",
             "after": "82.0",
             "reason": "用户要求咬击镜头更宽阔，具体角度为实现提案。",
+            "approval": "PROPOSED"
+        }
+    ]
+},
+{
+    "parameter_id": "PAR-PRESENTATION-V06-SPOT_ANGLE_PADDING_DEGREES",
+    "chinese_name": "威胁灯光锥半角增量",
+    "english_name": "spot_angle_padding_degrees",
+    "system": "presentation",
+    "category": "I",
+    "purpose": "在各固定光区原有光锥半角上加宽，照亮更宽的岸面。",
+    "official_design_value": "UNKNOWN",
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "default_value": "7.0",
+    "current_implementation_value": "7.0",
+    "runtime_effective_value": "独立守护 WarmC 实读半角为 50°。各区先加 7°，开场另叠加 OPENING_SPOT_EXTRA_DEGREES。逐区观感 UNVERIFIED。",
+    "unit": "degree",
+    "data_type": "float",
+    "minimum": "UNKNOWN",
+    "maximum": "UNKNOWN",
+    "step": "N/A",
+    "range_scope": "N/A",
+    "use_conditions": "独立守护与完整开场使用的 V06 有效威胁光区。",
+    "formula_ids": [
+        "F-V06-THREAT-LIGHT-FOOTPRINT"
+    ],
+    "calculation_dependencies": [],
+    "affected_modules": [
+        "scenes/environment/valley_threat_light.gd",
+        "scenes/environment/valley_threat_filter.gdshader"
+    ],
+    "data_source": "GDScript constant",
+    "file_path": "scenes/environment/valley_threat_light.gd",
+    "node_path": "script",
+    "script_or_resource_property": "SPOT_ANGLE_PADDING_DEGREES",
+    "source_line": 13,
+    "scene_overrides": [],
+    "git_commit": "WORKTREE@4585155",
+    "last_verified": "2026-12-09",
+    "evidence_refs": [
+        "logs/agent_workflow/environment_art/v06_wider_soft_light/verification.txt"
+    ],
+    "history": [
+        {
+            "date": "2026-12-09",
+            "commit": "WORKTREE@4585155",
+            "before": "0.0",
+            "after": "7.0",
+            "reason": "按用户要求加宽威胁橙光并柔化边界；具体数值为实现提案。",
+            "approval": "PROPOSED"
+        }
+    ]
+},
+{
+    "parameter_id": "PAR-PRESENTATION-V06-SPOT_ANGLE_ATTENUATION",
+    "chinese_name": "威胁灯角向衰减",
+    "english_name": "spot_angle_attenuation",
+    "system": "presentation",
+    "category": "I",
+    "purpose": "调整光锥从中心到边缘的亮度衰减。",
+    "official_design_value": "UNKNOWN",
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "default_value": "1.1",
+    "current_implementation_value": "1.1",
+    "runtime_effective_value": "独立守护 WarmC 实读为 1.1。逐区实玩观感 UNVERIFIED。",
+    "unit": "ratio",
+    "data_type": "float",
+    "minimum": "UNKNOWN",
+    "maximum": "UNKNOWN",
+    "step": "N/A",
+    "range_scope": "N/A",
+    "use_conditions": "独立守护与完整开场使用的 V06 有效威胁光区。",
+    "formula_ids": [
+        "F-V06-THREAT-LIGHT-FOOTPRINT"
+    ],
+    "calculation_dependencies": [],
+    "affected_modules": [
+        "scenes/environment/valley_threat_light.gd",
+        "scenes/environment/valley_threat_filter.gdshader"
+    ],
+    "data_source": "GDScript constant",
+    "file_path": "scenes/environment/valley_threat_light.gd",
+    "node_path": "script",
+    "script_or_resource_property": "SPOT_ANGLE_ATTENUATION",
+    "source_line": 14,
+    "scene_overrides": [],
+    "git_commit": "WORKTREE@4585155",
+    "last_verified": "2026-12-09",
+    "evidence_refs": [
+        "logs/agent_workflow/environment_art/v06_wider_soft_light/verification.txt"
+    ],
+    "history": [
+        {
+            "date": "2026-12-09",
+            "commit": "WORKTREE@4585155",
+            "before": "1.35",
+            "after": "1.1",
+            "reason": "按用户要求加宽威胁橙光并柔化边界；具体数值为实现提案。",
+            "approval": "PROPOSED"
+        }
+    ]
+},
+{
+    "parameter_id": "PAR-PRESENTATION-V06-FILTER_RADIUS_SCALE",
+    "chinese_name": "威胁滤镜半径系数",
+    "english_name": "filter_radius_scale",
+    "system": "presentation",
+    "category": "I",
+    "purpose": "将固定光区横向投射距离换算为橙色滤镜的外半径。",
+    "official_design_value": "UNKNOWN",
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "default_value": "1.18",
+    "current_implementation_value": "1.18",
+    "runtime_effective_value": "独立守护 C 实读外半径 20.38 m。实窗采样中 17.5 m 有橙色、21.5 m 无橙色。",
+    "unit": "ratio",
+    "data_type": "float",
+    "minimum": "UNKNOWN",
+    "maximum": "UNKNOWN",
+    "step": "N/A",
+    "range_scope": "N/A",
+    "use_conditions": "独立守护与完整开场使用的 V06 有效威胁光区。",
+    "formula_ids": [
+        "F-V06-THREAT-LIGHT-FOOTPRINT"
+    ],
+    "calculation_dependencies": [],
+    "affected_modules": [
+        "scenes/environment/valley_threat_light.gd",
+        "scenes/environment/valley_threat_filter.gdshader"
+    ],
+    "data_source": "GDScript constant",
+    "file_path": "scenes/environment/valley_threat_light.gd",
+    "node_path": "script",
+    "script_or_resource_property": "FILTER_RADIUS_SCALE",
+    "source_line": 15,
+    "scene_overrides": [],
+    "git_commit": "WORKTREE@4585155",
+    "last_verified": "2026-12-09",
+    "evidence_refs": [
+        "logs/agent_workflow/environment_art/v06_wider_soft_light/verification.txt"
+    ],
+    "history": [
+        {
+            "date": "2026-12-09",
+            "commit": "WORKTREE@4585155",
+            "before": "0.95",
+            "after": "1.18",
+            "reason": "按用户要求加宽威胁橙光并柔化边界；具体数值为实现提案。",
+            "approval": "PROPOSED"
+        }
+    ]
+},
+{
+    "parameter_id": "PAR-PRESENTATION-V06-FILTER_CORE_RADIUS_SQUARED",
+    "chinese_name": "威胁滤镜满色区半径平方比例",
+    "english_name": "filter_core_radius_squared",
+    "system": "presentation",
+    "category": "I",
+    "purpose": "控制橙色开始向外衰减的位置；值越低，边缘渐变带越宽。",
+    "official_design_value": "UNKNOWN",
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "default_value": "0.18",
+    "current_implementation_value": "0.18",
+    "runtime_effective_value": "着色器按 0.18 计算。实窗样本验证单区中心强度、外缘衰减及相邻区叠色。逐区观感 UNVERIFIED。",
+    "unit": "ratio",
+    "data_type": "float",
+    "minimum": "UNKNOWN",
+    "maximum": "UNKNOWN",
+    "step": "N/A",
+    "range_scope": "N/A",
+    "use_conditions": "独立守护与完整开场使用的 V06 有效威胁光区。",
+    "formula_ids": [
+        "F-V06-THREAT-LIGHT-FOOTPRINT"
+    ],
+    "calculation_dependencies": [],
+    "affected_modules": [
+        "scenes/environment/valley_threat_light.gd",
+        "scenes/environment/valley_threat_filter.gdshader"
+    ],
+    "data_source": "Godot shader constant",
+    "file_path": "scenes/environment/valley_threat_filter.gdshader",
+    "node_path": "script",
+    "script_or_resource_property": "CORE_RADIUS_SQUARED",
+    "source_line": 10,
+    "scene_overrides": [],
+    "git_commit": "WORKTREE@4585155",
+    "last_verified": "2026-12-09",
+    "evidence_refs": [
+        "logs/agent_workflow/environment_art/v06_wider_soft_light/verification.txt"
+    ],
+    "history": [
+        {
+            "date": "2026-12-09",
+            "commit": "WORKTREE@4585155",
+            "before": "0.34",
+            "after": "0.18",
+            "reason": "按用户要求加宽威胁橙光并柔化边界；具体数值为实现提案。",
+            "approval": "PROPOSED"
+        }
+    ]
+},
+{
+    "parameter_id": "PAR-PRESENTATION-V06-OPENING-SPOT-EXTRA-DEGREES",
+    "chinese_name": "开场威胁灯额外半角",
+    "english_name": "opening_spot_extra_degrees",
+    "system": "presentation",
+    "category": "I",
+    "purpose": "在共享光锥基础上加宽开场各区。",
+    "official_design_value": "UNKNOWN",
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "default_value": "9.0",
+    "current_implementation_value": "9.0",
+    "runtime_effective_value": "白木半角 50→59°，避难湾、根间通路、合场河口半角为 55°。逐区观感 UNVERIFIED。",
+    "unit": "degree",
+    "data_type": "float",
+    "minimum": "UNKNOWN",
+    "maximum": "UNKNOWN",
+    "step": "N/A",
+    "range_scope": "N/A",
+    "use_conditions": "完整开场白木、浅滩、避难湾、根间通路和合场河口。",
+    "formula_ids": [
+        "F-V06-THREAT-LIGHT-FOOTPRINT"
+    ],
+    "calculation_dependencies": [
+        "PAR-PRESENTATION-V06-SPOT_ANGLE_PADDING_DEGREES"
+    ],
+    "affected_modules": [
+        "scenes/environment/valley_threat_light.gd",
+        "scripts/opening/opening_sequence.gd"
+    ],
+    "data_source": "GDScript constant",
+    "file_path": "scenes/environment/valley_threat_light.gd",
+    "node_path": "script",
+    "script_or_resource_property": "OPENING_SPOT_EXTRA_DEGREES",
+    "source_line": 20,
+    "scene_overrides": [],
+    "git_commit": "WORKTREE@4585155",
+    "last_verified": "2026-12-09",
+    "evidence_refs": [
+        "logs/agent_workflow/environment_art/v06_opening_spread/verification.txt"
+    ],
+    "history": [
+        {
+            "date": "2026-12-09",
+            "commit": "WORKTREE@4585155",
+            "before": "0.0",
+            "after": "9.0",
+            "reason": "用户要求开场的橙光范围更大，具体数值为实现提案。",
+            "approval": "PROPOSED"
+        }
+    ]
+},
+{
+    "parameter_id": "PAR-PRESENTATION-V06-OPENING-SPOT-RANGE-SCALE",
+    "chinese_name": "开场威胁灯投射距离倍率",
+    "english_name": "opening_spot_range_scale",
+    "system": "presentation",
+    "category": "I",
+    "purpose": "扩大开场威胁灯最远投射距离。",
+    "official_design_value": "UNKNOWN",
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "default_value": "1.35",
+    "current_implementation_value": "1.35",
+    "runtime_effective_value": "白木投射距离约 23.19→31.31 m。逐区观感 UNVERIFIED。",
+    "unit": "ratio",
+    "data_type": "float",
+    "minimum": "UNKNOWN",
+    "maximum": "UNKNOWN",
+    "step": "N/A",
+    "range_scope": "N/A",
+    "use_conditions": "完整开场白木、浅滩、避难湾、根间通路和合场河口。",
+    "formula_ids": [
+        "F-V06-THREAT-LIGHT-FOOTPRINT"
+    ],
+    "calculation_dependencies": [],
+    "affected_modules": [
+        "scenes/environment/valley_threat_light.gd",
+        "scripts/opening/opening_sequence.gd"
+    ],
+    "data_source": "GDScript constant",
+    "file_path": "scenes/environment/valley_threat_light.gd",
+    "node_path": "script",
+    "script_or_resource_property": "OPENING_SPOT_RANGE_SCALE",
+    "source_line": 21,
+    "scene_overrides": [],
+    "git_commit": "WORKTREE@4585155",
+    "last_verified": "2026-12-09",
+    "evidence_refs": [
+        "logs/agent_workflow/environment_art/v06_opening_spread/verification.txt"
+    ],
+    "history": [
+        {
+            "date": "2026-12-09",
+            "commit": "WORKTREE@4585155",
+            "before": "1.0",
+            "after": "1.35",
+            "reason": "用户要求开场的橙光范围更大，具体数值为实现提案。",
+            "approval": "PROPOSED"
+        }
+    ]
+},
+{
+    "parameter_id": "PAR-PRESENTATION-V06-OPENING-FILTER-RADIUS-SCALE",
+    "chinese_name": "开场威胁滤镜半径倍率",
+    "english_name": "opening_filter_radius_scale",
+    "system": "presentation",
+    "category": "I",
+    "purpose": "加宽开场各区的橙色覆盖和径向渐变带。",
+    "official_design_value": "UNKNOWN",
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "default_value": "1.8",
+    "current_implementation_value": "1.8",
+    "runtime_effective_value": "白木滤镜半径 10.94→19.692 m，浅滩 14.48→26.064 m。逐区观感 UNVERIFIED。",
+    "unit": "ratio",
+    "data_type": "float",
+    "minimum": "UNKNOWN",
+    "maximum": "UNKNOWN",
+    "step": "N/A",
+    "range_scope": "N/A",
+    "use_conditions": "完整开场白木、浅滩、避难湾、根间通路和合场河口。",
+    "formula_ids": [
+        "F-V06-THREAT-LIGHT-FOOTPRINT"
+    ],
+    "calculation_dependencies": [
+        "PAR-PRESENTATION-V06-FILTER_RADIUS_SCALE"
+    ],
+    "affected_modules": [
+        "scenes/environment/valley_threat_light.gd",
+        "scripts/opening/opening_sequence.gd"
+    ],
+    "data_source": "GDScript constant",
+    "file_path": "scenes/environment/valley_threat_light.gd",
+    "node_path": "script",
+    "script_or_resource_property": "OPENING_FILTER_RADIUS_SCALE",
+    "source_line": 22,
+    "scene_overrides": [],
+    "git_commit": "WORKTREE@4585155",
+    "last_verified": "2026-12-09",
+    "evidence_refs": [
+        "logs/agent_workflow/environment_art/v06_opening_spread/verification.txt"
+    ],
+    "history": [
+        {
+            "date": "2026-12-09",
+            "commit": "WORKTREE@4585155",
+            "before": "1.0",
+            "after": "1.8",
+            "reason": "用户要求开场的橙光范围更大，具体数值为实现提案。",
+            "approval": "PROPOSED"
+        }
+    ]
+},
+{
+    "parameter_id": "PAR-PRESENTATION-V06-FILTER-FADE-SECONDS",
+    "chinese_name": "威胁滤镜及开场投影灯常规渐变时长",
+    "english_name": "filter_fade_seconds",
+    "system": "presentation",
+    "category": "I",
+    "purpose": "确定警报出现、解除或常规剧情切段时的滤镜渐变及开场投影灯渐变。",
+    "official_design_value": "UNKNOWN",
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "default_value": "3.0",
+    "current_implementation_value": "3.0",
+    "runtime_effective_value": "白木起亮与浅滩切段在 1.5 s 达到一半，切段后约 3 s 熄灭。逐区观感 UNVERIFIED。",
+    "unit": "s",
+    "data_type": "float",
+    "minimum": "UNKNOWN",
+    "maximum": "UNKNOWN",
+    "step": "N/A",
+    "range_scope": "N/A",
+    "use_conditions": "生产威胁照明；开场投影灯将同一缓动直接用于能量。",
+    "formula_ids": [
+        "F-V06-THREAT-LIGHT-FOOTPRINT"
+    ],
+    "calculation_dependencies": [],
+    "affected_modules": [
+        "scenes/environment/valley_threat_light.gd",
+        "scripts/opening/opening_sequence.gd"
+    ],
+    "data_source": "GDScript constant",
+    "file_path": "scenes/environment/valley_threat_light.gd",
+    "node_path": "script",
+    "script_or_resource_property": "FILTER_FADE_SECONDS",
+    "source_line": 18,
+    "scene_overrides": [],
+    "git_commit": "WORKTREE@4585155",
+    "last_verified": "2026-12-09",
+    "evidence_refs": [
+        "logs/agent_workflow/environment_art/v06_opening_spread/verification.txt"
+    ],
+    "history": [
+        {
+            "date": "2026-12-09",
+            "commit": "WORKTREE@4585155",
+            "before": "3.0",
+            "after": "3.0",
+            "reason": "开场投影灯接入既有三秒滤镜缓动，常规切段保留连续淡出。",
+            "approval": "PROPOSED"
+        }
+    ]
+},
+{
+    "parameter_id": "PAR-PRESENTATION-V06-AREA-CROSSFADE-SECONDS",
+    "chinese_name": "威胁光区交接时长",
+    "english_name": "area_crossfade_seconds",
+    "system": "presentation",
+    "category": "I",
+    "purpose": "确定同一有效威胁跨区时两区投影灯与滤镜的交接时长。",
+    "official_design_value": "UNKNOWN",
+    "design_status": "PROPOSED",
+    "implementation_status": "VERIFIED",
+    "default_value": "5.0",
+    "current_implementation_value": "5.0",
+    "runtime_effective_value": "实窗定向验证开场 2.5 s 的投影灯与滤镜半程，以及守护两区交接。逐区观感 UNVERIFIED。",
+    "unit": "s",
+    "data_type": "float",
+    "minimum": "UNKNOWN",
+    "maximum": "UNKNOWN",
+    "step": "N/A",
+    "range_scope": "N/A",
+    "use_conditions": "生产威胁照明；开场投影灯将同一缓动直接用于能量。",
+    "formula_ids": [
+        "F-V06-THREAT-LIGHT-FOOTPRINT"
+    ],
+    "calculation_dependencies": [],
+    "affected_modules": [
+        "scenes/environment/valley_threat_light.gd",
+        "scripts/opening/opening_sequence.gd"
+    ],
+    "data_source": "GDScript constant",
+    "file_path": "scenes/environment/valley_threat_light.gd",
+    "node_path": "script",
+    "script_or_resource_property": "AREA_CROSSFADE_SECONDS",
+    "source_line": 19,
+    "scene_overrides": [],
+    "git_commit": "WORKTREE@4585155",
+    "last_verified": "2026-12-09",
+    "evidence_refs": [
+        "logs/agent_workflow/environment_art/v06_opening_spread/verification.txt"
+    ],
+    "history": [
+        {
+            "date": "2026-12-09",
+            "commit": "WORKTREE@4585155",
+            "before": "5.0",
+            "after": "5.0",
+            "reason": "登记既有跨区时长；开场投影灯直接沿用单次平滑缓动。",
             "approval": "PROPOSED"
         }
     ]

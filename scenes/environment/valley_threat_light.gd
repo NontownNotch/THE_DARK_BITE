@@ -10,10 +10,16 @@ const ThreatFilter := preload("res://scenes/environment/valley_threat_filter.gd"
 const ForestFinish := preload("res://scenes/environment/valley_forest_finish.gd")
 const THREAT_ORANGE := Color("#ff8737")
 const ORANGE_LIGHT_GAIN := 1.45
+const SPOT_ANGLE_PADDING_DEGREES := 7.0
+const SPOT_ANGLE_ATTENUATION := 1.1
+const FILTER_RADIUS_SCALE := 1.18
 const WEAK_FILTER := 0.115
 const STRONG_FILTER := 0.255
 const FILTER_FADE_SECONDS := 3.0
 const AREA_CROSSFADE_SECONDS := 5.0
+const OPENING_SPOT_EXTRA_DEGREES := 9.0
+const OPENING_SPOT_RANGE_SCALE := 1.35
+const OPENING_FILTER_RADIUS_SCALE := 1.8
 
 # Each entry places a fixed aim point in scene space, then sets horizontal throw,
 # height above the aim point, cone half-angle, and full-strength energy.
@@ -65,6 +71,7 @@ class Transition:
 class AreaLight:
 	var spot := SpotLight3D.new()
 	var anchor: Vector2
+	var is_opening := false
 	var energy: float
 	var strength := 0.0
 	var light_fade := Transition.new()
@@ -100,28 +107,29 @@ func bind(guard: Node, opening: Node3D, sun: DirectionalLight3D, _zones: Node3D,
 	_add_areas(GUARD_AREAS, daylight, daylight)
 	if opening != null:
 		var canopy := opening.get_node("WhitewoodShoalArt/Lighting")
-		_add_areas(OPENING_AREAS, opening, canopy)
+		_add_areas(OPENING_AREAS, opening, canopy, true)
 		var mouth: Node3D = opening.get_node("Downstream/GuardTerrainOrigin")
 		var inlet := Vector3(mouth.global_position.x, mouth.global_position.y + 0.35, opening.downstream._seam_z - 2.0)
-		_add_area("RiverMouth", inlet, Vector4(11, 6, 39, 2.6), null)
+		_add_area("RiverMouth", inlet, Vector4(11, 6, 39, 2.6), null, true)
 		var events = _guard.alarm.directed_events
 		events.danger_changed.connect(func(_event): _read_directed())
 		events.scope_changed.connect(_scope_changed)
 		_read_directed()
 
 
-func _add_areas(layout: Dictionary, space: Node3D, gaps: Node3D) -> void:
+func _add_areas(layout: Dictionary, space: Node3D, gaps: Node3D, is_opening := false) -> void:
 	for label: String in layout:
 		var placement: Array = layout[label]
 		var gap := gaps.get_node(placement[2]) as Light3D if not placement[2].is_empty() else null
-		_add_area(label, space.to_global(placement[0]), placement[1], gap)
+		_add_area(label, space.to_global(placement[0]), placement[1], gap, is_opening)
 
 
-func _add_area(label: String, aim: Vector3, profile: Vector4, gap: Light3D) -> void:
+func _add_area(label: String, aim: Vector3, profile: Vector4, gap: Light3D, is_opening: bool) -> void:
 	var area := AreaLight.new()
 	area.anchor = Vector2(aim.x, aim.z)
+	area.is_opening = is_opening
 	area.energy = profile.w * ORANGE_LIGHT_GAIN
-	area.filter_radius = profile.x * 0.95 + 1.5
+	area.filter_radius = profile.x * FILTER_RADIUS_SCALE + 1.5
 	var spot := area.spot
 	spot.name = "Warm" + label
 	spot.light_color = THREAT_ORANGE
@@ -132,10 +140,14 @@ func _add_area(label: String, aim: Vector3, profile: Vector4, gap: Light3D) -> v
 	spot.shadow_bias = 0.035
 	spot.shadow_normal_bias = 0.24
 	spot.shadow_blur = 2.0
-	spot.spot_angle = profile.z
+	spot.spot_angle = profile.z + SPOT_ANGLE_PADDING_DEGREES
 	spot.spot_range = Vector2(profile.x, profile.y).length() * 2.25
 	spot.spot_attenuation = 1.25
-	spot.spot_angle_attenuation = 1.35
+	spot.spot_angle_attenuation = SPOT_ANGLE_ATTENUATION
+	if is_opening:
+		spot.spot_angle += OPENING_SPOT_EXTRA_DEGREES
+		spot.spot_range *= OPENING_SPOT_RANGE_SCALE
+		area.filter_radius *= OPENING_FILTER_RADIUS_SCALE
 	spot.hide()
 	add_child(spot)
 	var direction := _toward_sun
@@ -152,16 +164,15 @@ func _scope_changed(keep_danger: bool) -> void:
 		for response: AnimalResponse in _animals.values():
 			response.coat.clear()
 		_animals.clear()
-		for area in _areas:
-			area.strength = 0.0
-			area.light_fade.clear()
-			area.spot.light_energy = 0.0
-			area.spot.hide()
 	_read_directed()
 
 
-func clear_filter() -> void:
+func clear_opening_lighting() -> void:
 	for area in _areas:
+		area.strength = 0.0
+		area.light_fade.clear()
+		area.spot.light_energy = 0.0
+		area.spot.hide()
 		area.filter_strength = 0.0
 		area.filter_fade.clear()
 	_filter.hide()
@@ -218,13 +229,15 @@ func _process(delta: float) -> void:
 	for area in _areas:
 		var lit := occupied.has(area)
 		var cross_seconds := AREA_CROSSFADE_SECONDS if crossing.has(area) else 0.0
-		area.light_fade.retarget(area.strength, float(lit), cross_seconds)
+		var filter_seconds := cross_seconds if cross_seconds > 0.0 else FILTER_FADE_SECONDS
+		var light_seconds := filter_seconds if area.is_opening else cross_seconds
+		area.light_fade.retarget(area.strength, float(lit), light_seconds)
 		var strength := area.light_fade.advance(delta) if area.light_fade.duration > 0.0 else _fade(area.strength, lit, delta)
 		if strength != area.strength:
 			area.strength = strength
-			area.spot.light_energy = area.energy * smoothstep(0.0, 1.0, strength)
+			var brightness := strength if area.is_opening else smoothstep(0.0, 1.0, strength)
+			area.spot.light_energy = area.energy * brightness
 			area.spot.visible = strength > 0.0
-		var filter_seconds := cross_seconds if cross_seconds > 0.0 else FILTER_FADE_SECONDS
 		area.filter_fade.retarget(area.filter_strength, occupied.get(area, 0.0), filter_seconds)
 		var tint := area.filter_fade.advance(delta)
 		filter_changed = filter_changed or tint != area.filter_strength

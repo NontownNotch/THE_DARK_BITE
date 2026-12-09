@@ -176,7 +176,9 @@ Adapter输出规范yaw/pitch观察；pitch须约30°/s、0.18s、12°同向确�
 
 AnimalVisual为@tool Node3D，导出model_scene/scale/height/yaw/tint，展示独立于Mother/Enemy碰撞。鳄GLB3节点无skin/动画；蜥蜴110节点/1skin/3动画，但脚本禁用AnimationPlayer。没有生产AnimationTree/动作状态绑定。
 
-`DebugOverlay` 的 `visibility_changed` 同步驱动开场读数、`ObjectiveUI` 和守护试玩菜单。接续守护绑定开场的开关。完整开场字幕与 Main 的 `intro`、`learn` 提示均在顶部居中，Main 的非教学目标可用 F1 在底部查看。独立 `PosePreview` 图层在 F1 开启且 V 预览启用时用 `HTTPRequest` 拉取 `127.0.0.1:5056/preview.jpg`，再将衍生 JPEG 解码为纹理。F1 隐藏时取消请求并清除画面，保留 V 的开关状态。
+`DebugOverlay` 的 `visibility_changed` 同步驱动开场读数、`ObjectiveUI` 和守护试玩菜单。接续守护绑定开场的开关。完整开场字幕与 Main 的 `intro`、`learn` 提示均在底部居中，字号 30 像素，距底边 80 像素，长行向上换行。Main 的非教学目标可用 F1 在底部查看。独立 `PosePreview` 图层在 F1 开启且 V 预览启用时用 `HTTPRequest` 拉取 `127.0.0.1:5056/preview.jpg`，再将衍生 JPEG 解码为纹理。F1 隐藏时取消请求并清除画面，保留 V 的开关状态。
+
+`subtitle_button_icons.gd` 在开场字幕中把 DualSense 组合键排成行内图标。完整开场的快转用 L1、R1，攻击用 L2、R2，Main 操作教学的威慑用 L2、R2。四张 SVG 取自 AL2009man 的 Gamepad Prompt Asset Pack 1.2.0 `Shared` 目录，原样放入 `assets/textures/ui/dualsense/` 并附 MIT 许可。每组仅在两个图标都已导入时显示，缺图时整组回退到按键文字。[原始发布](https://github.com/AL2009man/Gamepad-Prompt-Asset-Pack/releases/tag/1.2.0) · [随附许可](../../../assets/textures/ui/dualsense/LICENSE.txt)
 
 HapticLab的运行时UI在独立场景，详见feedback；无正式Outcome画面。F3/F4/开发快捷可改变调试状态，测试时须说明使用情况。
 

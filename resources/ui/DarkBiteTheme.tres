@@ -1,46 +1,45 @@
 [gd_resource type="Theme" load_steps=15 format=3]
 
-[sub_resource type="SystemFont" id="System_Chinese"]
-font_names = PackedStringArray("Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC")
+[ext_resource type="FontFile" path="res://assets/fonts/source_han_sans/SourceHanSansSC-Bold.otf" id="1_chinese"]
 
 [sub_resource type="SystemFont" id="System_Heading"]
-font_names = PackedStringArray("Bahnschrift", "Microsoft YaHei UI", "Segoe UI")
+font_names = PackedStringArray("Bahnschrift", "Segoe UI")
 font_weight = 700
 font_stretch = 75
 
 [sub_resource type="FontVariation" id="Font_Heading"]
 base_font = SubResource("System_Heading")
-fallbacks = Array[Font]([SubResource("System_Chinese")])
+fallbacks = Array[Font]([ExtResource("1_chinese")])
 spacing_glyph = 1
 
 [sub_resource type="SystemFont" id="System_Body"]
-font_names = PackedStringArray("Segoe UI", "Microsoft YaHei UI", "Segoe UI")
+font_names = PackedStringArray("Segoe UI")
 font_weight = 500
 font_stretch = 100
 
 [sub_resource type="FontVariation" id="Font_Body"]
 base_font = SubResource("System_Body")
-fallbacks = Array[Font]([SubResource("System_Chinese")])
+fallbacks = Array[Font]([ExtResource("1_chinese")])
 spacing_glyph = 0
 
 [sub_resource type="SystemFont" id="System_Data"]
-font_names = PackedStringArray("Consolas", "Microsoft YaHei UI", "Segoe UI")
+font_names = PackedStringArray("Consolas", "Segoe UI")
 font_weight = 400
 font_stretch = 100
 
 [sub_resource type="FontVariation" id="Font_Data"]
 base_font = SubResource("System_Data")
-fallbacks = Array[Font]([SubResource("System_Chinese")])
+fallbacks = Array[Font]([ExtResource("1_chinese")])
 spacing_glyph = 1
 
 [sub_resource type="SystemFont" id="System_Section"]
-font_names = PackedStringArray("Bahnschrift", "Microsoft YaHei UI", "Segoe UI")
+font_names = PackedStringArray("Bahnschrift", "Segoe UI")
 font_weight = 600
 font_stretch = 87
 
 [sub_resource type="FontVariation" id="Font_Section"]
 base_font = SubResource("System_Section")
-fallbacks = Array[Font]([SubResource("System_Chinese")])
+fallbacks = Array[Font]([ExtResource("1_chinese")])
 spacing_glyph = 0
 
 [sub_resource type="StyleBoxFlat" id="Style_Normal"]

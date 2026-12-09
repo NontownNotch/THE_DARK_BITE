@@ -7,6 +7,7 @@ uniform float waterline_y;
 // World XZ, radius in meters, and current alarm opacity.
 uniform vec4 regions[24];
 uniform int region_count = 0;
+const float CORE_RADIUS_SQUARED = 0.18;
 
 void vertex() {
 	POSITION = vec4(VERTEX.xy, 1.0, 1.0);
@@ -37,8 +38,9 @@ void fragment() {
 	for (int index = 0; index < region_count; index++) {
 		vec4 region = regions[index];
 		vec2 offset = (point.xz - region.xy) / region.z;
-		float coverage = 1.0 - smoothstep(0.34, 1.0, dot(offset, offset));
-		opacity = max(opacity, region.w * coverage);
+		float coverage = 1.0 - smoothstep(CORE_RADIUS_SQUARED, 1.0, dot(offset, offset));
+		// Blend neighboring regions through their shared feathered edges.
+		opacity += (1.0 - opacity) * region.w * coverage;
 	}
 	float low_canopy = 1.0 - smoothstep(7.0, 15.0, point.y - waterline_y);
 	ALBEDO = tint.rgb;

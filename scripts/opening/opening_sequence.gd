@@ -8,6 +8,7 @@ const AlarmCues = preload("res://scripts/opening/opening_alarm_cues.gd")
 const BeatPreview = preload("res://scripts/opening/opening_beat_preview.gd")
 const Reunion = preload("res://scripts/opening/opening_reunion.gd")
 const OpeningJuveniles = preload("res://scripts/opening/opening_juveniles.gd")
+const SubtitleButtonIcons = preload("res://scripts/ui/subtitle_button_icons.gd")
 const PAUSED_INTENT := {"source": "opening_hold", "motion_paused": true,
 	"side": 0, "turn": 0.0, "forward": 0.0, "attack_pressed": false}
 const TURN_ACTION_IDLE := {"source": "opening_turn", "side": 0, "turn": 0.0, "forward": 0.0}
@@ -15,6 +16,8 @@ const SPLASH_ACTION_IDLE := {"source": "opening_splash", "side": 0, "turn": 0.0,
 const JAGUAR_DISCOVERY_SUBTITLE := "被美洲豹发现后，攻击无法对美洲豹造成伤害"
 const SPLASH_SUBTITLE := "快速摇头以甩起水花致盲敌人"
 const LATERAL_SUBTITLE := "左右移动身体以向左右旋转"
+const BYPASS_SUBTITLE := "从隐蔽道路接近并攻击敌对生物"
+const DOWNSTREAM_SUBTITLE := "沿水道继续前进进入地图"
 
 @export var alarm_push_seconds := 5.6
 @export var forward_dim_fade_seconds := 0.4
@@ -34,7 +37,7 @@ enum Tutorial { NONE, FORWARD, ATTACK, TURN, SPLASH, LATERAL }
 @onready var _downstream_closed_layer := _downstream_gate.collision_layer
 @onready var downstream = $Downstream
 @onready var _camera_ready_hold: Timer = $Reveal/CameraReadyHold
-@onready var _objective: Label = $Overlay/Objective
+@onready var _objective: SubtitleButtonIcons = $Overlay/Objective
 @onready var _alarm_letter: Label = $Overlay/AlarmLetter
 @onready var _forward_dim: ColorRect = $Overlay/ForwardDim
 @onready var rescue = $WhitewoodRescue
@@ -154,6 +157,8 @@ func advance_directed_frame(delta: float) -> void:
 	var beat_before_retreat := flow.beat
 	var splash_was_pending := splash.pending
 	ambush.advance(delta, lookback)
+	if not downstream.guard.life.active:
+		return
 	_sync_downstream_gate()
 	if lookback:
 		_update_refuge_lookback(delta)
@@ -221,12 +226,17 @@ func mother_attack_finished() -> bool:
 
 
 func set_jaguar_discovery_subtitle(visible: bool) -> void:
-	_set_objective(JAGUAR_DISCOVERY_SUBTITLE if visible else "")
+	if flow.beat >= Flow.Beat.SPLASH:
+		return
+	if visible:
+		_objective.present_subtitle(JAGUAR_DISCOVERY_SUBTITLE, true)
+	elif _objective.text == JAGUAR_DISCOVERY_SUBTITLE:
+		_objective.fade_out_subtitle()
 
 
-func _set_objective(text: String) -> void:
-	_objective.text = text if flow.beat < Flow.Beat.SPLASH or _tutorial in [Tutorial.SPLASH, Tutorial.LATERAL] else ""
-	_objective.visible = not _objective.text.is_empty()
+func show_life_failure(message: String) -> void:
+	$Overlay.show()
+	_objective.present_subtitle(message, false, false)
 
 
 func _in_water() -> bool:
@@ -293,6 +303,8 @@ func _jump_to_beat(index: int) -> void:
 
 
 func _enter_preview(index: int) -> void:
+	if not downstream.guard.life.active:
+		return
 	_preview_active = true
 	_clear_opening()
 	flow.restart(index)
@@ -311,7 +323,7 @@ func _enter_preview(index: int) -> void:
 
 
 func _enter_guard_preview() -> void:
-	if downstream.guard.opening_completed:
+	if downstream.guard.opening_completed or not downstream.guard.life.active:
 		return
 	_preview_active = true
 	_clear_opening()
@@ -321,9 +333,10 @@ func _enter_guard_preview() -> void:
 
 func _clear_opening() -> void:
 	$Overlay.show()
+	_objective.present_subtitle("")
 	downstream.guard.clear_jaguar_audio()
 	downstream.guard.alarm.clear_directed_alarm()
-	downstream.guard.threat_light.clear_filter()
+	downstream.guard.threat_light.clear_opening_lighting()
 	downstream.guard.clear_opening_reunion()
 	downstream.reset()
 	_clear_tutorial_pause()
@@ -344,6 +357,7 @@ func _clear_opening() -> void:
 	opening_juveniles.reset()
 	care_position = $WhitewoodRescue/Regroup.global_position
 	_stage_calibration()
+	downstream.guard.reset_opening_health()
 
 
 func _stage_calibration() -> void:
@@ -460,7 +474,7 @@ func _pause_for_tutorial(tutorial: Tutorial, prompt: String) -> void:
 		gateway.opening_beat_previews_blocked = true
 		gateway.set_process_unhandled_key_input(false)
 		debug_overlay.preview_input_blocked = true
-	_set_objective(prompt)
+	_objective.present_subtitle(prompt)
 	_update_controls_hint()
 	if not _forward_dim.visible:
 		_forward_dim.self_modulate.a = 0.0
@@ -510,9 +524,10 @@ func _read_tutorial_input() -> void:
 				_pending_turn = intent
 			cave_guide.start_bypass(mother.global_position, $Bay/Routes/MudBypass)
 			escort.at_bypass_controls = true
+	var next_subtitle := BYPASS_SUBTITLE if _tutorial == Tutorial.LATERAL else ""
 	_release_tutorial_pause()
 	_fade_forward_dim(0.0)
-	_set_objective("")
+	_objective.present_subtitle(next_subtitle, true)
 	_update_controls_hint()
 
 
@@ -589,11 +604,12 @@ func _sync_downstream_gate() -> void:
 func begin_downstream_departure() -> void:
 	downstream.open_outlet()
 	_sync_downstream_gate()
-	$Overlay.hide()
 
 
 func open_encounter_area(channel: Curve3D) -> void:
 	set_process_unhandled_key_input(false)
+	_objective.present_subtitle("")
+	$Overlay.hide()
 	$Bay/Routes.hide()
 	debug_overlay.controls_hint = "W/S 进退 · A/D 转向 · Space 咬击 · Q 甩水 · R 重来\nF1 界面 · F2 输入 · F3 区域 · F4 俯视 · V 姿势预览 · T 校准 · M 试玩菜单"
 	downstream.guard.open_encounter_area(channel)
@@ -609,6 +625,8 @@ func debug_text() -> String:
 
 
 func _update_gate(scope: Vector3i, prompt: String) -> void:
+	if not downstream.guard.life.active:
+		return
 	_sync_downstream_gate()
 	if flow.beat == Flow.Beat.COMPLETE:
 		begin_downstream_departure()
@@ -620,8 +638,26 @@ func _update_gate(scope: Vector3i, prompt: String) -> void:
 	var carry_swim := _scope.x == scope.x and _scope.y == Flow.Beat.ESCORT and scope.y == Flow.Beat.AMBUSH
 	var carry_return: bool = _scope.x == scope.x and _scope.y == Flow.Beat.AMBUSH and scope.y == Flow.Beat.REUNION and mother.returning
 	var carry_departure: bool = _scope.x == scope.x and downstream.departure_open()
-	var show_subtitles := flow.beat in [Flow.Beat.STRAGGLER, Flow.Beat.SECOND_THREAT]
-	_set_objective(prompt if show_subtitles else "")
+	match flow.beat:
+		Flow.Beat.STRAGGLER:
+			if prompt.is_empty():
+				_objective.fade_out_subtitle()
+			else:
+				_objective.present_subtitle(prompt, true)
+		Flow.Beat.SECOND_THREAT:
+			_objective.present_subtitle(prompt, true)
+		Flow.Beat.REUNION:
+			if _scope != scope:
+				_objective.present_subtitle(DOWNSTREAM_SUBTITLE, true)
+		Flow.Beat.COMPLETE:
+			# Keep the original timer when reunion advances to the downstream swim.
+			if _scope.x != scope.x:
+				_objective.present_subtitle("")
+		_:
+			if _objective.text == BYPASS_SUBTITLE:
+				_objective.fade_out_subtitle()
+			else:
+				_objective.present_subtitle("")
 	_action_readout_requested = flow.beat == Flow.Beat.STRAGGLER
 	_sync_ui_visibility()
 	if _scope == scope: # A retry updates the prompt while the same gate stays active.

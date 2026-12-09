@@ -1,0 +1,48 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/gameplay_hud.gd" id="1"]
+[ext_resource type="Shader" path="res://resources/ui/health_phosphor.gdshader" id="2"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_track"]
+bg_color = Color(0.004, 0.012, 0.016, 1)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_phosphor"]
+resource_local_to_scene = true
+shader = ExtResource("2")
+
+[node name="GameplayHUD" type="CanvasLayer"]
+process_mode = 3
+layer = 4
+script = ExtResource("1")
+
+[node name="Layout" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Health" type="Panel" parent="Layout"]
+layout_mode = 1
+offset_left = 26.0
+offset_top = 24.0
+offset_right = 422.0
+offset_bottom = 48.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_track")
+
+[node name="Fill" type="ColorRect" parent="Layout/Health"]
+material = SubResource("ShaderMaterial_phosphor")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -14.0
+offset_top = -14.0
+offset_right = 14.0
+offset_bottom = 14.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2

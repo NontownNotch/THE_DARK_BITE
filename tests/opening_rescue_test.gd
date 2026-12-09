@@ -577,8 +577,9 @@ func _test_jaguar_counter(rescue_pose: Transform3D, follow: Camera3D, triggers: 
 				break
 			waited_for_bite = waited_for_bite and not _bay.mother_attack_finished() and _bay._objective.text == warning
 			await physics_frame
-		_check(waited_for_bite and _bay.mother_attack_finished() and jaguar.attack.attack_id == 1 and not _bay._objective.visible,
-			"the jaguar waits past the deadline until the mother's animation and attack finish")
+		_check(waited_for_bite and _bay.mother_attack_finished() and jaguar.attack.attack_id == 1
+			and _bay._objective.visible and _bay._objective.text == warning,
+			"the jaguar waits for the mother's attack to finish before the warning fades")
 		_check(_bay.combat.last_result.get("hits") == 0 and _bay.combat.last_result.get("reason") == "target_rejected"
 			and (mother.global_position - at_contact).slide(Vector3.UP).length() < 0.01,
 			"the mother's actual contact at mutual range is rejected after discovery")
@@ -594,8 +595,8 @@ func _test_jaguar_counter(rescue_pose: Transform3D, follow: Camera3D, triggers: 
 		_check(jaguar.attack.attack_id == 1 and abs(acted_at - remaining_frames) <= 1 and no_caption,
 			"with no player attack the jaguar attacks at the deadline without a subtitle")
 	_check(jaguar.senses.target_confirmed and jaguar.loader.player.current_animation == &"swim_bite"
-		and follow.is_position_in_frustum(jaguar.global_position) and not _bay._objective.visible,
-		"the follow camera shows the confirmed jaguar using a water bite without a subtitle")
+		and follow.is_position_in_frustum(jaguar.global_position),
+		"the follow camera shows the confirmed jaguar using a water bite")
 	if not direct:
 		_key(KEY_S, true)
 		var stayed_at_surface := true

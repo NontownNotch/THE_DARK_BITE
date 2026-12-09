@@ -3729,11 +3729,12 @@
     ],
     "rounding": "整数 HP，无浮点取整。",
     "limits": "HP 包含边界 0 与满生命。每名攻击者同次攻击只接纳一个有效接触。",
-    "use_conditions": "守护副本内已登记攻击者的有效接触。G02 使用受控攻击者。",
-    "example": "豹对母鳄 9→6→3→0。幼体群暂定 3 HP，豹咬中任一幼体时群体 3→0，蜥有效咬三次时群体 3→2→1→0。",
+    "use_conditions": "已登记攻击者的有效接触。守护副本使用母体及幼体群接收器，完整开场的豹咬母体走同一门禁。",
+    "example": "豹对母鳄 9→6→3→0。开场避难湾解警并团聚时，单次豹咬后的母体 HP 从 6 恢复到 9。守护副本中，满血幼体群受豹咬后从 3 降到 0，连续受三次有效蜥咬从 3→2→1→0。",
     "sources": [
         "scripts/level01/combat_resolver.gd",
         "scripts/guard_loop/guard_life.gd",
+        "scripts/guard_loop/guard_loop.gd",
         "tests/guard_life_test.gd"
     ],
     "parameter_ids": [
@@ -3743,7 +3744,7 @@
         "PAR-FLOW-GUARD-LIFE-TEGU-DAMAGE"
     ],
     "design_status": "CONFIRMED",
-    "runtime_status": "Godot 4.7.2 正常入口有控攻击、零血、落空、去重及重开通过。真实敌人接触 UNVERIFIED。"
+    "runtime_status": "Godot 4.7.2 守护副本历史受控验证通过。完整开场已验证登记豹咬母体、重复拒绝、解警团聚回血、血条显示及致死重开。"
 },
 {
     "formula_id": "F-G02-JUVENILE-GROUP-STEP",
@@ -4706,5 +4707,40 @@
     ],
     "design_status": "PROPOSED",
     "runtime_status": "三入口近头取景定向验证通过；实窗观感 UNVERIFIED。"
+},
+{
+    "formula_id": "F-V06-THREAT-LIGHT-FOOTPRINT",
+    "system": "presentation",
+    "title": "V06 威胁光锥、滤镜覆盖与跨区混合",
+    "expression": "基础半角 = 区域半角 + 7°，基础投射距离 = length(横向投射, 灯高) × 2.25，基础滤镜半径 = 横向投射距离 × 1.18 + 1.5 m。开场半角另加 9°，投射距离乘 1.35，滤镜半径乘 1.8。区内不透明度 a = 当前档位 × (1 − smoothstep(0.18, 1, |偏移|² / R²))，其中 R 为该区最终滤镜半径。多区合成 A = 1 − ∏(1 − a)，再乘原树冠高度衰减。",
+    "operations": [
+        "从固定位置的区域配置读取横向投射距离与基础半角，计算投影灯和滤镜的覆盖。",
+        "按世界 XZ 距离做径向衰减。透明水使用视线与水面的交点。",
+        "相邻区在同一像素按剩余透明度混合，每区强弱档取本区最高等级。",
+        "开场各区投影灯的能量与滤镜直接读取各自的单次 smoothstep 渐变。警报升降与常规剧情切段用三秒，来源跨区用五秒。开场重新开始或进入守护预览时清除光场。"
+    ],
+    "rounding": "世界坐标以米计算，光锥半角为度，归一化距离平方及叠色权重为浮点值。",
+    "limits": "外半径之外为零。滤镜仅作用于有效威胁关联区域。多区合成权重最大为 1，同区只提交一项。",
+    "use_conditions": "独立守护及完整开场的生产环境照明。",
+    "example": "C 区外半径 20.38 m，半角 50°。白木半角 50→59°、投射距离约 23.19→31.31 m、滤镜外半径约 10.94→19.69 m；浅滩外半径约 14.48→26.06 m。白木起亮 1.5 s 后投影灯与滤镜均达到半档。两个独立区在同一像素分别贡献 0.05 时，混合为 0.0975。",
+    "sources": [
+        "scenes/environment/valley_threat_light.gd",
+        "scenes/environment/valley_threat_filter.gdshader",
+        "scenes/environment/valley_threat_filter.gd",
+        "scripts/opening/opening_sequence.gd"
+    ],
+    "parameter_ids": [
+        "PAR-PRESENTATION-V06-SPOT_ANGLE_PADDING_DEGREES",
+        "PAR-PRESENTATION-V06-SPOT_ANGLE_ATTENUATION",
+        "PAR-PRESENTATION-V06-FILTER_RADIUS_SCALE",
+        "PAR-PRESENTATION-V06-FILTER_CORE_RADIUS_SQUARED",
+        "PAR-PRESENTATION-V06-OPENING-SPOT-EXTRA-DEGREES",
+        "PAR-PRESENTATION-V06-OPENING-SPOT-RANGE-SCALE",
+        "PAR-PRESENTATION-V06-OPENING-FILTER-RADIUS-SCALE",
+        "PAR-PRESENTATION-V06-FILTER-FADE-SECONDS",
+        "PAR-PRESENTATION-V06-AREA-CROSSFADE-SECONDS"
+    ],
+    "design_status": "PROPOSED",
+    "runtime_status": "本轮独立守护及开场实窗 79/79，双入口启动通过。开场事件基线与本轮均 39/42，失败断言相同。逐区正常游路观感与实体设备 UNVERIFIED。"
 }
 ]

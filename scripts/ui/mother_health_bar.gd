@@ -25,6 +25,7 @@ const ORANGE: Array[Color] = [Color("#f29a05"), Color("#fdab1f"), Color("#1d0c00
 var _health: Health
 var _debug_overlay: DebugOverlay
 var _should_show: Callable
+var _can_reveal: Callable
 var _bar := ColorRect.new()
 var _crt := ShaderMaterial.new()
 var _transition: Tween
@@ -53,11 +54,12 @@ func _ready() -> void:
 	_fit_viewport()
 
 
-func bind(health: Health, debug_overlay: DebugOverlay, should_show: Callable) -> void:
+func bind(health: Health, debug_overlay: DebugOverlay, should_show: Callable, can_reveal: Callable) -> void:
 	set_active(false)
 	_health = health
 	_debug_overlay = debug_overlay
 	_should_show = should_show
+	_can_reveal = can_reveal
 
 
 func set_active(active: bool) -> void:
@@ -71,6 +73,10 @@ func set_active(active: bool) -> void:
 		_process(0.0)
 	else:
 		_set_slide_target(false)
+
+
+func is_showing_injury() -> bool:
+	return _target_visible and _health != null and _health.hp < _health.max_hp
 
 
 func _fit_viewport() -> void:
@@ -110,7 +116,7 @@ func _set_slide_target(reveal: bool) -> void:
 func _process(_delta: float) -> void:
 	_update_health()
 	var showing_change := _damage_pending or (_transition != null and _transition.is_running())
-	_set_slide_target(showing_change or bool(_should_show.call()))
+	_set_slide_target(bool(_can_reveal.call()) and (showing_change or bool(_should_show.call())))
 
 
 func _update_health() -> void:

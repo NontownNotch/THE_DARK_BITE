@@ -162,18 +162,29 @@ func bind_directed_juveniles(group: Array[MeshInstance3D]) -> void:
 	_prepare_juvenile_displays(juveniles, true)
 	map.bind_juveniles(_juveniles)
 	_bind_life()
+	var actor = _opening.counter.jaguar
+	life.register_attacker(actor, actor.attack, GuardAlarm.JAGUAR)
+	var mother_receiver := life.receiver_for(mother)
+	actor.receiver.contact_gate = func(target: Node3D, data: Dictionary) -> bool:
+		return life._receive(mother_receiver, data, target)
 	_prepare_guard_encounters()
+	_mother_health_bar.set_active(true)
 
 
 func _bind_life() -> void:
 	life.bind(mother, _juveniles)
 	var debug_overlay = _opening.debug_overlay if _opening != null else $DebugOverlay
-	_mother_health_bar.bind(life.receiver_for(mother).health, debug_overlay, _show_mother_health)
+	_mother_health_bar.bind(life.receiver_for(mother).health, debug_overlay,
+		_show_mother_health, _can_reveal_mother_health)
+
+
+func _can_reveal_mother_health() -> bool:
+	return not _is_directed() or _opening.counter.jaguar.receiver.accepted_hits > 0
 
 
 func _show_mother_health() -> bool:
 	if alarm.species == &"":
-		return false
+		return _reunion_pending and _mother_health_bar.is_showing_injury()
 	var radius := tegu_pack.danger_radius()
 	if radius <= 0.0 or _juveniles.is_empty():
 		return false
@@ -185,7 +196,6 @@ func begin_river() -> void:
 	_opening_view = _opening.camera_rig.level_view()
 	$ObjectiveUI._on_objective_changed("", "带幼体沿水道继续游。")
 	$ObjectiveUI.show()
-	_mother_health_bar.set_active(true)
 
 
 func reset_river() -> void:
@@ -194,7 +204,11 @@ func reset_river() -> void:
 	blend_river_view(0.0)
 	_opening_view.clear()
 	$ObjectiveUI.hide()
-	_mother_health_bar.set_active(false)
+
+
+func reset_opening_health() -> void:
+	life.restore_for_reunion()
+	_mother_health_bar.set_active(true)
 
 
 func blend_river_view(weight: float) -> void:
@@ -314,6 +328,9 @@ func _prepare_juvenile_displays(juveniles: Array[Node3D], ease_in := false) -> v
 
 func _physics_process(delta: float) -> void:
 	if _is_directed():
+		if not life.active:
+			_advance_mother_death(delta)
+			return
 		_opening.advance_directed_frame(delta)
 		if not get_tree().paused:
 			_opening.rescue.advance(delta)
@@ -720,7 +737,11 @@ func _on_guard_failed(animal: Node3D, display_name: String) -> void:
 		if index >= 0:
 			_juvenile_displays[index].play_death()
 	var reason := "倒下" if animal == mother else "生命耗尽"
-	objective_changed.emit("guard_failed", "%s%s · 守护失败 · 按 R 重开" % [display_name, reason])
+	var message := "%s%s · 守护失败 · 按 R 重开" % [display_name, reason]
+	if _is_directed():
+		_opening.show_life_failure(message)
+	else:
+		objective_changed.emit("guard_failed", message)
 
 
 func _advance_mother_death(delta: float) -> void:
@@ -751,7 +772,7 @@ func _is_directed() -> bool:
 
 
 func _dispatch_reset() -> void:
-	if _is_directed():
+	if _is_directed() and life.active:
 		_opening._reset_actions()
 	else:
 		request_restart()

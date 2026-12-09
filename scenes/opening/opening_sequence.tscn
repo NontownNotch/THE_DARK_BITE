@@ -12,6 +12,7 @@
 [ext_resource type="Script" path="res://scripts/opening/opening_river_visuals.gd" id="10_river_visuals"]
 [ext_resource type="PackedScene" path="res://scenes/opening/art/whitewood_shoal.tscn" id="11_shoal_art"]
 [ext_resource type="Environment" path="res://scenes/environment/valley_dusk.tres" id="12_dusk"]
+[ext_resource type="Script" path="res://scripts/ui/subtitle_button_icons.gd" id="13_subtitle"]
 
 [sub_resource type="BoxShape3D" id="TeguHurtbox"]
 size = Vector3(0.59, 0.37, 1.57)
@@ -168,18 +169,23 @@ position = Vector3(31, 0.61, 26)
 
 [node name="Objective" type="Label" parent="Overlay"]
 z_index = 2
-anchors_preset = 5
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -250.0
-offset_top = 22.0
-offset_right = 250.0
-offset_bottom = 54.0
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 32.0
+offset_top = -80.0
+offset_right = -32.0
+offset_bottom = -80.0
 grow_horizontal = 2
+grow_vertical = 0
 theme_override_colors/font_outline_color = Color(0.04, 0.08, 0.09, 1)
 theme_override_constants/outline_size = 6
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 30
 horizontal_alignment = 1
+vertical_alignment = 2
+autowrap_mode = 3
+script = ExtResource("13_subtitle")
 
 [node name="AlarmLetter" type="Label" parent="Overlay"]
 visible = false
@@ -227,6 +233,7 @@ color = Color(0, 0, 0, 0.55)
 
 [node name="Overlay" parent="."]
 process_mode = 3
+layer = 9
 
 [node name="DebugOverlay" parent="."]
 process_mode = 3

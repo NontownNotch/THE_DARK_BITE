@@ -188,13 +188,16 @@ func _run() -> void:
 				"a confirmed bite inside the circle keeps the group alarm active")
 			bay.counter.jaguar.global_position = jaguar_position_before_boundary
 		var advanced: bool = bay.flow.report(bay.flow.ticket(), result, StringName("caption_fixture/%s" % result))
-		stage_captions_match = (stage_captions_match and advanced and not bay._objective.visible
-			and bay._objective.text.is_empty() and not bay.action_label.visible)
+		var after_exit := result in [&"jaguar_exited_alive", &"mother_reunited"]
+		var expected_caption := "沿水道继续前进进入地图" if after_exit else ""
+		stage_captions_match = (stage_captions_match and advanced and bay._objective.is_visible_in_tree() == after_exit
+			and bay._objective.text == expected_caption and not bay.action_label.visible)
 		if result == &"jaguar_exited_alive":
 			await round_alarm.frame_resolved
 			_check(round_alarm.species == &"" and not bay._alarm_letter.visible and not guard._outline.visible,
 				"entering reunion after the exit clears the strong alarm")
-	_check(stage_captions_match and bay.flow.expected().is_empty(), "later gates and completion keep subtitles clear")
+	_check(stage_captions_match and bay.flow.expected().is_empty(),
+		"the downstream subtitle starts at the jaguar exit and survives completion")
 	await round_alarm.frame_resolved
 	_check(round_alarm.species == &"" and not guard._outline.visible and guard.spatial_hearing.source == &""
 		and guard.encounter_clock._waits.size() == 1 and not guard.can_spawn(),

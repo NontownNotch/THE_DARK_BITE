@@ -286,8 +286,9 @@ func _test_bypass_approach() -> void:
 	await _frames(3)
 	var left_yaw := angle_difference(start_pose.basis.get_euler().y, bay.mother.rotation.y)
 	print("Lateral keyboard A: yaw change=", left_yaw, " paused=", paused, " controls=", escort.at_bypass_controls)
-	_check(not paused and escort.at_bypass_controls and _no_subtitles()
-		and left_yaw > 0.005, "a fresh A resumes play and turns left while held")
+	_check(not paused and escort.at_bypass_controls and bay._objective.is_visible_in_tree()
+		and bay._objective.text == "从隐蔽道路接近并攻击敌对生物" and left_yaw > 0.005,
+		"a fresh A resumes play, turns left and shows the bypass subtitle")
 	_key(KEY_S, true)
 	await _frames(75)
 	_key(KEY_S, false)
@@ -298,7 +299,9 @@ func _test_bypass_approach() -> void:
 	_key(KEY_W, false)
 	_check(bay.mother.global_position.z > backed_up_z + 1.0 and bay.flow.ticket() == scope
 		and root.get_camera_3d() == bay.camera_rig.camera and bay._lookback_clock.is_stopped()
-		and not paused and not bay._forward_dim.visible, "normal swimming resumes without replaying the shot or the lesson")
+		and not paused and not bay._forward_dim.visible and bay._objective.is_visible_in_tree()
+		and bay._objective.text == "从隐蔽道路接近并攻击敌对生物",
+		"normal swimming retains the bypass subtitle without replaying the shot or lesson")
 
 
 func _test_refuge_lookback() -> void:

@@ -96,9 +96,10 @@ func _test_opening() -> void:
 	var calibration_scope: Vector3i = bay.flow.ticket()
 	var zone_debug: CanvasLayer = bay.downstream.guard.get_node("GameplayZones/ZoneDebug")
 	_check(root.get_camera_3d() == follow and bay._objective.text == "面对摄像头，请勿移动身体或 DualSense"
-		and bay._objective.visible and not bay.controls.visible and not bay.depth_label.visible
+		and bay._objective.visible and bay._objective.modulate.a > 0.0 and bay._objective.modulate.a < 1.0
+		and not bay.controls.visible and not bay.depth_label.visible
 		and not bay.action_label.visible and not zone_debug.visible,
-		"calibration shows the centered subtitle and hides the corner text, including guard zone diagnostics")
+		"calibration fades in the centered subtitle and hides the corner text, including guard zone diagnostics")
 	await _tap(KEY_F1)
 	_check(bay.controls.visible and "Enter 键盘开始" in bay.controls.text
 		and bay.depth_label.visible and bay.action_label.visible and bay._objective.visible and not zone_debug.visible,
@@ -113,12 +114,23 @@ func _test_opening() -> void:
 	_check(bay.mother.global_position.distance_to(start) < 0.05 and bay.combat.attack_id == 0 and not bay.splash.pending, "early W/E/Space/Q have no effect while waiting")
 	_check(is_zero_approx(bay.camera_rig._look_offset) and bay.flow.ticket() == calibration_scope and not bay.counter.jaguar.visible,
 		"waiting and camera-look inputs cannot start a shot")
+	var subtitle = bay._objective
+	var subtitle_frames := ceili((subtitle.subtitle_hold_seconds + 2.0 * subtitle.subtitle_fade_seconds)
+		* Engine.physics_ticks_per_second) + 4
+	var saw_fade_out := false
+	for frame in subtitle_frames:
+		if not subtitle.visible:
+			break
+		saw_fade_out = saw_fade_out or (subtitle.modulate.a > 0.0 and subtitle.modulate.a < 1.0)
+		await physics_frame
+	_check(saw_fade_out and not subtitle.visible and subtitle.text.is_empty() and bay.flow.ticket() == calibration_scope,
+		"the calibration subtitle fades out while readiness still waits for input")
 	await _tap(KEY_ENTER)
 	var alarm_scope: Vector3i = bay.flow.ticket()
 	var whitewood_start: Vector3 = bay.mother.global_position
 	var juvenile_start := dropout.global_transform
 	_check(root.get_camera_3d() == bay._rescue_shot and not bay.counter.jaguar.visible and bay.flow.expected() == &"juvenile_danger_started",
-		"Enter confirms only keyboard readiness and opens the first alarm shot")
+		"Enter still confirms keyboard readiness and opens the first alarm shot after the subtitle expires")
 	await _frames(30)
 	_check(bay.mother.global_position.distance_to(whitewood_start) < 0.05 and bay.combat.attack_id == 0
 		and absf(bay.mother.rotation.y) < 0.001 and is_zero_approx(bay.splash.cooldown), "held controls cannot cross the calibration boundary")
@@ -161,7 +173,10 @@ func _test_alarm_skip() -> void:
 	var bay := Opening.instantiate()
 	root.add_child(bay)
 	await _frames(6)
+	var calibration_opacity: float = bay._objective.modulate.a
 	await _tap(KEY_ENTER)
+	_check(bay._objective.visible and bay._objective.modulate.a < calibration_opacity,
+		"confirming early starts fading the calibration subtitle immediately")
 	var start: Vector3 = bay.mother.global_position
 	var scope: Vector3i = bay.flow.ticket()
 	await _tap(KEY_ENTER)
@@ -170,8 +185,9 @@ func _test_alarm_skip() -> void:
 	_key(KEY_RIGHT, true)
 	await _frames(24)
 	_key(KEY_RIGHT, false)
-	_check(not is_zero_approx(bay.camera_rig._look_offset) and bay.mother.global_position == start,
-		"arrow look works after the skipped shot while the mother waits")
+	_check(not is_zero_approx(bay.camera_rig._look_offset) and bay.mother.global_position == start
+		and not bay._objective.visible,
+		"arrow look works after the skipped shot and the calibration subtitle has cleared")
 	_key(KEY_W, true)
 	await _frames(360)
 	_check(paused and bay.mother.global_position == start and root.get_camera_3d() == bay.camera_rig.camera
@@ -310,8 +326,10 @@ func _test_beat_previews() -> void:
 	for number in range(6, 10):
 		await _jump(number)
 		var splash_lesson := number == 6
-		_check(bay.flow.expected() == SEQUENCE[number - 1][0] and ("母鳄回到幼体身边" in bay.controls.text) == (number == 9)
-			and bay._objective.visible == splash_lesson and paused == splash_lesson
+		var reunion_prompt := number == 9
+		_check(bay.flow.expected() == SEQUENCE[number - 1][0] and ("母鳄回到幼体身边" in bay.controls.text) == reunion_prompt
+			and bay._objective.visible == (splash_lesson or reunion_prompt) and paused == splash_lesson
+			and (not reunion_prompt or bay._objective.text == "沿水道继续前进进入地图")
 			and bay.counter.jaguar.receiver.accepted_hits == 0,
 			"beat %d stages the correct tutorial or preview" % number)
 		if splash_lesson:

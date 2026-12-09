@@ -141,8 +141,8 @@ func _verify_guard_handoff() -> void:
 	var objective_label: Label = objective._label
 	var rig = bay.camera_rig
 	_check(objective.visible and not objective._panel.visible and objective_label.text.contains("水道")
-		and not bay.get_node("Overlay").visible and display._configured,
-		"reunion stages the shared objective and swim animation before arrival with the UI hidden")
+		and display._configured,
+		"the shared objective and swim animation are staged before arrival")
 	var toggle_ui := InputEventKey.new()
 	toggle_ui.pressed = true
 	toggle_ui.keycode = KEY_F1
@@ -209,9 +209,10 @@ func _verify_guard_handoff() -> void:
 	await _frames(36)
 	_key(KEY_W, false)
 	_check(objective.visible and objective._label == objective_label and objective_label.text.contains("岸边")
+		and not bay._objective.is_visible_in_tree() and bay._objective.text.is_empty()
 		and played_in_channel and guard.feedback._movement_player == movement and movement._target > 0.0
 		and largest_stroke_step < 0.35,
-		"the same objective and moving feedback persist without restarting juvenile strokes")
+		"the guard objective takes over and moving feedback persists without restarting juvenile strokes")
 	var upstream: Vector3 = bay.downstream._channel.get_point_position(1)
 	upstream.y = mother.global_position.y
 	var route: Dictionary = mother.routes.request_path(upstream, guard.juvenile_group._center(), "mother")
@@ -486,6 +487,8 @@ func _test_downstream_ambush(full_run: bool) -> void:
 	_check(stayed_in_water and threat_until_arrival and _results.count(EXIT) == 1 and bay.flow.beat == Flow.Beat.REUNION
 		and not jaguar.visible and jaguar.global_position.distance_to(destination) <= jaguar.safe_margin,
 		"the whole downstream withdrawal stays at waterline and clears once at the upstream Coast endpoint")
+	_check(bay._objective.is_visible_in_tree() and bay._objective.text == "沿水道继续前进进入地图",
+		"the timed downstream subtitle starts when the jaguar reaches the exit")
 	_check(waited_for_exit, "neutral input keeps the original post-exit return timing")
 	_check(bay.downstream.guard.alarm.species == &"" and not bay.downstream.guard._outline.visible
 		and bay.downstream.guard.spatial_hearing.source != &"juvenile_alarm" and pressure.accepted_hits == accepted_hits,
@@ -540,6 +543,9 @@ func _test_mother_priority() -> void:
 	await _jump_to_ambush()
 	bay._finish_refuge_lookback()
 	bay.escort.at_bypass_controls = true
+	var life = bay.downstream.guard.life
+	var health = life.receiver_for(bay.mother).health
+	var starting_hp: int = health.hp
 	var ambush = bay.ambush
 	var threat = ambush.refuge_threat
 	var hit_pulses: Array[bool] = []
@@ -571,7 +577,8 @@ func _test_mother_priority() -> void:
 	print("Refuge redirect: juvenile windup=", started_juvenile_pounce, " juvenile hits=", threat.accepted_hits,
 		" mother hits=", jaguar.receiver.accepted_hits, " vision=", jaguar.senses.reason)
 	_check(started_juvenile_pounce and threat.accepted_hits == 0 and jaguar.receiver.accepted_hits == 1
-		and bay.flow.expected() == AMBUSH, "real confirmation cancels the juvenile windup and the mother takes the hit")
+		and health.hp == starting_hp - life.jaguar_damage and bay.flow.expected() == AMBUSH,
+		"real confirmation interrupts the juvenile windup and the accepted hit costs mother HP")
 	_check(_mother_hit_visible() and hit_pulses == [true], "the accepted hit shows a directional recoil and plays one hit cue")
 	var started_mother_bite := false
 	for frame in 420:
@@ -584,12 +591,15 @@ func _test_mother_priority() -> void:
 			_key(KEY_SPACE, false)
 		if jaguar.receiver.accepted_hits >= 2:
 			break
-	_check(jaguar.receiver.accepted_hits >= 2 and jaguar.attack.attack_id > before + 1,
+	_check(jaguar.receiver.accepted_hits >= 2 and jaguar.attack.attack_id > before + 1
+		and health.hp == starting_hp - 2 * life.jaguar_damage,
 		"the encounter pursues and bites the exposed mother again after recovery")
 	var driver = bay.bite._driver
 	_check(started_mother_bite and not driver.clock.alias.is_empty() and _mother_hit_visible() and hit_pulses == [true, true],
 		"a second confirmed hit shows the recoil while the mother's keyboard bite is still running")
 	_log_rejected_contact(hit_pulses)
+	# Keep the round alive while exercising the repeated threat selection below.
+	life.heal(bay.mother, health.max_hp)
 	await _lose_mother_and_return(refuge, true)
 	_check(not bay.action_label.visible and hit_pulses.size() == 2, "hidden mothers and juvenile bites show no mother hit cue")
 	var prior_juvenile_hits: int = threat.accepted_hits
