@@ -1,6 +1,8 @@
 extends Node
 ## UDP v1 + owned Python bridge lifecycle; raw images stay in Python.
 
+const BridgePaths := preload("res://scripts/input/bridge_paths.gd")
+
 signal pose_changed(side: int, tracking_lost: bool, quality: float)
 
 @export var port: int = 5055
@@ -75,13 +77,17 @@ func start_bridge() -> void:
 	if _last_packet_ms >= 0 and Time.get_ticks_msec() - _last_packet_ms < timeout_seconds * 1000:
 		bridge_status = "EXTERNAL bridge reused (not owned)"
 		return
+	var script := BridgePaths.resolve("res://bridge/pose_bridge.py")
+	if not FileAccess.file_exists(script):
+		bridge_status = "FAILED: missing bridge/pose_bridge.py; keyboard fallback"
+		return
 	var executable := python_executable
 	if executable.is_empty():
-		executable = "res://.venv/Scripts/python.exe" if OS.get_name() == "Windows" else "res://.venv/bin/python"
-	executable = ProjectSettings.globalize_path(executable)
-	var script := ProjectSettings.globalize_path("res://bridge/pose_bridge.py")
-	if not FileAccess.file_exists(executable) or not FileAccess.file_exists(script):
-		bridge_status = "FAILED: missing Python/bridge; set PoseReceiver.python_executable"
+		var interpreter := "Scripts/python.exe" if OS.get_name() == "Windows" else "bin/python"
+		executable = "res://.venv/".path_join(interpreter)
+	executable = BridgePaths.resolve(executable)
+	if not FileAccess.file_exists(executable):
+		bridge_status = "FAILED: missing Python; check .venv or PoseReceiver.python_executable"
 		return
 	var arguments := PackedStringArray(["-u", script, "--managed", "--no-preview",
 		"--preview-port", str(preview_port)])

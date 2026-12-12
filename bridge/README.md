@@ -1,5 +1,11 @@
 # MediaPipe 头肩移动 — Windows / UDP v3
 
+**本机导出版**　双击项目内的 `builds/TheDarkBite.exe`，等片头结束后按 Enter。进入开场时会自动启动摄像头，菜单阶段不占用设备。等开场加载完成后，按 F1 查看桥接状态，按 F2 切换键盘和体感。
+
+**USB DualSense**　用数据线连接手柄，保持静止完成校准。需要自适应扳机时请保留手柄输入，或在开场按 F3 使用不带摄像头的 USB 模式。进入允许攻击的阶段后松开双扳机，再按 L2 + R2 体验反馈。F1 可查看扳机和 HD PCM 状态，设备就绪仍需实测手感。
+
+**外部文件**　请保留 `bridge/`（含模型）、可用的 Python 3.11 `.venv/`、`assets/haptics/`（含 raw）和 `assets/audio/Footsteps_Water_Jump_Big_02.wav`。Python 直接读取磁盘文件。优先从 EXE 同级按相对路径查找，位于 `builds/` 时缺失的文件会回到含 `project.godot` 的上一级项目目录查找。只复制 EXE 无法使用这些桥接功能。
+
 当前取景：完整头部+双肩；不依赖胸部/髋部。Face Pitch控制进退，转向恢复原双肩中点横移/固定校准肩宽算法；头部Roll不转向。丢脸仅停进退，丢肩仅停转向。双扳机攻击与反馈保留，手柄俯仰移动、Shift/Q及所有甩动短动作暂时禁用。完整当前合同见[CONTROL_SPEC](../docs/CONTROL_SPEC.md)。
 
 - F5启动即默认摄像头＋手柄模式，自动启动桥接并校准，无需先按F2；Enter进入体验。肩部自然坐姿约2秒、头部≥1秒/12帧、手柄静止校准保留。T重校准、R重置。低头进退、肩中点横移转向可同时进行；回中渐停，WASD/Space可接管。首次F2切纯键盘并关闭自有摄像头，再按F2恢复真实输入；InputGateway.start_live可配置启动选择。

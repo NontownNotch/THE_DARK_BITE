@@ -29,7 +29,9 @@ var _preview_fade: Tween
 
 func _ready() -> void:
 	layer = 10
-	hide()
+	var shortcuts := get_node("/root/RuntimeExit")
+	visible = shortcuts.debug_visible
+	shortcuts.debug_visibility_changed.connect(set_visible)
 	var panel := PanelContainer.new()
 	panel.name = "StatusPanel"
 	panel.position = panel_offset
@@ -188,10 +190,7 @@ func _refresh() -> void:
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventKey:
-		if event.pressed and not event.echo and event.keycode == KEY_F1:
-			visible = not visible
-			get_viewport().set_input_as_handled()
-		elif event.pressed and not event.echo and event.keycode == KEY_V:
+		if event.pressed and not event.echo and event.keycode == KEY_V:
 			var gateway = get_parent().get("gateway")
 			if gateway != null and gateway.mode == "live_hardware" and gateway.pose_enabled:
 				if _calibration_preview:

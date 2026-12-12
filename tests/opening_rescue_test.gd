@@ -297,6 +297,9 @@ func _run() -> void:
 		and rescue.tegu.accepted_attack_id == _bay.combat.last_result.get("attack_id")
 		and rescue.tegu.dead and not rescue.tegu.active_in_level and not jaguar.visible,
 		"the accepted tutorial bite kills the original tegu")
+	_check(_bay._action_text == "咬中" and not _bay.feedback.history.any(
+		func(entry: String): return entry.begins_with("attack_weak ")),
+		"a successful bite keeps the readout without a second tone or basic rumble")
 	_check(_gap_to_hurtbox(rescue, false) > 0.0, "the bite makes contact without advancing the mother's torso into the tegu")
 	_check(not _bay._objective.visible and not _bay.action_label.visible,
 		"the hit and retreat do not display action captions")
@@ -584,6 +587,9 @@ func _test_jaguar_counter(rescue_pose: Transform3D, follow: Camera3D, triggers: 
 		_check(_bay.combat.last_result.get("hits") == 0 and _bay.combat.last_result.get("reason") == "target_rejected"
 			and (mother.global_position - at_contact).slide(Vector3.UP).length() < 0.01,
 			"the mother's actual contact at mutual range is rejected after discovery")
+		_check(_bay._action_text == "咬空" and not _bay.feedback.history.any(
+			func(entry: String): return entry.begins_with("water_ripple ")),
+			"a missed bite keeps the readout without a second tone or basic rumble")
 	else:
 		var acted_at := 0
 		var no_caption := true

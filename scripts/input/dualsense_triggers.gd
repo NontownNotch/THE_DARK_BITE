@@ -1,6 +1,8 @@
 extends Resource
 ## Owned USB output bridge. Transport readiness never confirms physical capabilities.
 
+const BridgePaths := preload("res://scripts/input/bridge_paths.gd")
+
 @export var enabled := true
 @export_file var python_executable := "res://.venv/Scripts/python.exe"
 @export_range(0, 9) var resistance_start := 1
@@ -91,7 +93,10 @@ func advance(delta: float) -> void:
 	for stream in ["stdio", "stderr"]:
 		var pipe: FileAccess = _pipes.get(stream)
 		if pipe != null:
-			_output = (_output + pipe.get_buffer(1024).get_string_from_utf8()).right(2048)
+			var chunk := pipe.get_buffer(1024).get_string_from_utf8()
+			if not chunk.is_empty():
+				_output = (_output + chunk).right(2048)
+				print_verbose("DualSense triggers: ", chunk.strip_edges())
 	if not OS.is_process_running(_pid):
 		status = "unavailable: " + _output.strip_edges().right(160)
 		_pid = -1
@@ -113,10 +118,10 @@ func _start() -> void:
 	if OS.get_name() != "Windows":
 		status = "unavailable: Windows USB only"
 		return
-	var executable := ProjectSettings.globalize_path(python_executable)
-	var script := ProjectSettings.globalize_path("res://bridge/trigger_bridge.py")
+	var executable := BridgePaths.resolve(python_executable)
+	var script := BridgePaths.resolve("res://bridge/trigger_bridge.py")
 	if not FileAccess.file_exists(executable) or not FileAccess.file_exists(script):
-		status = "unavailable: set adaptive_triggers.python_executable"
+		status = "unavailable: check Python and bridge/trigger_bridge.py"
 		return
 	_output = ""
 	_heartbeat = 0.0

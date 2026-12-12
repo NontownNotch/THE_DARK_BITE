@@ -32,6 +32,8 @@ func _input(event: InputEvent) -> void:
 		return
 	if not event.is_pressed() or event.is_echo():
 		return
+	if event is InputEventKey and event.keycode in [KEY_ESCAPE, KEY_F1]:
+		return  # Leave window shortcuts to RuntimeExit.
 
 	get_viewport().set_input_as_handled()
 	if _opening_requested:

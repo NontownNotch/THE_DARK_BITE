@@ -163,8 +163,8 @@ func _update_controls_hint() -> void:
 
 
 func _bite_resolved(result: Dictionary) -> void:
+	# The accepted bite already started the recorded sound and haptics.
 	_action_text = "咬中" if result.hits > 0 else "咬空"
-	feedback.emit_event("attack_weak" if result.hits > 0 else "water_ripple")
 
 
 func _splash_released(_position: Vector3) -> void:

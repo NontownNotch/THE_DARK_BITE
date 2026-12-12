@@ -59,7 +59,7 @@ var _motion_was_ready := false
 
 
 func _ready() -> void:
-	set_process_input(opening_reveals and OS.is_debug_build())
+	set_process_input(opening_reveals)
 	if not InputMap.has_action("splash_escape"):
 		InputMap.add_action("splash_escape")
 		var splash := InputEventKey.new()
@@ -460,7 +460,7 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		game_restart_requested.emit()
 		return
-	if not opening_reveals or not OS.is_debug_build():
+	if not opening_reveals:
 		return
 	if not event.shift_pressed or event.ctrl_pressed or event.meta_pressed or event.alt_pressed:
 		return

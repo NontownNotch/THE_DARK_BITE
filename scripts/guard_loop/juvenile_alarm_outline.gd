@@ -48,6 +48,8 @@ func bind(displays: Array[Node3D]) -> void:
 		add_child(mask)
 		_masks.append(mask)
 		var camera := Camera3D.new()
+		# Copy the rendered pose once, without interpolating the mask a second time.
+		camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 		camera.cull_mask = 1 << (mask_layer - 1)
 		camera.environment = mask_environment
 		mask.add_child(camera)
@@ -125,9 +127,8 @@ func _process(delta: float) -> void:
 			mask.size = drawing_size
 		var camera := _cameras[index]
 		camera.keep_aspect = source.keep_aspect
-		camera.h_offset = source.h_offset
-		camera.v_offset = source.v_offset
-		camera.global_transform = source.global_transform
+		# get_camera_transform() already includes both camera offsets.
+		camera.global_transform = camera_transform
 		match source.projection:
 			Camera3D.PROJECTION_ORTHOGONAL:
 				camera.set_orthogonal(source.size, source.near, source.far)

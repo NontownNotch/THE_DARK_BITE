@@ -1,6 +1,8 @@
 extends Resource
 ## USB PCM session for gameplay and HapticLab. Requests never certify physical capabilities.
 
+const BridgePaths := preload("res://scripts/input/bridge_paths.gd")
+
 @export_file var python_executable := "res://.venv/Scripts/python.exe"
 var status := "HD PCM: disconnected; physical UNVERIFIED"
 var endpoint_ready := false
@@ -21,11 +23,12 @@ func connect_usb(isolate_triggers: bool = true) -> void:
 	if OS.get_name() != "Windows":
 		status = "HD PCM unavailable: Windows USB only"
 		return
-	var executable := ProjectSettings.globalize_path(python_executable)
-	if not FileAccess.file_exists(executable):
-		status = "HD PCM: set haptic_output.python_executable"
+	var executable := BridgePaths.resolve(python_executable)
+	var script := BridgePaths.resolve("res://bridge/haptic_bridge.py")
+	if not FileAccess.file_exists(executable) or not FileAccess.file_exists(script):
+		status = "HD PCM: check Python and bridge/haptic_bridge.py"
 		return
-	var arguments := PackedStringArray(["-u", ProjectSettings.globalize_path("res://bridge/haptic_bridge.py")])
+	var arguments := PackedStringArray(["-u", script])
 	if not owns_triggers:
 		arguments.append("--keep-triggers")
 	_pipes = OS.execute_with_pipe(executable, arguments, false)
@@ -106,6 +109,7 @@ func advance(delta: float) -> void:
 				if message.get("state") == "attack_finished":
 					_active_attack_id = 0
 			status = "HD PCM: " + line
+			print_verbose(status)
 	var errors: FileAccess = _pipes.get("stderr")
 	if errors != null:
 		var error_text := errors.get_buffer(2048).get_string_from_utf8()

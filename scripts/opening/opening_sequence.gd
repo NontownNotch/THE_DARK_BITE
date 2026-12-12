@@ -421,6 +421,7 @@ func _try_refuge_lookback() -> void:
 	_lookback_start = follow.global_transform
 	_lookback_position = ambush.lookback_focus() + _lookback_offset
 	_jaguar_shot.global_transform = _lookback_start
+	_jaguar_shot.reset_physics_interpolation()
 	_jaguar_shot.environment = follow.environment
 	_jaguar_shot.fov = follow.fov
 	_jaguar_shot.make_current()
@@ -468,6 +469,7 @@ func _finish_calibration(method: StringName) -> void:
 func _start_alarm_push() -> void:
 	var follow: Camera3D = camera_rig.camera
 	_rescue_shot.global_transform = follow.global_transform
+	_rescue_shot.reset_physics_interpolation()
 	_rescue_shot.fov = follow.fov
 	_rescue_shot.environment = follow.environment
 	_frame_rescue(_rescue_shot)
@@ -751,10 +753,9 @@ func _update_controls_hint() -> void:
 		controls.text = lesson_hint if not lesson_hint.is_empty() else start_hint
 		return
 	controls.text = "F2 摄像头 · F3 USB · T 校准 · R 回片头"
-	if OS.is_debug_build():
-		controls.text += "\nShift+1–9 跳幕 · Shift+0 守护副本"
-		if _preview_active and flow.beat < Flow.Beat.COMPLETE:
-			controls.text += " · 试玩第 %d 幕" % (flow.beat + 1)
+	controls.text += "\nShift+1–9 跳幕 · Shift+0 守护副本"
+	if _preview_active and flow.beat < Flow.Beat.COMPLETE:
+		controls.text += " · 试玩第 %d 幕" % (flow.beat + 1)
 	if not lesson_hint.is_empty() and _tutorial != Tutorial.TURN:
 		controls.text += "\n" + lesson_hint
 	match flow.expected():
@@ -798,5 +799,5 @@ func _calibration_hint() -> String:
 
 
 func _trace_flow(action: StringName, scope: Vector3i, detail: StringName) -> void:
-	if OS.is_debug_build():
+	if OS.is_debug_build() or OS.is_stdout_verbose():
 		print("Opening ", scope, " ", action, " ", detail)
