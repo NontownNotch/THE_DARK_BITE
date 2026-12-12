@@ -17,8 +17,15 @@ const Finish := preload("res://scenes/environment/valley_forest_finish.gd")
 @export var dusk_gap := Vector2(35.0, -24.0)
 @export var dusk_direction := Vector2(0.90, 0.44)
 
+var staged_start := false
+
 
 func _ready() -> void:
+	if not staged_start:
+		dress_for_entry()
+
+
+func dress_for_entry() -> void:
 	var water_path := "../Water/FloodWater_NoCollision" if dress_guard else "../../Bay/Water/Surface"
 	var water_plane := get_node_or_null(water_path) as Node3D
 	var level := water_plane.global_position.y if water_plane != null else 0.0
@@ -84,7 +91,7 @@ func _ready() -> void:
 		if fallen_log != null and fallen_log.is_ancestor_of(part):
 			part.material_override = dead_bark
 	if dress_guard and not Engine.is_editor_hint():
-		_dress_guard_terrain(mud, bark, crown)
+		await _dress_guard_terrain(mud, bark, crown)
 		var guard := get_parent().get_parent()
 		if guard._opening == null:
 			guard.ready.connect(func(): RiverWater.mount(water_plane, self, guard), CONNECT_ONE_SHOT)
@@ -107,14 +114,19 @@ func _dress_guard_terrain(soil: ShaderMaterial, bark: ShaderMaterial, crown: Sha
 
 	var plane := terrain.get_node("Water/FloodWater_NoCollision") as MeshInstance3D
 	var riverbank := RiverbankShell.new(to_local(plane.global_position).y, _bank_character)
+	var staging_tree := get_tree() if staged_start else null
 	for group in ["Banks", "Islands", "RootChannels", "Boundary"]:
-		riverbank.add_guard_surfaces(terrain.get_node(group), self, -1.8)
-	riverbank.finish(self, "GuardRiverbanks", soil)
+		await riverbank.add_guard_surfaces(terrain.get_node(group), self, -1.8, staging_tree)
+	await riverbank.finish(self, "GuardRiverbanks", soil, Callable(), staging_tree)
+	if staged_start:
+		await get_tree().process_frame
 	var rim := RiverbankShell.new(riverbank.waterline, _bank_character, true)
-	rim.add_guard_surfaces(shell.get_node("Escarpment"), self, -2.5)
-	rim.finish(self, "ForestedEscarpment", soil, riverbank.cap_height.bind(false))
+	await rim.add_guard_surfaces(shell.get_node("Escarpment"), self, -2.5, staging_tree)
+	await rim.finish(self, "ForestedEscarpment", soil, riverbank.cap_height.bind(false), staging_tree)
 	_break_rim_silhouette(rim, bark, crown)
 	_add_silt_bed(plane, soil)
+	if staged_start:
+		await get_tree().process_frame
 	_dress_guard_shore(riverbank, shell.get_node("WetlandDetail"), soil, bark)
 	_finish_guard_shore(riverbank)
 	for proxies in ["Roots", "Logs"]:

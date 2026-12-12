@@ -10,7 +10,7 @@ var sender := PacketPeerUDP.new()
 
 class PreviewHost extends Node:
 	var gateway := {"mode": "live_hardware", "pose_enabled": true, "pose": {"preview_enabled": true,
-		"bridge_pid": 1, "tracking_lost": true, "preview_port": 15056}}
+		"bridge_pid": 1, "tracking_lost": false, "preview_port": 15056}}
 
 
 func _initialize() -> void:
@@ -114,9 +114,11 @@ func _preview_test() -> void:
 	paused = true
 	var event := InputEventKey.new()
 	event.pressed = true
-	event.keycode = KEY_F1
-	_check(not overlay.visible and not overlay._preview_panel.visible, "the preview starts behind the F1 switch")
+	event.keycode = KEY_V
+	_check(not overlay.visible and not overlay._preview_image.visible, "gameplay preview starts closed")
 	overlay._input(event)
+	overlay._refresh_preview(0.0)
+	_check(not overlay._preview_image.visible, "V waits for a frame without a placeholder")
 	var image := Image.create(16, 12, false, Image.FORMAT_RGB8)
 	image.fill(Color.DARK_CYAN)
 	var jpeg := image.save_jpg_to_buffer()
@@ -135,41 +137,69 @@ func _preview_test() -> void:
 				peer.put_data(jpeg)
 				replied = true
 		await process_frame
-	_check(paused and overlay._preview_image.texture != null, "loopback JPEG updates the preview while the tree is paused")
+	overlay._refresh_preview(0.0)
+	_check(paused and not overlay.visible and overlay._preview_image.visible,
+		"V opens the preview and the loopback JPEG updates during pause with F1 closed")
+	_check(overlay._preview_layer.get_child_count() == 2 and overlay._preview_image.get_child_count() == 0,
+		"the preview layer contains only the image and its HTTP request")
 	if peer != null:
 		peer.disconnect_from_host()
 	server.stop()
 	overlay.set_process(false)
+	var deliver_frame := func() -> void:
+		overlay._preview_received(HTTPRequest.RESULT_SUCCESS, 200, PackedStringArray(), jpeg)
+		overlay._refresh_preview(0.0)
 	for key in [KEY_F3, KEY_F4]:
 		event.keycode = key
 		overlay._input(event)
-		_check(host.gateway.pose.preview_enabled, "existing F3/F4 do not toggle preview")
+		_check(overlay._preview_image.visible, "existing F3/F4 do not toggle preview")
 	event.keycode = KEY_F1
 	overlay._input(event)
-	_check(not overlay.visible and not overlay._preview_panel.visible and overlay._preview_image.texture == null,
-		"F1 hides the preview and clears the previous image")
 	overlay._input(event)
-	_check(overlay.visible and overlay._preview_panel.visible, "F1 restores the enabled preview")
+	_check(not overlay.visible and overlay._preview_image.visible and overlay._preview_image.texture != null,
+		"F1 can open and close diagnostics independently of the preview")
 	event.keycode = KEY_V
 	event.echo = true
 	overlay._input(event)
-	_check(host.gateway.pose.preview_enabled, "V echo ignored")
+	_check(overlay._preview_image.visible, "V echo ignored")
 	event.echo = false
 	overlay._input(event)
 	overlay._refresh_preview(0.0)
-	_check(not overlay._preview_panel.visible and overlay._preview_image.texture == null, "V hides preview and clears image")
+	_check(not overlay._preview_image.visible and overlay._preview_image.texture == null, "V hides preview and clears image")
 	_check(host.gateway.mode == "live_hardware", "V leaves Pose mode enabled")
+	host.gateway.pose.tracking_lost = true
+	deliver_frame.call()
+	_check(not overlay.visible and overlay._preview_image.visible,
+		"a new tracking loss opens the preview with F1 closed")
 	overlay._input(event)
 	overlay._refresh_preview(0.0)
-	overlay._preview_received(HTTPRequest.RESULT_SUCCESS, 200, PackedStringArray(), jpeg)
-	_check(overlay._preview_image.texture != null, "re-enabled preview accepts a new image")
+	overlay._refresh_preview(0.0)
+	_check(not overlay._preview_image.visible, "V can dismiss a loss preview for the current outage")
+	host.gateway.pose.tracking_lost = false
+	overlay._refresh_preview(0.0)
+	host.gateway.pose.tracking_lost = true
+	deliver_frame.call()
+	_check(overlay._preview_image.visible, "a later tracking loss opens the preview again")
+	host.gateway.pose.tracking_lost = false
+	overlay._refresh_preview(0.0)
+	_check(not overlay._preview_image.visible, "automatic preview closes when tracking recovers")
+	overlay._input(event)
+	deliver_frame.call()
+	_check(overlay._preview_image.visible, "re-enabled preview accepts a new image")
+	for lost in [true, false]:
+		host.gateway.pose.tracking_lost = lost
+		overlay._refresh_preview(0.0)
+	_check(overlay._preview_image.visible, "a manually opened preview stays open after recovery")
 	host.gateway.pose_enabled = false
 	overlay._refresh_preview(0.0)
-	_check(not overlay._preview_panel.visible and overlay._preview_image.texture == null,
-		"USB-only mode hides the panel and clears the previous image")
+	_check(not overlay._preview_image.visible and overlay._preview_image.texture == null,
+		"USB-only mode hides the preview and clears the previous image")
 	host.gateway.pose_enabled = true
+	deliver_frame.call()
+	_check(overlay._preview_image.visible, "restoring the camera mode shows a new frame")
+	overlay._preview_frame_ms = Time.get_ticks_msec() - 1001
 	overlay._refresh_preview(0.0)
-	_check(overlay._preview_panel.visible, "restoring the camera mode shows the panel again")
+	_check(not overlay._preview_image.visible, "a stale frame disappears without a placeholder")
 	paused = false
 	host.queue_free()
 	await process_frame

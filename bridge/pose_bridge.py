@@ -66,9 +66,10 @@ def arguments(argv=None):
 
 
 class PreviewServer:
-    """One low-resolution annotated JPEG in RAM; never affects Pose readiness."""
+    """Low-resolution camera and diagnostic JPEGs in RAM."""
     def __init__(self, port):
         self.frame = b''
+        self.camera_frame = b''
         owner = self
 
         class Handler(BaseHTTPRequestHandler):
@@ -77,8 +78,8 @@ class PreviewServer:
                 super().setup()
 
             def do_GET(self):
-                frame = owner.frame  # Immutable snapshot; no frame history or files.
-                code = 200 if self.path == '/preview.jpg' and frame else 503
+                frame = {'/preview.jpg': owner.frame, '/camera.jpg': owner.camera_frame}.get(self.path, b'')
+                code = 200 if frame else 503
                 self.send_response(code)
                 self.send_header('Content-Type', 'image/jpeg')
                 self.send_header('Content-Length', str(len(frame) if code == 200 else 0))
@@ -108,6 +109,7 @@ class PreviewServer:
         self.thread.join(timeout=1)
         self.server.server_close()
         self.frame = b''
+        self.camera_frame = b''
 
 
 class CameraSource:
@@ -254,6 +256,11 @@ class CameraSource:
         if time.monotonic() - self.preview_time >= 1 / self.c.preview_hz:
             self.preview_time = time.monotonic()
             frame = cv.resize(self.frame, (384, round(384 * self.frame.shape[0] / self.frame.shape[1])))
+            if stream:
+                camera_frame = cv.flip(frame, 1) if self.c.mirror else frame
+                ok, jpeg = cv.imencode('.jpg', camera_frame, [cv.IMWRITE_JPEG_QUALITY, 75])
+                if ok:
+                    stream.camera_frame = jpeg.tobytes()
             h, w = frame.shape[:2]
             if self.face_points:
                 face_color = (200, 220, 40) if self.face_status in ('OK', 'EDGE', 'RETRY OK') else (40, 100, 255)
@@ -271,6 +278,12 @@ class CameraSource:
                 for index, point in enumerate(pts):
                     cv.circle(frame, point, 5, (0, 200, 255), 1 if index == getattr(self, 'inferred_shoulder', -1) else -1)
                 cv.circle(frame, ((pts[0][0] + pts[1][0]) // 2, (pts[0][1] + pts[1][1]) // 2), 5, (255, 200, 0), -1)
+            if stream:
+                display_frame = cv.flip(frame, 1) if self.c.mirror else frame
+                ok, jpeg = cv.imencode('.jpg', display_frame, [cv.IMWRITE_JPEG_QUALITY, 75])
+                if ok:
+                    stream.frame = jpeg.tobytes()
+                return key
             shoulder_filter = tracker.shoulders
             if shoulder_filter.neutral is not None:
                 cx = round(shoulder_filter.neutral*w)
@@ -300,7 +313,7 @@ class CameraSource:
             cv.putText(frame, f'1 FACE {self.face_status} | 2 AXES RGB=XYZ', (5, 13),
                        cv.FONT_HERSHEY_SIMPLEX, .35, (200, 240, 240), 1)
             cv.rectangle(frame, (0, h-footer_height), (w, h), (10, 20, 25), -1)
-            controls = 'T: neutral | V: hide' if stream else 'C/R: neutral | M: mirror | Q: close'
+            controls = 'C/R: neutral | M: mirror | Q: close'
             initial = shoulder_filter.neutral is None
             duration = self.c.shoulder_calibration_seconds if initial else self.c.neutral_stable_seconds
             progress = shoulder_filter.neutral_progress
@@ -324,11 +337,6 @@ class CameraSource:
             bar_y = h-footer_height+38
             cv.rectangle(frame, (232,bar_y), (w-6,bar_y+9), (70,80,85), 1)
             cv.rectangle(frame, (233,bar_y+1), (233+round((w-241)*progress),bar_y+8), (50,220,130), -1)
-            if stream:
-                ok, jpeg = cv.imencode('.jpg', frame, [cv.IMWRITE_JPEG_QUALITY, 75])
-                if ok:
-                    stream.frame = jpeg.tobytes()
-                return key
             cv.imshow(self.window, frame)
             self.preview_open = True
         if stream:

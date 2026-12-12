@@ -38,24 +38,31 @@ var _regroup_speed_mps := 0.0
 var _shoal_juveniles: Array[MeshInstance3D] = []
 var _mother_front_m: float
 var _tegu_bounds: AABB
+var tegu_clips: AnimationLibrary
 
 
-func bind(opening: Node3D) -> void:
+func bind(opening: Node3D, staged_start := false) -> void:
 	_opening = opening
 	_flow = opening.flow
 	_dropout_home = dropout.global_transform
 	_dropout_visual = _add_juvenile_visual(dropout)
+	if staged_start:
+		await get_tree().process_frame
 	_companion_visual = _add_juvenile_visual(companion)
 	_shoal_juveniles.append(companion)
 	for index in range(1, _calibration_group.get_child_count()):
+		if staged_start:
+			await get_tree().process_frame
 		var juvenile := MeshInstance3D.new()
 		juvenile.name = "CalibrationJuvenile%d" % (index + 1)
 		juvenile.mesh = dropout.mesh
 		add_child(juvenile)
 		_add_juvenile_visual(juvenile)
 		_shoal_juveniles.append(juvenile)
-	flanks.bind(self, $FlankRoutes, tegu, opening.combat, opening.mother)
-	tegu.bind(opening.combat, opening.mother)
+	if staged_start:
+		await get_tree().process_frame
+	var flank_clips := await flanks.bind(self, $FlankRoutes, tegu, opening.combat, opening.mother, staged_start)
+	tegu_clips = await tegu.bind(opening.combat, opening.mother, flank_clips, staged_start)
 	opening._combat_targets = [tegu]
 	_bind_bite_geometry()
 

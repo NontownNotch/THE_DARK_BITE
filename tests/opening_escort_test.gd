@@ -17,6 +17,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	bay = Opening.instantiate()
+	bay.get_node("Bay/InputGateway").start_live = false
 	root.add_child(bay)
 	escort = bay.escort
 	jaguar = bay.counter.jaguar

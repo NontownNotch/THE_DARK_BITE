@@ -13,6 +13,9 @@ const BiteReactions = preload("res://scripts/animal/main_bite_reactions.gd")
 const AlarmOutline = preload("res://scripts/guard_loop/juvenile_alarm_outline.gd")
 const EncounterClock = preload("res://scripts/guard_loop/guard_encounter_clock.gd")
 const Daylight = preload("res://scenes/environment/valley_daylight.gd")
+const DeathView = preload("res://scripts/guard_loop/guard_death_view.gd")
+const HealthBar = preload("res://scripts/ui/mother_health_bar.gd")
+const MAIN_MENU_SCENE := "res://scenes/ui/main_menu.tscn"
 
 @export var mother_p06_visual_scale := 2.5
 @export_range(0.1, 1.0, 0.01) var mother_p06_body_width_scale := 0.65
@@ -34,6 +37,12 @@ const Daylight = preload("res://scenes/environment/valley_daylight.gd")
 @export var juvenile_alarm_audio_gain_scale := 2.0
 @export var jaguar_twig_gap_seconds := Vector2(8.0, 12.0)
 @export var jaguar_twig_gain_scale := 8.0
+@export_group("Death close-up")
+@export_range(0.1, 1.0, 0.01) var death_slow_motion_rate := 0.35
+@export var death_tint_color := Color(0.90, 0.30, 0.05, 0.22)
+@export_range(0.0, 10.0, 0.1, "or_greater") var death_final_hold_seconds := 3.0
+@export_group("Ambience")
+@export var ambience_volume_db := -18.0
 
 const JAGUAR_TWIG := preload("res://assets/audio/guard/twig_snap_kyles.wav")
 const JAGUAR_CUES: Array[AudioStreamWAV] = [
@@ -68,7 +77,12 @@ var _bite_available := false
 var bite_reactions: BiteReactions
 var _restart_pending := false
 var _mother_death_driver: Node
+var _dying_juvenile: Node3D
 var _death_intent := AnimalIntent.new()
+var _death_view: DeathView
+var _death_duration := 0.0
+var _death_elapsed := 0.0
+var _death_hold_started := false
 var _outline := AlarmOutline.new()
 var _fear_preview := false
 var _reunion_pending := false
@@ -83,7 +97,8 @@ var _opening: Node3D
 var _camera_view: Dictionary
 var _opening_view: Dictionary
 var _playtest_menu: CanvasLayer
-var _mother_health_bar := preload("res://scripts/ui/mother_health_bar.gd").new()
+var _mother_health_bar := HealthBar.new()
+var _juvenile_health_bar := HealthBar.new()
 var _directed_alarm_juveniles: Array[Node3D] = []
 var daylight := Daylight.new()
 var threat_light := preload("res://scenes/environment/valley_threat_light.gd").new()
@@ -91,6 +106,7 @@ var threat_light := preload("res://scenes/environment/valley_threat_light.gd").n
 
 func prepare_embedded(opening: Node3D) -> void:
 	_opening = opening
+	$TerrainRoot/FloodedValleyArt.staged_start = _opening.staged_start
 	_camera_view = $CameraRig.level_view()
 	var standalone_gateway = $InputGateway
 	standalone_gateway.pose.free()
@@ -120,6 +136,8 @@ func _ready() -> void:
 	mother_actions.splash = splash
 	mother_actions.noise = noise
 	mother_actions.feedback = feedback
+	if _opening != null and _opening.staged_start:
+		return
 	if _opening == null:
 		mother_actions.bind(mother, gateway, map, map.water_plane, _can_splash, map.allows_water_move,
 			mother_p06_visual_scale, mother_p06_body_width_scale, mother_p06_body_z_bounds_m, true)
@@ -129,6 +147,17 @@ func _ready() -> void:
 		mother_actions.bind(mother, gateway, null, _opening.get_node("Bay/Water/Surface"),
 			_opening._in_water, _opening._allows_water_move, _opening.mother_visual_scale,
 			_opening.mother_body_width_scale, _opening.mother_body_z_bounds_m, false)
+	_finish_round_setup(sun)
+
+
+func finish_staged_opening() -> void:
+	await mother_actions.bind_opening_staged(mother, gateway, _opening.get_node("Bay/Water/Surface"),
+		_opening._in_water, _opening._allows_water_move, _opening.mother_visual_scale,
+		_opening.mother_body_width_scale, _opening.mother_body_z_bounds_m)
+	_finish_round_setup(_opening.get_node("Bay/Sun"))
+
+
+func _finish_round_setup(sun: DirectionalLight3D) -> void:
 	_bite_available = mother_actions.bite_available
 	if _opening != null:
 		alarm.set_directed(true)
@@ -141,22 +170,45 @@ func _ready() -> void:
 	$ObjectiveUI.bind_visibility(_opening.debug_overlay if _opening != null else $DebugOverlay)
 	_mother_health_bar.name = "MotherHealthBar"
 	add_child(_mother_health_bar)
+	_juvenile_health_bar.name = "JuvenileHealthBar"
+	_juvenile_health_bar.for_juveniles = true
+	add_child(_juvenile_health_bar)
 	if _opening == null:
 		_prepare_juvenile_displays(map.juvenile_anchors())
 		mother.reset_actor()
 		_bind_life()
 		_prepare_guard_encounters()
 		_enable_guard_encounters()
-		_mother_health_bar.set_active(true)
+		_activate_health_bars()
 		encounter_clock.start_initial_countdowns()
 	else:
 		$GameplayZones.set_process(false)
 		$GameplayZones.set_physics_process(false)
 		$GameplayZones.set_process_input(false)
-		_opening.camera_rig._create_canopy_proxies(_camera_view.foliage)
+		if not _opening.staged_start:
+			_opening.camera_rig._create_canopy_proxies(_camera_view.foliage)
+	_start_ambience()
 
 
-func bind_directed_juveniles(group: Array[MeshInstance3D]) -> void:
+func stage_embedded_presentation() -> void:
+	await $TerrainRoot/FloodedValleyArt.dress_for_entry()
+	await get_tree().process_frame
+	await _opening.camera_rig._create_canopy_proxies(_camera_view.foliage, true)
+
+
+func _start_ambience() -> void:
+	var tree := get_tree()
+	var menu_cover := tree.root.get_node_or_null("OpeningTransition")
+	if menu_cover != null:
+		await menu_cover.tree_exited
+	# Allow the uncovered gameplay scene to complete a frame before starting audio.
+	await tree.process_frame
+	for player: AudioStreamPlayer in [$ForestWind, $ForestNight]:
+		player.volume_db = ambience_volume_db
+		player.play()
+
+
+func bind_directed_juveniles(group: Array[MeshInstance3D], tegu_clips: AnimationLibrary = null) -> void:
 	var juveniles: Array[Node3D] = []
 	juveniles.assign(group)
 	_prepare_juvenile_displays(juveniles, true)
@@ -167,22 +219,44 @@ func bind_directed_juveniles(group: Array[MeshInstance3D]) -> void:
 	var mother_receiver := life.receiver_for(mother)
 	actor.receiver.contact_gate = func(target: Node3D, data: Dictionary) -> bool:
 		return life._receive(mother_receiver, data, target)
+	actor.receiver.accepted_hit.connect(func(_data: Dictionary):
+		if _is_directed() and actor.receiver.accepted_hits == 1:
+			_juvenile_health_bar.hold_visible())
+	tegu_pack.prepared_clips = tegu_clips
 	_prepare_guard_encounters()
+	var alarm_letter: Label = _opening.get_node("Overlay/AlarmLetter")
+	var letter_top := alarm_letter.position.y
+	_juvenile_health_bar.top_clearance_changed.connect(func(pixels: float):
+		alarm_letter.position.y = maxf(letter_top, pixels))
+	_activate_health_bars()
+
+
+func _activate_health_bars() -> void:
 	_mother_health_bar.set_active(true)
+	_juvenile_health_bar.set_active(true)
 
 
 func _bind_life() -> void:
 	life.bind(mother, _juveniles)
 	var debug_overlay = _opening.debug_overlay if _opening != null else $DebugOverlay
 	_mother_health_bar.bind(life.receiver_for(mother).health, debug_overlay,
-		_show_mother_health, _can_reveal_mother_health)
+		_show_mother_health, _can_reveal_health_bars)
+	_juvenile_health_bar.bind(life.juvenile_group_health(), null, _show_juvenile_health, _can_reveal_health_bars)
 
 
-func _can_reveal_mother_health() -> bool:
-	return not _is_directed() or _opening.counter.jaguar.receiver.accepted_hits > 0
+func _show_juvenile_health() -> bool:
+	if not life.active:
+		return _juvenile_health_bar.visible or life.juvenile_group_health().hp == 0
+	return alarm.species != &"" or (_reunion_pending and _juvenile_health_bar.is_showing_injury())
+
+
+func _can_reveal_health_bars() -> bool:
+	return not life.active or not _is_directed() or _opening.counter.jaguar.receiver.accepted_hits > 0
 
 
 func _show_mother_health() -> bool:
+	if not life.active:
+		return _mother_health_bar.visible or life.receiver_for(mother).health.hp == 0
 	if alarm.species == &"":
 		return _reunion_pending and _mother_health_bar.is_showing_injury()
 	var radius := tegu_pack.danger_radius()
@@ -208,7 +282,7 @@ func reset_river() -> void:
 
 func reset_opening_health() -> void:
 	life.restore_for_reunion()
-	_mother_health_bar.set_active(true)
+	_activate_health_bars()
 
 
 func blend_river_view(weight: float) -> void:
@@ -248,6 +322,8 @@ func _wire_runtime() -> void:
 	jaguar_calls.listener = mother
 	feedback.add_child(jaguar_calls)
 	gateway.reset_requested.connect(_dispatch_reset)
+	var startup_scene := String(ProjectSettings.get_setting("application/run/main_scene"))
+	gateway.bind_game_restart(_request_frontend_scene.bind(startup_scene))
 	gateway.recalibration_requested.connect(_dispatch_interrupt)
 	gateway.motion_interrupted.connect(_dispatch_interrupt)
 	life.failed.connect(_on_guard_failed)
@@ -311,6 +387,7 @@ func _prepare_guard_encounters() -> void:
 		menu.process_mode = Node.PROCESS_MODE_DISABLED
 		_playtest_menu = menu
 		add_child(menu)
+		_juvenile_health_bar.top_clearance_changed.connect(menu.set_top_clearance)
 
 
 func _prepare_juvenile_displays(juveniles: Array[Node3D], ease_in := false) -> void:
@@ -327,17 +404,17 @@ func _prepare_juvenile_displays(juveniles: Array[Node3D], ease_in := false) -> v
 
 
 func _physics_process(delta: float) -> void:
+	if not life.active:
+		_advance_death_view(delta)
+		if not _is_directed():
+			_sample_juvenile_water(delta)
+		return
 	if _is_directed():
-		if not life.active:
-			_advance_mother_death(delta)
-			return
 		_opening.advance_directed_frame(delta)
 		if not get_tree().paused:
 			_opening.rescue.advance(delta)
 		return
 	if not can_spawn():
-		_advance_mother_death(delta)
-		_sample_juvenile_water(delta)
 		return
 	var respite := alarm.species == &"" and alarm.respite_remaining() > 0.0 and not _fear_preview
 	juvenile_group.set_respite_circle(respite and juvenile_group.is_mother_near(reunion_radius_m, true))
@@ -721,38 +798,61 @@ func _alarm_quality(species: StringName) -> StringName:
 	return &"strong" if species == GuardAlarm.JAGUAR else &"weak"
 
 
-func _on_guard_failed(animal: Node3D, display_name: String) -> void:
+func _on_guard_failed(animal: Node3D, _display_name: String) -> void:
 	alarm.stop_round()
 	juvenile_group.set_respite_circle(false)
 	_reunion_pending = false
 	_reunion_haptic_active = false
 	_outline.set_alarm(false)
 	_interrupt_motion()
+	var subject := animal
 	if animal == mother and _bite_available:
 		var actor: AnimalActor = mother._motor.body
 		actor.state.life = &"Dead"
 		_mother_death_driver = actor.get_node("AnimationDriver")
+		_death_duration = float(_mother_death_driver.animation_set.gait_metadata.clips.death.duration_s)
+		subject = actor.get_node("VisualRoot")
 	elif animal != mother:
 		var index := _juveniles.find(animal)
 		if index >= 0:
-			_juvenile_displays[index].play_death()
-	var reason := "倒下" if animal == mother else "生命耗尽"
-	var message := "%s%s · 守护失败 · 按 R 重开" % [display_name, reason]
+			var display := _juvenile_displays[index]
+			subject = display
+			if display.play_death():
+				_dying_juvenile = display
+				_death_duration = display.death_seconds
+	var rig = $CameraRig if _opening == null else _opening.camera_rig
+	rig.set_process_unhandled_key_input(false)
+	_death_view = DeathView.new()
+	_death_view.name = "GuardDeathView"
+	_death_view.bind(subject, rig.camera, rig.collision_mask, death_tint_color)
+	add_child(_death_view)
 	if _is_directed():
-		_opening.show_life_failure(message)
+		_opening.on_life_failed()
 	else:
-		objective_changed.emit("guard_failed", message)
+		objective_changed.emit("guard_failed", "")
 
 
-func _advance_mother_death(delta: float) -> void:
-	if _mother_death_driver == null:
+func _advance_death_view(delta: float) -> void:
+	if _death_view == null:
 		return
-	var actor: AnimalActor = mother._motor.body
-	# Sample only the existing death graph, with the Motor and water alignment held.
-	_mother_death_driver.prepare(actor, _death_intent, delta)
-	_mother_death_driver.sample(actor, delta)
-	if _mother_death_driver._death_time_s >= float(_mother_death_driver.animation_set.gait_metadata.clips.death.duration_s):
-		_mother_death_driver = null
+	if _death_elapsed < _death_duration:
+		var progress := smoothstep(0.0, _death_duration, _death_elapsed)
+		var step := minf(_death_duration - _death_elapsed, delta * lerpf(1.0, death_slow_motion_rate, progress))
+		_death_elapsed += step
+		if _mother_death_driver != null:
+			var actor: AnimalActor = mother._motor.body
+			_mother_death_driver.prepare(actor, _death_intent, step)
+			_mother_death_driver.sample(actor, step)
+			if _death_elapsed >= _death_duration:
+				_mother_death_driver = null
+		elif _dying_juvenile != null:
+			_dying_juvenile.advance_death(step)
+	_death_view.frame(_death_elapsed / _death_duration if _death_duration > 0.0 else 1.0)
+	if _death_elapsed >= _death_duration and not _death_hold_started:
+		_death_hold_started = true
+		var hold := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+		hold.tween_interval(death_final_hold_seconds)
+		hold.tween_callback(_request_frontend_scene.bind(MAIN_MENU_SCENE))
 
 
 func debug_text() -> String:
@@ -787,16 +887,27 @@ func _dispatch_interrupt() -> void:
 
 
 func request_restart() -> void:
+	_request_round_exit()
+
+
+func _request_frontend_scene(scene_path: String) -> void:
+	var scene := get_tree().current_scene
+	if scene == self or (scene != null and scene.is_ancestor_of(self)):
+		_request_round_exit(scene_path)
+
+
+func _request_round_exit(scene_path := "") -> void:
 	if not _restart_pending:
 		_restart_pending = true
-		_reload.call_deferred()
+		_leave_round.call_deferred(scene_path)
 
 
-func _reload() -> void:
-	var result := get_tree().reload_current_scene()
+func _leave_round(scene_path: String) -> void:
+	var tree := get_tree()
+	var result := tree.reload_current_scene() if scene_path.is_empty() else tree.change_scene_to_file(scene_path)
 	if result != OK:
 		_restart_pending = false
-		push_error("Guard copy restart failed (%s)" % error_string(result))
+		push_error("Could not leave the guard round (%s)" % error_string(result))
 
 
 func _can_splash() -> bool:

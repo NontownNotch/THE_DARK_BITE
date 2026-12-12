@@ -6,6 +6,7 @@ render_mode unshaded, blend_premul_alpha;
 uniform vec2 frame_size;
 uniform float halo_margin;
 uniform float fill_ratio;
+uniform bool right_anchored_fill = false;
 uniform vec4 frame_color : source_color;
 uniform vec4 fill_color : source_color;
 uniform vec4 track_color : source_color;
@@ -39,7 +40,11 @@ void fragment() {
 	vec2 inset = vec2(3.0, 3.5);
 	vec2 fill_size = frame_size - inset * 2.0;
 	fill_size.x *= fill_ratio;
-	float fill_distance = rounded_box_distance(p, inset, fill_size, min(1.15, fill_size.x * 0.5));
+	vec2 fill_origin = inset;
+	if (right_anchored_fill) {
+		fill_origin.x = frame_size.x - inset.x - fill_size.x;
+	}
+	float fill_distance = rounded_box_distance(p, fill_origin, fill_size, min(1.15, fill_size.x * 0.5));
 	float fill_softness = max(1.02, pixel_size * 0.65);
 	float fill_active = smoothstep(0.0, fill_softness * 2.0, fill_size.x);
 	float fill = coverage(fill_distance, fill_softness) * fill_active;

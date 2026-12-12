@@ -44,7 +44,7 @@ func bind_visibility(overlay: CanvasLayer) -> void:
 
 
 func _sync_visibility() -> void:
-	_panel.visible = _tutorial or _overlay == null or _overlay.visible
+	_panel.visible = _objective_id != "guard_failed" and (_tutorial or _overlay == null or _overlay.visible)
 
 
 func _position_panel() -> void:
@@ -77,7 +77,6 @@ func _on_objective_changed(id: String, text: String) -> void:
 	if tutorial != _tutorial:
 		_tutorial = tutorial
 		_position_panel()
-	_sync_visibility()
 	_label.add_theme_color_override("font_color", Color(1.0, 0.4, 0.2)
 		if id in ["warning", "approach", "observe_threat"] else Color(0.45, 0.9, 0.95))
 	if id == "learn" and _objective_id == id:
@@ -85,3 +84,4 @@ func _on_objective_changed(id: String, text: String) -> void:
 	else:
 		_label.present_subtitle(text, id == "learn", _tutorial)
 	_objective_id = id
+	_sync_visibility()

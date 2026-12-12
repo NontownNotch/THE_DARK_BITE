@@ -46,7 +46,8 @@ func bind(round_root) -> void:
 	for index in direction_samples:
 		flank_directions.append(Vector3.FORWARD.rotated(Vector3.UP, TAU * index / direction_samples))
 	_spawn_rng.randomize()
-	_prepare_clips()
+	if prepared_clips == null:
+		_prepare_clips()
 	for slot in group_size:
 		_prepare_member()
 

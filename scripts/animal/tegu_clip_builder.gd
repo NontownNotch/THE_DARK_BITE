@@ -19,6 +19,16 @@ func build(model: Node3D, skeleton: Skeleton3D, player: AnimationPlayer, rig: An
 	var idle_tracks: Dictionary = {}
 	for index in idle.get_track_count():
 		idle_tracks[idle.track_get_path(index)] = index
+	var key_times := PackedFloat64Array()
+	var source_times := PackedFloat64Array()
+	var walk_weights := PackedFloat64Array()
+	for sample in range(SAMPLES + 1):
+		var phase := float(sample) / SAMPLES
+		var cycle := 0.0 if spec.loop and sample == SAMPLES else phase
+		key_times.append(phase * clip.length)
+		source_times.append(_source_phase(alias, cycle) * source.length)
+		walk_weights.append(_walk_weight(alias, cycle))
+	var skeleton_path := str(model.get_path_to(skeleton))
 	for index in source.get_track_count():
 		var path := source.track_get_path(index)
 		var type := source.track_get_type(index)
@@ -28,33 +38,42 @@ func build(model: Node3D, skeleton: Skeleton3D, player: AnimationPlayer, rig: An
 			continue
 		var bone := path.get_subname(0)
 		var track := clip.add_track(type)
-		clip.track_set_path(track, NodePath(str(model.get_path_to(skeleton)) + ":" + str(bone)))
+		clip.track_set_path(track, NodePath(skeleton_path + ":" + str(bone)))
+		var idle_track: int = idle_tracks.get(path, -1)
+		# Rotation and translation can share a path but need their own idle track.
+		if idle_track >= 0 and idle.track_get_type(idle_track) != type:
+			idle_track = idle.find_track(path, type)
+		var idle_position := Vector3.ZERO
+		var idle_rotation := Quaternion.IDENTITY
+		if idle_track >= 0:
+			if type == Animation.TYPE_POSITION_3D:
+				idle_position = idle.position_track_interpolate(idle_track, 0)
+			elif type == Animation.TYPE_ROTATION_3D:
+				idle_rotation = idle.rotation_track_interpolate(idle_track, 0)
+		var has_local_axes := local_axes.has(bone)
+		var semantic: StringName = rig.bones.find_key(bone) if has_local_axes else &""
+		var axes: Basis = local_axes.get(bone, Basis.IDENTITY)
 		for sample in range(SAMPLES + 1):
 			var phase := float(sample) / SAMPLES
 			var cycle := 0.0 if spec.loop and sample == SAMPLES else phase
-			var source_time := _source_phase(alias, cycle) * source.length
-			var idle_track: int = idle_tracks.get(path, -1)
-			# Rotation and translation may use the same path. Find the matching type.
-			if idle_track >= 0 and idle.track_get_type(idle_track) != type:
-				idle_track = idle.find_track(path, type)
-			var blend := _walk_weight(alias, cycle)
+			var source_time := source_times[sample]
+			var blend := walk_weights[sample]
 			match type:
 				Animation.TYPE_POSITION_3D:
 					var position := source.position_track_interpolate(index, source_time)
 					if idle_track >= 0:
-						position = idle.position_track_interpolate(idle_track, 0).lerp(position, blend)
-					clip.track_insert_key(track, phase * clip.length, position)
+						position = idle_position.lerp(position, blend)
+					clip.track_insert_key(track, key_times[sample], position)
 				Animation.TYPE_ROTATION_3D:
 					var pose := source.rotation_track_interpolate(index, source_time)
 					if idle_track >= 0:
-						pose = idle.rotation_track_interpolate(idle_track, 0).slerp(pose, blend)
-					if local_axes.has(bone):
-						var angles := _angles(alias, cycle, rig.bones.find_key(bone), spec)
-						var axes: Basis = local_axes[bone]
+						pose = idle_rotation.slerp(pose, blend)
+					if has_local_axes:
+						var angles := _angles(alias, cycle, semantic, spec)
 						pose = pose * Quaternion(axes * Vector3.UP, angles.y) * Quaternion(axes * Vector3.RIGHT, angles.x) * Quaternion(axes * Vector3.BACK, angles.z)
-					clip.track_insert_key(track, phase * clip.length, pose.normalized())
+					clip.track_insert_key(track, key_times[sample], pose.normalized())
 				Animation.TYPE_SCALE_3D:
-					clip.track_insert_key(track, phase * clip.length, source.scale_track_interpolate(index, source_time))
+					clip.track_insert_key(track, key_times[sample], source.scale_track_interpolate(index, source_time))
 	return clip
 
 func _source_phase(alias: StringName, phase: float) -> float:

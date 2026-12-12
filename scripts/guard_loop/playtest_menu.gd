@@ -10,6 +10,7 @@ const JUVENILE_VIEW_KEY := KEY_C
 const JAGUAR_SPAWN_KEY := KEY_Y
 const JUVENILE_VIEW_OFFSET := Vector3(2.2, 1.65, 2.5)
 const JUVENILE_VIEW_SIZE_M := 4.2
+const MENU_MARGIN := 16
 
 var _panel: PanelContainer
 var _status: Label
@@ -31,13 +32,14 @@ var _preview_actors: Dictionary[StringName, Node3D] = {}
 var _preview_targets: Dictionary[Node3D, Receiver] = {}
 var _next_preview := -1
 var _alarm_preview := preload("res://scripts/guard_loop/guard_alarm_preview.gd").new()
+var _layout := VBoxContainer.new()
 @onready var _guard = get_parent()
 
 
 func _ready() -> void:
-	var layout := VBoxContainer.new()
+	var layout := _layout
 	add_child(layout)
-	layout.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 16)
+	layout.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, MENU_MARGIN)
 	layout.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	var toggle := Button.new()
 	toggle.text = "试玩菜单 [M]"
@@ -126,6 +128,10 @@ func _ready() -> void:
 		var bounds := (juveniles.front() as MeshInstance3D).get_aabb()
 		_juvenile_health_lift = bounds.end.y + bounds.size.y
 	visibility_changed.connect(_update_health_labels)
+
+
+func set_top_clearance(pixels: float) -> void:
+	_layout.position.y = maxf(MENU_MARGIN, pixels)
 
 
 func _make_health_label(parent: Node3D, label_name: StringName) -> Label3D:
@@ -231,6 +237,8 @@ func _toggle_juvenile_fear() -> void:
 
 
 func _toggle_juvenile_camera() -> void:
+	if not _guard.life.active:
+		return
 	if not is_instance_valid(_juvenile_camera):
 		_juvenile_camera = Camera3D.new()
 		_juvenile_camera.name = "JuvenilePreviewCamera"

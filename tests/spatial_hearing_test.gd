@@ -99,6 +99,7 @@ func run() -> void:
 func check_opening_jaguar_audio() -> void:
 	const Flow = preload("res://scripts/opening/opening_flow.gd")
 	var opening = preload("res://scenes/opening/opening_sequence.tscn").instantiate()
+	opening.get_node("Bay/InputGateway").start_live = false
 	opening.get_node("Bay/InputGateway").pose.port = 0
 	root.add_child(opening)
 	var guard = opening.downstream.guard

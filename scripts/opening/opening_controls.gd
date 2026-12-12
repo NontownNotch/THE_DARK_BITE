@@ -34,10 +34,18 @@ var _combat_targets: Array = []
 
 
 func _ready() -> void:
+	_prepare_controls()
+	_bind_mother_actions(_create_mother_actions())
+
+
+func _prepare_controls() -> void:
 	_setup_bay()
 	# Cave cue visibility reports overhead cover to the opening encounter.
 	cave_cue.reparent(mother, false)
-	mother_actions = _create_mother_actions()
+
+
+func _bind_mother_actions(actions: MotherActions) -> void:
+	mother_actions = actions
 	combat = mother_actions.combat
 	camera_rig.bind_attack_view(mother_actions.is_biting, mother_actions.attack_view_anchor())
 	splash = mother_actions.splash

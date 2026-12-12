@@ -89,7 +89,13 @@ func bind(opening, home: Vector3, shore: Vector3, water_point: Vector3) -> void:
 	var visual := Node3D.new()
 	visual.position.y = -body_radius
 	add_child(visual)
-	if loader.build(visual, loader.compatible_set(Animations), Rig) and opening._bite_available:
+	var animation_set := loader.compatible_set(Animations)
+	var built: bool
+	if opening.staged_start:
+		built = await loader.build_staged(visual, animation_set, Rig)
+	else:
+		built = loader.build(visual, animation_set, Rig)
+	if built and opening._bite_available:
 		_display = Display.new()
 		_display.configure_model(loader.model, Animations.gait_metadata, opening.mother,
 			opening.bite._driver.loader.model)

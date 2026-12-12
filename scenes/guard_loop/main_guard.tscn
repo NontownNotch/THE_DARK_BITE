@@ -26,6 +26,8 @@
 [ext_resource type="PackedScene" path="res://scenes/environment/guard_flooded_valley.tscn" id="25_valley"]
 [ext_resource type="Environment" path="res://scenes/environment/valley_dusk.tres" id="26_dusk"]
 [ext_resource type="PackedScene" path="res://scenes/environment/guard_valley_lighting.tscn" id="27_lighting"]
+[ext_resource type="AudioStream" path="res://assets/audio/forest_wind.wav" id="28_forest_wind"]
+[ext_resource type="AudioStream" path="res://assets/audio/forest_night.wav" id="29_forest_night"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_ground"]
 albedo_color = Color(0.035, 0.12, 0.18, 1)
@@ -119,7 +121,7 @@ directional_shadow_max_distance = 112.0
 
 [node name="DebugOverlay" type="CanvasLayer" parent="." unique_id=896033820]
 script = ExtResource("1_debug_overlay")
-controls_hint = "W/S 进退 · A/D 转向 · Space 咬击 · Q 甩水 · R 重开\nF1 状态 · F2 输入 · V 姿势预览 · T 校准"
+controls_hint = "W/S 进退 · A/D 转向 · Space 咬击 · Q 甩水 · R 回片头\nF1 状态 · F2 输入 · V 姿势预览 · T 校准"
 
 [node name="ObjectiveUI" type="CanvasLayer" parent="."]
 script = ExtResource("18_objective")
@@ -190,5 +192,11 @@ script = ExtResource("16_bite")
 
 [node name="FeedbackManager" type="Node" parent="."]
 script = ExtResource("17_feedback")
+
+[node name="ForestWind" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("28_forest_wind")
+
+[node name="ForestNight" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("29_forest_night")
 
 [editable path="TerrainRoot"]

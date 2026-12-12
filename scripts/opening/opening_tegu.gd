@@ -22,18 +22,28 @@ var _recoil_remaining := 0.0
 var _loader = preload("res://scripts/animal/animation_clip_loader.gd").new()
 
 
-func bind(combat: Node, mother: Node3D) -> void:
+func bind(combat: Node, mother: Node3D, prepared_clips: AnimationLibrary = null,
+		staged := false) -> AnimationLibrary:
 	_combat = combat
 	_mother = mother
 	_spawn = global_transform
 	var visual := Node3D.new()
 	visual.position.y = get_aabb().position.y
 	add_child(visual)
-	if _loader.build(visual, _loader.compatible_set(Clips), Rig):
+	var animation_set: AnimalAnimationSet = _loader.compatible_set(Clips)
+	var built: bool
+	if staged and prepared_clips == null:
+		built = await _loader.build_staged(visual, animation_set, Rig)
+	else:
+		built = _loader.build(visual, animation_set, Rig, prepared_clips)
+	if built:
 		_loader.model.scale *= visual_scale
 		layers = 0
+		if _loader.missing.is_empty():
+			return _loader.player.get_animation_library(&"")
 	else:
 		visual.hide()
+	return null
 
 
 func reset_encounter() -> void:

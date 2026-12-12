@@ -14,8 +14,10 @@ var members: Array[Flank] = []
 var _rescue: Node3D
 
 
-func bind(rescue: Node3D, routes: Node3D, lead: Tegu, combat: Node, mother: Node3D) -> void:
+func bind(rescue: Node3D, routes: Node3D, lead: Tegu, combat: Node, mother: Node3D,
+		staged := false) -> AnimationLibrary:
 	_rescue = rescue
+	var prepared_clips: AnimationLibrary
 	for route in routes.get_children():
 		var flank := Flank.new()
 		flank.points.assign(route.get_children())
@@ -26,8 +28,9 @@ func bind(rescue: Node3D, routes: Node3D, lead: Tegu, combat: Node, mother: Node
 		flank.actor.get_node("Hurtbox").free()
 		rescue.add_child(flank.actor)
 		flank.actor.global_transform = flank.points[0].global_transform
-		flank.actor.bind(combat, mother)
+		prepared_clips = await flank.actor.bind(combat, mother, prepared_clips, staged)
 		members.append(flank)
+	return prepared_clips
 
 
 func reset() -> void:

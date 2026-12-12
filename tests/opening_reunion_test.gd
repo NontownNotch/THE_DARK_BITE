@@ -24,6 +24,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	bay = Opening.instantiate()
+	bay.get_node("Bay/InputGateway").start_live = false
 	bay.get_node("Bay/InputGateway").pose.port = 0
 	root.add_child(bay)
 	bay.flow.finished.connect(func() -> void: _finished += 1)
@@ -127,8 +128,8 @@ func _restart_while_escorting(original: Array[MeshInstance3D]) -> void:
 		and bay._downstream_gate.collision_layer != 0 and bay.escort._group.is_empty(),
 		"R while escorting returns to the keyboard opening and closes the gate")
 	_check(bay.rescue.regrouped_juveniles() == original and bay.events._danger.is_empty()
-		and bay.alarm_cues._markers.is_empty() and not bay._alarm_letter.visible,
-		"the reset has the same five juveniles and no stale alarm or marker")
+		and not bay.alarm_cues.has_individual_alarm() and not bay._alarm_letter.visible,
+		"the reset has the same five juveniles and no stale alarm or letter")
 	await _tap(KEY_ENTER)
 	_check(bay.flow.expected() == &"juvenile_danger_started", "the keyboard opening can be played again")
 

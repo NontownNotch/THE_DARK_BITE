@@ -24,6 +24,7 @@ size = Vector3(16.4, 2, 1.1)
 script = ExtResource("2_sequence")
 
 [node name="InputGateway" parent="Bay" index="9"]
+start_live = true
 opening_reveals = true
 
 [node name="Camera" parent="Bay" index="10"]

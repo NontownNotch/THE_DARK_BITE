@@ -8,7 +8,8 @@ const TETRAHEDRA := [[0, 5, 1, 6], [0, 1, 2, 6], [0, 2, 3, 6],
 	[0, 3, 7, 6], [0, 7, 4, 6], [0, 4, 5, 6]]
 
 
-static func mount(parent: Node3D, bank: CSGPolygon3D, ridge: CSGPolygon3D, soil: Material) -> void:
+static func mount(parent: Node3D, bank: CSGPolygon3D, ridge: CSGPolygon3D,
+		soil: Material, staged_start := false) -> void:
 	var cut := bank.get_node("CaveCut") as CSGPolygon3D
 	var footprints: Array[PackedVector2Array] = []
 	var heights: Array[Vector2] = []
@@ -24,16 +25,32 @@ static func mount(parent: Node3D, bank: CSGPolygon3D, ridge: CSGPolygon3D, soil:
 				bounds = bounds.expand(p).expand(Vector3(p.x, levels.x, p.z))
 		footprints.append(foot)
 		heights.append(levels)
+	bounds = bounds.grow(0.56)
+	var arrays: Array = []
+	if staged_start:
+		var worker := Thread.new()
+		if worker.start(_mesh_arrays.bind(bounds, footprints, heights)) == OK:
+			var join_on_exit := func() -> void: worker.wait_to_finish()
+			parent.tree_exiting.connect(join_on_exit, CONNECT_ONE_SHOT)
+			while worker.is_alive():
+				await parent.get_tree().process_frame
+			parent.tree_exiting.disconnect(join_on_exit)
+			arrays = worker.wait_to_finish()
+	if arrays.is_empty():
+		arrays = _mesh_arrays(bounds, footprints, heights)
+	# Only the main thread creates the rendering resource and attaches it.
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	var skin := MeshInstance3D.new()
 	skin.name = &"SculptedReturnCave"
-	skin.mesh = _mesh(bounds.grow(0.56), footprints, heights)
+	skin.mesh = mesh
 	skin.material_override = soil
 	parent.add_child(skin)
 	bank.layers = 0
 	ridge.layers = 0
 
 
-static func _mesh(bounds: AABB, footprints: Array[PackedVector2Array], heights: Array[Vector2]) -> ArrayMesh:
+static func _mesh_arrays(bounds: AABB, footprints: Array[PackedVector2Array], heights: Array[Vector2]) -> Array:
 	var count := Vector3i((bounds.size / STEP_M).ceil()) + Vector3i.ONE
 	var samples := PackedFloat32Array()
 	samples.resize(count.x * count.z * count.y)
@@ -73,7 +90,7 @@ static func _mesh(bounds: AABB, footprints: Array[PackedVector2Array], heights: 
 					_emit_tetra(surface, point, tetra, signed)
 	surface.generate_normals()
 	surface.index()
-	return surface.commit()
+	return surface.commit_to_arrays()
 
 
 static func _signed_distance(polygon: PackedVector2Array, p: Vector2) -> float:

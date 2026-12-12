@@ -14,6 +14,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	_bay = Opening.instantiate()
+	_bay.get_node("Bay/InputGateway").start_live = false
 	_bay.get_node("Bay/InputGateway").pose.port = 0
 	root.add_child(_bay)
 	_bay.opening_juveniles._rng.seed = 43

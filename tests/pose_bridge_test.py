@@ -8,7 +8,7 @@ import threading
 from types import SimpleNamespace
 import unittest
 from urllib.request import urlopen
-from unittest.mock import Mock, patch
+from unittest.mock import Mock, call, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'bridge'))
 from pose_bridge import IntentFilter, CameraSource, PreviewServer, arguments, control_reader, neutral_context_allowed
@@ -414,23 +414,37 @@ class PoseBridgeTest(unittest.TestCase):
         self.assertTrue(commands.empty())  # Oversized line tail must not become a new command.
         self.assertTrue(stop.is_set())
 
-    def test_integrated_preview_uses_annotated_jpeg_without_native_window(self):
+    def test_integrated_preview_encodes_camera_and_recognition_marks_only(self):
         source = CameraSource.__new__(CameraSource)
         source.c, source.frame = self.c, SimpleNamespace(shape=(480, 640, 3))
-        source.points, source.preview_time, source.preview_open = None, 0, False
+        source.points, source.preview_time, source.preview_open = [(.4, .3), (.6, .3)], 0, False
         source.observation = (.5, .4, .9, 0)
-        source.face_points, source.face_axes = [], []
-        source.face_status, source.inference_ms = 'NO FACE', 25.
+        source.face_points, source.face_axes = [(.5, .2)], [(1, 0)]
+        source.face_status = 'OK'
         cv = source.cv = Mock()
-        cv.resize.return_value = cv.flip.return_value = SimpleNamespace(shape=(288, 384, 3))
-        jpeg = Mock()
-        jpeg.tobytes.return_value = b'annotated-jpeg'
-        cv.imencode.return_value = (True, jpeg)
-        stream = SimpleNamespace(frame=b'')
+        cv.resize.return_value = SimpleNamespace(shape=(288, 384, 3))
+        clean_frame, marked_frame = object(), object()
+        cv.flip.side_effect = [clean_frame, marked_frame]
+        camera_jpeg, marked_jpeg = Mock(), Mock()
+        camera_jpeg.tobytes.return_value = b'camera-jpeg'
+        marked_jpeg.tobytes.return_value = b'annotated-jpeg'
+        cv.imencode.side_effect = [(True, camera_jpeg), (True, marked_jpeg)]
+        stream = SimpleNamespace(frame=b'', camera_frame=b'')
         self.c.preview = False
         self.feed()
         source.preview(self.filter, 20, stream)
+        self.assertEqual(stream.camera_frame, b'camera-jpeg')
         self.assertEqual(stream.frame, b'annotated-jpeg')
+        self.assertEqual(cv.mock_calls[:3], [
+            call.resize(source.frame, (384, 288)), call.flip(cv.resize.return_value, 1),
+            call.imencode('.jpg', clean_frame, [cv.IMWRITE_JPEG_QUALITY, 75])])
+        cv.line.assert_any_call(cv.resize.return_value, (154, 86), (230, 86), (0, 200, 255), 2)
+        cv.circle.assert_any_call(cv.resize.return_value, (192, 58), 1, (200, 220, 40), -1)
+        self.assertEqual(cv.mock_calls[-2:], [call.flip(cv.resize.return_value, 1),
+            call.imencode('.jpg', marked_frame, [cv.IMWRITE_JPEG_QUALITY, 75])])
+        cv.copyMakeBorder.assert_not_called()
+        cv.putText.assert_not_called()
+        cv.rectangle.assert_not_called()
         cv.imshow.assert_not_called()
         cv.waitKey.assert_not_called()
 
@@ -439,9 +453,11 @@ class PoseBridgeTest(unittest.TestCase):
         port = server.server.server_port
         try:
             server.frame = b'jpeg-snapshot'
-            with urlopen(f'http://127.0.0.1:{port}/preview.jpg', timeout=1) as response:
-                self.assertEqual(response.read(), b'jpeg-snapshot')
-                self.assertEqual(response.headers['Cache-Control'], 'no-store')
+            server.camera_frame = b'camera-snapshot'
+            for path, frame in [('preview.jpg', server.frame), ('camera.jpg', server.camera_frame)]:
+                with urlopen(f'http://127.0.0.1:{port}/{path}', timeout=1) as response:
+                    self.assertEqual(response.read(), frame)
+                    self.assertEqual(response.headers['Cache-Control'], 'no-store')
         finally:
             server.close()
         self.assertFalse(server.thread.is_alive())

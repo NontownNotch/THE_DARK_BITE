@@ -117,7 +117,7 @@ func _run() -> void:
 	_key(KEY_F3, false)
 	_check(bay.gateway.mode == "live_hardware" and not bay.gateway.pose_enabled and bay.gateway.pose.bridge_pid < 0, "USB-only mode leaves camera bridge stopped")
 	var overlay = bay.get_node("DebugOverlay")
-	_check(not overlay._preview_panel.visible, "USB-only mode keeps the preview closed")
+	_check(not overlay._preview_image.visible, "USB-only mode keeps the preview closed")
 	_key(KEY_F3, true)
 	await _frames(3)
 	_key(KEY_F3, false)
@@ -134,6 +134,7 @@ func _run() -> void:
 
 func _test_shore_contact_recovery() -> void:
 	var opening = load("res://scenes/opening/opening_sequence.tscn").instantiate()
+	opening.get_node("Bay/InputGateway").start_live = false
 	root.add_child(opening)
 	opening.set_physics_process(false)
 	opening.downstream.guard.set_physics_process(false)
@@ -250,17 +251,22 @@ func _debug_controls() -> void:
 	_check(not motor._body_debug.visible and not motor._head_debug.visible, "B hides both collision previews")
 	# Simulate camera mode with no bridge; the shared receiver test covers the JPEG transport.
 	bay.gateway.mode = "live_hardware"
-	await _frames(3)
-	_check(overlay._preview_panel.visible, "camera mode in the opening exposes the shared preview panel")
-	await _tap(KEY_F1)
-	_check(not overlay.visible and not bay.controls.visible and not overlay._preview_panel.visible,
-		"F1 hides controls and the camera preview together")
-	await _tap(KEY_F1)
-	_check(overlay._preview_panel.visible, "F1 restores the enabled preview")
+	var jpeg := Image.create(32, 24, false, Image.FORMAT_RGB8).save_jpg_to_buffer()
 	await _tap(KEY_V)
-	_check(not overlay._preview_panel.visible, "V hides the preview")
+	overlay._preview_received(HTTPRequest.RESULT_SUCCESS, 200, PackedStringArray(), jpeg)
+	await _frames(2)
+	_check(overlay._preview_image.visible, "V shows a received preview frame in camera mode")
+	await _tap(KEY_F1)
+	_check(not overlay.visible and not bay.controls.visible and overlay._preview_image.visible,
+		"F1 hides controls independently of the camera preview")
+	await _tap(KEY_F1)
+	_check(overlay._preview_image.visible, "F1 leaves the camera preview open")
 	await _tap(KEY_V)
-	_check(overlay._preview_panel.visible, "V brings the preview back")
+	_check(not overlay._preview_image.visible, "V hides the preview")
+	await _tap(KEY_V)
+	overlay._preview_received(HTTPRequest.RESULT_SUCCESS, 200, PackedStringArray(), jpeg)
+	await _frames(2)
+	_check(overlay._preview_image.visible, "V brings the preview back")
 	bay.gateway.set_live(false)
 
 

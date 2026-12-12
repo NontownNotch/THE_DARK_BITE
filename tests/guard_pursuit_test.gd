@@ -169,7 +169,7 @@ func jaguar_chase() -> void:
 	await frames(roundi(guard.pursuit_seconds / TICK) + 2)
 	Input.action_release("intent_forward")
 	check(returns == 1 and guard.pursuit.is_locked(), "jaguar crosses the same physical chase threshold")
-	tap(KEY_R)
+	guard.request_restart()
 	await scene_changed
 	guard = current_scene
 	await frames(3)

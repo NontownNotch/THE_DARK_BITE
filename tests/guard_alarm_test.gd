@@ -166,7 +166,7 @@ func _preview_and_failure() -> void:
 		"same-frame lethal hit preempts clear and disables the gates")
 	_check(_feedback.size() == before and _health()[1] == 0, "failure cannot emit reunion or heal")
 	_check_outlines(false)
-	_tap(KEY_R)
+	_guard.request_restart()
 	await _frames(4)
 	_bind_round()
 	_check(_alarm.species == &"" and _health() == [9, 3] and _alarm.can_spawn_tegu(), "normal restart resets the whole round")
@@ -268,7 +268,7 @@ func _preview_respite_orbit() -> void:
 
 
 func _preview_one_sided_approach() -> void:
-	_tap(KEY_R)
+	_guard.request_restart()
 	await _frames(4)
 	_bind_round()
 	_tap(KEY_M)

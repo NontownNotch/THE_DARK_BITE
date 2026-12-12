@@ -63,6 +63,14 @@ func _run() -> void:
 		await verify_shore_detour()
 		finish()
 		return
+	if "--guard-shore-graze" in args:
+		await verify_shore_graze()
+		finish()
+		return
+	if "--guard-retreat-detour" in args:
+		await verify_retreat_detour()
+		finish()
+		return
 	if "--guard-log-release" in args:
 		await verify_log_release()
 		finish()
@@ -438,7 +446,7 @@ func verify_quick_turn() -> void:
 	print("G04 QUICK TURN frames=", turn_frames, " duration=", planner.quick_turn_seconds,
 		" cooldown=", planner.burst_cooldown, " sweep_step=", planner.burst_turn_step)
 
-	tap(KEY_R)
+	guard.request_restart()
 	await scene_changed
 	guard = current_scene
 	await frames(12)
@@ -632,6 +640,64 @@ func verify_shore_detour() -> void:
 	check(stayed_wet, "the D detour stays in the swimmable water")
 	check(actor.global_position.distance_to(start) > 6.0 and actor.global_position.distance_to(halfway) > 2.0,
 		"holding forward clears the D west fallen trunk and continues swimming")
+
+
+func verify_shore_graze() -> void:
+	var motor = guard.mother._motor
+	var actor: AnimalActor = motor.body
+	var water: AnimalWaterVolume = guard.map._water
+	var y: float = motor._water_probe.settings.float_center_y(water.global_position.y, actor.profile.body_size_m.y)
+	guard.encounter_clock.cancel_initial_countdowns()
+	for approach: Vector3 in [Vector3(1.0, PI, 7.0), Vector3(-13.0, 1.6, -44.0)]:
+		var start := Vector3(approach.x, y, approach.z)
+		motor.reset_main_at(Transform3D(Basis(Vector3.UP, approach.y), start))
+		motor.avoidance._avoid_side = 1.0
+		var frames_since_progress := 100
+		var retreated_while_moving := false
+		var stayed_wet := true
+		key(KEY_W, true)
+		for frame in 150:
+			var before := actor.global_position
+			var forward := -actor.global_basis.z
+			await physics_frame
+			var motion := (actor.global_position - before).slide(Vector3.UP)
+			frames_since_progress += 1
+			if motion.dot(forward) < -0.003:
+				retreated_while_moving = retreated_while_moving or frames_since_progress <= 3
+			elif motion.length() > 0.025:
+				frames_since_progress = 0
+			stayed_wet = stayed_wet and water.has_swim_column(actor.global_position)
+		key(KEY_W, false)
+		check(not retreated_while_moving, "the mother does not retreat immediately after progress at %s" % start)
+		check(stayed_wet and actor.global_position.distance_to(start) > 1.0,
+			"the mother continues along the shore at %s" % start)
+
+
+func verify_retreat_detour() -> void:
+	var motor = guard.mother._motor
+	var actor: AnimalActor = motor.body
+	var water: AnimalWaterVolume = guard.map._water
+	var height: float = motor._water_probe.settings.float_center_y(water.global_position.y, actor.profile.body_size_m.y)
+	var start := Vector3(1.6, height, -38.5)
+	motor.reset_main_at(Transform3D(Basis(Vector3.UP, -PI / 2.0), start))
+	guard.encounter_clock.cancel_initial_countdowns()
+	var retreated := false
+	var stayed_wet := true
+	var halfway := start
+	key(KEY_W, true)
+	for frame in 360:
+		var before := actor.global_position
+		var forward := -actor.global_basis.z
+		await physics_frame
+		retreated = retreated or (actor.global_position - before).dot(forward) < -0.005
+		stayed_wet = stayed_wet and water.has_swim_column(actor.global_position)
+		if frame == 179:
+			halfway = actor.global_position
+	key(KEY_W, false)
+	check(retreated, "the north fallen trunk approach triggers an automatic retreat during held forward input")
+	check(stayed_wet, "the retreat and chosen turn keep the mother in swimmable water")
+	check(actor.global_position.distance_to(start) > 5.0 and actor.global_position.distance_to(halfway) > 3.0,
+		"holding forward continues past the log after retreat without a steering input")
 
 
 func verify_log_release() -> void:

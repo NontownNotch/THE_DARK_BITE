@@ -101,6 +101,10 @@ func juvenile_group_health_text() -> String:
 	return _juvenile_group_health.health_text()
 
 
+func juvenile_group_health() -> Health:
+	return _juvenile_group_health
+
+
 func _add_receiver(animal: Node3D, health: Health) -> void:
 	var receiver := Receiver.new()
 	receiver.name = "GuardLifeReceiver"

@@ -289,8 +289,8 @@ func _steer(turn: float, forward: float, delta: float) -> void:
 func _navigate(desired_yaw: float, speed: float, delta: float, turn_side: float = 0.0) -> void:
 	var travel_sign := signf(speed)
 	if _blocked_travel != 0.0:
-		if _blocked_travel == travel_sign and not returning and not _at_branch:
-			if _recover_at_contact(delta, turn_side):
+		if _blocked_travel == travel_sign and not returning and not _at_branch and _can_start_contact_recovery():
+			if _recover_at_contact(delta, turn_side, speed):
 				return
 			desired_yaw = rotation.y
 		_clear_contact_recovery()
@@ -336,7 +336,8 @@ func _navigate(desired_yaw: float, speed: float, delta: float, turn_side: float 
 	var next_yaw := rotate_toward(rotation.y, body_yaw, turn_speed * delta)
 	var turn_blocked := not _is_clear(next_yaw, Vector3.ZERO)
 	if turn_blocked:
-		if (not is_zero_approx(speed) or returning or not is_zero_approx(turn_side)) and _release_corner(next_yaw, delta, -1.0 if speed < 0.0 else 1.0):
+		if (not is_zero_approx(speed) or returning or not is_zero_approx(turn_side)) \
+				and _release_corner(next_yaw, delta, -1.0 if speed < 0.0 else 1.0):
 			motion_state = Motion.AVOID
 			return
 		motion_state = Motion.AVOID if not is_nan(_avoid_heading) and not is_zero_approx(speed) else Motion.BLOCKED
@@ -384,10 +385,14 @@ func _clear_contact_recovery() -> void:
 	_recovery_shift = Vector3.ZERO
 
 
-func _recover_at_contact(delta: float, turn_side: float) -> bool:
+func _can_start_contact_recovery() -> bool:
+	return true
+
+
+func _recover_at_contact(delta: float, turn_side: float, _speed: float) -> bool:
 	var yaw := rotation.y
 	var heading := _heading(yaw) * _blocked_travel
-	if _is_clear(yaw, heading * look_ahead):
+	if _can_resume_at_contact(yaw, heading, turn_side):
 		_avoid_goal = NAN
 		_avoid_heading = NAN
 		_finishing_detour = false
@@ -440,6 +445,10 @@ func _recover_at_contact(delta: float, turn_side: float) -> bool:
 	return true
 
 
+func _can_resume_at_contact(yaw: float, heading: Vector3, _turn_side: float) -> bool:
+	return _is_clear(yaw, heading * look_ahead)
+
+
 func _apply_contact_shift(direction: Vector3, step: float) -> void:
 	position += direction * step
 	_corner_release_used += step
@@ -458,7 +467,10 @@ func _release_corner(yaw: float, delta: float, travel_sign: float) -> bool:
 	var step := minf(corner_release_speed * delta, corner_release_distance - _corner_release_used)
 	if step <= 0.0:
 		return false
-	for direction in [-_heading(rotation.y) * travel_sign, _heading(rotation.y + _avoid_side * PI*0.5), _heading(rotation.y - _avoid_side * PI*0.5)]:
+	var directions := [_heading(rotation.y + _avoid_side * PI * 0.5), _heading(rotation.y - _avoid_side * PI * 0.5)]
+	if _can_start_contact_recovery():
+		directions.push_front(-_heading(rotation.y) * travel_sign)
+	for direction: Vector3 in directions:
 		var shift: Vector3 = direction * step
 		if _is_clear(rotation.y, shift) and _is_clear_from(yaw, Vector3.ZERO, shift):
 			position += shift

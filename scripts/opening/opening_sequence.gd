@@ -29,6 +29,10 @@ const DOWNSTREAM_SUBTITLE := "沿水道继续前进进入地图"
 
 enum Tutorial { NONE, FORWARD, ATTACK, TURN, SPLASH, LATERAL }
 
+signal startup_completed
+
+var staged_start := false
+
 @onready var _rescue_shot: Camera3D = $Reveal/Rescue
 @onready var _jaguar_shot: Camera3D = $Reveal/Jaguar
 @onready var _lookback_offset := _jaguar_shot.position
@@ -77,18 +81,32 @@ var _lookback_position: Vector3
 
 
 func _ready() -> void:
-	super._ready()
+	if staged_start:
+		debug_overlay.set_process(false)
+		_prepare_controls()
+		await downstream.bind_staged(self)
+		_bind_mother_actions(_downstream_mother_actions())
+	else:
+		super._ready()
 	set_physics_process(false)
 	$Bay/Routes.hide()
 	$Bay/Blocking/JaguarBank.hide()
 	$Bay/Routes/JaguarRetreat.hide()
-	rescue.bind(self)
+	if staged_start:
+		await get_tree().process_frame
+		await downstream.guard.stage_embedded_presentation()
+		await get_tree().process_frame
+	await rescue.bind(self, staged_start)
 	rescue.reset_encounter()
-	counter.bind(self)
+	if staged_start:
+		await get_tree().process_frame
+	await counter.bind(self)
 	escort.bind(self)
 	ambush.bind(self)
 	reunion.bind(self)
-	downstream.guard.bind_directed_juveniles(rescue.regrouped_juveniles())
+	if staged_start:
+		await get_tree().process_frame
+	downstream.guard.bind_directed_juveniles(rescue.regrouped_juveniles(), rescue.tegu_clips)
 	add_child(opening_juveniles)
 	opening_juveniles.bind(self)
 	_stage_calibration()
@@ -109,13 +127,22 @@ func _ready() -> void:
 	rescue.tegu_positioned.connect(_pause_for_forward)
 	rescue.mother_positioned.connect(_pause_for_attack)
 	add_child(alarm_cues)
-	alarm_cues.bind(events, $Bay/Water/Surface, _alarm_letter, debug_overlay)
+	alarm_cues.bind(events, _alarm_letter, debug_overlay)
 	flow.restart()
 	_update_controls_hint()
+	if staged_start:
+		await get_tree().process_frame
+		await $WhitewoodShoalArt.dress_opening(true)
+		debug_overlay.set_process(true)
+	startup_completed.emit()
 
 
 func _create_mother_actions() -> MotherActions:
 	downstream.bind(self)
+	return _downstream_mother_actions()
+
+
+func _downstream_mother_actions() -> MotherActions:
 	events = downstream.guard.alarm.directed_events
 	return downstream.guard.mother_actions
 
@@ -234,9 +261,12 @@ func set_jaguar_discovery_subtitle(visible: bool) -> void:
 		_objective.fade_out_subtitle()
 
 
-func show_life_failure(message: String) -> void:
-	$Overlay.show()
-	_objective.present_subtitle(message, false, false)
+func on_life_failed() -> void:
+	_camera_ready_hold.stop()
+	_clear_tutorial_pause()
+	gateway.set_process_unhandled_key_input(true)
+	_objective.present_subtitle("")
+	$Overlay.hide()
 
 
 func _in_water() -> bool:
@@ -368,6 +398,8 @@ func _stage_calibration() -> void:
 
 
 func _opening_confirmed() -> void:
+	if not downstream.guard.life.active:
+		return
 	if _jaguar_shot.current:
 		_skip_lookback_requested = true
 	elif _rescue_shot.current and _rescue_frame == _rescue_shot:
@@ -473,7 +505,6 @@ func _pause_for_tutorial(tutorial: Tutorial, prompt: String) -> void:
 		_paused_gateway_unhandled = gateway.is_processing_unhandled_key_input()
 		gateway.opening_beat_previews_blocked = true
 		gateway.set_process_unhandled_key_input(false)
-		debug_overlay.preview_input_blocked = true
 	_objective.present_subtitle(prompt)
 	_update_controls_hint()
 	if not _forward_dim.visible:
@@ -556,7 +587,6 @@ func _release_tutorial_pause() -> void:
 	if _tutorial in [Tutorial.SPLASH, Tutorial.LATERAL]:
 		gateway.opening_beat_previews_blocked = false
 		gateway.set_process_unhandled_key_input(_paused_gateway_unhandled)
-		debug_overlay.preview_input_blocked = false
 	_tutorial = Tutorial.NONE
 	var tree := get_tree()
 	tree.physics_frame.disconnect(_read_tutorial_input)
@@ -611,7 +641,7 @@ func open_encounter_area(channel: Curve3D) -> void:
 	_objective.present_subtitle("")
 	$Overlay.hide()
 	$Bay/Routes.hide()
-	debug_overlay.controls_hint = "W/S 进退 · A/D 转向 · Space 咬击 · Q 甩水 · R 重来\nF1 界面 · F2 输入 · F3 区域 · F4 俯视 · V 姿势预览 · T 校准 · M 试玩菜单"
+	debug_overlay.controls_hint = "W/S 进退 · A/D 转向 · Space 咬击 · Q 甩水 · R 回片头\nF1 界面 · F2 输入 · F3 区域 · F4 俯视 · V 姿势预览 · T 校准 · M 试玩菜单"
 	downstream.guard.open_encounter_area(channel)
 
 
@@ -627,6 +657,7 @@ func debug_text() -> String:
 func _update_gate(scope: Vector3i, prompt: String) -> void:
 	if not downstream.guard.life.active:
 		return
+	debug_overlay.set_calibration_preview(flow.expected() == &"calibration_ready", _objective.subtitle_fade_seconds)
 	_sync_downstream_gate()
 	if flow.beat == Flow.Beat.COMPLETE:
 		begin_downstream_departure()
@@ -719,7 +750,7 @@ func _update_controls_hint() -> void:
 	if not debug_overlay.visible and (not lesson_hint.is_empty() or calibration):
 		controls.text = lesson_hint if not lesson_hint.is_empty() else start_hint
 		return
-	controls.text = "F2 摄像头 · F3 USB · T 校准 · R 重来"
+	controls.text = "F2 摄像头 · F3 USB · T 校准 · R 回片头"
 	if OS.is_debug_build():
 		controls.text += "\nShift+1–9 跳幕 · Shift+0 守护副本"
 		if _preview_active and flow.beat < Flow.Beat.COMPLETE:

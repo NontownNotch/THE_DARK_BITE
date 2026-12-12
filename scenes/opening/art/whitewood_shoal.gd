@@ -16,10 +16,12 @@ var water: ShaderMaterial
 
 
 func _ready() -> void:
-	get_parent().ready.connect(_dress_opening, CONNECT_ONE_SHOT)
+	var opening := get_parent()
+	if not opening.staged_start:
+		opening.ready.connect(dress_opening, CONNECT_ONE_SHOT)
 
 
-func _dress_opening() -> void:
+func dress_opening(staged_start := false) -> void:
 	var opening := get_parent()
 	# The joined bed and water exist by the time the opening's ready signal fires.
 	var river = opening.get_node("Downstream/RiverVisuals")
@@ -42,6 +44,8 @@ func _dress_opening() -> void:
 		if prop is MeshInstance3D and String(prop.name).contains("Reed"):
 			prop.hide()
 
+	if staged_start:
+		await get_tree().process_frame
 	var terrain := opening.get_node("Bay/Terrain")
 	var bank := RiverbankShell.new(to_local(Vector3(0.0, level, 0.0)).y, _bank_character)
 	bank.add_polygon(terrain.get_node("WestBank"), self, true)
@@ -49,6 +53,8 @@ func _dress_opening() -> void:
 	for part in ["NorthwestBank", "JaguarShelf", "RefugeBed"]:
 		bank.add_polygon(terrain.get_node(part), self)
 	bank.finish(self, "OpeningRiverbanks", soil)
+	if staged_start:
+		await get_tree().process_frame
 	for region: Node3D in [$Forest/WhitewoodGrove, $Forest/JaguarShelf, $Forest/BackwaterAndReturn]:
 		Finish.seat_along_bank(region, self, bank)
 	Finish.plant_banks(self, bank, [
@@ -57,11 +63,15 @@ func _dress_opening() -> void:
 		[Vector2(17.1, 51.7), 0.88], [Vector2(-11.2, 63.5), 1.08],
 		[Vector2(-13.8, 81.0), 0.98], [Vector2(3.9, 91.0), 0.71],
 	])
-	ReturnCaveSkin.mount(self, terrain.get_node("MudBank"), terrain.get_node("MudRidge"), soil)
+	await ReturnCaveSkin.mount(self, terrain.get_node("MudBank"), terrain.get_node("MudRidge"), soil, staged_start)
+	if staged_start:
+		await get_tree().process_frame
 	_coat_ground(terrain.get_node("ShallowBed"), soil, 0.66, true)
 	_coat_ground(terrain.get_node("DeepBed"), soil, 0.92)
 	_dress_shore(bank, river, soil, bark)
 
+	if staged_start:
+		await get_tree().process_frame
 	var valley := opening.get_node("GuardReach/TerrainRoot/FloodedValleyArt")
 	var river_water = RiverWater.mount(surface, valley, opening.downstream.guard, opening, opening.downstream._seam_z)
 	water = river_water.material

@@ -36,7 +36,7 @@ config/interaction.json          调试参数/阶段阈值（如确需）
 - `mother_burst.gd`只持有限距离突进/180°快速转身与攻击缓存；Mother提供现有形状扫掠，转身额外分段查中间姿态，不改普通导航。RETURN优先清除短动作。突进期间缓存攻击档位，完成后由`take_chained_attack()`一次性取走，GameLoop仍调用既有CombatResolver，不绕过阶段/前摇/距离/冷却；校准、失焦、失联、重置清掉缓存。
 - `GameLoop` 状态：`GUARD`, `ALERT`, `APPROACH`, `DISENGAGE`, `RETURN`, 可加 `ATTACK_RECOVERY` 短暂子状态。状态变更只在一个控制器里判断。
 - `Mother` 开阔地 A/D 为渐进转向，W/S 沿实际朝向进退；中立停止追加转向，松开进退不自主移动、不追踪敌人。移动子状态为 `MANUAL/BRANCH/AVOID/BLOCKED/RETURN`，碰撞安全优先于所有移动，RETURN 优先于玩家意向。
-- T独立校准：网关调用现有Pose/手柄校准接口，发`recalibration_requested`；GameLoop仅连接`Mother.clear_motion()`。意向可选`motion_paused=true`在校准/回中期间阻止母体advance（包括RETURN），清角速度/短动作/攻击缓存，不改位置/朝向、导航路径或关卡状态。母体普通移动无缓存线速度，每帧从进退意向生成位移；冻结不把move_speed/return_speed参数设零。R仍走原reset_requested。
+- T独立校准：网关调用现有Pose/手柄校准接口，发`recalibration_requested`；GameLoop仅连接`Mother.clear_motion()`。意向可选`motion_paused=true`在校准/回中期间阻止母体advance（包括RETURN），清角速度/短动作/攻击缓存，不改位置/朝向、导航路径或关卡状态。母体普通移动无缓存线速度，每帧从进退意向生成位移；冻结不把move_speed/return_speed参数设零。完整开场与守护中的 R 由网关发出 `game_restart_requested`，GuardLoop 延后进入项目配置的启动场景。死亡末姿计时结束直接进入主菜单。原型和独立实验场景继续接收 `reset_requested`。
 - 仅在外部感知确认狭窄岔口并调用 `set_branch_context(true, left_yaw, right_yaw)` 后，A/D 才选择分支；离开须清除上下文。当前灰盒无道路感知，不伪造岔口。形状扫掠只检测现有碰撞体；局部绕行失败则停下，不宣称全局寻路。
 - 以下为原弱敌分支（开关仍默认关闭）；J11独立语义回归见JaguarIntegration。`GameLoop` 仅在低威胁逃敌、超出幼体距离阈值、玩家持续前进且实际运动朝敌人并继续远离幼体时累计追逐；中断即清零。超过追逐时长才 RETURN，进入幼体合理半径即停止，不强制回出生坐标。远处停留/侧行/主动回家不触发自主转向。
 - `Enemy` 有 `patrol/approach/flee` 行为及距离、威胁等级；可替换成更复杂 AI，不更改 InputGateway。
@@ -56,7 +56,7 @@ config/interaction.json          调试参数/阶段阈值（如确需）
 - 当前桥接发v3：Face矩阵Pitch控制forward，Pose 11/12双肩中点相对中立横向位移/固定校准肩宽控制x；Roll不控制转向，不读髋部。头/肩通道独立校准，丢脸清forward、丢肩清x；valid/calibrated为至少一通道可用，失效通道必须为0；整帧过期/相机失联两轴归零。v3必填forward，旧包forward=0；网关不使用手柄俯仰进退并屏蔽突进与手柄甩动，仅L1+R1可发quick_turn_pressed。其余v2字段：`x∈[-1,1]`、`session`、`revision`、`calibrated`、`paused`、`capture_id`、`capture_age_ms`和`sent_unix_ms`；完整规则见CONTROL_SPEC，接收器不二次肩宽归一化。
 - 可选 head_yaw_deg 由已校准且有效的面部通道发送，PoseReceiver 按 capture_id（单调采集纳秒）识别双向横摆。旧包仍可驱动原两轴。
 - 仅最新帧进入推理；接收器同时检查采集年龄、同机UTC发送到接收的年龄、接收后本地等待，总预算300ms。Python/Godot单调时钟零点不比较；UTC回跳/未来包保守失效，重复capture_id不刷新有效期，预览不参与就绪判断。
-- Python采集/识别并在内存标注缩小预览；自动启动通过127.0.0.1:5056 HTTP向Godot调试UI提供JPEG，V开关显示，独立CLI保留OpenCV窗口。不经UDP传图、不落盘；Godot不接触原始摄像头帧。失焦时网关输出零意向但保持识别/预览；回游戏仅使用新鲜输入，扳机必须先释放。F2关闭及正常退出只清理自有进程。
+- Python 采集、识别并在内存生成缩小预览。127.0.0.1:5056 HTTP 提供 `/preview.jpg`（画面与肩部、面部识别标记）和 `/camera.jpg`（纯画面）。Godot 在校准和游玩时请求 `/preview.jpg`，有新鲜帧时绘制，V 开关显示。游玩中 PoseReceiver 的整体追踪状态从正常转为丢失时打开预览，恢复时关闭自动预览。独立 CLI 的 OpenCV 窗口显示调试读数。Godot 只通过本机 HTTP 接收 JPEG，预览帧保存在内存。失焦时网关输出零意向并持续识别，回到游戏后使用新鲜输入且扳机须先释放。F2 关闭及正常退出只清理自有进程。
 - 侧向：左=-1、中立=0、右=+1（实际镜像以现场校准为准）。
 - v1兼容路径若350ms未收到有效新包，标记`tracking_lost`；v2采用上述更严格300ms总年龄预算。不追加新方向、保持已确认路线，允许键盘接管；不能保留旧非零转向速度。忽略乱序消息；协议变更同步`docs/CONTROL_SPEC.md`。
 

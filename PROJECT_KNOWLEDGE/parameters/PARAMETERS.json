@@ -3659,7 +3659,7 @@
     "chinese_name":  "白木警报字幕字像素尺寸",
     "system":  "presentation",
     "category":  "I",
-    "purpose":  "历史头顶字幕尺寸。当前用屏幕字母 A 和水纹。",
+    "purpose":  "历史头顶字幕尺寸。当前可用 F1 查看屏幕字母 A。",
     "file_path":  "scripts/opening/opening_alarm_cues.gd",
     "node_path":  "OpeningSequence/OpeningAlarmCues",
     "source_line":  68,
@@ -3678,7 +3678,7 @@
     "official_design_value":  "UNKNOWN",
     "design_status":  "DEPRECATED",
     "implementation_status":  "NOT_IMPLEMENTED",
-    "runtime_effective_value":  "历史头顶字幕尺寸。当前用屏幕字母 A 和水纹。",
+    "runtime_effective_value":  "历史头顶字幕尺寸。当前可用 F1 查看屏幕字母 A。",
     "increase_effect":  "世界空间字幕加大",
     "decrease_effect":  "世界空间字幕缩小",
     "git_commit":  "56ed4b6 + O04 workspace",
@@ -4062,27 +4062,28 @@
     "script_or_resource_property": "jaguar_warning_lead_seconds",
     "unit": "s",
     "data_type": "float",
-    "default_value": "0.6",
-    "current_implementation_value": "0.6",
+    "default_value": "3.0",
+    "current_implementation_value": "3.0",
     "minimum": "0.0",
     "maximum": "5.0",
     "step": "0.1",
     "range_scope": "Inspector 范围。运行时以实际物理帧累计到达门槛，负值等效为无等待。",
     "scene_overrides": [],
-    "official_design_value": "UNKNOWN",
-    "proposed_design_value": "0.6",
-    "design_status": "PROPOSED",
+    "official_design_value": "3.0",
+    "proposed_design_value": "N/A",
+    "design_status": "CONFIRMED",
     "implementation_status": "VERIFIED",
-    "runtime_effective_value": "默认 0.6 s。60 Hz 全流程强警报先稳定播放 37 个未暂停的采样帧，随后快转暂停。 实窗与设备 UNVERIFIED。",
+    "runtime_effective_value": "默认 3.0 s。60 Hz 完整键盘回放从强警报开始到快转暂停相隔 182 个物理帧，期间采到 181 个持续报警且未暂停的帧。实窗与设备 UNVERIFIED。",
     "increase_effect": "本段停留更长。",
     "decrease_effect": "本段更早结束。",
     "use_conditions": "第 3 幕宣布强警报后，等该既有警报真实生效。",
-    "git_commit": "O21 workspace",
-    "last_verified": "2026-12-03",
+    "git_commit": "dfa046e5 + workspace",
+    "last_verified": "2026-12-10",
     "data_source": "scripts/opening/opening_counter.gd",
     "evidence_refs": [
         "logs/agent_workflow/o21_whitewood_alarm_handoff/summary.md",
-        "logs/agent_workflow/o21_whitewood_alarm_handoff/full.log"
+        "logs/agent_workflow/o21_whitewood_alarm_handoff/full.log",
+        "logs/agent_workflow/opening_jaguar_warning_3s/ambush-engine.log"
     ],
     "formula_ids": [
         "F-FLOW-OPENING-WHITEWOOD-RESCUE",
@@ -4097,6 +4098,14 @@
             "after": "0.6",
             "reason": "豹可见且已成为实际强警报来源后，持续警报才暂停快转教学。",
             "approval": "阶段顺序按用户要求，确切时长为当前试玩值"
+        },
+        {
+            "date": "2026-12-10",
+            "git_commit": "dfa046e5 + workspace",
+            "before": "0.6",
+            "after": "3.0",
+            "reason": "延长开场强警报开始到快转提示之间的时间。",
+            "approval": "用户明确要求加长到 3 秒。"
         }
     ]
 },
@@ -41464,7 +41473,7 @@
                       }
                   ],
     "formula_ids":  [
-
+                        "F-MOVE-STEER"
                     ],
     "increase_effect":  "对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。",
     "decrease_effect":  "同上，改变前检查关联模块和边界；不猜测未确认的设计效果。",
@@ -41582,7 +41591,7 @@
                       }
                   ],
     "formula_ids":  [
-
+                        "F-MOVE-STEER"
                     ],
     "increase_effect":  "对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。",
     "decrease_effect":  "同上，改变前检查关联模块和边界；不猜测未确认的设计效果。",
@@ -42254,7 +42263,7 @@
                           "binding":  "symbol-match candidate; object identity not assumed"
                       }
                   ],
-    "formula_ids":  ["F-P14-MAIN-P07-BUOYANCY"],
+    "formula_ids":  ["F-P14-MAIN-P07-BUOYANCY", "F-MOVE-STEER"],
     "increase_effect":  "对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。",
     "decrease_effect":  "同上，改变前检查关联模块和边界；不猜测未确认的设计效果。",
     "p05_main_strategy_evidence":  {
@@ -44529,9 +44538,9 @@
         "system":  "input",
         "category":  "J",
         "purpose":  "配置启动真实输入模式；适用对象与分支见来源、使用条件和关联公式。",
-        "official_design_value":  "UNKNOWN",
+        "official_design_value":  "完整开场：true（默认摄像头）；其他入口未在本次指定",
         "current_implementation_value":  "true",
-        "runtime_effective_value":  "O01 独立入口覆盖为 false，启动实测 keyboard_demo。旧实例沿自身配置。",
+        "runtime_effective_value":  "完整开场覆写 true，无头启动 live_hardware 且 Pose 开启，F2 可回 keyboard_demo。O01/O02 继承 false，独立守护显式 false；实体设备 UNVERIFIED。",
         "unit":  "N/A（开关）",
         "data_type":  "bool",
         "default_value":  "true",
@@ -44553,9 +44562,9 @@
         "scene_name":  "N/A",
         "node_path":  "script",
         "script_or_resource_property":  "start_live",
-        "source_line":  24,
+        "source_line":  30,
         "git_commit":  "296df9b2b67526bdf9a038cf0c8d9099790445b5",
-        "last_verified":  "2026-11-15",
+        "last_verified":  "2026-12-10",
         "history":  [
                         {
                             "commit":  "60079a66a58c1dbcacd8ce3898e9727eceb1a4f6",
@@ -44566,10 +44575,11 @@
                             "operation":  "+",
                             "expression":  "true"
                         },
-                        {"date":"2026-11-21","before":"O01 无实例","after":"O01 false","reason":"灰盒单独以键盘启动","approval":"O01 工作配置，未更改默认","git_commit":"e7c5dd9 + O01 workspace"}
+                        {"date":"2026-11-21","before":"O01 无实例","after":"O01 false","reason":"灰盒单独以键盘启动","approval":"O01 工作配置，未更改默认","git_commit":"e7c5dd9 + O01 workspace"},
+                        {"date":"2026-12-10","before":"完整开场继承 false","after":"完整开场显式 true","reason":"首幕默认使用摄像头","approval":"用户明确指定完整开场默认摄像头","git_commit":"dfa046e5e4dfc3551443f49e1be0ac7c72dfb6d4 + workspace"}
                     ],
-        "design_status":  "UNKNOWN",
-        "implementation_status":  "IMPLEMENTED",
+        "design_status":  "CONFIRMED",
+        "implementation_status":  "VERIFIED",
         "notes":  [
                       "@export",
                       "",
@@ -44578,7 +44588,9 @@
                       "affected_modules含同名词法候选；确认的跨模块计算以formula_ids/calculation_dependencies及已审计覆盖说明为准。"
                   ],
         "scene_overrides":  [
-                                {"file":"scenes/opening/opening_bay.tscn","node_path":"Bay/InputGateway","property":"start_live","value":false,"line":532,"binding":"O01 独立场景明确覆盖，运行启动实测 keyboard_demo"}
+                                {"file":"scenes/opening/opening_bay.tscn","node_path":"Bay/InputGateway","property":"start_live","value":false,"line":541,"binding":"O01 独立场景明确覆盖，O02 继承，以键盘启动"},
+                                {"file":"scenes/opening/opening_sequence.tscn","node_path":"Bay/InputGateway","property":"start_live","value":true,"line":27,"binding":"完整开场覆盖浅湾继承值，无头启动验证，摄像头实机 UNVERIFIED"},
+                                {"file":"scenes/guard_loop/main_guard.tscn","node_path":"InputGateway","property":"start_live","value":false,"line":54,"binding":"独立守护显式配置，静态核对"}
                             ],
         "runtime_assignments":  [
                                     {
@@ -44591,7 +44603,7 @@
         "use_sites":  [
                           {
                               "file":  "scripts/core/input_gateway.gd",
-                              "line":  54,
+                              "line":  89,
                               "text":  "set_live(start_live)",
                               "binding":  "symbol-match candidate; object identity not assumed"
                           },
@@ -102321,6 +102333,40 @@
     "use_sites": [{"file": "scripts/guard_loop/guard_loop.gd", "property": "mother_p06_body_width_scale", "detail": "G01 默认 0.65，无场景覆盖。"}]
 },
 {
+    "parameter_id": "PAR-MOTHER-GUARD-SHORE-STALL-SECONDS",
+    "chinese_name": "守护前进脱困等待时间",
+    "english_name": "shore_stall_seconds",
+    "system": "mother",
+    "category": "G",
+    "purpose": "持续给前进意向且水平净位移不足碰撞余量时，达到该时间才允许自动后退脱困。",
+    "official_design_value": "UNKNOWN",
+    "current_implementation_value": "0.2",
+    "runtime_effective_value": "独立守护键盘夹具运行值 0.2 s，按物理帧累加。",
+    "unit": "s",
+    "data_type": "float",
+    "default_value": "0.2",
+    "minimum": "0.05",
+    "maximum": "0.5",
+    "range_scope": "Inspector 编辑范围，运行代码直接比较计时。",
+    "step": "0.01",
+    "formula": "F-MOVE-STEER",
+    "formula_ids": ["F-MOVE-STEER"],
+    "calculation_dependencies": ["PAR-MOTHER-MOTHER-COLLISION_MARGIN"],
+    "use_conditions": "受水域约束的物理游泳，持续前进且处于非分支、非自主返回的普通移动。",
+    "affected_modules": ["scripts/behavior/mother.gd", "scripts/animal/main_mother_avoidance.gd"],
+    "data_source": "2026-12-10 守护贴岸误后退修复",
+    "file_path": "scripts/animal/main_mother_avoidance.gd",
+    "node_path": "script",
+    "script_or_resource_property": "shore_stall_seconds",
+    "source_line": 4,
+    "git_commit": "dfa046e + workspace",
+    "last_verified": "2026-12-10",
+    "history": [{"date": "2026-12-10", "before": "单帧受阻可立即后退", "after": "0.2 s", "reason": "允许普通地形擦碰继续侧滑和转向，持续无水平进展才脱困", "approval": "当前实现选择，正式值未确认", "git_commit": "dfa046e + workspace"}],
+    "design_status": "UNKNOWN",
+    "implementation_status": "VERIFIED",
+    "verification_scope": "四条真实物理帧键盘回放观察前进后立即后退次数，含旧行为对照。实际玩家点位、画面和设备 UNVERIFIED。"
+},
+{
     "parameter_id": "PAR-MOTHER-GUARD-SWIM-TORSO-CHAMFER-FRACTION",
     "chinese_name": "守护游泳躯干上角削边比例",
     "english_name": "SWIM_TORSO_CHAMFER_FRACTION",
@@ -107997,6 +108043,202 @@
     "verification_scope": "同一守护副本控制母体跨区，检查群体间距变化。窗口观感 UNVERIFIED。见 logs/agent_workflow/g02_mother_bias/。"
 },
 {
+    "parameter_id": "PAR-PRESENTATION-GUARD-DEATH-SLOW-MOTION-RATE",
+    "chinese_name": "守护死亡特写结束速度",
+    "english_name": "death_slow_motion_rate",
+    "system": "presentation",
+    "category": "I",
+    "official_design_value": "UNKNOWN",
+    "data_type": "float",
+    "minimum": 0.1,
+    "maximum": 1.0,
+    "range_scope": "Inspector。执行时使用导出的速率。",
+    "step": 0.01,
+    "formula_ids": [
+        "F-G02-GUARD-DEATH-POSE"
+    ],
+    "calculation_dependencies": [],
+    "scene_name": "main_guard.tscn / opening_sequence.tscn",
+    "node_path": "GuardLoop",
+    "git_commit": "dfa046e + 工作区",
+    "last_verified": "2026-12-10",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "design_status": "PROPOSED",
+    "purpose": "死亡动作随播放进度从原速渐降至特写结束速度。",
+    "increase_effect": "结束速度更接近原速。",
+    "decrease_effect": "渐慢更明显，特写播完需要更久。",
+    "proposed_design_value": "0.35",
+    "current_implementation_value": "0.35",
+    "default_value": "0.35",
+    "runtime_effective_value": "独立和合场守护使用 0.35 倍作为曲线末端。",
+    "unit": "ratio",
+    "use_conditions": "母体或被选中幼体死亡，且现有死亡表现可用。",
+    "affected_modules": [
+        "scripts/guard_loop/guard_loop.gd",
+        "scripts/guard_loop/juvenile_water_visual.gd",
+        "scripts/animal/skeletal_animation_driver.gd"
+    ],
+    "data_source": "2026-12-10 死亡特写与慢动作需求。具体速率待试玩。",
+    "file_path": "scripts/guard_loop/guard_loop.gd",
+    "script_or_resource_property": "death_slow_motion_rate",
+    "source_line": 41,
+    "use_sites": [
+        {
+            "file": "scripts/guard_loop/guard_loop.gd",
+            "node": "GuardLoop",
+            "property": "_advance_death_view"
+        }
+    ],
+    "history": [
+        {
+            "date": "2026-12-10",
+            "git_commit": "dfa046e + 工作区",
+            "before": "1.0 倍全程",
+            "after": "1.0 → 0.35 倍",
+            "reason": "致命命中切特写后逐渐放慢死亡过程。",
+            "approval": "PROPOSED，具体速率待试玩。"
+        }
+    ],
+    "implementation_status": "VERIFIED",
+    "verification_scope": "Godot 4.7.2 无头逐帧核对渐慢、末姿及重开。编辑器观感、设备 UNVERIFIED。证据见 logs/agent_workflow/guard_death_view/。"
+},
+{
+    "parameter_id": "PAR-PRESENTATION-GUARD-DEATH-FINAL-HOLD-SECONDS",
+    "chinese_name": "守护死亡末姿停留时长",
+    "english_name": "death_final_hold_seconds",
+    "system": "presentation",
+    "category": "I",
+    "official_design_value": "UNKNOWN",
+    "data_type": "float",
+    "minimum": 0.0,
+    "maximum": 10.0,
+    "range_scope": "Inspector 建议上界 10 秒，允许更大值。",
+    "step": 0.1,
+    "formula_ids": [
+        "F-G02-GUARD-DEATH-POSE"
+    ],
+    "calculation_dependencies": [],
+    "scene_name": "main_guard.tscn / opening_sequence.tscn",
+    "node_path": "GuardLoop",
+    "git_commit": "dfa046e + 工作区",
+    "last_verified": "2026-12-10",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "design_status": "PROPOSED",
+    "purpose": "死亡动作结束后保留末姿，到期回主菜单。",
+    "increase_effect": "末姿展示更久。",
+    "decrease_effect": "更快回主菜单。",
+    "proposed_design_value": "3.0",
+    "current_implementation_value": "3.0",
+    "default_value": "3.0",
+    "runtime_effective_value": "独立和合场守护使用默认 3.0 s。按 R 可中断回放并重播启动片头。",
+    "unit": "s",
+    "use_conditions": "当前游玩场景中的幼体或母体死亡特写到达末姿。",
+    "affected_modules": [
+        "scripts/guard_loop/guard_loop.gd"
+    ],
+    "data_source": "2026-12-10 用户要求死亡回放结束后停留几秒，再回主菜单。具体秒数待确认。",
+    "file_path": "scripts/guard_loop/guard_loop.gd",
+    "script_or_resource_property": "death_final_hold_seconds",
+    "source_line": 43,
+    "use_sites": [
+        {
+            "file": "scripts/guard_loop/guard_loop.gd",
+            "node": "GuardLoop",
+            "property": "_advance_death_view"
+        }
+    ],
+    "history": [
+        {
+            "date": "2026-12-10",
+            "git_commit": "dfa046e + 工作区",
+            "before": "持续停在末姿",
+            "after": "3.0 s 后返回主菜单",
+            "reason": "死亡回放播完后留时间看清末姿。",
+            "approval": "PROPOSED，具体秒数待确认。"
+        }
+    ],
+    "implementation_status": "VERIFIED",
+    "verification_scope": "Godot 4.7.2 无头 60 Hz。独立守护母体与完整开场幼体完整回放，末姿 3 s 后自动回主菜单，R 可中途返回。实窗和设备 UNVERIFIED。见 logs/agent_workflow/round_main_menu/。"
+},
+{
+    "parameter_id": "PAR-PRESENTATION-GUARD-DEATH-TINT-COLOR",
+    "chinese_name": "守护死亡特写橙色叠层",
+    "english_name": "death_tint_color",
+    "system": "presentation",
+    "category": "I",
+    "official_design_value": "UNKNOWN",
+    "data_type": "Color",
+    "minimum": "N/A",
+    "maximum": "N/A",
+    "range_scope": "Inspector RGBA。曲线将透明度从 0 推进至配置的 A 通道值。",
+    "step": "N/A",
+    "formula_ids": [
+        "F-G02-GUARD-DEATH-POSE"
+    ],
+    "calculation_dependencies": [],
+    "scene_name": "main_guard.tscn / opening_sequence.tscn",
+    "node_path": "GuardLoop",
+    "git_commit": "dfa046e + 工作区",
+    "last_verified": "2026-12-10",
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "design_status": "PROPOSED",
+    "purpose": "让橙色全屏叠层随死亡回放加深，并在末姿保持半透明。",
+    "increase_effect": "提高 A 通道会加深末姿上的橙色。",
+    "decrease_effect": "降低 A 通道会让底下的画面更清楚。",
+    "proposed_design_value": "RGBA (0.90, 0.30, 0.05, 0.22)",
+    "current_implementation_value": "RGBA (0.90, 0.30, 0.05, 0.22)",
+    "default_value": "RGBA (0.90, 0.30, 0.05, 0.22)",
+    "runtime_effective_value": "叠层由全透明渐至 22% 不透明，随末姿保持至重开。",
+    "unit": "RGBA",
+    "use_conditions": "幼体或母体进入死亡特写。",
+    "affected_modules": [
+        "scripts/guard_loop/guard_loop.gd",
+        "scripts/guard_loop/guard_death_view.gd"
+    ],
+    "data_source": "2026-12-10 死亡回放的半透明橙色需求。具体配色待试玩。",
+    "file_path": "scripts/guard_loop/guard_loop.gd",
+    "script_or_resource_property": "death_tint_color",
+    "source_line": 42,
+    "use_sites": [
+        {
+            "file": "scripts/guard_loop/guard_death_view.gd",
+            "node": "GuardDeathView",
+            "property": "frame"
+        }
+    ],
+    "history": [
+        {
+            "date": "2026-12-10",
+            "git_commit": "dfa046e + 工作区",
+            "before": "无叠层",
+            "after": "橙色叠层 A 从 0 渐至 0.45",
+            "reason": "让死亡特写慢动作伴随橙色渐深。",
+            "approval": "PROPOSED，具体配色待试玩。"
+        },
+        {
+            "date": "2026-12-10",
+            "git_commit": "dfa046e + 工作区",
+            "before": "末姿 A = 0.45",
+            "after": "末姿 A = 0.32",
+            "reason": "按用户要求提高死亡特写的橙色通透度。",
+            "approval": "更透明已确认，具体通道值 PROPOSED。"
+        },
+        {
+            "date": "2026-12-10",
+            "git_commit": "dfa046e + 工作区",
+            "before": "末姿 A = 0.32",
+            "after": "末姿 A = 0.22",
+            "reason": "按最新要求进一步降低死亡特写橙色不透明度。",
+            "approval": "更透明已确认，具体通道值 PROPOSED。"
+        }
+    ],
+    "implementation_status": "VERIFIED",
+    "verification_scope": "Godot 4.7.2 无头验证死亡回放和重开。实窗夹具验证 22% 末姿不透明度、CRT 扫描线与颗粒。编辑器观感、设备 UNVERIFIED。证据见 logs/agent_workflow/guard_death_tint_22/。"
+},
+{
     "parameter_id": "PAR-PRESENTATION-GUARD-JUVENILE-DEATH-SECONDS",
     "chinese_name": "幼体倒下时长",
     "system": "presentation",
@@ -108022,7 +108264,7 @@
     "proposed_design_value": "1.35",
     "current_implementation_value": "1.35",
     "default_value": "1.35",
-    "runtime_effective_value": "首只幼体在 1.35 s 后保持末姿。",
+    "runtime_effective_value": "动画时钟达到 1.35 s 后保持末姿。特写经过时间受慢动作影响。",
     "unit": "s",
     "use_conditions": "致命接触选中水中的幼体。",
     "affected_modules": [
@@ -108036,7 +108278,12 @@
         {
             "file": "scripts/guard_loop/juvenile_water_visual.gd",
             "node": "JuvenileVisual",
-            "property": "_advance_death"
+            "property": "advance_death"
+        },
+        {
+            "file": "scripts/guard_loop/guard_loop.gd",
+            "node": "GuardLoop",
+            "property": "_advance_death_view"
         }
     ],
     "history": [
@@ -108047,10 +108294,18 @@
             "after": "1.35",
             "reason": "从命中时的姿势过渡为末姿。",
             "approval": "PROPOSED，窗口观感待确认"
+        },
+        {
+            "date": "2026-12-10",
+            "git_commit": "dfa046e + 工作区",
+            "before": "1.35 s 按原速推进",
+            "after": "1.35 s 动画时长，按特写局部时钟推进",
+            "reason": "播放侧倒时渐慢。",
+            "approval": "原动画时长沿用，慢动作速率 PROPOSED。"
         }
     ],
     "implementation_status": "VERIFIED",
-    "verification_scope": "守护副本首只幼体侧倒及末姿留帧。窗口观感 UNVERIFIED。证据见 logs/agent_workflow/g02_death/。"
+    "verification_scope": "守护首只和末只幼体及完整开场的特写与末姿。编辑器观感、设备 UNVERIFIED。证据见 logs/agent_workflow/guard_death_view/。"
 },
 {
     "parameter_id": "PAR-PRESENTATION-GUARD-JUVENILE-DEATH-ROLL-RAD",
@@ -108246,7 +108501,7 @@
     "proposed_design_value": "2.2",
     "current_implementation_value": "2.2",
     "default_value": "2.2",
-    "runtime_effective_value": "守护副本由 P06 继承 P04，采样结束帧时长封顶于 2.2 s。",
+    "runtime_effective_value": "P06 继承 P04，动画时钟达到 2.2 s 后保持末姿。特写经过时间受慢动作影响。",
     "unit": "s",
     "use_conditions": "守护副本母体死亡。",
     "affected_modules": [
@@ -108261,7 +108516,7 @@
         {
             "file": "scripts/guard_loop/guard_loop.gd",
             "node": "GuardLoop",
-            "property": "_advance_mother_death"
+            "property": "_advance_death_view"
         },
         {
             "file": "scripts/animal/skeletal_animation_driver.gd",
@@ -108277,10 +108532,18 @@
             "after": "2.2 s（守护副本使用）",
             "reason": "用既有死亡段而保留其末帧。",
             "approval": "沿用既有资源，窗口观感待确认"
+        },
+        {
+            "date": "2026-12-10",
+            "git_commit": "dfa046e + 工作区",
+            "before": "2.2 s 按原速采样",
+            "after": "2.2 s 动画时长，按特写局部时钟采样",
+            "reason": "播放母体倒下时渐慢。",
+            "approval": "原动画时长沿用，慢动作速率 PROPOSED。"
         }
     ],
     "implementation_status": "VERIFIED",
-    "verification_scope": "P06 继承值无死亡片段覆盖。母体在水中和岸上的致命接触都完成片段。窗口观感 UNVERIFIED。证据见 logs/agent_workflow/g02_death/。"
+    "verification_scope": "P06 继承值无死亡片段覆盖。守护水中、岸上以及合场守护母体的特写与末姿。编辑器观感、设备 UNVERIFIED。证据见 logs/agent_workflow/guard_death_view/。"
 },
 {
     "parameter_id": "PAR-FLOW-GUARD-WEAK-RESPITE-SECONDS",
@@ -112245,6 +112508,151 @@
             "after": "5.0",
             "reason": "登记既有跨区时长；开场投影灯直接沿用单次平滑缓动。",
             "approval": "PROPOSED"
+        }
+    ]
+},
+{
+    "parameter_id": "PAR-PRESENTATION-MAIN-MENU-MUSIC-VOLUME-DB",
+    "chinese_name": "主菜单音乐播放增益",
+    "english_name": "volume_db",
+    "system": "presentation",
+    "category": "I",
+    "purpose": "设置主菜单音乐循环播放与淡出的起始增益。",
+    "official_design_value": "-6.0",
+    "design_status": "CONFIRMED",
+    "implementation_status": "VERIFIED",
+    "default_value": "0.0",
+    "current_implementation_value": "-6.0",
+    "runtime_effective_value": "主菜单场景的 Music 覆盖为 -6.0 dB，淡出阶段以线性增益逐步归零，回主菜单时重建播放器。",
+    "unit": "dB",
+    "data_type": "float",
+    "minimum": "UNKNOWN",
+    "maximum": "UNKNOWN",
+    "step": "N/A",
+    "range_scope": "AudioStreamPlayer 的场景属性。",
+    "use_conditions": "主菜单与开场交接等待阶段。",
+    "formula_ids": ["F-MAIN-MENU-MUSIC-FADE"],
+    "calculation_dependencies": [],
+    "affected_modules": ["scenes/ui/main_menu.tscn", "scripts/ui/main_menu.gd"],
+    "data_source": "2026-12-10 用户要求主菜单音量减小 6 dB。",
+    "file_path": "scenes/ui/main_menu.tscn",
+    "scene_name": "main_menu.tscn",
+    "node_path": "Music",
+    "script_or_resource_property": "volume_db",
+    "source_line": 34,
+    "scene_overrides": [
+        {"scene": "scenes/ui/main_menu.tscn", "node": "Music", "value": "-6.0"}
+    ],
+    "runtime_assignments": ["开场就绪后，通过 volume_linear 向零缓动。"],
+    "git_commit": "WORKTREE@dfa046e",
+    "last_verified": "2026-12-10",
+    "verification_scope": "Godot 无头与 GL 渲染检查主菜单播放及返回后的 -6 dB。实体设备听感 UNVERIFIED。",
+    "history": [
+        {
+            "date": "2026-12-10",
+            "commit": "WORKTREE@dfa046e",
+            "before": "0.0",
+            "after": "-6.0",
+            "reason": "按用户要求降低主菜单的整体声音。",
+            "approval": "CONFIRMED"
+        }
+    ]
+},
+{
+    "parameter_id": "PAR-PRESENTATION-MAIN-MENU-MUSIC-FADE-SECONDS",
+    "chinese_name": "主菜单音乐淡出时长",
+    "english_name": "opening_music_fade_seconds",
+    "system": "presentation",
+    "category": "I",
+    "purpose": "开场初始化完成后、揭开菜单画面前，将菜单音乐淡到静音。",
+    "official_design_value": "约 1.0",
+    "design_status": "CONFIRMED",
+    "implementation_status": "VERIFIED",
+    "default_value": "1.0",
+    "current_implementation_value": "1.0",
+    "runtime_effective_value": "开场就绪后以 1.0 s 淡出，使用不受游戏时间倍率影响的缓动。",
+    "unit": "s",
+    "data_type": "float",
+    "minimum": "UNKNOWN",
+    "maximum": "UNKNOWN",
+    "step": "N/A",
+    "range_scope": "MainMenu 的导出属性。",
+    "use_conditions": "从主菜单切换至完整开场。",
+    "formula_ids": ["F-MAIN-MENU-MUSIC-FADE"],
+    "calculation_dependencies": [],
+    "affected_modules": ["scripts/ui/main_menu.gd"],
+    "data_source": "2026-12-10 用户要求加载开场过程中约一秒淡出。",
+    "file_path": "scripts/ui/main_menu.gd",
+    "scene_name": "main_menu.tscn",
+    "node_path": "script",
+    "script_or_resource_property": "opening_music_fade_seconds",
+    "source_line": 5,
+    "scene_overrides": [],
+    "runtime_assignments": [],
+    "git_commit": "WORKTREE@dfa046e",
+    "last_verified": "2026-12-10",
+    "verification_scope": "Godot 无头与 GL 渲染确认约一秒淡出，结束时撤去菜单画面。实体设备听感 UNVERIFIED。见 logs/agent_workflow/menu_music_fade/。",
+    "history": [
+        {
+            "date": "2026-12-10",
+            "commit": "WORKTREE@dfa046e",
+            "before": "直接停止",
+            "after": "1.0 s",
+            "reason": "保留加载时音乐，并在画面揭示前柔和收尾。",
+            "approval": "CONFIRMED"
+        }
+    ]
+},
+{
+    "parameter_id": "PAR-PRESENTATION-GAMEPLAY-AMBIENCE-VOLUME-DB",
+    "chinese_name": "游戏环境音增益",
+    "english_name": "ambience_volume_db",
+    "system": "presentation",
+    "category": "I",
+    "purpose": "统一设置开场及守护的林风与夜林循环音量。",
+    "official_design_value": "-18.0",
+    "design_status": "CONFIRMED",
+    "implementation_status": "VERIFIED",
+    "default_value": "-18.0",
+    "current_implementation_value": "-18.0",
+    "runtime_effective_value": "两路播放器在游戏场景就绪、菜单遮罩退场后设为 -18.0 dB 并开始播放。",
+    "unit": "dB",
+    "data_type": "float",
+    "minimum": "UNKNOWN",
+    "maximum": "UNKNOWN",
+    "step": "N/A",
+    "range_scope": "两路游戏环境音共用的增益。",
+    "use_conditions": "完整开场及守护的游戏场景。",
+    "formula_ids": [],
+    "calculation_dependencies": [],
+    "affected_modules": ["scenes/guard_loop/main_guard.tscn", "scripts/guard_loop/guard_loop.gd"],
+    "data_source": "2026-12-10 用户要求游戏环境音从 -12 dB 再降低 6 dB。",
+    "file_path": "scripts/guard_loop/guard_loop.gd",
+    "scene_name": "main_guard.tscn",
+    "node_path": "script",
+    "script_or_resource_property": "ambience_volume_db",
+    "source_line": 45,
+    "scene_overrides": [],
+    "runtime_assignments": ["_start_ambience 将导出的 ambience_volume_db 赋给 ForestWind 与 ForestNight 的 volume_db。"],
+    "git_commit": "WORKTREE@dfa046e",
+    "last_verified": "2026-12-10",
+    "verification_scope": "Godot 4.7.2 无头导入及开场、独立守护的两路播放增益检查 4/4。菜单时序沿用上一轮 27/27 的证据。实体听感 UNVERIFIED。见 logs/agent_workflow/gameplay_ambience_gain/。",
+    "history": [
+        {
+            "date": "2026-12-10",
+            "commit": "WORKTREE@dfa046e",
+            "before": "0.0（播放器默认增益）",
+            "after": "-12.0",
+            "reason": "按用户要求降低两路游戏环境音，并等到游戏画面显示后播放。",
+            "approval": "CONFIRMED"
+        },
+        {
+            "date": "2026-12-10",
+            "commit": "WORKTREE@dfa046e",
+            "before": "-12.0",
+            "after": "-18.0",
+            "reason": "按用户要求将两路游戏环境音再降低 6 dB。",
+            "approval": "CONFIRMED"
         }
     ]
 }

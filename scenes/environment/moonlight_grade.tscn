@@ -1,0 +1,58 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" uid="uid://4wtcme71riru" path="res://scenes/environment/moonlight_grade.gdshader" id="1_grade"]
+[ext_resource type="Script" uid="uid://cpml7ky6h5dhk" path="res://scenes/environment/lens_distortion.gd" id="2_lens"]
+[ext_resource type="Shader" uid="uid://d4b6j4t5on73o" path="res://scenes/environment/lens_distortion.gdshader" id="3_lens"]
+[ext_resource type="Shader" path="res://scenes/environment/film_grain.gdshader" id="4_grain"]
+
+[sub_resource type="ShaderMaterial" id="MoonlightMaterial"]
+shader = ExtResource("1_grade")
+
+[sub_resource type="ShaderMaterial" id="LensMaterial"]
+shader = ExtResource("3_lens")
+
+[sub_resource type="ShaderMaterial" id="FilmGrainMaterial"]
+shader = ExtResource("4_grain")
+
+[node name="MoonlightGrade" type="CanvasLayer"]
+layer = -1
+
+[node name="Grade" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+material = SubResource("MoonlightMaterial")
+
+[node name="LensDistortion" type="CanvasLayer" parent="."]
+layer = 1025
+script = ExtResource("2_lens")
+
+[node name="CompositedFrame" type="BackBufferCopy" parent="LensDistortion"]
+copy_mode = 2
+
+[node name="Lens" type="ColorRect" parent="LensDistortion"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+material = SubResource("LensMaterial")
+
+[node name="FilmGrain" type="CanvasLayer" parent="."]
+layer = 1027
+
+[node name="FinalFrame" type="BackBufferCopy" parent="FilmGrain"]
+copy_mode = 2
+
+[node name="Grain" type="ColorRect" parent="FilmGrain"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+material = SubResource("FilmGrainMaterial")

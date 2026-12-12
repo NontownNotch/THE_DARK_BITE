@@ -16,6 +16,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var bay = Opening.instantiate()
+	bay.get_node("Bay/InputGateway").start_live = false
 	root.add_child(bay)
 	bay.rescue.set_physics_process(false) # This test supplies its own encounter edges.
 	bay.events.danger_changed.connect(func(event): _danger.append(event))
@@ -37,18 +38,16 @@ func _run() -> void:
 	_check(bay.report_juvenile_danger(alarm, &"first", juvenile, threat, point, true, "白木旁的幼体"), "danger activates by keyboard")
 	var rescue: Vector3i = bay.flow.ticket()
 	_check(rescue.y == bay.Flow.Beat.RESCUE and _danger.size() == 1, "one accepted danger advances without a hand controller or sound")
-	var marker: Node3D = cues._markers.get(juvenile.get_instance_id(), {}).get("marker")
-	_check(marker != null and marker.visible and marker.global_position == point
-		and marker.get_child_count() == 1 and marker.get_child(0) is MeshInstance3D
-		and not bay._alarm_letter.visible and bay._alarm_letter.text == "A"
-		and not cues._markers.has(other.get_instance_id()), "the ripple appears with the HUD letter hidden")
+	_check(cues.has_individual_alarm() and cues.get_child_count() == 0
+		and not bay._alarm_letter.visible and bay._alarm_letter.text == "A",
+		"the straggler alarm creates no world geometry and keeps its letter hidden by default")
 	var toggle_ui := InputEventKey.new()
 	toggle_ui.pressed = true
 	toggle_ui.keycode = KEY_F1
 	bay.debug_overlay._input(toggle_ui)
 	_check(bay._alarm_letter.visible, "F1 reveals the active alarm letter")
 	bay.debug_overlay._input(toggle_ui)
-	_check(not bay._alarm_letter.visible and marker.visible, "F1 hides the letter while the world alarm stays active")
+	_check(not bay._alarm_letter.visible and cues.has_individual_alarm(), "F1 hides the letter while the alarm stays active")
 	_check(not _danger.is_empty() and _danger[0].juvenile == juvenile and _danger[0].threat == threat
 		and _danger[0].position == point and _danger[0].is_read_only(), "one immutable event includes juvenile, threat and origin")
 	await round_alarm.frame_resolved
@@ -61,7 +60,8 @@ func _run() -> void:
 		and not bay.report_juvenile_danger(alarm, &"old_beat", juvenile, threat, point, false, "白木旁的幼体"), "duplicate and previous-beat edges rejected")
 	_check(bay.report_juvenile_danger(rescue, &"second", other, threat, other.global_position, true, "另一只幼体"), "a second individual can alert")
 	_check(bay.report_juvenile_danger(rescue, &"first_end", juvenile, threat, point, false, "白木旁的幼体")
-		and not cues._markers.has(juvenile.get_instance_id()) and cues._markers.has(other.get_instance_id()), "clear removes only the matching juvenile cue")
+		and bay.events.active_dangers().size() == 1 and bay.events.active_dangers()[0].juvenile == other
+		and cues.has_individual_alarm(), "clear removes only the matching juvenile alarm")
 	_check(_danger.size() == 3 and not _danger[2].active and _danger[2].juvenile == juvenile
 		and _danger[2].threat == threat and _danger[2].position == point, "clear preserves the full danger context")
 	await round_alarm.frame_resolved
@@ -80,7 +80,7 @@ func _run() -> void:
 	await _tap(KEY_R)
 	await _tap(KEY_ENTER)
 	var next_alarm: Vector3i = bay.flow.ticket()
-	_check(cues._markers.is_empty() and not bay._alarm_letter.visible
+	_check(not cues.has_individual_alarm() and not bay._alarm_letter.visible
 		and bay.feedback.history.is_empty() and bay.noise.last_event.is_empty()
 		and round_alarm.species == &"" and not guard._outline.visible
 		and guard.spatial_hearing.source == &"", "restart clears the shared alarm, cue, feedback and noise")
@@ -101,8 +101,8 @@ func _run() -> void:
 		and bay.noise.emitted_count == 0, "shared audio locates the juvenile without changing flow or AI hearing")
 	guard.juvenile_alarm_sound = null
 	await round_alarm.frame_resolved
-	_check(not guard.spatial_hearing.playing and cues._markers.has(juvenile.get_instance_id()) and _outlined(guard) == 1,
-		"muting the shared alarm clip preserves both visual cues")
+	_check(not guard.spatial_hearing.playing and cues.has_individual_alarm() and _outlined(guard) == 1,
+		"muting the shared alarm clip preserves the outline and availability of the debug letter")
 	_check(bay.report_juvenile_danger(next_rescue, &"audible_second", other, threat, other.global_position, true, "另一只幼体", 3.0)
 		and bay.noise.emitted_count == 1 and bay.noise.last_event.type == "OFFSPRING_WARNING"
 		and bay.noise.last_event.opening_ticket == next_rescue
@@ -111,7 +111,7 @@ func _run() -> void:
 		and _sight.back() == &"jaguar_discovered", "new round starts with fresh sight state")
 	for result in [&"tegu_approached", &"tegu_hit", &"tegu_withdrawn", &"juveniles_regrouped"]:
 		bay.flow.report(bay.flow.ticket(), result, result)
-	_check(cues._markers.is_empty() and not bay._alarm_letter.visible
+	_check(not cues.has_individual_alarm() and not bay._alarm_letter.visible
 		and bay.noise.last_event.is_empty(), "leaving rescue clears leftover cues and old alarm noise")
 	await round_alarm.frame_resolved
 	_check(round_alarm.species == &"" and _outlined(guard) == 0 and not bay.counter.jaguar.visible,

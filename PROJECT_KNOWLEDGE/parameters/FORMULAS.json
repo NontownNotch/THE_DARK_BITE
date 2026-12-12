@@ -451,7 +451,7 @@
     "rounding": "距离以米计，时间以秒计。扇形总角度减半再从度换成弧度。逐物理帧跨过相应边界时结算，无整米取整。",
     "limits": "前进和扑行系数限幅 [0,1]。入水和恢复要求深度为正，且不超过参考深度加现有碰撞余量。",
     "use_conditions": "独立开场第 3–5 幕。旧关沿用原实例值和判定。",
-    "example": "母鳄吻端 3.5875 m + 扫掠半径 0.40 m + 豹碰撞半径 0.35 m = 4.3375 m。回放停点根距 4.3275 m，豹到母鳄躯干前缘 2.5787 m，属于豹的 2.80 m 范围。扑行 0.40 s × 1.2 m/s = 0.48 m，蓄力 0.25 s。侧退计划速度 1.60 m ÷ 0.45 s ≈ 3.56 m/s。O06 一条回放路线使用备用目标后，实际恢复点到豹眼由约 4.154 m 变为约 3.195 m，符合原射程 4.0 m。 O21 当前安静时长 2.0 s，强警报前置 0.6 s。 O23 吻端前向扩至 0.65 m，母鳄正前估距为 4.5875 m。实际停点仍取双方伸及距离的较小值。",
+    "example": "母鳄吻端 3.5875 m + 扫掠半径 0.40 m + 豹碰撞半径 0.35 m = 4.3375 m。回放停点根距 4.3275 m，豹到母鳄躯干前缘 2.5787 m，属于豹的 2.80 m 范围。扑行 0.40 s × 1.2 m/s = 0.48 m，蓄力 0.25 s。侧退计划速度 1.60 m ÷ 0.45 s ≈ 3.56 m/s。O06 一条回放路线使用备用目标后，实际恢复点到豹眼由约 4.154 m 变为约 3.195 m，符合原射程 4.0 m。 安静时长 2.0 s，强警报前置 3.0 s（60 Hz 下为 180 个累计步）。 O23 吻端前向扩至 0.65 m，母鳄正前估距为 4.5875 m。实际停点仍取双方伸及距离的较小值。",
     "sources": "scenes/opening/opening_sequence.tscn / scenes/opening/opening_bay.tscn / resources/animal/jaguar_p09_v1.tres / scripts/opening/opening_sequence.gd / scripts/opening/opening_counter.gd / scripts/opening/opening_jaguar.gd / scripts/animal/main_mother_motor.gd / tests/opening_rescue_test.gd / tests/opening_escort_test.gd / scripts/guard_loop/guard_alarm.gd / tests/opening_ambush_test.gd / logs/agent_workflow/o21_whitewood_alarm_handoff/summary.md / resources/animal/guard_mother_bite_settings.tres / logs/agent_workflow/o23_mother_bite_reach/summary.md",
     "parameter_ids": [
         "PAR-FLOW-OPENING-JAGUAR-LAUNCH-POSITION",
@@ -484,7 +484,7 @@
         "PAR-FLOW-OPENING-JAGUAR-WARNING-LEAD-SECONDS"
     ],
     "design_status": "PROPOSED",
-    "runtime_status": "60 Hz 开场回放实测水咬闭颌与接触对齐、未出手约 2 s 后直接反击。窗口内出手时，原定截止时点可以跨过，豹要等母鳄完成收招。实际前向接触被拒绝。人工画面与设备 UNVERIFIED。 O21 60 Hz 全流程验证 123 帧弱警报结束到强警报间隔，以及 37 帧未暂停强警报。实窗和设备 UNVERIFIED。",
+    "runtime_status": "60 Hz 开场回放实测水咬闭颌与接触对齐、未出手约 2 s 后直接反击。窗口内出手时，原定截止时点可以跨过，豹要等母鳄完成收招。实际前向接触被拒绝。人工画面与设备 UNVERIFIED。 O21 曾验证 123 帧解警至强警报间隔及 37 帧未暂停强警报。2026-12-10 在 60 Hz 完整回放再次测得 123 帧解警至强警报间隔，以及新时长下 181 帧未暂停强警报。实窗和设备 UNVERIFIED。",
     "explanation": "白木解警且幼体归队后先留出安静间隔。豹现身后产生强警报，实际报警持续达到提示时长后才暂停快转。"
 },
 {
@@ -546,7 +546,7 @@
     "rounding": "位置按每个物理帧平移，无整米取整。归队在到点的物理帧判定。贴近门槛包含等号，撤离必须超过门槛。",
     "limits": "转向与前进意向限幅。接近期间屏蔽手动转向、后退、咬合、快转和甩水。松开前进则停止水平移动。正式咬合阶段依原规则受理手动操作。",
     "use_conditions": "独立开场第 1–2 幕白木群蜥遭遇。",
-    "example": "母鳄吻端 1.435×2.5 = 3.5875 m。蜥受击盒 0.59×0.37×1.57 m，吻端扫掠半径 0.4 m，根节点粗筛约 4.8463 m。停点中心水平距 4.4489 m，吻端包络至受击盒之间余 0.2378 m。约 14.59 m ÷ 8.0 m/s ≈ 1.824 s，60 Hz 下实测 110 帧（1.8333 s）。 东岸与上游两只就位时距白木警报点约 3.20 / 2.85 m，撤离至各自起点时约 9.05 / 10.06 m。 O21 当前安静时长 2.0 s，强警报前置 0.6 s。 O23 白木母鳄宽扫掠粗筛实读约 5.7965 m。",
+    "example": "母鳄吻端 1.435×2.5 = 3.5875 m。蜥受击盒 0.59×0.37×1.57 m，吻端扫掠半径 0.4 m，根节点粗筛约 4.8463 m。停点中心水平距 4.4489 m，吻端包络至受击盒之间余 0.2378 m。约 14.59 m ÷ 8.0 m/s ≈ 1.824 s，60 Hz 下实测 110 帧（1.8333 s）。 东岸与上游两只就位时距白木警报点约 3.20 / 2.85 m，撤离至各自起点时约 9.05 / 10.06 m。 安静时长 2.0 s，强警报前置 3.0 s（60 Hz 下为 180 个累计步）。 O23 白木母鳄宽扫掠粗筛实读约 5.7965 m。",
     "sources": "scripts/core/input_gateway.gd / scripts/opening/opening_sequence.gd / scripts/opening/opening_rescue.gd / scripts/opening/opening_tegu.gd / scenes/opening/opening_sequence.tscn / tests/opening_rescue_test.gd / scripts/opening/opening_tegu_flanks.gd / resources/animal/tegu_p10_v1.tres / logs/agent_workflow/o20_whitewood_tegu_pack/summary.md / scripts/guard_loop/guard_alarm.gd / tests/opening_ambush_test.gd / logs/agent_workflow/o21_whitewood_alarm_handoff/summary.md / resources/animal/guard_mother_bite_settings.tres / logs/agent_workflow/o23_mother_bite_reach/summary.md",
     "parameter_ids": [
         "PAR-FLOW-OPENING-RESCUE-ALARM-DISTANCE-M",
@@ -587,7 +587,7 @@
         "PAR-ENCOUNTERS-P08-BITE-MOUTH_REAR_TOLERANCE_M"
     ],
     "design_status": "PROPOSED",
-    "runtime_status": "独立开场自动回放验证幼体在命中时起游，收招后母鳄位置固定。O21 之前，蜥实际撤离且幼体归队后直接显示幼体群警报字幕。硬件和设计者验收 UNVERIFIED。 O20 键盘回放验证三个逼近方向、正面死亡、两只分别实际退出和最后一只门禁。实窗待验。 O21 60 Hz 全流程验证 123 帧弱警报结束到强警报间隔，以及 37 帧未暂停强警报。实窗和设备 UNVERIFIED。",
+    "runtime_status": "独立开场自动回放验证幼体在命中时起游，收招后母鳄位置固定。O21 之前，蜥实际撤离且幼体归队后直接显示幼体群警报字幕。硬件和设计者验收 UNVERIFIED。 O20 键盘回放验证三个逼近方向、正面死亡、两只分别实际退出和最后一只门禁。实窗待验。 O21 曾验证 123 帧解警至强警报间隔及 37 帧未暂停强警报。2026-12-10 在 60 Hz 完整回放再次测得 123 帧解警至强警报间隔，以及新时长下 181 帧未暂停强警报。实窗和设备 UNVERIFIED。",
     "explanation": "白木段由三只原型泰加蜥围近。镜头面向掉队幼体及三只就位点的平均位置。真实咬中正面蜥后，该蜥原地死亡，两侧蜥沿各自路线撤到出口。 最后一只侧翼撤远后解除弱警报，幼体归队后安排安静间隔。"
 },
 {
@@ -1071,7 +1071,7 @@
         "title":  "角速度的建立与刹停",
         "explanation":  "角速度逐步接近目标，反向先刹到零。新方向接管普通移动时清除旧绕行，松开后用短前瞻接着转向已接纳的路线。",
         "expression":  "rate_limit=turn_speed*lerp(stationary_turn_scale,moving_turn_scale,abs(forward)); target=-turn*rate_limit; reversing=yaw_rate*target\u003c0; response=brake if reversing or abs(target)\u003cabs(yaw_rate) else response; yaw_rate=move_toward(yaw_rate,0 if reversing else target,response*dt); turn_side=-sign(turn) if abs(turn)>turn_intent_threshold else 0; directed bypass requires angle_difference(body_yaw,candidate)*turn_side>0; recovery_turn_step=min(turn_speed*dt, pi-turn_used); recovery_shift=min(corner_release_speed*dt, max(look_ahead, corner_release_distance)-shift_used)",
-        "sources":  "scripts/behavior/mother.gd:advance/_steer/_navigate/_find_bypass / scripts/animal/main_mother_avoidance.gd:_release_advisory_contact / tests/guard_tegu_test.gd:verify_native_shore / tests/opening_controls_test.gd:_test_shore_contact_recovery",
+        "sources":  "scripts/behavior/mother.gd:advance/_steer/_navigate/_find_bypass/_recover_at_contact / scripts/animal/main_mother_avoidance.gd:_recover_at_contact/_find_contact_detour / tests/guard_tegu_test.gd:verify_retreat_detour/verify_native_shore / tests/opening_controls_test.gd:_test_shore_contact_recovery",
         "parameter_ids":  [
                               "PAR-MOTHER-MOTHER-TURN_SPEED",
                               "PAR-MOTHER-MOTHER-STATIONARY_TURN_SCALE",
@@ -1081,7 +1081,11 @@
                               "PAR-MOTHER-MOTHER-TURN_INTENT_THRESHOLD",
                               "PAR-MOTHER-MOTHER-LOOK_AHEAD",
                               "PAR-MOTHER-MOTHER-CORNER_RELEASE_DISTANCE",
-                              "PAR-MOTHER-MOTHER-CORNER_RELEASE_SPEED"
+                              "PAR-MOTHER-MOTHER-CORNER_RELEASE_SPEED",
+                              "PAR-MOTHER-MOTHER-ANTICIPATION_SECONDS",
+                              "PAR-MOTHER-MOTHER-AVOIDANCE_ANGLE",
+                              "PAR-MOTHER-MOTHER-COLLISION_MARGIN",
+                              "PAR-MOTHER-GUARD-SHORE-STALL-SECONDS"
                           ],
         "operations":  [
                            "rate_limit=turn_speed*lerp(stationary_turn_scale,moving_turn_scale,abs(forward))",
@@ -1092,7 +1096,10 @@
                            "普通运动检测方向进入或反转边沿，在该边沿清除旧绕行。",
                            "持续转向只接纳实际朝向的输入侧绕行，原形和转向后形状均需安全。",
                            "松开时若已接纳绕行且仍在行进，将该绕行朝向作为暂定目标，角差大于 turn_speed*dt 时继续使用短前瞻与同侧筛选。对齐或同侧候选失效后恢复自主前瞻。",
-                           "普通进退遇阻且持续同一意向时，后续帧先在当前姿态测试前瞻，再测试有限原地转向及短距让位。让位方向一经扫掠通过就按同一世界方向继续，转向和恢复前进前仍在每帧检查。持续卡住时跳过完整角度搜索。",
+                           "普通进退遇阻且持续同一意向时，后续帧先尝试恢复或转向，再按有限让位距离维持已选退让方向。",
+                           "受水域约束的物理游泳持续前进时，受阻后累计没有有效水平位移的时间。当根部相对记录位置的水平净位移达到 collision_margin、恢复普通游动或前进意向中断时清零。达到 shore_stall_seconds 后才允许自动向后退让，等候期间保留正常绕行、沿岸侧滑及可扫掠的侧向让位。持续中的脱困不重新累计等待时间。",
+                           "受水域约束的物理游泳持续前进且无显式转向时，记住受阻朝向。按左右候选检查 abs(speed)*dt、look_ahead、max(look_ahead,abs(speed)*max(anticipation_seconds,dt)) 的位移和完整转身扫掠。候选离原受阻朝向至少 avoidance_angle/2。由小偏角起以原绕障偏好检索，并保留半转候选。",
+                           "在碰撞边距内且角差小于 avoidance_angle/4 时复用上次找路结果。找到新的朝向后，每帧用 turn_speed*dt 的上限完成转身，再沿该朝向恢复前进。自动退让后禁止仅凭短前瞻返回原方向。",
                            "碰撞和水域均须通过。吻部地形导向在常规小步不可行时可让位，躯干扫掠仍生效。松开输入、变更进退或接管方向退出脱困。"
                        ],
         "rounding":  "浮点计算；未显式取整",
@@ -1101,7 +1108,8 @@
         "example":  "满移动时转速上限1rad/s；从静止按1.2rad/s²建立到上限理论约0.83s；刹1rad/s按1.8rad/s²约0.56s。",
         "version":  "CURRENT_IMPLEMENTATION",
         "design_status":  "UNKNOWN",
-        "runtime_status":  "先前守护左右镜像 7/7。O30 守护副本两处定向卡点恢复游动。重复搜索耗时下降。O31 对原开场和合场三个余留卡点复测均恢复游动，松开后水平停止。完整实窗与设备 UNVERIFIED。"
+        "runtime_status":  "2026-12-10 巢前与泥岸贴岸回归 5/5，四条键盘回放在推进后三帧内后退从 6 次降到 0。北断木持续前进回归 4/4，A–G 60 条定向样本无持续停滞。完整实窗与设备 UNVERIFIED。",
+        "history": [{"date": "2026-12-10", "commit": "dfa046e + workspace", "before": "脱困短前瞻放行同一朝向", "after": "物理游泳自动退让后完成可扫掠的新朝向才恢复前进", "approval": "复用现有数值，正式设计值未作变更", "evidence": "logs/agent_workflow/guard_retreat_detour/verification.txt"}, {"date": "2026-12-10", "commit": "dfa046e + workspace", "before": "单帧受阻可触发向后让位", "after": "连续 0.2 s 无有效水平位移才允许后退脱困", "approval": "当前实现选择，正式值未确认", "evidence": "logs/agent_workflow/guard_shore_false_retreat/verification.txt"}]
     },
     {
         "formula_id":  "F-MOVE-RETURN",
@@ -3902,18 +3910,21 @@
     "formula_id": "F-G02-GUARD-DEATH-POSE",
     "system": "presentation",
     "title": "守护副本死亡展示",
-    "expression": "幼体过渡权重 w = smoothstep(0,1,clamp(动画时间 / 时长,0,1))。展示高度 = max(水底高度 − 侧翻后模型包围盒最低点, 死亡起始高度 − w × 下沉量)。母体播放时刻 = min(死亡时钟, P04 死亡片段时长)。",
+    "expression": "设动画时长为 D，当前动画时间为 t。p = smoothstep(0,D,t)，速率 r = lerp(1,特写结束速度,p)，每物理帧的动画步长 = min(D − t,物理步长 × r)。幼体过渡权重 w = smoothstep(0,1,clamp(t / D,0,1))。展示高度 = max(水底高度 − 侧翻后模型包围盒最低点,死亡起始高度 − w × 下沉量)。母体播放时刻 = min(t,P04 死亡片段时长)。叠层透明度系数 = 配置 A 通道 × smoothstep(0,1,推进后动画时间 / D)。当 t 达到 D，开始末姿计时。末姿经过的物理时间达到停留时长时请求回主菜单。",
     "operations": [
-        "致命接触对象唯一，失效本局后才接管该对象的展示层。",
+        "致命接触对象唯一，本局失败后才切到该对象。每帧先算局部动画步长，再推进原死亡表现。",
         "幼体暂停动画片段并保存当前骨旋转，以 w 向静止姿势球面插值。局部颈骨额外下弯 w × 垂头角，模型滚转到设定侧翻角。",
-        "母体设为 Dead，复用 P06 动画树的混合与 P04 非循环片段，继续采样并保持最后一帧。"
+        "母体设为 Dead，复用 P06 动画树的混合与 P04 非循环片段，继续采样并保持最后一帧。",
+        "特写在推进动画后更新全屏叠层。若没有可播放时长，直接使用配置的末姿颜色。",
+        "全屏叠层到达末姿后启动一次性物理计时。达到末姿停留时长即返回主菜单，按 R 会中断回放并重播启动片头。叠层随旧场景释放。"
     ],
-    "rounding": "秒数以展示帧或物理帧更新，末帧采样封顶。",
-    "limits": "只动展示层及骨姿，接触对象与物理根保持在致命一击后的位置。其余幼体无死亡展示。整场景重载清除末姿。",
-    "use_conditions": "G02 守护副本共享生命或母体生命归零。",
-    "example": "水中幼体约 1.35 s 过渡到 1.20 rad 侧倒，累计下沉约 0.10 m。母体既有片段长 2.2 s。",
+    "rounding": "物理帧离散推进，动画步长以剩余动画秒数封顶。",
+    "limits": "局部动画时钟只推进展示及骨姿，物理根保持在致命一击后的位置。末姿停留按物理时间计，不受死亡动画局部慢速影响。",
+    "use_conditions": "独立守护、完整开场或合场守护中，幼体群或母体生命归零。",
+    "example": "按 60 Hz 和默认 0.35 倍末速推算，幼体 1.35 s 动画用 136 个物理帧播完，母体 2.2 s 片段用 222 帧播完。幼体末姿侧倒 1.20 rad，下沉受水底限制。动画时间一半时叠层 A 为 0.11，末姿为 0.22。末姿默认再停留 3 s（约 180 个物理帧），到期安排场景切换。",
     "sources": [
         "scripts/guard_loop/guard_loop.gd",
+        "scripts/guard_loop/guard_death_view.gd",
         "scripts/guard_loop/juvenile_water_visual.gd",
         "scripts/animal/skeletal_animation_driver.gd",
         "resources/animal/mother_p04_v1.tres",
@@ -3922,13 +3933,16 @@
     "parameter_ids": [
         "PAR-PRESENTATION-P06-ANIMATION-DEATH_BLEND_S",
         "PAR-PRESENTATION-P04-MOTHER-DEATH-CLIP-SECONDS",
+        "PAR-PRESENTATION-GUARD-DEATH-SLOW-MOTION-RATE",
+        "PAR-PRESENTATION-GUARD-DEATH-TINT-COLOR",
+        "PAR-PRESENTATION-GUARD-DEATH-FINAL-HOLD-SECONDS",
         "PAR-PRESENTATION-GUARD-JUVENILE-DEATH-SECONDS",
         "PAR-PRESENTATION-GUARD-JUVENILE-DEATH-ROLL-RAD",
         "PAR-PRESENTATION-GUARD-JUVENILE-DEATH-SINK-M",
         "PAR-PRESENTATION-GUARD-JUVENILE-DEATH-HEAD-DROP-RAD"
     ],
     "design_status": "PROPOSED",
-    "runtime_status": "Godot 4.7.2 守护副本生命及死亡展示 79/79，含首只、第五只以及岸上和水中母体触发、末姿检查及重载。窗口观感和真实敌人 UNVERIFIED。"
+    "runtime_status": "历史守护死亡展示 79/79。2026-12-10 守护生命回归 140/140，回主菜单 15/15。独立守护母体与完整开场幼体均在末姿 3 s 后回主菜单，R 可中途返回。编辑器观感与真实敌人通关 UNVERIFIED。"
 },
 {
     "formula_id": "F-G03-GUARD-RESPITE",
@@ -4742,5 +4756,27 @@
     ],
     "design_status": "PROPOSED",
     "runtime_status": "本轮独立守护及开场实窗 79/79，双入口启动通过。开场事件基线与本轮均 39/42，失败断言相同。逐区正常游路观感与实体设备 UNVERIFIED。"
+},
+{
+    "formula_id": "F-MAIN-MENU-MUSIC-FADE",
+    "system": "presentation",
+    "title": "主菜单音乐增益及开场交接淡出",
+    "expression": "初始线性增益 g₀ = 10^(菜单增益 dB / 20)。开场就绪后，淡出经过时间为 t，时长为 T。瞬时线性增益 g = g₀ × (1 − clamp(t / T, 0, 1))。",
+    "operations": [
+        "菜单音乐以配置增益开始循环。加载开场时持续播放同一个音频流。",
+        "开场初始化完成后保留菜单画面，按不受游戏时间倍率影响的时钟将线性增益缓动至零。",
+        "缓动完成后停止播放器，移除菜单画面并启用开场。"
+    ],
+    "rounding": "以渲染循环的浮点时间更新，画面切换精度为一帧。",
+    "limits": "淡出起始为配置增益，结束为零线性增益。范围取决于场景属性。",
+    "use_conditions": "从主菜单切换到完整开场。",
+    "example": "起始 -6 dB 时线性增益约 0.501，1 s 淡出的 0.5 s 时约 0.251，完成时为零。",
+    "sources": ["scenes/ui/main_menu.tscn", "scripts/ui/main_menu.gd"],
+    "parameter_ids": [
+        "PAR-PRESENTATION-MAIN-MENU-MUSIC-VOLUME-DB",
+        "PAR-PRESENTATION-MAIN-MENU-MUSIC-FADE-SECONDS"
+    ],
+    "design_status": "CONFIRMED",
+    "runtime_status": "Godot 4.7.2 无头 9/9、GL 渲染 10/10，验证满幅加载与约一秒淡出。实机听感 UNVERIFIED。"
 }
 ]

@@ -86,6 +86,7 @@ func _test_flow() -> void:
 
 func _test_opening() -> void:
 	var bay := Opening.instantiate()
+	bay.get_node("Bay/InputGateway").pose.python_executable = "res://tests/missing_python_for_opening_test.exe"
 	root.add_child(bay)
 	bay.rescue.set_physics_process(false) # Keep the clock and input test independent of O04's live actors.
 	await _frames(6)
@@ -100,6 +101,12 @@ func _test_opening() -> void:
 		and not bay.controls.visible and not bay.depth_label.visible
 		and not bay.action_label.visible and not zone_debug.visible,
 		"calibration fades in the centered subtitle and hides the corner text, including guard zone diagnostics")
+	_check(bay.gateway.mode == "live_hardware" and bay.gateway.pose_enabled
+		and bay.gateway.pose.bridge_status.begins_with("FAILED: missing Python"),
+		"the full opening defaults to camera mode and attempts to start the bridge")
+	await _tap(KEY_F2)
+	_check(bay.gateway.mode == "keyboard_demo" and bay.flow.ticket() == calibration_scope,
+		"F2 switches to keyboard without skipping calibration on bridge failure")
 	await _tap(KEY_F1)
 	_check(bay.controls.visible and "Enter 键盘开始" in bay.controls.text
 		and bay.depth_label.visible and bay.action_label.visible and bay._objective.visible and not zone_debug.visible,
@@ -171,6 +178,7 @@ func _test_opening() -> void:
 
 func _test_alarm_skip() -> void:
 	var bay := Opening.instantiate()
+	bay.get_node("Bay/InputGateway").start_live = false
 	root.add_child(bay)
 	await _frames(6)
 	var calibration_opacity: float = bay._objective.modulate.a
@@ -192,14 +200,14 @@ func _test_alarm_skip() -> void:
 	await _frames(360)
 	_check(paused and bay.mother.global_position == start and root.get_camera_3d() == bay.camera_rig.camera
 		and bay.flow.expected() == &"tegu_approached" and not bay._alarm_letter.visible
-		and bay.alarm_cues._markers.size() == 1,
+		and bay.alarm_cues.has_individual_alarm(),
 		"the skipped shot still produces the warning and requires fresh W at handoff")
 	_key(KEY_W, false)
 	await _frames(4)
 	await _tap(KEY_W)
 	_check(not paused, "a fresh forward press hands movement back after the skipped shot")
 	await _tap(KEY_R)
-	_check(bay.alarm_cues._markers.is_empty() and not bay._alarm_letter.visible,
+	_check(not bay.alarm_cues.has_individual_alarm() and not bay._alarm_letter.visible,
 		"restart clears the visual alarm")
 	bay.queue_free()
 	await process_frame
@@ -207,6 +215,7 @@ func _test_alarm_skip() -> void:
 
 func _test_camera_readiness(bay, scope: Vector3i, follow: Camera3D) -> void:
 	var gateway = bay.gateway
+	var overlay = bay.debug_overlay
 	gateway.mode = "live_hardware"
 	gateway.pose_enabled = true
 	gateway.require_fresh_opening_intent()
@@ -214,6 +223,21 @@ func _test_camera_readiness(bay, scope: Vector3i, follow: Camera3D) -> void:
 	_check(bay.flow.ticket() == scope and root.get_camera_3d() == follow
 		and bay._objective.text == "面对摄像头，请勿移动身体或 DualSense",
 		"Enter cannot bypass an unready camera or replace the calibration subtitle")
+	_check(not overlay._preview_image.visible, "calibration waits for an image")
+	var image := Image.create(32, 24, false, Image.FORMAT_RGB8)
+	image.fill(Color.DARK_CYAN)
+	var jpeg := image.save_jpg_to_buffer()
+	overlay._preview_received(HTTPRequest.RESULT_SUCCESS, 200, PackedStringArray(), jpeg)
+	await _frames(2)
+	_check(not overlay.visible and overlay._preview_image.visible,
+		"calibration shows the tracking frame with F1 diagnostics closed")
+	await _tap(KEY_V)
+	_check(not overlay._preview_image.visible and bay.flow.ticket() == scope, "V can hide the calibration image")
+	await _tap(KEY_V)
+	overlay._preview_received(HTTPRequest.RESULT_SUCCESS, 200, PackedStringArray(), jpeg)
+	await _tap(KEY_F1)
+	_check(overlay.visible and overlay._preview_image.visible,
+		"F1 can show separate diagnostics alongside the tracking preview")
 	gateway.pose._accept({"v": 1, "seq": 1, "valid": true, "quality": 1.0, "side": 0}, Time.get_ticks_msec())
 	await _frames(3)
 	_check(bay.flow.ticket() == scope, "legacy tracking alone cannot prove camera calibration")
@@ -234,11 +258,28 @@ func _test_camera_readiness(bay, scope: Vector3i, follow: Camera3D) -> void:
 		await _frames(6)
 	_check(bay.flow.ticket() == scope and root.get_camera_3d() == follow,
 		"the follow camera stays at the shoal through the first 4.9 seconds of the hold")
+	overlay._preview_received(HTTPRequest.RESULT_SUCCESS, 200, PackedStringArray(), jpeg)
 	_camera_packet(gateway, 55, true)
 	await _frames(12)
 	_check(bay.flow.expected() == &"juvenile_danger_started" and root.get_camera_3d() == bay._rescue_shot,
 		"the five-second camera hold finishes and starts the alarm shot automatically")
+	_check(overlay._preview_image.visible
+		and overlay._preview_image.modulate.a > 0.0 and overlay._preview_image.modulate.a < 1.0,
+		"calibration completion fades the tracking preview")
 	var sequence := 56
+	for step in 3:
+		_camera_packet(gateway, sequence, true)
+		sequence += 1
+		await _frames(6)
+	_check(overlay.visible and not overlay._preview_image.visible and overlay._preview_image.texture == null,
+		"the faded preview stays closed with F1 diagnostics open")
+	await _tap(KEY_F1)
+	await _tap(KEY_V)
+	overlay._preview_received(HTTPRequest.RESULT_SUCCESS, 200, PackedStringArray(), jpeg)
+	await _frames(2)
+	_check(not overlay.visible and overlay._preview_image.visible,
+		"V can reopen the tracking preview during play with F1 closed")
+	await _tap(KEY_V)
 	for step in 60:
 		_camera_packet(gateway, sequence, true)
 		sequence += 1
@@ -247,11 +288,14 @@ func _test_camera_readiness(bay, scope: Vector3i, follow: Camera3D) -> void:
 			break
 	_check(paused and gateway.pose.can_process(), "pose reception stays active while the rescue world is paused")
 	_camera_packet(gateway, sequence, false, 0.0, 0.8)
+	overlay._preview_received(HTTPRequest.RESULT_SUCCESS, 200, PackedStringArray(), jpeg)
 	await _frames(3)
-	_check(paused and gateway.pose.tracking_lost, "an uncalibrated forward packet cannot resume the lesson")
+	_check(paused and gateway.pose.tracking_lost and overlay._preview_image.visible,
+		"an uncalibrated forward packet opens the loss preview and cannot resume the lesson")
 	_camera_packet(gateway, sequence + 1, true, 0.6, -0.5)
 	await _frames(3)
-	_check(paused, "a valid raised-head sample cannot resume the forward lesson")
+	_check(paused and not overlay._preview_image.visible,
+		"tracking recovery closes the automatic preview without resuming the forward lesson")
 	var start: Vector3 = bay.mother.global_position
 	_camera_packet(gateway, sequence + 2, true, 0.6, 0.8)
 	await _frames(12)
@@ -266,6 +310,7 @@ func _test_camera_readiness(bay, scope: Vector3i, follow: Camera3D) -> void:
 
 func _test_beat_previews() -> void:
 	var bay = Opening.instantiate()
+	bay.get_node("Bay/InputGateway").start_live = false
 	root.add_child(bay)
 	await _frames(6)
 	var startup: Vector3i = bay.flow.ticket()
@@ -283,12 +328,13 @@ func _test_beat_previews() -> void:
 		"beat 2 still requires actual movement before the bite lesson")
 	_key(KEY_E, true)
 	await _jump(3)
-	await _wait_for_gate(bay, &"turn_completed_facing_jaguar", 70)
+	var warning_frames := ceili(bay.counter.jaguar_warning_lead_seconds * Engine.physics_ticks_per_second)
+	await _wait_for_gate(bay, &"turn_completed_facing_jaguar", warning_frames + 8)
 	await _frames(3)
 	_check(bay.flow.expected() == &"turn_completed_facing_jaguar" and paused and bay._forward_dim.visible
 		and bay._objective.text == "按下 L1 + R1 快速转身"
 		and bay.counter.jaguar.visible and root.get_camera_3d() == bay.camera_rig.camera
-		and bay.alarm_cues._markers.is_empty() and not bay.rescue.tegu.visible,
+		and not bay.alarm_cues.has_individual_alarm() and not bay.rescue.tegu.visible,
 		"jumping from the bite pause opens the quick-turn pause and a held E cannot start it")
 	_check(not bay.flow.report(rescue_scope, &"tegu_approached", &"preview/stale"), "a jump rejects the old run's results")
 	_key(KEY_E, false)
@@ -347,6 +393,7 @@ func _test_beat_previews() -> void:
 func _test_guard_preview() -> void:
 	for from_splash in [false, true]:
 		var bay = Opening.instantiate()
+		bay.get_node("Bay/InputGateway").start_live = false
 		root.add_child(bay)
 		await _frames(6)
 		var guard = bay.downstream.guard

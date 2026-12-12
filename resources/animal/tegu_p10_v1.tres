@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://dfeo5ayxsrby3" path="res://scripts/animal/animation_set.gd" id="1"]
 [ext_resource type="Resource" path="res://resources/animal/p10_short_lunge_profile.tres" id="2"]
+[ext_resource type="PackedScene" path="res://assets/models/animals/prepared/tegu_mapfit_v3.tscn" id="3_model"]
 
 [resource]
 script = ExtResource("1")
@@ -42,7 +43,7 @@ clips = Dictionary[StringName, StringName]({
 })
 gait_metadata = {
 "clip_builder": "res://scripts/animal/tegu_clip_builder.gd",
-"model": "assets/models/animals/prepared/tegu_mapfit_v3.tscn",
+"model": ExtResource("3_model"),
 "native_clips": {
 "alert": {
 "allowed_states": ["Ground"],

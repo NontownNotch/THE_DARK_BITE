@@ -25,6 +25,21 @@ var _guard_queued := false
 
 
 func bind(opening) -> void:
+	var seam := _prepare_guard(opening)
+	_join_river(seam, _attach_guard())
+
+
+func bind_staged(opening) -> void:
+	var seam := _prepare_guard(opening)
+	await get_tree().process_frame
+	var river_backdrop := _attach_guard()
+	await get_tree().process_frame
+	await guard.finish_staged_opening()
+	await get_tree().process_frame
+	_join_river(seam, river_backdrop)
+
+
+func _prepare_guard(opening) -> Vector3:
 	_opening = opening
 	guard = guard_scene.instantiate()
 	guard.name = "GuardReach"
@@ -42,10 +57,17 @@ func bind(opening) -> void:
 	_seam_z = opening.water.global_position.z + opening.water.size_m.y * 0.5
 	var seam := Vector3(_origin.global_position.x, opening_surface.global_position.y, _seam_z)
 	_river_visuals.arrange_forest(guard.get_node("TerrainRoot"), opening.to_local(seam))
-	opening.add_child(guard)
-	var river_backdrop: Color = opening.get_node("Bay/Camera").environment.background_color
-	_river_visuals.build(opening_surface, guard.map.water_plane, opening.get_node("Bay/Terrain"),
-		opening.get_node("Bay/Props"), seam, river_backdrop)
+	return seam
+
+
+func _attach_guard() -> Color:
+	_opening.add_child(guard)
+	return _opening.camera_rig.camera.environment.background_color
+
+
+func _join_river(seam: Vector3, river_backdrop: Color) -> void:
+	_river_visuals.build(_opening.get_node("Bay/Water/Surface"), guard.map.water_plane,
+		_opening.get_node("Bay/Terrain"), _opening.get_node("Bay/Props"), seam, river_backdrop)
 	for index in _downstream.curve.point_count:
 		_channel.add_point(_downstream.to_global(_downstream.curve.get_point_position(index)))
 	var entry: Vector3 = guard.get_node("OpeningArrival").global_position

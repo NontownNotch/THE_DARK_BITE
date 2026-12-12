@@ -509,6 +509,7 @@
 | PAR-FLOW-OPENING-JAGUAR-RESPONSE-WINDOW-SECONDS | 开场面对豹的先手窗口 | flow/I | PROPOSED | [Design](../systems/flow/DESIGN.md#par-flow-opening-jaguar-response-window-seconds) |
 | PAR-FLOW-OPENING-JAGUAR-SHALLOWS-POSITION | 开场母鳄侧退浅水参考点 | flow/I | PROPOSED | [Design](../systems/flow/DESIGN.md#par-flow-opening-jaguar-shallows-position) |
 | PAR-FLOW-OPENING-JAGUAR-SHORE-POSITION | 开场豹入水前的岸边路点 | flow/I | PROPOSED | [Design](../systems/flow/DESIGN.md#par-flow-opening-jaguar-shore-position) |
+| PAR-FLOW-OPENING-JAGUAR-WARNING-LEAD-SECONDS | 开场强警报到快转提示间隔 | flow/I | CONFIRMED | [Design](../systems/flow/DESIGN.md#par-flow-opening-jaguar-warning-lead-seconds) |
 | PAR-FLOW-OPENING-RESCUE-BITE-GAP-M | 白木救援咬合前外缘间距 | flow/I | PROPOSED | [Design](../systems/flow/DESIGN.md#par-flow-opening-rescue-bite-gap-m) |
 | PAR-FLOW-OPENING-REVEAL-SECONDS | 开场揭示时长（避难湾回望） | flow/I | PROPOSED | [Design](../systems/flow/DESIGN.md#par-flow-opening-reveal-seconds) |
 | PAR-FLOW-LEVEL_DIRECTOR-ALL_ACTIONS | 教学五动作完成位标 | flow/J | UNKNOWN | [Design](../systems/flow/DESIGN.md#par-flow-level_director-all_actions) |
@@ -568,7 +569,7 @@
 | PAR-INPUT-HEAD_POSE-SHOULDER_CALIBRATION_STD | 肩校准中点和宽度抖动上限 | input/J | UNKNOWN | [Design](../systems/input/DESIGN.md#par-input-head_pose-shoulder_calibration_std) |
 | PAR-INPUT-HEAD_POSE-SHOULDER_DEADZONE_CAP | 单侧可用范围的死区上限比例 | input/J | UNKNOWN | [Design](../systems/input/DESIGN.md#par-input-head_pose-shoulder_deadzone_cap) |
 | PAR-INPUT-INPUT_GATEWAY-RECALIBRATION_TIMEOUT_SECONDS | 重新校准最长等待 | input/J | UNKNOWN | [Design](../systems/input/DESIGN.md#par-input-input_gateway-recalibration_timeout_seconds) |
-| PAR-INPUT-INPUT_GATEWAY-START_LIVE | 启动真实输入模式 | input/J | UNKNOWN | [Design](../systems/input/DESIGN.md#par-input-input_gateway-start_live) |
+| PAR-INPUT-INPUT_GATEWAY-START_LIVE | 启动真实输入模式 | input/J | CONFIRMED | [Design](../systems/input/DESIGN.md#par-input-input_gateway-start_live) |
 | PAR-INPUT-PITCH_FLICK-COOLDOWN_SECONDS | 历史甩动冷却 | input/J | UNKNOWN | [Design](../systems/input/DESIGN.md#par-input-pitch_flick-cooldown_seconds) |
 | PAR-INPUT-PITCH_FLICK-MAXIMUM_SETTLE_ACCELERATION | 历史甩动武装最大线加速度 | input/J | UNKNOWN | [Design](../systems/input/DESIGN.md#par-input-pitch_flick-maximum_settle_acceleration) |
 | PAR-INPUT-PITCH_FLICK-MINIMUM_ACCELERATION | 历史甩动线加速度门槛 | input/J | UNKNOWN | [Design](../systems/input/DESIGN.md#par-input-pitch_flick-minimum_acceleration) |
@@ -758,6 +759,8 @@
 | PAR-PRESENTATION-CAMERA_RIG-WATER_PROFILE | 开阔水道镜头距离/俯角/前探 | presentation/I | UNKNOWN | [Design](../systems/presentation/DESIGN.md#par-presentation-camera_rig-water_profile) |
 | PAR-PRESENTATION-DEBUG_OVERLAY-PANEL_OFFSET | 调试界面边距 | presentation/I | UNKNOWN | [Design](../systems/presentation/DESIGN.md#par-presentation-debug_overlay-panel_offset) |
 | PAR-PRESENTATION-ENGINE-CAMERA_FOV | 主镜头启动视场角属性 | presentation/I | UNKNOWN | [Design](../systems/presentation/DESIGN.md#par-presentation-engine-camera_fov) |
+| PAR-PRESENTATION-GUARD-DEATH-SLOW-MOTION-RATE | 守护死亡特写结束速度 | presentation/I | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-guard-death-slow-motion-rate) |
+| PAR-PRESENTATION-GUARD-DEATH-TINT-COLOR | 守护死亡特写橙色叠层 | presentation/I | PROPOSED | [Design](../systems/presentation/DESIGN.md#par-presentation-guard-death-tint-color) |
 | PAR-PRESENTATION-MAIN-ALBEDO_COLOR-BF591114F4 | 场景属性：albedo_color | presentation/I | UNKNOWN | [Design](../systems/presentation/DESIGN.md#par-presentation-main-albedo_color-bf591114f4) |
 | PAR-PRESENTATION-MAIN-ALBEDO_COLOR-D4C6A6C7C6 | 场景属性：albedo_color | presentation/I | UNKNOWN | [Design](../systems/presentation/DESIGN.md#par-presentation-main-albedo_color-d4c6a6c7c6) |
 | PAR-PRESENTATION-MAIN-ALBEDO_COLOR-E55F5C006E | 场景属性：albedo_color | presentation/I | UNKNOWN | [Design](../systems/presentation/DESIGN.md#par-presentation-main-albedo_color-e55f5c006e) |

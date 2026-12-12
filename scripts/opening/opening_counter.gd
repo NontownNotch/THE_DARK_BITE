@@ -11,7 +11,7 @@ enum Response { CLOSED, AVAILABLE, MOTHER_ATTACKING }
 
 @export var response_window_seconds := 2.0
 @export_range(0.0, 10.0, 0.1) var quiet_before_jaguar_seconds := 2.0
-@export_range(0.0, 5.0, 0.1) var jaguar_warning_lead_seconds := 0.6
+@export_range(0.0, 5.0, 0.1) var jaguar_warning_lead_seconds := 3.0
 
 @onready var jaguar := Jaguar.new()
 @onready var _lookout: Marker3D = $"../Bay/Marks/JaguarBank"
@@ -43,7 +43,7 @@ func bind(opening) -> void:
 	add_child(jaguar)
 	var home := _lookout.global_position
 	home.y = _shore.global_position.y
-	jaguar.bind(opening, home, _shore.global_position, _water_entry.global_position)
+	await jaguar.bind(opening, home, _shore.global_position, _water_entry.global_position)
 	jaguar.senses.mother_confirmed.connect(_sight.bind(true))
 	jaguar.senses.mother_lost.connect(_sight.bind(false))
 	jaguar.attack.attack_resolved.connect(_counter_result)

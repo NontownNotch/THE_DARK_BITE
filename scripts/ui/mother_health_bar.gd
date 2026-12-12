@@ -1,5 +1,7 @@
 extends CanvasLayer
-## The guard HUD reads the round's existing mother health.
+## CRT display for either of the round's existing health pools.
+
+signal top_clearance_changed(pixels: float)
 
 const Health = preload("res://scripts/guard_loop/guard_life.gd").Health
 const DebugOverlay = preload("res://scripts/ui/debug_overlay.gd")
@@ -8,7 +10,9 @@ const CRT = preload("res://resources/ui/mother_health_bar.gdshader")
 const REFERENCE_VIEW := Vector2(1672.0, 941.0)
 const FRAME_POSITION := Vector2(40.0, 37.0)
 const FRAME_SIZE := Vector2(467.0, 17.0)
+const JUVENILE_WIDTH_RATIO := 1.0 / 3.0
 const HALO_MARGIN := 10.0
+const PALETTE_REFERENCE_HP := 9.0
 const BLUE_MIN_HP := 7
 const GREEN_MIN_HP := 4
 
@@ -21,6 +25,7 @@ const ORANGE: Array[Color] = [Color("#f29a05"), Color("#fdab1f"), Color("#1d0c00
 @export_range(0.10, 2.0, 0.01) var healing_transition_seconds := 2.0
 @export_range(0.0, 5.0, 0.05) var change_hold_seconds := 3.0
 @export_range(0.10, 1.0, 0.01) var slide_seconds := 0.16
+@export var for_juveniles := false
 
 var _health: Health
 var _debug_overlay: DebugOverlay
@@ -31,6 +36,7 @@ var _crt := ShaderMaterial.new()
 var _transition: Tween
 var _slide: Tween
 var _slide_progress := 0.0
+var _reveal_hold_remaining := 0.0
 var _target_visible := false
 var _damage_pending := false
 var _target_hp := -1
@@ -42,11 +48,15 @@ func _ready() -> void:
 	hide()
 	set_process(false)
 	_crt.shader = CRT
-	_crt.set_shader_parameter(&"frame_size", FRAME_SIZE)
+	var frame_size := FRAME_SIZE
+	if for_juveniles:
+		frame_size.x *= JUVENILE_WIDTH_RATIO
+	_crt.set_shader_parameter(&"frame_size", frame_size)
+	_crt.set_shader_parameter(&"right_anchored_fill", for_juveniles)
 	_crt.set_shader_parameter(&"halo_margin", HALO_MARGIN)
 	_bar.name = "Bar"
 	_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_bar.size = FRAME_SIZE + Vector2.ONE * HALO_MARGIN * 2.0
+	_bar.size = frame_size + Vector2.ONE * HALO_MARGIN * 2.0
 	_bar.material = _crt
 	add_child(_bar)
 	get_viewport().size_changed.connect(_fit_viewport)
@@ -54,7 +64,7 @@ func _ready() -> void:
 	_fit_viewport()
 
 
-func bind(health: Health, debug_overlay: DebugOverlay, should_show: Callable, can_reveal: Callable) -> void:
+func bind(health: Health, debug_overlay: DebugOverlay, should_show: Callable, can_reveal := Callable()) -> void:
 	set_active(false)
 	_health = health
 	_debug_overlay = debug_overlay
@@ -67,12 +77,17 @@ func set_active(active: bool) -> void:
 		_transition.kill()
 		_transition = null
 	_damage_pending = false
+	_reveal_hold_remaining = 0.0
 	_target_hp = -1
 	set_process(active and _health != null)
 	if is_processing():
 		_process(0.0)
 	else:
 		_set_slide_target(false)
+
+
+func hold_visible() -> void:
+	_reveal_hold_remaining = change_hold_seconds
 
 
 func is_showing_injury() -> bool:
@@ -84,16 +99,19 @@ func _fit_viewport() -> void:
 	var ui_scale := minf(viewport_size.x / REFERENCE_VIEW.x, viewport_size.y / REFERENCE_VIEW.y)
 	_bar.scale = Vector2.ONE * ui_scale
 	_place_bar(_slide_progress)
+	var clearance := (FRAME_POSITION.y + FRAME_SIZE.y + HALO_MARGIN) * ui_scale if visible else 0.0
 	if is_instance_valid(_debug_overlay):
-		var bottom := (FRAME_POSITION.y + FRAME_SIZE.y + HALO_MARGIN) * ui_scale
-		_debug_overlay.set_top_clearance(bottom if visible else 0.0)
+		_debug_overlay.set_top_clearance(clearance)
+	top_clearance_changed.emit(clearance)
 
 
 func _place_bar(progress: float) -> void:
 	_slide_progress = progress
 	var resting_position := FRAME_POSITION - Vector2.ONE * HALO_MARGIN
-	var x := lerpf(-_bar.size.x, resting_position.x, progress)
-	_bar.position = Vector2(x, resting_position.y) * _bar.scale.x
+	var position := Vector2(lerpf(-_bar.size.x, resting_position.x, progress), resting_position.y) * _bar.scale.x
+	if for_juveniles:
+		position.x = get_viewport().get_visible_rect().size.x - _bar.size.x * _bar.scale.x - position.x
+	_bar.position = position
 
 
 func _set_slide_target(reveal: bool) -> void:
@@ -113,10 +131,13 @@ func _set_slide_target(reveal: bool) -> void:
 		_slide.tween_callback(hide)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	_update_health()
 	var showing_change := _damage_pending or (_transition != null and _transition.is_running())
-	_set_slide_target(bool(_can_reveal.call()) and (showing_change or bool(_should_show.call())))
+	var can_reveal := not _can_reveal.is_valid() or bool(_can_reveal.call())
+	_set_slide_target(can_reveal and (_reveal_hold_remaining > 0.0 or showing_change or bool(_should_show.call())))
+	if _slide_progress >= 1.0 and _reveal_hold_remaining > 0.0:
+		_reveal_hold_remaining = maxf(0.0, _reveal_hold_remaining - delta)
 
 
 func _update_health() -> void:
@@ -137,12 +158,13 @@ func _update_health() -> void:
 	_target_hp = hp
 	_target_capacity = capacity
 
-	var palette := ORANGE
-	if hp >= BLUE_MIN_HP:
-		palette = BLUE
-	elif hp >= GREEN_MIN_HP:
-		palette = GREEN
 	var ratio := float(hp) / capacity
+	var palette_hp := ratio * PALETTE_REFERENCE_HP if for_juveniles else float(hp)
+	var palette := ORANGE
+	if palette_hp >= BLUE_MIN_HP:
+		palette = BLUE
+	elif palette_hp >= GREEN_MIN_HP:
+		palette = GREEN
 	if first_display:
 		_crt.set_shader_parameter(&"fill_ratio", ratio)
 		_crt.set_shader_parameter(&"frame_color", palette[0])

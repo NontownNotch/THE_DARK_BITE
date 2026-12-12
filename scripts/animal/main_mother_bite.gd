@@ -15,12 +15,26 @@ func bind_main(game, motor) -> bool:
 
 
 func bind_actor(mother: Node3D, motor, combat: Node, splash, surface: Node3D, display_scale: float) -> bool:
+	_prepare_actor(motor, splash, display_scale)
+	_driver.build(motor.body)
+	return _bind_driver(mother, motor, combat, surface)
+
+
+func bind_actor_staged(mother: Node3D, motor, combat: Node, splash, surface: Node3D, display_scale: float) -> bool:
+	_prepare_actor(motor, splash, display_scale)
+	await _driver.build_staged(motor.body)
+	return _bind_driver(mother, motor, combat, surface)
+
+
+func _prepare_actor(motor, splash, display_scale: float) -> void:
 	_splash = splash
 	_driver = motor.body.get_node("AnimationDriver")
 	_driver.visual_scale = display_scale
 	motor.sample_surface_height = splash.surface_height_m
 	motor.body.get_node("GroundingSolver").sample_surface_height = motor.sample_surface_height
-	_driver.build(motor.body)
+
+
+func _bind_driver(mother: Node3D, motor, combat: Node, surface: Node3D) -> bool:
 	if not _driver.available:
 		resolver.free()
 		motor.use_p06 = false
@@ -29,10 +43,10 @@ func bind_actor(mother: Node3D, motor, combat: Node, splash, surface: Node3D, di
 	configure(motor.body, combat)
 	actor.resetting.connect(clear_water_request)
 	legacy_attacker = mother
-	splash.surface_plane = surface
-	motor.sample_water = splash.water_allowed
+	_splash.surface_plane = surface
+	motor.sample_water = _splash.water_allowed
 	motor.bind_head_guard(_driver.visual_scale)
-	splash.pose.bind_skeleton(actor, _driver.loader.skeleton, actor.profile.rig_map)
+	_splash.pose.bind_skeleton(actor, _driver.loader.skeleton, actor.profile.rig_map)
 	var fallback := mother.get_node_or_null("VisualRoot") as Node3D
 	if fallback != null:
 		fallback.hide()

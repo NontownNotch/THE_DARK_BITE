@@ -62,6 +62,7 @@ func _run() -> void:
 	_check(_center(_guard.juvenile_positions()).distance_to(resume_center) > 0.2,
 		"the five resume roaming after safe approach")
 
+	tap(KEY_F1)
 	tap(KEY_M)
 	await _frames(2)
 	var start_hp := _health()
@@ -85,18 +86,31 @@ func _run() -> void:
 	_check(first._death_age > 0.0 and first._death_age < first.death_seconds
 		and first._fear > 0.5 and not first._loader.player.is_playing(),
 		"the lethal contact replaces the first juvenile's alarm playback with collapse")
+	_check_death_view(first, first._loader.skeleton, "first juvenile")
+	var shot := root.get_camera_3d()
+	var tint: ColorRect = shot.get_node("DeathTint/Tint")
+	var first_alpha := tint.color.a
+	_check(first_alpha > 0.0 and first_alpha < _guard.death_tint_color.a
+		and tint.get_rect().is_equal_approx(tint.get_viewport_rect()),
+		"the juvenile close-up starts filling the whole viewport with a light tint")
+	tap(KEY_F4)
+	tap(KEY_C)
+	_check(root.get_camera_3d() == shot, "debug views do not interrupt the death shot")
 	var first_roll: float = first.rotation.z
 	for index in range(1, _guard._juvenile_displays.size()):
 		_check(_guard._juvenile_displays[index]._death_age < 0.0, "surviving juvenile %d stays alive" % index)
-	var failed_text: String = _guard.get_node("ObjectiveUI").find_child("Objective", true, false).text
-	_check(failed_text.contains("幼体群生命耗尽") and failed_text.contains("按 R 重开"), "group failure is visible")
+	_check_no_death_subtitle("juvenile with diagnostics shown")
+	tap(KEY_F1)
+	_check_no_death_subtitle("juvenile with diagnostics hidden")
 	var mother_transform: Transform3D = _guard.mother.global_transform
 	positions = _guard.juvenile_positions()
 	tap(KEY_3)
 	await _frames(51)
+	_check(tint.color.a > first_alpha and tint.color.a < _guard.death_tint_color.a,
+		"the tint deepens while the juvenile collapse is playing")
 	_check(_health() == [9, 0] and _guard.mother.global_transform == mother_transform
 		and _guard.juvenile_positions() == positions and _failed_animals.size() == 1, "failure freezes the round")
-	await _frames(60)
+	await _frames(90)
 	var juvenile_pose := _death_pose(first._loader.skeleton)
 	_check(absf(first.rotation.z - first_roll) > 0.2 and is_equal_approx(absf(first.rotation.z), first.death_roll_rad)
 		and first.visible and not first.is_processing(), "the juvenile rolls onto its side and completes the collapse")
@@ -107,8 +121,14 @@ func _run() -> void:
 	await _frames(30)
 	_check(_death_pose(first._loader.skeleton) == juvenile_pose,
 		"the juvenile stays in the final pose without swimming or breathing")
+	_check_death_view(first, first._loader.skeleton, "settled juvenile")
+	_check_no_death_subtitle("settled juvenile")
+	_check(tint.color.is_equal_approx(_guard.death_tint_color) and tint.color.a < 1.0
+		and tint.color.r > tint.color.g and tint.color.g > tint.color.b,
+		"the final juvenile pose holds a translucent orange tint")
 	await _restart()
 
+	tap(KEY_F1)
 	tap(KEY_M)
 	for expected in [6, 3, 0]:
 		tap(KEY_3)
@@ -122,7 +142,21 @@ func _run() -> void:
 		and driver._death_time_s > 0.0 and driver.loader.has_clip(&"death"), "mother plays the authored death clip")
 	var mother_pose := _death_pose(driver.loader.skeleton)
 	var mother_root := actor.global_transform
-	await _frames(140)
+	_check_death_view(actor.get_node("VisualRoot"), driver.loader.skeleton, "water mother")
+	_check_no_death_subtitle("mother")
+	tint = root.get_camera_3d().get_node("DeathTint/Tint")
+	_check(tint.color.a > 0.0 and tint.color.a < _guard.death_tint_color.a,
+		"the mother close-up starts with a light tint")
+	var time_before: float = driver._death_time_s
+	await _frames(12)
+	var early_step: float = driver._death_time_s - time_before
+	await _frames(132)
+	time_before = driver._death_time_s
+	await _frames(12)
+	var late_step: float = driver._death_time_s - time_before
+	_check(late_step > 0.0 and late_step < early_step * 0.75 and is_equal_approx(Engine.time_scale, 1.0),
+		"death playback slows progressively on its own clock")
+	await _frames(90)
 	var final_pose := _death_pose(driver.loader.skeleton)
 	_check(final_pose != mother_pose and _guard._mother_death_driver == null
 		and actor.global_transform == mother_root, "mother completes the clip while the body remains in place")
@@ -130,6 +164,7 @@ func _run() -> void:
 	await _frames(30)
 	_check(_death_pose(driver.loader.skeleton) == final_pose and driver.clock.alias == &"",
 		"mother holds the final pose and no attack motion resumes")
+	_check(tint.color.is_equal_approx(_guard.death_tint_color), "the mother keeps the final tint")
 	await _restart()
 
 	tap(KEY_M)
@@ -139,6 +174,8 @@ func _run() -> void:
 		"one jaguar strike at the fifth juvenile depletes the group")
 	_check(_guard._juvenile_displays.back()._death_age > 0.0 and _guard._juvenile_displays[0]._death_age < 0.0,
 		"death playback follows the struck member on the shared pool")
+	var fifth = _guard._juvenile_displays.back()
+	_check_death_view(fifth, fifth._loader.skeleton, "fifth juvenile")
 	var restart: Button = _guard.get_node("PlaytestMenu").find_child("RestartQuietGuard", true, false)
 	restart.pressed.emit()
 	await _check_reloaded()
@@ -239,10 +276,27 @@ func _mother_bank_death() -> void:
 	var resolver: Resolver = jaguar.get_child(0)
 	print("DEATH bank fixture=", _guard.map.surface_at(root_pose.origin).get("medium"),
 		" actual=", _health(), " contact=", resolver.last_result)
-	await _frames(150)
+	await _frames(240)
 	_check(_failed_animals == [_guard.mother] and _guard._mother_death_driver == null
 		and driver.clip == &"Dead" and _death_pose(driver.loader.skeleton) != before
 		and actor.global_transform == root_pose, "a lethal contact on the bank completes the mother's in-place death")
+	_check_death_view(actor.get_node("VisualRoot"), driver.loader.skeleton, "bank mother")
+
+
+func _check_no_death_subtitle(label: String) -> void:
+	var subtitle: Label = _guard.get_node("ObjectiveUI").find_child("Objective", true, false)
+	_check(subtitle.text.is_empty() and not subtitle.get_parent().visible,
+		"death subtitle is cleared for the " + label)
+
+
+func _check_death_view(subject: Node3D, skeleton: Skeleton3D, label: String) -> void:
+	var shot = _guard.get_node_or_null("GuardDeathView")
+	_check(shot != null and root.get_camera_3d() == shot and shot._subject == subject,
+		"the active death camera selects the " + label)
+	if shot != null:
+		var points := _death_pose(skeleton)
+		_check(not points.is_empty() and shot.is_position_in_frustum(points[0]) and shot.is_position_in_frustum(points[1]),
+			"the death camera frames the pelvis and head of the " + label)
 
 
 func _attacker(species: StringName) -> Node3D:
@@ -262,7 +316,7 @@ func _strike(actor: Node3D, targets: Array) -> void:
 
 
 func _restart() -> void:
-	tap(KEY_R)
+	_guard.request_restart()
 	await _check_reloaded()
 
 
@@ -277,6 +331,9 @@ func _check_reloaded() -> void:
 	_check(_guard.mother._motor.body.state.life == &"Alive"
 		and _guard._juvenile_displays.all(func(display): return display._death_age < 0.0 and display.is_processing()),
 		"restart removes both death poses")
+	_check(root.get_camera_3d() == _guard.get_node("CameraRig").camera and _guard._death_view == null,
+		"restart restores the normal follow camera")
+	_check(root.find_child("DeathTint", true, false) == null, "restart removes the tint canvas")
 	_check(_guard.juvenile_positions()[0].distance_to(_guard.map.juvenile_starts()[0].origin) <= 2.0 * DT,
 		"restart starts the cohort at its authored positions")
 

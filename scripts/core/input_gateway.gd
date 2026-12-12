@@ -2,6 +2,7 @@ extends Node
 ## Hardware is normalized here; the mother only receives intent.
 
 signal reset_requested
+signal game_restart_requested
 signal recalibration_requested
 signal motion_interrupted
 signal movement_noise_toggle_requested
@@ -92,7 +93,12 @@ func use_guard_controls() -> void:
 	opening_controls = false
 	opening_reveals = false
 	keyboard_quick_turn = true
-	set_process_input(false)
+	set_process_input(game_restart_requested.has_connections())
+
+
+func bind_game_restart(callback: Callable) -> void:
+	game_restart_requested.connect(callback)
+	set_process_input(true)
 
 
 func set_live(enabled: bool, use_pose: bool = true) -> void:
@@ -450,6 +456,12 @@ func _connection_changed(id: int, connected: bool) -> void:
 func _input(event: InputEvent) -> void:
 	if not _focused or not event is InputEventKey or not event.pressed or event.echo:
 		return
+	if event.keycode == KEY_R and _can_restart_game():
+		get_viewport().set_input_as_handled()
+		game_restart_requested.emit()
+		return
+	if not opening_reveals or not OS.is_debug_build():
+		return
 	if not event.shift_pressed or event.ctrl_pressed or event.meta_pressed or event.alt_pressed:
 		return
 	var key: int = event.physical_keycode if event.physical_keycode else event.keycode
@@ -459,6 +471,11 @@ func _input(event: InputEvent) -> void:
 	elif not opening_beat_previews_blocked and key >= KEY_1 and key <= KEY_9:
 		get_viewport().set_input_as_handled()
 		opening_beat_requested.emit(key - KEY_1)
+
+
+func _can_restart_game() -> bool:
+	var scene := get_tree().current_scene
+	return scene != null and scene.is_ancestor_of(self) and game_restart_requested.has_connections()
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -497,10 +514,11 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 func debug_text() -> String:
 	var turn_keys := "E / L1+R1" if opening_controls or keyboard_quick_turn else "L1+R1"
-	return ("%s: quick turn | Dash disabled | F2: mode | T: recalibrate | R: reset | mode: %s | source: %s\n"
+	var reset_hint := "restart game" if _can_restart_game() else "reset"
+	return ("%s: quick turn | Dash disabled | F2: mode | T: recalibrate | R: %s | mode: %s | source: %s\n"
 		+ "Pose: %s side=%d turn=%.2f quality=%.2f | controller: %s\n%s\nbridge: %s\n"
 		+ controller.feedback_capabilities()) % [
-		turn_keys, mode, source, "LOST" if pose.tracking_lost else "OK", pose.side, pose.turn, pose.quality,
+		turn_keys, reset_hint, mode, source, "LOST" if pose.tracking_lost else "OK", pose.side, pose.turn, pose.quality,
 		controller.status, note, pose.bridge_status]
 
 

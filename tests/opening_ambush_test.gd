@@ -38,6 +38,7 @@ func _initialize() -> void:
 func _run() -> void:
 	var full_run := "--full-run" in OS.get_cmdline_user_args()
 	bay = Opening.instantiate()
+	bay.get_node("Bay/InputGateway").start_live = false
 	root.add_child(bay)
 	bay.opening_juveniles._rng.seed = 43
 	if full_run:

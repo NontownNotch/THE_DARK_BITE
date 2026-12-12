@@ -12,6 +12,10 @@ P14 Main 近身同行阻挡由当前躯干盒以 P11 比例派生，保留局部
 
 独立守护和连场守护遭遇通过 `MainMotherMotor.use_chamfered_swim_torso()` 启用上角削边凸包。原拟合躯干盒提供水面抽样和同行净空，连场重置恢复该盒的实际碰撞。行进或转向被卡住时，Motor 可以沿实体分离向量小步侧移或下沉。两种分离步幅共用原让位速度上限，下沉以躯干顶部抵达水面为限。每步复核可游水域、残余分离量与已有接触深度。几何与接触条件见 `F-GUARD-SWIM-TORSO-CHAMFER` 与 `F-P14-MAIN-P07-BUOYANCY`。
 
+在受水域约束的物理游泳中，`MainMotherAvoidance._recover_at_contact` 在无转向输入且持续前进时记录受阻朝向，并用现有躯干和吻部探测选择可转身、可续游的方向。选定后逐帧扫掠转身，再交回普通前进。滑步后的短前瞻只够判断眼前安全。松开前进、反向或新转向会清除选定方向。Motor 负责提交实际位姿。
+
+普通游泳持续前进时，`MainMotherAvoidance` 先观察水平位移。短暂受阻仍可侧滑及侧向让位，达到 `shore_stall_seconds` 且位移一直小于碰撞边距后才允许自动后退。已进入的脱困连续执行，恢复普通游动后重新观察。公式见 `F-MOVE-STEER`。
+
 ## P09共享Motor与原AI权限端口（2026-11-18）
 
 AnimalMotor新增实例`motion_constraint:Callable`，默认空保持旧路径。只有当前AI适配器绑定时检查普通提议位姿、每个动作子段；不许可则停步或取消。`JaguarMotionAdapter.bind(real_actor, ai_proxy, routes=null, nest=ZERO, allowed=Callable())`：真实路线必须绑定原`Territory.allowed`，缺许可时拒绝；经原routes.request_path和in_bounds验证，绕行成本不等于允许当前直走。原地图/禁水/路线阈值不改。空routes仅用于显式平地fixture，不代表生产许可。

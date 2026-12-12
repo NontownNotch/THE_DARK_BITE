@@ -5,20 +5,20 @@
 镜头跟随母鳄，方向键可以看四周。守护副本的 B、G 区沿用常规跟随构图，遇障碍仍会缩臂。按 M 看场上有哪些动物和目前的情境。母鳄和幼体群上方会同时显示血量，幼体群共用一条，随着五只幼体移动。重开回到母鳄的起点视角。
 
 咬击时，开场和守护的跟随镜头平滑移到母鳄头后上方，沿她的朝向低角度看出去。机位留出靠前的背部，较宽的视野带入两侧环境。收招后镜头在近处停留片刻，再拉回。树根或洞顶阻挡近头取景时，镜头回到常规跟随。
-五只幼体头部露出水面，腹部、四肢和尾巴浸在水里。前游时尾波从尾根传到尾尖，四肢交替拨水，头和颈也会轻摆。停下会转头打量，转向时吻部和身体一同弯转。受惊先急缩，随后保持身子沉低、四肢收拢、尾巴弯曲。按 C 近看第一只，再按 C 回到原镜头。F7 切换受惊。致命一击后，母鳄倒下留在原处。若最后一击咬中幼体，被咬的那只侧倒、垂头、停止划水，其他幼体仍活着。重开恢复。
+五只幼体头部露出水面，腹部、四肢和尾巴浸在水里。前游时尾波从尾根传到尾尖，四肢交替拨水，头和颈也会轻摆。停下会转头打量，转向时吻部和身体一同弯转。受惊先急缩，随后保持身子沉低、四肢收拢、尾巴弯曲。按 C 近看第一只，再按 C 回到原镜头。F7 切换受惊。致命一击后镜头切到受击个体，死亡动作从正常速度渐慢。母鳄倒下留在原处，被咬的幼体侧倒、垂头、停止划水，其他幼体仍活着。带 CRT 横向扫描线和细颗粒的全屏橙色随死亡动作加深，停在末姿时保持半透明。特写全程无字幕，末姿停留数秒后自动回主菜单，当前停留 3 秒。按 R 可中断特写并从纯黑重播片头。
 
 遇险时，即使隔着石岸也能看到画面内幼体各自的橙色外轮廓。描边带 CRT 扫描线和细颗粒，亮线外有一圈较暗的余光。画面外的幼体在对应的左右边缘亮起小范围橙色光晕，同侧共用一处。光晕像母体血条一样带 CRT 扫描线和细颗粒，完整淡入和淡出各用 1 秒。幼体回到画面时恢复轮廓，对应光晕淡出。危险解除时光晕也会淡出。试玩菜单用文字区分弱警报、强警报和轻柔团聚。
 
 ## 给 Agent · 守护副本
 
 沿用 Main 的相机、灯光与骨架展示倍率。调试菜单在调试构建中挂载。已验证跟随相机接线、菜单键和副本骨架驱动的倍率。窗口观感 UNVERIFIED。
-G02 的 `juvenile_water_visual.tscn` 复用 P04 骨骼和两段基础动画。实际平移与偏航驱动水中骨姿，头颈在直游、静浮和转向时各有叠加。恐惧区分起始惊缩和持续防御，模型读取 GuardMap 水面与水底。致命接触选中一只动物的死亡展示。母体沿用 P04 死亡片段，幼体从当前水中骨姿过渡到侧倒。F7 通过既有冻结入口复现恐惧，C 切换幼体观察镜头。参见[守护试玩](../../../docs/guard_loop/PLAYTEST.md)。
+G02 的 `juvenile_water_visual.tscn` 复用 P04 骨骼和两段基础动画。实际平移与偏航驱动水中骨姿，头颈在直游、静浮和转向时各有叠加。恐惧区分起始惊缩和持续防御，模型读取 GuardMap 水面与水底。独立守护与完整开场由 `GuardLoop` 在致命接触时启动 `GuardDeathView`。特写按实际模型尺寸取景，侧面受挡时尝试另一侧和高机位。局部时钟推进母体原 P04 死亡片段或幼体的侧倒。F7 通过既有冻结入口复现恐惧，C 切换幼体观察镜头。参见[守护试玩](../../../docs/guard_loop/PLAYTEST.md)。
 
 G03 的轮廓逐只跟随实际骨骼模型，隔离各自深度。警报选中的幼体离开相机视锥后停止轮廓遮罩渲染，按相机右轴判定光晕方向。正后方等无左右偏移的位置两侧均亮。危险解除或本局失败时关闭轮廓，光晕在独立画布层上淡出。F7 的单独动作预演保留。
 
 ## O09 开场逐镜排演
 
-白木推镜稍近，现有水纹圈住求救的幼体。Enter 略过推镜会切回母鳄身后，方向键可以观察，蜥仍照原节奏接近。避难湾略过回望时仍到路口后交还跟随。浅水反扑与两次咬合保留跟随的转向，镜头侧移让双方轮廓错开，近岸缩回。蜥用原受击片段演满撤退前的停顿，豹被水花扫中后压低头再回望。逐镜替换时机与候选短动作见[灰盒排演](../../../docs/opening/DESIGN.md#o09-灰盒排演与素材替换)。
+白木推镜稍近，警报描边标出求救的幼体。Enter 略过推镜会切回母鳄身后，方向键可以观察，蜥仍照原节奏接近。避难湾略过回望时仍到路口后交还跟随。浅水反扑与两次咬合保留跟随的转向，镜头侧移让双方轮廓错开，近岸缩回。蜥用原受击片段演满撤退前的停顿，豹被水花扫中后压低头再回望。逐镜替换时机与候选短动作见[灰盒排演](../../../docs/opening/DESIGN.md#o09-灰盒排演与素材替换)。
 
 ## O07 避难湾回望
 
@@ -38,9 +38,9 @@ G03 的轮廓逐只跟随实际骨骼模型，隔离各自深度。警报选中�
 - **镜头下怎样复核（P15）**。固定侧面观察直行、起停和转身，比较脚滑、尾根变形和水线；近拍闭颌、贴嘴、松口。已有坡面、水面及死亡重置实录可对照，逐镜头观感仍待验。
 - **独立浅湾跟随（O02）**。开场常规跟随与守护副本共用取景，从母鳄身后看湾面，随移动和急转渐追朝向，岸边缩短镜头距离。F4 可切换俯视定位。浅湾操作与完整开场隐藏场景内的地点文字和回程洞菱形，教学文字显示在屏幕界面。
 - **浅水甩水与护送（O06）**。豹偏头避开水花，随后回看甩水点。水面追赶时抬头划水，爪子留在水线下。五只幼体先后出发，在前方松散领路，进湾时逐只放慢并停稳。跟随镜头在护送时拉宽，交接照料后恢复平时的距离。
-- **白木救援（O04）**。首镜沿用普通跟随。母鳄和四只幼体同在豹岸浅滩。蜥在推镜途中出场，水中接近时与掉队幼体同框，水纹提示警报，F1 界面开启时也显示右上角字母。切回母鳄后渐暗暂停，显示「低头以前进」。母鳄停在蜥前时以同样方式暂停，显示「按下 L2 + R2 以攻击」。对应输入收起字幕并淡出暗层。命中时幼体起游，母鳄收招后留在原地。镜头继续跟随母鳄，蜥退开且幼体归队后，用居中的「（身后的幼体群发出警报）」占位。母鳄、幼体和蜥使用 Main 的模型与材质。
+- **白木救援（O04）**。首镜沿用普通跟随。母鳄和四只幼体同在豹岸浅滩。蜥在推镜途中出场，水中接近时与掉队幼体同框，幼体描边提示警报，F1 界面开启时也显示右上角字母。切回母鳄后渐暗暂停，显示「低头以前进」。母鳄停在蜥前时以同样方式暂停，显示「按下 L2 + R2 以攻击」。对应输入收起字幕并淡出暗层。命中时幼体起游，母鳄收招后留在原地。镜头继续跟随母鳄，蜥退开且幼体归队后，用居中的「（身后的幼体群发出警报）」占位。母鳄、幼体和蜥使用 Main 的模型与材质。
 - **教学暂停时的界面（O04）**。母鳄、幼体和游玩镜头保持静止，画面底部居中显示 30 像素教学字幕。快转和攻击字幕使用 L1 + R1、L2 + R2 的行内按键图标。F1 在暂停期间也能开关键盘提示和其他界面。
-- **独立浅湾调试（O02）**。F1 开关实时参数、操作说明、水深、动作和反馈状态。界面开启时，V 可切换摄像头标注预览，切换到纯 USB 后清除画面。B 开关母鳄的躯干与吻部碰撞线框。
+- **独立浅湾调试（O02）**。F1 开关实时参数、操作说明、水深、动作和反馈状态。摄像头模式下，V 独立切换标注预览，切换到纯 USB 后清除画面。B 开关母鳄的躯干与吻部碰撞线框。
 
 [动物资产及动作任务](../../../docs/TDB_ANIMAL_SYSTEM_PLAN/TASK_HISTORY.md) · [录像与人工检查步骤](../../../docs/TDB_ANIMAL_SYSTEM_PLAN/WINDOWS_ACCEPTANCE.md)
 
@@ -106,6 +106,8 @@ P07.2独立水陆实验中，母体骨动画按实际接地、涉水、浮游和
 这些系统帮助玩家看清母体、通道与危险，但不替玩家决定敌人是否可见。深青蓝与橙红语汇是已确认方向；镜头具体参数与展示比例为当前实现，视觉品质由负责人在Godot验证。
 
 ## 当前表现
+
+游玩画面使用轻微桶形镜头畸变。场景、幼体描边、字幕和血条随同一曲线弯曲，鼠标命中位置随可见界面对齐。最终画面统一叠加细微的动态单色胶片颗粒，覆盖工作室片头、主菜单及游玩界面。颗粒在中间色调最明显，随画面淡入纯黑而消失。
 
 2026-11-18后续要求同步：动物系统计划总览、动画清单、状态/输入/水体接口与P07验收正文均已收口到基础水面游泳；不再要求新增潜浮动作、对应按键或水流速度接口。旧交付与资产历史仅供追溯，本次不改表现代码或运行参数。
 
@@ -224,7 +226,7 @@ P03.1目前只有初步绑定可用：权重格式和Godot映射通过，口部�
 
 镜头跟随母体，窄区调整构图，障碍会使镜头缩臂。方向键可左右上下观察，手柄运动也可独立观察；观察不转母体，画面不滚转。停止观察后等待再缓慢回中，不是锁定某个敌人。
 
-开场默认只显示画面底部居中的教学字幕。首条校准字幕和游玩中的字幕默认淡入 0.25 秒、停留 4 秒、淡出 0.25 秒。若校准提前完成，首条字幕立即开始淡出。开始和暂停教学的指引持续到各自的等待条件解除。F1 同步开关左上角按键提示、左下角读数、原有参数面板、目标与警报读数、摄像头预览和守护试玩菜单等界面。开启后，V 切换预览，M 展开试玩菜单和血量。F3 显示区域/路径等开发辅助，F4 切换全图相机。J/K/L 与 U 是开发快捷键。
+开场默认显示画面底部居中的教学字幕。首条校准字幕和游玩中的字幕默认淡入 0.25 秒、停留 4 秒、淡出 0.25 秒。若校准提前完成，首条字幕立即开始淡出。右下角仅在收到新鲜画面时显示摄像头预览和画面上的肩部与面部识别标记，校准结束时沿用字幕时长淡出。摄像头模式下，V 独立控制预览。游玩中识别由正常转为丢失时自动打开预览，恢复时收起自动预览。同一次丢失期间可按 V 提前关闭。开始和暂停教学的指引持续到各自的等待条件解除。F1 同步开关左上角按键提示、左下角读数、原有参数面板、目标与警报读数和守护试玩菜单等界面。M 展开试玩菜单和血量。F3 显示区域与路径等开发辅助，F4 切换全图相机。J/K/L 与 U 是开发快捷键。
 
 动物目前是占位展示模型。鳄与蜥蜴的外观比例、位置不决定实际运动碰撞；蜥蜴资源虽然带动画，现行展示关闭动画播放，不应期待完整爬行/游泳动作。幼体是静态网格。
 
@@ -353,6 +355,8 @@ Godot显示Python处理后的JPEG预览，不读取摄像头原始帧；预览�
 | <a id="par-presentation-camera_rig-water_profile"></a>**PAR-PRESENTATION-CAMERA_RIG-WATER_PROFILE**<br>开阔水道镜头距离/俯角/前探<br>配置开阔水道镜头距离/俯角/前探；适用对象与分支见来源、使用条件和关联公式。 | Vector3(4.5, 0.0, 1.4) → Vector3(4.5, 0.0, 1.4) | Main/CameraRig=Vector3(4.5, 0, 1.4) | 混合/世界坐标；分量见源属性语义<br>UNKNOWN | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / VERIFIED |
 | <a id="par-presentation-debug_overlay-panel_offset"></a>**PAR-PRESENTATION-DEBUG_OVERLAY-PANEL_OFFSET**<br>调试界面边距<br>配置调试界面边距；适用对象与分支见来源、使用条件和关联公式。 | Vector2(16, 16) → Vector2(16, 16) | Main/DebugOverlay=Vector2(16, 16) | 混合/世界坐标；分量见源属性语义<br>UNKNOWN | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / VERIFIED |
 | <a id="par-presentation-engine-camera_fov"></a>**PAR-PRESENTATION-ENGINE-CAMERA_FOV**<br>主镜头启动视场角属性<br>场景未显式覆盖此属性，隔离启动读取到75；投影视口还影响实际横纵角宽 | UNKNOWN（项目未显式配置；当前实现列为启动读取结果，非默认值的独立证明） → 75.0 | 75.0 | degree（轴由keep_aspect决定）<br>UNKNOWN | ↑扩大对应查询/到达/影响范围；不同用途对难度可能相反，按公式判断。<br>↓缩小对应范围；可能改变识别、退出证明或可达性。 | UNKNOWN / VERIFIED |
+| <a id="par-presentation-guard-death-slow-motion-rate"></a>**PAR-PRESENTATION-GUARD-DEATH-SLOW-MOTION-RATE**<br>守护死亡特写结束速度<br>死亡动作随播放进度从原速渐降至特写结束速度。 | 0.35 → 0.35 | 独立和合场守护使用 0.35 倍作为曲线末端。 | ratio<br>0.1…1.0 | ↑结束速度更接近原速。<br>↓渐慢更明显，特写播完需要更久。 | PROPOSED / VERIFIED |
+| <a id="par-presentation-guard-death-tint-color"></a>**PAR-PRESENTATION-GUARD-DEATH-TINT-COLOR**<br>守护死亡特写橙色叠层<br>让橙色全屏叠层随死亡回放加深，并在末姿保持半透明。 | RGBA (0.90, 0.30, 0.05, 0.22) → RGBA (0.90, 0.30, 0.05, 0.22) | 叠层由全透明渐至 22% 不透明，随末姿保持至重开。 | RGBA<br>N/A…N/A | ↑提高 A 通道会加深末姿上的橙色。<br>↓降低 A 通道会让底下的画面更清楚。 | PROPOSED / VERIFIED |
 | <a id="par-presentation-main-albedo_color-bf591114f4"></a>**PAR-PRESENTATION-MAIN-ALBEDO_COLOR-BF591114F4**<br>场景属性：albedo_color<br>配置SubResource/Mat_mother的albedo_color；位置/形状/光色等归场景，不自动等同玩法平衡。 | UNKNOWN（场景显式值不是引擎默认；若绑定脚本可追源ID） → Color(0.06, 0.25, 0.4, 1) | UNVERIFIED | RGBA分量<br>UNKNOWN | ↑按该属性分量改变摆放/形状/显示；方向取决于轴和对象，不能一概当作更强。<br>↓反向改变对应分量；会间接影响通行、视线或构图，需人工核对。 | UNKNOWN / IMPLEMENTED |
 | <a id="par-presentation-main-albedo_color-d4c6a6c7c6"></a>**PAR-PRESENTATION-MAIN-ALBEDO_COLOR-D4C6A6C7C6**<br>场景属性：albedo_color<br>配置SubResource/Mat_ground的albedo_color；位置/形状/光色等归场景，不自动等同玩法平衡。 | UNKNOWN（场景显式值不是引擎默认；若绑定脚本可追源ID） → Color(0.035, 0.12, 0.18, 1) | UNVERIFIED | RGBA分量<br>UNKNOWN | ↑按该属性分量改变摆放/形状/显示；方向取决于轴和对象，不能一概当作更强。<br>↓反向改变对应分量；会间接影响通行、视线或构图，需人工核对。 | UNKNOWN / IMPLEMENTED |
 | <a id="par-presentation-main-albedo_color-e55f5c006e"></a>**PAR-PRESENTATION-MAIN-ALBEDO_COLOR-E55F5C006E**<br>场景属性：albedo_color<br>配置SubResource/Mat_threat的albedo_color；位置/形状/光色等归场景，不自动等同玩法平衡。 | UNKNOWN（场景显式值不是引擎默认；若绑定脚本可追源ID） → Color(0.92, 0.28, 0.055, 1) | UNVERIFIED | RGBA分量<br>UNKNOWN | ↑按该属性分量改变摆放/形状/显示；方向取决于轴和对象，不能一概当作更强。<br>↓反向改变对应分量；会间接影响通行、视线或构图，需人工核对。 | UNKNOWN / IMPLEMENTED |
@@ -394,7 +398,7 @@ Godot显示Python处理后的JPEG预览，不读取摄像头原始帧；预览�
 | <a id="par-presentation-opening-forward-dim-opacity"></a>**PAR-PRESENTATION-OPENING-FORWARD-DIM-OPACITY**<br>开场教学暗层不透明度<br>前进和咬合教学暂停时将整幅画面压暗，保留教学字幕的原亮度。 | 0.55 → 0.55 | 切回母鳄暂停及母鳄到达咬合位暂停共用此峰值。恢复时从当前透明度淡出，重开或离场清理。 | normalized opacity<br>0.0…1.0 | ↑底图变暗<br>↓保留更多底图亮度 | PROPOSED / IMPLEMENTED |
 | <a id="par-presentation-opening-junction-lookback-blend-seconds"></a>**PAR-PRESENTATION-OPENING-JUNCTION-LOOKBACK-BLEND-SECONDS**<br>避难湾回望的单侧过渡时长<br>控制从跟随转向回望及回到跟随各自的过渡时长。 | 1.25 → 1.25 | 两侧各 1.25 s。回镜等实际到位，正常回放中的稳定取景会延长。窗口观感 UNVERIFIED。 | s<br>UNKNOWN | ↑UNKNOWN<br>↓UNKNOWN | PROPOSED / VERIFIED |
 | <a id="par-presentation-opening-junction-lookback-camera-offset"></a>**PAR-PRESENTATION-OPENING-JUNCTION-LOOKBACK-CAMERA-OFFSET**<br>避难湾回望取景偏移<br>从豹眼与回程洞口的中点向西抬高并退开布置取景位置。 | [-3.5,4.6,8] → [-3.5,4.6,8] | 提前到湾内回望后，回放仍确认豹和回程洞口进入取景，豹与镜头间无遮挡。 | m<br>UNKNOWN | ↑UNKNOWN<br>↓UNKNOWN | PROPOSED / VERIFIED |
-| <a id="par-presentation-opening-rescue-alarm-caption-pixel-size"></a>**PAR-PRESENTATION-OPENING-RESCUE-ALARM-CAPTION-PIXEL-SIZE**<br>白木警报字幕字像素尺寸<br>历史头顶字幕尺寸。当前用屏幕字母 A 和水纹。 | 0.009 → N/A，已停用 | 历史头顶字幕尺寸。当前用屏幕字母 A 和水纹。 | m/pixel<br>UNKNOWN | ↑世界空间字幕加大<br>↓世界空间字幕缩小 | DEPRECATED / NOT_IMPLEMENTED |
+| <a id="par-presentation-opening-rescue-alarm-caption-pixel-size"></a>**PAR-PRESENTATION-OPENING-RESCUE-ALARM-CAPTION-PIXEL-SIZE**<br>白木警报字幕字像素尺寸<br>历史头顶字幕尺寸。当前可用 F1 查看屏幕字母 A。 | 0.009 → N/A，已停用 | 历史头顶字幕尺寸。当前可用 F1 查看屏幕字母 A。 | m/pixel<br>UNKNOWN | ↑世界空间字幕加大<br>↓世界空间字幕缩小 | DEPRECATED / NOT_IMPLEMENTED |
 | <a id="par-presentation-opening-rescue-body-screen-bottom"></a>**PAR-PRESENTATION-OPENING-RESCUE-BODY-SCREEN-BOTTOM**<br>白木救援母体取景下沿<br>历史开场常规跟随取景下沿。开场现继承 CameraRig 的共用值。 | 0.76 → N/A，已停用 | 原覆盖不再运行，开场现读取共享下沿 0.96。 | normalized screen y<br>UNKNOWN | ↑母体排在更靠画面下边<br>↓角色与动作更靠画面中央 | DEPRECATED / NOT_IMPLEMENTED |
 | <a id="par-presentation-opening-rescue-tegu-visual-scale"></a>**PAR-PRESENTATION-OPENING-RESCUE-TEGU-VISUAL-SCALE**<br>白木蜥骨架展示倍率<br>沿用 Main 的当前展示量级。只缩放开场展示骨架。 | 1.3 → 1.3 | 独立开场键盘场景回归覆盖行为；节奏和观感由设计者验收（UNVERIFIED）。 | ratio<br>UNKNOWN | ↑画面中的蜥更大<br>↓画面中的蜥更小 | PROPOSED / IMPLEMENTED |
 
@@ -847,5 +851,19 @@ Motor 实际角速度决定方向、幅度和取样进度，陆地与水面沿�
 输入参数ID：PAR-PRESENTATION-GUARD-JUVENILE-WATERLINE-BLEND、PAR-PRESENTATION-GUARD-JUVENILE-STROKE-RATE-HZ、PAR-PRESENTATION-GUARD-JUVENILE-TAIL-SWING-RAD、PAR-PRESENTATION-GUARD-JUVENILE-PADDLE-SWING-RAD、PAR-PRESENTATION-GUARD-JUVENILE-STEERING-BEND-RAD、PAR-PRESENTATION-GUARD-JUVENILE-SURFACE-BOB-M、PAR-PRESENTATION-GUARD-JUVENILE-FEAR-DIP-M、PAR-PRESENTATION-GUARD-JUVENILE-POSE-RESPONSE-PER-SEC、PAR-PRESENTATION-GUARD-JUVENILE-HEAD-SWIM-SWAY-RAD、PAR-PRESENTATION-GUARD-JUVENILE-HEAD-SCAN-RAD、PAR-PRESENTATION-GUARD-JUVENILE-FEAR-POSE-RAD、PAR-PRESENTATION-GUARD-JUVENILE-STARTLE-SECONDS、PAR-FLOW-JUVENILE-GROUP-SWIM-SPEED-LIMIT-MPS、PAR-FLOW-JUVENILE-GROUP-TURN-SPEED-DEGREES。输出是上述表达式的结果；不是另一个独立维护的配置值。
 
 代码来源：scripts/guard_loop/juvenile_water_visual.gd scripts/guard_loop/guard_map.gd logs/agent_workflow/g02_juvenile_expression/final-expression-engine.log tests/opening_juvenile_swim_test.gd logs/agent_workflow/o16_opening_swim/summary.md。公式状态：PROPOSED；Godot 4.7.2 正常入口 35 项通过，含直游头骨和吻端实际摆动、静浮侧看、即时惊缩与持续恐惧、收势和解冻。窗口观感 UNVERIFIED。 O16 第七幕五只持续警报时均测到实际尾骨摆动，窗口观感 UNVERIFIED。。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
+
+#### F-G02-GUARD-DEATH-POSE — 守护副本死亡展示
+
+
+
+计算顺序：设动画时长为 D，当前动画时间为 t。p = smoothstep(0,D,t)，速率 r = lerp(1,特写结束速度,p)，每物理帧的动画步长 = min(D − t,物理步长 × r)。幼体过渡权重 w = smoothstep(0,1,clamp(t / D,0,1))。展示高度 = max(水底高度 − 侧翻后模型包围盒最低点,死亡起始高度 − w × 下沉量)。母体播放时刻 = min(t,P04 死亡片段时长)。叠层透明度系数 = 配置 A 通道 × smoothstep(0,1,推进后动画时间 / D)。
+
+取整：物理帧离散推进，动画步长以剩余动画秒数封顶。。限制：局部时钟只推进展示及骨姿。物理根保持在致命一击后的位置。特写保持末姿直到重载。。条件：独立守护、完整开场或合场守护中，幼体群或母体生命归零。。
+
+例子：按 60 Hz 和默认 0.35 倍末速推算，幼体 1.35 s 动画用 136 个物理帧播完，母体 2.2 s 片段用 222 帧播完。幼体末姿侧倒 1.20 rad，下沉量仍受水底限制。推进到动画时间一半时默认叠层 A 为 0.11，末姿为 0.22。
+
+输入参数ID：PAR-PRESENTATION-P06-ANIMATION-DEATH_BLEND_S、PAR-PRESENTATION-P04-MOTHER-DEATH-CLIP-SECONDS、PAR-PRESENTATION-GUARD-DEATH-SLOW-MOTION-RATE、PAR-PRESENTATION-GUARD-DEATH-TINT-COLOR、PAR-PRESENTATION-GUARD-JUVENILE-DEATH-SECONDS、PAR-PRESENTATION-GUARD-JUVENILE-DEATH-ROLL-RAD、PAR-PRESENTATION-GUARD-JUVENILE-DEATH-SINK-M、PAR-PRESENTATION-GUARD-JUVENILE-DEATH-HEAD-DROP-RAD。输出是上述表达式的结果；不是另一个独立维护的配置值。
+
+代码来源：scripts/guard_loop/guard_loop.gd scripts/guard_loop/guard_death_view.gd scripts/guard_loop/juvenile_water_visual.gd scripts/animal/skeletal_animation_driver.gd resources/animal/mother_p04_v1.tres tests/guard_life_test.gd。公式状态：PROPOSED；历史守护死亡展示 79/79。2026-12-10 同入口验证首只、第五只及岸上和水中母体取景、渐慢、末姿和重开。独立守护及完整开场核查全屏橙色渐深、半透明末姿和重开清除。编辑器观感与真实敌人通关 UNVERIFIED。。历史公式若不同，见[历史与覆盖报告](../../parameters/HISTORY_AND_OVERRIDES.md)，不自动合并。
 
 <!-- PARAMETER_REGISTRY_GENERATED_END -->

@@ -246,12 +246,19 @@ func _limit_view_yaw() -> void:
 	global_rotation.y = mother.global_rotation.y + clampf(offset, -_view_yaw_limit(), _view_yaw_limit())
 
 
-func _create_canopy_proxies(foliage: Node) -> void:
+func _create_canopy_proxies(foliage: Node, staged := false) -> void:
 	if foliage == null:
 		return
+	var shapes: Dictionary[Mesh, ConcavePolygonShape3D] = {}
+	var frame_deadline := Time.get_ticks_usec() + 8000
 	for mesh: MeshInstance3D in foliage.find_children("*Crown_VisualOnly", "MeshInstance3D", true, false):
 		if mesh.mesh == null:
 			continue
+		if staged and Time.get_ticks_usec() >= frame_deadline:
+			await get_tree().process_frame
+			frame_deadline = Time.get_ticks_usec() + 8000
+		if not shapes.has(mesh.mesh):
+			shapes[mesh.mesh] = mesh.mesh.create_trimesh_shape()
 		var body := StaticBody3D.new()
 		body.name = "CameraCanopy"
 		body.collision_layer = canopy_layer
@@ -260,7 +267,7 @@ func _create_canopy_proxies(foliage: Node) -> void:
 		body.set_as_top_level(true)
 		body.global_transform = mesh.global_transform
 		var shape := CollisionShape3D.new()
-		shape.shape = mesh.mesh.create_trimesh_shape()
+		shape.shape = shapes[mesh.mesh]
 		body.add_child(shape)
 
 

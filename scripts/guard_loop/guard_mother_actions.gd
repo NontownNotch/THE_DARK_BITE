@@ -33,6 +33,18 @@ func create_fixture_nodes(parent: Node) -> void:
 func bind(actor, input, map: Node3D, surface: Node3D, wet_at: Callable,
 		allows_move: Callable, visual_scale: float, width_scale: float, depth_bounds: Vector2,
 		physical_water: bool) -> void:
+	_prepare_binding(actor, input, map, wet_at, allows_move, width_scale, depth_bounds, physical_water)
+	bite_available = bite.bind_actor(mother, mother._motor, combat, splash, surface, visual_scale)
+
+
+func bind_opening_staged(actor, input, surface: Node3D, wet_at: Callable,
+		allows_move: Callable, visual_scale: float, width_scale: float, depth_bounds: Vector2) -> void:
+	_prepare_binding(actor, input, null, wet_at, allows_move, width_scale, depth_bounds, false)
+	bite_available = await bite.bind_actor_staged(mother, mother._motor, combat, splash, surface, visual_scale)
+
+
+func _prepare_binding(actor, input, map: Node3D, wet_at: Callable, allows_move: Callable,
+		width_scale: float, depth_bounds: Vector2, physical_water: bool) -> void:
 	mother = actor
 	gateway = input
 	feedback.adapter = gateway.controller
@@ -40,7 +52,6 @@ func bind(actor, input, map: Node3D, surface: Node3D, wet_at: Callable,
 	splash.splashed.connect(feedback.splash_released)
 	mother._motor = MotherMotor.install(mother, true, width_scale, depth_bounds, physical_water)
 	mother._motor.restrict_to_water(allows_move)
-	bite_available = bite.bind_actor(mother, mother._motor, combat, splash, surface, visual_scale)
 
 
 func update_attack_controls(intent: Dictionary, allowed: bool) -> void:

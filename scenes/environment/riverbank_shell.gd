@@ -3,6 +3,7 @@ extends RefCounted
 
 const EDGE_STEP_M := 0.65
 const SNAP_M := 0.001
+const STAGED_WORK_USEC := 8000
 
 var waterline: float
 var _character: Callable
@@ -25,14 +26,18 @@ func _init(level: float, bank_character: Callable, far_rim := false) -> void:
 	_cap.begin(Mesh.PRIMITIVE_TRIANGLES)
 
 
-func add_guard_surfaces(branch: Node, space: Node3D, floor_y: float) -> void:
+func add_guard_surfaces(branch: Node, space: Node3D, floor_y: float, staging_tree: SceneTree = null) -> void:
 	_preserve_guard_outline = true
+	var frame_deadline := Time.get_ticks_usec() + STAGED_WORK_USEC
 	for part: MeshInstance3D in branch.find_children("*", "MeshInstance3D", true, false):
 		if not part.visible:
 			continue
 		var pose := space.global_transform.affine_inverse() * part.global_transform
 		var faces := part.mesh.get_faces()
 		for i in range(0, faces.size(), 3):
+			if staging_tree != null and i % 384 == 0 and Time.get_ticks_usec() >= frame_deadline:
+				await staging_tree.process_frame
+				frame_deadline = Time.get_ticks_usec() + STAGED_WORK_USEC
 			var a := pose * faces[i]
 			var b := pose * faces[i + 1]
 			var c := pose * faces[i + 2]
@@ -74,11 +79,16 @@ func add_polygon(part: CSGPolygon3D, space: Node3D, open_end := false) -> void:
 	_hidden.append(part)
 
 
-func finish(parent: Node3D, label: String, material: Material, rim_support := Callable()) -> void:
+func finish(parent: Node3D, label: String, material: Material, rim_support := Callable(),
+		staging_tree: SceneTree = null) -> void:
 	_rim_support = rim_support
 	var faces := SurfaceTool.new()
 	faces.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var frame_deadline := Time.get_ticks_usec() + STAGED_WORK_USEC
 	for key: Vector4i in _walls.keys():
+		if staging_tree != null and Time.get_ticks_usec() >= frame_deadline:
+			await staging_tree.process_frame
+			frame_deadline = Time.get_ticks_usec() + STAGED_WORK_USEC
 		# Shared cap edges are interior seams of the original extrusions.
 		if not _inside.has(key) or _inside[key] == null:
 			_walls.erase(key)
@@ -93,6 +103,9 @@ func finish(parent: Node3D, label: String, material: Material, rim_support := Ca
 		_accumulate(wall[0], outward)
 		_accumulate(wall[1], outward)
 	for wall: PackedVector3Array in _walls.values():
+		if staging_tree != null and Time.get_ticks_usec() >= frame_deadline:
+			await staging_tree.process_frame
+			frame_deadline = Time.get_ticks_usec() + STAGED_WORK_USEC
 		_skin(faces, wall)
 	faces.generate_normals()
 	_cap.generate_normals()

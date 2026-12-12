@@ -6,7 +6,7 @@
 - **一套咬击**。主关卡当前骨架母鳄用 Space 或同时按 L2+R2 请求一次咬击，陆上突咬，水面跃咬。按深或按久也走同一套动作。双扳机要松开才能发下一次请求。启用物理水面时，入水尚未浮稳的一次咬击请求会保留至浮稳。
 - **甩水花**。Q 和完成摄像头校准后快速左右摇头请求同一个动作，遵守相同水域、准备时间和冷却规则。键盘可以独立演示整关。摄像头识别和手柄手感仍待实机验证。
 - **独立浅湾（O02）**。默认键盘。W/S 进退，A/D 转向，E 请求一次快转，Space 咬合，Q 甩水。F2 开摄像头，F3 切 USB 手柄模式。双肩键快转、双扳机咬合。切回焦点后先松键并回中，按住 E 或肩键组合只发一次。键位用于开场排演文案。
-- **开场校准（O04）**。豹岸浅滩留给玩家准备。摄像头校准并回中后，沿用普通跟随镜头再停五秒，随后切到白木。USB 手柄就绪后切镜，只用键盘按 Enter 确认。设备不可用时可以切回键盘。
+- **开场校准（O04）**。完整开场默认启动摄像头模式。摄像头校准并回中后，沿用普通跟随镜头再停五秒，随后切到白木。USB 手柄就绪后切镜。只用键盘时按 F2 切回键盘，再按 Enter 确认。
 - **白木接近与咬合（O04）**。按住 W 或低头前进，松键或回中停下。母鳄自行转向，到位后画面暂停。新的双扳机组合或空格会直接发起一次咬合。攻击收招前屏蔽其余操作。
 - **浅水甩水教学（O06）**。第 6 幕暂停时只接收新按下的 Q 和已校准的快速摇头。按住的 Q 需要松开后再按。解除暂停的那次输入同时发起甩水。
 - **跟随幼体（O06）**。第 7 幕按 W 或低头前进，按 S 后退，两个方向都由母鳄自行对准水道。左右手动转向锁定，可用原键位攻击、快转和甩水。
@@ -146,7 +146,7 @@ Python负责摄像头原始画面；Godot接UDP数值，另可显示已标注的
 | <a id="par-input-head_pose-shoulder_calibration_std"></a>**PAR-INPUT-HEAD_POSE-SHOULDER_CALIBRATION_STD**<br>肩校准中点和宽度抖动上限<br>中心/宽度各自标准差除以中位肩宽，超限重新收集 | [0.08,0.12] → [0.08,0.12] | UNVERIFIED | 校准肩宽比例<br>UNKNOWN | ↑专用数值须结合使用分支/公式分析，不推断统一效果。<br>↓同上；修改前核对依赖。 | UNKNOWN / IMPLEMENTED |
 | <a id="par-input-head_pose-shoulder_deadzone_cap"></a>**PAR-INPUT-HEAD_POSE-SHOULDER_DEADZONE_CAP**<br>单侧可用范围的死区上限比例<br>有效死区min(cli_deadzone,limit*.6)；不能只照CLI .12 | 0.6 → 0.6 | UNVERIFIED | 无量纲<br>UNKNOWN | ↑专用数值须结合使用分支/公式分析，不推断统一效果。<br>↓同上；修改前核对依赖。 | UNKNOWN / IMPLEMENTED |
 | <a id="par-input-input_gateway-recalibration_timeout_seconds"></a>**PAR-INPUT-INPUT_GATEWAY-RECALIBRATION_TIMEOUT_SECONDS**<br>重新校准最长等待<br>配置重新校准最长等待；适用对象与分支见来源、使用条件和关联公式。 | 8.0 → 8.0 | Main/InputGateway=8.0 | s<br>UNKNOWN | ↑对复合/专用数值不能做统一单调推断；按本行公式和使用分支分析。<br>↓同上，改变前检查关联模块和边界；不猜测未确认的设计效果。 | UNKNOWN / VERIFIED |
-| <a id="par-input-input_gateway-start_live"></a>**PAR-INPUT-INPUT_GATEWAY-START_LIVE**<br>启动真实输入模式<br>配置启动真实输入模式；适用对象与分支见来源、使用条件和关联公式。 | true → true | O01 独立入口覆盖为 false，启动实测 keyboard_demo。旧实例沿自身配置。 | N/A（开关）<br>N/A…N/A | ↑true启用该分支；是否有生产调用见条件。<br>↓false关闭该分支，不等同删除实现。 | UNKNOWN / IMPLEMENTED |
+| <a id="par-input-input_gateway-start_live"></a>**PAR-INPUT-INPUT_GATEWAY-START_LIVE**<br>启动真实输入模式<br>配置启动真实输入模式；适用对象与分支见来源、使用条件和关联公式。 | true → true | 完整开场覆写 true，无头启动 live_hardware 且 Pose 开启，F2 可回 keyboard_demo。O01/O02 继承 false，独立守护显式 false；实体设备 UNVERIFIED。 | N/A（开关）<br>N/A…N/A | ↑true启用该分支；是否有生产调用见条件。<br>↓false关闭该分支，不等同删除实现。 | CONFIRMED：完整开场：true（默认摄像头）；其他入口未在本次指定 / VERIFIED |
 | <a id="par-input-pitch_flick-cooldown_seconds"></a>**PAR-INPUT-PITCH_FLICK-COOLDOWN_SECONDS**<br>历史甩动冷却<br>配置历史甩动冷却；适用对象与分支见来源、使用条件和关联公式。 | 1.0 → 1.0 | Main/InputGateway/DualSenseAdapter/@flick_detector=1.0 | s<br>UNKNOWN | ↑相应动作/更新更迟或更少；与其他阶段总时长同时约束。<br>↓更早/更频繁；不保证能绕过其他冷却或释放门槛。 | UNKNOWN / VERIFIED |
 | <a id="par-input-pitch_flick-maximum_settle_acceleration"></a>**PAR-INPUT-PITCH_FLICK-MAXIMUM_SETTLE_ACCELERATION**<br>历史甩动武装最大线加速度<br>配置历史甩动武装最大线加速度；适用对象与分支见来源、使用条件和关联公式。 | 1.0 → 1.0 | Main/InputGateway/DualSenseAdapter/@flick_detector=1.0 | 无量纲（含比例/权重/门槛，非全部0–1）<br>UNKNOWN | ↑相应速度/变化率/幅度更高；须区分控制输入、角色速度和反馈幅度。<br>↓相应变化更慢/更弱；实际结果还受限幅、状态、碰撞约束。 | UNKNOWN / VERIFIED |
 | <a id="par-input-pitch_flick-minimum_acceleration"></a>**PAR-INPUT-PITCH_FLICK-MINIMUM_ACCELERATION**<br>历史甩动线加速度门槛<br>配置历史甩动线加速度门槛；适用对象与分支见来源、使用条件和关联公式。 | 2.5 → 2.5 | Main/InputGateway/DualSenseAdapter/@flick_detector=2.5 | 无量纲（含比例/权重/门槛，非全部0–1）<br>UNKNOWN | ↑相应速度/变化率/幅度更高；须区分控制输入、角色速度和反馈幅度。<br>↓相应变化更慢/更弱；实际结果还受限幅、状态、碰撞约束。 | UNKNOWN / VERIFIED |

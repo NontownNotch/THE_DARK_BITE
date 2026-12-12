@@ -42,6 +42,7 @@ func _run() -> void:
 	AudioServer.set_bus_mute(0, true)
 	var shared_mouth: Vector3 = SharedBiteSettings.mouth_offset_m
 	_bay = Opening.instantiate()
+	_bay.get_node("Bay/InputGateway").start_live = false
 	var triggers: TestTriggers
 	if "--synthetic-triggers" in OS.get_cmdline_user_args():
 		var gateway = _bay.get_node("Bay/InputGateway")
@@ -95,7 +96,7 @@ func _run() -> void:
 	_check(_group_stays_at_shoal(juveniles, shoal_starts) and _mother_fits_in_shoal(),
 		"mother fits the shoal and the four can move around their starting center")
 	_check(_bay.flow.expected() == &"calibration_ready" and not jaguar.visible and not rescue.tegu.visible
-		and _bay.alarm_cues._markers.is_empty() and not _bay._alarm_letter.visible, "waiting cannot start a shot or an alarm")
+		and not _bay.alarm_cues.has_individual_alarm() and not _bay._alarm_letter.visible, "waiting cannot start a shot or an alarm")
 	var follow_position: Vector3 = follow.global_position
 	var dim: ColorRect = _bay._forward_dim
 	await _tap(KEY_ENTER)
@@ -119,17 +120,17 @@ func _run() -> void:
 	_check(flanks.size() == 2 and flanks.all(func(flank):
 		return flank.actor.visible and not flank.actor.global_position.is_equal_approx(flank.points[0].global_position)),
 		"both flanks advance from other directions during the same opening shot")
-	_check(not rescue._tegu_in_water() and _bay.alarm_cues._markers.is_empty() and rescue.dropout.rotation.y == original_yaw,
+	_check(not rescue._tegu_in_water() and not _bay.alarm_cues.has_individual_alarm() and rescue.dropout.rotation.y == original_yaw,
 		"land approach creates neither an alarm nor a look-back")
 	await _wait_for(&"tegu_approached", 330)
 	var water_position: Vector3 = rescue.tegu.global_position
 	_check(rescue._tegu_in_water() and water_position.distance_to(rescue.water_entry.global_position) < 0.2
 		and water_position.distance_to(dropout) > rescue.alarm_distance_m
-		and _bay.alarm_cues._markers.has(rescue.dropout.get_instance_id())
+		and _bay.events.active_dangers().any(func(event): return event.mark_location and event.juvenile == rescue.dropout)
 		and not _bay._alarm_letter.visible and rescue.dropout.rotation.y != original_yaw,
 		"the straggler looks back and alerts on actual water entry while the tegu is still far away")
 	_check(_bay._objective.text.is_empty() and not dim.visible,
-		"the world alarm ripple appears without readouts or darkening during the push")
+		"the alarm starts without readouts or darkening during the push")
 	var start: Vector3 = _bay.mother.global_position
 	_key(KEY_W, true)
 	await _frames(100)
@@ -168,13 +169,13 @@ func _run() -> void:
 		"the tegu covers the original approach water leg in half the time")
 	await _frames(10)
 	_check(paused and _bay.mother.global_position == mother_at_shoal and _group_stays_at_shoal(juveniles, shoal_starts)
-		and not _bay.alarm_cues._markers.is_empty(), "a W held during the prior shot leaves the handoff paused on the opening marks")
+		and _bay.alarm_cues.has_individual_alarm(), "a W held during the prior shot leaves the handoff paused on the opening marks")
 	_check(paused and dim.self_modulate.a > 0.0 and dim.self_modulate.a < 1.0,
 		"the new shot gradually darkens while the world is paused")
 	_key(KEY_W, false)
 	await _frames(900)
 	_check(paused and _bay.flow.expected() == &"tegu_approached" and not jaguar.visible
-		and rescue.dropout.global_position == dropout and _bay.alarm_cues._markers.size() == 1
+		and rescue.dropout.global_position == dropout and _bay.alarm_cues.has_individual_alarm()
 		and is_equal_approx(dim.self_modulate.a, 1.0),
 		"long silent waiting leaves the rescue paused and available")
 	await _check_pause_ui("forward tutorial", mother_at_shoal)
@@ -237,7 +238,7 @@ func _run() -> void:
 		"reaching the bite mark stops the mother even while W is held")
 	_check(paused and _bay._objective.visible and _bay._objective.text == "按下 L2 + R2 以攻击"
 		and "Space 攻击" in _bay.controls.text and is_equal_approx(dim.self_modulate.a, 1.0)
-		and not _bay.alarm_cues._markers.is_empty() and _bay.combat.attack_id == 0 and rescue.dropout.global_position == dropout,
+		and _bay.alarm_cues.has_individual_alarm() and _bay.combat.attack_id == 0 and rescue.dropout.global_position == dropout,
 		"the bite mark pauses and dims with the attack tutorial despite a previously held Space")
 	await _check_pause_ui("attack tutorial", arrived_position)
 	var clearance := _gap_to_hurtbox(rescue, true)
@@ -353,7 +354,7 @@ func _run() -> void:
 	_check(flanks.all(func(flank):
 		return (not flank.actor.visible and not flank.actor.dead and flank.next_point < 0
 			and flank.actor.global_position.is_equal_approx(flank.points[0].global_position)))
-		and _bay.alarm_cues._markers.is_empty() and not _bay._alarm_letter.visible,
+		and not _bay.alarm_cues.has_individual_alarm() and not _bay._alarm_letter.visible,
 		"both survivors reach their own exits alive and the first alarm clears")
 	var regrouped_homes := shoal_starts.duplicate()
 	regrouped_homes.append(regroup_position)
@@ -371,7 +372,7 @@ func _run() -> void:
 		and rescue.tegu.global_position.distance_to(tegu_start) < 0.4
 		and not rescue.tegu.dead and rescue.tegu.accepted_attack_id == 0
 		and flanks.all(func(flank): return not flank.actor.visible and flank.next_point == 1 and not flank.alarmed)
-		and _bay.alarm_cues._markers.is_empty(),
+		and not _bay.alarm_cues.has_individual_alarm(),
 		"restart restores actors and clears the previous contact and alarm")
 	_check(_bay._objective.visible and _bay._objective.text == "面对摄像头，请勿移动身体或 DualSense",
 		"restart restores the calibration subtitle at the beginning")
@@ -412,33 +413,33 @@ func _check_pause_ui(lesson: String, frozen_position: Vector3) -> void:
 	var overlay = _bay.debug_overlay
 	var previous_mode: String = gateway.mode
 	var previous_pose: bool = gateway.pose_enabled
-	var previous_preview: bool = gateway.pose.preview_enabled
 	var previous_note: String = gateway.note
 	gateway.mode = "live_hardware"
 	gateway.pose_enabled = true
-	gateway.pose.preview_enabled = true
 	await _frames(3)
 	_check(paused and _bay.controls.can_process() and overlay.can_process()
-		and not overlay._preview_panel.visible and overlay._preview_http.can_process()
+		and not overlay._preview_image.visible and overlay._preview_http.can_process()
 		and _bay._objective.visible and not _bay.controls.visible and not _bay.depth_label.visible
 		and not _bay.action_label.visible
 		and not _bay.rescue.can_process() and not _bay.camera_rig.can_process(),
 		"%s keeps teaching text visible while gameplay is paused and readouts are hidden" % lesson)
 	gateway.note = "pause UI refresh"
 	await _tap(KEY_F1)
-	_check(overlay.visible and _bay.controls.visible and overlay._preview_panel.visible
+	_check(overlay.visible and _bay.controls.visible and not overlay._preview_image.visible
 		and _bay._objective.visible and _bay._alarm_letter.visible and _bay.depth_label.visible
 		and "pause UI refresh" in overlay._label.text, "%s F1 reveals live UI without hiding the lesson" % lesson)
 	await _tap(KEY_V)
-	_check(not overlay._preview_panel.visible, "%s V hides the preview while paused" % lesson)
+	var jpeg := Image.create(32, 24, false, Image.FORMAT_RGB8).save_jpg_to_buffer()
+	overlay._preview_received(HTTPRequest.RESULT_SUCCESS, 200, PackedStringArray(), jpeg)
+	await _frames(2)
+	_check(overlay._preview_image.visible, "%s V opens the preview while paused" % lesson)
 	await _tap(KEY_V)
 	await _tap(KEY_F1)
-	_check(not overlay._preview_panel.visible and not _bay._alarm_letter.visible and not overlay.visible
+	_check(not overlay._preview_image.visible and not _bay._alarm_letter.visible and not overlay.visible
 		and not _bay.controls.visible and _bay._objective.visible and not _bay.depth_label.visible
 		and not _bay.action_label.visible
 		and paused and _bay.mother.global_position == frozen_position, "%s hides readouts while the lesson stays on screen" % lesson)
 	gateway.note = previous_note
-	gateway.pose.preview_enabled = previous_preview
 	gateway.pose_enabled = previous_pose
 	gateway.mode = previous_mode
 

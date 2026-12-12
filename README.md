@@ -6,7 +6,7 @@
 
 1. 安装 **Godot 4.7.2 Standard**、VS Code + 一个 Coding Agent、GitHub Desktop、Python 3.11（64-bit）。
 2. 解压整个文件夹到 `C:\Projects\the-dark-bite`，避免中文/空格路径。**不要把 ZIP 里面的文件散放到其他 Godot 项目。**
-3. Godot Project Manager → **Import** → 选此文件夹内的 `project.godot` → 编辑器打开 → 按 **F5**。应看见深色平面、蓝色母体方块、两个幼体方块、橙色敌人方块。若失败，先修好再继续。此场景尚不能操作。
+3. 在 Godot Project Manager 导入 `project.godot`，打开编辑器后按 **F5**。五秒工作室片头自动切到主菜单。按键盘任意键或手柄任意按钮进入开场。看到校准提示后，可按 **Enter** 开始键盘游玩。
 4. GitHub Desktop → Add existing repository（如尚不是 Git 仓库，选择创建 repository）→ 首次提交 `chore: baseline starter` → 建议推送**私有**仓库。每个任务完成且 F5 正常后各提交一次。
 5. VS Code 打开该文件夹；让 Coding Agent 读取 `AGENTS.md`、`docs/PROJECT_BRIEF.md`、`docs/TASKS.md`；按 `prompts/01_baseline.md` 开始，**不要一次发送所有任务**。
 6. 手柄先以支持数据的 **USB-C 线**连接 Windows，关闭 Steam Input/DS4Windows 等可能抢占输入的软件。

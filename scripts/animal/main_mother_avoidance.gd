@@ -1,10 +1,19 @@
 extends "res://scripts/animal/local_avoidance.gd"
 ## Advisory snout sweep for the enlarged Main visual. The torso stays authoritative.
 const Fit = preload("res://resources/animal/p11_collision_fit.tres")
+@export_range(0.05, 0.5, 0.01) var shore_stall_seconds := 0.2
 var water_route: Callable
 var _head_body: CharacterBody3D
 var _head_offset := Vector3.ZERO
 var _head_reach := 0.0
+var _contact_blocked_yaw := NAN
+var _contact_detour_yaw := NAN
+var _contact_search_position := Vector3.INF
+var _contact_search_yaw := 0.0
+var _watch_shore_progress := false
+var _shore_stall_time := 0.0
+var _shore_progress_position := Vector3.ZERO
+var _shore_turn_side := 0.0
 
 
 func bind_head(display_scale: float) -> void:
@@ -94,6 +103,105 @@ func _release_advisory_contact(yaw: float, shift: Vector3) -> bool:
 	if water_route.is_valid() and not water_route.call(pose, pose.translated(shift)):
 		return false
 	return super._path_clear(yaw, shift, Vector3.ZERO, {})
+
+
+func clear_motion() -> void:
+	super.clear_motion()
+	_reset_shore_progress()
+
+
+func _navigate(desired_yaw: float, speed: float, delta: float, turn_side: float = 0.0) -> void:
+	_watch_shore_progress = swim_only and water_route.is_valid() and speed > 0.0 and not returning and not _at_branch
+	if not _watch_shore_progress or turn_side != _shore_turn_side:
+		_reset_shore_progress()
+	_shore_turn_side = turn_side
+	# Once contact recovery starts, its own retreat does not restart the waiting period.
+	var recovering := _blocked_travel > 0.0 and _shore_stall_time >= shore_stall_seconds
+	if not recovering and (_shore_stall_time == 0.0 or _made_shore_progress()):
+		_reset_shore_progress()
+	super._navigate(desired_yaw, speed, delta, turn_side)
+	if not _watch_shore_progress or (recovering and _blocked_travel > 0.0):
+		return
+	if recovering or motion_state == Motion.MANUAL or _made_shore_progress():
+		_reset_shore_progress()
+	else:
+		_shore_stall_time += delta
+	if motion_state == Motion.BLOCKED and not _can_start_contact_recovery():
+		motion_state = Motion.AVOID
+
+
+func _made_shore_progress() -> bool:
+	var travel := (position - _shore_progress_position).slide(Vector3.UP).length()
+	return travel >= collision_margin
+
+
+func _reset_shore_progress() -> void:
+	_shore_stall_time = 0.0
+	_shore_progress_position = position
+
+
+func _can_start_contact_recovery() -> bool:
+	return not _watch_shore_progress or _shore_stall_time >= shore_stall_seconds
+
+
+func _clear_contact_recovery() -> void:
+	super._clear_contact_recovery()
+	_contact_blocked_yaw = NAN
+	_contact_detour_yaw = NAN
+	_contact_search_position = Vector3.INF
+
+
+func _can_resume_at_contact(yaw: float, heading: Vector3, turn_side: float) -> bool:
+	if swim_only and water_route.is_valid() and _blocked_travel > 0.0 \
+			and is_zero_approx(turn_side) and _corner_release_used > 0.0:
+		return false
+	return super._can_resume_at_contact(yaw, heading, turn_side)
+
+
+func _recover_at_contact(delta: float, turn_side: float, speed: float) -> bool:
+	if not swim_only or not water_route.is_valid() or speed <= 0.0 or not is_zero_approx(turn_side):
+		return super._recover_at_contact(delta, turn_side, speed)
+	var yaw := rotation.y
+	if is_nan(_contact_blocked_yaw):
+		_contact_blocked_yaw = yaw
+	if is_nan(_contact_detour_yaw) and (position.distance_to(_contact_search_position) >= collision_margin \
+			or absf(angle_difference(_contact_search_yaw, yaw)) >= avoidance_angle * 0.25):
+		_contact_search_position = position
+		_contact_search_yaw = yaw
+		var step := absf(speed) * delta
+		var distance := maxf(look_ahead, absf(speed) * maxf(anticipation_seconds, delta))
+		_contact_detour_yaw = _find_contact_detour(yaw, step, distance)
+		if not is_nan(_contact_detour_yaw):
+			_avoid_side = signf(angle_difference(yaw, _contact_detour_yaw))
+	if not is_nan(_contact_detour_yaw):
+		var next_yaw := rotate_toward(yaw, _contact_detour_yaw, turn_speed * delta)
+		if _is_clear(next_yaw, Vector3.ZERO):
+			rotation.y = next_yaw
+			if not is_zero_approx(angle_difference(next_yaw, _contact_detour_yaw)):
+				motion_state = Motion.AVOID
+				return true
+			_avoid_goal = NAN
+			_avoid_heading = NAN
+			_finishing_detour = false
+			_corner_release_used = 0.0
+			return false
+		_contact_detour_yaw = NAN
+	return super._recover_at_contact(delta, turn_side, speed)
+
+
+func _find_contact_detour(yaw: float, step: float, distance: float) -> float:
+	for index in range(1, 9):
+		var angle := minf(avoidance_angle * index * 0.5, PI) if index < 8 else PI
+		for side: float in [_avoid_side, -_avoid_side]:
+			var candidate := yaw + side * angle
+			if absf(angle_difference(_contact_blocked_yaw, candidate)) < avoidance_angle * 0.5:
+				continue
+			var heading := _heading(candidate) * _blocked_travel
+			if _is_clear(candidate, heading * step) and _is_clear(candidate, heading * look_ahead) \
+					and (is_equal_approx(distance, look_ahead) or _is_clear(candidate, heading * distance)) \
+					and _is_clear(candidate, Vector3.ZERO):
+				return candidate
+	return NAN
 
 
 func _path_clear(yaw: float, motion: Vector3, offset: Vector3, touching: Dictionary) -> bool:

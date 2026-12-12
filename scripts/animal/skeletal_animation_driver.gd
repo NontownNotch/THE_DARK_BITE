@@ -59,12 +59,29 @@ func cancel_bank() -> void:
 		simulated_water = StringName(context.bank_origin)
 
 func build(actor: AnimalActor) -> void:
+	var visual := _prepare_build(actor)
+	var loaded: bool = loader.errors.is_empty() and loader.build(visual, animation_set, actor.profile.rig_map, prepared_clips)
+	_finish_build(actor, visual, loaded)
+
+
+func build_staged(actor: AnimalActor) -> void:
+	var visual := _prepare_build(actor)
+	var loaded := false
+	if loader.errors.is_empty():
+		loaded = await loader.build_staged(visual, animation_set, actor.profile.rig_map, prepared_clips)
+	_finish_build(actor, visual, loaded)
+
+
+func _prepare_build(actor: AnimalActor) -> Node3D:
 	_built = true
 	_actor = actor
 	physical_water = actor.get_node("WaterProbe") as AnimalWaterProbe
-	var visual := actor.get_node("VisualRoot")
 	animation_set = loader.compatible_set(actor.profile.animation_set)
-	if not loader.errors.is_empty() or not loader.build(visual, animation_set, actor.profile.rig_map, prepared_clips):
+	return actor.get_node("VisualRoot") as Node3D
+
+
+func _finish_build(actor: AnimalActor, visual: Node3D, loaded: bool) -> void:
+	if not loaded:
 		errors.append_array(loader.errors)
 		return
 	for child in visual.get_children():

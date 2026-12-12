@@ -137,9 +137,6 @@ func sample_water_motion(surface: Dictionary, frightened: bool, delta: float, ke
 
 
 func _process(delta: float) -> void:
-	if _death_age >= 0.0:
-		_advance_death(delta)
-		return
 	if not _configured:
 		super._process(delta)
 		return
@@ -177,9 +174,9 @@ func _apply_height(weight: float) -> void:
 	global_position = world
 
 
-func play_death() -> void:
+func play_death() -> bool:
 	if not _configured or _death_age >= 0.0:
-		return
+		return false
 	_death_age = 0.0
 	_death_origin_y = global_position.y
 	_death_rotation = rotation
@@ -187,9 +184,11 @@ func play_death() -> void:
 	var skeleton: Skeleton3D = _loader.skeleton
 	for index in _rest_rotation:
 		_death_bones[index] = skeleton.get_bone_pose_rotation(index)
+	set_process(false)
+	return true
 
 
-func _advance_death(delta: float) -> void:
+func advance_death(delta: float) -> void:
 	_death_age += delta
 	var progress := clampf(_death_age / maxf(death_seconds, 0.001), 0.0, 1.0)
 	var settle := smoothstep(0.0, 1.0, progress)
@@ -202,8 +201,6 @@ func _advance_death(delta: float) -> void:
 	var posed_bounds := Transform3D(global_basis, Vector3.ZERO) * _mesh_bounds
 	world.y = maxf(_bottom_y - posed_bounds.position.y, _death_origin_y - settle * death_sink_m)
 	global_position = world
-	if progress >= 1.0:
-		set_process(false)
 
 
 func _pose_body(stroke: float, bend: float, startle: float) -> void:

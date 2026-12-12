@@ -118,7 +118,7 @@ func mixed_under_weak_alarm() -> void:
 		await verify_overrun()
 		await verify_extra_hit(replacement, extra)
 		await verify_stacking()
-	tap(KEY_R)
+	guard.request_restart()
 	await scene_changed
 	guard = current_scene
 	check(guard.pursuit.tegu_kills == 0 and guard.pursuit.jaguar_hits == 0 and not guard.pursuit.over_limit

@@ -1,9 +1,10 @@
-[gd_resource type="Resource" script_class="AnimalAnimationSet" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="AnimalAnimationSet" load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/animal/animation_set.gd" id="1"]
 [ext_resource type="Resource" path="res://resources/animal/mother_p04_v1.tres" id="2"]
 
 [ext_resource type="Resource" path="res://resources/animal/p06_attack_profile.tres" id="3"]
+[ext_resource type="PackedScene" path="res://assets/models/animals/rigged/caiman_tripo_v2.glb" id="4_model"]
 
 [resource]
 script = ExtResource("1")
@@ -11,6 +12,7 @@ base_set = ExtResource("2")
 attack_profile = ExtResource("3")
 clips = Dictionary[StringName, StringName]({&"charge_lunge": &"charge_lunge", &"surface_charge_lunge": &"surface_charge_lunge"})
 metadata_overrides = {
+    "model": ExtResource("4_model"),
     "clips":  {
                   "bite_snap":  {
                                     "output_version":  "v7",
