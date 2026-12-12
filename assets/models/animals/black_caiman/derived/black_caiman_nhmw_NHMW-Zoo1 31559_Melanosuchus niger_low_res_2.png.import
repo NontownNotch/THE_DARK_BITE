@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dej5joixbr67u"
-path="res://.godot/imported/black_caiman_nhmw_NHMW-Zoo1 31559_Melanosuchus niger_low_res_2.png-2e58db5c2cb39ac1bf468c619daed2f3.ctex"
+path.s3tc="res://.godot/imported/black_caiman_nhmw_NHMW-Zoo1 31559_Melanosuchus niger_low_res_2.png-2e58db5c2cb39ac1bf468c619daed2f3.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "261a821d92c918c5cdbb6f7a3205e23f"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/animals/black_caiman/derived/black_caiman_nhmw_NHMW-Zoo1 31559_Melanosuchus niger_low_res_2.png"
-dest_files=["res://.godot/imported/black_caiman_nhmw_NHMW-Zoo1 31559_Melanosuchus niger_low_res_2.png-2e58db5c2cb39ac1bf468c619daed2f3.ctex"]
+dest_files=["res://.godot/imported/black_caiman_nhmw_NHMW-Zoo1 31559_Melanosuchus niger_low_res_2.png-2e58db5c2cb39ac1bf468c619daed2f3.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

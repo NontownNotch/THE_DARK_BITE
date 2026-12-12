@@ -5,6 +5,7 @@ const Alarm = preload("res://scripts/guard_loop/guard_alarm.gd")
 const DT := 1.0 / 60.0
 const FAR_APPROACH_FRAMES := 2200
 const FAR_WARNING_FRAMES := 2900
+const TERRAIN_APPROACH_FRAMES := 7200
 
 var guard
 var jaguar
@@ -65,6 +66,13 @@ func run() -> void:
 	if "--g05-mother-priority" in args:
 		await verify_mother_priority()
 		print("G05 mother priority: %d/%d passed" % [checks - failures, checks])
+		quit(int(failures > 0))
+		return
+	if "--g05-shore" in args:
+		await verify_shore_routes()
+		print("G05 shore routes: %d/%d passed" % [checks - failures, checks])
+		unload_current_scene()
+		await process_frame
 		quit(int(failures > 0))
 		return
 	if "--g05-retreat-ring" in args:
@@ -352,7 +360,7 @@ func verify_terrain_approach() -> void:
 			continue
 		check(distance() > guard.jaguar.spawn_min_radius_m, "spawn remains outside the radius for seed %d" % seed_value)
 		var began := elapsed
-		var approached := await until(func(): return jaguar.encounter.state == "APPROACH_JUVENILES", 7200)
+		var approached := await until(func(): return jaguar.encounter.state == "APPROACH_JUVENILES", TERRAIN_APPROACH_FRAMES)
 		check(approached and guard.alarm.species == &"", "leopard swims past the terrain and turns first for seed %d" % seed_value)
 		if not approached:
 			continue
@@ -672,6 +680,47 @@ func place_at_ring(slot, radius: float) -> void:
 	slot.actor.motion.sync_proxy()
 	# Simulate the position just after locomotion to isolate the production alarm check.
 	slot.advance(0.0)
+
+
+func verify_shore_routes() -> void:
+	# Real shoreline samples: missing endpoint attachment and disconnected links.
+	for sample in [26, 19]:
+		await open_guard()
+		guard.set_physics_process(false)
+		var slot = guard.jaguar
+		slot._spawn_sampler.rng.seed = sample
+		var choice: Dictionary = slot._spawn_sampler._sample(slot.center(), slot.spawn_min_radius_m)
+		var body: AnimalActor = jaguar.main_motor.body
+		var start: Vector3 = choice.point
+		start.y = body.motor.settings.float_center_y(guard.map.water_plane.global_position.y, body.profile.body_size_m.y)
+		var heading: Vector3 = choice.patrol - start
+		var pose := Transform3D(Basis(Vector3.UP, atan2(-heading.x, -heading.z)), start)
+		body.motor.reset_pose(body, pose)
+		jaguar.motion.sync_proxy()
+		jaguar.encounter._stop()
+		slot._destination = Vector3.INF
+		for tick in TERRAIN_APPROACH_FRAMES:
+			jaguar.main_motor.start_step(jaguar)
+			slot._advance_regional_patrol(DT, true)
+			jaguar.main_motor.finish_step(jaguar, DT)
+			if distance() <= slot.juvenile_detection_radius_m:
+				break
+		check(distance() <= slot.juvenile_detection_radius_m, "shore patrol reaches the approach circle %d" % sample)
+		body.motor.reset_pose(body, pose)
+		jaguar.motion.sync_proxy()
+		var id: int = jaguar.get_instance_id()
+		slot._on_stealth_hit(1)
+		for tick in 4500:
+			slot.advance(DT)
+			if not events.is_empty():
+				break
+		var outlet: Vector3 = guard.get_node("JaguarWestExit").global_position
+		check(events == [[id, Alarm.Disposition.LEFT_MAP, true]], "one live exit from shore %d" % sample)
+		check((jaguar.global_position - outlet).slide(Vector3.UP).length() <= jaguar.motion._body.radius,
+			"shore detour ends at the actual outlet %d" % sample)
+		await process_frame
+		await process_frame
+		check(not is_instance_valid(jaguar), "exiting leopard is freed %d" % sample)
 
 
 func verify_retreat_by_ring() -> void:

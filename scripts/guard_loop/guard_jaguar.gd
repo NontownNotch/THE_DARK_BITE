@@ -62,6 +62,7 @@ var _retreat_started_as_sortie := false
 var _retreat_via_patrol := false
 var _destination := Vector3.INF
 var _repath := 0.0
+var _repath_origin := Vector3.INF
 var _spawn_sampler := preload("res://scripts/guard_loop/guard_jaguar_spawn.gd").new()
 var _prepared_body: AnimalActor
 var _mother_display_length_m := 0.0
@@ -368,6 +369,7 @@ func _spawn(near_juveniles := false) -> void:
 	_destination = choice.patrol
 	_regional_patrol = true
 	_repath = 0.0
+	_repath_origin = Vector3.INF
 	actor = ActorScene.instantiate()
 	actor.guard_port = self
 	actor.name = "GuardJaguar" if _slot_number == 1 else "GuardJaguarExtra%d" % _slot_number
@@ -583,6 +585,7 @@ func _on_stealth_hit(count: int) -> void:
 	_retreat_via_patrol = not inside_warning
 	_destination = Vector3.INF
 	_repath = 0.0
+	_repath_origin = Vector3.INF
 	_cancel_juvenile_attack()
 	# The native hurt layer can play while withdrawal starts on this tick.
 	actor.health.stagger_remaining = 0.0
@@ -605,14 +608,19 @@ func _advance_retreat(delta: float) -> void:
 		_finish_retreat()
 		return
 	if not _destination.is_finite():
+		_repath -= delta
+		if _repath > 0.0:
+			return
 		_destination = _withdrawal_point()
-	if not _destination.is_finite():
-		return
+		if not _destination.is_finite():
+			_repath = actor.encounter.repath_seconds
+			return
 	if not _move_to(_destination, delta, "GUARD_WITHDRAW"):
 		return
 	if _retreat_via_patrol:
 		_retreat_via_patrol = false
 		_destination = Vector3.INF
+		_repath = 0.0
 		return
 	if _retreat == Alarm.Disposition.SAFE_RETREAT and _distance(actor.global_position) <= spawn_min_radius_m:
 		_destination = Vector3.INF
@@ -643,30 +651,41 @@ func _withdrawal_point() -> Vector3:
 	if _retreat_via_patrol:
 		# Use the existing waterway around the submerged cover for a longer withdrawal.
 		var via := _point(patrol_paths.front())
-		if _guard_route(via).ok:
+		if _start_withdrawal_path(via):
 			return via
 		_retreat_via_patrol = false
 	var candidates := exit_paths if _retreat == Alarm.Disposition.LEFT_MAP else patrol_paths + exit_paths
 	for path in candidates:
 		var point := _point(path)
 		var beyond_circle := _distance(point) > spawn_min_radius_m
-		if (_retreat == Alarm.Disposition.LEFT_MAP or beyond_circle) and _guard_route(point).ok:
+		if (_retreat == Alarm.Disposition.LEFT_MAP or beyond_circle) and _start_withdrawal_path(point):
 			return point
 	if _retreat == Alarm.Disposition.SAFE_RETREAT:
-		if spawn_point.is_finite() and _distance(spawn_point) > spawn_min_radius_m and _guard_route(spawn_point).ok:
+		if spawn_point.is_finite() and _distance(spawn_point) > spawn_min_radius_m and _start_withdrawal_path(spawn_point):
 			return spawn_point
 		var origin: Vector3 = actor.global_position
 		var current_radius := _distance(origin)
 		return _spawn_sampler.local_patrol(origin, origin + (origin - center()), func(point: Vector3) -> bool:
-			return _distance(point) > current_radius and _guard_route(point).ok)
+			return _distance(point) > current_radius and _start_withdrawal_path(point))
 	return Vector3.INF
+
+
+func _start_withdrawal_path(point: Vector3) -> bool:
+	var path := _guard_route(point)
+	if not path.ok:
+		return false
+	actor.motion.points = path.points
+	actor.motion._index = 0
+	_repath_origin = actor.global_position
+	_repath = actor.encounter.repath_seconds
+	return true
 
 
 func _guard_route(point: Vector3) -> Dictionary:
 	return actor.territory.request_path(actor.global_position, point)
 
 
-func _swim_route(from: Vector3, to: Vector3) -> Dictionary:
+func _swim_route(from: Vector3, to: Vector3, blocked := false) -> Dictionary:
 	if actor.main_motor == null or guard.map.surface_at(from).get("medium") != &"water" \
 			or guard.map.surface_at(to).get("medium") != &"water":
 		return {}
@@ -676,7 +695,30 @@ func _swim_route(from: Vector3, to: Vector3) -> Dictionary:
 	var swim_y := settings.float_center_y(guard.map.water_plane.global_position.y, body.profile.body_size_m.y)
 	from.y = swim_y
 	to.y = swim_y
-	return guard.mother.routes.request_path_with_shape(from, to, _swim_hull, on_map)
+	var routes = guard.mother.routes
+	var path: Dictionary = routes.request_path_with_shape(from, to, _swim_hull, on_map)
+	if (path.ok and not blocked) or not routes.disabled_routes.is_empty():
+		return path
+	if not guard.map.can_swim_step(to, Vector3.ZERO, Basis.IDENTITY, _swim_hull):
+		return path
+	# The shore can separate a legal swim pose from its nearest graph links.
+	# Check both the escape leg at swim depth and the entire remaining route.
+	var onward := {}
+	_spawn_sampler.local_patrol(from, to, func(candidate: Vector3) -> bool:
+		var step := candidate - from
+		if not allows_step(from, candidate) or not guard.map.can_swim_step(from, step, Basis.IDENTITY, _swim_hull):
+			return false
+		if blocked and body.test_move(body.global_transform, step):
+			return false
+		var leg: Dictionary = routes.request_path_with_shape(candidate, to, _swim_hull, on_map)
+		if not leg.ok:
+			return false
+		onward.merge(leg)
+		return true)
+	if onward.is_empty():
+		return path
+	onward.points.insert(0, from)
+	return onward
 
 
 func _on_killed() -> void:
@@ -719,11 +761,20 @@ func _move_to(point: Vector3, delta: float, state: String, moving_target := fals
 		actor.encounter._stop()
 		return true
 	_repath -= delta
-	if _repath <= 0 and (actor.motion.points.is_empty() or moving_target):
+	if _repath <= 0:
 		_repath = actor.encounter.repath_seconds
-		var result := _guard_route(point)
-		actor.motion.points = result.points
-		actor.motion._index = 0
+		var origin: Vector3 = actor.global_position
+		# Sliding against cover may leave the Motor with no rejection and a stale path.
+		var blocked: bool = actor.main_motor != null and _repath_origin.is_finite() and not actor.motion.points.is_empty() \
+			and is_zero_approx(actor.main_motor.body.motor.angular_velocity_radps) \
+			and (origin - _repath_origin).slide(Vector3.UP).length() <= actor.motion.waypoint_tolerance
+		_repath_origin = origin
+		if blocked or actor.motion.points.is_empty() or moving_target:
+			var result := _swim_route(origin, point, true) if blocked else {}
+			if not result.get("ok", false):
+				result = _guard_route(point)
+			actor.motion.points = result.points
+			actor.motion._index = 0
 	var target_speed: float = actor.routine.travel_speed
 	if state == "GUARD_WITHDRAW":
 		target_speed = withdrawal_speed_mps()
